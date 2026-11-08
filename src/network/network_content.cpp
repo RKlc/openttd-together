@@ -334,7 +334,7 @@ private:
  * @param[out] bytes The number of bytes we are going to download.
  * @param fallback Whether to use the fallback or not.
  */
-void ClientNetworkContentSocketHandler::DownloadSelectedContent(uint &files, uint &bytes, bool fallback)
+void ClientNetworkContentSocketHandler::DownloadSelectedContent(uint &files, uint64_t &bytes, bool fallback)
 {
 	bytes = 0;
 
@@ -609,7 +609,7 @@ public:
 			/* We have data, so write it to the file. */
 			if (this->file.has_value() && fwrite(data.get(), 1, data.size(), *this->file) == data.size()) {
 				/* Just received the data. */
-				this->parent.OnDownloadProgress(*this->info, (int)data.size());
+				this->parent.OnDownloadProgress(*this->info, static_cast<int64_t>(data.size()));
 			} else {
 				/* Writing failed somehow; mark this download as failed. */
 				this->OnFailure();
@@ -687,7 +687,7 @@ bool ClientNetworkContentSocketHandler::ReceiveServerContent(Packet &p)
 			return false;
 		}
 
-		this->OnDownloadProgress(*this->cur_info, (int)to_read);
+		this->OnDownloadProgress(*this->cur_info, to_read);
 
 		if (to_read == 0) this->AfterDownload();
 	}
@@ -749,7 +749,8 @@ void ClientNetworkContentSocketHandler::OnManifestFailed(uint32_t batch)
 	this->AbortActiveDownloads();
 	/* Retry only this batch, after closing any old TCP file or stream. */
 	this->CloseConnection();
-	uint files, bytes;
+	uint files;
+	uint64_t bytes;
 	this->DownloadSelectedContent(files, bytes, true);
 }
 
@@ -890,7 +891,8 @@ void ClientNetworkContentSocketHandler::StartNextDownloads()
 	/* The whole batch is done; retry any failed downloads via the fallback system. */
 	if (this->pending_downloads.empty() && this->active_downloads.empty() && this->failed_downloads > 0 && !this->is_cancelled) {
 		this->failed_downloads = 0;
-		uint files, bytes;
+		uint files;
+		uint64_t bytes;
 		this->DownloadSelectedContent(files, bytes, true);
 	}
 }
@@ -1314,7 +1316,7 @@ void ClientNetworkContentSocketHandler::OnReceiveContentInfo(const ContentInfo &
 	}
 }
 
-void ClientNetworkContentSocketHandler::OnDownloadProgress(const ContentInfo &ci, int bytes)
+void ClientNetworkContentSocketHandler::OnDownloadProgress(const ContentInfo &ci, int64_t bytes)
 {
 	for (size_t i = 0; i < this->callbacks.size(); /* nothing */) {
 		ContentCallback *cb = this->callbacks[i];
