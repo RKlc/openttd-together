@@ -865,7 +865,10 @@ FiosNumberedSaveName::FiosNumberedSaveName(std::string_view prefix) : prefix(pre
 
 	/* Callback for FiosFileScanner. */
 	static fios_getlist_callback_proc *const proc = [](SaveLoadOperation fop, const std::string &file, const char *ext, char *title, const char *last) {
-		if (StrEqualsIgnoreCase(ext, ".sav") && file.starts_with(_prefix)) return FIOS_TYPE_FILE;
+		if (StrEqualsIgnoreCase(ext, ".sav") && file.starts_with(_prefix)) {
+			std::string_view digits = std::string_view{file}.substr(_prefix.size(), file.size() - _prefix.size() - std::string_view{ext}.size());
+			if (!digits.empty() && digits.find_first_not_of("0123456789") == std::string_view::npos) return FIOS_TYPE_FILE;
+		}
 		return FIOS_TYPE_INVALID;
 	};
 
