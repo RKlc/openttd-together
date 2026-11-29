@@ -79,7 +79,7 @@ CommandCost CmdIncreaseLoan(DoCommandFlags flags, LoanCommand cmd, Money amount)
 	if (flags.Test(DoCommandFlag::Execute)) {
 		c->money        += loan;
 		c->current_loan += loan;
-		InvalidateCompanyWindows(c);
+		InvalidateCompanyWindows(c, true);
 	}
 
 	return CommandCost(ExpensesType::Other);
@@ -123,7 +123,7 @@ CommandCost CmdDecreaseLoan(DoCommandFlags flags, LoanCommand cmd, Money amount)
 	if (flags.Test(DoCommandFlag::Execute)) {
 		c->money        -= loan;
 		c->current_loan -= loan;
-		InvalidateCompanyWindows(c);
+		InvalidateCompanyWindows(c, true);
 	}
 	return CommandCost();
 }
@@ -150,7 +150,7 @@ CommandCost CmdSetCompanyMaxLoan(DoCommandFlags flags, CompanyID company, Money 
 		if (amount != COMPANY_MAX_LOAN_DEFAULT) amount -= (int64_t)amount % LOAN_INTERVAL;
 
 		c->max_loan = amount;
-		InvalidateCompanyWindows(c);
+		InvalidateCompanyWindows(c, true);
 	}
 	return CommandCost();
 }
