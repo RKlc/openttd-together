@@ -2602,7 +2602,7 @@ void CheckVehicleBreakdown(Vehicle *v)
 	if (_settings_game.difficulty.vehicle_breakdowns == VehicleBreakdowns::None && _settings_game.order.no_servicing_if_no_breakdowns) return;
 
 	/* With Reduced breakdowns, vehicles (un)loading at stations don't lose reliability. */
-	if (_settings_game.difficulty.vehicle_breakdowns != VehicleBreakdowns::Normal && v->current_order.IsType(OT_LOADING)) return;
+	if (_settings_game.difficulty.vehicle_breakdowns != VehicleBreakdowns::Normal && v->Primary()->current_order.IsType(OT_LOADING)) return;
 
 	/* Decrease reliability. */
 	const int rel_old = v->reliability;
