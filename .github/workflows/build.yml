@@ -1,0 +1,48 @@
+# Builds the program and runs its unit tests, for every pull request and by hand (Actions, Build and test, Run workflow).
+name: Build and test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    steps:
+    - name: Get the source
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Install what the build needs
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends build-essential ccache cmake ninja-build pkg-config \
+          zlib1g-dev liblzma-dev libpng-dev liblzo2-dev libzstd-dev libcurl4-openssl-dev libfreetype-dev \
+          libfontconfig-dev libharfbuzz-dev libicu-dev libsdl2-dev
+
+    - name: Keep what was compiled before
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ccache
+        key: ccache-${{ github.sha }}
+        restore-keys: ccache-
+
+    - name: Build
+      run: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache
+        ninja -C build openttd openttd_test regression_files
+
+    - name: Unit tests
+      run: ctest --test-dir build --output-on-failure --timeout 120 -j 4

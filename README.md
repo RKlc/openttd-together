@@ -1,31 +1,89 @@
-# OpenTTD Patch Pack
+<p align="center"><img src="together/pictures/sign.png" alt="OpenTTD Together" width="640"></p>
 
-[![GitHub pull requests](https://img.shields.io/badge/read-Docs-orange)](https://pulsexlb.github.io/OpenTTD-patches)
-[![License: GPL v2](https://img.shields.io/badge/License-GPL%20v2-blue.svg)](https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/pulsexlb/OpenTTD-patches)](https://github.com/pulsexlb/OpenTTD-patches/releases)
-[![GitHub all releases](https://img.shields.io/github/downloads/pulsexlb/OpenTTD-patches/total)](https://github.com/pulsexlb/OpenTTD-patches/releases)
-[![GitHub issues](https://img.shields.io/github/issues/pulsexlb/OpenTTD-patches)](https://github.com/pulsexlb/OpenTTD-patches/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/pulsexlb/OpenTTD-patches)](https://github.com/pulsexlb/OpenTTD-patches/pulls)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/pulsexlb/OpenTTD-patches)
+<p align="center"><b>The same beautiful OpenTTD on every computer, ready to play together.</b><br>
+An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
-This patch pack builds on top of [JGR's Patch Pack](https://github.com/JGRennison/OpenTTD-patches/) and adds three gameplay features that extend vanilla OpenTTD and JGRPP.
+<p align="center">
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-4-f5a623" alt="Version 4"></a>
+<img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
+<a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
+</p>
 
-*this branch uses large language models extensively to write code.*
+![The start screen: a golden sign, and a clear main menu with new icons](together/pictures/start-screen.jpg)
 
-## Train decoupling
+## What you get
 
-Trains can be decoupled during gameplay, allowing shunting, partial unloading, or splitting a consist without sending the whole train to a depot. This feature is based on the [YPS Decouple branch](https://github.com/Palo123/OpenTTD-YPS/tree/Decouple) by Palo123.
+- **One package for everybody.** The installer fetches the game, 26 graphics sets, sounds and music from their authors' own addresses, checks every file, and ends with a code. Two computers that show the same code can play together.
+- **A world in full detail.** Tracks, trains, roads, towns, industries, airports and ships in high resolution, chosen and ordered so that they fit each other.
+- **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
+- **New menus, building tools and main menu** in the same style. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
+- **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
+- **Updates only add.** A newer package finds the game you have, wherever it lies, and keeps your saved games.
 
-## Modular airports
+![The tools for building railways, above as before, below as now](together/pictures/tools-before-after.png)
 
-Instead of placing a single pre-designed airport, players can build airports tile by tile. Runways, taxiways, aprons, terminals, and hangars can be placed and connected freely. This feature is based on the [Multitile Airports branch](https://github.com/J0anJosep/OpenTTD/tree/MultitileAirports) by J0anJosep.
+## Install
 
-## Vehicle transport
+1. Download `OpenTTD-Together-4-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
+3. Start the game with *OpenTTD Together* on the desktop. Everybody who plays along must see the same code at the end of the installation.
 
-Certain types of trains, aircraft, and ships can transport cars, and ships can transport trains, meaning that features such as ferries can now be implemented in the game.
+The program is not signed, so *Smart App Control* of Windows 11 blocks it while it is on. The [guide](https://claude.ai/artifact/3GtCa4u83M7HfDJMAGRJ2t) shows that and every other step, how to host and join a game, how to remove an older OpenTTD completely, and what to do when a message appears.
 
-## License
+## What is different from the PX patch
 
-This project is licensed under the GPL v2. All derivative works must also be distributed under GPL v2.
+Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with its reason in the message.
 
-Contributions are welcome. Please open an issue or pull request on GitHub.
+| | |
+|---|---|
+| **Network game** | A newly bought aircraft no longer flies differently on each computer. Pasting a copied area, or building a road bridge over an underground entrance, no longer ends the game for everybody. |
+| **Saved games** | A game saved while a helicopter flies to its pad loads again. |
+| **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
+| **Scripts** | Two functions about the upkeep of airports are back. |
+| **Interface** | The ribbon, the menus, the building tools, the main menu and the sign, all with pictures of their own. |
+| **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
+
+What came with which version is in the [changelog](together/CHANGELOG.md).
+
+## Build it yourself
+
+The program builds like OpenTTD itself; [COMPILING.md](COMPILING.md) names what it needs.
+
+```bash
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+ninja -C build openttd openttd_test regression_files
+ctest --test-dir build --timeout 120
+```
+
+To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High Def](https://github.com/OpenTTD/OpenGFX2/releases). How the Windows program and the whole package are put together is in [together/](together/README.md).
+
+## What is where
+
+| | |
+|---|---|
+| [`src/`](src), [`media/`](media), [`docs/`](docs) and the rest | the program, as in the PX patch, whose own README is [docs/px-patch.md](docs/px-patch.md) |
+| [`together/installer/`](together/installer) | the installer, the tool that removes older games, the modules of the package, and their tests |
+| [`together/icons/`](together/icons) | how the icons, the sign and the font of the main menu are made |
+| [`together/airports/`](together/airports), [`together/bridges/`](together/bridges) | the two graphics sets of this edition |
+| [`together/tests/`](together/tests) | tests with several players, of new worlds and of saved games |
+
+## How far to trust it
+
+Every version goes through the program's 746 unit tests, the tests of the installer, and network games with players driven by a computer. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+
+## Whose work it is
+
+This edition stands on the work of many others, and none of them has anything to do with its faults.
+
+- **[OpenTTD](https://www.openttd.org)** by the OpenTTD team, after *Transport Tycoon Deluxe* by Chris Sawyer
+- **[JGR's Patch Pack](https://github.com/JGRennison/OpenTTD-patches)** by Jonathan G. Rennison
+- **[The PX patch](https://github.com/pulsexlb/OpenTTD-patches)** by pulsexlb
+- **Graphics** by the CZTR Team, by Temporal8 and by the team of OpenGFX2 High Def; **sounds and music** OpenSFX and OpenMSX
+- **Letters**: Overpass and Archivo Black
+- **Everything new in this edition was made with [Claude](https://claude.com) by Anthropic**, directed and chosen by a player.
+
+Please report faults [here](../../issues), and not to the authors above.
+
+## Licence
+
+The program is under the [GNU General Public License, version 2](COPYING.md). The licences of the pictures and letters are in [together/LICENCES.md](together/LICENCES.md).

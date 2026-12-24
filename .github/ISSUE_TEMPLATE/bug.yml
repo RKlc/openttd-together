@@ -1,0 +1,35 @@
+name: Something is wrong
+description: The game or the installer does not do what it should.
+labels: [bug]
+body:
+  - type: input
+    id: code
+    attributes:
+      label: Version and code
+      description: The installer shows both at its end.
+      placeholder: "4, 1234-ABCD"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what happened, and what did you expect? A picture helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - In the game, playing alone
+        - In a network game
+        - In the installer
+        - In the tool that removes older games
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: After a crash, the files that begin with "crash" in the game's folder. After somebody was thrown out of a network game, the files that begin with "desync", from the host and from that player.

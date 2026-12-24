@@ -1,1 +1,5 @@
 blank_issues_enabled: true
+contact_links:
+  - name: The guide
+    url: https://claude.ai/artifact/3GtCa4u83M7HfDJMAGRJ2t
+    about: Installing, playing together, and what to do when a message appears.
