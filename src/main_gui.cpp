@@ -285,6 +285,9 @@ struct MainWindow : Window
 		if (_game_mode == GameMode::Menu) {
 			ViewportDoDrawProcessAllPending();
 
+			extern bool _intro_game_is_coming;
+			if (_intro_game_is_coming) GfxFillRect(0, 0, this->width - 1, this->height - 1, PC_BLACK);
+
 			/* The sign stands in the middle between the main menu and the top of the screen, and takes a third of its width; on a small screen as much as there is. */
 			if (HasTitleSign()) {
 				const Window *menu = FindWindowById(WindowClass::SelectGame, 0);

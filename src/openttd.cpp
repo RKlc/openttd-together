@@ -488,6 +488,29 @@ static void ShutdownGame()
  * Load the introduction game.
  * @param load_newgrfs Whether to load the NewGRFs or not.
  */
+/** The world behind the main menu that is drawn by the graphics sets of this edition. It lies among the base sets. */
+static const std::string INTRO_GAME_WITH_NEWGRFS = "opntitle_together.dat";
+
+bool _intro_game_may_use_newgrfs = false; ///< Whether the world that is being loaded for the main menu may use NewGRFs.
+bool _intro_game_is_coming = false;       ///< Whether there is no world behind the main menu yet, because the NewGRFs are still being looked for.
+
+/**
+ * Load the world behind the main menu that uses NewGRFs.
+ * @return Whether it is there now; not if the file, or one of the NewGRFs, is missing.
+ */
+static bool LoadIntroGameWithNewGRFs()
+{
+	if (!FioCheckFileExists(INTRO_GAME_WITH_NEWGRFS, Subdirectory::Baseset)) return false;
+
+	if (SaveOrLoad(INTRO_GAME_WITH_NEWGRFS, SaveLoadOperation::Check, DetailedFileType::GameFile, Subdirectory::Baseset, false) != SaveLoadResult::Ok) return false;
+	bool usable = !_load_check_data.HasErrors() && _load_check_data.grf_compatibility == GRFListCompatibility::AllGood;
+	_load_check_data.Clear();
+	if (!usable) return false;
+
+	AutoRestoreBackup may_use_newgrfs(_intro_game_may_use_newgrfs, true);
+	return SaveOrLoad(INTRO_GAME_WITH_NEWGRFS, SaveLoadOperation::Load, DetailedFileType::GameFile, Subdirectory::Baseset) == SaveLoadResult::Ok;
+}
+
 static void LoadIntroGame(bool load_newgrfs = true)
 {
 	UnshowCriticalError();
@@ -503,12 +526,15 @@ static void LoadIntroGame(bool load_newgrfs = true)
 	ResetWindowSystem();
 	SetupColoursAndInitialWindow();
 
-	/* Load the default opening screen savegame */
-	if (SaveOrLoad("opntitle.dat", SaveLoadOperation::Load, DetailedFileType::GameFile, Subdirectory::Baseset) != SaveLoadResult::Ok) {
+	/* When the program starts, the main menu is there before the NewGRFs are known. The world with NewGRFs follows as soon as they are; until then there is none. */
+	_intro_game_is_coming = !load_newgrfs && FioCheckFileExists(INTRO_GAME_WITH_NEWGRFS, Subdirectory::Baseset);
+
+	/* Load the opening screen savegame, the default one if ours cannot be used. */
+	if (!_intro_game_is_coming && (LoadIntroGameWithNewGRFs() || SaveOrLoad("opntitle.dat", SaveLoadOperation::Load, DetailedFileType::GameFile, Subdirectory::Baseset) == SaveLoadResult::Ok)) {
+		SetLocalCompany(CompanyID::Begin());
+	} else {
 		GenerateWorld(GWM_EMPTY, 64, 64); // if failed loading, make empty world.
 		SetLocalCompany(COMPANY_SPECTATOR);
-	} else {
-		SetLocalCompany(CompanyID::Begin());
 	}
 
 	FixTitleGameZoom();
