@@ -169,13 +169,12 @@ void ReadBuffer::AcquireBytes(size_t bytes)
 		memmove(this->buf, this->bufp, remainder);
 	}
 	size_t total = remainder;
-	size_t target = remainder + bytes;
 	do {
 		size_t len = this->reader->Read(this->buf + total, lengthof(this->buf) - total);
 		if (len == 0) SlErrorCorruptWithChunk("Unexpected end of chunk");
 
 		total += len;
-	} while (total < target);
+	} while (total < bytes);
 
 	this->read += total - remainder;
 	this->bufp = this->buf;
