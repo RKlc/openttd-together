@@ -1229,9 +1229,10 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 		 */
 		switch (GetTileType(tile)) {
 			case TileType::TunnelBridge: {
-				/* 'optimization assert' - do not try to update signals when it is not needed */
-				assert_tile(GetTunnelBridgeTransportType(tile) == TransportType::Rail, tile);
-				if (IsTunnel(tile)) assert(dir == DiagDirection::Invalid || dir == ReverseDiagDir(GetTunnelBridgeDirection(tile)));
+				/* One pasted blueprint can take rails away and put a road bridge, or a tunnel or
+				 * depot that faces another way, in their place before the buffer is drained. */
+				if (GetTunnelBridgeTransportType(tile) != TransportType::Rail) goto no_rail_on_this_side;
+				if (IsTunnel(tile) && dir != DiagDirection::Invalid && dir != ReverseDiagDir(GetTunnelBridgeDirection(tile))) goto no_rail_on_this_side;
 				TrackBits across = GetAcrossTunnelBridgeTrackBits(tile);
 				if (dir == DiagDirection::Invalid || _enterdir_to_trackbits[dir] & across) {
 					if (IsTunnelBridgeWithSignalSimulation(tile)) {
@@ -1248,8 +1249,7 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 
 			case TileType::Railway:
 				if (IsRailDepotTile(tile)) {
-					/* 'optimization assert' do not try to update signals in other cases */
-					assert(dir == DiagDirection::Invalid || dir == GetRailDepotDirection(tile));
+					if (dir != DiagDirection::Invalid && dir != GetRailDepotDirection(tile)) goto no_rail_on_this_side;
 					_tbdset.Add(tile, DiagDirection::Invalid); // start from depot inside
 					break;
 				}
@@ -1266,6 +1266,7 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 				[[fallthrough]];
 
 			default:
+			no_rail_on_this_side:
 				/* A structure-centre update has no adjacent side. The structure
 				 * may have been removed or replaced before the buffer is drained. */
 				if (dir == DiagDirection::Invalid) continue;

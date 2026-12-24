@@ -2227,3 +2227,17 @@ TEST_CASE("Blueprint - restriction payload rejects truncation and excessive list
 	Blueprint restored;
 	CHECK_FALSE(DeserialiseBlueprint(reader, restored, {}));
 }
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a road bridge in the place of a railway bridge does not stop the signal update")
+{
+	/* A pasted blueprint does both in one command. The sides of the railway bridge
+	 * still wait for their signal update when the road bridge already stands there. */
+	const TileIndex north = TileXY(20, 20), south = TileXY(20, 26);
+	BuildBridge(north, south, TransportType::Rail);
+	UpdateSignalsInBuffer();
+	REQUIRE(Command<Commands::LandscapeClear>::Do(DoCommandFlag::Execute, north).Succeeded());
+	BuildBridge(north, south, TransportType::Road);
+	UpdateSignalsInBuffer();
+	CheckBridgeSpan(north, south, true);
+	CHECK(GetTunnelBridgeTransportType(north) == TransportType::Road);
+}
