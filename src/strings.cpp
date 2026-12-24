@@ -3023,6 +3023,28 @@ private:
 };
 
 /**
+ * Check whether a font has all letters and signs of the current language.
+ * @param fc The font.
+ * @return True iff none is missing. Symbols of the game do not count, they can come from another font.
+ */
+bool HasAllGlyphsOfLanguage(FontCache &fc)
+{
+	robin_hood::unordered_flat_set<char32_t> found;
+	LanguagePackGlyphSearcher searcher;
+	BaseStringMissingGlyphSearcher &strings = searcher;
+	strings.Reset();
+	for (auto text = strings.NextString(); text.has_value(); text = strings.NextString()) {
+		for (char32_t c : Utf8View(*text)) {
+			if (!IsPrintable(c) || IsTextDirectionChar(c) || IsInsideMM(c, SCC_SPRITE_START, SCC_SPRITE_END)) continue;
+			if (c != ' ' && (IsWhitespace(c) || IsNonbreakingWhitespace(c))) continue;
+			if (!found.insert(c).second) continue;
+			if (fc.MapCharToGlyph(c, false) == 0) return false;
+		}
+	}
+	return true;
+}
+
+/**
  * Check whether the currently loaded language pack
  * uses characters that the currently loaded font
  * does not support. If this is the case an error

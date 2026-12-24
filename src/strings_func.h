@@ -308,6 +308,7 @@ public:
 	virtual void Reset() = 0;
 };
 
+bool HasAllGlyphsOfLanguage(class FontCache &fc);
 void CheckForMissingGlyphs(FontSizes fontsizes = FONTSIZES_REQUIRED, MissingGlyphSearcher *searcher = nullptr);
 
 void AppendWidestTinyOrIsoCalendarDate(struct format_target &result, bool iso, FontSize size = FontSize::Normal);

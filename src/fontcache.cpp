@@ -20,6 +20,7 @@
 #include "viewport_func.h"
 #include "window_func.h"
 #include "fileio_func.h"
+#include "zoom_func.h"
 
 #include "table/strings.h"
 
@@ -152,22 +153,59 @@ uint GetFontCacheFontSize(FontSize fs)
 	return IsDefaultFont(setting) && setting.size == 0 ? FontCache::GetDefaultFontHeight(fs) : setting.size;
 }
 
-#if defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA)
+/** Smallest height in pixels at which the clear letters are sharp. The traditional ones are made of whole pixels, and easier to read below that. */
+static constexpr int MIN_CLEAR_FONT_HEIGHT = 9;
+
 /**
- * Get name of default font file for a given font size.
+ * Get the name of the default font file for a given font size.
  * @param fs Font size.
- * @return Name of default font file.
+ * @param height Height in pixels that the font will have.
+ * @param has_clear_letters Whether the clear letters include all those of the current language.
+ * @return Name of the font file.
  */
-static std::string GetDefaultTruetypeFont(FontSize fs)
+std::string_view GetDefaultFontFile(FontSize fs, int height, bool has_clear_letters)
 {
+	const bool clear = has_clear_letters && height >= MIN_CLEAR_FONT_HEIGHT;
 	switch (fs) {
-		case FontSize::Normal: return "OpenTTD-Sans.ttf";
-		case FontSize::Small: return "OpenTTD-Small.ttf";
-		case FontSize::Large: return "OpenTTD-Serif.ttf";
+		case FontSize::Normal: return clear ? "OpenTTD-Clear.ttf" : "OpenTTD-Sans.ttf";
+		case FontSize::Small: return clear ? "OpenTTD-ClearSmall.ttf" : "OpenTTD-Small.ttf";
+		case FontSize::Large: return clear ? "OpenTTD-ClearLarge.ttf" : "OpenTTD-Serif.ttf";
 		case FontSize::Monospace: return "OpenTTD-Mono.ttf";
 		case FontSize::Menu: return "OpenTTD-Menu.ttf";
 		default: NOT_REACHED();
 	}
+}
+
+#if defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA)
+/**
+ * Check whether the clear letters include all those of the current language.
+ * @return True iff no letter is missing.
+ */
+static bool HasClearLetters()
+{
+	if (_current_language == nullptr) return true; // Loaded again as soon as there is a language.
+
+	static std::string checked_language;
+	static bool has_all;
+	if (checked_language != _current_language->file) {
+		std::string file = FioFindFullPath(Subdirectory::Baseset, GetDefaultFontFile(FontSize::Normal, MIN_CLEAR_FONT_HEIGHT, true));
+		auto fc = file.empty() ? nullptr : FontProviderManager::LoadFont(FontSize::Normal, FontType::TrueType, true, file);
+		has_all = fc != nullptr && HasAllGlyphsOfLanguage(*fc);
+		checked_language = _current_language->file;
+	}
+	return has_all;
+}
+
+static EnumIndexArray<std::string_view, FontSize, FontSize::End> _default_font_files; ///< Default font files that are loaded.
+
+/**
+ * Get name of default font file for a given font size, with the interface as large as it is now.
+ * @param fs Font size.
+ * @return Name of default font file.
+ */
+static std::string_view GetDefaultTruetypeFont(FontSize fs)
+{
+	return GetDefaultFontFile(fs, ScaleGUITrad(FontCache::GetDefaultFontHeight(fs)), HasClearLetters());
 }
 #endif /* defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA) */
 
@@ -180,7 +218,8 @@ static std::string GetDefaultTruetypeFontFile([[maybe_unused]] FontSize fs)
 {
 #if defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA)
 	/* Find font file. */
-	return FioFindFullPath(Subdirectory::Baseset, GetDefaultTruetypeFont(fs));
+	_default_font_files[fs] = GetDefaultTruetypeFont(fs);
+	return FioFindFullPath(Subdirectory::Baseset, _default_font_files[fs]);
 #else
 	return {};
 #endif /* defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA) */
@@ -193,6 +232,7 @@ static std::string GetDefaultTruetypeFontFile([[maybe_unused]] FontSize fs)
  */
 static std::string GetFontCacheFontName(FontSize fs)
 {
+	_default_font_files[fs] = {};
 	const FontCacheSubSetting *settings = GetFontCacheSubSetting(fs);
 	if (!settings->font.empty()) return settings->font;
 	if (_fcsettings.prefer_sprite) return {};
@@ -306,6 +346,18 @@ static bool HasMainMenuGlyphs(FontCache &fc)
 
 		FontCache::Register(std::move(fc));
 	}
+}
+
+/** Load the default fonts again whose file depends on the size of the interface, if that size calls for another one now. */
+/* static */ void FontCache::UpdateDefaultFonts()
+{
+#if defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA)
+	FontSizes changed{};
+	for (FontSize fs : FONTSIZES_REQUIRED) {
+		if (!_default_font_files[fs].empty() && _default_font_files[fs] != GetDefaultTruetypeFont(fs)) changed.Set(fs);
+	}
+	if (changed.Any()) FontCache::LoadFontCaches(changed);
+#endif /* defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA) */
 }
 
 /**

@@ -2310,6 +2310,7 @@ void UpdateGUIZoom()
 	_gui_zoom = new_zoom;
 
 	if (old_scale != _gui_scale) {
+		FontCache::UpdateDefaultFonts();
 		FontCache::ClearFontCaches(FONTSIZES_ALL);
 	}
 	UpdateFontHeightCache();

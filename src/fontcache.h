@@ -45,6 +45,7 @@ public:
 	static void InitializeFontCaches();
 	static void UninitializeFontCaches();
 	static void LoadFontCaches(FontSizes fontsizes);
+	static void UpdateDefaultFonts();
 	static void ClearFontCaches(FontSizes fontsizes);
 
 	/** Default unscaled font heights. */
@@ -229,6 +230,7 @@ inline FontCacheSubSetting *GetFontCacheSubSetting(FontSize fs)
 }
 
 uint GetFontCacheFontSize(FontSize fs);
+std::string_view GetDefaultFontFile(FontSize fs, int height, bool has_clear_letters);
 
 bool GetFontAAState();
 void SetFont(FontSize fontsize, const std::string &font, uint size);
