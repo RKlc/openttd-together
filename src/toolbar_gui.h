@@ -67,6 +67,7 @@ enum MainToolbarHotkeys : int32_t {
 };
 
 void AllocateToolbar();
+void UpdateMainToolbarSize();
 void ToggleBoundingBoxes();
 void ToggleDirtyBlocks();
 void ToggleWidgetOutlines();
@@ -79,6 +80,10 @@ extern RailType _last_built_railtype; ///< The most recently used type of rail.
 extern RoadType _last_built_roadtype; ///< The most recently used type of road.
 extern RoadType _last_built_tramtype; ///< The most recently used type of tram track.
 
+/**
+ * Gives the interface the scale of the main toolbar for as long as this exists.
+ * The main toolbar has a scale of its own, so that it fits the width of the screen, see #GetMainToolbarIconSize.
+ */
 struct MainToolbarScaleAdjuster {
 	ZoomLevel old_gui_zoom;
 	int old_gui_scale;

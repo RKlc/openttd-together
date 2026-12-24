@@ -647,6 +647,8 @@ add_files(
     timetable_gui.cpp
     toolbar_gui.cpp
     toolbar_gui.h
+    toolbar_icons.cpp
+    toolbar_icons.h
     town.h
     town_cmd.cpp
     town_gui.cpp

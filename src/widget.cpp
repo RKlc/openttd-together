@@ -20,6 +20,7 @@
 #include "core/geometry_func.hpp"
 #include "settings_type.h"
 #include "querystring_gui.h"
+#include "toolbar_icons.h"
 
 #include "table/sprites.h"
 #include "table/strings.h"
@@ -94,6 +95,7 @@ Dimension GetSquareScaledSpriteSize(SpriteID sprid)
 
 static Dimension _toolbar_image_size{}; ///< Cached dimension of maximal toolbar sprite size.
 extern Dimension GetToolbarMaximalImageSize();
+extern SpriteID GetToolbarIcon(SpriteID sprite);
 
 /**
  * Set up pre-scaled versions of Widget Dimensions.
@@ -352,13 +354,14 @@ void DrawFrameRect(int left, int top, int right, int bottom, Colours colour, Fra
  */
 void DrawSpriteIgnorePadding(SpriteID img, PaletteID pal, const Rect &r, Alignment align)
 {
+	const ZoomLevel zoom = GetIconZoom(img);
 	Point offset;
-	Dimension d = GetSpriteSize(img, &offset);
+	Dimension d = GetSpriteSize(img, &offset, zoom);
 	d.width  -= offset.x;
 	d.height -= offset.y;
 
 	Point p = GetAlignedPosition(r, d, align);
-	DrawSprite(img, pal, p.x - offset.x, p.y - offset.y);
+	DrawSprite(img, pal, p.x - offset.x, p.y - offset.y, nullptr, zoom);
 }
 
 /**
@@ -376,7 +379,7 @@ static inline void DrawImageButtons(const Rect &r, WidgetType type, Colours colo
 	DrawFrameRect(r, colour, clicked ? FrameFlag::Lowered : FrameFlags{});
 
 	if ((type & WWT_MASK) == WWT_IMGBTN_2 && clicked) img++; // Show different image when clicked for #WWT_IMGBTN_2.
-	DrawSpriteIgnorePadding(img, PAL_NONE, r, align);
+	DrawSpriteIgnorePadding(GetToolbarIcon(img), PAL_NONE, r, align);
 }
 
 /**

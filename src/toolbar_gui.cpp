@@ -66,6 +66,7 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "plans_func.h"
 #include "orderlist_gui.h"
 #include "toolbar_gui.h"
+#include "toolbar_icons.h"
 #include "framerate_type.h"
 #include "zoning.h"
 #include "guitimer_func.h"
@@ -98,6 +99,19 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 
 /** Width of the toolbar, shared by statusbar. */
 uint _toolbar_width = 0;
+
+/** Width and height of the icons in the main toolbar while a #MainToolbarScaleAdjuster exists, otherwise 0. */
+static uint _toolbar_icon_size = 0;
+
+/**
+ * Get the picture to draw on a button.
+ * @param sprite The traditional picture.
+ * @return The icon for the size of the main toolbar, or \a sprite itself on all other windows and for pictures without such an icon.
+ */
+SpriteID GetToolbarIcon(SpriteID sprite)
+{
+	return _toolbar_icon_size == 0 ? sprite : GetSharpIcon(sprite, _toolbar_icon_size);
+}
 
 RailType _last_built_railtype;
 RoadType _last_built_roadtype;
@@ -1005,12 +1019,24 @@ static CallBackFunction MenuClickBuildTram(int index)
 	return CallBackFunction::None;
 }
 
+/**
+ * Make an entry with an icon for a menu that opens from the toolbar. The icon has the size of the rest of the interface.
+ * @param sprite The traditional picture of the icon.
+ * @param str The text of the entry.
+ * @param value The number of the entry.
+ * @return The entry.
+ */
+static std::unique_ptr<DropDownListItem> MakeToolbarMenuIconItem(SpriteID sprite, StringID str, int value)
+{
+	return MakeDropDownListIconItem(GetSharpIcon(sprite, ScaleGUITrad(TRADITIONAL_ICON_SIZE)), PAL_NONE, str, value, false);
+}
+
 /* --- Water button menu --- */
 
 static CallBackFunction ToolbarBuildWaterClick(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeDropDownListIconItem(SPR_IMG_BUILD_CANAL, PAL_NONE, STR_WATERWAYS_MENU_WATERWAYS_CONSTRUCTION, 0, false));
+	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_BUILD_CANAL, STR_WATERWAYS_MENU_WATERWAYS_CONSTRUCTION, 0));
 	ShowDropDownList(w, std::move(list), 0, WID_TN_WATER, 140, GetToolbarDropDownOptions());
 	return CallBackFunction::None;
 }
@@ -1035,7 +1061,7 @@ static CallBackFunction ToolbarBuildAirClick(Window *w)
 		ShowDropDownList(w, std::move(list), _last_built_airtype, WID_TN_AIR, 140, GetToolbarDropDownOptions());
 	} else {
 		DropDownList list;
-		list.push_back(MakeDropDownListIconItem(SPR_IMG_AIRPORT, PAL_NONE, STR_AIRCRAFT_MENU_AIRPORT_CONSTRUCTION, 0, false));
+		list.push_back(MakeToolbarMenuIconItem(SPR_IMG_AIRPORT, STR_AIRCRAFT_MENU_AIRPORT_CONSTRUCTION, 0));
 		ShowDropDownList(w, std::move(list), 0, WID_TN_AIR, 140, GetToolbarDropDownOptions());
 	}
 	if (_settings_client.sound.click_beep) SndPlayFx(SND_15_BEEP);
@@ -1061,13 +1087,13 @@ static CallBackFunction MenuClickBuildAir(int index)
 static CallBackFunction ToolbarForestClick(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeDropDownListIconItem(SPR_IMG_LANDSCAPING, PAL_NONE, STR_LANDSCAPING_MENU_LANDSCAPING, 0, false));
-	list.push_back(MakeDropDownListIconItem(SPR_IMG_PLANTTREES, PAL_NONE, STR_LANDSCAPING_MENU_PLANT_TREES, 1, false));
-	list.push_back(MakeDropDownListIconItem(SPR_IMG_SIGN, PAL_NONE, STR_LANDSCAPING_MENU_PLACE_SIGN, 2, false));
+	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_LANDSCAPING, STR_LANDSCAPING_MENU_LANDSCAPING, 0));
+	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_PLANTTREES, STR_LANDSCAPING_MENU_PLANT_TREES, 1));
+	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_SIGN, STR_LANDSCAPING_MENU_PLACE_SIGN, 2));
 	if (ObjectClass::GetUIClassCount() != 0) {
-		list.push_back(MakeDropDownListIconItem(SPR_IMG_TRANSMITTER, PAL_NONE, STR_LANDSCAPING_MENU_PLACE_OBJECT, 3, false));
+		list.push_back(MakeToolbarMenuIconItem(SPR_IMG_TRANSMITTER, STR_LANDSCAPING_MENU_PLACE_OBJECT, 3));
 	}
-	list.push_back(MakeDropDownListIconItem(SPR_IMG_TUNNEL_RAIL, PAL_NONE, STR_UNDERGROUND_MODE, 4, false));
+	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_TUNNEL_RAIL, STR_UNDERGROUND_MODE, 4));
 	ShowDropDownList(w, std::move(list), 0, WID_TN_LANDSCAPE, 100, GetToolbarDropDownOptions());
 	return CallBackFunction::None;
 }
@@ -2281,6 +2307,7 @@ struct MainToolbarWindow : Window {
 		this->InitNested(0);
 
 		_last_started_action = CallBackFunction::None;
+		this->scale = _gui_scale; // Of the toolbar, not of the rest of the interface.
 		this->flags.Reset(WindowFlag::WhiteBorder);
 		this->SetWidgetDisabledState(WID_TN_FAST_FORWARD, _networking); // if networking, disable fast-forward button
 		PositionMainToolbar(this);
@@ -2298,6 +2325,7 @@ struct MainToolbarWindow : Window {
 
 	void OnPaint() override
 	{
+		ViewportDoDrawProcessAllPending(); // Viewports may still be drawn by other threads, and those must not see the scale of the toolbar.
 		MainToolbarScaleAdjuster scale_adjust;
 
 		/* If spectator, disable all construction buttons
@@ -2318,6 +2346,11 @@ struct MainToolbarWindow : Window {
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		if (widget != WID_TN_TICKET_QUERY) return;
+
+		if (SpriteID icon = GetToolbarIcon(SPR_EMPTY); icon != SPR_EMPTY) {
+			DrawSpriteIgnorePadding(icon, PAL_NONE, r, {AlignmentH::Centre, AlignmentV::Middle});
+			return;
+		}
 
 		/* Cutouts on both ends and a perforation distinguish the ticket from a document. */
 		static constexpr std::string_view ticket[] = {
@@ -2567,6 +2600,8 @@ static constexpr std::tuple<WidgetID, WidgetType, SpriteID> _toolbar_button_spri
  */
 Dimension GetToolbarMaximalImageSize()
 {
+	if (_toolbar_icon_size != 0) return {_toolbar_icon_size, _toolbar_icon_size};
+
 	Dimension d{};
 	for (const auto &[widget, tp, sprite] : _toolbar_button_sprites) {
 		if (!SpriteExists(sprite)) continue;
@@ -2713,6 +2748,7 @@ struct ScenarioEditorToolbarWindow : Window {
 		this->InitNested(0);
 
 		_last_started_action = CallBackFunction::None;
+		this->scale = _gui_scale; // Of the toolbar, not of the rest of the interface.
 		this->flags.Reset(WindowFlag::WhiteBorder);
 		PositionMainToolbar(this);
 		DoZoomInOutWindow(ZOOM_NONE, this);
@@ -2729,6 +2765,7 @@ struct ScenarioEditorToolbarWindow : Window {
 
 	void OnPaint() override
 	{
+		ViewportDoDrawProcessAllPending(); // Viewports may still be drawn by other threads, and those must not see the scale of the toolbar.
 		MainToolbarScaleAdjuster scale_adjust;
 
 		this->SetWidgetDisabledState(WID_TE_DATE_BACKWARD, _settings_game.game_creation.starting_year <= CalTime::MIN_YEAR);
@@ -2992,16 +3029,32 @@ void AllocateToolbar()
 	}
 }
 
+/**
+ * Give the main toolbar another size, if the screen has changed so much that it needs one.
+ * The rest of the interface keeps its scale.
+ */
+void UpdateMainToolbarSize()
+{
+	Window *w = FindWindowById(WindowClass::MainToolbar, 0);
+	if (w == nullptr) return;
+
+	MainToolbarScaleAdjuster scale_adjust;
+	if (w->scale == _gui_scale) return;
+
+	w->nested_root->AdjustPaddingForZoom();
+	w->ReInit();
+}
+
 static uint _toolbar_scale_adjuster_depth = 0;
 MainToolbarScaleAdjuster::MainToolbarScaleAdjuster()
 {
 	_toolbar_scale_adjuster_depth++;
-	if (_settings_client.gui.bigger_main_toolbar && _toolbar_scale_adjuster_depth == 1) {
+	if (_toolbar_scale_adjuster_depth == 1) {
 		this->old_gui_zoom = _gui_zoom;
 		this->old_gui_scale = _gui_scale;
 
-		/* Bump scale to next integer multiple */
-		_gui_scale = Clamp(100 * ((_gui_scale / 100) + 1), MIN_INTERFACE_SCALE, MAX_INTERFACE_SCALE);
+		_toolbar_icon_size = GetMainToolbarIconSize(_screen.width, _screen.height, _settings_client.gui.bigger_main_toolbar);
+		_gui_scale = Clamp<int>(100 * _toolbar_icon_size / TRADITIONAL_ICON_SIZE, MIN_INTERFACE_SCALE, MAX_INTERFACE_SCALE);
 
 		ZoomLevel new_zoom = ScaleGUITrad(1) <= 1 ? ZoomLevel::Normal : ScaleGUITrad(1) >= 4 ? ZoomLevel::Min : ZoomLevel::In2x;
 		_gui_zoom = Clamp<ZoomLevel>(new_zoom, _settings_client.gui.zoom_min, _settings_client.gui.zoom_max);
@@ -3012,7 +3065,8 @@ MainToolbarScaleAdjuster::MainToolbarScaleAdjuster()
 MainToolbarScaleAdjuster::~MainToolbarScaleAdjuster()
 {
 	_toolbar_scale_adjuster_depth--;
-	if (_settings_client.gui.bigger_main_toolbar && _toolbar_scale_adjuster_depth == 0) {
+	if (_toolbar_scale_adjuster_depth == 0) {
+		_toolbar_icon_size = 0;
 		_gui_zoom = this->old_gui_zoom;
 		_gui_scale = this->old_gui_scale;
 		SetupWidgetDimensions();

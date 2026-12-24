@@ -18,6 +18,7 @@
 #include "string_func.h"
 #include "stringfilter_type.h"
 #include "strings_func.h"
+#include "toolbar_icons.h"
 #include "window_gui.h"
 
 #include "table/strings.h"
@@ -129,14 +130,14 @@ public:
 	template <typename... Args>
 	explicit DropDownIcon(SpriteID sprite, PaletteID palette, Args&&... args) : TBase(std::forward<Args>(args)...), sprite(sprite), palette(palette)
 	{
-		this->dsprite = GetSpriteSize(this->sprite);
+		this->dsprite = GetSpriteSize(this->sprite, nullptr, GetIconZoom(this->sprite));
 		this->dbounds = this->dsprite;
 	}
 
 	template <typename... Args>
 	explicit DropDownIcon(const Dimension &dim, SpriteID sprite, PaletteID palette, Args&&... args) : TBase(std::forward<Args>(args)...), sprite(sprite), palette(palette), dbounds(dim)
 	{
-		this->dsprite = GetSpriteSize(this->sprite);
+		this->dsprite = GetSpriteSize(this->sprite, nullptr, GetIconZoom(this->sprite));
 	}
 
 	uint Height() const override { return std::max(this->dbounds.height, this->TBase::Height()); }
@@ -152,7 +153,7 @@ public:
 	{
 		bool rtl = TEnd ^ (_current_text_dir == TD_RTL);
 		Rect ir = r.WithWidth(this->dbounds.width, rtl);
-		DrawSprite(this->sprite, this->palette, CentreBounds(ir.left, ir.right, this->dsprite.width), CentreBounds(r.top, r.bottom, this->dsprite.height));
+		DrawSprite(this->sprite, this->palette, CentreBounds(ir.left, ir.right, this->dsprite.width), CentreBounds(r.top, r.bottom, this->dsprite.height), nullptr, GetIconZoom(this->sprite));
 		this->TBase::Draw(full, r.Indent(this->dbounds.width + WidgetDimensions::scaled.hsep_normal, rtl), sel, click_result, bg_colour);
 	}
 };

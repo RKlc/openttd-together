@@ -691,5 +691,6 @@ void GameSizeChanged()
 	_cur_resolution.width  = _screen.width;
 	_cur_resolution.height = _screen.height;
 	ScreenSizeChanged();
+	UpdateMainToolbarSize();
 	RelocateAllWindows(_screen.width, _screen.height);
 }
