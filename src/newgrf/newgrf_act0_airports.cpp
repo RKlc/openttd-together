@@ -32,7 +32,7 @@
 /**
  * Get the airtype a NewGRF airport belongs to.
  * @param airport Local airport id.
- * @return the airtype.
+ * @return the airtype, or INVALID_AIRTYPE when the NewGRF is not one of the known ones.
  */
 static AirType GetConversionAirtype(uint airport)
 {
@@ -72,8 +72,8 @@ static AirType GetConversionAirtype(uint airport)
 			return opengfx_plus_airports[airport].air_type;
 	}
 
-	Debug(misc, 0, "Trying to load airports of unknown airtype from grffile with id {}", grfid);
-	return AIRTYPE_GRAVEL;
+	Debug(misc, 1, "Airports of unknown airtype from grffile with id {}: using the airtypes of the airports they substitute", grfid);
+	return INVALID_AIRTYPE;
 }
 
 /**
@@ -132,7 +132,8 @@ static ChangeInfoResult AirportChangeInfo(uint first, uint last, int prop, const
 					as->grf_prop.local_id = id;
 					as->grf_prop.subst_id = subs_id;
 					as->grf_prop.SetGRFFile(_cur_gps.grffile);
-					as->airtype = conversion_airtype;
+					/* An airport of an unknown NewGRF keeps the surface of the original airport it is a copy of. */
+					if (conversion_airtype != INVALID_AIRTYPE) as->airtype = conversion_airtype;
 					/* override the default airport */
 					_airport_mngr.Add(id, _cur_gps.grffile->grfid, subs_id);
 				}
