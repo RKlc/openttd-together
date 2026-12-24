@@ -19,6 +19,7 @@
 #include "../progress.h"
 #include "../rev.h"
 #include "../thread.h"
+#include "../together.h"
 #include "../window_func.h"
 #include "video_driver.hpp"
 
@@ -233,5 +234,5 @@ void VideoDriver::InvalidateGameOptionsWindow()
  */
 /* static */ std::string VideoDriver::GetCaption()
 {
-	return fmt::format("OpenTTD {}", _openttd_revision);
+	return GetTogetherName();
 }

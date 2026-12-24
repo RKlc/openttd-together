@@ -28,6 +28,7 @@ enum AboutWidgets : WidgetID {
 	WID_A_WEBSITE1,       ///< URL of patchpack thread.
 	WID_A_WEBSITE2,       ///< URL of patchpack github.
 	WID_A_COPYRIGHT,      ///< Copyright string
+	WID_A_VERSION,        ///< Name and version of this edition, and of what it is built on.
 };
 
 /** Widgets of the #QueryStringWindow class. */

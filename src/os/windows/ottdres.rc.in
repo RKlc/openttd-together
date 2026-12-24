@@ -92,16 +92,16 @@ BEGIN
     BEGIN
         BLOCK "000004b0"
         BEGIN
-            VALUE "Comments", "This program is licensed under the GNU General Public License version 2.\0"
-            VALUE "CompanyName", "OpenTTD Development Team\0"
-            VALUE "FileDescription", "OpenTTD\0"
+            VALUE "Comments", "OpenTTD with JGR's Patch Pack and the px-patch, changed; not a release of their authors. This program is licensed under the GNU General Public License version 2.\0"
+            VALUE "CompanyName", "OpenTTD Together, an unofficial edition\0"
+            VALUE "FileDescription", "OpenTTD Together\0"
             VALUE "FileVersion", "${REV_VERSION}\0"
-            VALUE "InternalName", "openttd\0"
+            VALUE "InternalName", "openttd-together\0"
             VALUE "LegalCopyright", "Copyright \xA9 OpenTTD Developers 2002-${REV_YEAR}. All Rights Reserved.\0"
             VALUE "LegalTrademarks", "\0"
-            VALUE "OriginalFilename", "openttd.exe\0"
+            VALUE "OriginalFilename", "openttd-together.exe\0"
             VALUE "PrivateBuild", "\0"
-            VALUE "ProductName", "OpenTTD\0"
+            VALUE "ProductName", "OpenTTD Together\0"
             VALUE "ProductVersion", "${REV_VERSION}\0"
             VALUE "SpecialBuild", "-\0"
         END

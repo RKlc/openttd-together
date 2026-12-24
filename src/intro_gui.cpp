@@ -35,6 +35,7 @@
 #include "vehicle_base.h"
 #include "toolbar_gui.h"
 #include "toolbar_icons.h"
+#include "together.h"
 #include <regex>
 
 #include "widgets/intro_widget.h"
@@ -311,6 +312,12 @@ struct SelectGameWindow : public Window {
 		this->DrawWidgets();
 	}
 
+	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
+	{
+		if (widget == WID_SGI_CAPTION) return std::string{TOGETHER_NAME};
+		return this->Window::GetWidgetString(widget, stringid);
+	}
+
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		switch (widget) {
@@ -391,7 +398,7 @@ struct SelectGameWindow : public Window {
 };
 
 static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets = {
-	NWidget(WWT_CAPTION, Colours::Brown), SetStringTip(STR_INTRO_CAPTION),
+	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetStringTip(STR_INTRO_CAPTION),
 	NWidget(WWT_PANEL, Colours::Brown),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
 
@@ -492,6 +499,12 @@ struct TraditionalSelectGameWindow : public Window {
 		this->GetWidget<NWidgetStacked>(WID_SGI_TRANSLATION_SELECTION)->SetDisplayedPlane(missing_lang ? 0 : SZSP_NONE);
 	}
 
+	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
+	{
+		if (widget == WID_SGI_CAPTION) return std::string{TOGETHER_NAME};
+		return this->Window::GetWidgetString(widget, stringid);
+	}
+
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		switch (widget) {
@@ -583,7 +596,7 @@ struct TraditionalSelectGameWindow : public Window {
 };
 
 static constexpr NWidgetPart _nested_traditional_select_game_widgets[] = {
-	NWidget(WWT_CAPTION, Colours::Brown), SetStringTip(STR_INTRO_CAPTION_TRADITIONAL),
+	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetStringTip(STR_INTRO_CAPTION_TRADITIONAL),
 	NWidget(WWT_PANEL, Colours::Brown),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
 

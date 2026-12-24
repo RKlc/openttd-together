@@ -29,6 +29,7 @@
 #include "company_func.h"
 #include "toolbar_gui.h"
 #include "toolbar_icons.h"
+#include "together.h"
 #include "statusbar_gui.h"
 #include "linkgraph/linkgraph_gui.h"
 #include "tilehighlight_func.h"
@@ -310,7 +311,7 @@ struct MainWindow : Window
 
 			if (!_settings_client.gui.traditional_intro_menu) {
 				int text_y = this->height - GetCharacterHeight(FontSize::Normal) * 2;
-				DrawString(0, this->width - 1, text_y, STR_INTRO_VERSION, TextColour::White, {AlignmentH::Centre, AlignmentV::Middle});
+				DrawString(0, this->width - 1, text_y, fmt::format("{}, built on the PX patch and JGR's Patch Pack", GetTogetherName()), TextColour::White, {AlignmentH::Centre, AlignmentV::Middle});
 			}
 		}
 	}

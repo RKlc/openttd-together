@@ -45,6 +45,7 @@
 #include "pathfinder/water_regions.h"
 
 #include "widgets/misc_widget.h"
+#include "together.h"
 
 #include "table/control_codes.h"
 #include "table/strings.h"
@@ -400,7 +401,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_about_widgets = {
 	EndContainer(),
 	NWidget(WWT_PANEL, Colours::Grey), SetPIP(4, 2, 4),
 		NWidget(WWT_LABEL, Colours::Invalid), SetStringTip(STR_ABOUT_ORIGINAL_COPYRIGHT),
-		NWidget(WWT_LABEL, Colours::Invalid), SetStringTip(STR_ABOUT_VERSION),
+		NWidget(WWT_LABEL, Colours::Invalid, WID_A_VERSION), SetStringTip(STR_ABOUT_VERSION),
 		NWidget(WWT_FRAME, Colours::Grey), SetPadding(0, 5, 1, 5),
 			NWidget(WWT_EMPTY, Colours::Invalid, WID_A_SCROLLING_TEXT),
 		EndContainer(),
@@ -420,6 +421,19 @@ static WindowDesc _about_desc(__FILE__, __LINE__,
 );
 
 static const std::initializer_list<const std::string_view> _credits = {
+	TOGETHER_NAME,
+	"  OpenTTD with JGR's Patch Pack and the PX patch, made ready to play together:",
+	"  with repairs, a new ribbon, new menus and icons, and one package for every computer.",
+	"  It is not a release of their authors. Please do not report its faults to them.",
+	"",
+	"  PX patch: pulsexlb, https://github.com/pulsexlb/OpenTTD-patches",
+	"  JGR's Patch Pack: Jonathan G. Rennison (JGR), https://github.com/JGRennison/OpenTTD-patches",
+	"  OpenTTD: the OpenTTD team, https://www.openttd.org",
+	"  Graphics: the CZTR Team, Temporal8, and the team of OpenGFX2 High Def",
+	"  Sounds and music: OpenSFX and OpenMSX",
+	"  Letters: Overpass and Archivo Black, SIL Open Font License",
+	"  Made with Claude by Anthropic",
+	"",
 	"Original design by Chris Sawyer",
 	"Original graphics by Simon Foster",
 	"",
@@ -509,6 +523,7 @@ struct AboutWindow : public Window {
 
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
+		if (widget == WID_A_VERSION) return fmt::format("{}, built on the PX patch {} and JGR's Patch Pack", GetTogetherName(), _openttd_release_version);
 		if (widget == WID_A_WEBSITE) return "Website: https://www.openttd.org";
 		if (widget == WID_A_WEBSITE1) return "Patchpack thread: https://www.tt-forums.net/viewtopic.php?t=92910";
 		if (widget == WID_A_WEBSITE2) return "Patchpack Github: https://github.com/pulsexlb/OpenTTD-patches";

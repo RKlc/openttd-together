@@ -35,6 +35,8 @@ enum SelectGameIntroWidgets : WidgetID {
 	WID_SGI_GRF_SETTINGS,          ///< NewGRF button.
 	WID_SGI_AI_SETTINGS,           ///< AI button.
 	WID_SGI_GS_SETTINGS,           ///< Game Script button.
+
+	WID_SGI_CAPTION,               ///< Title bar.
 };
 
 #endif /* WIDGETS_INTRO_WIDGET_H */
