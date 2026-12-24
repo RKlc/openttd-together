@@ -1,0 +1,358 @@
+/*
+ * This file is part of OpenTTD.
+ * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
+ * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+/** @file newgrf_airport.cpp NewGRF handling of airports. */
+
+#include "stdafx.h"
+#include "debug.h"
+#include "timer/timer_game_calendar.h"
+#include "newgrf_spritegroup.h"
+#include "newgrf_text.h"
+#include "station_base.h"
+#include "newgrf_class_func.h"
+#include "town.h"
+#include "air.h"
+#include "table/airport_defaults.h"
+
+#include "safeguards.h"
+
+uint8_t AirportSpec::GetAirportNoise(AirType airtype) const
+{
+	/* Without a known surface there is no runway/base noise to add. */
+	if (airtype == INVALID_AIRTYPE) return this->num_aprons + this->num_helipads + this->num_heliports;
+	const AirTypeInfo *ati = GetAirTypeInfo(airtype);
+	return this->num_aprons + this->num_helipads + this->num_heliports + this->num_runways * ati->runway_noise_level + ati->base_noise_level;
+}
+
+/**
+ * Reset airport classes to their default state.
+ * This includes initialising the defaults classes with an empty
+ * entry, for standard airports.
+ */
+template <>
+/* static */ void AirportClass::InsertDefaults()
+{
+	AirportClass::Get(AirportClass::Allocate("SMAL"))->name = STR_AIRPORT_CLASS_SMALL;
+	AirportClass::Get(AirportClass::Allocate("LARG"))->name = STR_AIRPORT_CLASS_LARGE;
+	AirportClass::Get(AirportClass::Allocate("HUB_"))->name = STR_AIRPORT_CLASS_HUB;
+	AirportClass::Get(AirportClass::Allocate("HELI"))->name = STR_AIRPORT_CLASS_HELIPORTS;
+	AirportClass::Get(AirportClass::Allocate("CUST"))->name = STR_AIRPORT_CLASS_CUSTOMIZED;
+}
+
+template <>
+bool AirportClass::IsUIAvailable(uint) const
+{
+	return true;
+}
+
+/* Instantiate AirportClass. */
+template class NewGRFClass<AirportSpec, AirportClassID>;
+
+
+AirportOverrideManager _airport_mngr(NEW_AIRPORT_OFFSET, NUM_AIRPORTS, AT_INVALID);
+
+AirportSpec AirportSpec::specs[NUM_AIRPORTS]; ///< Airport specifications.
+
+/**
+ * Retrieve airport spec for the given airport. If an override is available
+ *  it is returned.
+ * @param type index of airport
+ * @return A pointer to the corresponding AirportSpec
+ */
+/* static */ const AirportSpec *AirportSpec::Get(uint8_t type)
+{
+	assert(type < lengthof(AirportSpec::specs));
+	const AirportSpec *as = &AirportSpec::specs[type];
+	if (type >= NEW_AIRPORT_OFFSET && !as->enabled) {
+		if (_airport_mngr.GetGRFID(type).Empty()) return as;
+		uint8_t subst_id = _airport_mngr.GetSubstituteID(type);
+		if (subst_id == AT_INVALID) return as;
+		as = &AirportSpec::specs[subst_id];
+	}
+	if (as->grf_prop.override_id != AT_INVALID) return &AirportSpec::specs[as->grf_prop.override_id];
+	return as;
+}
+
+/** Resolve a loaded NewGRF airport by exact identity, never by substitute or override. */
+/* static */ const AirportSpec *AirportSpec::GetByGrf(GrfID grfid, uint16_t local_id)
+{
+	if (grfid.Empty() || local_id >= NUM_AIRPORTS_PER_GRF) return nullptr;
+	const uint16_t index = _airport_mngr.GetID(local_id, grfid);
+	if (index < NEW_AIRPORT_OFFSET || index >= NUM_AIRPORTS) return nullptr;
+	const AirportSpec *spec = GetWithoutOverride(index);
+	return spec->enabled && spec->grf_prop.HasGrfFile() && spec->grf_prop.grfid == grfid && spec->grf_prop.local_id == local_id ? spec : nullptr;
+}
+
+/**
+ * Retrieve airport spec for the given airport. Even if an override is
+ *  available the base spec is returned.
+ * @param type index of airport
+ * @return A pointer to the corresponding AirportSpec
+ */
+/* static */ AirportSpec *AirportSpec::GetWithoutOverride(uint8_t type)
+{
+	assert(type < lengthof(AirportSpec::specs));
+	return &AirportSpec::specs[type];
+}
+
+/**
+ * Get the built-in air type an airport of this spec uses when it is converted into
+ * a custom airport.
+ *
+ * This is the air type the airport itself is built with, so that the converted airport
+ * keeps its surface (gravel, asphalt, water, ...). NewGRF airports are assigned one of
+ * the built-in air types when they are defined, and when such a NewGRF is no longer
+ * loaded the spec of the stock airport it substituted is used instead, so this always
+ * yields an air type whose graphics are available without the NewGRF.
+ *
+ * @return A built-in air type.
+ */
+AirType AirportSpec::GetCustomAirType() const
+{
+	/* Converted airports must never refer to an air type which is not built-in. */
+	if (this->airtype == INVALID_AIRTYPE || this->airtype >= AIRTYPE_END) return AIRTYPE_GRAVEL;
+	return this->airtype;
+}
+
+/**
+ * Check whether this airport is available to build.
+ * @param airtype the airtype to check for, or INVALID_AIRTYPE
+ *                to check against default airtype for this airport spec
+ * @return whether this airport spec is available.
+ */
+bool AirportSpec::IsAvailable(AirType air_type) const
+{
+	/* An airport without layouts cannot be built. */
+	if (this->layouts.empty()) return false;
+	if (!this->enabled) return false;
+	if (CalTime::CurYear() < this->min_year) return false;
+
+	if (air_type != INVALID_AIRTYPE) {
+		const AirTypeInfo *ati = GetAirTypeInfo(air_type);
+		assert(ati != nullptr);
+		if (ati->max_num_runways < this->num_runways) return false;
+		if (this->num_runways > 0 && ati->min_runway_length > this->min_runway_length) return false;
+
+		if (!GetAirTypeInfo(air_type)->heliport_availability) {
+			/* Check at least one layout doesn't have any heliport. */
+			bool all_have_heliport = true;
+			for (uint layout_num = 0; all_have_heliport && layout_num < this->layouts.size(); layout_num++) {
+				bool has_heliport = false;
+				uint num_tiles = this->layouts[layout_num].size_x * this->layouts[layout_num].size_y;
+				for (uint tile_num = 0; (tile_num < num_tiles) && !has_heliport; tile_num++) {
+					if (this->layouts[layout_num].tiles[tile_num].type == ATT_APRON_HELIPORT) has_heliport = true;
+				}
+				if (!has_heliport) all_have_heliport = false;
+			}
+			if (all_have_heliport) return false;
+		}
+	}
+
+	if (_settings_game.station.never_expire_airports) return true;
+	return CalTime::CurYear() <= this->max_year;
+}
+
+/**
+ * Check if the airport would be within the map bounds at the given tile.
+ * @param rotation Selected rotation. This affects airport rotation, and therefore dimensions.
+ * @param tile Top corner of the airport.
+ * @return true iff the airport would be within the map bounds at the given tile.
+ */
+bool AirportSpec::IsWithinMapBounds(uint8_t rotation, TileIndex tile, uint8_t layout) const
+{
+	uint8_t w = this->layouts[layout].size_x;
+	uint8_t h = this->layouts[layout].size_y;
+
+	if (rotation % 2 != 0) std::swap(w, h);
+
+	return TileX(tile) + w < Map::SizeX() &&
+		TileY(tile) + h < Map::SizeY();
+}
+
+/**
+ * This function initializes the airportspec array.
+ */
+void AirportSpec::ResetAirports()
+{
+	extern const AirportSpec _origin_airport_specs[NEW_AIRPORT_OFFSET];
+
+	auto insert = std::copy(std::begin(_origin_airport_specs), std::end(_origin_airport_specs), std::begin(AirportSpec::specs));
+	std::fill(insert, std::end(AirportSpec::specs), AirportSpec{});
+
+	_airport_mngr.ResetOverride();
+}
+
+/**
+ * Tie all airportspecs to their class.
+ */
+void BindAirportSpecs()
+{
+	for (int i = 0; i < NUM_AIRPORTS; i++) {
+		AirportSpec *as = AirportSpec::GetWithoutOverride(i);
+		if (as->enabled) AirportClass::Assign(as);
+	}
+}
+
+
+void AirportOverrideManager::SetEntitySpec(AirportSpec &&as)
+{
+	uint8_t airport_id = this->AddEntityID(as.grf_prop.local_id, as.grf_prop.grffile->grfid, as.grf_prop.subst_id);
+
+	if (airport_id == this->invalid_id) {
+		GrfMsg(1, "Airport.SetEntitySpec: Too many airports allocated. Ignoring.");
+		return;
+	}
+
+	AirportSpec::specs[airport_id] = std::move(as);
+
+	/* Now add the overrides. */
+	for (int i = 0; i < this->max_offset; i++) {
+		AirportSpec *overridden_as = AirportSpec::GetWithoutOverride(i);
+
+		if (this->entity_overrides[i] != AirportSpec::specs[airport_id].grf_prop.local_id || this->grfid_overrides[i] != AirportSpec::specs[airport_id].grf_prop.grffile->grfid) continue;
+
+		overridden_as->grf_prop.override_id = airport_id;
+		overridden_as->enabled = false;
+		this->entity_overrides[i] = this->invalid_id;
+		this->grfid_overrides[i] = {};
+	}
+}
+/* virtual */ uint32_t AirportScopeResolver::GetVariable(uint16_t variable, [[maybe_unused]] uint32_t parameter, GetVariableExtra &extra) const
+{
+	switch (variable) {
+		case 0x40: return this->layout;
+		case 0xF1:
+			if (!this->allow_psa && this->spec != nullptr) return this->spec->ttd_airport_type;
+			break;
+	}
+
+	if (this->st == nullptr) {
+		extra.available = false;
+		return UINT_MAX;
+	}
+
+	switch (variable) {
+		/* Get a variable from the persistent storage */
+		case 0x7C: return (this->allow_psa && this->st->airport.psa != nullptr) ? this->st->airport.psa->GetValue(parameter) : 0;
+
+		case 0xF0: return this->st->facilities.base();
+		case 0xFA: return ClampTo<uint16_t>(this->st->build_date - CalTime::DAYS_TILL_ORIGINAL_BASE_YEAR);
+	}
+
+	return this->st->GetNewGRFVariable(this->ro, variable, parameter, extra.available);
+}
+
+GrfSpecFeature AirportResolverObject::GetFeature() const
+{
+	return GrfSpecFeature::Airports;
+}
+
+uint32_t AirportResolverObject::GetDebugID() const
+{
+	return this->airport_scope.spec->grf_prop.local_id;
+}
+
+/* virtual */ uint32_t AirportScopeResolver::GetRandomBits() const
+{
+	return this->st == nullptr ? 0 : this->st->random_bits;
+}
+
+/**
+ * Store a value into the object's persistent storage.
+ * @param pos Position in the persistent storage to use.
+ * @param value Value to store.
+ */
+/* virtual */ void AirportScopeResolver::StorePSA(uint pos, int32_t value)
+{
+	if (this->st == nullptr || !this->allow_psa) return;
+
+	if (this->st->airport.psa == nullptr) {
+		/* There is no need to create a storage if the value is zero. */
+		if (value == 0) return;
+
+		/* Create storage on first modification. */
+		GrfID grfid = (this->ro.grffile != nullptr) ? this->ro.grffile->grfid : GrfID{};
+		assert(PersistentStorage::CanAllocateItem());
+		this->st->airport.psa = PersistentStorage::Create(grfid, GrfSpecFeature::Airports, this->st->airport.tile);
+	}
+	this->st->airport.psa->StoreValue(pos, value);
+}
+
+/**
+ * Get the town scope associated with a station, if it exists.
+ * On the first call, the town scope is created (if possible).
+ * @return Town scope, if available.
+ */
+TownScopeResolver *AirportResolverObject::GetTown()
+{
+	if (!this->town_scope.has_value()) {
+		Town *t = nullptr;
+		if (this->airport_scope.st != nullptr) {
+			t = this->airport_scope.st->town;
+		} else if (this->airport_scope.tile != INVALID_TILE) {
+			t = ClosestTownFromTile(this->airport_scope.tile, UINT_MAX);
+		}
+		if (t == nullptr) return nullptr;
+		this->town_scope.emplace(*this, t, this->airport_scope.st == nullptr);
+	}
+	return &*this->town_scope;
+}
+
+/**
+ * Constructor of the airport resolver.
+ * @param tile %Tile for the callback, only valid for airporttile callbacks.
+ * @param st %Station of the airport for which the callback is run, or \c nullptr for build gui.
+ * @param spec AirportSpec for which the callback is run.
+ * @param layout Layout of the airport to build.
+ * @param callback Callback ID.
+ * @param param1 First parameter (var 10) of the callback.
+ * @param param2 Second parameter (var 18) of the callback.
+ */
+AirportResolverObject::AirportResolverObject(TileIndex tile, Station *st, const AirportSpec *spec, uint8_t layout,
+		CallbackID callback, uint32_t param1, uint32_t param2)
+	: ResolverObject(spec->grf_prop.grffile, callback, param1, param2), airport_scope(*this, tile, st, spec, layout)
+{
+	this->root_spritegroup = spec->grf_prop.GetSpriteGroup(0);
+}
+
+SpriteID GetCustomAirportSprite(const AirportSpec *as, uint8_t layout)
+{
+	AirportResolverObject object(INVALID_TILE, nullptr, as, layout);
+	const ResultSpriteGroup *group = object.Resolve<ResultSpriteGroup>();
+	if (group == nullptr) return as->preview_sprite;
+
+	return group->sprite;
+}
+
+uint16_t GetAirportCallback(CallbackID callback, uint32_t param1, uint32_t param2, Station *st, TileIndex tile)
+{
+	AirportResolverObject object(tile, st, st->airport.GetSpec(), st->airport.layout, callback, param1, param2);
+	return object.ResolveCallback();
+}
+
+/**
+ * Get a custom text for the airport.
+ * @param as The airport type's specification.
+ * @param layout The layout index.
+ * @param callback The callback to call.
+ * @return The custom text.
+ */
+StringID GetAirportTextCallback(const AirportSpec *as, uint8_t layout, uint16_t callback)
+{
+	AirportResolverObject object(INVALID_TILE, nullptr, as, layout, (CallbackID)callback);
+	uint16_t cb_res = object.ResolveCallback();
+	if (cb_res == CALLBACK_FAILED || cb_res == 0x400) return STR_UNDEFINED;
+
+	// Old GRF files that provided airport layouts, provided now unneeded rotated layouts.
+	if (callback == CBID_AIRPORT_LAYOUT_NAME && as->grf_prop.grffile->grf_version <= 8) return STR_UNDEFINED;
+	if (cb_res > 0x400) {
+		ErrorUnknownCallbackResult(as->grf_prop.grffile->grfid, callback, cb_res);
+		return STR_UNDEFINED;
+	}
+
+	return GetGRFStringID(as->grf_prop.grffile, static_cast<GRFStringID>(0xD000 + cb_res));
+}

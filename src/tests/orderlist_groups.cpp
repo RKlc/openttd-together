@@ -1,0 +1,1321 @@
+/*
+ * This file is part of OpenTTD.
+ * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
+ * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
+ */
+
+/** @file orderlist_groups.cpp Tests for schedule group ownership and hierarchy. */
+
+#include "../stdafx.h"
+#include "../3rdparty/catch2/catch.hpp"
+#include "../aircraft.h"
+#include "../company_base.h"
+#include "../cargotype.h"
+#include "../passenger_forecast.h"
+#include "../passenger_journey.h"
+#include "../settings_type.h"
+#include "../company_func.h"
+#include "../network/network_type.h"
+#include "../order_backup.h"
+#include "../order_base.h"
+#include "../order_cmd.h"
+#include "../order_func.h"
+#include "../core/pool_func.hpp"
+#include "../core/backup_type.hpp"
+#include "../train.h"
+#include "../engine_base.h"
+#include "../schedule_group_gui.h"
+#include "../depot_base.h"
+#include "../linkgraph/linkgraph.h"
+#include "../linkgraph/linkgraphschedule.h"
+#include "../linkgraph/refresh.h"
+#include "../map_func.h"
+#include "../rail_map.h"
+#include "../scope.h"
+#include "../station_base.h"
+#include "../timetable.h"
+#include "../tracerestrict.h"
+#include "../waypoint_base.h"
+
+class ScheduleGroupFixture {
+protected:
+	AutoRestoreBackup<CompanyID> company_backup{_current_company, AutoRestoreBackupNoNewValueTag{}};
+	CompanyID owner;
+	ScheduleGroupFixture()
+	{
+		REQUIRE(Company::GetNumItems() == 0);
+		REQUIRE(OrderList::GetNumItems() == 0);
+		REQUIRE(Company::CanAllocateItem());
+		owner = Company::Create()->index;
+		_current_company = owner;
+	}
+	~ScheduleGroupFixture()
+	{
+		_vehicle_pool.CleanPool();
+		_orderlist_pool.CleanPool();
+		_company_pool.CleanPool();
+		ClearOrderDestinationRefcountMap();
+	}
+	Train *AttachTrain(OrderList *list)
+	{
+		Train *v = Train::Create();
+		v->SetEngine();
+		v->SetFrontEngine();
+		v->owner = owner;
+		v->orders = list;
+		list->AssignVehicle(v);
+		return v;
+	}
+	OrderList *Create(const std::string &name, OrderListID parent = OrderListID::Invalid(), bool group = true)
+	{
+		CommandCost result = CmdCreateOrderList(DoCommandFlag::Execute, name, parent, group);
+		REQUIRE(result.Succeeded());
+		return OrderList::Get(*result.GetResultData<OrderListID>());
+	}
+};
+
+TEST_CASE("Passenger tickets - an external trip is a destination even when encoded as a depot order")
+{
+	Order trip;
+	trip.MakeGoToDepot(DepotID{17}, OrderDepotTypeFlag::PartOfOrders);
+	trip.SetDepotExtraFlags(OrderDepotExtraFlag::ExternalTrip);
+	REQUIRE(trip.IsExternalTripOrder());
+	CHECK_FALSE(IsPassengerThroughDepot(trip, false));
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Passenger tickets - a through depot must agree with the forecast")
+{
+	SetupCargoForClimate(LandscapeType::Temperate);
+	const CargoType pax = GetCargoTypeByLabel(CT_PASSENGERS);
+	REQUIRE(pax != INVALID_CARGO);
+	AutoRestoreBackup stop_setting(_settings_game.vehicle.train_no_depot_temporary_stop, false);
+	OrderList *plan = Create("Depot between stations", OrderListID::Invalid(), false);
+	const StationID from{1}, to{2};
+	Order board, depot, alight;
+	board.MakeGoToStation(from);
+	depot.MakeGoToDepot(DepotID{17}, OrderDepotTypeFlag::PartOfOrders);
+	alight.MakeGoToStation(to);
+	bool through = false;
+	SECTION("Ordinary visit") { through = true; }
+	SECTION("Forced stop") { _settings_game.vehicle.train_no_depot_temporary_stop = true; }
+	SECTION("Refit") { depot.SetRefit(pax); }
+	SECTION("Service condition") { depot.SetDepotOrderType(OrderDepotTypeFlag::Service); }
+	SECTION("Halt") { depot.SetDepotActionType(ODATFB_HALT); }
+	SECTION("Sell") { depot.SetDepotActionType(ODATFB_SELL); }
+	SECTION("Unbunch") { depot.SetDepotActionType(ODATFB_UNBUNCH); }
+	plan->GetOrderVector().push_back(board);
+	plan->GetOrderVector().push_back(depot);
+	plan->GetOrderVector().push_back(alight);
+	plan->RecalculateDerivedCounters();
+	Train *train = AttachTrain(plan);
+	train->cargo_type = pax;
+	train->cargo_cap = 40;
+	train->cur_real_order_index = 0;
+	train->vehstatus.Reset(VehState::Stopped);
+	PassengerTicket ticket;
+	ticket.train = train->index;
+	ticket.schedule = plan->index;
+	ticket.call = 0;
+	ticket.visit = 1;
+	ticket.alight = to;
+	PassengerBoarding boarding(from);
+	const auto step = CapturePassengerForecastStep(depot, pax, 1, _settings_game.vehicle.train_no_depot_temporary_stop);
+	CHECK((step.action == PassengerForecastStep::Action::Move) == through);
+	CHECK(boarding.IsTicketValid(ticket, to) == through);
+	CHECK(boarding.IsTicketValid(ticket, to) == through); // Next coach, cached ride.
+	CHECK(CanContinuePassengerLeg(*train, to, pax) == through);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Passenger loading - consecutive coaches share a queue without taking another service's passengers")
+{
+	SetupCargoForClimate(LandscapeType::Temperate);
+	const CargoType pax = GetCargoTypeByLabel(CT_PASSENGERS);
+	REQUIRE(pax != INVALID_CARGO);
+	AutoRestoreBackup tickets(_settings_game.linkgraph.passenger_ticketing, true);
+	AutoRestoreBackup distribution(_settings_game.linkgraph.distribution_per_cargo[pax], DistributionType::Symmetric);
+	AutoRestoreBackup fares(_settings_game.linkgraph.passenger_through_fares, false);
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] {
+		PassengerServices::ClearTickTimetable();
+		_vehicle_pool.CleanPool();
+		_station_pool.CleanPool();
+		_cargopacket_pool.CleanPool();
+		DeallocateMap();
+	});
+	Station *station = Station::Create(TileXY(10, 10));
+	station->facilities.Set(StationFacility::Train);
+	station->owner = owner;
+	const StationID via = Station::Create(TileXY(12, 10))->index;
+	const StationID to = Station::Create(TileXY(15, 10))->index;
+	Train *front = Train::Create();
+	front->SetEngine();
+	front->SetFrontEngine();
+	Train *rear = Train::Create();
+	rear->SetWagon();
+	front->SetNext(rear);
+	front->owner = rear->owner = owner;
+	front->cargo_type = rear->cargo_type = pax;
+	front->cargo_cap = 2;
+	rear->cargo_cap = 8;
+
+	auto &queue = station->goods[pax].CreateData().cargo;
+	auto wait = [&](StationID hop, uint16_t count, PassengerTicket ticket) {
+		auto *packet = CargoPacket::Create(count, uint16_t{0}, station->index, station->xy, Money{0});
+		packet->passenger_destination = to;
+		packet->SetPassengerTicket(std::move(ticket));
+		queue.Append(packet, hop);
+		return packet;
+	};
+	PassengerTicket booked, pending;
+	booked.train = Train::Create()->index;
+	pending.rebooking = PassengerRebooking::Connection;
+	auto *wrong_hop = wait(via, 1, {});
+	auto *reserved = wait(to, 3, booked);
+	auto *transfer = wait(to, 4, pending);
+	wait(to, 5, {});
+
+	const std::array<StationID, 1> next{to};
+	PassengerBoarding boarding(station->index);
+	std::optional<StationCargoList::Iterator> cursor;
+	boarding.load_cursor = &cursor;
+	REQUIRE(queue.Load(front->cargo_cap, &front->cargo, next, station->xy, front, &boarding) == 2);
+	CHECK(queue.AvailableCount() == 11);
+	REQUIRE(queue.Load(rear->cargo_cap, &rear->cargo, next, station->xy, rear, &boarding) == 3);
+	CHECK(front->cargo.StoredCount() == 2);
+	CHECK(rear->cargo.StoredCount() == 3);
+	CHECK(queue.AvailableCount() == 8);
+	CHECK(queue.ReservedCount() == 0);
+	CHECK(wrong_hop->Count() == 1);
+	CHECK(reserved->ticket.train == booked.train);
+	CHECK(transfer->ticket.rebooking == pending.rebooking);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Passenger tickets - shared plans distinguish repeated stops with capacity only in the rear")
+{
+	const bool timed = GENERATE(false, true);
+	SetupCargoForClimate(LandscapeType::Temperate);
+	const CargoType pax = GetCargoTypeByLabel(CT_PASSENGERS);
+	REQUIRE(pax != INVALID_CARGO);
+	AutoRestoreBackup fares(_settings_game.linkgraph.passenger_through_fares, false);
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] {
+		PassengerServices::ClearTickTimetable();
+		_vehicle_pool.CleanPool();
+		_station_pool.CleanPool();
+		_cargopacket_pool.CleanPool();
+		DeallocateMap();
+	});
+	Station *from = Station::Create(TileXY(10, 10));
+	Station *first = Station::Create(TileXY(15, 10));
+	Station *second = Station::Create(TileXY(20, 10));
+	OrderList *plan = Create("Repeated platform", OrderListID::Invalid(), false);
+	for (Station *st : {from, first, from, second}) {
+		st->owner = owner;
+		st->facilities.Set(StationFacility::Train);
+		Order order;
+		order.MakeGoToStation(st->index);
+		if (timed) {
+			order.SetTravelTime(20);
+			order.SetTravelTimetabled(true);
+		}
+		plan->GetOrderVector().push_back(order);
+	}
+	plan->RecalculateDerivedCounters();
+	for (uint i = 0; i < 3; ++i) {
+		Train *engine = AttachTrain(plan);
+		engine->vehstatus.Reset(VehState::Stopped);
+		engine->cur_real_order_index = 0;
+		engine->cargo_cap = 0;
+		Train *coach = Train::Create();
+		coach->SetWagon();
+		coach->owner = owner;
+		coach->cargo_type = pax;
+		coach->cargo_cap = 20;
+		engine->SetNext(coach);
+	}
+	auto *packet = CargoPacket::Create(uint16_t{1}, uint16_t{0}, from->index, from->xy, Money{0});
+	packet->passenger_destination = second->index;
+	from->goods[pax].CreateData().cargo.Append(packet, second->index);
+	PassengerServices::ClearTickTimetable();
+	PassengerServices services;
+	const auto outbound = services.Choose(from->index, first->index);
+	const auto returning = services.Choose(from->index, second->index);
+	REQUIRE(outbound.train != VehicleID::Invalid());
+	REQUIRE(returning.train != VehicleID::Invalid());
+	CHECK(outbound.board_order == 0);
+	CHECK(returning.board_order == 2);
+	CHECK(returning.schedule == plan->index);
+	const auto leg = services.Choose(from->index, second->index, nullptr, true);
+	CHECK(leg.train != VehicleID::Invalid());
+	CHECK(leg.board_order == 2);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Schedule groups - hierarchy and command preflight")
+{
+	OrderList *root = Create("Root");
+	OrderList *child = Create("Child", root->index);
+	OrderList *schedule = Create("Schedule", child->index, false);
+	CHECK(AreScheduleGroupsValid());
+	CHECK_FALSE(root->IsVisibleToCompany(owner)); // Folders must never appear as executable schedules.
+	CHECK(schedule->IsVisibleToCompany(owner));
+	CHECK(CmdMoveOrderListToGroup({}, root->index, child->index).Failed());
+	CHECK(CmdMoveOrderListToGroup({}, root->index, root->index).Failed());
+	CHECK(CmdMoveOrderListToGroup({}, schedule->index, root->index).Succeeded());
+	CHECK(schedule->GetScheduleGroup() == child->index); // Preflight must not mutate state.
+	CHECK(CmdMoveOrderListToGroup(DoCommandFlag::Execute, schedule->index, root->index).Succeeded());
+	CHECK(schedule->GetScheduleGroup() == root->index);
+	CHECK(CmdSetOrderListPublic(DoCommandFlag::Execute, root->index, true).Failed());
+	CHECK(CmdCreateOrderList({}, "Bad parent", schedule->index, true).Failed());
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Schedule groups - destination cache rebuilds after public schedule changes")
+{
+	OrderList *schedule = Create("Shared public schedule", OrderListID::Invalid(), false);
+	schedule->SetPublic(true);
+	Order station_order;
+	station_order.MakeGoToStation(StationID{123});
+	schedule->GetOrderVector().push_back(station_order);
+	schedule->RecalculateDerivedCounters();
+	auto attach = [&](CompanyID company) {
+		REQUIRE(Train::CanAllocateItem());
+		Train *v = Train::Create();
+		v->SetEngine();
+		v->SetFrontEngine();
+		v->owner = company;
+		v->orders = schedule;
+		schedule->AssignVehicle(v);
+		return v;
+	};
+	Train *a = attach(owner);
+	attach(owner);
+	REQUIRE(Company::CanAllocateItem());
+	CompanyID foreign = Company::Create()->index;
+	Train *b = attach(foreign);
+	std::map<CompanyID, uint32_t> counts;
+	IterateOrderRefcountMapForDestinationID(StationID{123}, [&](CompanyID company, OrderType, VehicleType, uint32_t count) { counts[company] += count; return true; });
+	CHECK(_order_destination_refcount_map_valid);
+	CHECK(counts[owner] == 1); // Count the shared schedule once per company/type.
+	CHECK(counts[foreign] == 1);
+	b->RemoveFromShared();
+	b->orders = nullptr;
+	counts.clear();
+	IterateOrderRefcountMapForDestinationID(StationID{123}, [&](CompanyID company, OrderType, VehicleType, uint32_t count) { counts[company] += count; return true; });
+	CHECK(counts[owner] == 1);
+	CHECK(counts[foreign] == 0);
+	schedule->DeleteOrderAt(0);
+	CHECK_FALSE(_order_destination_refcount_map_valid);
+	bool found = false;
+	IterateOrderRefcountMapForDestinationID(StationID{123}, [&](CompanyID, OrderType, VehicleType, uint32_t) { found = true; return false; });
+	CHECK_FALSE(found);
+	CHECK(a->orders == schedule);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Decouple marker and coupling wait do not block timetable completion")
+{
+	OrderList *schedule = Create("Timetabled split", OrderListID::Invalid(), false);
+	Order station;
+	station.MakeGoToStation(StationID{123});
+	station.SetTravelTime(50);
+	station.SetWaitTime(10);
+	station.SetTravelTimetabled(true);
+	station.SetWaitTimetabled(true);
+	schedule->GetOrderVector().push_back(station);
+	Order decouple;
+	decouple.MakeDecouple();
+	schedule->GetOrderVector().push_back(decouple);
+	Order wait;
+	wait.MakeWaitCouple();
+	schedule->GetOrderVector().push_back(wait);
+	schedule->RecalculateDerivedCounters();
+	CHECK(schedule->IsCompleteTimetable());
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Schedule groups - deletion preserves schedules and subgroups")
+{
+	OrderList *root = Create("Root");
+	OrderList *child = Create("Child", root->index);
+	OrderList *grandchild = Create("Grandchild", child->index);
+	OrderList *schedule = Create("Schedule", child->index, false);
+	OrderListID deleted = child->index;
+	REQUIRE(CmdDeleteOrderList(DoCommandFlag::Execute, deleted).Succeeded());
+	CHECK_FALSE(OrderList::IsValidID(deleted));
+	CHECK(grandchild->GetScheduleGroup() == root->index);
+	CHECK(schedule->GetScheduleGroup() == root->index);
+	CHECK(AreScheduleGroupsValid());
+	REQUIRE(CmdMoveOrderListToGroup(DoCommandFlag::Execute, schedule->index, OrderListID::Invalid()).Succeeded());
+	CHECK(schedule->GetScheduleGroup() == OrderListID::Invalid());
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Schedule groups - ownership and malformed loaded hierarchies")
+{
+	OrderList *root = Create("Root");
+	OrderList *child = Create("Child", root->index);
+	REQUIRE(Company::CanAllocateItem());
+	_current_company = Company::Create()->index;
+	OrderList *foreign = Create("Foreign");
+	CHECK(CmdCreateOrderList({}, "Cross-company", root->index, true).Failed());
+	CHECK(CmdRenameOrderList(DoCommandFlag::Execute, root->index, "Stolen").Failed());
+	CHECK(CmdMoveOrderListToGroup(DoCommandFlag::Execute, foreign->index, root->index).Failed());
+	CHECK(CmdDeleteOrderList(DoCommandFlag::Execute, root->index).Failed());
+	root->SetScheduleGroup(child->index);
+	CHECK_FALSE(AreScheduleGroupsValid());
+	root->SetScheduleGroup(OrderListID::Invalid());
+	child->SetScheduleGroup(foreign->index);
+	CHECK_FALSE(AreScheduleGroupsValid());
+	child->SetScheduleGroup(OrderListID(63999));
+	CHECK_FALSE(AreScheduleGroupsValid());
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Schedule groups - public schedules keep foreign ancestors")
+{
+	OrderList *root = Create("Root");
+	OrderList *child = Create("Child", root->index);
+	OrderList *public_schedule = Create("Public", child->index, false);
+	OrderList *private_schedule = Create("Private", child->index, false);
+	OrderList *private_group = Create("Private group");
+	public_schedule->SetPublic(true);
+	CompanyID other = Company::Create()->index;
+	const auto tree = GetVisibleScheduleTree(other);
+	REQUIRE(tree.size() == 3);
+	CHECK(tree[0].order_list == root);
+	CHECK(tree[0].depth == 0);
+	CHECK(tree[1].order_list == child);
+	CHECK(tree[1].depth == 1);
+	CHECK(tree[2].order_list == public_schedule);
+	CHECK(tree[2].depth == 2);
+	const auto own = GetVisibleScheduleEntries(owner);
+	CHECK(own.contains(private_schedule->index));
+	CHECK(own.contains(private_group->index));
+	CHECK_FALSE(root->IsVisibleToCompany(other));
+	CHECK_FALSE(private_schedule->IsVisibleToCompany(other));
+	CHECK(CmdMoveOrderListToGroup({}, public_schedule->index, root->index).Succeeded());
+	std::set<OrderListID> collapsed{root->index};
+	CHECK(GetVisibleScheduleTree(other, nullptr, &collapsed).size() == 1);
+	std::set<OrderListID> matches{root->index, child->index, public_schedule->index};
+	CHECK(GetVisibleScheduleTree(other, &matches).size() == 3);
+	public_schedule->SetPublic(false);
+	CHECK(GetVisibleScheduleTree(other).empty());
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Couple - speed filter commands validate and update shared current orders")
+{
+	OrderList *schedule = Create("Speed filtered coupling", OrderListID::Invalid(), false);
+	Order couple;
+	couple.MakeGoToCouple();
+	schedule->GetOrderVector().push_back(couple);
+	schedule->RecalculateDerivedCounters();
+	std::array<Train *, 2> trains;
+	for (Train *&train : trains) {
+		REQUIRE(Train::CanAllocateItem());
+		train = Train::Create();
+		train->SetEngine();
+		train->SetFrontEngine();
+		train->owner = owner;
+		train->orders = schedule;
+		schedule->AssignVehicle(train);
+		train->current_order = couple;
+	}
+	for (ModifyOrderFlags flag : {MOF_COUPLE_REJECT_SLOWER, MOF_COUPLE_REJECT_FASTER}) {
+		CHECK(CmdModifyOrder({}, OrderTargetType::OrderList, schedule->index.base(), 0, flag, 1, INVALID_CARGO, {}).Succeeded());
+		CHECK_FALSE(schedule->GetOrderAt(0)->GetCoupleRejectSlower());
+		CHECK_FALSE(schedule->GetOrderAt(0)->GetCoupleRejectFaster());
+		CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, flag, 2, INVALID_CARGO, {}).Failed());
+	}
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_COUPLE_REJECT_SLOWER, 1, INVALID_CARGO, {}).Succeeded());
+	for (Train *train : trains) {
+		CHECK(train->current_order.GetCoupleRejectSlower());
+		CHECK_FALSE(train->current_order.GetCoupleRejectFaster());
+	}
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::Vehicle, trains[0]->index.base(), 0, MOF_COUPLE_REJECT_FASTER, 1, INVALID_CARGO, {}).Succeeded());
+	CHECK(schedule->GetOrderAt(0)->GetCoupleRejectSlower());
+	CHECK(schedule->GetOrderAt(0)->GetCoupleRejectFaster());
+	for (Train *train : trains) {
+		CHECK(train->current_order.GetCoupleRejectSlower());
+		CHECK(train->current_order.GetCoupleRejectFaster());
+	}
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_COUPLE_REJECT_SLOWER, 0, INVALID_CARGO, {}).Succeeded());
+	for (Train *train : trains) {
+		CHECK_FALSE(train->current_order.GetCoupleRejectSlower());
+		CHECK(train->current_order.GetCoupleRejectFaster());
+	}
+	for (ModifyOrderFlags flag : {MOF_COUPLE_SPEED_COMPARATOR1, MOF_COUPLE_SPEED_COMPARATOR2}) {
+		CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, flag, 7, INVALID_CARGO, {}).Failed());
+	}
+	CHECK(CmdModifyOrder({}, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_COUPLE_SPEED_VALUE1, 80, static_cast<CargoType>(1), {}).Succeeded());
+	CHECK(schedule->GetOrderAt(0)->GetCoupleSpeedValue(0) == 0);
+	for (auto [flag, value] : {std::pair{MOF_COUPLE_SPEED_COMPARATOR1, 6}, std::pair{MOF_COUPLE_SPEED_VALUE1, 80}, std::pair{MOF_COUPLE_SPEED_COMPARATOR2, 4}, std::pair{MOF_COUPLE_SPEED_VALUE2, 120}}) {
+		CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, flag, value, (flag == MOF_COUPLE_SPEED_VALUE1 || flag == MOF_COUPLE_SPEED_VALUE2) ? static_cast<CargoType>(1) : INVALID_CARGO, {}).Succeeded());
+	}
+	for (Train *train : trains) {
+		CHECK(train->current_order.GetCoupleSpeedComparator(0) == 6);
+		CHECK(train->current_order.GetCoupleSpeedValue(0) == 80);
+		CHECK(train->current_order.GetCoupleSpeedComparator(1) == 4);
+		CHECK(train->current_order.GetCoupleSpeedValue(1) == 120);
+		CHECK(train->current_order.GetCoupleSpeedUnit(0) == 1);
+		CHECK(train->current_order.GetCoupleSpeedUnit(1) == 1);
+	}
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::Vehicle, trains[0]->index.base(), 0, MOF_COUPLE_SPEED_VALUE2, 65535, static_cast<CargoType>(1), {}).Succeeded());
+	for (Train *train : trains) CHECK(train->current_order.GetCoupleSpeedValue(1) == 65535);
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_COUPLE_SPEED_VALUE1, 75, static_cast<CargoType>(6), {}).Failed());
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_COUPLE_SPEED_VALUE1, 75, static_cast<CargoType>(0), {}).Succeeded());
+	for (Train *train : trains) {
+		CHECK(train->current_order.GetCoupleSpeedValue(0) == 75);
+		CHECK(train->current_order.GetCoupleSpeedUnit(0) == 0);
+	}
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_WAIT_COUPLE_POWER_MODE, 1, INVALID_CARGO, {}).Failed());
+	schedule->GetOrderAt(0)->MakeWaitCouple();
+	for (Train *train : trains) train->current_order = *schedule->GetOrderAt(0);
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_WAIT_COUPLE_POWER_MODE, 4, INVALID_CARGO, {}).Failed());
+	REQUIRE(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_WAIT_COUPLE_POWER_MODE, 2, INVALID_CARGO, {}).Succeeded());
+	REQUIRE(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::Vehicle, trains[0]->index.base(), 0, MOF_WAIT_COUPLE_POWER_VALUE, 4200, INVALID_CARGO, {}).Succeeded());
+	for (Train *train : trains) {
+		CHECK(train->current_order.GetWaitCouplePowerMode() == WaitCouplePowerMode::Less);
+		CHECK(train->current_order.GetWaitCouplePowerValue() == 4200);
+	}
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::OrderList, schedule->index.base(), 0, MOF_COUPLE_REJECT_FASTER, 1, INVALID_CARGO, {}).Failed());
+}
+
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Decouple - moving shared trains survive order vector reallocation")
+{
+	const bool edit_list = GENERATE(false, true);
+	OrderList *schedule = Create("Moving split", OrderListID::Invalid(), false);
+	Order station;
+	station.MakeGoToStation(StationID{123});
+	schedule->GetOrderVector() = std::vector<Order>{station};
+	schedule->RecalculateDerivedCounters();
+	std::array<Train *, 2> trains;
+	for (Train *&train : trains) {
+		train = Train::Create();
+		train->SetEngine();
+		train->SetFrontEngine();
+		train->owner = owner;
+		train->orders = schedule;
+		schedule->AssignVehicle(train);
+		train->current_order = station;
+		train->cur_real_order_index = train->cur_implicit_order_index = 0;
+		train->cur_speed = 80;
+	}
+	const auto target = edit_list ? OrderTargetType::OrderList : OrderTargetType::Vehicle;
+	const uint32_t id = edit_list ? schedule->index.base() : trains[0]->index.base();
+	const Order *old_address = schedule->GetOrderAt(0);
+	REQUIRE(schedule->GetOrderVector().capacity() == 1);
+	CHECK(CmdModifyOrder({}, target, id, 0, MOF_DECOUPLE, 1, static_cast<CargoType>(0), {}).Succeeded());
+	CHECK(schedule->GetNumOrders() == 1);
+	CHECK(schedule->GetOrderAt(0)->GetDecouple() == ODF_NOTHING);
+	REQUIRE(CmdModifyOrder(DoCommandFlag::Execute, target, id, 0, MOF_DECOUPLE, 1, static_cast<CargoType>(0), {}).Succeeded());
+	REQUIRE(schedule->GetNumOrders() == 2);
+	CHECK(schedule->GetOrderAt(0) != old_address);
+	CHECK(schedule->GetOrderAt(0)->GetDecouple() == ODF_DECOUPLE);
+	CHECK(schedule->GetOrderAt(1)->IsType(OT_DECOUPLE));
+	for (Train *train : trains) {
+		CHECK(train->current_order.IsType(OT_GOTO_STATION));
+		CHECK(train->current_order.GetDecouple() == ODF_DECOUPLE);
+		CHECK(train->cur_real_order_index == 0);
+		CHECK(train->cur_implicit_order_index == 0);
+		CHECK(train->cur_speed == 80);
+	}
+	REQUIRE(CmdModifyOrder(DoCommandFlag::Execute, target, id, 0, MOF_DECOUPLE, 0, static_cast<CargoType>(0), {}).Succeeded());
+	CHECK(schedule->GetNumOrders() == 1);
+	for (Train *train : trains) CHECK(train->current_order.GetDecouple() == ODF_NOTHING);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Decouple - insertion failure leaves station and active order unchanged")
+{
+	const bool edit_list = GENERATE(false, true);
+	OrderList *schedule = Create("Full split", OrderListID::Invalid(), false);
+	Order station;
+	station.MakeGoToStation(StationID{123});
+	schedule->GetOrderVector().assign(MAX_VEH_ORDER_ID, station);
+	schedule->RecalculateDerivedCounters();
+	Train *train = Train::Create();
+	train->SetEngine();
+	train->SetFrontEngine();
+	train->owner = owner;
+	train->orders = schedule;
+	schedule->AssignVehicle(train);
+	train->current_order = station;
+	const auto target = edit_list ? OrderTargetType::OrderList : OrderTargetType::Vehicle;
+	const uint32_t id = edit_list ? schedule->index.base() : train->index.base();
+	for (DoCommandFlags flags : {DoCommandFlags{}, DoCommandFlags{DoCommandFlag::Execute}}) {
+		CHECK(CmdModifyOrder(flags, target, id, 0, MOF_DECOUPLE, 1, static_cast<CargoType>(0), {}).Failed());
+		CHECK(schedule->GetNumOrders() == MAX_VEH_ORDER_ID);
+		CHECK(schedule->GetOrderAt(0)->GetDecouple() == ODF_NOTHING);
+		CHECK(train->current_order.GetDecouple() == ODF_NOTHING);
+	}
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Decouple - disabling a missing marker preserves other orders and sharing")
+{
+	const bool has_successor = GENERATE(false, true);
+	OrderList *schedule = Create("Legacy split", OrderListID::Invalid(), false);
+	Order station;
+	station.MakeGoToStation(StationID{123});
+	station.SetDecouple(ODF_DECOUPLE);
+	schedule->GetOrderVector().push_back(station);
+	if (has_successor) schedule->GetOrderVector().push_back(station);
+	schedule->RecalculateDerivedCounters();
+	Train *train = Train::Create();
+	train->SetEngine();
+	train->SetFrontEngine();
+	train->owner = owner;
+	train->orders = schedule;
+	schedule->AssignVehicle(train);
+	train->current_order = station;
+	CHECK(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::Vehicle, train->index.base(), 0, MOF_DECOUPLE, 2, static_cast<CargoType>(0), {}).Failed());
+	REQUIRE(CmdModifyOrder(DoCommandFlag::Execute, OrderTargetType::Vehicle, train->index.base(), 0, MOF_DECOUPLE, 0, static_cast<CargoType>(0), {}).Succeeded());
+	CHECK(train->orders == schedule);
+	CHECK(schedule->GetNumOrders() == (has_successor ? 2 : 1));
+	CHECK(schedule->GetOrderAt(0)->GetDecouple() == ODF_NOTHING);
+	if (has_successor) CHECK(schedule->GetOrderAt(1)->GetDecouple() == ODF_DECOUPLE);
+}
+
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Couple - speed bound sources switch atomically and synchronise active orders")
+{
+	const bool edit_list = GENERATE(false, true);
+	OrderList *schedule = Create("Speed bounds", OrderListID::Invalid(), false);
+	Order couple;
+	couple.MakeGoToCouple();
+	couple.SetCoupleSpeedValue(0, 80);
+	couple.SetCoupleSpeedValue(1, 120);
+	couple.SetCoupleSpeedUnit(0, 0);
+	schedule->GetOrderVector().push_back(couple);
+	schedule->RecalculateDerivedCounters();
+	std::array<Train *, 2> trains;
+	for (Train *&train : trains) {
+		train = Train::Create();
+		train->SetEngine();
+		train->SetFrontEngine();
+		train->owner = owner;
+		train->orders = schedule;
+		schedule->AssignVehicle(train);
+		train->current_order = couple;
+	}
+	const auto target = edit_list ? OrderTargetType::OrderList : OrderTargetType::Vehicle;
+	const uint32_t id = edit_list ? schedule->index.base() : trains[0]->index.base();
+	for (uint row = 0; row < 2; row++) {
+		const ModifyOrderFlags mof = row == 0 ? MOF_COUPLE_SPEED_MIN_MODE : MOF_COUPLE_SPEED_MAX_MODE;
+		for (CoupleSpeedBoundMode mode : {CoupleSpeedBoundMode::OwnMax, CoupleSpeedBoundMode::Manual, CoupleSpeedBoundMode::Disabled}) {
+			const auto before = schedule->GetOrderAt(0)->GetCoupleSpeedBoundMode(row);
+			CHECK(CmdModifyOrder({}, target, id, 0, mof, to_underlying(mode), INVALID_CARGO, {}).Succeeded());
+			CHECK(schedule->GetOrderAt(0)->GetCoupleSpeedBoundMode(row) == before);
+			REQUIRE(CmdModifyOrder(DoCommandFlag::Execute, target, id, 0, mof, to_underlying(mode), INVALID_CARGO, {}).Succeeded());
+			for (const Order *order : {schedule->GetOrderAt(0), &trains[0]->current_order, &trains[1]->current_order}) {
+				CHECK(order->GetCoupleSpeedBoundMode(row) == mode);
+				CHECK(order->GetCoupleSpeedComparator(row) == (mode == CoupleSpeedBoundMode::Manual ? to_underlying(row == 0 ? OrderConditionComparator::MoreThanOrEqual : OrderConditionComparator::LessThanOrEqual) + 1 : 0));
+				CHECK((row == 0 ? order->GetCoupleRejectFaster() : order->GetCoupleRejectSlower()) == (mode == CoupleSpeedBoundMode::OwnMax));
+				CHECK(order->GetCoupleSpeedBoundMode(1 - row) == CoupleSpeedBoundMode::Disabled);
+				CHECK(order->GetCoupleSpeedValue(0) == 80);
+				CHECK(order->GetCoupleSpeedValue(1) == 120);
+				CHECK(order->GetCoupleSpeedUnit(0) == 0);
+			}
+		}
+		CHECK(CmdModifyOrder(DoCommandFlag::Execute, target, id, 0, mof, 3, INVALID_CARGO, {}).Failed());
+	}
+	Order legacy;
+	legacy.MakeGoToCouple();
+	legacy.SetCoupleSpeedComparator(0, 2); // Existing not-equal criteria remain unchanged until edited.
+	CHECK(legacy.GetCoupleSpeedBoundMode(0) == CoupleSpeedBoundMode::Manual);
+	CHECK(legacy.GetCoupleSpeedComparator(0) == 2);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Independent timetable condition edits use their order list")
+{
+	OrderList *list = Create("Independent conditions", OrderListID::Invalid(), false);
+	Order condition;
+	condition.MakeConditional(1);
+	Order station;
+	station.MakeGoToStation(StationID{123});
+	list->GetOrderVector() = {condition, station, station};
+	list->RecalculateDerivedCounters();
+	auto modify = [&](DoCommandFlags flags, ModifyOrderFlags change, uint16_t value) {
+		return CmdModifyOrder(flags, OrderTargetType::OrderList, list->index.base(), 0, change, value, INVALID_CARGO, {});
+	};
+	CHECK(modify({}, MOF_COND_DESTINATION, 2).Succeeded());
+	CHECK(list->GetOrderAt(0)->GetConditionSkipToOrder() == 1);
+	CHECK(modify({}, MOF_COND_DESTINATION, 0).Failed());
+	CHECK(modify(DoCommandFlag::Execute, MOF_COND_DESTINATION, 3).Failed());
+	REQUIRE(modify(DoCommandFlag::Execute, MOF_COND_DESTINATION, 2).Succeeded());
+	CHECK(list->GetOrderAt(0)->GetConditionSkipToOrder() == 2);
+
+	auto cleanup = scope_guard([] { _tracerestrictslot_pool.CleanPool(); });
+	TraceRestrictSlot *slot = TraceRestrictSlot::Create(owner, VehicleType::Train);
+	REQUIRE(modify(DoCommandFlag::Execute, MOF_COND_VARIABLE, to_underlying(OrderConditionVariable::SlotOccupancy)).Succeeded());
+	REQUIRE(modify(DoCommandFlag::Execute, MOF_COND_VALUE, slot->index.base()).Succeeded());
+	REQUIRE(modify(DoCommandFlag::Execute, MOF_COND_VARIABLE, to_underlying(OrderConditionVariable::VehicleInSlot)).Succeeded());
+	CHECK(list->GetOrderAt(0)->GetXData() == slot->index);
+	REQUIRE(modify(DoCommandFlag::Execute, MOF_COND_VALUE, slot->index.base()).Succeeded());
+	CHECK(list->GetOrderAt(0)->GetXData() == slot->index);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Station removal fixes dormant lists, jumps and suspended resume positions")
+{
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); _station_pool.CleanPool(); DeallocateMap(); });
+	const StationID removed{123};
+	Order station;
+	station.MakeGoToStation(removed);
+	station.SetWaitTime(10);
+	station.SetWaitTimetabled(true);
+	station.SetTravelTime(20);
+	station.SetTravelTimetabled(true);
+	Order survivor;
+	survivor.MakeGoToStation(StationID{124});
+	Order implicit;
+	implicit.MakeImplicit(removed);
+	Order condition;
+	condition.MakeConditional(2);
+	condition.SetConditionVariable(OrderConditionVariable::CargoWaitingAmount);
+	condition.SetConditionStationID(removed);
+	condition.SetConditionViaStationID(removed);
+	Order jump_to_deleted;
+	jump_to_deleted.MakeConditional(1);
+	jump_to_deleted.SetConditionVariable(OrderConditionVariable::Unconditionally);
+
+	OrderList *active = Create("Detour", OrderListID::Invalid(), false);
+	active->GetOrderVector() = {survivor};
+	active->RecalculateDerivedCounters();
+	OrderList *home = OrderList::Create();
+	home->GetOrderVector() = {condition, implicit, survivor, station, jump_to_deleted};
+	home->RecalculateDerivedCounters();
+	OrderList *unattached = Create("Unattached detour", OrderListID::Invalid(), false);
+	unattached->GetOrderVector() = {condition, implicit, survivor, station, jump_to_deleted};
+	unattached->RecalculateDerivedCounters();
+
+	Train *v = AttachTrain(active);
+	v->primary_order = home->index;
+	v->primary_order_index = 2;
+	v->execute_schedule_stack.push_back(home->index.base() | (uint32_t{3} << 16));
+	v->execute_schedule_stack.push_back(unattached->index.base() | (uint32_t{1} << 16));
+	v->current_order = condition;
+	Train *other = AttachTrain(active);
+	other->current_order = station;
+	REQUIRE(v->IsExecutingSchedule());
+	REQUIRE(home->GetFirstSharedVehicle() == nullptr);
+
+	RemoveOrderFromAllVehicles(OT_GOTO_STATION, removed);
+	REQUIRE(Station::CreateAtIndex(removed, TileXY(10, 10))->index == removed);
+	for (const OrderList *list : {home, unattached}) {
+		REQUIRE(list->GetNumOrders() == 4);
+		CHECK(list->GetOrderAt(0)->GetConditionSkipToOrder() == 1);
+		CHECK(list->GetOrderAt(0)->GetConditionStationID() == StationID::Invalid());
+		CHECK(list->GetOrderAt(0)->HasConditionViaStation());
+		CHECK(list->GetOrderAt(0)->GetConditionViaStationID() == StationID::Invalid());
+		CHECK(list->GetOrderAt(1)->GetDestination() == survivor.GetDestination());
+		CHECK(list->GetOrderAt(2)->IsType(OT_DUMMY));
+		CHECK(list->GetOrderAt(2)->GetWaitTime() == 0);
+		CHECK(list->GetOrderAt(2)->GetTimetabledTravel() == 20);
+		CHECK(list->GetTotalDuration() == 20);
+		CHECK(list->GetOrderAt(3)->GetConditionSkipToOrder() == 1);
+	}
+	CHECK(v->current_order.GetConditionStationID() == StationID::Invalid());
+	CHECK(v->current_order.GetConditionViaStationID() == StationID::Invalid());
+	/* Even when the tested station is valid, an invalid via must not match
+	 * the empty/unrouted cargo bucket (the default comparison is equal to 0). */
+	Order via_only = v->current_order;
+	via_only.SetConditionStationID(removed);
+	CHECK(ProcessConditionalOrder(&via_only, v, PCO_DEFERRED) == INVALID_VEH_ORDER_ID);
+	v->cargo_type = static_cast<CargoType>(0);
+	v->cargo_cap = 10;
+	via_only.SetConditionVariable(OrderConditionVariable::CargoWaitingAmountPercentage);
+	CHECK(ProcessConditionalOrder(&via_only, v, PCO_DEFERRED) == INVALID_VEH_ORDER_ID);
+	CHECK(other->current_order.IsType(OT_DUMMY));
+	CHECK(v->primary_order_index == 1);
+	REQUIRE(v->execute_schedule_stack.size() == 2);
+	CHECK((v->execute_schedule_stack[0] >> 16) == 2);
+	CHECK((v->execute_schedule_stack[1] >> 16) == 1);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "PBS order lookahead leaves an executed schedule and its shared chain intact")
+{
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); _station_pool.CleanPool(); DeallocateMap(); });
+	const StationID unavailable{123};
+	if (GENERATE(false, true)) Station::CreateAtIndex(unavailable, TileXY(10, 10)); // Station, but no rail facilities.
+	Order reached;
+	reached.MakeGoToStation(StationID{124});
+	Order missing;
+	missing.MakeGoToStation(unavailable);
+	OrderList *detour = Create("Shared detour", OrderListID::Invalid(), false);
+	detour->GetOrderVector() = {reached, missing};
+	detour->RecalculateDerivedCounters();
+	OrderList *home = OrderList::Create();
+	home->GetOrderVector() = {reached};
+	home->RecalculateDerivedCounters();
+	Train *v = AttachTrain(detour);
+	Train *peer = AttachTrain(detour);
+	v->primary_order = home->index;
+	v->primary_order_index = 0;
+	v->execute_schedule_stack.push_back(home->index.base());
+	v->cur_implicit_order_index = v->cur_real_order_index = v->cur_timetable_order_index = 0;
+	v->current_order = reached;
+	v->current_order.MakeLoading(true);
+	v->last_station_visited = reached.GetDestination().ToStationID();
+	v->dest_tile = TileXY(12, 12);
+	REQUIRE(v->IsExecutingSchedule());
+
+	CHECK(v->StopFoundAtVehiclePosition());
+	REQUIRE(v->orders == detour);
+	CHECK(detour->GetFirstSharedVehicle() == v);
+	CHECK(v->NextShared() == peer);
+	CHECK(peer->PreviousShared() == v);
+	CHECK(home->GetNumVehicles() == 0);
+	CHECK(v->primary_order == home->index);
+	CHECK(v->primary_order_index == 0);
+	CHECK(v->execute_schedule_stack.size() == 1);
+	CHECK_FALSE(detour->GetFirstOrder()->IsTravelTimetabled());
+	CHECK(v->current_order.IsType(OT_LOADING));
+	CHECK(v->dest_tile == TileXY(12, 12));
+	CHECK(v->last_station_visited == reached.GetDestination().ToStationID());
+	CHECK(v->cur_implicit_order_index == 0);
+	CHECK(v->cur_real_order_index == 0);
+	CHECK(v->cur_timetable_order_index == 0);
+
+	Order execute;
+	execute.MakeExecuteSchedule();
+	execute.SetDestination(home->index);
+	CHECK_FALSE(UpdateOrderDest(v, &execute, 0, true));
+	CHECK(v->orders == detour);
+	CHECK(v->current_order.IsType(OT_LOADING));
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Skipping a waiting detour never applies the old selection to the home list")
+{
+	const auto home_count = GENERATE(1u, 3u);
+	Order stop;
+	stop.MakeGoToStation(StationID{123});
+	OrderList *home = OrderList::Create();
+	home->GetOrderVector().resize(home_count, stop);
+	home->RecalculateDerivedCounters();
+	OrderList *detour = Create("Waiting detour", OrderListID::Invalid(), false);
+	detour->GetOrderVector() = {stop, stop, stop, stop};
+	detour->RecalculateDerivedCounters();
+	Train *v = AttachTrain(detour);
+	const VehicleOrderID resume = home_count == 1 ? 0 : 1;
+	v->primary_order = home->index;
+	v->primary_order_index = resume;
+	v->cur_implicit_order_index = v->cur_real_order_index = v->cur_timetable_order_index = 3;
+	v->current_order = stop;
+	v->current_order.MakeWaiting();
+	REQUIRE(v->IsExecutingSchedule());
+
+	/* Index 2 belongs to the detour, even if the home list also has one. */
+	CHECK(CmdSkipToOrder({}, v->index, 2).Succeeded());
+	CHECK(v->orders == detour);
+	REQUIRE(CmdSkipToOrder(DoCommandFlag::Execute, v->index, 2).Succeeded());
+	CHECK(v->orders == home);
+	CHECK_FALSE(v->IsExecutingSchedule());
+	CHECK(v->cur_implicit_order_index == resume);
+	CHECK(v->cur_real_order_index == resume);
+	CHECK(v->cur_timetable_order_index == resume);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Station removal clears optional coupling and flight destinations in order copies")
+{
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] { _order_backup_pool.CleanPool(); _vehicle_pool.CleanPool(); _station_pool.CleanPool(); DeallocateMap(); });
+	const StationID removed{123};
+	const StationID market{124};
+	Order wait;
+	wait.MakeWaitCouple();
+	wait.SetWaitCoupleStation(removed);
+	wait.SetWaitCoupleTraction(2);
+	Order flight;
+	flight.MakeExternalFlight(market);
+	flight.SetExternalReturnAirport(removed);
+	Order surface_trip;
+	surface_trip.MakeGoToDepot(DepotID{17}, OrderDepotTypeFlag::PartOfOrders);
+	surface_trip.SetDepotExtraFlags(OrderDepotExtraFlag::ExternalTrip);
+	surface_trip.SetExternalReturnDepot(DepotID{removed.base()});
+	OrderList *list = Create("Optional order destinations", OrderListID::Invalid(), false);
+	list->GetOrderVector() = {wait, flight, surface_trip};
+	list->RecalculateDerivedCounters();
+	Train *v = AttachTrain(list);
+	v->tile = TileXY(11, 11);
+	v->current_order = wait;
+	v->dest_tile = TileXY(10, 10);
+	OrderBackup::Backup(v, ClientID::Server);
+	REQUIRE(OrderBackup::GetNumItems() == 1);
+	Aircraft *a = Aircraft::Create();
+	a->subtype = AIR_AIRCRAFT;
+	a->current_order = flight;
+	a->current_order.MakeWaiting();
+	a->external_return_airport = removed;
+	a->external_return_airport_tile = v->dest_tile;
+
+	RemoveOrderFromAllVehicles(OT_GOTO_STATION, removed);
+	Station::CreateAtIndex(removed, TileXY(10, 10)); // Reuse the ID, even at the same tile.
+	CHECK(v->current_order.IsType(OT_WAIT_COUPLE));
+	CHECK_FALSE(v->current_order.HasWaitCoupleStation());
+	CHECK(v->dest_tile == INVALID_TILE);
+	CHECK(v->current_order.GetWaitCoupleTraction() == 2);
+	CHECK(a->current_order.IsType(OT_WAITING));
+	CHECK(a->current_order.HasExternalFlightPolicy());
+	CHECK(a->current_order.GetExternalReturnAirport() == StationID::Invalid());
+	CHECK(a->external_return_airport == StationID::Invalid());
+	CHECK(a->external_return_airport_tile == INVALID_TILE);
+	CHECK(list->GetOrderAt(1)->IsExternalFlightOrder());
+	CHECK(list->GetOrderAt(1)->GetDestination() == market);
+	CHECK(list->GetOrderAt(1)->GetExternalReturnAirport() == StationID::Invalid());
+	CHECK_FALSE(list->GetOrderAt(0)->HasWaitCoupleStation());
+	CHECK(list->GetOrderAt(0)->GetWaitCoupleTraction() == 2);
+	CHECK(list->GetOrderAt(2)->GetExternalReturnDepot() == DepotID{removed.base()});
+	REQUIRE(OrderBackup::GetNumItems() == 1);
+	for (const Order *order : (*OrderBackup::Iterate().begin())->Orders()) {
+		if (order->IsType(OT_WAIT_COUPLE)) CHECK_FALSE(order->HasWaitCoupleStation());
+		if (order->IsExternalFlightOrder()) CHECK(order->GetExternalReturnAirport() == StationID::Invalid());
+	}
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Afterload repairs only dormant order station references")
+{
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); _station_pool.CleanPool(); DeallocateMap(); });
+	Station *station = Station::Create(TileXY(10, 10));
+	station->facilities.Set(StationFacility::Train);
+	Station *airport = Station::Create(TileXY(20, 20));
+	airport->facilities.Set(StationFacility::Airport);
+	const Waypoint *waypoint = Waypoint::Create(TileXY(30, 30));
+	const StationID vacant{123};
+
+	Order bad_stop;
+	bad_stop.MakeGoToStation(waypoint->index);
+	bad_stop.SetWaitTime(10);
+	bad_stop.SetWaitTimetabled(true);
+	bad_stop.SetTravelTime(20);
+	bad_stop.SetTravelTimetabled(true);
+	Order implicit;
+	implicit.MakeImplicit(vacant);
+	Order stop;
+	stop.MakeGoToStation(station->index);
+	Order waypoint_order;
+	waypoint_order.MakeGoToWaypoint(waypoint->index);
+	Order bad_waypoint;
+	bad_waypoint.MakeGoToWaypoint(station->index);
+	Order amount;
+	amount.MakeConditional(4);
+	amount.SetConditionVariable(OrderConditionVariable::CargoWaitingAmount);
+	amount.SetConditionStationID(station->index);
+	amount.SetConditionViaStationID(vacant);
+	Order percentage = amount;
+	percentage.SetConditionVariable(OrderConditionVariable::CargoWaitingAmountPercentage);
+	percentage.SetConditionStationID(waypoint->index);
+	percentage.SetConditionViaStationID(waypoint->index);
+	Order flight;
+	flight.MakeExternalFlight(vacant);
+	flight.SetExternalReturnAirport(station->index); // Valid station, but not an airport.
+	Order wait;
+	wait.MakeWaitCouple();
+	wait.SetWaitCoupleStation(airport->index); // Valid station, but not a rail station.
+	Order label;
+	label.MakeLabel(OLST_DEPARTURES_VIA);
+	label.SetDestination(vacant);
+	Order valid_amount = amount;
+	valid_amount.SetConditionViaStationID(airport->index);
+	Order valid_flight = flight;
+	valid_flight.SetExternalReturnAirport(airport->index);
+	Order valid_wait = wait;
+	valid_wait.SetWaitCoupleStation(station->index);
+	OrderList *home = OrderList::Create();
+	home->GetOrderVector() = {bad_stop, implicit, amount, percentage, stop, waypoint_order, bad_waypoint, flight, wait, label, valid_amount, valid_flight, valid_wait};
+	home->RecalculateDerivedCounters();
+	OrderList *active = Create("Active orders untouched", OrderListID::Invalid(), false);
+	active->GetOrderVector() = {bad_stop, amount};
+	active->RecalculateDerivedCounters();
+	Train *v = AttachTrain(active);
+	v->primary_order = home->index;
+	v->primary_order_index = 4;
+	v->current_order = bad_stop;
+	GoodsEntry &goods = station->goods[static_cast<CargoType>(0)];
+	goods.CreateData().flows.AddFlow(station->index, vacant, 100);
+
+	for (int pass = 0; pass < 2; ++pass) {
+		RepairDormantOrderStationReferences();
+		REQUIRE(home->GetNumOrders() == 12);
+		CHECK(home->GetOrderAt(0)->IsType(OT_DUMMY));
+		CHECK(home->GetOrderAt(0)->GetWaitTime() == 0);
+		CHECK(home->GetOrderAt(0)->GetTimetabledTravel() == 20);
+		CHECK(home->GetTotalDuration() == 20);
+		CHECK(home->GetOrderAt(1)->GetConditionSkipToOrder() == 3);
+		CHECK(home->GetOrderAt(1)->GetConditionStationID() == station->index);
+		CHECK(home->GetOrderAt(1)->HasConditionViaStation());
+		CHECK(home->GetOrderAt(1)->GetConditionViaStationID() == StationID::Invalid());
+		CHECK(home->GetOrderAt(2)->GetConditionStationID() == StationID::Invalid());
+		CHECK(home->GetOrderAt(2)->HasConditionViaStation());
+		CHECK(home->GetOrderAt(2)->GetConditionViaStationID() == StationID::Invalid());
+		CHECK(home->GetOrderAt(3)->IsType(OT_GOTO_STATION));
+		CHECK(home->GetOrderAt(3)->GetDestination() == station->index);
+		CHECK(home->GetOrderAt(4)->IsType(OT_GOTO_WAYPOINT));
+		CHECK(home->GetOrderAt(5)->IsType(OT_DUMMY));
+		CHECK(home->GetOrderAt(6)->IsExternalFlightOrder());
+		CHECK(home->GetOrderAt(6)->GetDestination() == vacant);
+		CHECK(home->GetOrderAt(6)->GetExternalReturnAirport() == StationID::Invalid());
+		CHECK(home->GetOrderAt(7)->IsType(OT_WAIT_COUPLE));
+		CHECK_FALSE(home->GetOrderAt(7)->HasWaitCoupleStation());
+		CHECK(home->GetOrderAt(8)->IsType(OT_DUMMY));
+		CHECK(home->GetOrderAt(9)->GetConditionViaStationID() == airport->index);
+		CHECK(home->GetOrderAt(10)->GetExternalReturnAirport() == airport->index);
+		CHECK(home->GetOrderAt(11)->GetWaitCoupleStation() == station->index);
+		CHECK(v->primary_order_index == 3);
+		CHECK(v->orders == active);
+		CHECK(active->GetOrderAt(0)->IsType(OT_GOTO_STATION));
+		CHECK(active->GetOrderAt(1)->GetConditionViaStationID() == vacant);
+		CHECK(v->current_order.IsType(OT_GOTO_STATION));
+		CHECK(v->current_order.GetDestination() == waypoint->index);
+		const auto &flows = goods.data->flows;
+		const auto flow = flows.find(station->index);
+		REQUIRE(flow != flows.end());
+		CHECK(flow->GetShare(vacant) == 100);
+	}
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Depot removal sweeps unmounted schedules in both single and batch mode")
+{
+	const bool batch = GENERATE(false, true);
+	OrderList *list = Create("Dormant depot orders", OrderListID::Invalid(), false);
+	const DepotID depot{123};
+	Order fixed;
+	fixed.MakeGoToDepot(depot, OrderDepotTypeFlag::PartOfOrders);
+	Order nearest;
+	nearest.MakeGoToDepot(DepotID::Invalid(), OrderDepotTypeFlag::PartOfOrders, ONSF_NO_STOP_AT_INTERMEDIATE_STATIONS, ODATFB_NEAREST_DEPOT);
+	list->GetOrderVector() = {fixed, nearest};
+	list->RecalculateDerivedCounters();
+
+	if (batch) StartRemoveOrderFromAllVehiclesBatch();
+	RemoveOrderFromAllVehicles(OT_GOTO_DEPOT, depot);
+	if (batch) {
+		CHECK(list->GetFirstOrder()->IsType(OT_GOTO_DEPOT));
+		StopRemoveOrderFromAllVehiclesBatch();
+	}
+	CHECK(list->GetFirstOrder()->IsType(OT_DUMMY));
+	CHECK(list->GetLastOrder()->IsType(OT_GOTO_DEPOT));
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Depot cleanup preserves typed orders on station ID collisions")
+{
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); _station_pool.CleanPool(); _depot_pool.CleanPool(); DeallocateMap(); });
+	const DepotID depot{123};
+	Station *station = Station::CreateAtIndex(StationID{depot.base()}, TileXY(10, 10));
+	Depot *ground = Depot::CreateAtIndex(depot, TileXY(20, 20));
+	MakeRailDepot(ground->xy, owner, depot, DiagDirection::NE, RAILTYPE_RAIL);
+	Order order;
+	order.MakeGoToDepot(depot, OrderDepotTypeFlag::PartOfOrders);
+	OrderList *untagged = Create("Untyped depot destination", OrderListID::Invalid(), false);
+	OrderList *typed = Create("Train depot destination", OrderListID::Invalid(), false);
+	for (OrderList *list : {untagged, typed}) {
+		list->GetOrderVector() = {order};
+		list->RecalculateDerivedCounters();
+	}
+	AttachTrain(typed);
+
+	RemoveOrderFromAllVehicles(OT_GOTO_STATION, station->index);
+	CHECK(typed->GetFirstOrder()->IsType(OT_GOTO_DEPOT));
+	CHECK(untagged->GetFirstOrder()->IsType(OT_GOTO_DEPOT));
+
+	/* A real hangar and ground depot sharing the number cannot be distinguished
+	 * without a vehicle type. Drop only the genuinely ambiguous order. */
+	station->airport.hangar = Depot::Create(TileXY(10, 10));
+	RemoveOrderFromAllVehicles(OT_GOTO_DEPOT, station->index, true);
+	CHECK(typed->GetFirstOrder()->IsType(OT_GOTO_DEPOT));
+	CHECK(untagged->GetFirstOrder()->IsType(OT_DUMMY));
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "LinkGraph separates cargo by policies across list boundaries")
+{
+	enum class Transition { Execute, Decouple, Resume };
+	const auto transition = GENERATE(Transition::Execute, Transition::Decouple, Transition::Resume);
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] {
+		_vehicle_pool.CleanPool();
+		_station_pool.CleanPool();
+		LinkGraphSchedule::Clear();
+		_link_graph_pool.CleanPool();
+		DeallocateMap();
+	});
+	Station *a = Station::Create(TileXY(10, 10));
+	Station *b = Station::Create(TileXY(15, 10));
+	Station *c = Station::Create(TileXY(20, 10));
+	Station *d = Station::Create(TileXY(25, 10));
+	auto stop = [](const Station *st) {
+		Order order;
+		order.MakeGoToStation(st->index);
+		return order;
+	};
+	const auto cargo0 = static_cast<CargoType>(0);
+	const auto cargo1 = static_cast<CargoType>(1);
+	Order filtered_stop = stop(b);
+	filtered_stop.SetLoadType(OrderLoadType::CargoTypeLoad);
+	filtered_stop.SetLoadType(OrderLoadType::NoLoad, cargo0);
+	filtered_stop.SetUnloadType(OrderUnloadType::CargoTypeUnload);
+	filtered_stop.SetUnloadType(OrderUnloadType::NoUnload, cargo0);
+
+	OrderList *active = Create("Active cargo route", OrderListID::Invalid(), false);
+	OrderList *target = Create("Other cargo route", OrderListID::Invalid(), false);
+	if (transition == Transition::Resume) {
+		active->GetOrderVector() = {stop(a)};
+		target->GetOrderVector() = {stop(c), filtered_stop, stop(d)};
+	} else {
+		Order crossing;
+		if (transition == Transition::Execute) {
+			crossing.MakeExecuteSchedule();
+			crossing.SetDestination(target->index);
+		} else {
+			crossing.MakeDecouple();
+			crossing.SetDecoupleSecondScheduleID(target->index);
+		}
+		active->GetOrderVector() = {stop(a), crossing, stop(c)};
+		target->GetOrderVector() = {filtered_stop, stop(d)};
+	}
+	active->RecalculateDerivedCounters();
+	target->RecalculateDerivedCounters();
+
+	Train *v = AttachTrain(active);
+	v->cur_implicit_order_index = 0;
+	if (transition == Transition::Resume) {
+		v->primary_order = target->index;
+		v->primary_order_index = 1;
+	}
+	v->vcache.cached_max_speed = 100;
+	v->cargo_type = cargo0;
+	v->cargo_cap = v->refit_cap = 20;
+	Train *wagon = Train::Create();
+	wagon->SetWagon();
+	wagon->owner = owner;
+	wagon->cargo_type = cargo1;
+	wagon->cargo_cap = wagon->refit_cap = 30;
+	v->SetNext(wagon);
+
+	LinkRefresher::Run(v, true, false, CargoTypes{cargo0, cargo1});
+	auto capacity = [](const Station *from, const Station *to, CargoType cargo) {
+		const GoodsEntry &src = from->goods[cargo];
+		const GoodsEntry &dst = to->goods[cargo];
+		const LinkGraph *graph = LinkGraph::GetIfValid(src.link_graph);
+		return graph != nullptr && src.link_graph == dst.link_graph ? graph->GetConstEdge(src.node, dst.node).Capacity() : 0u;
+	};
+	CHECK(capacity(a, b, cargo0) == 0);
+	CHECK(capacity(a, d, cargo0) == 20);
+	CHECK(capacity(a, b, cargo1) == 30);
+	CHECK(capacity(b, d, cargo1) == 30);
+	CHECK(capacity(a, d, cargo1) == 0);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Passenger forecast - measured timetable edits invalidate that order list's plan")
+{
+	SetupCargoForClimate(LandscapeType::Temperate);
+	const CargoType pax = GetCargoTypeByLabel(CT_PASSENGERS);
+	REQUIRE(pax != INVALID_CARGO);
+	AutoRestoreBackup through_fares(_settings_game.linkgraph.passenger_through_fares, false);
+	AutoRestoreBackup route_fares(_settings_game.linkgraph.passenger_route_fares, false);
+	PassengerServices::ClearTickTimetable();
+	auto cleanup = scope_guard([] { PassengerServices::ClearTickTimetable(); });
+
+	OrderList *plan = Create("Measured leg", OrderListID::Invalid(), false);
+	Order first, second;
+	first.MakeGoToStation(StationID{123});
+	second.MakeGoToStation(StationID{124});
+	plan->GetOrderVector() = {first, second};
+	plan->RecalculateDerivedCounters();
+
+	Train *train = AttachTrain(plan);
+	train->SetPrimary(train);
+	train->engine_type = EngineID::Invalid();
+	train->cargo_type = pax;
+	train->cargo_cap = 20;
+	train->cur_real_order_index = 0;
+	train->cur_implicit_order_index = 0;
+	train->cur_timetable_order_index = 0;
+	train->current_order = *plan->GetOrderAt(0);
+	train->vehicle_flags.Set(VehicleFlag::TimetableStarted);
+	train->current_order_time = 60;
+
+	const auto before = ForecastPassengerVehicle(*train, pax);
+	REQUIRE(before.has_value());
+	REQUIRE(IsPassengerForecastPlanCached(plan->index));
+
+	UpdateVehicleTimetable(train, true);
+	const TimetableTicks measured = plan->GetOrderAt(0)->GetTravelTime();
+	REQUIRE(measured > 0);
+	CHECK_FALSE(IsPassengerForecastPlanCached(plan->index));
+
+	const auto after = ForecastPassengerVehicle(*train, pax);
+	REQUIRE(after.has_value());
+	CHECK(IsPassengerForecastPlanCached(plan->index));
+	REQUIRE(!after->calls.empty());
+	CHECK(after->calls[0].arrival == measured);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Passenger forecast - invalidating a referenced schedule rebuilds its roots but keeps unrelated plans")
+{
+	const bool isolated = GENERATE(false, true);
+	SetupCargoForClimate(LandscapeType::Temperate);
+	const CargoType pax = GetCargoTypeByLabel(CT_PASSENGERS);
+	REQUIRE(pax != INVALID_CARGO);
+	AutoRestoreBackup through_fares(_settings_game.linkgraph.passenger_through_fares, false);
+	AutoRestoreBackup route_fares(_settings_game.linkgraph.passenger_route_fares, false);
+	PassengerServices::ClearTickTimetable();
+	auto cleanup = scope_guard([] { PassengerServices::ClearTickTimetable(); });
+
+	OrderList *a = Create("Root A", OrderListID::Invalid(), false);
+	OrderList *b = Create("Middle B", OrderListID::Invalid(), false);
+	OrderList *c = Create("Target C", OrderListID::Invalid(), false);
+	OrderList *z = Create("Unrelated Z", OrderListID::Invalid(), false);
+
+	Order stop_a, stop_b, stop_c1, stop_c2, stop_z;
+	stop_a.MakeGoToStation(StationID{123});
+	stop_b.MakeGoToStation(StationID{124});
+	stop_c1.MakeGoToStation(StationID{125});
+	stop_c2.MakeGoToStation(StationID{126});
+	stop_c2.SetTravelTime(100);
+	stop_c2.SetTravelTimetabled(true);
+	stop_z.MakeGoToStation(StationID{127});
+	Order exec_b, exec_c;
+	exec_b.MakeExecuteSchedule();
+	exec_b.SetDestination(b->index);
+	exec_c.MakeExecuteSchedule();
+	exec_c.SetDestination(c->index);
+	a->GetOrderVector() = {stop_a, exec_b, stop_b};
+	b->GetOrderVector() = {exec_c};
+	c->GetOrderVector() = {stop_c1, stop_c2};
+	z->GetOrderVector() = {stop_z};
+	for (OrderList *list : {a, b, c, z}) list->RecalculateDerivedCounters();
+
+	Train *train_a = AttachTrain(a);
+	Train *train_b = AttachTrain(b);
+	Train *train_z = AttachTrain(z);
+	for (Train *train : {train_a, train_b, train_z}) {
+		train->SetPrimary(train);
+		train->cargo_type = pax;
+		train->cargo_cap = 20;
+		train->cur_real_order_index = 0;
+		train->cur_implicit_order_index = 0;
+	}
+
+	const auto baseline = ForecastPassengerVehicle(*train_a, pax, isolated);
+	REQUIRE(baseline.has_value());
+	REQUIRE(baseline->calls.size() >= 2);
+	const int64_t old_arrival = baseline->calls[1].arrival;
+	REQUIRE(ForecastPassengerVehicle(*train_b, pax, isolated).has_value());
+	REQUIRE(ForecastPassengerVehicle(*train_z, pax, isolated).has_value());
+	REQUIRE(IsPassengerForecastPlanCached(a->index, isolated));
+	REQUIRE(IsPassengerForecastPlanCached(b->index, isolated));
+	REQUIRE(IsPassengerForecastPlanCached(z->index, isolated));
+	REQUIRE(IsPassengerForecastExecutedPlanCached(b->index, isolated));
+	REQUIRE(IsPassengerForecastExecutedPlanCached(c->index, isolated));
+
+	/* Edit C's measured timing and notify through the targeted invalidation. */
+	Order *changed = c->GetOrderAt(1);
+	changed->SetTravelTime(300);
+	changed->SetTravelTimetabled(true);
+	PassengerServices::InvalidateOrderListTimings(c->index);
+
+	CHECK_FALSE(IsPassengerForecastPlanCached(a->index, isolated));
+	CHECK_FALSE(IsPassengerForecastPlanCached(b->index, isolated));
+	CHECK_FALSE(IsPassengerForecastExecutedPlanCached(b->index, isolated));
+	CHECK_FALSE(IsPassengerForecastExecutedPlanCached(c->index, isolated));
+	CHECK(IsPassengerForecastPlanCached(z->index, isolated));
+
+	const auto rebuilt = ForecastPassengerVehicle(*train_a, pax, isolated);
+	REQUIRE(rebuilt.has_value());
+	REQUIRE(rebuilt->calls.size() >= 2);
+	CHECK(rebuilt->calls[1].arrival == old_arrival + 200);
+	CHECK(IsPassengerForecastPlanCached(a->index, isolated));
+	CHECK(IsPassengerForecastExecutedPlanCached(b->index, isolated));
+	CHECK(IsPassengerForecastExecutedPlanCached(c->index, isolated));
+	CHECK(IsPassengerForecastPlanCached(z->index, isolated));
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Passenger forecast - order list id reuse sees no stale plan or route distance")
+{
+	SetupCargoForClimate(LandscapeType::Temperate);
+	const CargoType pax = GetCargoTypeByLabel(CT_PASSENGERS);
+	REQUIRE(pax != INVALID_CARGO);
+	AutoRestoreBackup through_fares(_settings_game.linkgraph.passenger_through_fares, false);
+	AutoRestoreBackup route_fares(_settings_game.linkgraph.passenger_route_fares, false);
+	PassengerServices::ClearTickTimetable();
+	auto cleanup = scope_guard([] { PassengerServices::ClearTickTimetable(); });
+
+	Order first, second;
+	first.MakeGoToStation(StationID{123});
+	second.MakeGoToStation(StationID{124});
+	second.SetTravelTime(50);
+	second.SetTravelTimetabled(true);
+	Train *train = Train::Create();
+	train->SetEngine();
+	train->SetFrontEngine();
+	train->SetPrimary(train);
+	train->owner = owner;
+	train->cargo_type = pax;
+	train->cargo_cap = 20;
+	OrderList *old_list = OrderList::Create(std::vector<Order>{first, second}, train);
+	train->orders = old_list;
+	train->primary_order = old_list->index;
+	const OrderListID reused_id = old_list->index;
+	REQUIRE(ForecastPassengerVehicle(*train, pax).has_value());
+	REQUIRE(IsPassengerForecastPlanCached(reused_id));
+	PassengerServices::PrimeRouteDistancesForTest(reused_id, false);
+	PassengerServices::PrimeRouteDistancesForTest(reused_id, true);
+	REQUIRE(PassengerServices::IsRouteDistanceCached(reused_id, false));
+	REQUIRE(PassengerServices::IsRouteDistanceCached(reused_id, true));
+
+	/* Simulate a runtime free and reuse of the same OrderListID with new timings. */
+	train->orders = nullptr;
+	train->primary_order = OrderListID::Invalid();
+	old_list->FreeChain(false);
+	Order fresh_first, fresh_second;
+	fresh_first.MakeGoToStation(StationID{125});
+	fresh_second.MakeGoToStation(StationID{126});
+	fresh_second.SetTravelTime(400);
+	fresh_second.SetTravelTimetabled(true);
+	OrderList *fresh = OrderList::CreateAtIndex(reused_id, std::vector<Order>{fresh_first, fresh_second}, train);
+	REQUIRE(fresh->index == reused_id);
+	train->orders = fresh;
+	train->primary_order = fresh->index;
+
+	PassengerServices::InvalidateOrderListTimings(reused_id);
+	CHECK_FALSE(IsPassengerForecastPlanCached(reused_id));
+	CHECK_FALSE(PassengerServices::IsRouteDistanceCached(reused_id, false));
+	CHECK_FALSE(PassengerServices::IsRouteDistanceCached(reused_id, true));
+	const auto rebuilt = ForecastPassengerVehicle(*train, pax);
+	REQUIRE(rebuilt.has_value());
+	REQUIRE(rebuilt->calls.size() >= 2);
+	CHECK(rebuilt->calls[1].arrival == 400);
+	CHECK(IsPassengerForecastPlanCached(reused_id));
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Passenger seat inventory refreshes capacity after a runtime consist change")
+{
+	SetupCargoForClimate(LandscapeType::Temperate);
+	const CargoType pax = GetCargoTypeByLabel(CT_PASSENGERS);
+	REQUIRE(pax != INVALID_CARGO);
+	AllocateMap(64, 64);
+	auto cleanup = scope_guard([] {
+		PassengerSeatInventory::ClearTick();
+		_vehicle_pool.CleanPool();
+		_engine_pool.CleanPool();
+		DeallocateMap();
+	});
+	REQUIRE(Engine::CanAllocateItem());
+	Engine *engine = Engine::Create(VehicleType::Train, 0);
+	engine->VehInfo<RailVehicleInfo>().capacity = 40;
+	engine->info.cargo_type = pax;
+	Train *train = Train::Create();
+	train->SetEngine();
+	train->SetFrontEngine();
+	train->SetPrimary(train);
+	train->owner = owner;
+	train->engine_type = engine->index;
+	train->cargo_type = pax;
+	train->cargo_cap = 7;
+	train->tile = TileXY(10, 10);
+	train->track = TRACK_BIT_X;
+	train->gcache.cached_veh_length = VEHICLE_LENGTH;
+	PassengerSeatInventory &seats = PassengerSeatInventory::ForTick();
+	REQUIRE(seats.Capacity(*train) == 7);
+
+	train->ConsistChanged(CCF_COUPLE);
+	CHECK(train->cargo_cap == 40);
+	CHECK(seats.Capacity(*train) == 40);
+}
