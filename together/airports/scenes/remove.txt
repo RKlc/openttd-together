@@ -1,0 +1,17 @@
+# removes every runway of the International airport in all four directions, the way a player does
+at 20 50
+airport 11 0 0 0
+unrunway land 0 0 6 0
+unrunway land 0 6 6 6
+new
+airport 11 1 24 0
+unrunway land 24 0 24 6
+unrunway land 30 0 30 6
+new
+airport 11 2 36 0
+unrunway land 36 0 42 0
+unrunway land 36 6 42 6
+new
+airport 11 3 48 0
+unrunway land 48 0 48 6
+unrunway land 54 0 54 6

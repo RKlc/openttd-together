@@ -1,0 +1,133 @@
+# The set's International, with our parts at its south-west side
+at 20 50
+airport 11 0 0 0
+tiles 1 7 0 14 6
+runway land 14 0 7 0
+track X 7 2 12 2
+track UlLr 8 2 8 2
+track YUlLr 9 2 9 2
+track Ul 10 2 10 2
+track Lr 10 2 10 2
+track Ul 12 2 12 2
+track r 13 2 13 2
+track Y 9 1 9 1
+track Y 12 1 12 1
+track Y 13 3 13 5
+track rU 13 4 13 4
+track lL 13 4 13 4
+hangar 1 8 1
+hangar 1 10 1
+hangar 3 10 3
+hangar 2 12 4
+hangar 0 14 4
+track Y 8 3 8 3
+apron 0 8 3
+track Y 9 3 9 4
+helipad 0 9 4
+heliport 0 7 5
+build 0 3 7 6
+build 1 3 8 6
+build 0 3 9 6
+infra 7 0 10 6
+infra 6 0 11 6
+infra 8 0 12 6
+build 4 1 11 5
+build 3 0 14 6
+build 2 0 14 2
+# the set's International in the three directions the set does not draw
+new
+airport 11 1 24 0
+new
+airport 11 2 36 0
+new
+airport 11 3 48 0
+# an airfield of the set and ours beside it
+new
+airport 16 0 62 0
+tiles 0 67 0 72 4
+runway land 72 2 67 2
+track X 67 1 71 1
+track Ul 69 1 69 1
+hangar 1 69 0
+hangar 1 71 0
+track Ul 71 1 71 1
+track Lr 71 1 71 1
+track Y 71 2 71 2
+track Y 71 3 71 3
+hangar 3 71 4
+build 0 1 67 0
+build 1 1 68 0
+build 2 1 70 0
+build 4 3 67 4
+build 3 3 68 4
+track Y 70 1 70 3
+helipad 0 70 4
+infra 7 0 72 0
+track Y 69 3 69 3
+apron 0 69 3
+# asphalt from the first tile on: both runways, a crossing, all hangars
+new
+at 20 75
+tiles 1 0 0 13 11
+runway land 0 1 13 1
+runway start 5 0 5 11
+track Y 3 2 3 4
+track Y 8 2 8 4
+track X 0 5 4 5
+track X 6 5 13 5
+track XYUlLr 3 5 3 5
+track XYUlLr 8 5 8 5
+track XY 11 5 11 5
+track UlLr 11 5 11 5
+track Y 11 6 11 9
+track Y 3 6 3 9
+track rULl 3 7 3 7
+track rULl 11 7 11 7
+hangar 2 2 7
+hangar 0 4 7
+hangar 2 10 7
+hangar 0 12 7
+hangar 1 11 4
+hangar 3 3 10
+apron 0 11 9
+build 0 1 7 9
+build 1 1 8 9
+build 1 1 9 9
+build 0 2 7 7
+build 1 2 7 8
+heliport 1 13 9
+infra 7 1 13 11
+infra 7 2 0 11
+infra 6 0 0 9
+build 4 0 9 7
+build 4 1 0 7
+build 3 1 1 3
+build 3 2 10 3
+build 3 0 12 3
+build 2 1 13 3
+# the darker surface and the one with drawn tracks
+new
+at 40 75
+tiles 3 0 0 7 5
+runway land 7 0 0 0
+track X 0 2 7 2
+track YUlLr 3 2 3 2
+track Y 3 1 3 1
+track Y 3 3 3 4
+apron 0 3 4
+hangar 1 5 1
+track Ul 5 2 5 2
+hangar 3 6 3
+track Lr 6 2 6 2
+helipad 0 1 4
+new
+at 52 75
+tiles 4 0 0 7 5
+track X 0 1 7 1
+track Y 3 1 3 5
+track UlLr 3 1 3 1
+track X 3 4 7 4
+track Lr 3 4 3 4
+gfx 0 0 1 7 1
+gfx 0 3 2 3 5
+gfx 0 4 4 7 4

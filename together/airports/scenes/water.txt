@@ -1,0 +1,24 @@
+# an airport on water
+at 20 50
+water -3 -3 13 10
+tiles 2 0 0 9 6
+runway land 0 0 9 0
+runway start 9 1 9 6
+track X 0 2 8 2
+hangar 1 2 1
+track Ul 2 2 2 2
+hangar 3 4 3
+track Lr 4 2 4 2
+apron 0 6 3
+track Lr 6 2 6 2
+helipad 0 7 4
+heliport 0 5 4
+build 0 1 0 5
+build 1 1 1 5
+build 2 1 2 5
+build 3 1 3 5
+build 4 1 4 5
+infra 7 1 0 3
+infra 6 0 1 3
+infra 8 0 2 3
+infra 5 0 6 5
