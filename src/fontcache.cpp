@@ -14,16 +14,21 @@
 #include "openttd.h"
 #include "settings_func.h"
 #include "strings_func.h"
+#include "string_func.h"
+#include "core/utf8.hpp"
+#include "language.h"
 #include "viewport_func.h"
 #include "window_func.h"
 #include "fileio_func.h"
 
+#include "table/strings.h"
+
 #include "safeguards.h"
 
 /** Default unscaled heights for the different sizes of fonts. */
-/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_HEIGHT{10, 6, 18, 10};
+/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_HEIGHT{10, 6, 18, 10, 12};
 /** Default unscaled ascenders for the different sizes of fonts. */
-/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_ASCENDER{8, 5, 15, 8};
+/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_ASCENDER{8, 5, 15, 8, 10};
 
 FontCacheSettings _fcsettings;
 
@@ -160,6 +165,7 @@ static std::string GetDefaultTruetypeFont(FontSize fs)
 		case FontSize::Small: return "OpenTTD-Small.ttf";
 		case FontSize::Large: return "OpenTTD-Serif.ttf";
 		case FontSize::Monospace: return "OpenTTD-Mono.ttf";
+		case FontSize::Menu: return "OpenTTD-Menu.ttf";
 		default: NOT_REACHED();
 	}
 }
@@ -250,12 +256,34 @@ static std::string GetFontCacheFontName(FontSize fs)
 }
 
 /**
+ * Check whether a font has all letters the main menu needs in the current language.
+ * @param fc The font.
+ * @return True iff no letter is missing.
+ */
+static bool HasMainMenuGlyphs(FontCache &fc)
+{
+	if (_current_language == nullptr) return true; // Loaded again as soon as there is a language.
+
+	static constexpr StringID strings[] = {
+		STR_INTRO_NEW_GAME, STR_INTRO_PLAY_HEIGHTMAP, STR_INTRO_PLAY_SCENARIO, STR_INTRO_LOAD_GAME, STR_INTRO_HIGHSCORE, STR_INTRO_MULTIPLAYER,
+		STR_INTRO_GAME_OPTIONS, STR_INTRO_ONLINE_CONTENT, STR_INTRO_SCENARIO_EDITOR, STR_INTRO_HELP, STR_INTRO_QUIT,
+	};
+	return std::ranges::all_of(strings, [&fc](StringID string) {
+		const std::string text = GetString(string);
+		return std::ranges::all_of(Utf8View(text), [&fc](char32_t c) { return !IsPrintable(c) || IsTextDirectionChar(c) || fc.MapCharToGlyph(c, false) != 0; });
+	});
+}
+
+/**
  * (Re)initialize the font cache related things, i.e. load the non-sprite fonts.
  * @param fontsizes Font sizes to be initialised.
  */
 /* static */ void FontCache::LoadFontCaches(FontSizes fontsizes)
 {
 	FontCache::InitializeFontCaches();
+
+	/* The normal font stands in for that of the main menu where that lacks letters, so they are loaded together. */
+	if (fontsizes.Test(FontSize::Normal)) fontsizes.Set(FontSize::Menu);
 
 	for (FontSize fs : fontsizes.IterateSetBits()) {
 		Layouter::ResetFontCache(fs);
@@ -268,9 +296,15 @@ static std::string GetFontCacheFontName(FontSize fs)
 		FontCacheSubSetting *settings = GetFontCacheSubSetting(fs);
 
 		std::string font_name = GetFontCacheFontName(fs);
-		if (font_name.empty()) continue;
+		auto fc = font_name.empty() ? nullptr : FontProviderManager::LoadFont(fs, FontType::TrueType, true, font_name, settings->os_handle);
 
-		FontCache::Register(FontProviderManager::LoadFont(fs, FontType::TrueType, true, font_name, settings->os_handle));
+		if (fs == FontSize::Menu && (fc == nullptr || !HasMainMenuGlyphs(*fc))) {
+			settings = GetFontCacheSubSetting(FontSize::Normal);
+			font_name = GetFontCacheFontName(FontSize::Normal);
+			fc = font_name.empty() ? nullptr : FontProviderManager::LoadFont(fs, FontType::TrueType, true, font_name, settings->os_handle);
+		}
+
+		FontCache::Register(std::move(fc));
 	}
 }
 

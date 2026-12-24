@@ -13,6 +13,7 @@
 
 #include "../air.h"
 #include "../air_map.h"
+#include "../aircraft.h"
 #include "../airport.h"
 #include "../airport_cmd.h"
 #include "../animated_tile.h"
@@ -1070,4 +1071,25 @@ TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - a copied airpor
 
 	/* There is no mirrored look, so a mirrored airport is drawn in the style of its air type. */
 	for (const auto &tile : TransformBlueprint(loaded, 0, true).airports[0].tiles) CHECK_FALSE(tile.graphics.has_value());
+}
+
+TEST_CASE("Aircraft - a new one is the same whatever its memory held before")
+{
+	/* Each player of a network game has other leftovers in memory. The turn counter and
+	 * the last direction decide when an aircraft turns after its first take-off. */
+	for (const uint8_t held : {0x00, 0x5A, 0xC3}) {
+		CAPTURE(held);
+		auto memory = std::make_unique<std::max_align_t[]>(sizeof(Aircraft) / sizeof(std::max_align_t) + 1);
+		volatile uint8_t *bytes = reinterpret_cast<uint8_t *>(memory.get());
+		for (size_t i = 0; i < sizeof(Aircraft); i++) bytes[i] = held;
+		const Aircraft *v = ::new (static_cast<void *>(memory.get())) Aircraft(VehicleID{0});
+		CHECK(v->turn_counter == 0);
+		CHECK(v->number_consecutive_turns == 0);
+		CHECK(v->last_direction == Direction::Invalid);
+		CHECK(v->crashed_counter == 0);
+		CHECK(v->trackdir == INVALID_TRACKDIR);
+		CHECK(v->next_trackdir == INVALID_TRACKDIR);
+		CHECK(v->targetairport == StationID::Invalid());
+		CHECK(v->acache == AircraftCache{});
+	}
 }

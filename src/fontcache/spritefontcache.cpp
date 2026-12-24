@@ -74,6 +74,7 @@ void InitializeUnicodeGlyphMap(FontSize fs)
 	switch (fs) {
 		default: NOT_REACHED();
 		case FontSize::Monospace:// Use normal as default for mono spaced font
+		case FontSize::Menu:
 		case FontSize::Normal: base = SPR_ASCII_SPACE; break;
 		case FontSize::Small: base = SPR_ASCII_SPACE_SMALL; break;
 		case FontSize::Large: base = SPR_ASCII_SPACE_BIG; break;

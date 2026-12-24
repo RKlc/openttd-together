@@ -18,6 +18,7 @@
 #include "../fileio_func.h"
 #include "../error_func.h"
 #include "../string_func.h"
+#include "../toolbar_gui.h"
 #include "../os/unix/font_unix.h"
 #include "truetypefontcache.h"
 
@@ -63,6 +64,9 @@ FreeTypeFontCache::FreeTypeFontCache(FontSize fs, FT_Face face, int pixels) : Tr
 
 void FreeTypeFontCache::SetFontSize(int pixels)
 {
+	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
+	if (this->fs == FontSize::Menu) toolbar_scale.emplace();
+
 	if (pixels == 0) {
 		/* Try to determine a good height based on the minimal height recommended by the font. */
 		int scaled_height = ScaleGUITrad(FontCache::GetDefaultFontHeight(this->fs));

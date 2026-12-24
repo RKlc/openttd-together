@@ -103,16 +103,6 @@ uint _toolbar_width = 0;
 /** Width and height of the icons in the main toolbar while a #MainToolbarScaleAdjuster exists, otherwise 0. */
 static uint _toolbar_icon_size = 0;
 
-/**
- * Get the picture to draw on a button.
- * @param sprite The traditional picture.
- * @return The icon for the size of the main toolbar, or \a sprite itself on all other windows and for pictures without such an icon.
- */
-SpriteID GetToolbarIcon(SpriteID sprite)
-{
-	return _toolbar_icon_size == 0 ? sprite : GetSharpIcon(sprite, _toolbar_icon_size);
-}
-
 RailType _last_built_railtype;
 RoadType _last_built_roadtype;
 RoadType _last_built_tramtype;
@@ -143,6 +133,105 @@ static DropDownOptions GetToolbarDropDownOptions(DropDownOptions options = {})
 {
 	if (_settings_client.gui.toolbar_dropdown_autoselect) options.Set(DropDownOption::InstantClose).Reset(DropDownOption::Filterable);
 	return options;
+}
+
+/**
+ * Get the icon of a menu entry.
+ * @param str The text of the entry.
+ * @return The icon, or \c ToolbarIcon::End if the entry has none.
+ */
+static ToolbarIcon GetMenuIcon(StringID str)
+{
+	static constexpr std::pair<StringID, ToolbarIcon> icons[] = {
+		{STR_SETTINGS_MENU_GAME_OPTIONS,              ToolbarIcon::Options},
+		{STR_SETTINGS_MENU_AI_SETTINGS,               ToolbarIcon::Ai},
+		{STR_SETTINGS_MENU_GAMESCRIPT_SETTINGS,       ToolbarIcon::Script},
+		{STR_SETTINGS_MENU_NEWGRF_SETTINGS,           ToolbarIcon::Newgrf},
+		{STR_SETTINGS_MENU_SANDBOX_OPTIONS,           ToolbarIcon::Sandbox},
+		{STR_SETTINGS_MENU_ZONING,                    ToolbarIcon::Zoning},
+		{STR_SETTINGS_MENU_TRANSPARENCY_OPTIONS,      ToolbarIcon::Transparency},
+		{STR_FILE_MENU_SAVE_GAME,                     ToolbarIcon::Save},
+		{STR_FILE_MENU_LOAD_GAME,                     ToolbarIcon::Load},
+		{STR_FILE_MENU_QUIT_GAME,                     ToolbarIcon::Abandon},
+		{STR_FILE_MENU_EXIT,                          ToolbarIcon::Exit},
+		{STR_SCENEDIT_FILE_MENU_SAVE_SCENARIO,        ToolbarIcon::Save},
+		{STR_SCENEDIT_FILE_MENU_LOAD_SCENARIO,        ToolbarIcon::Load},
+		{STR_SCENEDIT_FILE_MENU_SAVE_HEIGHTMAP,       ToolbarIcon::Heightmap},
+		{STR_SCENEDIT_FILE_MENU_LOAD_HEIGHTMAP,       ToolbarIcon::Heightmap},
+		{STR_SCENEDIT_FILE_MENU_QUIT_EDITOR,          ToolbarIcon::Abandon},
+		{STR_SCENEDIT_FILE_MENU_QUIT,                 ToolbarIcon::Exit},
+		{STR_MAP_MENU_MAP_OF_WORLD,                   ToolbarIcon::Map},
+		{STR_MAP_MENU_EXTRA_VIEWPORT,                 ToolbarIcon::Viewport},
+		{STR_MAP_MENU_LINGRAPH_LEGEND,                ToolbarIcon::Cargoflow},
+		{STR_MAP_MENU_SIGN_LIST,                      ToolbarIcon::Signlist},
+		{STR_MAP_MENU_PLAN_LIST,                      ToolbarIcon::Plans},
+		{STR_MAP_MENU_ORDER_LIST_MANAGER,             ToolbarIcon::Orders},
+		{STR_EXTERNAL_CITY_TITLE,                     ToolbarIcon::Cities},
+		{STR_TOWN_MENU_TOWN_DIRECTORY,                ToolbarIcon::Towns},
+		{STR_TOWN_MENU_FOUND_TOWN,                    ToolbarIcon::Foundtown},
+		{STR_SCENEDIT_TOWN_MENU_BUILD_TOWN,           ToolbarIcon::Foundtown},
+		{STR_SCENEDIT_TOWN_MENU_PACE_HOUSE,           ToolbarIcon::House},
+		{STR_SCENEDIT_LANDSCAPE_MENU_LAND_GENERATION, ToolbarIcon::Landscape},
+		{STR_SCENEDIT_LANDSCAPE_MENU_PUBLIC_ROADS,    ToolbarIcon::Road},
+		{STR_SUBSIDIES_MENU_SUBSIDIES,                ToolbarIcon::Subsidies},
+		{STR_GRAPH_MENU_OPERATING_PROFIT_GRAPH,       ToolbarIcon::GProfit},
+		{STR_GRAPH_MENU_INCOME_GRAPH,                 ToolbarIcon::GIncome},
+		{STR_GRAPH_MENU_DELIVERED_CARGO_GRAPH,        ToolbarIcon::GCargo},
+		{STR_GRAPH_MENU_PERFORMANCE_HISTORY_GRAPH,    ToolbarIcon::GPerformance},
+		{STR_GRAPH_MENU_COMPANY_VALUE_GRAPH,          ToolbarIcon::GValue},
+		{STR_GRAPH_MENU_CARGO_PAYMENT_RATES,          ToolbarIcon::GPayment},
+		{STR_GRAPH_MENU_COMPANY_LEAGUE_TABLE,         ToolbarIcon::Podium},
+		{STR_GRAPH_MENU_DETAILED_PERFORMANCE_RATING,  ToolbarIcon::Gauge},
+		{STR_GRAPH_MENU_HIGHSCORE,                    ToolbarIcon::League},
+		{STR_INDUSTRY_MENU_INDUSTRY_DIRECTORY,        ToolbarIcon::Industries},
+		{STR_INDUSTRY_MENU_INDUSTRY_CHAIN,            ToolbarIcon::Chains},
+		{STR_INDUSTRY_MENU_FUND_NEW_INDUSTRY,         ToolbarIcon::Fundindustry},
+		{STR_WATERWAYS_MENU_WATERWAYS_CONSTRUCTION,   ToolbarIcon::Waterways},
+		{STR_AIRCRAFT_MENU_AIRPORT_CONSTRUCTION,      ToolbarIcon::Airport},
+		{STR_LANDSCAPING_MENU_LANDSCAPING,            ToolbarIcon::Landscape},
+		{STR_LANDSCAPING_MENU_PLANT_TREES,            ToolbarIcon::Trees},
+		{STR_LANDSCAPING_MENU_PLACE_SIGN,             ToolbarIcon::Sign},
+		{STR_LANDSCAPING_MENU_PLACE_OBJECT,           ToolbarIcon::Object},
+		{STR_UNDERGROUND_MODE,                        ToolbarIcon::Underground},
+		{STR_TOOLBAR_SOUND_MUSIC,                     ToolbarIcon::Sound},
+		{STR_NEWS_MENU_LAST_MESSAGE_NEWS_REPORT,      ToolbarIcon::News},
+		{STR_NEWS_MENU_MESSAGE_HISTORY_MENU,          ToolbarIcon::History},
+		{STR_NEWS_MENU_DELETE_ALL_MESSAGES,           ToolbarIcon::Trash},
+		{STR_ABOUT_MENU_LAND_BLOCK_INFO,              ToolbarIcon::Landinfo},
+		{STR_ABOUT_MENU_SHOW_PICKER_TOOL,             ToolbarIcon::Picker},
+		{STR_ABOUT_MENU_HELP,                         ToolbarIcon::Help},
+		{STR_ABOUT_MENU_ENTER_SCREENSAVER_MODE,       ToolbarIcon::Screensaver},
+		{STR_ABOUT_MENU_TOGGLE_CONSOLE,               ToolbarIcon::Console},
+		{STR_ABOUT_MENU_AI_DEBUG,                     ToolbarIcon::Debug},
+		{STR_ABOUT_MENU_SCREENSHOT,                   ToolbarIcon::Screenshot},
+		{STR_ABOUT_MENU_SHOW_FRAMERATE,               ToolbarIcon::Framerate},
+		{STR_ABOUT_MENU_SHOW_TOGGLE_MODIFIER_KEYS,    ToolbarIcon::Keys},
+		{STR_ABOUT_MENU_ABOUT_OPENTTD,                ToolbarIcon::About},
+	};
+	auto it = std::ranges::find(icons, str, &std::pair<StringID, ToolbarIcon>::first);
+	return it == std::end(icons) ? ToolbarIcon::End : it->second;
+}
+
+/**
+ * Make an entry of a menu that opens from the toolbar, with its icon if it has one. The icon has the size of the rest of the interface.
+ * @param str The text of the entry.
+ * @param value The number of the entry.
+ * @param masked Whether the entry can not be chosen.
+ * @param shaded Whether the entry is drawn shaded.
+ * @param traditional The traditional picture of the entry, 0 if it has none.
+ * @return The entry.
+ */
+template <typename T>
+static std::unique_ptr<DropDownListItem> MakeToolbarMenuItem(StringID str, T value, bool masked = false, bool shaded = false, SpriteID traditional = 0)
+{
+	int number = static_cast<int>(value);
+	const uint row = ScaleGUITrad(TRADITIONAL_ICON_SIZE);
+	if (SpriteID icon = GetSharpIcon(GetMenuIcon(str), GetIconSizeWithMargin(row)); icon != 0) {
+		const uint size = std::max(row, GetSpriteSize(icon, nullptr, GetIconZoom(icon)).height + WidgetDimensions::scaled.bevel.Vertical());
+		return MakeDropDownListIconItem(Dimension{size, size}, icon, PAL_NONE, str, number, masked, shaded);
+	}
+	if (traditional == 0) return MakeDropDownListStringItem(str, number, masked, shaded);
+	return MakeDropDownListIconItem(traditional, PAL_NONE, str, number, masked, shaded);
 }
 
 /**
@@ -192,7 +281,7 @@ static void PopupMainToolbarMenu(Window *w, WidgetID widget, const std::initiali
 		if (string == STR_NULL) {
 			list.push_back(MakeDropDownListDividerItem());
 		} else {
-			list.push_back(MakeDropDownListStringItem(string, i));
+			list.push_back(MakeToolbarMenuItem(string, i));
 			i++;
 		}
 	}
@@ -322,20 +411,20 @@ enum class OptionMenuEntries : uint8_t {
 static CallBackFunction ToolbarOptionsClick(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeDropDownListStringItem(STR_SETTINGS_MENU_GAME_OPTIONS, OptionMenuEntries::GameOptions));
+	list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_GAME_OPTIONS, OptionMenuEntries::GameOptions));
 	/* Changes to the per-AI settings don't get send from the server to the clients. Clients get
 	 * the settings once they join but never update it. As such don't show the window at all
 	 * to network clients. */
 	if (!_networking || _network_server) {
-		list.push_back(MakeDropDownListStringItem(STR_SETTINGS_MENU_AI_SETTINGS, OptionMenuEntries::AISettings));
-		list.push_back(MakeDropDownListStringItem(STR_SETTINGS_MENU_GAMESCRIPT_SETTINGS, OptionMenuEntries::GameScriptSettings));
+		list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_AI_SETTINGS, OptionMenuEntries::AISettings));
+		list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_GAMESCRIPT_SETTINGS, OptionMenuEntries::GameScriptSettings));
 	}
-	list.push_back(MakeDropDownListStringItem(STR_SETTINGS_MENU_NEWGRF_SETTINGS,          OptionMenuEntries::NewGRFSettings, false));
+	list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_NEWGRF_SETTINGS,          OptionMenuEntries::NewGRFSettings, false));
 	if (CheatWindowMayBeShown()) {
-		list.push_back(MakeDropDownListStringItem(STR_SETTINGS_MENU_SANDBOX_OPTIONS,      OptionMenuEntries::SandboxOptions, false));
+		list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SANDBOX_OPTIONS,      OptionMenuEntries::SandboxOptions, false));
 	}
-	list.push_back(MakeDropDownListStringItem(STR_SETTINGS_MENU_ZONING,                   OptionMenuEntries::Zoning, false));
-	list.push_back(MakeDropDownListStringItem(STR_SETTINGS_MENU_TRANSPARENCY_OPTIONS,     OptionMenuEntries::Transparencies, false));
+	list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_ZONING,                   OptionMenuEntries::Zoning, false));
+	list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_TRANSPARENCY_OPTIONS,     OptionMenuEntries::Transparencies, false));
 	list.push_back(MakeDropDownListDividerItem());
 	list.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowTownNames),        STR_SETTINGS_MENU_TOWN_NAMES_DISPLAYED,    OptionMenuEntries::ShowTownNames, false));
 	list.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowStationNames),     STR_SETTINGS_MENU_STATION_NAMES_DISPLAYED, OptionMenuEntries::ShowStationNames, false));
@@ -500,13 +589,13 @@ enum class MapMenuEntries : uint8_t {
 static CallBackFunction ToolbarMapClick(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_MAP_OF_WORLD,            MapMenuEntries::ShowSmallMap,          false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_EXTRA_VIEWPORT,          MapMenuEntries::ShowExtraViewport,     false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_LINGRAPH_LEGEND,         MapMenuEntries::ShowLinkGraph,         false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_SIGN_LIST,               MapMenuEntries::ShowSignList,          false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_PLAN_LIST,               MapMenuEntries::ShowPlans,             false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_ORDER_LIST_MANAGER,     MapMenuEntries::ShowOrderListManager,  false));
-	list.push_back(MakeDropDownListStringItem(STR_EXTERNAL_CITY_TITLE, MapMenuEntries::ShowExternalCities, false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_MAP_OF_WORLD,            MapMenuEntries::ShowSmallMap,          false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_EXTRA_VIEWPORT,          MapMenuEntries::ShowExtraViewport,     false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_LINGRAPH_LEGEND,         MapMenuEntries::ShowLinkGraph,         false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_SIGN_LIST,               MapMenuEntries::ShowSignList,          false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_PLAN_LIST,               MapMenuEntries::ShowPlans,             false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_ORDER_LIST_MANAGER,     MapMenuEntries::ShowOrderListManager,  false));
+	list.push_back(MakeToolbarMenuItem(STR_EXTERNAL_CITY_TITLE, MapMenuEntries::ShowExternalCities, false));
 	PopupMainToolbarMenu(w, WID_TN_SMALL_MAP, std::move(list), 0);
 	return CallBackFunction::None;
 }
@@ -514,12 +603,12 @@ static CallBackFunction ToolbarMapClick(Window *w)
 static CallBackFunction ToolbarScenMapTownDir(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_MAP_OF_WORLD,            MapMenuEntries::ShowSmallMap,          false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_EXTRA_VIEWPORT,          MapMenuEntries::ShowExtraViewport,     false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_SIGN_LIST,               MapMenuEntries::ShowSignList,          false));
-	list.push_back(MakeDropDownListStringItem(STR_MAP_MENU_PLAN_LIST,               MapMenuEntries::ShowPlans,             false));
-	list.push_back(MakeDropDownListStringItem(STR_TOWN_MENU_TOWN_DIRECTORY,         MapMenuEntries::ShowTownDirectory,     false));
-	list.push_back(MakeDropDownListStringItem(STR_INDUSTRY_MENU_INDUSTRY_DIRECTORY, MapMenuEntries::ShowIndustryDirectory, false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_MAP_OF_WORLD,            MapMenuEntries::ShowSmallMap,          false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_EXTRA_VIEWPORT,          MapMenuEntries::ShowExtraViewport,     false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_SIGN_LIST,               MapMenuEntries::ShowSignList,          false));
+	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_PLAN_LIST,               MapMenuEntries::ShowPlans,             false));
+	list.push_back(MakeToolbarMenuItem(STR_TOWN_MENU_TOWN_DIRECTORY,         MapMenuEntries::ShowTownDirectory,     false));
+	list.push_back(MakeToolbarMenuItem(STR_INDUSTRY_MENU_INDUSTRY_DIRECTORY, MapMenuEntries::ShowIndustryDirectory, false));
 	PopupMainToolbarMenu(w, WID_TE_SMALL_MAP, std::move(list), 0);
 	return CallBackFunction::None;
 }
@@ -558,9 +647,9 @@ enum class TownMenuEntries {
 static CallBackFunction ToolbarTownClick(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeDropDownListStringItem(STR_TOWN_MENU_TOWN_DIRECTORY, TownMenuEntries::ShowDirectory));
-	if (_settings_game.economy.found_town != TownFounding::Forbidden) list.push_back(MakeDropDownListStringItem(STR_TOWN_MENU_FOUND_TOWN, TownMenuEntries::ShowFoundTown));
-	if (_settings_game.economy.place_houses != PlaceHouses::Forbidden) list.push_back(MakeDropDownListStringItem(STR_SCENEDIT_TOWN_MENU_PACE_HOUSE, TownMenuEntries::ShowPlaceHouses));
+	list.push_back(MakeToolbarMenuItem(STR_TOWN_MENU_TOWN_DIRECTORY, TownMenuEntries::ShowDirectory));
+	if (_settings_game.economy.found_town != TownFounding::Forbidden) list.push_back(MakeToolbarMenuItem(STR_TOWN_MENU_FOUND_TOWN, TownMenuEntries::ShowFoundTown));
+	if (_settings_game.economy.place_houses != PlaceHouses::Forbidden) list.push_back(MakeToolbarMenuItem(STR_SCENEDIT_TOWN_MENU_PACE_HOUSE, TownMenuEntries::ShowPlaceHouses));
 
 	PopupMainToolbarMenu(w, WID_TN_TOWNS, std::move(list), 0);
 
@@ -745,10 +834,10 @@ static void AddDropDownLeagueTableOptions(DropDownList &list)
 			list.push_back(MakeDropDownListStringItem(lt->title.GetDecodedString(), lt->index.base()));
 		}
 	} else {
-		list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_COMPANY_LEAGUE_TABLE, LTMN_PERFORMANCE_LEAGUE));
-		list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_DETAILED_PERFORMANCE_RATING, LTMN_PERFORMANCE_RATING));
+		list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_COMPANY_LEAGUE_TABLE, LTMN_PERFORMANCE_LEAGUE));
+		list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_DETAILED_PERFORMANCE_RATING, LTMN_PERFORMANCE_RATING));
 		if (!_networking) {
-			list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_HIGHSCORE, LTMN_HIGHSCORE));
+			list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_HIGHSCORE, LTMN_HIGHSCORE));
 		}
 	}
 }
@@ -757,12 +846,12 @@ static CallBackFunction ToolbarGraphsClick(Window *w)
 {
 	DropDownList list;
 
-	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_OPERATING_PROFIT_GRAPH, GRMN_OPERATING_PROFIT_GRAPH));
-	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_INCOME_GRAPH, GRMN_INCOME_GRAPH));
-	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_DELIVERED_CARGO_GRAPH, GRMN_DELIVERED_CARGO_GRAPH));
-	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_PERFORMANCE_HISTORY_GRAPH, GRMN_PERFORMANCE_HISTORY_GRAPH));
-	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_COMPANY_VALUE_GRAPH, GRMN_COMPANY_VALUE_GRAPH));
-	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_CARGO_PAYMENT_RATES, GRMN_CARGO_PAYMENT_RATES));
+	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_OPERATING_PROFIT_GRAPH, GRMN_OPERATING_PROFIT_GRAPH));
+	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_INCOME_GRAPH, GRMN_INCOME_GRAPH));
+	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_DELIVERED_CARGO_GRAPH, GRMN_DELIVERED_CARGO_GRAPH));
+	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_PERFORMANCE_HISTORY_GRAPH, GRMN_PERFORMANCE_HISTORY_GRAPH));
+	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_COMPANY_VALUE_GRAPH, GRMN_COMPANY_VALUE_GRAPH));
+	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_CARGO_PAYMENT_RATES, GRMN_CARGO_PAYMENT_RATES));
 
 	if (_toolbar_mode != ToolbarMode::Normal) AddDropDownLeagueTableOptions(list);
 
@@ -1019,24 +1108,12 @@ static CallBackFunction MenuClickBuildTram(int index)
 	return CallBackFunction::None;
 }
 
-/**
- * Make an entry with an icon for a menu that opens from the toolbar. The icon has the size of the rest of the interface.
- * @param sprite The traditional picture of the icon.
- * @param str The text of the entry.
- * @param value The number of the entry.
- * @return The entry.
- */
-static std::unique_ptr<DropDownListItem> MakeToolbarMenuIconItem(SpriteID sprite, StringID str, int value)
-{
-	return MakeDropDownListIconItem(GetSharpIcon(sprite, ScaleGUITrad(TRADITIONAL_ICON_SIZE)), PAL_NONE, str, value, false);
-}
-
 /* --- Water button menu --- */
 
 static CallBackFunction ToolbarBuildWaterClick(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_BUILD_CANAL, STR_WATERWAYS_MENU_WATERWAYS_CONSTRUCTION, 0));
+	list.push_back(MakeToolbarMenuItem(STR_WATERWAYS_MENU_WATERWAYS_CONSTRUCTION, 0, false, false, SPR_IMG_BUILD_CANAL));
 	ShowDropDownList(w, std::move(list), 0, WID_TN_WATER, 140, GetToolbarDropDownOptions());
 	return CallBackFunction::None;
 }
@@ -1061,7 +1138,7 @@ static CallBackFunction ToolbarBuildAirClick(Window *w)
 		ShowDropDownList(w, std::move(list), _last_built_airtype, WID_TN_AIR, 140, GetToolbarDropDownOptions());
 	} else {
 		DropDownList list;
-		list.push_back(MakeToolbarMenuIconItem(SPR_IMG_AIRPORT, STR_AIRCRAFT_MENU_AIRPORT_CONSTRUCTION, 0));
+		list.push_back(MakeToolbarMenuItem(STR_AIRCRAFT_MENU_AIRPORT_CONSTRUCTION, 0, false, false, SPR_IMG_AIRPORT));
 		ShowDropDownList(w, std::move(list), 0, WID_TN_AIR, 140, GetToolbarDropDownOptions());
 	}
 	if (_settings_client.sound.click_beep) SndPlayFx(SND_15_BEEP);
@@ -1087,13 +1164,13 @@ static CallBackFunction MenuClickBuildAir(int index)
 static CallBackFunction ToolbarForestClick(Window *w)
 {
 	DropDownList list;
-	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_LANDSCAPING, STR_LANDSCAPING_MENU_LANDSCAPING, 0));
-	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_PLANTTREES, STR_LANDSCAPING_MENU_PLANT_TREES, 1));
-	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_SIGN, STR_LANDSCAPING_MENU_PLACE_SIGN, 2));
+	list.push_back(MakeToolbarMenuItem(STR_LANDSCAPING_MENU_LANDSCAPING, 0, false, false, SPR_IMG_LANDSCAPING));
+	list.push_back(MakeToolbarMenuItem(STR_LANDSCAPING_MENU_PLANT_TREES, 1, false, false, SPR_IMG_PLANTTREES));
+	list.push_back(MakeToolbarMenuItem(STR_LANDSCAPING_MENU_PLACE_SIGN, 2, false, false, SPR_IMG_SIGN));
 	if (ObjectClass::GetUIClassCount() != 0) {
-		list.push_back(MakeToolbarMenuIconItem(SPR_IMG_TRANSMITTER, STR_LANDSCAPING_MENU_PLACE_OBJECT, 3));
+		list.push_back(MakeToolbarMenuItem(STR_LANDSCAPING_MENU_PLACE_OBJECT, 3, false, false, SPR_IMG_TRANSMITTER));
 	}
-	list.push_back(MakeToolbarMenuIconItem(SPR_IMG_TUNNEL_RAIL, STR_UNDERGROUND_MODE, 4));
+	list.push_back(MakeToolbarMenuItem(STR_UNDERGROUND_MODE, 4, false, false, SPR_IMG_TUNNEL_RAIL));
 	ShowDropDownList(w, std::move(list), 0, WID_TN_LANDSCAPE, 100, GetToolbarDropDownOptions());
 	return CallBackFunction::None;
 }
@@ -1339,22 +1416,22 @@ static CallBackFunction ToolbarHelpClick(Window *w)
 	WidgetID widget = (_game_mode == GameMode::Editor) ? (WidgetID)WID_TE_HELP : (WidgetID)WID_TN_HELP;
 
 	DropDownList list;
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_LAND_BLOCK_INFO,           HME_LANDINFO,      false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_SHOW_PICKER_TOOL,          HME_PICKER,        _local_company == COMPANY_SPECTATOR));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_LAND_BLOCK_INFO,           HME_LANDINFO,      false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_SHOW_PICKER_TOOL,          HME_PICKER,        _local_company == COMPANY_SPECTATOR));
 	list.push_back(MakeDropDownListDividerItem());
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_HELP,                      HME_HELP,          false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_ENTER_SCREENSAVER_MODE,    HME_SCREENSAVER,   false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_TOGGLE_CONSOLE,            HME_CONSOLE,       false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_AI_DEBUG,                  HME_SCRIPT_DEBUG,  false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_SCREENSHOT,                HME_SCREENSHOT,    false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_SHOW_FRAMERATE,            HME_FRAMERATE,     false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_SHOW_TOGGLE_MODIFIER_KEYS, HME_MODIFIER_KEYS, false));
-	list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_ABOUT_OPENTTD,             HME_ABOUT,         false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_HELP,                      HME_HELP,          false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_ENTER_SCREENSAVER_MODE,    HME_SCREENSAVER,   false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_TOGGLE_CONSOLE,            HME_CONSOLE,       false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_AI_DEBUG,                  HME_SCRIPT_DEBUG,  false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_SCREENSHOT,                HME_SCREENSHOT,    false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_SHOW_FRAMERATE,            HME_FRAMERATE,     false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_SHOW_TOGGLE_MODIFIER_KEYS, HME_MODIFIER_KEYS, false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_ABOUT_OPENTTD,             HME_ABOUT,         false));
 	if (_settings_client.gui.newgrf_developer_tools) {
-		list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_SPRITE_ALIGNER,         HME_SPRITE_ALIGNER,       false));
-		list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_TOGGLE_BOUNDING_BOXES,  HME_BOUNDING_BOXES,       false));
-		list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_TOGGLE_DIRTY_BLOCKS,    HME_DIRTY_BLOCKS,         false));
-		list.push_back(MakeDropDownListStringItem(STR_ABOUT_MENU_TOGGLE_WIDGET_OUTLINES, HME_WIDGET_OUTLINES,      false));
+		list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_SPRITE_ALIGNER,         HME_SPRITE_ALIGNER,       false));
+		list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_TOGGLE_BOUNDING_BOXES,  HME_BOUNDING_BOXES,       false));
+		list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_TOGGLE_DIRTY_BLOCKS,    HME_DIRTY_BLOCKS,         false));
+		list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_TOGGLE_WIDGET_OUTLINES, HME_WIDGET_OUTLINES,      false));
 	}
 	PopupMainToolbarMenu(w, widget, std::move(list), 0);
 
@@ -2347,7 +2424,7 @@ struct MainToolbarWindow : Window {
 	{
 		if (widget != WID_TN_TICKET_QUERY) return;
 
-		if (SpriteID icon = GetToolbarIcon(SPR_EMPTY); icon != SPR_EMPTY) {
+		if (SpriteID icon = GetSharpIcon(ToolbarIcon::Ticket, GetIconSizeWithMargin(ScaleGUITrad(TRADITIONAL_ICON_SIZE))); icon != 0) {
 			DrawSpriteIgnorePadding(icon, PAL_NONE, r, {AlignmentH::Centre, AlignmentV::Middle});
 			return;
 		}
@@ -3030,22 +3107,27 @@ void AllocateToolbar()
 }
 
 /**
- * Give the main toolbar another size, if the screen has changed so much that it needs one.
+ * Give the main toolbar, or the main menu, another size, if the screen has changed so much that it needs one.
  * The rest of the interface keeps its scale.
  */
 void UpdateMainToolbarSize()
 {
-	Window *w = FindWindowById(WindowClass::MainToolbar, 0);
+	const bool menu = _game_mode == GameMode::Menu;
+	if (menu && _settings_client.gui.traditional_intro_menu) return; // It has the scale of the interface.
+
+	Window *w = FindWindowById(menu ? WindowClass::SelectGame : WindowClass::MainToolbar, 0);
 	if (w == nullptr) return;
 
 	MainToolbarScaleAdjuster scale_adjust;
 	if (w->scale == _gui_scale) return;
+	if (menu) LoadStringWidthTable(FontSize::Menu);
 
 	w->nested_root->AdjustPaddingForZoom();
 	w->ReInit();
 }
 
 static uint _toolbar_scale_adjuster_depth = 0;
+
 MainToolbarScaleAdjuster::MainToolbarScaleAdjuster()
 {
 	_toolbar_scale_adjuster_depth++;
@@ -3053,7 +3135,9 @@ MainToolbarScaleAdjuster::MainToolbarScaleAdjuster()
 		this->old_gui_zoom = _gui_zoom;
 		this->old_gui_scale = _gui_scale;
 
-		_toolbar_icon_size = GetMainToolbarIconSize(_screen.width, _screen.height, _settings_client.gui.bigger_main_toolbar);
+		/* The main menu is about 16 icons high, and there is a sign above it: with the bigger toolbar it would not fit a wide and low screen. */
+		const bool bigger = _settings_client.gui.bigger_main_toolbar && _game_mode != GameMode::Menu;
+		_toolbar_icon_size = GetMainToolbarIconSize(_screen.width, _screen.height, bigger);
 		_gui_scale = Clamp<int>(100 * _toolbar_icon_size / TRADITIONAL_ICON_SIZE, MIN_INTERFACE_SCALE, MAX_INTERFACE_SCALE);
 
 		ZoomLevel new_zoom = ScaleGUITrad(1) <= 1 ? ZoomLevel::Normal : ScaleGUITrad(1) >= 4 ? ZoomLevel::Min : ZoomLevel::In2x;

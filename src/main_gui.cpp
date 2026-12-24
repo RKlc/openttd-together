@@ -28,6 +28,7 @@
 #include "company_cmd.h"
 #include "company_func.h"
 #include "toolbar_gui.h"
+#include "toolbar_icons.h"
 #include "statusbar_gui.h"
 #include "linkgraph/linkgraph_gui.h"
 #include "tilehighlight_func.h"
@@ -283,18 +284,28 @@ struct MainWindow : Window
 		if (_game_mode == GameMode::Menu) {
 			ViewportDoDrawProcessAllPending();
 
-			static const std::initializer_list<SpriteID> title_sprites = {SPR_OTTD_O, SPR_OTTD_P, SPR_OTTD_E, SPR_OTTD_N, SPR_OTTD_T, SPR_OTTD_T, SPR_OTTD_D};
-			uint letter_spacing = ScaleGUITrad(10);
-			int name_width = static_cast<int>(std::size(title_sprites) - 1) * letter_spacing;
+			/* The sign stands in the middle between the main menu and the top of the screen, and takes a third of its width; on a small screen as much as there is. */
+			if (HasTitleSign()) {
+				const Window *menu = FindWindowById(WindowClass::SelectGame, 0);
+				const int room = std::max(0, menu != nullptr ? menu->top : this->height / 4);
+				if (SpriteID sign = GetTitleSign(std::max(this->width / 3, std::min(this->width, 340)), room); sign != 0) {
+					Dimension d = GetSpriteSize(sign, nullptr, ZoomLevel::Normal);
+					DrawSprite(sign, PAL_NONE, (this->width - static_cast<int>(d.width)) / 2, (room - static_cast<int>(d.height)) / 2, nullptr, ZoomLevel::Normal);
+				}
+			} else {
+				static const std::initializer_list<SpriteID> title_sprites = {SPR_OTTD_O, SPR_OTTD_P, SPR_OTTD_E, SPR_OTTD_N, SPR_OTTD_T, SPR_OTTD_T, SPR_OTTD_D};
+				uint letter_spacing = ScaleGUITrad(10);
+				int name_width = static_cast<int>(std::size(title_sprites) - 1) * letter_spacing;
 
-			for (const SpriteID &sprite : title_sprites) {
-				name_width += GetSpriteSize(sprite).width;
-			}
-			int off_x = (this->width - name_width) / 2;
+				for (const SpriteID &sprite : title_sprites) {
+					name_width += GetSpriteSize(sprite).width;
+				}
+				int off_x = (this->width - name_width) / 2;
 
-			for (const SpriteID &sprite : title_sprites) {
-				DrawSprite(sprite, PAL_NONE, off_x, ScaleGUITrad(50));
-				off_x += GetSpriteSize(sprite).width + letter_spacing;
+				for (const SpriteID &sprite : title_sprites) {
+					DrawSprite(sprite, PAL_NONE, off_x, ScaleGUITrad(50));
+					off_x += GetSpriteSize(sprite).width + letter_spacing;
+				}
 			}
 
 			if (!_settings_client.gui.traditional_intro_menu) {

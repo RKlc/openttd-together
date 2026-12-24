@@ -52,6 +52,7 @@
 #include "core/backup_type.hpp"
 #include "picker_gui.h"
 #include "toolbar_gui.h"
+#include "toolbar_icons.h"
 #include "scope.h"
 #include "tile_track_func.h"
 #include "rail_map.h"
@@ -931,15 +932,15 @@ struct BuildRailToolbarWindow : Window {
 	{
 		/* Configure the rail toolbar for the railtype. */
 		const RailTypeInfo *rti = GetRailTypeInfo(this->railtype);
-		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_NS)->SetSprite(rti->gui_sprites.build_ns_rail);
-		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_X)->SetSprite(rti->gui_sprites.build_x_rail);
-		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_EW)->SetSprite(rti->gui_sprites.build_ew_rail);
-		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_Y)->SetSprite(rti->gui_sprites.build_y_rail);
-		this->GetWidget<NWidgetCore>(WID_RAT_AUTORAIL)->SetSprite(rti->gui_sprites.auto_rail);
-		this->GetWidget<NWidgetCore>(WID_RAT_POLYRAIL)->SetSprite(rti->gui_sprites.auto_rail);
-		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_DEPOT)->SetSprite(rti->gui_sprites.build_depot);
-		this->GetWidget<NWidgetCore>(WID_RAT_CONVERT_RAIL)->SetSprite(rti->gui_sprites.convert_rail);
-		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_TUNNEL)->SetSprite(rti->gui_sprites.build_tunnel);
+		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_NS)->SetSprite(GetButtonPicture(ToolbarIcon::RailNs, rti->gui_sprites.build_ns_rail));
+		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_X)->SetSprite(GetButtonPicture(ToolbarIcon::RailX, rti->gui_sprites.build_x_rail));
+		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_EW)->SetSprite(GetButtonPicture(ToolbarIcon::RailEw, rti->gui_sprites.build_ew_rail));
+		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_Y)->SetSprite(GetButtonPicture(ToolbarIcon::RailY, rti->gui_sprites.build_y_rail));
+		this->GetWidget<NWidgetCore>(WID_RAT_AUTORAIL)->SetSprite(GetButtonPicture(ToolbarIcon::AutoRail, rti->gui_sprites.auto_rail));
+		this->GetWidget<NWidgetCore>(WID_RAT_POLYRAIL)->SetSprite(GetButtonPicture(ToolbarIcon::PolyRail, rti->gui_sprites.auto_rail));
+		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_DEPOT)->SetSprite(GetButtonPicture(ToolbarIcon::DepotRail, rti->gui_sprites.build_depot));
+		this->GetWidget<NWidgetCore>(WID_RAT_CONVERT_RAIL)->SetSprite(GetButtonPicture(ToolbarIcon::ConvertRail, rti->gui_sprites.convert_rail));
+		this->GetWidget<NWidgetCore>(WID_RAT_BUILD_TUNNEL)->SetSprite(GetButtonPicture(ToolbarIcon::Underground, rti->gui_sprites.build_tunnel));
 	}
 
 	/**

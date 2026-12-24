@@ -16,6 +16,7 @@
 #include "../../fileio_func.h"
 #include "../../string_func.h"
 #include "../../strings_func.h"
+#include "../../toolbar_gui.h"
 #include "../../zoom_func.h"
 #include "macos.h"
 #include <cmath>
@@ -42,6 +43,9 @@ void CoreTextFontCache::ClearFontCache()
 
 void CoreTextFontCache::SetFontSize(int pixels)
 {
+	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
+	if (this->fs == FontSize::Menu) toolbar_scale.emplace();
+
 	if (pixels == 0) {
 		/* Try to determine a good height based on the height recommended by the font. */
 		int scaled_height = ScaleGUITrad(FontCache::GetDefaultFontHeight(this->fs));

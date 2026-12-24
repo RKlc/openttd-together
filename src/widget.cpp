@@ -95,7 +95,6 @@ Dimension GetSquareScaledSpriteSize(SpriteID sprid)
 
 static Dimension _toolbar_image_size{}; ///< Cached dimension of maximal toolbar sprite size.
 extern Dimension GetToolbarMaximalImageSize();
-extern SpriteID GetToolbarIcon(SpriteID sprite);
 
 /**
  * Set up pre-scaled versions of Widget Dimensions.
@@ -379,7 +378,7 @@ static inline void DrawImageButtons(const Rect &r, WidgetType type, Colours colo
 	DrawFrameRect(r, colour, clicked ? FrameFlag::Lowered : FrameFlags{});
 
 	if ((type & WWT_MASK) == WWT_IMGBTN_2 && clicked) img++; // Show different image when clicked for #WWT_IMGBTN_2.
-	DrawSpriteIgnorePadding(GetToolbarIcon(img), PAL_NONE, r, align);
+	DrawSpriteIgnorePadding(GetButtonIcon(img, std::min<uint>(ScaleGUITrad(TRADITIONAL_ICON_SIZE), r.Height())), PAL_NONE, r, align);
 }
 
 /**
@@ -403,7 +402,9 @@ static inline void DrawImageTextButtons(const Rect &r, Colours colour, bool clic
 	Rect r_text = r.Shrink(WidgetDimensions::scaled.framerect).Indent(image_width + WidgetDimensions::scaled.hsep_wide, rtl);
 
 	if (img != 0) {
-		DrawSpriteIgnorePadding(img, PAL_NONE, r_img, {AlignmentH::Centre, align.v});
+		const uint full_size = ScaleGUITrad(TRADITIONAL_ICON_SIZE);
+		const uint icon_size = fs == FontSize::Menu ? GetMainMenuIconSize(full_size) : GetIconSizeWithMargin(full_size);
+		DrawSpriteIgnorePadding(GetSharpIcon(img, icon_size), PAL_NONE, r_img, {AlignmentH::Centre, align.v});
 	}
 
 	if (!text.empty()) {

@@ -55,6 +55,7 @@
 #include "picker_gui.h"
 #include "querystring_gui.h"
 #include "toolbar_gui.h"
+#include "toolbar_icons.h"
 #include "newgrf_extension.h"
 #include "waypoint_cmd.h"
 
@@ -556,14 +557,15 @@ struct BuildRoadToolbarWindow : Window {
 	{
 		/* Configure the road toolbar for the roadtype. */
 		const RoadTypeInfo *rti = GetRoadTypeInfo(this->roadtype);
-		this->GetWidget<NWidgetCore>(WID_ROT_ROAD_X)->SetSprite(rti->gui_sprites.build_x_road);
-		this->GetWidget<NWidgetCore>(WID_ROT_ROAD_Y)->SetSprite(rti->gui_sprites.build_y_road);
-		this->GetWidget<NWidgetCore>(WID_ROT_AUTOROAD)->SetSprite(rti->gui_sprites.auto_road);
+		const bool road = RoadTypeIsRoad(this->roadtype);
+		this->GetWidget<NWidgetCore>(WID_ROT_ROAD_X)->SetSprite(GetButtonPicture(road ? ToolbarIcon::RoadX : ToolbarIcon::TramX, rti->gui_sprites.build_x_road));
+		this->GetWidget<NWidgetCore>(WID_ROT_ROAD_Y)->SetSprite(GetButtonPicture(road ? ToolbarIcon::RoadY : ToolbarIcon::TramY, rti->gui_sprites.build_y_road));
+		this->GetWidget<NWidgetCore>(WID_ROT_AUTOROAD)->SetSprite(GetButtonPicture(road ? ToolbarIcon::AutoRoad : ToolbarIcon::AutoTram, rti->gui_sprites.auto_road));
 		if (_game_mode != GameMode::Editor) {
-			this->GetWidget<NWidgetCore>(WID_ROT_DEPOT)->SetSprite(rti->gui_sprites.build_depot);
+			this->GetWidget<NWidgetCore>(WID_ROT_DEPOT)->SetSprite(GetButtonPicture(ToolbarIcon::DepotRoad, rti->gui_sprites.build_depot));
 		}
-		this->GetWidget<NWidgetCore>(WID_ROT_CONVERT_ROAD)->SetSprite(rti->gui_sprites.convert_road);
-		this->GetWidget<NWidgetCore>(WID_ROT_BUILD_TUNNEL)->SetSprite(rti->gui_sprites.build_tunnel);
+		this->GetWidget<NWidgetCore>(WID_ROT_CONVERT_ROAD)->SetSprite(GetButtonPicture(ToolbarIcon::ConvertRoad, rti->gui_sprites.convert_road));
+		this->GetWidget<NWidgetCore>(WID_ROT_BUILD_TUNNEL)->SetSprite(GetButtonPicture(ToolbarIcon::TunnelRoad, rti->gui_sprites.build_tunnel));
 		if (rti->extra_flags.Test(RoadTypeExtraFlag::NoTunnels)) this->DisableWidget(WID_ROT_BUILD_TUNNEL);
 	}
 

@@ -450,9 +450,20 @@ static const SpriteID SPR_AIRTYPE_OVERLAY_WINDSOCK = SPR_AIRTYPE_OVERLAY_RADAR +
 static const uint16_t AIRTYPE_OVERLAY_COUNT      = 24 + AIRTYPE_OVERLAY_GROUNDS * 5 + 12 + 4;
 static const uint16_t AIRTYPE_SPRITE_TOTAL_COUNT = AIRTYPE_SPRITE_COUNT + SPR_AIRTYPE_PREVIEW_COUNT + AIRTYPE_OVERLAY_COUNT;
 
-/* From where can we start putting NewGRFs? */
 static const SpriteID SPR_DIAGONAL_PLATFORMS_BASE = SPR_AIRTYPE_BASE + AIRTYPE_SPRITE_TOTAL_COUNT;
-static const SpriteID SPR_NEWGRFS_BASE = SPR_DIAGONAL_PLATFORMS_BASE + 32;
+
+/** Icons for the main toolbar, see toolbar_icons.cpp: all of them in the smallest size, then all of them in the next one, and so on. */
+static const SpriteID SPR_TOOLBAR_ICONS_BASE = SPR_DIAGONAL_PLATFORMS_BASE + 32;
+static const uint16_t TOOLBAR_ICON_COUNT = 154;     ///< Number of icons.
+static const uint16_t TOOLBAR_ICON_SIZE_COUNT = 11; ///< Number of sizes that each of them is drawn for.
+static const uint16_t TOOLBAR_ICONS_SPRITE_COUNT = TOOLBAR_ICON_COUNT * TOOLBAR_ICON_SIZE_COUNT;
+
+/** The sign over the main menu, in the same file, from the smallest to the largest. */
+static const SpriteID SPR_TITLE_SIGN_BASE = SPR_TOOLBAR_ICONS_BASE + TOOLBAR_ICONS_SPRITE_COUNT;
+static const uint16_t TITLE_SIGN_SPRITE_COUNT = 5; ///< Number of sizes that the sign is drawn for.
+
+/* From where can we start putting NewGRFs? */
+static const SpriteID SPR_NEWGRFS_BASE = SPR_TITLE_SIGN_BASE + TITLE_SIGN_SPRITE_COUNT;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

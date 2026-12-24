@@ -3918,6 +3918,12 @@ void ReInitAllWindows(bool zoom_changed)
 	ReInitWindow(FindWindowById(WindowClass::Statusbar, 0), zoom_changed);
 	for (Window *w : Window::Iterate()) {
 		if (w->window_class == WindowClass::MainToolbar || w->window_class == WindowClass::Statusbar) continue;
+		std::optional<MainToolbarScaleAdjuster> main_menu_scale;
+		if (w->window_class == WindowClass::SelectGame && !_settings_client.gui.traditional_intro_menu) {
+			/* The main menu is as large as the toolbar, and so are its letters. */
+			LoadStringWidthTable(FontSize::Menu);
+			main_menu_scale.emplace();
+		}
 		ReInitWindow(w, zoom_changed);
 	}
 

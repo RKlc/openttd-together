@@ -73,11 +73,37 @@ TEST_CASE("Main toolbar - fits a screen of any size")
 	}
 }
 
+TEST_CASE("Main toolbar, main menu and building windows - room around the icons")
+{
+	for (uint size : TOOLBAR_ICON_SIZES) {
+		INFO(size);
+		uint menu = GetMainMenuIconSize(size);
+		uint tool = GetIconSizeWithMargin(size);
+		CHECK((menu < size || size == TOOLBAR_ICON_SIZES[0]));
+		CHECK((tool < size || size == TOOLBAR_ICON_SIZES[0]));
+		CHECK(menu >= TOOLBAR_ICON_SIZES[0]);
+		CHECK(tool >= TOOLBAR_ICON_SIZES[0]);
+	}
+	/* The common screens get a size the icons are drawn for. */
+	CHECK(GetMainMenuIconSize(40) == 30);
+	CHECK(GetMainMenuIconSize(53) == 40);
+	CHECK(GetMainMenuIconSize(80) == 60);
+
+	/* In every toolbar an icon of the next smaller size fits, so that no icon touches the edge of its button. */
+	for (uint i = 1; i < std::size(TOOLBAR_ICON_SIZES); i++) {
+		INFO(TOOLBAR_ICON_SIZES[i]);
+		CHECK(GetIconSizeWithMargin(TOOLBAR_ICON_SIZES[i]) >= TOOLBAR_ICON_SIZES[i - 1]);
+		CHECK(GetIconSizeWithMargin(TOOLBAR_ICON_SIZES[i]) < TOOLBAR_ICON_SIZES[i]);
+	}
+}
+
 TEST_CASE("Main toolbar - icons")
 {
 	/* Without the file with the icons the traditional pictures stay. */
 	CHECK(GetSharpIcon(SPR_IMG_PAUSE, 40) == SPR_IMG_PAUSE);
 	CHECK(GetSharpIcon(SPR_IMG_SAVE + 1, 40) == SPR_IMG_SAVE + 1);
+	CHECK(GetButtonIcon(SPR_IMG_PAUSE, 40) == SPR_IMG_PAUSE);
+	CHECK(GetButtonIcon(SPR_IMG_BUILDRAIL, 40) == SPR_IMG_BUILDRAIL);
 	CHECK(GetSharpIcon(SPR_IMG_BUILD_CANAL, 40) == SPR_IMG_BUILD_CANAL);
 
 	/* Only the icons that are drawn for one size ignore the zoom level of the interface. */

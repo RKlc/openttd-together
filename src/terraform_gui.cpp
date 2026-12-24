@@ -49,6 +49,7 @@
 #include "dropdown_common_type.h"
 #include "dropdown_func.h"
 #include "core/geometry_func.hpp"
+#include "toolbar_icons.h"
 
 #include "widgets/terraform_widget.h"
 
@@ -368,6 +369,7 @@ struct TerraformToolbarWindow : Window {
 		NWidgetStacked *show_object = this->GetWidget<NWidgetStacked>(WID_TT_SHOW_PLACE_OBJECT);
 		show_object->SetDisplayedPlane(ShouldShowBuildObjectPicker() ? 0 : SZSP_NONE);
 		SetWidgetDisabledState(WID_TT_BUY_LAND, _settings_game.construction.purchase_land_permitted == 0);
+		this->GetWidget<NWidgetCore>(WID_TT_MEASUREMENT_TOOL)->SetSprite(GetButtonPicture(ToolbarIcon::Ruler, SPR_IMG_QUERY));
 	}
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override

@@ -50,6 +50,7 @@
 #include "zoom_func.h"
 #include "timer/timer.h"
 #include "timer/timer_game_calendar.h"
+#include "toolbar_icons.h"
 
 #include "widgets/airport_widget.h"
 
@@ -227,18 +228,18 @@ struct BuildAirToolbarWindow : Window {
 		SetWidgetDisabledState(WID_AT_TOGGLE_GROUND, ati->build_on_water);
 		SetWidgetDisabledState(WID_AT_CHANGE_GRAPHICS, ati->build_on_water);
 
-		this->GetWidget<NWidgetCore>(WID_AT_BUILD_TILE)->SetSprite(ati->gui_sprites.add_airport_tiles);
-		this->GetWidget<NWidgetCore>(WID_AT_TRACKS)->SetSprite(ati->gui_sprites.build_track_tile);
-		this->GetWidget<NWidgetCore>(WID_AT_CONVERT)->SetSprite(ati->gui_sprites.change_airtype);
-		this->GetWidget<NWidgetCore>(WID_AT_INFRASTRUCTURE_CATCH)->SetSprite(ati->gui_sprites.build_catchment_infra);
-		this->GetWidget<NWidgetCore>(WID_AT_INFRASTRUCTURE_NO_CATCH)->SetSprite(ati->gui_sprites.build_noncatchment_infra);
-		this->GetWidget<NWidgetCore>(WID_AT_RUNWAY_LANDING)->SetSprite(ati->gui_sprites.define_landing_runway);
-		this->GetWidget<NWidgetCore>(WID_AT_RUNWAY_NO_LANDING)->SetSprite(ati->gui_sprites.define_nonlanding_runway);
-		this->GetWidget<NWidgetCore>(WID_AT_APRON)->SetSprite(ati->gui_sprites.build_apron);
-		this->GetWidget<NWidgetCore>(WID_AT_HELIPAD)->SetSprite(ati->gui_sprites.build_helipad);
-		this->GetWidget<NWidgetCore>(WID_AT_HELIPORT)->SetSprite(ati->gui_sprites.build_heliport);
-		if (this->GetWidget<NWidgetCore>(WID_AT_HANGAR_STANDARD) != nullptr) this->GetWidget<NWidgetCore>(WID_AT_HANGAR_STANDARD)->SetSprite(ati->gui_sprites.build_hangar);
-		if (this->GetWidget<NWidgetCore>(WID_AT_HANGAR_EXTENDED) != nullptr) this->GetWidget<NWidgetCore>(WID_AT_HANGAR_EXTENDED)->SetSprite(ati->gui_sprites.build_hangar);
+		this->GetWidget<NWidgetCore>(WID_AT_BUILD_TILE)->SetSprite(GetButtonPicture(ToolbarIcon::AirTile, ati->gui_sprites.add_airport_tiles));
+		this->GetWidget<NWidgetCore>(WID_AT_TRACKS)->SetSprite(GetButtonPicture(ToolbarIcon::AirTracks, ati->gui_sprites.build_track_tile));
+		this->GetWidget<NWidgetCore>(WID_AT_CONVERT)->SetSprite(GetButtonPicture(ToolbarIcon::AirConvert, ati->gui_sprites.change_airtype));
+		this->GetWidget<NWidgetCore>(WID_AT_INFRASTRUCTURE_CATCH)->SetSprite(GetButtonPicture(ToolbarIcon::AirInfra, ati->gui_sprites.build_catchment_infra));
+		this->GetWidget<NWidgetCore>(WID_AT_INFRASTRUCTURE_NO_CATCH)->SetSprite(GetButtonPicture(ToolbarIcon::AirInfraNo, ati->gui_sprites.build_noncatchment_infra));
+		this->GetWidget<NWidgetCore>(WID_AT_RUNWAY_LANDING)->SetSprite(GetButtonPicture(ToolbarIcon::RunwayLanding, ati->gui_sprites.define_landing_runway));
+		this->GetWidget<NWidgetCore>(WID_AT_RUNWAY_NO_LANDING)->SetSprite(GetButtonPicture(ToolbarIcon::RunwayNo, ati->gui_sprites.define_nonlanding_runway));
+		this->GetWidget<NWidgetCore>(WID_AT_APRON)->SetSprite(GetButtonPicture(ToolbarIcon::Apron, ati->gui_sprites.build_apron));
+		this->GetWidget<NWidgetCore>(WID_AT_HELIPAD)->SetSprite(GetButtonPicture(ToolbarIcon::Helipad, ati->gui_sprites.build_helipad));
+		this->GetWidget<NWidgetCore>(WID_AT_HELIPORT)->SetSprite(GetButtonPicture(ToolbarIcon::Heliport, ati->gui_sprites.build_heliport));
+		if (this->GetWidget<NWidgetCore>(WID_AT_HANGAR_STANDARD) != nullptr) this->GetWidget<NWidgetCore>(WID_AT_HANGAR_STANDARD)->SetSprite(GetButtonPicture(ToolbarIcon::Hangar, ati->gui_sprites.build_hangar));
+		if (this->GetWidget<NWidgetCore>(WID_AT_HANGAR_EXTENDED) != nullptr) this->GetWidget<NWidgetCore>(WID_AT_HANGAR_EXTENDED)->SetSprite(GetButtonPicture(ToolbarIcon::Hangar, ati->gui_sprites.build_hangar));
 
 		SetWidgetDisabledState(WID_AT_HELIPORT, !AreHeliportsAvailable(airtype));
 	}
@@ -274,17 +275,6 @@ struct BuildAirToolbarWindow : Window {
 
 		SetSelectionRed(_remove_button_clicked);
 		if (_settings_client.sound.click_beep) SndPlayFx(SND_15_BEEP);
-	}
-
-	void UpdateWidgetSize(int widget, Dimension &size, const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
-	{
-		if (!IsInsideMM(widget, WID_AT_BUILD_TILE, WID_AT_REMOVE)) return;
-		NWidgetLeaf *wid = this->GetWidget<NWidgetLeaf>(widget);
-
-		Dimension d = GetSpriteSize(wid->GetWidgetData().sprite);
-		d.width += padding.width;
-		d.height += padding.height;
-		size = d;
 	}
 
 	void UpdateRemoveWidgetStatus(int clicked_widget)

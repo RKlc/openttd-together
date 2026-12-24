@@ -198,12 +198,13 @@ struct FontCacheSubSetting {
 	std::any os_handle; ///< Optional native OS font info.
 };
 
-/** Settings for the four different fonts. */
+/** Settings for the different fonts. */
 struct FontCacheSettings {
 	FontCacheSubSetting small;  ///< The smallest font; mostly used for zoomed out view.
 	FontCacheSubSetting medium; ///< The normal font size.
 	FontCacheSubSetting large;  ///< The largest font; mostly used for newspapers.
 	FontCacheSubSetting mono;   ///< The mono space font used for license/readme viewers.
+	FontCacheSubSetting menu;   ///< The font of the main menu.
 	bool prefer_sprite;         ///< Whether to prefer the built-in sprite font over resizable fonts.
 	bool global_aa;             ///< Whether to anti alias all font sizes.
 };
@@ -223,6 +224,7 @@ inline FontCacheSubSetting *GetFontCacheSubSetting(FontSize fs)
 		case FontSize::Normal: return &_fcsettings.medium;
 		case FontSize::Large: return &_fcsettings.large;
 		case FontSize::Monospace: return &_fcsettings.mono;
+		case FontSize::Menu: return &_fcsettings.menu;
 	}
 }
 

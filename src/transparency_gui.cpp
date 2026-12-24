@@ -12,6 +12,7 @@
 #include "transparency.h"
 #include "sound_func.h"
 #include "settings_type.h"
+#include "toolbar_icons.h"
 
 #include "widgets/transparency_widget.h"
 
@@ -56,6 +57,11 @@ public:
 	TransparenciesWindow(WindowDesc &desc, int window_number) : Window(desc)
 	{
 		this->InitNested(window_number);
+	}
+
+	void OnInit() override
+	{
+		this->GetWidget<NWidgetCore>(WID_TT_CATENARY)->SetSprite(GetButtonPicture(ToolbarIcon::Catenary, SPR_BUILD_X_ELRAIL));
 	}
 
 	void OnPaint() override
