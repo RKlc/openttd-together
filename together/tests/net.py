@@ -34,9 +34,10 @@ def folder(who, server=False):
         src = os.path.dirname(a.cfg) + "/" + sub
         if server and os.path.isdir(src) and sub != "scripts": shutil.copytree(src, d + "/" + sub, symlinks=True)
     return d
-def rev():   # what the handed out program calls itself: the release and ten digits of its source's fingerprint
+def rev():   # what the handed out program calls itself: its tag, or for any other build the release and ten digits of its source's fingerprint
     if a.rev: return a.rev
-    return "pxp-2612.1-p4-m" + re.search(r'simulation_hash\[\] = "([0-9a-f]{10})', open("/opt/px/build-win/generated/rev.cpp").read()).group(1)
+    said = lambda what: re.search(r'%s\[\] = "([^"]*)"' % what, open("/opt/px/build-win/generated/rev.cpp").read()).group(1)
+    return said("_openttd_revision") + ("-m" + said("simulation_hash")[:10] if said("simulation_hash") else "")
 version = rev(); sd = folder("server", True); log = open(R + "/server.log", "w")
 env = dict(os.environ, MALLOC_PERTURB_="165"); srv = (a.server or "/opt/px/dev") + "/openttd"
 if not a.normal: env.update(PX_FAST="1", PX_REV=version, PX_PLAY=str(a.play), PX_PLAY_ALL=str(a.all), PX_COSTS="1"); srv = (a.server or "/opt/px/net") + "/openttd"
