@@ -45,6 +45,7 @@
 #include "../string_func.h"
 #include "../fios.h"
 #include "../load_check.h"
+#include "../last_game.h"
 #include "../error.h"
 #include "../scope.h"
 #include "../newgrf_railtype.h"
@@ -4691,6 +4692,8 @@ void DoAutoOrNetsave(FiosNumberedSaveName &counter, bool threaded, FiosNumberedS
 	Debug(sl, 2, "Autosaving to '{}'", filename);
 	if (SaveOrLoad(filename, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Autosave, threaded, SMF_ZSTD_OK) != SaveLoadResult::Ok) {
 		ShowErrorMessage(GetEncodedString(STR_ERROR_AUTOSAVE_FAILED), {}, WarningLevel::Error);
+	} else {
+		RememberRoleInSavedGame();
 	}
 }
 
@@ -4698,7 +4701,7 @@ void DoAutoOrNetsave(FiosNumberedSaveName &counter, bool threaded, FiosNumberedS
 /** Do a save when exiting the game (_settings_client.gui.autosave_on_exit) */
 void DoExitSave()
 {
-	SaveOrLoad("exit.sav", SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Autosave, true, SMF_ZSTD_OK);
+	if (SaveOrLoad("exit.sav", SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Autosave, true, SMF_ZSTD_OK) == SaveLoadResult::Ok) RememberRoleInSavedGame();
 }
 
 /**

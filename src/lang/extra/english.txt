@@ -3104,6 +3104,16 @@ STR_PASSENGER_JOURNEY_FEWER                                     :Fewer changes f
 STR_PASSENGER_JOURNEY_TIE                                       :Similar arrival times
 ##end-after
 
+##after STR_INTRO_MULTIPLAYER
+STR_INTRO_CONTINUE                                              :{BLACK}Continue
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Continue Together
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Join Again
+STR_INTRO_CONTINUE_DETAILS                                      :{BLACK}{RAW_STRING}, {NUM}
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Go on with your last game
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Go on with your last game. Others can join it again
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Join the server again on which you played last
+##end-after
+
 ##after STR_FORMAT_BUOY_NAME_SERIAL
 STR_BURIED_MAINTENANCE_DEPOT                                    :Underground service depot #{NUM}
 ##end-after

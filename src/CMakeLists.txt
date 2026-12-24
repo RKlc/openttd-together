@@ -302,6 +302,8 @@ add_files(
     landscape.h
     landscape_cmd.h
     landscape_type.h
+    last_game.cpp
+    last_game.h
     language.h
     league_base.h
     league_cmd.cpp

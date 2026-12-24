@@ -36,6 +36,9 @@
 #include "toolbar_gui.h"
 #include "toolbar_icons.h"
 #include "together.h"
+#include "last_game.h"
+#include "progress.h"
+#include "sl/saveload_func.h"
 #include <regex>
 
 #include "widgets/intro_widget.h"
@@ -243,6 +246,27 @@ struct IntroViewportCommandsHandler {
 
 void ShowSelectGameWindow(std::unique_ptr<IntroViewportCommandsHandler> intro_command_handler);
 
+/**
+ * Let the button that continues the last game say what it does, or hide it if there is no such game.
+ * @param w The main menu.
+ */
+static void SetupContinueButton(Window *w)
+{
+	const std::optional<LastGame> &last_game = GetLastGame();
+	w->GetWidget<NWidgetStacked>(WID_SGI_CONTINUE_SELECTION)->SetDisplayedPlane(last_game.has_value() ? 0 : SZSP_NONE);
+	if (!last_game.has_value()) return;
+
+	static constexpr std::pair<StringID, StringID> texts[] = {
+		{STR_INTRO_CONTINUE,       STR_INTRO_TOOLTIP_CONTINUE},       // GameRole::Alone
+		{STR_INTRO_CONTINUE_HOST,  STR_INTRO_TOOLTIP_CONTINUE_HOST},  // GameRole::Host
+		{STR_INTRO_CONTINUE_GUEST, STR_INTRO_TOOLTIP_CONTINUE_GUEST}, // GameRole::Guest
+	};
+	const auto &[text, tooltip] = texts[to_underlying(last_game->role)];
+	NWidgetCore *button = w->GetWidget<NWidgetCore>(WID_SGI_CONTINUE);
+	button->SetString(text);
+	button->SetToolTip(tooltip);
+}
+
 struct SelectGameWindow : public Window {
 	std::unique_ptr<IntroViewportCommandsHandler> intro_command_handler;
 
@@ -281,6 +305,8 @@ struct SelectGameWindow : public Window {
 
 	void OnInit() override
 	{
+		SetupContinueButton(this);
+
 		const bool disable_missing = true;
 
 		bool missing_sprites = _missing_extra_graphics > 0 && !disable_missing;
@@ -290,6 +316,7 @@ struct SelectGameWindow : public Window {
 		this->GetWidget<NWidgetStacked>(WID_SGI_TRANSLATION_SELECTION)->SetDisplayedPlane(missing_lang ? 0 : SZSP_NONE);
 
 		static constexpr std::tuple<WidgetID, ToolbarIcon, SpriteID> pictures[] = {
+			{WID_SGI_CONTINUE,         ToolbarIcon::Forward,     SPR_IMG_FASTFORWARD},
 			{WID_SGI_GENERATE_GAME,    ToolbarIcon::Newgame,     SPR_IMG_LANDSCAPING},
 			{WID_SGI_PLAY_HEIGHTMAP,   ToolbarIcon::Heightmap,   SPR_IMG_SHOW_COUNTOURS},
 			{WID_SGI_PLAY_SCENARIO,    ToolbarIcon::Scenario,    SPR_IMG_SUBSIDIES},
@@ -315,7 +342,12 @@ struct SelectGameWindow : public Window {
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		if (widget == WID_SGI_CAPTION) return std::string{TOGETHER_NAME};
-		return this->Window::GetWidgetString(widget, stringid);
+		std::string text = this->Window::GetWidgetString(widget, stringid);
+		if (const auto &last_game = GetLastGame(); widget == WID_SGI_CONTINUE && last_game.has_value() && !last_game->company.empty()) {
+			text += '\n';
+			text += GetString(STR_INTRO_CONTINUE_DETAILS, last_game->company, last_game->year);
+		}
+		return text;
 	}
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override
@@ -349,6 +381,9 @@ struct SelectGameWindow : public Window {
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
 		switch (widget) {
+			case WID_SGI_CONTINUE:
+				ContinueLastGame();
+				break;
 			case WID_SGI_GENERATE_GAME:
 				_is_network_server = false;
 				if (_ctrl_pressed) {
@@ -401,6 +436,10 @@ static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets 
 	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetStringTip(STR_INTRO_CAPTION),
 	NWidget(WWT_PANEL, Colours::Brown),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
+
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_SGI_CONTINUE_SELECTION),
+				NWidget(WWT_PUSHIMGTEXTBTN, Colours::Orange, WID_SGI_CONTINUE), SetTextStyle(TextColour::Black, FontSize::Menu), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_FASTFORWARD, STR_INTRO_CONTINUE, STR_INTRO_TOOLTIP_CONTINUE), SetAlignment({AlignmentH::Start, AlignmentV::Middle}), SetFill(1, 0),
+			EndContainer(),
 
 			/* Single player */
 			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
@@ -490,6 +529,8 @@ struct TraditionalSelectGameWindow : public Window {
 
 	void OnInit() override
 	{
+		SetupContinueButton(this);
+
 		const bool disable_missing = true;
 
 		bool missing_sprites = _missing_extra_graphics > 0 && !disable_missing;
@@ -551,6 +592,10 @@ struct TraditionalSelectGameWindow : public Window {
 		if (IsInsideMM(widget, WID_SGI_GENERATE_GAME, WID_SGI_EDIT_SCENARIO + 1)) _is_network_server = false;
 
 		switch (widget) {
+			case WID_SGI_CONTINUE:
+				ContinueLastGame();
+				break;
+
 			case WID_SGI_GENERATE_GAME:
 				if (_ctrl_pressed) {
 					StartNewGameWithoutGUI(GENERATE_NEW_SEED);
@@ -599,6 +644,10 @@ static constexpr NWidgetPart _nested_traditional_select_game_widgets[] = {
 	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetStringTip(STR_INTRO_CAPTION_TRADITIONAL),
 	NWidget(WWT_PANEL, Colours::Brown),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
+
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_SGI_CONTINUE_SELECTION),
+				NWidget(WWT_PUSHTXTBTN, Colours::Orange, WID_SGI_CONTINUE), SetStringTip(STR_INTRO_CONTINUE, STR_INTRO_TOOLTIP_CONTINUE), SetFill(1, 0),
+			EndContainer(),
 
 			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_sparse, 0),
 				/* 'New Game' and 'Load Game' buttons */
@@ -693,9 +742,29 @@ void ShowSelectGameWindow()
 	ShowSelectGameWindow({});
 }
 
+/** Offer the last game in the main menu, once it is known. The menu is there earlier than that, for it comes with the world behind it. */
+void OfferLastGame()
+{
+	FindLastGame();
+
+	Window *w = FindWindowById(WindowClass::SelectGame, 0);
+	if (w == nullptr) return;
+
+	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
+	if (!_settings_client.gui.traditional_intro_menu) toolbar_scale.emplace();
+	w->ReInit();
+}
+
+/** Save the game that is being left, so that the main menu can continue it where it was left. */
+static void SaveGameBeforeLeaving()
+{
+	if (_game_mode == GameMode::Normal && !HasModalProgress()) DoExitSave();
+}
+
 static void AskExitGameCallback(Window *, bool confirmed)
 {
 	if (confirmed) {
+		SaveGameBeforeLeaving();
 		_survey.Transmit(NetworkSurveyHandler::Reason::Exit, true);
 		_exit_game = true;
 	}
@@ -716,6 +785,7 @@ void AskExitGame()
 static void AskExitToGameMenuCallback(Window *, bool confirmed)
 {
 	if (confirmed) {
+		SaveGameBeforeLeaving();
 		_switch_mode = SwitchMode::Menu;
 		ClearErrorMessages();
 	}

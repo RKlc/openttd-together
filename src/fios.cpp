@@ -520,6 +520,21 @@ void FiosGetSavegameList(SaveLoadOperation fop, bool show_dirs, FileList &file_l
 }
 
 /**
+ * Get all saved games in the folder for them and in the folders below, those that the game itself saves included.
+ * @return The saved games, the newest first. Files of other programs are not among them.
+ */
+FileList FiosGetSavegamesNewestFirst()
+{
+	FileList list;
+	FiosFileScanner scanner(SaveLoadOperation::Load, &FiosGetSavegameListCallback, list);
+	scanner.Scan({}, Subdirectory::Save, false, true);
+
+	std::erase_if(list, [](const FiosItem &item) { return item.type != FIOS_TYPE_FILE; });
+	std::ranges::sort(list, [](const FiosItem &a, const FiosItem &b) { return FiosItemModificationDateSorter(b, a); });
+	return list;
+}
+
+/**
  * Callback for FiosGetOrderlistList. It tells if a file is a orederlist or not.
  * @param fop Purpose of collecting the list.
  * @param file Name of the file to check.

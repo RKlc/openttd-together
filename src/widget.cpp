@@ -382,13 +382,23 @@ static inline void DrawImageButtons(const Rect &r, WidgetType type, Colours colo
 }
 
 /**
+ * Get the first line of the text of a button.
+ * @param text The text.
+ * @return The text up to the first line break.
+ */
+static std::string_view GetFirstLine(std::string_view text)
+{
+	return text.substr(0, text.find('\n'));
+}
+
+/**
  * Draw a button with image and rext.
  * @param r       Rectangle of the button.
  * @param colour  Colour of the button.
  * @param clicked Button is clicked.
  * @param img     Image caption.
  * @param text_colour Colour of the text.
- * @param text    Text caption.
+ * @param text    Text caption. A second line is written smaller, and only as far as the button has room for it.
  * @param align   Alignment of the caption.
  * @param fs      Font size of the text.
  */
@@ -408,9 +418,20 @@ static inline void DrawImageTextButtons(const Rect &r, Colours colour, bool clic
 	}
 
 	if (!text.empty()) {
-		Dimension d = GetStringBoundingBox(text, fs);
+		std::string_view first_line = GetFirstLine(text);
+		Dimension d = GetStringBoundingBox(first_line, fs);
+		if (first_line.size() < text.size()) {
+			for (FontSize small_fs : {FontSize::Normal, FontSize::Small}) {
+				const int height = GetCharacterHeight(small_fs);
+				if (static_cast<int>(d.height) + height > r_text.Height()) continue;
+				r_text.top = CentreBounds(r_text.top, r_text.bottom + 1, d.height + height);
+				DrawString(r_text.left, r_text.right, r_text.top + d.height, std::string_view{text}.substr(first_line.size() + 1), text_colour, align, false, small_fs);
+				r_text.bottom = r_text.top + d.height - 1;
+				break;
+			}
+		}
 		Point p = GetAlignedPosition(r_text, d, align);
-		DrawString(r_text.left, r_text.right, p.y, text, text_colour, align, false, fs);
+		DrawString(r_text.left, r_text.right, p.y, first_line, text_colour, align, false, fs);
 	}
 }
 
@@ -2924,7 +2945,7 @@ void NWidgetLeaf::SetupSmallestSize(Window *w)
 		case WWT_PUSHIMGTEXTBTN: {
 			padding = {WidgetDimensions::scaled.framerect.Horizontal(), WidgetDimensions::scaled.framerect.Vertical()};
 			Dimension di = GetSquareScaledSpriteSize(this->widget_data.sprite);
-			Dimension dt = GetStringBoundingBox(GetStringForWidget(w, this), this->text_size);
+			Dimension dt = GetStringBoundingBox(GetFirstLine(GetStringForWidget(w, this)), this->text_size);
 			Dimension d2{
 				padding.width + 2 * (di.width + WidgetDimensions::scaled.hsep_wide) + dt.width,
 				padding.height + std::max(di.height, dt.height)

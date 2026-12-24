@@ -11,6 +11,7 @@ add_test_files(
     format_target.cpp
     history_func.cpp
     landscape_partial_pixel_z.cpp
+    last_game.cpp
     linkgraph_incremental_mcf.cpp
     math_func.cpp
     orderlist_groups.cpp

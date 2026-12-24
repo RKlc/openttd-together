@@ -27,6 +27,7 @@
 #include "graph_gui.h"
 #include "gui.h"
 #include "infrastructure_func.h"
+#include "last_game.h"
 #include "news_func.h"
 #include "order_func.h"
 #include "plans_func.h"

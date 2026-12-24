@@ -37,6 +37,8 @@ enum SelectGameIntroWidgets : WidgetID {
 	WID_SGI_GS_SETTINGS,           ///< Game Script button.
 
 	WID_SGI_CAPTION,               ///< Title bar.
+	WID_SGI_CONTINUE_SELECTION,    ///< Selection for the continue button, which is there only if there is a saved game.
+	WID_SGI_CONTINUE,              ///< Continue the last game button.
 };
 
 #endif /* WIDGETS_INTRO_WIDGET_H */

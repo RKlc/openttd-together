@@ -61,6 +61,7 @@
 #include "elrail_func.h"
 #include "rev.h"
 #include "highscore.h"
+#include "last_game.h"
 #include "station_base.h"
 #include "crashlog.h"
 #include "engine_func.h"
@@ -543,6 +544,8 @@ static void LoadIntroGame(bool load_newgrfs = true)
 	_cursor.fix_at = false;
 
 	CheckForMissingGlyphs();
+
+	if (!_intro_game_is_coming) OfferLastGame();
 
 	MusicLoop(); // ensure music is correct
 }
@@ -1527,6 +1530,7 @@ void SwitchToMode(SwitchMode new_mode)
 			if (SaveOrLoad(_file_to_saveload.name, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::None, true, flags) != SaveLoadResult::Ok) {
 				ShowErrorMessage(GetSaveLoadErrorType(), GetSaveLoadErrorMessage(), WarningLevel::Error);
 			} else {
+				RememberRoleInSavedGame();
 				CloseWindowById(WindowClass::SaveLoad, 0);
 			}
 			break;

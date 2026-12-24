@@ -14,6 +14,7 @@
 #include "debug.h"
 #include "engine_func.h"
 #include "landscape.h"
+#include "last_game.h"
 #include "sl/saveload_func.h"
 #include "network/core/network_game_info.h"
 #include "network/network.h"
@@ -531,6 +532,7 @@ static bool ConSave(std::span<std::string_view> argv)
 		if (SaveOrLoad(filename, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Save) != SaveLoadResult::Ok) {
 			IConsolePrint(CC_ERROR, "Saving map failed.");
 		} else {
+			RememberRoleInSavedGame();
 			IConsolePrint(CC_INFO, "Map successfully saved to '{}'.", filename);
 		}
 		return true;

@@ -109,6 +109,14 @@ STR_COMPANY_VIEW_PASSWORD                                       :{BLACK}Heslo
 STR_COMPANY_VIEW_PASSWORD_TOOLTIP                               :{BLACK}Ochrániť svoju spoločnosť heslom, aby sa zabránilo pripojeniu neoprávnených užívateľov
 STR_COMPANY_VIEW_SET_PASSWORD                                   :{BLACK}Nastavte heslo spoločnosti
 
+STR_INTRO_CONTINUE                                              :{BLACK}Pokračovať
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Pokračovať spolu
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Znova sa pripojiť
+STR_INTRO_CONTINUE_DETAILS                                      :{BLACK}{RAW_STRING}, {NUM}
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Pokračovať v poslednej hre
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Pokračovať v poslednej hre. Ostatní sa môžu znova pripojiť
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Znova sa pripojiť na server, na ktorom ste hrali naposledy
+
 # JSON messages
 
 STR_INTRO_NEWGRF_SETTINGS                                       :{BLACK}Nastavenia NewGRF
