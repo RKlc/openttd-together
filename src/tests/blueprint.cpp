@@ -2241,3 +2241,42 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a road bridge in the place
 	CheckBridgeSpan(north, south, true);
 	CHECK(GetTunnelBridgeTransportType(north) == TransportType::Road);
 }
+
+extern void AfterLoadCompanyStats();
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a rail pasted over a level crossing leaves a rail which cannot be removed")
+{
+	AutoRestoreBackup crossing(_settings_game.construction.crossing_with_competitor, true);
+	const CompanyID other = Company::Create()->index;
+	const TileIndex tile = TileXY(20, 20);
+
+	BlueprintPasteData paste;
+	paste.blueprint.width = paste.blueprint.height = 1;
+	paste.blueprint.corner_heights.assign(4, 0);
+	paste.blueprint.rail_tracks.push_back({{0, 0}, TRACK_X, RAILTYPE_RAIL});
+
+	for (CompanyID rail_owner : {company->index, other}) {
+		CAPTURE(rail_owner.base());
+		MakeRoadCrossing(tile, company->index, INVALID_OWNER, rail_owner, Axis::X, RAILTYPE_RAIL, ROADTYPE_ROAD, INVALID_ROADTYPE, Town::Get(TownID{0})->index);
+		AfterLoadCompanyStats();
+		REQUIRE(Company::Get(rail_owner)->infrastructure.rail[RAILTYPE_RAIL] == LEVELCROSSING_TRACKBIT_FACTOR);
+
+		Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, tile, paste);
+		if (rail_owner == other) {
+			/* The road could go, the rail of the other company could not. */
+			REQUIRE(IsLevelCrossingTile(tile));
+			CHECK(GetCrossingRailTrack(tile) == TRACK_Y);
+			CHECK(IsTileOwner(tile, other));
+		} else {
+			REQUIRE(IsPlainRailTile(tile));
+			CHECK(GetTrackBits(tile) == TRACK_BIT_X);
+		}
+
+		/* A player who joins counts anew, and must come to the same numbers. */
+		const CompanyInfrastructure own = company->infrastructure, others = Company::Get(other)->infrastructure;
+		AfterLoadCompanyStats();
+		CHECK(own == company->infrastructure);
+		CHECK(others == Company::Get(other)->infrastructure);
+		DoClearSquare(tile);
+	}
+}
