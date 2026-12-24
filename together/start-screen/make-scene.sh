@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the world behind the main menu:  make-scene.sh <out folder> [seed]        half a minute
+# Builds the world behind the main menu:  make-scene.sh <out folder> [seed]        three minutes
 #   The one in media/baseset was built with the seed 42.
 #   PROGRAM=folder of the program (default /opt/px/dev), SHOTS="x:y ..." photographs these places as the start screen shows them, YEAR=the year of the world
 # 1. A new, flat world of 128 x 128 with the settings of the package and the game script in scene/, which builds everything and sets the signs for the camera.
