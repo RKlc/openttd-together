@@ -1,0 +1,15 @@
+{
+ "name": "Bridges",
+ "version": "0.9.1, ours",
+ "what": "the CZTR bridges, with two road bridges added by us",
+ "licence": "CZTR Bridges by the CZTR Team is under Creative Commons BY-SA 3.0, and so is this changed copy.",
+ "files": [
+  {
+   "id": "bridges",
+   "name": "CZTR Bridges + road bridges",
+   "file": "CZTR_Bridges_roads.grf",
+   "to": "newgrf",
+   "what": "bridges"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "name": "Ribbon, menus and sign",
+ "version": "2.0, ours",
+ "what": "the icons of the ribbon, of its menus, of the building tools and of the main menu, the golden sign over it, and its letters",
+ "licence": "In toolbar_icons.grf the bus comes from \"CZTR Bus set\" 1.1.0 by the CZTR Team (Creative Commons BY-SA 3.0). All other icons and the sign were drawn for this package; the letters of the sign are Archivo Black by The Archivo Black Project Authors. The letters of the main menu, OpenTTD-Menu.ttf, are Overpass by The Overpass Project Authors, changed and under another name. Both typefaces are under the SIL Open Font License 1.1, whose text lies beside the font.",
+ "files": [
+  {
+   "id": "icons",
+   "name": "Icons and sign",
+   "file": "toolbar_icons.grf",
+   "to": "baseset",
+   "what": "the icons of the ribbon, the menus and the building tools, and the sign over the main menu, drawn for every size"
+  },
+  {
+   "id": "menu-font",
+   "name": "Letters of the main menu",
+   "file": "OpenTTD-Menu.ttf",
+   "to": "baseset",
+   "what": "the letters of the main menu"
+  },
+  {
+   "id": "menu-font-licence",
+   "name": "Licence of these letters",
+   "file": "OpenTTD-Menu-OFL.txt",
+   "to": "baseset",
+   "what": "the licence of the letters of the main menu"
+  }
+ ]
+}

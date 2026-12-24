@@ -1,0 +1,260 @@
+{
+ "name": "Graphics sets, sounds and music",
+ "version": "23 December 2026",
+ "what": "26 graphics sets, the sounds and the music, from OpenTTD's own store",
+ "licence": "The sets, the sounds and the music are fetched from OpenTTD's own store, each under the licence of its author.",
+ "files": [
+  {
+   "id": "4d490102",
+   "name": "CZTR Ground set",
+   "version": "2.0.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "land, rivers, fields"
+  },
+  {
+   "id": "4d490302",
+   "name": "CZTR Tree set",
+   "version": "2.0.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "trees"
+  },
+  {
+   "id": "4d490104",
+   "name": "CZTR Rails",
+   "version": "2.2.4",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "rails, signals, catenary, depots"
+  },
+  {
+   "id": "4d490101",
+   "name": "CZTR Road set",
+   "version": "2.3.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "roads"
+  },
+  {
+   "id": "4d490320",
+   "name": "CZTR Infrastructure",
+   "version": "0.8.9h",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "railway bridges, signal boxes"
+  },
+  {
+   "id": "4d490106",
+   "name": "CZTR Station set",
+   "version": "2.2.2",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "stations"
+  },
+  {
+   "id": "4d490307",
+   "name": "CZTR Rail addons",
+   "version": "1.1.2",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "things beside the track"
+  },
+  {
+   "id": "4d490401",
+   "name": "CZTR Effects",
+   "version": "1.0.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "smoke and other effects"
+  },
+  {
+   "id": "52444345",
+   "name": "Temporal8 Real Houses Townset",
+   "version": "1.2.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "towns"
+  },
+  {
+   "id": "54454d39",
+   "name": "Temporal8 Real Industries 32bpp",
+   "version": "Beta 4.0.4",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "industries"
+  },
+  {
+   "id": "54454d22",
+   "name": "Temporal8 Real Airports 32bpp",
+   "version": "Beta 1.0.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "airports"
+  },
+  {
+   "id": "54454d21",
+   "name": "Temporal8 Real Docks 32bpp 4X",
+   "version": "Beta 1.01",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "docks, buoys, ship depots"
+  },
+  {
+   "id": "4d490212",
+   "name": "CZTR Wagons - Passengers",
+   "version": "1.3.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "passenger wagons"
+  },
+  {
+   "id": "4d490213",
+   "name": "CZTR Wagons - Cargo",
+   "version": "1.1.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "freight wagons"
+  },
+  {
+   "id": "4d490207",
+   "name": "CZTR Engines - Steam",
+   "version": "1.0.2",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "steam engines"
+  },
+  {
+   "id": "4d490209",
+   "name": "CZTR Engines - Diesel",
+   "version": "1.2.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "diesel engines"
+  },
+  {
+   "id": "4d490208",
+   "name": "CZTR Engines - Electric",
+   "version": "1.2.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "electric engines"
+  },
+  {
+   "id": "4d490210",
+   "name": "CZTR Engines - EMU",
+   "version": "1.2.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "electric units"
+  },
+  {
+   "id": "4d490211",
+   "name": "CZTR Engines - DMU",
+   "version": "1.2.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "diesel units"
+  },
+  {
+   "id": "4d490217",
+   "name": "CZTR - NTU",
+   "version": "1.1.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "newer trains"
+  },
+  {
+   "id": "4d490202",
+   "name": "CZTR Tram set",
+   "version": "2.2.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "trams"
+  },
+  {
+   "id": "4d490201",
+   "name": "CZTR Bus set",
+   "version": "1.1.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "buses, trolleybuses"
+  },
+  {
+   "id": "54454d09",
+   "name": "Temporal8 Real Trucks 32bpp",
+   "version": "1.2",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "lorries"
+  },
+  {
+   "id": "54454d11",
+   "name": "Temporal8 Semi Trucks 32bpp 4X",
+   "version": "1.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "articulated lorries"
+  },
+  {
+   "id": "54454d29",
+   "name": "Temporal8 Real Aircrafts 32bpp",
+   "version": "1.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "aircraft"
+  },
+  {
+   "id": "54454d20",
+   "name": "Temporal8's Real Ships 32bpp",
+   "version": "1.3.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "ships"
+  },
+  {
+   "id": "4f534658",
+   "name": "OpenSFX",
+   "version": "1.0.3",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/baseset",
+   "what": "sounds"
+  },
+  {
+   "id": "4f4d5358",
+   "name": "OpenMSX",
+   "version": "0.4.0",
+   "how": "gztar",
+   "url": "store",
+   "to": "content_download/baseset",
+   "what": "music"
+  }
+ ]
+}

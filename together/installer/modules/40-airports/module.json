@@ -1,0 +1,16 @@
+{
+ "name": "Airports in full detail",
+ "version": "1.0, ours",
+ "what": "our own pictures for parts added to an airport and for turned airports",
+ "licence": "The pictures in Airport_Parts.grf were drawn and rendered for this package; no picture of another set is in them.",
+ "files": [
+  {
+   "id": "parts",
+   "name": "Airport parts",
+   "file": "Airport_Parts.grf",
+   "to": "newgrf",
+   "always_on": "4F324101",
+   "what": "taxiways, runways, hangars and buildings that are added to an airport later, and turned airports"
+  }
+ ]
+}

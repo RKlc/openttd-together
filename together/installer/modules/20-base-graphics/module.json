@@ -1,0 +1,16 @@
+{
+ "name": "Base graphics",
+ "version": "0.9",
+ "what": "the graphics under all sets",
+ "licence": "OpenGFX2 High Def is under the GNU General Public License, version 2.",
+ "files": [
+  {
+   "id": "opengfx2",
+   "name": "OpenGFX2 High Def",
+   "how": "file",
+   "url": "https://github.com/OpenTTD/OpenGFX2/releases/download/0.9/OpenGFX2_HighDef-20261202-main-ge51dbe9556.tar",
+   "to": "baseset",
+   "what": "the base graphics under all sets"
+  }
+ ]
+}

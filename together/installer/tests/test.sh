@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# Tests the installer of /opt/px/package/PX-Together against the reference that make.py laid out.
+# The packages come from a server of its own (mirror.py), because one run fetches 2.2 GB. Needs PowerShell in /opt/px/pwsh.
+set -uo pipefail
+P=/opt/px; T=$P/pair/test; REF=$P/package/reference; HOW=/tmp/mirror-how; N=$P/pair/pack; bad=0
+rm -rf "$T" "$HOW" "$N"; mkdir -p "$HOW" "$P/pair"; cp -r $P/package/PX-Together/files "$N"
+sed -i -E 's#https?://[^,"]*/([^/,"]+)#http://127.0.0.1:8099/\1#' "$N/sources.csv"
+python3 "$(dirname "$0")/mirror.py" "$HOW" & M=$!; trap 'kill $M 2>/dev/null' EXIT; sleep 1
+here=$(cd "$(dirname "$0")" && pwd); run() { "$P/pwsh/pwsh" -NoLogo -NoProfile -File "$N/install.ps1" -Folder "$T" -NoShortcut "$@" > /tmp/inst.txt 2>&1; }
+same() { diff -rq "$T" "$REF" | grep -v ': openttd.cfg$\|Only in .*_download\|: together.txt$' ; }
+ok() { if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "WRONG $1: expected $2, got $3"; sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g; s/.*\r//' /tmp/inst.txt | grep -v '^ *$\|^#' | tail -8; bad=1; fi; }
+s=$(date +%s)
+room() { # not enough room on the drive
+  sudo mkdir -p /mnt/small; sudo mount -t tmpfs -o size=300M tmpfs /mnt/small; sudo chmod 777 /mnt/small
+  "$P/pwsh/pwsh" -NoLogo -NoProfile -File "$N/install.ps1" -Folder /mnt/small/x -NoShortcut > /tmp/inst.txt 2>&1; ok "too little room: it stops before fetching" 1 $?; ok "  and says so" 1 "$(grep -c 'Not enough room' /tmp/inst.txt)"; sudo umount /mnt/small
+}
+[ "${1:-}" = room ] && { room; exit $bad; }
+# stopped again and again in the middle, then left to finish
+for i in 1 2 3 4 5 6; do "$P/pwsh/pwsh" -NoLogo -NoProfile -File "$N/install.ps1" -Folder "$T" -NoShortcut > /dev/null 2>&1 & p=$!; sleep $((1 + RANDOM % 4)); kill -9 $p; pkill -9 -f "output $T/_download"; wait $p 2>/dev/null; done
+half=$(find "$T" -type f | wc -l); run; ok "stopped six times ($half files by then), then finished" 0 $?; ok "  the result is the reference" "" "$(same)"
+run; ok "a second run" 0 $?; ok "  fetches nothing" 1 "$(grep -c 'Nothing to fetch' /tmp/inst.txt)"
+echo "mine" >> "$T/openttd.cfg"; before=$(md5sum < "$T/openttd.cfg")
+# files damaged, missing, cut off
+printf 'X' | dd of="$T/content_download/newgrf/4d490104-CZTR_Rails-2.2.4.tar" bs=1 seek=5000000 conv=notrunc 2>/dev/null; rm "$T/lang/english.lng"; truncate -s 1000 "$T/openttd-together.exe"; rm "$T"/content_download/baseset/*/careless*; touch "$T/newgrf/CZTR_Bridges_roads.grf.new"
+run -CheckOnly; ok "a check finds four wrong files" 1 $?; ok "  and names them" 4 "$(grep -c 'missing or different' /tmp/inst.txt)"
+run; ok "a run repairs them" 0 $?; ok "  the result is the reference" "" "$(same | grep -v 'grf.new')"; ok "  the settings stay" "$before" "$(md5sum < "$T/openttd.cfg")"; rm -f "$T/newgrf/CZTR_Bridges_roads.grf.new"
+# over package 1, played with: the game's own way of writing the settings, saved games, a set of the player's own
+old=$P/package/old-1; cp "$T/openttd.cfg" /tmp/keep.cfg; cp "$old/files/openttd-repaired.exe" "$T/"; rm "$T/openttd-together.exe" "$T/newgrf/Airport_Parts.grf" "$T/baseset/toolbar_icons.grf" "$T"/baseset/OpenTTD-Menu*; mkdir -p "$T/save"; echo town > "$T/save/ours.sav"
+{ sed 's/\r$//' "$old/files/openttd.cfg"; printf '\n[newgrf-static]\n\n[company]\nengine_renew = true\n'; } > "$T/openttd.cfg"; cp "$T/openttd.cfg" /tmp/first.cfg
+rm -f "$T/together.txt"; run -Answer N; ok "over package 1" 0 $?; ok "  it asks about the settings" 1 "$(grep -c "Enter to change them" /tmp/inst.txt)"; ok "  nothing comes from the internet" 1 "$(grep -c 'Nothing to fetch from the internet' /tmp/inst.txt)"; ok "  the result is the reference" "" "$(same | grep -v ': save$\|openttd.cfg.before')"
+ok "  the settings got one line and lost none" "> $(tr -d '\r' < "$N/openttd.cfg" | tail -1)" "$(diff /tmp/first.cfg <(tr -d '\r' < "$T/openttd.cfg") | grep '^[<>]')"; ok "  the saved game is there" town "$(cat "$T/save/ours.sav")"; m=$(md5sum < "$T/openttd.cfg"); run; ok "  it does not ask again" 0 "$(grep -c "Enter to change them" /tmp/inst.txt)"; ok "  a second time the settings stay" "$m" "$(md5sum < "$T/openttd.cfg")"
+sed -i -E 's/4F324101\|[0-9a-f]{32}/4F324101|00000000000000000000000000000000/' "$T/openttd.cfg"; run; ok "  a line of another version of our set is replaced" "$m" "$(md5sum < "$T/openttd.cfg")"
+sed '/newgrf-static/,$d' /tmp/first.cfg > "$T/openttd.cfg"; run; ok "  settings without that section get it" 1 "$(grep -c '^4F324101|.*|Airport_Parts.grf = ' "$T/openttd.cfg")"; rm -rf "$T/save" "$T/openttd.cfg.before"; cp /tmp/keep.cfg "$T/openttd.cfg"
+# over package 2, played with: only files of ours are new; the settings are asked about
+old=$P/package/old-2; cp "$old/files/openttd-repaired.exe" "$T/"; cp "$P/package/old-bridges.grf" "$T/newgrf/CZTR_Bridges_roads.grf"; rm "$T/openttd-together.exe" "$T/baseset/toolbar_icons.grf" "$T"/baseset/OpenTTD-Menu*; mkdir -p "$T/save"; echo town > "$T/save/ours.sav"
+{ sed 's/\r$//' "$old/files/openttd.cfg"; printf '\n[gui]\nbigger_main_toolbar = true\n\n[company]\nengine_renew = true\n'; } > "$T/openttd.cfg"; cp "$T/openttd.cfg" /tmp/second.cfg; rm -f "$T/together.txt"
+three() { diff <(tr -d '\r' < "$1") <(tr -d '\r' < "$T/openttd.cfg") | grep '^[<>]' | grep -v '^> *$' | tr '\n' ' '; }
+run -Answer ''; ok "over package 2" 0 $?; ok "  nothing comes from the internet" 1 "$(grep -c 'Nothing to fetch from the internet' /tmp/inst.txt)"; ok "  only our own files are laid down: bridges, icons, letters, program" 5 "$(grep -c '\[[0-9]*/5\]' /tmp/inst.txt)"; ok "  the program with the old name is gone" no "$([ -e "$T/openttd-repaired.exe" ] && echo yes || echo no)"
+ok "  the result is the reference" "" "$(same | grep -v ': save$')"; ok "  music, rain and road layouts are changed, nothing else" "< rain = true > rain = false > town_layout = 4 > [music] > playing = false " "$(three /tmp/second.cfg)"; ok "  the saved game is there" town "$(cat "$T/save/ours.sav")"
+[ -f "$here/written.cfg" ] && { cp "$here/written.cfg" "$T/openttd.cfg"; rm -f "$T/together.txt"; run -Answer ''; ok "in a settings file the game has written" "< rain = true > rain = false < town_layout = 0 > town_layout = 4 < playing = true > playing = false " "$(three "$here/written.cfg")"
+  sed -i 's/^rain = false/rain = true/' "$T/openttd.cfg"; rm -f "$T/together.txt"; m=$(md5sum < "$T/openttd.cfg"); run -Answer n; ok "  with N not a letter changes" "$m" "$(md5sum < "$T/openttd.cfg")"; ok "  and only the rain was asked about" "1 0" "$(grep -c 'The rain is off' /tmp/inst.txt) $(grep -c 'The music is off' /tmp/inst.txt)"; }
+rm -rf "$T/save"; cp /tmp/keep.cfg "$T/openttd.cfg"
+# the source gives something else than the tested file
+f=4d490401-CZTR_Effects-1.0.0.tar; rm "$T/content_download/newgrf/$f"; touch "$HOW/bad-$f.gz"
+run; ok "another content at the source: it stops" 1 $?; ok "  and says so" 1 "$(grep -c 'Reason: the file has another content than the tested one' /tmp/inst.txt)"; ok "  and installs nothing of it" no "$([ -e "$T/content_download/newgrf/$f" ] && echo yes || echo no)"
+rm "$HOW/bad-$f.gz"; run; ok "  right again: it finishes" 0 $?
+# a connection that breaks, and a server that cannot go on in the middle
+rm "$T/content_download/newgrf/$f"; touch "$HOW/cut-$f.gz"; run; ok "a broken connection" 0 $?
+rm "$T/content_download/newgrf/$f"; touch "$HOW/cut-$f.gz" "$HOW/norange"; run; ok "a broken connection, and a server without ranges" 0 $?; rm "$HOW/norange"
+ok "  the result is the reference" "" "$(same)"; ok "  nothing is left over" no "$([ -e "$T/_download" ] && echo yes || echo no)"
+room
+echo "$(( $(date +%s) - s )) s"; [ $bad = 0 ] && echo "ALL RIGHT" || echo "SOMETHING IS WRONG"; exit $bad
