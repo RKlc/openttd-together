@@ -1,0 +1,7 @@
+# What Windows reads has the line ends of Windows; what is no text is never touched.
+*.cmd  text eol=crlf
+*.sh   text eol=lf
+*.py   text eol=lf
+*.xz   binary
+*.ttf  binary
+*.png  binary
