@@ -18,7 +18,7 @@ FIRST INSTALLATION
      folder "OpenTTD-old-<date>", not deleted.
   4. Double-click INSTALL.cmd. It asks for the drive and the folder of the game; it needs no administrator. It fetches 2.2 GB,
      checks every file, and ends with the code above. It may be stopped and started again: what is right stays.
-  5. Start the game with "OpenTTD Together" on the desktop.
+  5. Start the game with "OpenTTD-Together" on the desktop.
   To remove everything, delete the folder of the game and the shortcut.
 
 WHAT IS IN HERE

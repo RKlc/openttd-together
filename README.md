@@ -4,12 +4,12 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-4-f5a623" alt="Version 4"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-4.1-f5a623" alt="Version 4.1"></a>
 <img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
 
-![The start screen: a golden sign, and a clear main menu with new icons](together/pictures/start-screen.jpg)
+![The start screen: a city in full detail, a golden sign, and a clear main menu with new icons](together/pictures/start-screen.jpg)
 
 ## What you get
 
@@ -24,9 +24,9 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-4-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-4.1-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
-3. Start the game with *OpenTTD Together* on the desktop. Everybody who plays along must see the same code at the end of the installation.
+3. Start the game with *OpenTTD-Together* on the desktop. Everybody who plays along must see the same code at the end of the installation.
 
 The program is not signed, so *Smart App Control* of Windows 11 blocks it while it is on. The [guide](https://claude.ai/artifact/3GtCa4u83M7HfDJMAGRJ2t) shows that and every other step, how to host and join a game, how to remove an older OpenTTD completely, and what to do when a message appears.
 
@@ -42,6 +42,7 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 | **Scripts** | Two functions about the upkeep of airports are back. |
 | **Interface** | The ribbon, the menus, the building tools, the main menu and the sign, all with pictures of their own. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
+| **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 
 What came with which version is in the [changelog](together/CHANGELOG.md).
 
@@ -64,6 +65,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 | [`src/`](src), [`media/`](media), [`docs/`](docs) and the rest | the program, as in the PX patch, whose own README is [docs/px-patch.md](docs/px-patch.md) |
 | [`together/installer/`](together/installer) | the installer, the tool that removes older games, the modules of the package, and their tests |
 | [`together/icons/`](together/icons) | how the icons, the sign and the font of the main menu are made |
+| [`together/start-screen/`](together/start-screen) | the script that builds the world behind the main menu |
 | [`together/airports/`](together/airports), [`together/bridges/`](together/bridges) | the two graphics sets of this edition |
 | [`together/tests/`](together/tests) | tests with several players, of new worlds and of saved games |
 

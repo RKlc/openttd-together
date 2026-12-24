@@ -1,0 +1,15 @@
+{
+ "name": "Start screen",
+ "version": "1.0, ours",
+ "what": "the world that lives behind the main menu: a city with trams, trains, planes and ships, drawn by the graphics sets of the game",
+ "licence": "The world in opntitle_together.dat was built for this package.",
+ "files": [
+  {
+   "id": "start-screen",
+   "name": "World behind the main menu",
+   "file": "opntitle_together.dat",
+   "to": "baseset",
+   "what": "the world behind the main menu"
+  }
+ ]
+}

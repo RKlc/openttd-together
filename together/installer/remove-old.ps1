@@ -414,7 +414,7 @@ function Walk([string]$start) {
 Say '1 of 3  Searching' 'White'
 foreach ($place in @((Known 'Desktop'), (Known 'Programs'))) {
     if ($place -eq '') { continue }
-    foreach ($name in 'OpenTTD Together.lnk', 'OpenTTD PX.lnk') {
+    foreach ($name in 'OpenTTD-Together.lnk', 'OpenTTD Together.lnk', 'OpenTTD PX.lnk') {
         $link = $place + '\' + $name
         if (Test-Path -LiteralPath $link) { $t = Link-Target $link; if ($t -ne '' -and $newnames -contains [IO.Path]::GetFileName($t) -and [IO.File]::Exists($t)) { $news = @(@($news) + [IO.Path]::GetDirectoryName($t) | Select-Object -Unique) } }
     }

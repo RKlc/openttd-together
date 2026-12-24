@@ -27,12 +27,12 @@ hard_before() {
   mkdir -p "$C/Moved by hand/PX 2/lang" "$C/Moved by hand/PX 2/save"; cp "$Z/openttd.exe" "$C/Moved by hand/PX 2/openttd-together.exe"; cp "$Z/lang/english.lng" "$C/Moved by hand/PX 2/lang/"; echo by hand > "$C/Moved by hand/PX 2/save/hand.sav"      # no shortcut knows it
   cat > "$U/Downloads/px/link.ps1" <<'PS'
 $s = New-Object -ComObject WScript.Shell
-foreach ($x in @(@('OpenTTD PX.lnk', 'C:\Other place\PX\openttd-repaired.exe'), @('OpenTTD Together.lnk', 'C:\Games\OpenTTD-PX\openttd-together.exe'), @('Other game.lnk', 'C:\Spiele\Other game\game.exe'), @('Form.lnk', "$env:USERPROFILE\Downloads\Tax 2025\form.pdf"))) { $l = $s.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) $x[0])); $l.TargetPath = $x[1]; $l.Save() }
+foreach ($x in @(@('OpenTTD PX.lnk', 'C:\Other place\PX\openttd-repaired.exe'), @('OpenTTD-Together.lnk', 'C:\Games\OpenTTD-PX\openttd-together.exe'), @('Other game.lnk', 'C:\Spiele\Other game\game.exe'), @('Form.lnk', "$env:USERPROFILE\Downloads\Tax 2025\form.pdf"))) { $l = $s.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) $x[0])); $l.TargetPath = $x[1]; $l.Save() }
 PS
   script -qec "timeout 60 wine P:\\\\pwsh.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File C:\\\\users\\\\${U##*/}\\\\Downloads\\\\px\\\\link.ps1" /dev/null < /dev/null > /dev/null; ls "$U"/Desktop/*.lnk | wc -l | grep -q "[45]" || echo "$v: the shortcuts were not made: $(ls "$U/Desktop")"
 }
 hard_after() {
-  local k; for k in "$C/Spiele/Other game/game.exe" "$C/Spiele/openttd.exe" "$C/Backup/photos/a.jpg" "$U/Downloads/Tax 2025/form.pdf" "$U/Downloads/save/dl.sav" "$C/Other place/PX/save/also.sav" "$U/Desktop/OpenTTD PX.lnk" "$U/Desktop/OpenTTD Together.lnk" "$U/Desktop/Other game.lnk" "$U/Desktop/Form.lnk"; do [ -e "$k" ] || bad+=("TOUCHED: $k"); done
+  local k; for k in "$C/Spiele/Other game/game.exe" "$C/Spiele/openttd.exe" "$C/Backup/photos/a.jpg" "$U/Downloads/Tax 2025/form.pdf" "$U/Downloads/save/dl.sav" "$C/Other place/PX/save/also.sav" "$U/Desktop/OpenTTD PX.lnk" "$U/Desktop/OpenTTD-Together.lnk" "$U/Desktop/Other game.lnk" "$U/Desktop/Form.lnk"; do [ -e "$k" ] || bad+=("TOUCHED: $k"); done
   for k in "$C/PortableApps/OpenTTDPortable" "$C/Old/Documents/OpenTTD" "$C/It's [mine] & yours/OpenTTD 1.2 (old)"; do [ -e "$k" ] && bad+=("still there: $k"); done
   for k in stick rest sign; do [ -n "$(find "$C"/OpenTTD-old-* -name $k.sav)" ] || bad+=("SAVED GAME LOST: $k"); done
   for k in 'C:.Spiele' 'C:.Backup' 'Downloads'; do grep -A60 "remove yourself" "$O/$v.out" | grep -q "$k" || bad+=("not named: $k"); done; grep -q 'The new game stays: C:.Moved by hand.PX 2' "$O/$v.out" && [ -f "$C/Moved by hand/PX 2/save/hand.sav" ] && [ -f "$C/Moved by hand/PX 2/openttd-together.exe" ] || bad+=("the new game that was moved by hand was not left alone"); grep -q 'The new game stays: C:.Other place.PX' "$O/$v.out" || bad+=("the other new game is not named")
@@ -71,7 +71,7 @@ PS
   run "-Stay 0 -Answer REMOVE" > "$O/$v.out"; run -ListOnly > "$O/$v.again"; wineserver -w
   local bad=()
   [ -e "$F" ] && bad+=("program folder still there"); [ -e "$D" ] && bad+=("data folder still there"); [ -e "$Z" ] && bad+=("unzipped copy still there"); [ -e "$C/users/Public/Documents/OpenTTD" ] && bad+=("public folder still there")
-  find "$C/users" "$C/ProgramData" -iname '*.lnk' 2>/dev/null | grep -v 'OpenTTD PX.lnk\|OpenTTD Together.lnk' | grep -qi openttd && bad+=("shortcut left: $(find "$C/users" "$C/ProgramData" -iname '*.lnk' | grep -v 'OpenTTD PX.lnk\|OpenTTD Together.lnk' | grep -i openttd | head -2 | tr '\n' ' ')")
+  find "$C/users" "$C/ProgramData" -iname '*.lnk' 2>/dev/null | grep -v 'OpenTTD PX.lnk\|OpenTTD-Together.lnk' | grep -qi openttd && bad+=("shortcut left: $(find "$C/users" "$C/ProgramData" -iname '*.lnk' | grep -v 'OpenTTD PX.lnk\|OpenTTD-Together.lnk' | grep -i openttd | head -2 | tr '\n' ' ')")
   find "$C/users" "$C/ProgramData" -type d -path '*Start Menu*' -iname 'openttd*' | grep -q . && bad+=("start menu folder left")
   regs | grep -q . && bad+=("registry: $(regs | head -3 | tr '\n' ' ')")
   wine reg query "$R" /v '{old-1}' > /dev/null 2>&1 && bad+=("old firewall rule left"); wine reg query "$R" /v '{new-1}' > /dev/null 2>&1 || bad+=("NEW FIREWALL RULE GONE")

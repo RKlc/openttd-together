@@ -2,6 +2,11 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 4.1 — 24 December 2026
+
+- **The start screen shows the game as it is:** behind the main menu lives a city of 20,000 in the graphics you play with, with trams, trains on a double ring, trucks, ships, and planes between two airports, and the view glides slowly around it. If one of the sets is missing, the old start screen comes back.
+- The shortcut on the desktop is called `OpenTTD-Together`, with a dash like everything else.
+
 ## 4 — 24 December 2026
 
 Built on the PX patch `pxp-2612.1-p4`, like all versions before it.

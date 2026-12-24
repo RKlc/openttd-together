@@ -15,7 +15,7 @@ r = list(csv.DictReader(open(sys.argv[1], newline=""))); keep = [x for x in r if
 w = csv.DictWriter(open(sys.argv[1], "w", newline=""), r[0].keys(), lineterminator="\r\n"); w.writeheader(); w.writerows(keep)
 Q
 done; fi
-U=$(ls -d "$C"/users/*/ | grep -v Public | head -1); L="${U%/}/Desktop/OpenTTD Together.lnk"; rm -f "$L"
+U=$(ls -d "$C"/users/*/ | grep -v Public | head -1); L="${U%/}/Desktop/OpenTTD-Together.lnk"; rm -f "$L"
 clean() { sed 's/\x1b\][^\x07]*\x07//g; s/\x1b\[[0-9;?]*[a-zA-Z]//g; s/\r/\n/g' | grep -v '^ *$'; }
 inst() { script -qec "timeout ${T:-110} wine 'C:\pwsh\pwsh.exe' -NoLogo -NoProfile -ExecutionPolicy Bypass -Command \"& 'C:\\pack\\files\\install.ps1' $1; exit \\\$LASTEXITCODE\"" /dev/null < /dev/null | clean > /tmp/folder.txt; return ${PIPESTATUS[0]}; }
 ok() { if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "WRONG $1: expected '$2', got '$3'"; tail -6 /tmp/folder.txt; bad=1; fi; }

@@ -8,6 +8,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`build/`](build) | builds the program for Linux and for Windows, on Linux |
 | [`installer/`](installer) | the package: installer, removal of older games, its modules, and the script that puts the zip together |
 | [`icons/`](icons) | icons of the ribbon, the menus and the tools; the sign; the font of the main menu |
+| [`start-screen/`](start-screen) | the world behind the main menu: a script that builds a city, its railway, airports and harbour |
 | [`airports/`](airports) | the graphics set for parts of airports and for turned airports |
 | [`bridges/`](bridges) | the CZTR bridges with their two unfinished road bridges finished |
 | [`tests/`](tests) | network games, new worlds, saved games, pictures of everything the sets draw |

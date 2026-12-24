@@ -16,10 +16,10 @@
 #include <string_view>
 
 /** Name and version of this edition, as in its package. */
-static constexpr std::string_view TOGETHER_NAME = "OpenTTD Together 4";
+static constexpr std::string_view TOGETHER_NAME = "OpenTTD Together 4.1";
 
 /** The tag in the source repository from which the program of the package is built. */
-static constexpr std::string_view TOGETHER_TAG = "together-4";
+static constexpr std::string_view TOGETHER_TAG = "together-4.1";
 
 /**
  * The name of this program: name and version of the edition, and for every other build than the package's own also its revision.
