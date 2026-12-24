@@ -45,6 +45,7 @@
 #include "object_base.h"
 #include "game/game.hpp"
 #include "error.h"
+#include "console_func.h"
 #include "string_func.h"
 #include "event_logs.h"
 #include "core/container_func.hpp"
@@ -2514,6 +2515,53 @@ static Industry *PlaceIndustry(IndustryType type, IndustryAvailabilityCallType c
 }
 
 /**
+ * Try to build an industry that replaces houses of a town while the map is generated.
+ * Towns cover so little of a map that random tiles hardly ever hit a place for it, so look around the towns, beginning with a random one.
+ * @param type Type of the industry.
+ * @param try_hard Look around all towns instead of a few.
+ * @return The industry, or nullptr if there is no place for it.
+ */
+static Industry *PlaceTownIndustry(IndustryType type, bool try_hard)
+{
+	const IndustrySpec *spec = GetIndustrySpec(type);
+
+	std::vector<const Town *> towns;
+	for (const Town *t : Town::Iterate()) {
+		if (!spec->behaviour.Test(IndustryBehaviour::Town1200More) || t->cache.population >= 1200) towns.push_back(t);
+	}
+	if (towns.empty()) return nullptr;
+
+	/* Most tiles are ruled out by this already: every tile of the industry has to be a house. */
+	auto only_houses = [spec](TileIndex tile) {
+		return std::ranges::any_of(spec->layouts, [tile](const IndustryTileLayout &layout) {
+			return std::ranges::all_of(layout, [tile](const IndustryTileLayoutTile &it) {
+				if (it.gfx == GFX_WATERTILE_SPECIALCHECK) return true; // Checked later, like everything else about the place.
+				TileIndex cur_tile = TileAddWrap(tile, it.ti.x, it.ti.y);
+				return IsValidTile(cur_tile) && IsTileType(cur_tile, TileType::House);
+			});
+		});
+	};
+
+	const uint first_town = RandomRange(static_cast<uint32_t>(towns.size()));
+	const uint num_towns = try_hard ? static_cast<uint>(towns.size()) : std::min<uint>(static_cast<uint>(towns.size()), 4);
+	for (uint i = 0; i < num_towns; i++) {
+		const Town *t = towns[(first_town + i) % towns.size()];
+		const int radius = Clamp<int>(IntSqrt(t->cache.squared_town_zone_radius[to_underlying(HouseZone::TownEdge)]), 4, 40);
+		const uint side = 2 * radius + 1;
+		const uint first_tile = RandomRange(side * side);
+		for (uint j = 0; j < side * side; j++) {
+			const uint n = (first_tile + j) % (side * side);
+			TileIndex tile = TileAddWrap(t->xy, static_cast<int>(n % side) - radius, static_cast<int>(n / side) - radius);
+			if (!IsValidTile(tile) || !only_houses(tile)) continue;
+
+			Industry *ind = CreateNewIndustry(tile, type, IndustryAvailabilityCallType::MapGeneration);
+			if (ind != nullptr) return ind;
+		}
+	}
+	return nullptr;
+}
+
+/**
  * Try to build a industry on the map.
  * @param type IndustryType of the desired industry
  * @param water Whether building a water or land based industry.
@@ -2525,7 +2573,11 @@ static void PlaceInitialIndustry(IndustryType type, bool water, bool try_hard)
 
 	AutoRestoreBackup cur_company(_current_company, OWNER_NONE);
 
-	PlaceIndustry(type, IndustryAvailabilityCallType::MapGeneration, try_hard);
+	if (GetIndustrySpec(type)->behaviour.Any({IndustryBehaviour::OnlyInTown, IndustryBehaviour::Town1200More})) {
+		PlaceTownIndustry(type, try_hard);
+	} else {
+		PlaceIndustry(type, IndustryAvailabilityCallType::MapGeneration, try_hard);
+	}
 }
 
 /**
@@ -3293,10 +3345,12 @@ void InitializeIndustries()
 	_industry_builder.Reset();
 }
 
-/** Verify whether the generated industries are complete, and warn the user if not. */
+/**
+ * Verify whether the generated industries are complete, and note in the console which are not.
+ * There is no window about it: the player has a complete world, and most often such a type only waits for a town to grow.
+ */
 void CheckIndustries()
 {
-	int count = 0;
 	for (IndustryType it = 0; it < NUM_INDUSTRYTYPES; it++) {
 		if (Industry::GetIndustryTypeCount(it) > 0) continue; // Types of existing industries can be skipped.
 
@@ -3304,12 +3358,7 @@ void CheckIndustries()
 		uint32_t chance = GetScaledIndustryGenerationProbability(it, std::nullopt, &force_at_least_one);
 		if (chance == 0 || !force_at_least_one) continue; // Types that are not available can be skipped.
 
-		const IndustrySpec *is = GetIndustrySpec(it);
-		ShowErrorMessage(GetEncodedString(STR_ERROR_NO_SUITABLE_PLACES_FOR_INDUSTRIES, is->name),
-			GetEncodedString(STR_ERROR_NO_SUITABLE_PLACES_FOR_INDUSTRIES_EXPLANATION), WarningLevel::Warning);
-
-		count++;
-		if (count >= 3) break; // Don't swamp the user with errors.
+		IConsolePrint(CC_WARNING, "{}", GetString(STR_ERROR_NO_SUITABLE_PLACES_FOR_INDUSTRIES, GetIndustrySpec(it)->name));
 	}
 }
 
