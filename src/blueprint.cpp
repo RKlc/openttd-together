@@ -882,8 +882,7 @@ bool IsBlueprintAirportLayoutValid(const BlueprintAirport &airport)
 		if (!tiles.emplace(Offset{tile.offset.x, tile.offset.y}, &tile).second) return false;
 		const AirportTileType type = GetBlueprintAirportTileType(tile);
 		if (type == ATT_WAITING_POINT || type == 9 || type == 11) return false;
-		if (tile.graphics && (!IsBlueprintAirportInfrastructure(type) || tile.graphics->tile_grfid.Empty() ||
-				tile.graphics->tile_id >= NUM_AIRPORTTILES_PER_GRF || !IsValidDiagDirection(tile.graphics->source_rotation))) return false;
+		if (tile.graphics && (tile.graphics->tile_grfid.Empty() || tile.graphics->tile_id >= NUM_AIRPORTTILES_PER_GRF || !IsValidDiagDirection(tile.graphics->source_rotation))) return false;
 		if (!HasBit(tile.m6, 7)) continue;
 		if (type == ATT_SIMPLE_TRACK && tile.m4 > lengthof(GetAirTypeInfo(AIRTYPE_BEGIN)->base_sprites.ground)) return false;
 		if (type == ATT_INFRASTRUCTURE_WITH_CATCH && tile.m4 > ATTG_WITH_CATCH_BUILDING_TERMINAL) return false;

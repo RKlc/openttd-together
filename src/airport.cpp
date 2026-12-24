@@ -392,6 +392,10 @@ void Station::LoadAirportTilesFromSpec(TileArea ta, DiagDirection rotation, AirT
 	}
 	uint written_tiles = 0;
 
+	/* A custom airport looks the way its spec draws it until a tile is changed. Only a spec
+	 * drawn for land has nothing to show on water, and the other way round. */
+	const bool keep_appearance = GetAirTypeInfo(airtype)->build_on_water == GetAirTypeInfo(as->airtype)->build_on_water;
+
 	for (Tile t : ta) {
 		uint pos = RotatedAirportSpecPosition(t, ta, rotation);
 		if (pos >= layout.tiles.size()) {
@@ -422,12 +426,14 @@ void Station::LoadAirportTilesFromSpec(TileArea ta, DiagDirection rotation, AirT
 		SetAirGfxType(t, airtype_gfx);
 		SetTileAirportGfx(t, airtype_gfx ? airport_tile_desc->at_gfx : gfx);
 
-		/* Only the appearance of infrastructure is carried over to a custom airport. */
+		/* The NewGRF appearance is carried over to a custom airport, buildings on any surface. */
 		std::optional<AirportTileGraphics> graphics;
-		if (force_airtype_gfx && IsInfrastructure(t)) {
+		if (force_airtype_gfx && (keep_appearance || IsInfrastructure(t))) {
 			graphics = MakeAirportTileGraphics(this->airport.type, this->airport.layout, static_cast<uint16_t>(pos), rotation);
 		}
 		InstallAirportTileGraphics(this, t, graphics ? &*graphics : nullptr);
+		/* Once the tile loses that appearance it lies on the surface of the airport, not on bare soil. */
+		if (graphics) SetAirportGroundAndDensity(t, AG_AIRTYPE, 0);
 
 		switch (GetAirportTileType(t)) {
 			case ATT_INFRASTRUCTURE_WITH_CATCH:
@@ -487,14 +493,15 @@ void Station::LoadAirportTilesFromSpec(TileArea ta, DiagDirection rotation, AirT
  * produces at the given rotation.
  * @param st The station to check.
  * @param layout The layout to check against.
+ * @param area The area the whole layout covers.
  * @param rotation The rotation to check against.
  * @return true iff every airport tile of the station matches the layout.
  */
-static bool AirportTilesMatchLayout(const Station *st, const AirportTileLayout &layout, uint8_t rotation)
+static bool AirportTilesMatchLayout(const Station *st, const AirportTileLayout &layout, const TileArea &area, uint8_t rotation)
 {
 	for (TileIndex t : st->airport) {
 		if (!st->TileBelongsToAirport(t)) continue;
-		uint pos = RotatedAirportSpecPosition(t, st->airport, static_cast<DiagDirection>(rotation));
+		uint pos = RotatedAirportSpecPosition(t, area, static_cast<DiagDirection>(rotation));
 		if (pos >= layout.tiles.size()) return false;
 		const AirportTileTable &tile_desc = layout.tiles[pos];
 		if (tile_desc.type == ATT_INVALID) return false;
@@ -509,7 +516,8 @@ static bool AirportTilesMatchLayout(const Station *st, const AirportTileLayout &
  * The tiles are rebuilt from the airport spec layout using the air type graphics of
  * the stock airport the spec belongs to, and the station's airport type is changed to
  * AT_CUSTOM. Afterwards the airport no longer depends on the airport spec, and
- * therefore no longer on the NewGRF which provided that spec.
+ * therefore no longer on the NewGRF which provided that spec. Each tile a NewGRF draws
+ * keeps that appearance until the tile is changed or the NewGRF is gone.
  *
  * The airport is only converted when the tiles which would be produced fit the
  * airport's footprint exactly; otherwise the existing tiles cannot be rewritten
@@ -553,13 +561,26 @@ bool Station::ConvertAirportToCustom(bool verify_tiles)
 	uint8_t rotation = static_cast<uint8_t>(this->airport.rotation);
 	if (rotation >= static_cast<uint8_t>(DiagDirection::End)) rotation = 0;
 
+	/* The area the whole layout covers. An airport which was built before its NewGRF could add
+	 * tiles around the original airport is smaller than that: it is the original airport only,
+	 * which lies in the northern corner of the unrotated layout. */
+	TileArea layout_area = this->airport;
 	auto rotation_fits = [&](uint8_t rot) -> bool {
 		if (this->airport.w == 0 || this->airport.h == 0) return true; // The dimensions are adopted below.
 		uint w = tile_layout.size_x;
 		uint h = tile_layout.size_y;
 		if (rot % 2 != 0) std::swap(w, h);
-		if (this->airport.w != w || this->airport.h != h) return false;
-		return !verify_tiles || AirportTilesMatchLayout(this, tile_layout, rot);
+		if (this->airport.w > w || this->airport.h > h) return false;
+		layout_area = this->airport;
+		if (this->airport.w != w || this->airport.h != h) {
+			const uint x = TileX(this->airport.tile);
+			const uint y = TileY(this->airport.tile);
+			const uint dx = rot == 2 || rot == 3 ? w - this->airport.w : 0;
+			const uint dy = rot == 1 || rot == 2 ? h - this->airport.h : 0;
+			if (!verify_tiles || x < dx || y < dy || x - dx + w > Map::MaxX() || y - dy + h > Map::MaxY()) return false;
+			layout_area = TileArea(TileXY(x - dx, y - dy), w, h);
+		}
+		return !verify_tiles || AirportTilesMatchLayout(this, tile_layout, layout_area, rot);
 	};
 
 	if (!rotation_fits(rotation)) {
@@ -591,6 +612,7 @@ bool Station::ConvertAirportToCustom(bool verify_tiles)
 		if (rotation % 2 != 0) std::swap(w, h);
 		this->airport.w = static_cast<uint16_t>(w);
 		this->airport.h = static_cast<uint16_t>(h);
+		layout_area = this->airport;
 	}
 
 	const uint8_t old_type = this->airport.type;
@@ -610,10 +632,10 @@ bool Station::ConvertAirportToCustom(bool verify_tiles)
 	}
 	if (airtype == INVALID_AIRTYPE || airtype >= AIRTYPE_END) airtype = as->GetCustomAirType();
 
-	/* Rebuild the tiles with AirType graphics, keeping NewGRF infrastructure as appearance only. */
+	/* Rebuild the tiles with AirType graphics, keeping what a NewGRF draws as appearance only. */
 	this->airport.layout = layout;
 	this->airport.rotation = static_cast<Direction>(rotation);
-	this->LoadAirportTilesFromSpec(this->airport, static_cast<DiagDirection>(rotation), airtype, true);
+	this->LoadAirportTilesFromSpec(layout_area, static_cast<DiagDirection>(rotation), airtype, true);
 
 	/* The airport no longer uses the spec, so drop the NewGRF persistent storage as well. */
 	delete this->airport.psa;

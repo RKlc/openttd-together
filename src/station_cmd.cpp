@@ -5583,7 +5583,10 @@ static void DrawTile_Station(TileInfo *ti, DrawTileProcParams params)
 	if (IsAirportTile(ti->tile)) {
 		if (const AirportTileGraphics *graphics = GetAirportTileGraphics(ti->tile); graphics != nullptr) {
 			const StationGfx gfx = ResolveAirportTileGraphics(*graphics);
-			if (gfx != INVALID_AIRPORTTILE && DrawNewAirportTile(ti, Station::GetByTile(ti->tile), AirportTileSpec::Get(gfx))) return;
+			if (gfx != INVALID_AIRPORTTILE && DrawNewAirportTile(ti, Station::GetByTile(ti->tile), AirportTileSpec::Get(gfx))) {
+				if (_show_airport_tracks) DrawAirportTracks(ti);
+				return;
+			}
 		}
 		if (HasAirtypeGfx(ti->tile)) {
 			DrawTile_Airport(ti);

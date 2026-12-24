@@ -38,6 +38,7 @@ struct AirportTileScopeResolver : public ScopeResolver {
 	const AirportSpec *GetAirportSpec() const;
 	uint8_t GetAirportLayout() const;
 	const AirportTileTable *GetSourceTileAtOffset(uint8_t parameter) const;
+	bool HasSourceNeighbour(DiagDirection side) const;
 
 	uint32_t GetRandomBits() const override;
 	uint32_t GetVariable(uint16_t variable, uint32_t parameter, GetVariableExtra &extra) const override;

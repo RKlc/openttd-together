@@ -136,10 +136,10 @@ StationGfx ResolveAirportTileGraphics(const AirportTileGraphics &graphics)
 	return prop.grfid == graphics.tile_grfid && prop.local_id == graphics.tile_id ? id : INVALID_AIRPORTTILE;
 }
 
-/** Look up the graphics record of an airport infrastructure tile. */
+/** Look up the graphics record of an airport tile. */
 const AirportTileGraphics *GetAirportTileGraphics(TileIndex tile)
 {
-	if (!IsValidTile(tile) || !IsAirportTile(tile) || !IsInfrastructure(tile)) return nullptr;
+	if (!IsValidTile(tile) || !IsAirportTile(tile)) return nullptr;
 	const Station *st = Station::GetIfValid(GetStationIndex(tile));
 	if (st == nullptr) return nullptr;
 
@@ -334,6 +334,28 @@ const AirportTileTable *AirportTileScopeResolver::GetSourceTileAtOffset(uint8_t 
 	return entry.type != ATT_INVALID ? &entry : nullptr;
 }
 
+/**
+ * Check whether the tile beside this one still is the one the source layout has there.
+ * Without a source nothing is known about the neighbours, so nothing is reported about them.
+ * @param side Side of this tile.
+ * @return False iff the neighbour was changed, demolished or added after the airport was built.
+ */
+bool AirportTileScopeResolver::HasSourceNeighbour(DiagDirection side) const
+{
+	if (this->source_layout == nullptr || this->st == nullptr || this->tile == INVALID_TILE) return true;
+
+	const TileIndexDiffC step = TileIndexDiffCByDiagDir(side);
+	const TileIndex neighbour = TileAddWrap(this->tile, step.x, step.y);
+	const bool exists = neighbour != INVALID_TILE && this->st->TileBelongsToAirport(neighbour);
+	const AirportTileTable *source = this->GetSourceTileAtOffset(GB(step.x, 0, 4) | GB(step.y, 0, 4) << 4);
+	if (source == nullptr || !exists) return (source != nullptr) == exists;
+
+	const AirportTileGraphics *other = GetAirportTileGraphics(neighbour);
+	return other != nullptr && other->source_grfid == this->graphics->source_grfid && other->source_airport == this->graphics->source_airport &&
+			other->source_layout == this->graphics->source_layout && other->source_rotation == this->graphics->source_rotation &&
+			other->source_pos == source - this->source_layout->tiles.data();
+}
+
 /* virtual */ uint32_t AirportTileScopeResolver::GetVariable(uint16_t variable, uint32_t parameter, GetVariableExtra &extra) const
 {
 	const bool has_world_tile = this->tile != INVALID_TILE && this->st != nullptr;
@@ -477,7 +499,29 @@ uint16_t GetAirportTileCallback(CallbackID callback, uint32_t param1, uint32_t p
 	return object.ResolveCallback();
 }
 
-static void AirportDrawTileLayout(const TileInfo *ti, const TileLayoutSpriteGroup *group, PaletteID palette)
+/**
+ * Draw one half of a ground sprite, but nothing of it behind the tile.
+ * A NewGRF may cut the picture of an airport into rectangles, each of which also covers half of the two
+ * tiles behind it. That is right as long as those tiles are part of the same picture.
+ * @param image The ground sprite.
+ * @param pal The palette.
+ * @param right Whether to draw the right half, otherwise the left one.
+ */
+static void DrawAirportGroundWithinTile(SpriteID image, PaletteID pal, bool right)
+{
+	/* From the middle outwards the tile starts one row lower with every pair of columns. */
+	static constexpr auto columns = [] {
+		std::array<std::array<SubSprite, TILE_PIXELS / 2>, 2> columns{};
+		for (int i = 0; i < static_cast<int>(TILE_PIXELS) / 2; i++) {
+			columns[0][i] = {-1 - 2 * i, i, -2 * i, INT16_MAX};
+			columns[1][i] = {1 + 2 * i, i, 2 + 2 * i, INT16_MAX};
+		}
+		return columns;
+	}();
+	for (const SubSprite &column : columns[right]) DrawGroundSprite(image, pal, &column);
+}
+
+static void AirportDrawTileLayout(const TileInfo *ti, const TileLayoutSpriteGroup *group, PaletteID palette, const AirportTileScopeResolver &scope)
 {
 	auto processor = group->ProcessRegisters(nullptr);
 	auto dts = processor.GetLayout();
@@ -489,7 +533,17 @@ static void AirportDrawTileLayout(const TileInfo *ti, const TileLayoutSpriteGrou
 		if (image == SPR_FLAT_WATER_TILE && IsTileOnWater(ti->tile)) {
 			DrawWaterClassGround(ti);
 		} else {
-			DrawGroundSprite(image, GroundSpritePaletteTransform(image, pal, palette));
+			static constexpr SubSprite left_half{-INT16_MAX, -INT16_MAX, 0, INT16_MAX};
+			static constexpr SubSprite right_half{1, -INT16_MAX, INT16_MAX, INT16_MAX};
+			const bool left_whole = scope.HasSourceNeighbour(DiagDirection::NW);
+			const bool right_whole = scope.HasSourceNeighbour(DiagDirection::NE);
+			pal = GroundSpritePaletteTransform(image, pal, palette);
+			if (left_whole && right_whole) {
+				DrawGroundSprite(image, pal);
+			} else {
+				if (left_whole) DrawGroundSprite(image, pal, &left_half); else DrawAirportGroundWithinTile(image, pal, false);
+				if (right_whole) DrawGroundSprite(image, pal, &right_half); else DrawAirportGroundWithinTile(image, pal, true);
+			}
 		}
 	}
 
@@ -512,7 +566,7 @@ bool DrawNewAirportTile(TileInfo *ti, Station *st, const AirportTileSpec *airts)
 	if (draw_foundation) DrawFoundation(ti, Foundation::Leveled);
 
 	const PaletteID palette = Company::IsValidID(st->owner) ? GetCompanyPalette(st->owner) : PALETTE_TO_GREY;
-	AirportDrawTileLayout(ti, group, palette);
+	AirportDrawTileLayout(ti, group, palette, object.tiles_scope);
 	return true;
 }
 
@@ -550,7 +604,7 @@ void InstallAirportTileGraphics(Station *st, TileIndex tile, const AirportTileGr
 	if (graphics == nullptr) {
 		st->airport.tile_graphics.erase(tile);
 	} else {
-		assert(IsInfrastructure(tile));
+		assert(IsAirportTileOfStation(tile, st->index));
 		st->airport.tile_graphics.insert_or_assign(tile, AirportTileAppearance{*graphics, ResolveAirportTileGraphics(*graphics) == INVALID_AIRPORTTILE});
 	}
 }

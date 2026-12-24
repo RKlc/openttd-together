@@ -35,7 +35,11 @@
 #include "../station_map.h"
 #include "../script/api/script_airport.hpp"
 #include "../town.h"
+#include "../water_map.h"
 #include "../table/strings.h"
+
+#include <algorithm>
+#include <set>
 
 #include "../safeguards.h"
 
@@ -713,4 +717,341 @@ TEST_CASE_METHOD(AirportNoiseFixture, "Airport noise - custom blueprint tests fi
 	REQUIRE(IsAirportTile(partial));
 	CHECK(GetAirportTileType(partial) == ATT_SIMPLE_TRACK);
 	CheckNoise(0, 6);
+}
+
+extern uint RotatedAirportSpecPosition(const TileIndex tile, const TileArea tile_area, const DiagDirection rotation);
+
+/** A NewGRF airport with graphics of its own for every tile and every rotation. */
+class AirportAppearanceFixture : public AirportNoiseFixture {
+protected:
+	static constexpr uint8_t AIRPORT = NEW_AIRPORT_OFFSET;
+	static constexpr uint W = 8;
+	static constexpr uint H = 4;
+
+	AutoRestoreBackup<decltype(_animated_tiles)> animated{_animated_tiles, AutoRestoreBackupNoNewValueTag{}};
+	AutoRestoreBackup<std::vector<EntityIDMapping>> tile_mappings{_airporttile_mngr.mappings, AutoRestoreBackupNoNewValueTag{}};
+	AutoRestoreBackup<std::vector<EntityIDMapping>> airport_mappings{_airport_mngr.mappings, AutoRestoreBackupNoNewValueTag{}};
+	GRFFile grf;
+	CallbackResultSpriteGroup group{0};
+	AirportTileLayout layout;
+
+	AirportAppearanceFixture()
+	{
+		ResetAirTypes();
+		Company::Get(_current_company)->clear_limit = 4096U << 16;
+		_settings_game.difficulty.town_council_tolerance = TOWN_COUNCIL_PERMISSIVE; // Any number of airports for a town.
+		_animated_tiles.clear();
+		_airporttile_mngr.ResetMapping();
+		_airport_mngr.ResetMapping();
+		grf.grfid = TEST_AIRPORT_GRF;
+
+		layout.size_x = W;
+		layout.size_y = H;
+		layout.tiles = {
+			AirportTileTable(ATT_INFRASTRUCTURE_WITH_CATCH, ATTG_WITH_CATCH_BUILDING_1, DiagDirection::NE),
+			AirportTileTable(ATT_INFRASTRUCTURE_NO_CATCH, ATTG_NO_CATCH_TOWER, DiagDirection::NE),
+			AirportTileTable(ATT_HANGAR_STANDARD, TRACK_BIT_Y, DiagDirection::SE),
+			AirportTileTable(ATT_APRON_NORMAL, TRACK_BIT_CROSS, APRON_APRON),
+			AirportTileTable(ATT_APRON_HELIPAD, TRACK_BIT_CROSS, APRON_HELIPAD),
+		};
+		while (layout.tiles.size() < 3 * W) layout.tiles.emplace_back(ATT_SIMPLE_TRACK, TRACK_BIT_CROSS);
+		layout.tiles.emplace_back(ATT_RUNWAY_END, TRACK_BIT_CROSS, DiagDirection::NE);
+		while (layout.tiles.size() < 4 * W - 1) layout.tiles.emplace_back(ATT_RUNWAY_MIDDLE, TRACK_BIT_CROSS, Direction::NE);
+		layout.tiles.emplace_back(ATT_RUNWAY_START_ALLOW_LANDING, TRACK_BIT_CROSS, DiagDirection::NE);
+
+		for (uint pos = 0; pos < layout.tiles.size(); pos++) {
+			for (uint rotation = 0; rotation < 4; rotation++) {
+				AirportTileSpec tile{};
+				tile.enabled = true;
+				tile.grf_prop.SetGRFFile(&grf);
+				tile.grf_prop.local_id = pos * 4 + rotation;
+				tile.grf_prop.subst_id = 0;
+				tile.grf_prop.override_id = INVALID_AIRPORTTILE;
+				tile.grf_prop.SetSpriteGroup(StandardSpriteGroup::Default, &group);
+				tile.animation.status = AnimationStatus::Looping;
+				tile.animation.frames = 5;
+				tile.animation.speed = 4;
+				layout.tiles[pos].gfx[rotation] = static_cast<AirportTiles>(_airporttile_mngr.AddEntityID(tile.grf_prop.local_id, TEST_AIRPORT_GRF, 0));
+				_airporttile_mngr.SetEntitySpec(std::move(tile));
+			}
+		}
+
+		AirportSpec &spec = *AirportSpec::GetWithoutOverride(AIRPORT);
+		spec = *AirportSpec::GetWithoutOverride(AT_LARGE);
+		spec.layouts = {layout};
+		spec.num_runways = 1;
+		spec.min_runway_length = W;
+		spec.min_year = CalTime::MIN_YEAR;
+		spec.grf_prop.SetGRFFile(&grf);
+		spec.grf_prop.local_id = 0;
+		_airport_mngr.mappings[AIRPORT] = {TEST_AIRPORT_GRF, 0, AT_LARGE};
+	}
+
+	~AirportAppearanceFixture()
+	{
+		AirportTileSpec::ResetAirportTiles();
+		AirportSpec::ResetAirports();
+	}
+
+	TileArea Build(TileIndex tile, DiagDirection rotation, AirType airtype)
+	{
+		REQUIRE(CmdBuildAirport(DoCommandFlag::Execute, tile, AIRPORT, 0, airtype, rotation, StationID::Invalid(), true).Succeeded());
+		return Station::GetByTile(tile)->airport;
+	}
+
+	static bool IsAnimated(TileIndex tile)
+	{
+		auto it = _animated_tiles.find(tile);
+		return it != _animated_tiles.end() && !it->second.pending_deletion;
+	}
+
+	/** Tiles of the airport's area which are not drawn the way the NewGRF draws them. */
+	std::set<TileIndex> GetPlainTiles(const TileArea &area, DiagDirection rotation) const
+	{
+		std::set<TileIndex> plain;
+		for (TileIndex tile : area) {
+			const StationGfx gfx = layout.tiles[RotatedAirportSpecPosition(tile, area, rotation)].gfx[to_underlying(rotation)];
+			if (IsAirportTile(tile) && GetAirportGfx(tile) == gfx && AirportTileSpec::GetByTile(tile) == AirportTileSpec::Get(gfx)) {
+				CHECK(IsAnimated(tile));
+			} else {
+				plain.insert(tile);
+			}
+		}
+		return plain;
+	}
+
+	/** Sides at which a tile still drawn by the NewGRF meets something the picture of the airport does not have there. */
+	std::set<std::pair<TileIndex, DiagDirection>> GetOpenSides(const TileArea &area) const
+	{
+		std::set<std::pair<TileIndex, DiagDirection>> sides;
+		for (TileIndex tile : area) {
+			if (!IsAirportTile(tile) || GetAirportTileGraphics(tile) == nullptr) continue;
+			AirportTileResolverObject object(AirportTileSpec::GetByTile(tile), tile, Station::GetByTile(tile));
+			for (DiagDirection side = DiagDirection::Begin; side < DiagDirection::End; ++side) {
+				if (!object.tiles_scope.HasSourceNeighbour(side)) sides.emplace(tile, side);
+			}
+		}
+		return sides;
+	}
+};
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - a custom airport is drawn like the NewGRF airport it is built as")
+{
+	for (DiagDirection rotation = DiagDirection::Begin; rotation < DiagDirection::End; ++rotation) {
+		CAPTURE(to_underlying(rotation));
+		const uint y = 2 + 10 * to_underlying(rotation);
+
+		_settings_game.station.allow_modify_airports = true;
+		const TileArea custom = Build(TileXY(10, y), rotation, AIRTYPE_ASPHALT);
+		REQUIRE(Station::GetByTile(custom.tile)->airport.type == AT_CUSTOM);
+		CHECK(GetPlainTiles(custom, rotation).empty());
+		CHECK(GetOpenSides(custom).empty());
+
+		_settings_game.station.allow_modify_airports = false;
+		const TileArea original = Build(TileXY(30, y), rotation, INVALID_AIRTYPE);
+		Station *st = Station::GetByTile(original.tile);
+		REQUIRE(st->airport.type == AIRPORT);
+		CHECK(GetPlainTiles(original, rotation).empty());
+
+		/* Switching the feature on later changes neither the look nor a running animation. */
+		for (TileIndex tile : original) SetAnimationFrame(tile, 3);
+		_settings_game.station.allow_modify_airports = true;
+		ConvertAllAirportsToCustom();
+		REQUIRE(st->airport.type == AT_CUSTOM);
+		CHECK(GetPlainTiles(original, rotation).empty());
+		for (TileIndex tile : original) {
+			CHECK(HasAirtypeGfx(tile));
+			CHECK(GetAnimationFrame(tile) == 3);
+		}
+	}
+}
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - an airport built before its NewGRF could add tiles around it is converted too")
+{
+	/* The same airport with a row and a column more, where the NewGRF has a fence or a windsock. */
+	AirportTileLayout extended{{}, W + 1, H + 1};
+	extended.tiles.assign((W + 1) * (H + 1), AirportTileTable(ATT_INFRASTRUCTURE_NO_CATCH, ATTG_NO_CATCH_EMPTY, DiagDirection::NE));
+	for (auto &tile : extended.tiles) std::ranges::copy(layout.tiles[1].gfx, tile.gfx);
+	for (uint y = 0; y < H; y++) for (uint x = 0; x < W; x++) extended.tiles[y * (W + 1) + x] = layout.tiles[y * W + x];
+
+	std::vector<TileArea> areas;
+	_settings_game.station.allow_modify_airports = false;
+	for (DiagDirection rotation = DiagDirection::Begin; rotation < DiagDirection::End; ++rotation) {
+		areas.push_back(Build(TileXY(10, 2 + 10 * to_underlying(rotation)), rotation, INVALID_AIRTYPE));
+	}
+	AirportSpec::GetWithoutOverride(AIRPORT)->layouts = {extended};
+	_settings_game.station.allow_modify_airports = true;
+	ConvertAllAirportsToCustom();
+	for (DiagDirection rotation = DiagDirection::Begin; rotation < DiagDirection::End; ++rotation) {
+		CAPTURE(to_underlying(rotation));
+		const TileArea &area = areas[to_underlying(rotation)];
+		CHECK(Station::GetByTile(area.tile)->airport.type == AT_CUSTOM);
+		CHECK(Station::GetByTile(area.tile)->airport.w == area.w);
+		CHECK(Station::GetByTile(area.tile)->airport.h == area.h);
+		CHECK(GetPlainTiles(area, rotation).empty());
+		CHECK(GetOpenSides(area).size() == W + H); // Where the added tiles are missing.
+	}
+}
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - changing a tile takes the NewGRF look from that tile only")
+{
+	const TileIndex origin = TileXY(10, 10);
+	const auto at = [&](uint x, uint y) { return origin + TileDiffXY(x, y); };
+	const TileArea area = Build(origin, DiagDirection::NE, AIRTYPE_ASPHALT);
+	std::set<TileIndex> expected;
+	const auto check = [&](CommandCost result, std::initializer_list<TileIndex> changed) {
+		REQUIRE(result.Succeeded());
+		expected.insert(changed);
+		CHECK(GetPlainTiles(area, DiagDirection::NE) == expected);
+		for (TileIndex tile : changed) {
+			CHECK(GetAirportTileGraphics(tile) == nullptr);
+			CHECK_FALSE(IsAnimated(tile));
+		}
+	};
+	const auto change = [&](TileIndex start, TileIndex end, AirportTileType type, bool adding) {
+		return CmdChangeAirportTiles(DoCommandFlag::Execute, start, end, AIRTYPE_ASPHALT, type, ATTG_DEFAULT_GFX, DiagDirection::NE, adding, false);
+	};
+	check(CommandCost(), {});
+
+	/* Taxi tracks are not part of the look, neither here nor in the style of the air type. */
+	check(CmdAddRemoveTracksToAirport(DoCommandFlag::Execute, at(3, 1), at(3, 1), AIRTYPE_ASPHALT, false, TRACK_X), {});
+	CHECK(GetAirportTileTracks(at(3, 1)) == TRACK_BIT_Y);
+	check(CmdAddRemoveTracksToAirport(DoCommandFlag::Execute, at(3, 1), at(3, 1), AIRTYPE_ASPHALT, true, TRACK_X), {});
+
+	/* A look chosen for a taxiway; the apron beside it is not a taxiway. */
+	check(CmdAirportChangeTrackGFX(DoCommandFlag::Execute, at(4, 0), at(5, 0), AIRTYPE_ASPHALT, 3, false), {at(5, 0)});
+	CHECK(GetTileAirportGfx(at(5, 0)) == 2);
+	check(CmdAirportChangeTrackGFX(DoCommandFlag::Execute, at(0, 1), at(0, 1), AIRTYPE_ASPHALT, 0, false), {at(0, 1)});
+
+	/* The ground of a taxiway; the tower beside it keeps its look. */
+	check(CmdAirportToggleGround(DoCommandFlag::Execute, at(1, 0), at(1, 1), AIRTYPE_ASPHALT, false), {at(1, 1)});
+
+	/* A new apron, and a removed one, which leaves pavement and no bare soil. */
+	check(change(at(7, 1), at(7, 1), ATT_APRON_NORMAL, true), {at(7, 1)});
+	check(change(at(3, 0), at(3, 0), ATT_APRON_NORMAL, false), {at(3, 0)});
+	CHECK(IsSimpleTrack(at(3, 0)));
+	CHECK(GetAirportGround(at(3, 0)) == AG_AIRTYPE);
+	check(change(at(2, 0), at(2, 0), ATT_HANGAR_STANDARD, false), {at(2, 0)});
+
+	/* A second runway on the taxiway beside the first one, then the first one is removed. */
+	check(change(at(0, 2), at(7, 2), ATT_RUNWAY_START_ALLOW_LANDING, true),
+			{at(0, 2), at(1, 2), at(2, 2), at(3, 2), at(4, 2), at(5, 2), at(6, 2), at(7, 2)});
+	check(change(at(7, 3), at(0, 3), ATT_RUNWAY_START_ALLOW_LANDING, false),
+			{at(0, 3), at(1, 3), at(2, 3), at(3, 3), at(4, 3), at(5, 3), at(6, 3), at(7, 3)});
+
+	/* A demolished tile leaves nothing behind which could return with a new one. */
+	check(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, at(6, 0), at(6, 0), false, AIRTYPE_ASPHALT, StationID::Invalid(), false), {at(6, 0)});
+	REQUIRE_FALSE(IsAirportTile(at(6, 0)));
+	check(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, at(6, 0), at(6, 0), true, AIRTYPE_ASPHALT, StationID::Invalid(), false), {at(6, 0)});
+	REQUIRE(IsAirportTile(at(6, 0)));
+
+	/* A failing command and a cost estimate change nothing. */
+	CHECK(change(at(4, 1), at(5, 1), ATT_RUNWAY_START_ALLOW_LANDING, true).Failed());
+	check(CmdAirportToggleGround({}, at(4, 1), at(4, 1), AIRTYPE_ASPHALT, false), {});
+}
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - the picture of an airport ends at a tile which was changed, demolished or added")
+{
+	using Sides = std::set<std::pair<TileIndex, DiagDirection>>;
+	for (DiagDirection rotation : {DiagDirection::NE, DiagDirection::SW}) {
+		CAPTURE(to_underlying(rotation));
+		const TileIndex origin = TileXY(10, 10 + 10 * to_underlying(rotation));
+		const auto at = [&](uint x, uint y) { return origin + TileDiffXY(x, y); };
+		const TileArea area = Build(origin, rotation, AIRTYPE_ASPHALT);
+		const uint y = rotation == DiagDirection::NE ? 1 : 2; // A row of taxiways, with another one beside it.
+
+		REQUIRE(CmdAirportChangeTrackGFX(DoCommandFlag::Execute, at(4, y), at(4, y), AIRTYPE_ASPHALT, 1, false).Succeeded());
+		Sides expected{{at(3, y), DiagDirection::SW}, {at(5, y), DiagDirection::NE}, {at(4, y + 1), DiagDirection::NW}, {at(4, y - 1), DiagDirection::SE}};
+		CHECK(GetOpenSides(area) == expected);
+
+		REQUIRE(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, at(0, y), at(0, y), false, AIRTYPE_ASPHALT, StationID::Invalid(), false).Succeeded());
+		expected.insert({{at(1, y), DiagDirection::NE}, {at(0, y + 1), DiagDirection::NW}, {at(0, y - 1), DiagDirection::SE}});
+		CHECK(GetOpenSides(area) == expected);
+
+		REQUIRE(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, at(W, y), at(W, y), true, AIRTYPE_ASPHALT, StationID::Invalid(), false).Succeeded());
+		expected.emplace(at(W - 1, y), DiagDirection::SW);
+		CHECK(GetOpenSides(area) == expected);
+	}
+}
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - the surface decides only when it is changed or when it is water")
+{
+	const auto buildings = [&](const TileArea &area) { return area.w * area.h - GetPlainTiles(area, DiagDirection::NE).size(); };
+
+	const TileArea dry = Build(TileXY(10, 10), DiagDirection::NE, AIRTYPE_GRAVEL);
+	CHECK(GetAirType(dry.tile) == AIRTYPE_GRAVEL);
+	CHECK(GetPlainTiles(dry, DiagDirection::NE).empty());
+	REQUIRE(CmdChangeAirType(DoCommandFlag::Execute, dry.tile, AIRTYPE_DARK).Succeeded());
+	CHECK(buildings(dry) == 2);
+	CHECK(GetAirportTileGraphics(dry.tile) != nullptr);
+
+	for (uint x = 10; x < 10 + W; x++) for (uint y = 30; y < 30 + H; y++) MakeSea(TileXY(x, y));
+	const TileArea wet = Build(TileXY(10, 30), DiagDirection::NE, AIRTYPE_WATER);
+	CHECK(buildings(wet) == 2);
+	CHECK(GetAirportTileGraphics(wet.tile) != nullptr);
+}
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - a second airport joins one of the same surface only")
+{
+	const auto join = [&](DoCommandFlags flags, uint x, AirType airtype, StationID station) {
+		return CmdBuildAirport(flags, TileXY(x, 10), AIRPORT, 0, airtype, DiagDirection::NE, station, false);
+	};
+	const TileArea first = Build(TileXY(10, 10), DiagDirection::NE, AIRTYPE_ASPHALT);
+	const StationID station = GetStationIndex(first.tile);
+
+	for (DoCommandFlags flags : {DoCommandFlags{}, DoCommandFlags{DoCommandFlag::Execute}}) {
+		for (uint x : {10 + W, 30U}) { // Beside the first one, and at a distance.
+			const auto refused = join(flags, x, AIRTYPE_DARK, x == 30 ? station : StationID::Invalid());
+			REQUIRE(refused.Failed());
+			CHECK(refused.GetErrorMessage() == STR_ERROR_AIRPORT_INCORRECT_AIRTYPE);
+		}
+	}
+	CHECK(GetPlainTiles(first, DiagDirection::NE).empty());
+
+	/* Both keep their look, and each picture ends where the other airport begins. */
+	REQUIRE(join(DoCommandFlag::Execute, 10 + W, AIRTYPE_ASPHALT, StationID::Invalid()).Succeeded());
+	const TileArea second(TileXY(10 + W, 10), W, H);
+	REQUIRE(GetStationIndex(second.tile) == station);
+	CHECK(GetPlainTiles(first, DiagDirection::NE).empty());
+	CHECK(GetPlainTiles(second, DiagDirection::NE).empty());
+	CHECK(GetOpenSides(first).size() == H);
+	CHECK(GetOpenSides(second).size() == H);
+}
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - a tile the NewGRF leaves to the original graphics is not hidden by its neighbours")
+{
+	for (auto &gfx : AirportSpec::GetWithoutOverride(AIRPORT)->layouts[0].tiles[W + 4].gfx) gfx = APT_APRON;
+	const TileArea area = Build(TileXY(10, 10), DiagDirection::NE, AIRTYPE_ASPHALT);
+	CHECK(GetPlainTiles(area, DiagDirection::NE) == std::set<TileIndex>{TileXY(14, 11)});
+	CHECK(GetOpenSides(area).size() == 4);
+}
+
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - a copied airport keeps its look, also when it is turned")
+{
+	AutoRestoreBackup player(_local_company, _current_company);
+	const TileArea area = Build(TileXY(10, 10), DiagDirection::NE, AIRTYPE_ASPHALT);
+	Blueprint copied;
+	REQUIRE(CopyAreaToBlueprint(area, copied) > 0);
+	REQUIRE(copied.airports.size() == 1);
+	REQUIRE(copied.airports[0].tiles.size() == W * H);
+
+	std::vector<uint8_t> buffer;
+	SerialiseBlueprint(BufferSerialisationRef(buffer), copied);
+	DeserialisationBuffer reader(buffer.data(), buffer.size());
+	Blueprint loaded;
+	REQUIRE(DeserialiseBlueprint(reader, loaded, {}));
+
+	for (uint8_t turns = 0; turns < 4; turns++) {
+		CAPTURE(turns);
+		BlueprintPasteData paste;
+		paste.blueprint = TransformBlueprint(loaded, turns, false);
+		REQUIRE(IsBlueprintAirportLayoutValid(paste.blueprint.airports[0]));
+		const TileIndex tile = TileXY(30, 2 + 10 * turns);
+		REQUIRE(CmdPasteBlueprint(DoCommandFlag::Execute, tile, paste).Succeeded());
+		REQUIRE(IsAirportTile(tile));
+		CHECK(GetPlainTiles(Station::GetByTile(tile)->airport, TransformBlueprintDiagDir(DiagDirection::NE, turns, false)).empty());
+	}
+
+	/* There is no mirrored look, so a mirrored airport is drawn in the style of its air type. */
+	for (const auto &tile : TransformBlueprint(loaded, 0, true).airports[0].tiles) CHECK_FALSE(tile.graphics.has_value());
 }

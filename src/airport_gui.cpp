@@ -56,6 +56,7 @@
 #include "safeguards.h"
 
 static AirType _cur_airtype;                     ///< Air type of the current build-air toolbar.
+static AirType _opened_airtype;                  ///< Air type the build-air toolbar was opened for, before an airport of the list switched it.
 static AirportTileType _airport_tile_type;       ///< Current airport tile type (hangar, infrastructure...
 static DiagDirection _rotation_dir;              ///< Exit direction for new hangars, or rotation for heliports and infrastructure.
 static bool _remove_button_clicked;              ///< Flag whether 'remove' toggle-button is currently enabled
@@ -106,12 +107,15 @@ static void PlaceAirport(TileIndex tile)
 	uint8_t airport_type = as->GetIndex();
 	uint8_t layout = _selected_airport_layout;
 	bool adjacent = _ctrl_pressed;
+	/* Another airport can be selected while the window to choose a station is still open. */
+	const AirType airtype = _cur_airtype;
+	const DiagDirection rotation = _selected_rotation;
 
 	auto proc = [=](bool test, StationID to_join) -> bool {
 		if (test) {
-			return adjacent || Command<Commands::BuildAirport>::Do(CommandFlagsToDCFlags(GetCommandFlags<Commands::BuildAirport>()), tile, airport_type, layout, _cur_airtype, _selected_rotation, StationID::Invalid(), adjacent).Succeeded();
+			return adjacent || Command<Commands::BuildAirport>::Do(CommandFlagsToDCFlags(GetCommandFlags<Commands::BuildAirport>()), tile, airport_type, layout, airtype, rotation, StationID::Invalid(), adjacent).Succeeded();
 		} else {
-			return Command<Commands::BuildAirport>::Post(STR_ERROR_CAN_T_BUILD_AIRPORT_HERE, CommandCallback::BuildAirport, tile, airport_type, layout, _cur_airtype, _selected_rotation, to_join, adjacent);
+			return Command<Commands::BuildAirport>::Post(STR_ERROR_CAN_T_BUILD_AIRPORT_HERE, CommandCallback::BuildAirport, tile, airport_type, layout, airtype, rotation, to_join, adjacent);
 		}
 	};
 
@@ -236,7 +240,7 @@ struct BuildAirToolbarWindow : Window {
 		if (this->GetWidget<NWidgetCore>(WID_AT_HANGAR_STANDARD) != nullptr) this->GetWidget<NWidgetCore>(WID_AT_HANGAR_STANDARD)->SetSprite(ati->gui_sprites.build_hangar);
 		if (this->GetWidget<NWidgetCore>(WID_AT_HANGAR_EXTENDED) != nullptr) this->GetWidget<NWidgetCore>(WID_AT_HANGAR_EXTENDED)->SetSprite(ati->gui_sprites.build_hangar);
 
-		if (!AreHeliportsAvailable(airtype)) DisableWidget(WID_AT_HELIPORT);
+		SetWidgetDisabledState(WID_AT_HELIPORT, !AreHeliportsAvailable(airtype));
 	}
 
 	/**
@@ -737,7 +741,7 @@ Window *ShowBuildAirToolbar(AirType airtype)
 	CloseWindowByClass(WindowClass::BuildToolbar);
 	assert((airtype == INVALID_AIRTYPE) != (_settings_game.station.allow_modify_airports));
 
-	_cur_airtype = airtype;
+	_cur_airtype = _opened_airtype = airtype;
 	_remove_button_clicked = false;
 
 	if (airtype == INVALID_AIRTYPE) {
@@ -752,6 +756,38 @@ class BuildAirportWindow : public PickerWindowBase {
 	int line_height;
 	Scrollbar *vscroll;
 
+	/**
+	 * Get the air type an airport of the list is built with, which is the one the toolbar was opened for.
+	 * A NewGRF airport is built on the surface it is drawn for: its look would hide any other.
+	 * Only with the toolbar for water every airport is built on water.
+	 * @param as Airport of the list.
+	 * @return The air type, or INVALID_AIRTYPE for that of the airport when airports cannot be modified.
+	 */
+	static AirType GetAirTypeToBuild(const AirportSpec *as)
+	{
+		if (_opened_airtype == INVALID_AIRTYPE || !as->grf_prop.HasGrfFile() || GetAirTypeInfo(_opened_airtype)->build_on_water) return _opened_airtype;
+		return as->airtype;
+	}
+
+	/** Check whether an airport of the list can be built. */
+	static bool IsAirportAvailable(const AirportSpec *as)
+	{
+		return as->IsAvailable(GetAirTypeToBuild(as));
+	}
+
+	/** Switch the toolbar to the air type of the selected airport, so that its other tools work on that airport too. */
+	void UpdateToolbarAirType()
+	{
+		const AirportSpec *as = this->GetSelectedAirportSpec();
+		if (as == nullptr) return;
+		const AirType airtype = GetAirTypeToBuild(as);
+		if (airtype == _cur_airtype) return;
+
+		extern AirType _last_built_airtype;
+		_last_built_airtype = airtype;
+		static_cast<BuildAirToolbarWindow *>(this->parent)->ModifyAirType(airtype);
+	}
+
 	/** Build a dropdown list of available airport classes */
 	static DropDownList BuildAirportClassDropDown()
 	{
@@ -761,7 +797,7 @@ class BuildAirportWindow : public PickerWindowBase {
 			if (cls.Index() == APC_CUSTOM) continue;
 			bool unavailable = true;
 			for (const auto &as : cls.Specs()) {
-				if (!as->IsAvailable(_cur_airtype)) continue;
+				if (!IsAirportAvailable(as)) continue;
 				unavailable = false;
 				break;
 			}
@@ -798,11 +834,12 @@ public:
 		bool selectFirstAirport = true;
 		if (_selected_airport_index != -1) {
 			const AirportSpec *as = ac->GetSpec(_selected_airport_index);
-			if (as != nullptr && as->IsAvailable(_cur_airtype)) {
+			if (as != nullptr && IsAirportAvailable(as)) {
 				/* Ensure the airport layout is valid. */
 				_selected_airport_layout = Clamp<uint8_t>(_selected_airport_layout, 0, (uint8_t)as->layouts.size() - 1);
 				_selected_rotation = (DiagDirection)Clamp<uint>(static_cast<uint>(_selected_rotation), 0, 3);
 				selectFirstAirport = false;
+				this->UpdateToolbarAirType();
 				this->UpdateSelectSize();
 			}
 		}
@@ -917,7 +954,7 @@ public:
 				auto [first, last] = this->vscroll->GetVisibleRangeIterators(specs);
 				for (auto it = first; it != last; ++it) {
 					const AirportSpec *as = *it;
-					if (!as->IsAvailable(_cur_airtype)) {
+					if (!IsAirportAvailable(as)) {
 						GfxFillRect(row, PC_BLACK, FillRectMode::Checker);
 					}
 					DrawString(text, as->name, (static_cast<int>(as->index) == _selected_airport_index) ? TextColour::White : TextColour::Black);
@@ -987,6 +1024,7 @@ public:
 		_selected_airport_index = airport_index;
 		_selected_airport_layout = 0;
 
+		this->UpdateToolbarAirType();
 		this->UpdateSelectSize();
 		this->SetDirty();
 	}
@@ -1040,7 +1078,7 @@ public:
 				int32_t num_clicked = this->vscroll->GetScrolledRowFromWidget(pt.y, this, widget, 0, this->line_height);
 				if (num_clicked == INT32_MAX) break;
 				const AirportSpec *as = AirportClass::Get(_selected_airport_class)->GetSpec(num_clicked);
-				if (as != nullptr && as->IsAvailable(_cur_airtype)) this->SelectOtherAirport(num_clicked);
+				if (as != nullptr && IsAirportAvailable(as)) this->SelectOtherAirport(num_clicked);
 				break;
 			}
 
@@ -1090,7 +1128,7 @@ public:
 		/* First try to select an airport in the selected class. */
 		AirportClass *sel_apclass = AirportClass::Get(_selected_airport_class);
 		for (const AirportSpec *as : sel_apclass->Specs()) {
-			if (as->IsAvailable(_cur_airtype)) {
+			if (IsAirportAvailable(as)) {
 				this->SelectOtherAirport(as->index);
 				return;
 			}
@@ -1100,7 +1138,7 @@ public:
 			 * from the first class where airports are available. */
 			for (const auto &cls : AirportClass::Classes()) {
 				for (const auto &as : cls.Specs()) {
-					if (as->IsAvailable(_cur_airtype)) {
+					if (IsAirportAvailable(as)) {
 						_selected_airport_class = cls.Index();
 						this->vscroll->SetCount(cls.GetSpecCount());
 						this->SelectOtherAirport(as->index);
@@ -1957,7 +1995,7 @@ static void SetDefaultAirGui()
 			NOT_REACHED();
 	}
 
-	_last_built_airtype = _cur_airtype = rt;
+	_last_built_airtype = _cur_airtype = _opened_airtype = rt;
 	BuildAirToolbarWindow *w = dynamic_cast<BuildAirToolbarWindow *>(FindWindowById(WindowClass::BuildToolbar, TransportType::Air));
 	if (w != nullptr) w->ModifyAirType(_cur_airtype);
 }

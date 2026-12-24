@@ -3405,7 +3405,7 @@ bool AfterLoadGame()
 				const auto &graphics = appearance.graphics;
 				return graphics.tile_grfid.Empty() || graphics.tile_id >= NUM_AIRPORTTILES_PER_GRF ||
 						!IsValidDiagDirection(graphics.source_rotation) ||
-						st->airport.type != AT_CUSTOM || !IsValidTile(tile) || !st->TileBelongsToAirport(tile) || !IsInfrastructure(tile);
+						st->airport.type != AT_CUSTOM || !IsValidTile(tile) || !st->TileBelongsToAirport(tile);
 			});
 			for (auto &[tile, appearance] : st->airport.tile_graphics) ReconcileAirportTileGraphicsAnimation(tile, appearance);
 			/* With the custom airport feature enabled, convert spec airports to custom airports. */
@@ -5399,7 +5399,7 @@ void ReloadNewGRFData()
 	for (Station *st : Station::Iterate()) {
 		if (st->airport.type != AT_CUSTOM) continue;
 		for (auto &[tile, appearance] : st->airport.tile_graphics) {
-			if (IsValidTile(tile) && st->TileBelongsToAirport(tile) && IsInfrastructure(tile)) ReconcileAirportTileGraphicsAnimation(tile, appearance);
+			if (IsValidTile(tile) && st->TileBelongsToAirport(tile)) ReconcileAirportTileGraphicsAnimation(tile, appearance);
 		}
 	}
 	UpdateAllAnimatedTileSpeeds();

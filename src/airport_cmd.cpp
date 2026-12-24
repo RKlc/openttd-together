@@ -602,6 +602,21 @@ CommandCost CmdAddRemoveTracksToAirport(DoCommandFlags flags, TileIndex start_ti
 bool HasReservationsOnNeighbourTiles(TileIndex tile);
 
 /**
+ * Draw a tile in the style of its air type from now on, because its use or its surface changed.
+ * A tile without a NewGRF appearance is drawn that way already.
+ * @param st Station the tile belongs to.
+ * @param tile The changed tile.
+ */
+static void DropAirportTileGraphics(Station *st, TileIndex tile)
+{
+	if (GetAirportTileGraphics(tile) == nullptr) return;
+
+	InstallAirportTileGraphics(st, tile, nullptr);
+	ResetAirportTileAnimation(tile);
+	MarkTileDirtyByTile(tile);
+}
+
+/**
  * Define/undefine a runway.
  * @param flags operation to perform
  * @param start_tile start tile of drag
@@ -691,6 +706,7 @@ CommandCost AddRunway(DoCommandFlags flags, TileIndex start_tile, TileIndex end_
 			SetAirportTileTracks(tile_iter, prev_tracks);
 			SetAirportTracksReservation(tile_iter, reserved_tracks);
 			SetReservationAsRunway(tile_iter, reserved_runway);
+			DropAirportTileGraphics(st, tile_iter);
 		}
 
 		st->airport.type = AT_CUSTOM;
@@ -773,6 +789,7 @@ CommandCost RemoveRunway(DoCommandFlags flags, TileIndex start_tile, TileIndex e
 				SB(tile_iter.m8(), 12, 4, 0);
 				SetAirGfxType(tile_iter, true);
 			}
+			DropAirportTileGraphics(st, tile_iter);
 			MarkTileDirtyByTile(tile_iter);
 		}
 
@@ -1157,6 +1174,8 @@ CommandCost CmdChangeAirType(DoCommandFlags flags, TileIndex tile, AirType air_t
 		tiles++;
 		if (flags.Test(DoCommandFlag::Execute)) {
 			SetAirType(tile_iter, air_type);
+			/* Buildings keep their NewGRF appearance, the other tiles show the new surface. */
+			if (!IsInfrastructure(tile_iter)) DropAirportTileGraphics(st, tile_iter);
 			MarkTileDirtyByTile(tile_iter);
 
 			if (!HasAirtypeGfx(tile_iter)) {
@@ -1332,6 +1351,7 @@ CommandCost CmdAirportChangeTrackGFX(DoCommandFlags flags, TileIndex start_tile,
 		if (!HasAirtypeGfx(tile)) continue;
 		if (!IsSimpleTrack(tile)) continue;
 		if (flags.Test(DoCommandFlag::Execute)) {
+			DropAirportTileGraphics(Station::GetByTile(tile), tile);
 			if (gfx_index == 0) {
 				SetAdequateGfxForAirportTrack(tile);
 			} else {
@@ -1374,6 +1394,7 @@ CommandCost CmdAirportToggleGround(DoCommandFlags flags, TileIndex start_tile, T
 
 		if (flags.Test(DoCommandFlag::Execute)) {
 			if (!HasAirtypeGfx(tile)) continue;
+			if (!IsInfrastructure(tile)) DropAirportTileGraphics(Station::GetByTile(tile), tile);
 			SetAirportGroundAndDensity(
 					tile,
 					GetAirportGround(tile) == AG_AIRTYPE ? AG_GRASS : AG_AIRTYPE,
@@ -1753,6 +1774,10 @@ CommandCost CmdBuildAirport(DoCommandFlags flags, TileIndex tile, uint8_t airpor
 	/* Distant join */
 	if (st == nullptr && distant_join) st = Station::GetIfValid(station_to_join);
 
+	/* All tiles of a station have one air type. As with single tiles, do not let the northernmost one decide it. */
+	if (_settings_game.station.allow_modify_airports && st != nullptr && st->facilities.Test(StationFacility::Airport) &&
+			st->airport.air_type != air_type) return CommandCost(STR_ERROR_AIRPORT_INCORRECT_AIRTYPE);
+
 	cost.AddCost(CheckFlatLandAirport(new_airport_tiles, flags, station_to_join, ati->build_on_water, false));
 	if (cost.Failed()) return cost;
 
@@ -1814,10 +1839,10 @@ CommandCost CmdBuildAirport(DoCommandFlags flags, TileIndex tile, uint8_t airpor
 		}
 
 		/* With the custom airport feature enabled, the newly built airport is a custom
-		 * airport too: its tiles use the air type graphics (instead of the NewGRF ones),
-		 * and the airport no longer depends on the airport spec. The air type is the one
-		 * the airport is built with, so its surface is kept. Infrastructure tiles (terminals,
-		 * towers, radars) keep their NewGRF graphics. */
+		 * airport too: its tiles use the air type graphics, and the airport no longer
+		 * depends on the airport spec. The air type is the one the airport is built with,
+		 * so its surface is kept. A tile drawn by a NewGRF keeps that look until it is
+		 * changed. */
 		st->LoadAirportTilesFromSpec(airport_area, rotation, air_type, will_be_custom);
 
 		if (will_be_custom) {
