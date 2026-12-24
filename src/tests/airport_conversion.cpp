@@ -991,6 +991,22 @@ TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - the surface dec
 	CHECK(GetAirportTileGraphics(wet.tile) != nullptr);
 }
 
+TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - an airport drawn by its air type lies on that surface, not on bare soil")
+{
+	for (bool custom : {false, true}) {
+		CAPTURE(custom);
+		_settings_game.station.allow_modify_airports = custom;
+		const TileArea area = Build(TileXY(10, custom ? 30 : 10), DiagDirection::SE, AIRTYPE_DARK);
+		uint drawn_by_airtype = 0;
+		for (TileIndex tile : area) {
+			if (!IsAirportTile(tile) || !HasAirtypeGfx(tile)) continue;
+			drawn_by_airtype++;
+			CHECK(GetAirportGround(tile) == AG_AIRTYPE);
+		}
+		CHECK(drawn_by_airtype == area.w * area.h);
+	}
+}
+
 TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - a second airport joins one of the same surface only")
 {
 	const auto join = [&](DoCommandFlags flags, uint x, AirType airtype, StationID station) {

@@ -433,7 +433,7 @@ void Station::LoadAirportTilesFromSpec(TileArea ta, DiagDirection rotation, AirT
 		}
 		InstallAirportTileGraphics(this, t, graphics ? &*graphics : nullptr);
 		/* Once the tile loses that appearance it lies on the surface of the airport, not on bare soil. */
-		if (graphics) SetAirportGroundAndDensity(t, AG_AIRTYPE, 0);
+		if (graphics || airtype_gfx) SetAirportGroundAndDensity(t, AG_AIRTYPE, 0);
 
 		switch (GetAirportTileType(t)) {
 			case ATT_INFRASTRUCTURE_WITH_CATCH:

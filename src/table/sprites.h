@@ -433,7 +433,22 @@ static const SpriteID SPR_AIRTYPE_PREVIEW_HELIDEPOT        = SPR_AIRTYPE_PREVIEW
 static const SpriteID SPR_AIRTYPE_PREVIEW_INTERCONTINENTAL = SPR_AIRTYPE_PREVIEW_BASE + 7 * 4;
 static const SpriteID SPR_AIRTYPE_PREVIEW_HELISTATION      = SPR_AIRTYPE_PREVIEW_BASE + 8 * 4;
 static const uint16_t SPR_AIRTYPE_PREVIEW_COUNT            = 9 * 4;
-static const uint16_t AIRTYPE_SPRITE_TOTAL_COUNT           = AIRTYPE_SPRITE_COUNT + SPR_AIRTYPE_PREVIEW_COUNT;
+
+/**
+ * Overlays for airport tiles that are drawn by their air type. The extra graphics of the game leave these slots empty:
+ * airports look the same without them. A NewGRF may fill them with an action 5 of the airtype graphics.
+ */
+static const SpriteID SPR_AIRTYPE_OVERLAY_BASE   = SPR_AIRTYPE_PREVIEW_BASE + SPR_AIRTYPE_PREVIEW_COUNT;
+static const SpriteID SPR_AIRTYPE_OVERLAY_LINES  = SPR_AIRTYPE_OVERLAY_BASE;      ///< Painted taxi lines: from the middle of the tile to its NE, SE, SW and NW edge, and the upper, lower, left and right curve.
+static const SpriteID SPR_AIRTYPE_OVERLAY_HOLD   = SPR_AIRTYPE_OVERLAY_BASE + 8;  ///< Markings at the edge where a taxiway meets a runway, for the NE, SE, SW and NW edge.
+static const SpriteID SPR_AIRTYPE_OVERLAY_EXIT   = SPR_AIRTYPE_OVERLAY_BASE + 12; ///< Pavement beside a runway where a taxiway leaves it, for the NE, SE, SW and NW edge.
+static const SpriteID SPR_AIRTYPE_OVERLAY_WORN   = SPR_AIRTYPE_OVERLAY_BASE + 16; ///< Worn grass, in the order of the painted lines.
+static const SpriteID SPR_AIRTYPE_OVERLAY_GROUND = SPR_AIRTYPE_OVERLAY_BASE + 24; ///< More pictures of the plain surface, for each air type.
+static const uint16_t AIRTYPE_OVERLAY_GROUNDS    = 3;                             ///< Number of extra surface pictures for each air type.
+static const SpriteID SPR_AIRTYPE_OVERLAY_RADAR    = SPR_AIRTYPE_OVERLAY_GROUND + AIRTYPE_OVERLAY_GROUNDS * 5; ///< A radar in its twelve positions, instead of the built-in one.
+static const SpriteID SPR_AIRTYPE_OVERLAY_WINDSOCK = SPR_AIRTYPE_OVERLAY_RADAR + 12;                            ///< A windsock in its four positions, instead of the built-in flag.
+static const uint16_t AIRTYPE_OVERLAY_COUNT      = 24 + AIRTYPE_OVERLAY_GROUNDS * 5 + 12 + 4;
+static const uint16_t AIRTYPE_SPRITE_TOTAL_COUNT = AIRTYPE_SPRITE_COUNT + SPR_AIRTYPE_PREVIEW_COUNT + AIRTYPE_OVERLAY_COUNT;
 
 /* From where can we start putting NewGRFs? */
 static const SpriteID SPR_DIAGONAL_PLATFORMS_BASE = SPR_AIRTYPE_BASE + AIRTYPE_SPRITE_TOTAL_COUNT;

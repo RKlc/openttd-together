@@ -1056,7 +1056,8 @@ public:
 			if (static_cast<uint>(_selected_rotation) % 2 != 0) std::swap(w, h);
 			SetTileSelectSize(w, h);
 
-			this->preview_sprite = GetCustomAirportSprite(as, _selected_airport_layout) + static_cast<uint>(_selected_rotation);
+			/* There is one preview for each layout. What follows it in a set is some other picture, not the airport turned. */
+			this->preview_sprite = GetCustomAirportSprite(as, _selected_airport_layout);
 
 			this->SetWidgetDisabledState(WID_AP_LAYOUT_DECREASE, _selected_airport_layout == 0);
 			this->SetWidgetDisabledState(WID_AP_LAYOUT_INCREASE, _selected_airport_layout + 1U >= as->layouts.size());
@@ -1541,9 +1542,11 @@ static const DrawTileSpriteSpan *GetBuiltinInfraSpan(AirportTiles at, uint dir, 
 		_airtype_display_datas_flag_SW, _airtype_display_datas_flag_NW,
 	};
 
+	extern SpriteID GetAirtypeOverlayOffset(AirportTiles at);
+
 	switch (at) {
 		case ATTG_NO_CATCH_FLAG:
-			ground = 0;
+			ground = GetAirtypeOverlayOffset(at);
 			return flag_spans[dir];
 
 		case ATTG_NO_CATCH_TRANSMITTER:
@@ -1553,7 +1556,7 @@ static const DrawTileSpriteSpan *GetBuiltinInfraSpan(AirportTiles at, uint dir, 
 			return &_airtype_display_datas_tower[dir];
 
 		case ATTG_NO_CATCH_RADAR:
-			ground = 0;
+			ground = GetAirtypeOverlayOffset(at);
 			return &_airtype_display_datas_radar[2];
 
 		default:
@@ -1579,6 +1582,12 @@ static void DrawInfraGraphic(int x, int y, const AirportInfraEntry &entry, DiagD
 	const SpriteID airtype_ground = GetAirTypeInfo(_cur_airtype)->base_sprites.ground[0];
 	SpriteID seq_ground = airtype_ground;
 	const DrawTileSpriteSpan *dts = GetBuiltinInfraSpan(builtin, to_underlying(dir), seq_ground);
+	extern bool HasAirtypeOverlays();
+	if (HasAirtypeOverlays()) {
+		/* The surfaces of an airfield and of an airport on water are only what lies on the grass or floats on the water. */
+		if (_cur_airtype == AIRTYPE_GRAVEL) DrawSprite(SPR_FLAT_GRASS_TILE, PAL_NONE, x, y);
+		if (_cur_airtype == AIRTYPE_WATER) DrawSprite(SPR_FLAT_WATER_TILE, PAL_NONE, x, y);
+	}
 	DrawSprite(airtype_ground, PAL_NONE, x, y);
 	DrawRailTileSeqInGUI(x, y, dts, seq_ground, 0, palette);
 }

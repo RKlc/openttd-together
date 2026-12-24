@@ -37,6 +37,7 @@
 #include "tilehighlight_func.h"
 #include "strings_func.h"
 #include "clear_func.h"
+#include "spritecache.h"
 #include "date_func.h"
 #include "vehicle_func.h"
 #include "string_func.h"
@@ -5247,6 +5248,182 @@ uint8_t GetAirOffset(TileIndex tile)
 	}
 }
 
+/** Whether a NewGRF supplies the overlays that join the tiles of an airport. All of them are drawn, or none. */
+bool HasAirtypeOverlays()
+{
+	return SpriteExists(SPR_AIRTYPE_OVERLAY_BASE) && SpriteExists(SPR_AIRTYPE_OVERLAY_BASE + AIRTYPE_OVERLAY_COUNT - 1);
+}
+
+/**
+ * Get the offset from the built-in sprites of a radar or a flag to the ones a NewGRF supplies instead.
+ * They have slots of their own, because the built-in ones are used elsewhere too.
+ * @param at The infrastructure.
+ * @return The offset, 0 when the built-in sprites are to be used.
+ */
+SpriteID GetAirtypeOverlayOffset(AirportTiles at)
+{
+	if (!HasAirtypeOverlays()) return 0;
+	switch (at) {
+		case ATTG_NO_CATCH_FLAG: return SPR_AIRTYPE_OVERLAY_WINDSOCK - SPR_AIRFIELD_WIND_1;
+		case ATTG_NO_CATCH_RADAR: return SPR_AIRTYPE_OVERLAY_RADAR - SPR_AIRPORT_RADAR_1;
+		default: return 0;
+	}
+}
+
+/**
+ * Get the edges over which aircraft may pass on an airport tile.
+ * @param tile Tile of an airport.
+ * @return The edges its taxi tracks and its runway lead to.
+ */
+static DiagDirections GetAirportTileTrackEdges(TileIndex tile)
+{
+	if (!MayHaveAirTracks(tile)) return {};
+	if (IsHangar(tile)) {
+		DiagDirections exits{GetHangarDirection(tile)};
+		if (IsExtendedHangar(tile)) exits.Set(ReverseDiagDir(GetHangarDirection(tile)));
+		return exits;
+	}
+
+	TrackBits tracks = GetAirportTileTracks(tile);
+	if (IsRunway(tile)) tracks |= GetRunwayTracks(tile);
+
+	DiagDirections edges{};
+	if ((tracks & TRACK_BIT_3WAY_NE) != TRACK_BIT_NONE) edges.Set(DiagDirection::NE);
+	if ((tracks & TRACK_BIT_3WAY_SE) != TRACK_BIT_NONE) edges.Set(DiagDirection::SE);
+	if ((tracks & TRACK_BIT_3WAY_SW) != TRACK_BIT_NONE) edges.Set(DiagDirection::SW);
+	if ((tracks & TRACK_BIT_3WAY_NW) != TRACK_BIT_NONE) edges.Set(DiagDirection::NW);
+	return edges;
+}
+
+/**
+ * Get the edges at which the tracks of an airport tile go on in the next tile of the airport.
+ * @param tile Tile of an airport.
+ * @return The connected edges.
+ */
+static DiagDirections GetConnectedAirportTileEdges(TileIndex tile)
+{
+	const StationID st_id = GetStationIndex(tile);
+	const DiagDirections edges = GetAirportTileTrackEdges(tile);
+	DiagDirections connected{};
+	for (DiagDirection dir : edges.IterateSetBits()) {
+		const TileIndex next = TileAddByDiagDir(tile, dir);
+		if (!IsValidTile(next) || !IsAirportTileOfStation(next, st_id)) continue;
+		if (GetAirportTileTrackEdges(next).Test(ReverseDiagDir(dir))) connected.Set(dir);
+	}
+	return connected;
+}
+
+/**
+ * Draw the taxi tracks of an airport tile as lines on its surface.
+ * A track is drawn as far as it is connected: a line that ends on the tile ends in the middle, and of the tracks that lead
+ * to an edge without a neighbour nothing is drawn. Tracks that are not connected at all are drawn in full, so that a player
+ * sees what has been built.
+ * @param tile The tile.
+ * @param base First sprite of the lines: four halves of straight tracks and four curves.
+ */
+static void DrawAirportTrackLines(TileIndex tile, SpriteID base)
+{
+	static constexpr struct {
+		Track track;
+		DiagDirection a, b; ///< The edges the track leads to.
+	} ends[] = {
+		{TRACK_X,     DiagDirection::NE, DiagDirection::SW},
+		{TRACK_Y,     DiagDirection::SE, DiagDirection::NW},
+		{TRACK_UPPER, DiagDirection::NE, DiagDirection::NW},
+		{TRACK_LOWER, DiagDirection::SE, DiagDirection::SW},
+		{TRACK_LEFT,  DiagDirection::SW, DiagDirection::NW},
+		{TRACK_RIGHT, DiagDirection::NE, DiagDirection::SE},
+	};
+
+	TrackBits tracks = GetAirportTileTracks(tile);
+	/* The middle of a runway has its own markings. */
+	if (IsRunway(tile)) tracks &= ~(GetRunwayTracks(tile) & TRACK_BIT_CROSS);
+	if (tracks == TRACK_BIT_NONE) return;
+
+	const DiagDirections connected = GetConnectedAirportTileEdges(tile);
+	auto draw = [&](const auto &end, bool a, bool b) {
+		if (!IsDiagonalTrack(end.track)) {
+			DrawGroundSprite(base + 4 + (end.track - TRACK_UPPER), PAL_NONE);
+			return;
+		}
+		if (a) DrawGroundSprite(base + to_underlying(end.a), PAL_NONE);
+		if (b) DrawGroundSprite(base + to_underlying(end.b), PAL_NONE);
+	};
+
+	/* First what leads through the tile, then what ends on it and is not yet reached by a line. */
+	DiagDirections reached{};
+	for (const auto &end : ends) {
+		if (!HasTrack(tracks, end.track) || !connected.Test(end.a) || !connected.Test(end.b)) continue;
+		draw(end, true, true);
+		reached.Set(end.a);
+		reached.Set(end.b);
+	}
+	for (const auto &end : ends) {
+		if (!HasTrack(tracks, end.track) || (connected.Test(end.a) && connected.Test(end.b))) continue;
+		const bool a = connected.Test(end.a) && !reached.Test(end.a);
+		const bool b = connected.Test(end.b) && !reached.Test(end.b);
+		if (connected.None()) {
+			draw(end, true, true);
+		} else if (a || b) {
+			draw(end, a, b);
+		}
+	}
+}
+
+/**
+ * Draw what joins an airport tile to its neighbours: lines, markings before a runway, pavement beside it.
+ * @param ti TileInfo of the tile, with its surface already drawn.
+ */
+static void DrawAirportOverlays(const TileInfo *ti)
+{
+	const TileIndex tile = ti->tile;
+	if (!MayHaveAirTracks(tile) || IsHangar(tile) || IsTileOnWater(tile)) return;
+	if (IsApron(tile) && IsHeliport(tile)) return; // A building stands on it.
+
+	if (GetAirType(tile) == AIRTYPE_GRAVEL) {
+		DrawAirportTrackLines(tile, SPR_AIRTYPE_OVERLAY_WORN);
+		return;
+	}
+
+	for (DiagDirection dir : GetConnectedAirportTileEdges(tile).IterateSetBits()) {
+		const bool next_is_runway = IsRunway(TileAddByDiagDir(tile, dir));
+		if (IsRunway(tile)) {
+			/* Beside the runway, not at its ends. */
+			const TrackBits across = DiagDirToDiagTrackBits(dir);
+			if (!next_is_runway && (GetRunwayTracks(tile) & across) == TRACK_BIT_NONE) DrawGroundSprite(SPR_AIRTYPE_OVERLAY_EXIT + to_underlying(dir), PAL_NONE);
+		} else if (next_is_runway) {
+			DrawGroundSprite(SPR_AIRTYPE_OVERLAY_HOLD + to_underlying(dir), PAL_NONE);
+		}
+	}
+	DrawAirportTrackLines(tile, SPR_AIRTYPE_OVERLAY_LINES);
+}
+
+/** Draw the land an airport tile lies in, where its own picture leaves it free. */
+static void DrawAirportLandscape(const TileInfo *ti)
+{
+	const bool snow = _settings_game.game_creation.landscape == LandscapeType::Arctic && GetTileZ(ti->tile) > GetSnowLine();
+	const bool desert = _settings_game.game_creation.landscape == LandscapeType::Tropic && GetTropicZone(ti->tile) == TropicZone::Desert;
+	if (snow || desert) {
+		DrawGroundSprite(_clear_land_sprites_snow_desert[3] + SlopeToSpriteOffset(ti->tileh), PAL_NONE);
+	} else {
+		DrawClearLandTile(ti, 3);
+	}
+}
+
+/**
+ * Get the sprite of the plain surface of an airport.
+ * @param tile The tile, its place decides between the pictures there are.
+ * @param ati Air type of the tile.
+ */
+static SpriteID GetAirportSurfaceSprite(TileIndex tile, const AirTypeInfo *ati)
+{
+	if (!HasAirtypeOverlays()) return ati->base_sprites.ground[0];
+
+	const uint picture = (TileX(tile) * 7 + TileY(tile) * 5 + TileX(tile) * TileY(tile)) % (AIRTYPE_OVERLAY_GROUNDS + 1);
+	if (picture == 0) return ati->base_sprites.ground[0];
+	return SPR_AIRTYPE_OVERLAY_GROUND + GetAirType(tile) * AIRTYPE_OVERLAY_GROUNDS + picture - 1;
+}
+
 static inline void DrawAirportGround(TileInfo *ti, const AirTypeInfo *ati, PaletteID palette)
 {
 	if (IsTileOnWater(ti->tile)) {
@@ -5256,6 +5433,16 @@ static inline void DrawAirportGround(TileInfo *ti, const AirTypeInfo *ati, Palet
 
 	switch (GetAirportGround(ti->tile)) {
 		case AG_GRASS:
+			if (HasAirtypeOverlays()) {
+				DrawAirportLandscape(ti);
+				/* Older games have this ground below every airport that is drawn by its air type. Buildings may stand on grass,
+				 * but the pictures of aprons and hangars are only what lies or stands on the pavement. */
+				if ((IsApron(ti->tile) || IsHangar(ti->tile)) && GetAirType(ti->tile) != AIRTYPE_GRAVEL) {
+					SpriteID image = GetAirportSurfaceSprite(ti->tile, ati);
+					DrawGroundSprite(image, GroundSpritePaletteTransform(image, PAL_NONE, palette));
+				}
+				break;
+			}
 			DrawClearLandTile(ti, GetAirportGroundDensity(ti->tile));
 			break;
 		case AG_DESERT:
@@ -5263,7 +5450,12 @@ static inline void DrawAirportGround(TileInfo *ti, const AirTypeInfo *ati, Palet
 			DrawGroundSprite(_clear_land_sprites_snow_desert[GetAirportGroundDensity(ti->tile)] + SlopeToSpriteOffset(ti->tileh), PAL_NONE);
 			break;
 		case AG_AIRTYPE: {
-			SpriteID image = ati->base_sprites.ground[0];
+			/* The pictures of a runway leave its verges free, and those of an airfield most of the grass. */
+			if (HasAirtypeOverlays() && (IsRunway(ti->tile) || GetAirType(ti->tile) == AIRTYPE_GRAVEL)) {
+				DrawAirportLandscape(ti);
+				if (IsRunway(ti->tile)) break;
+			}
+			SpriteID image = GetAirportSurfaceSprite(ti->tile, ati);
 			DrawGroundSprite(image, GroundSpritePaletteTransform(image, PAL_NONE, palette));
 			break;
 		}
@@ -5316,7 +5508,7 @@ static void DrawTile_Airport(TileInfo *ti)
 				if ((tracks & TRACK_BIT_CROSS) != TRACK_BIT_NONE ||
 						(tracks & TRACK_BIT_HORZ) == TRACK_BIT_HORZ ||
 						(tracks & TRACK_BIT_VERT) == TRACK_BIT_VERT) {
-					image = ati->base_sprites.ground[0];
+					image = GetAirportSurfaceSprite(ti->tile, ati);
 				} else {
 					if (tracks & TRACK_BIT_LEFT) {
 						image = ati->base_sprites.ground[1];
@@ -5344,6 +5536,9 @@ static void DrawTile_Airport(TileInfo *ti)
 
 	/* Draw ground. */
 	if (image != 0) DrawGroundSprite(image, GroundSpritePaletteTransform(image, PAL_NONE, palette));
+
+	/* A surface with drawn tracks has its lines already, unless the player has not chosen any. */
+	if (HasAirtypeOverlays() && !(GetAirType(ti->tile) == AIRTYPE_YELLOW && IsSimpleTrack(ti->tile) && GetTileAirportGfx(ti->tile) != 0)) DrawAirportOverlays(ti);
 
 	/* Get the data of the sprites to draw, if any. */
 	AirportTileType att = GetAirportTileType(ti->tile);
@@ -5384,9 +5579,11 @@ static void DrawTile_Airport(TileInfo *ti)
 			switch (at) {
 				/* A missing NewGRF may leave a frame outside the built-in sequence. */
 				case ATTG_NO_CATCH_FLAG:
+					total_offset = GetAirtypeOverlayOffset(at);
 					t = &_airtype_display_datas_flags[to_underlying(dir)][std::min<size_t>(GetAnimationFrame(ti->tile), std::size(_airtype_display_datas_flag_NE) - 1)];
 					break;
 				case ATTG_NO_CATCH_RADAR:
+					total_offset = GetAirtypeOverlayOffset(at);
 					t = &_airtype_display_datas_radar[std::min<size_t>(GetAnimationFrame(ti->tile), std::size(_airtype_display_datas_radar) - 1)];
 					break;
 				case ATTG_NO_CATCH_TOWER:

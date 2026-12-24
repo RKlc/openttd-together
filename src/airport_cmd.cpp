@@ -62,6 +62,13 @@
  */
 void UpdateAircraftOnUpdatedAirport(const Station *st)
 {
+	/* Lines and markings of a tile depend on its neighbours. */
+	if (!st->rect.IsEmpty()) {
+		for (TileIndex t : TileArea(TileXY(st->rect.left, st->rect.top), TileXY(st->rect.right, st->rect.bottom))) {
+			if (st->TileBelongsToAirport(t)) MarkTileDirtyByTile(t);
+		}
+	}
+
 	for (Aircraft *v : Aircraft::Iterate()) {
 		if (!v->IsPrimaryVehicle() || v->targetairport != st->index) continue;
 		if (v->IsAircraftFreelyFlying()) {
