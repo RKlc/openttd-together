@@ -25,6 +25,7 @@ def one_weight(source, weight, features):
 def lines(f, **heights):                             # how high a line is above and below the letters, for every system
     for table, names in (("hhea", ("ascent", "descent", "lineGap")), ("OS/2", ("sTypoAscender", "sTypoDescender", "sTypoLineGap", "usWinAscent", "usWinDescent"))):
         for n in names: setattr(f[table], n, heights[n])
+    o = f["OS/2"]; up, down = o.usWinAscent, o.usWinDescent; o.sTypoAscender, o.sTypoDescender, o.sTypoLineGap = up, -down, 0      # the height of a line; src/os/windows/font_win32.cpp reads it here, FreeType too
     f["OS/2"].usWeightClass = 400; f["OS/2"].fsSelection = (f["OS/2"].fsSelection & ~0x21) | 0x40; f["head"].macStyle &= ~3; f["head"].lowestRecPPEM = 6
 def names(f, name, what):
     n = f["name"]; old = {i: n.getDebugName(i) for i in (0, 13, 14)}
@@ -41,6 +42,7 @@ def without_accents(path):                           # the last step, so that no
         for r in g.FeatureList.FeatureRecord: r.Feature.LookupListIndex = [used.index(i) for i in r.Feature.LookupListIndex]
         g.LookupList.Lookup = [g.LookupList.Lookup[i] for i in used]; g.LookupList.LookupCount = len(used)
     for t in ("GSUB", "STAT") if kern else ("GSUB", "GPOS", "GDEF", "STAT"): del f[t]
+    f["OS/2"].usWinAscent, f["OS/2"].usWinDescent = f["head"].yMax, -f["head"].yMin      # Windows cuts off what is above or below these two: they have to hold the highest letter with its accents, not a line of text
     f.save(path)
 def menu(source, out):
     f = one_weight(source, 700, ["kern", "mark", "mkmk", "ccmp"]); em = f["head"].unitsPerEm; cap = f["OS/2"].sCapHeight; up, down = round(cap / 2 + .60 * em), round(.60 * em - cap / 2)

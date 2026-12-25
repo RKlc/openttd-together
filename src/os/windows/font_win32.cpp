@@ -104,6 +104,40 @@ Win32FontCache::~Win32FontCache()
 	DeleteObject(this->font);
 }
 
+/** How far a line of text reaches above and below the line that the letters stand on, in pixels. */
+struct LineOfFont {
+	int ascender;  ///< Pixels above it.
+	int descender; ///< Pixels below it.
+};
+
+/**
+ * Get the height of a line in one of our own fonts.
+ *
+ * Windows cuts off everything that is above the ascent of a font, and with it goes the foot of the letter: the first rows of the whole letter are put into a lower box.
+ * So the ascent of our fonts is that of their highest letter, with its accents. A line is as high as it always was: that is in the typographic values, for these the letters are made.
+ * An accent reaches into the room below the line above, as it does with all other systems.
+ * @param dc The device that the font is selected in.
+ * @param logfont The font.
+ * @param pixels The size of the font.
+ * @param em_square Units of the font in this size.
+ * @return The line, or \c std::nullopt if it is a font of somebody else, for which the values of Windows count.
+ */
+static std::optional<LineOfFont> GetLineOfOurFont(HDC dc, const LOGFONT &logfont, int pixels, int em_square)
+{
+	if (em_square <= 0 || !std::wstring_view{logfont.lfFaceName}.starts_with(L"OpenTTD-")) return std::nullopt;
+
+	/* The table OS/2, with the bytes of each number from the most significant one. */
+	static constexpr DWORD TABLE_OS2 = 'O' | 'S' << 8 | '/' << 16 | '2' << 24;
+	static constexpr size_t TYPO_ASCENDER = 68;
+	static constexpr size_t TYPO_DESCENDER = 70;
+	std::array<uint8_t, TYPO_DESCENDER + 2> table;
+	if (GetFontData(dc, TABLE_OS2, 0, table.data(), static_cast<DWORD>(table.size())) != table.size()) return std::nullopt;
+
+	auto get = [&](size_t position) { return static_cast<int16_t>(table[position] << 8 | table[position + 1]); };
+	auto scale = [&](int units) { return (units * pixels + em_square / 2) / em_square; }; // As Windows does it for its own values.
+	return LineOfFont{scale(get(TYPO_ASCENDER)), scale(-get(TYPO_DESCENDER))};
+}
+
 void Win32FontCache::SetFontSize(int pixels)
 {
 	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
@@ -156,8 +190,9 @@ void Win32FontCache::SetFontSize(int pixels)
 	POUTLINETEXTMETRIC otm = (POUTLINETEXTMETRIC)otm_alloc.get();
 	GetOutlineTextMetrics(this->dc, otmSize, otm);
 
-	this->ascender = otm->otmTextMetrics.tmAscent;
-	this->descender = otm->otmTextMetrics.tmDescent;
+	const std::optional<LineOfFont> line = GetLineOfOurFont(this->dc, this->logfont, pixels, otm->otmEMSquare);
+	this->ascender = line.has_value() ? line->ascender : otm->otmTextMetrics.tmAscent;
+	this->descender = line.has_value() ? line->descender : otm->otmTextMetrics.tmDescent;
 	this->height = this->ascender + this->descender;
 	this->SetLineRoom();
 	this->glyph_size.cx = otm->otmTextMetrics.tmMaxCharWidth;
