@@ -310,6 +310,43 @@ function Showcase::Towns()
 	}
 }
 
+/* Road works on streets of which only the tram track is left. Such a tile must not get a type of road without any road on it: clearing it would then end the game for everybody. */
+function Showcase::RoadWorks()
+{
+	local town = null, tiles = [];
+	for (local k = 0; k < 40 && !GSTown.FoundTown(T(100 + k % 7, 100 + k / 7), GSTown.TOWN_SIZE_LARGE, true, GSTown.ROAD_LAYOUT_3x3, null); k++);
+	GSController.Sleep(10);
+	foreach (t, _ in GSTownList()) if (town == null || GSTown.GetPopulation(t) > GSTown.GetPopulation(town)) town = t;
+	for (local k = 0; k < 6; k++) GSTown.ExpandTown(town, 40);
+	local at = GSTown.GetLocation(town), cx = GSMap.GetTileX(at), cy = GSMap.GetTileY(at);
+	local tram = GSRoadTypeList(GSRoad.ROADTRAMTYPES_TRAM).Begin(), road = GSRoadTypeList(GSRoad.ROADTRAMTYPES_ROAD).Begin();
+	{
+		local mode = GSCompanyMode(this.c);
+		for (local y = cy - 7; y <= cy + 7; y++) for (local x = cx - 7; x <= cx + 7; x += 2) {
+			if (!GSRoad.IsRoadTile(T(x, y)) || !GSRoad.IsRoadTile(T(x + 1, y))) continue;
+			GSRoad.SetCurrentRoadType(tram); if (!GSRoad.BuildRoadFull(T(x, y), T(x + 1, y))) continue;
+			GSRoad.SetCurrentRoadType(road); GSRoad.RemoveRoadFull(T(x, y), T(x + 1, y));
+			foreach (t in [T(x, y), T(x + 1, y)]) if (GSRoad.HasRoadTramType(t, GSRoad.ROADTRAMTYPES_TRAM) && !GSRoad.HasRoadTramType(t, GSRoad.ROADTRAMTYPES_ROAD)) tiles.push(t);
+		}
+	}
+	if (tiles.len() == 0) Fail("road works: no tile with nothing but tram track"); else Item("road works: " + tiles.len() + " tiles of " + GSTown.GetName(town) + " with nothing but tram track");
+	for (local month = 0; month < 7; month++) {
+		{ local mode = GSCompanyMode(this.c); this.Money(); GSTown.PerformTownAction(town, GSTown.TOWN_ACTION_ROAD_REBUILD); }
+		GSController.Sleep(74 * 30);
+	}
+	/* HasRoadType asks for the type that the tile names, HasRoadTramType for pieces of road. */
+	local wrong = 0, bare = 0, mode = GSCompanyMode(this.c);
+	foreach (t in tiles) { local named = false; foreach (rt, _ in GSRoadTypeList(GSRoad.ROADTRAMTYPES_ROAD)) if (GSRoad.HasRoadType(t, rt)) named = true; if (named && !GSRoad.HasRoadTramType(t, GSRoad.ROADTRAMTYPES_ROAD)) wrong++; }
+	if (wrong > 0) Fail("road works: " + wrong + " tiles have a type of road, but no road"); else Item("road works: no tile has a type of road without a road");
+	/* Even such a tile, from an older saved game, has to be bare afterwards: half of them by the tool for tram track, half by dynamite. Where road works go on it takes up to 55 days more. */
+	for (local day = 0; day < 110; day++) {
+		foreach (i, t in tiles) { if (GSTile.IsBuildable(t)) continue; GSRoad.SetCurrentRoadType(tram); if (i % 2 == 0) { GSRoad.RemoveRoadFull(t, t + 1); GSRoad.RemoveRoadFull(t, t - 1); } else GSTile.DemolishTile(t); }
+		GSController.Sleep(74);
+	}
+	foreach (t in tiles) if (GSTile.IsBuildable(t)) bare++;
+	if (bare < tiles.len()) Fail("road works: only " + bare + " tiles are bare"); else Item("road works: all " + bare + " tiles are bare");
+}
+
 /* Builds nothing: leads to the largest towns, the highest hill and an industry of a normally made map. */
 function Showcase::Tour()
 {
@@ -360,6 +397,7 @@ function Showcase::Start()
 	if (s == 6) this.Industries(); // these two are the map's own acts, not a company's
 	if (s == 9) this.Towns();
 	if (s == 10) this.Tour();
+	if (s == 11) this.RoadWorks();
 	GSLog.Info("DONE");
 	local crashed = 0;
 	while (true) {

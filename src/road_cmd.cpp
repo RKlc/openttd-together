@@ -840,8 +840,8 @@ static CommandCost RemoveRoad(TileIndex tile, DoCommandFlags flags, RoadBits pie
 				UpdateCompanyRoadInfrastructure(existing_rt, GetRoadOwner(tile, rtt), -static_cast<int>(CountBits(pieces)));
 
 				if (present.None()) {
-					/* No other road type, just clear tile. */
-					if (GetRoadType(tile, OtherRoadTramType(rtt)) == INVALID_ROADTYPE) {
+					/* No other road type, or only the name of one without any road (see ClearTile_Road), just clear tile. */
+					if (GetRoadType(tile, OtherRoadTramType(rtt)) == INVALID_ROADTYPE || other.None()) {
 						/* Includes MarkTileDirtyByTile() */
 						DoClearSquare(tile);
 						DeleteNewGRFInspectWindow(GrfSpecFeature::RoadTypes, tile.base());
@@ -1908,6 +1908,15 @@ static CommandCost ClearTile_Road(TileIndex tile, DoCommandFlags flags)
 				for (RoadTramType rtt : ROADTRAMTYPES_ALL) {
 					if (!MayHaveRoad(tile) || GetRoadType(tile, rtt) == INVALID_ROADTYPE) continue;
 
+					if (GetRoadBits(tile, rtt).None()) {
+						/* A saved game may hold a tile with a type of road, but no road, from road works in an earlier version. */
+						if (flags.Test(DoCommandFlag::Execute)) {
+							SetRoadType(tile, rtt, INVALID_ROADTYPE);
+							if (GetRoadType(tile, OtherRoadTramType(rtt)) == INVALID_ROADTYPE) DoClearSquare(tile);
+						}
+						continue;
+					}
+
 					CommandCost tmp_ret = RemoveRoad(tile, flags, GetRoadBits(tile, rtt), rtt, true);
 					if (tmp_ret.Failed()) return tmp_ret;
 					ret.AddCost(tmp_ret.GetCost());
@@ -2857,8 +2866,9 @@ static void TileLoop_Road(TileIndex tile)
 			}
 		}
 
-		/* Possibly change road type */
-		if (GetRoadOwner(tile, RoadTramType::Road) == OWNER_TOWN) {
+		/* Possibly change road type. Where only tram track is left of a street, the tile still names the town as the owner of the road:
+		 * it must not get a type of road without any road, for clearing such a tile ended the game. */
+		if (HasTileRoadType(tile, RoadTramType::Road) && GetRoadOwner(tile, RoadTramType::Road) == OWNER_TOWN) {
 			RoadType rt = GetTownRoadType();
 			if (rt != GetRoadTypeRoad(tile)) {
 				SetRoadType(tile, RoadTramType::Road, rt);
