@@ -11,6 +11,7 @@ Windows does not make it bold a second time.
     OpenTTD-ClearSmall.ttf   the smallest letters, for OpenTTD-Small.ttf; bolder, because thin strokes would fade
     OpenTTD-ClearLarge.ttf   headlines, for OpenTTD-Serif.ttf
 The three clear ones also hold the symbols of the game (symbols.py), and instructions that keep them sharp when they are small (ttfautohint).
+None of them says how to place a single accent over a letter, because letters with accents are whole characters here: under Wine that table ended the game at a text like "haha ^^".
 """
 import os, sys, tempfile
 from fontTools import subset
@@ -30,10 +31,21 @@ def names(f, name, what):
     for r in list(n.names): n.removeNames(nameID=r.nameID)
     for i, v in {0: old[0], 1: name, 2: "Regular", 3: "%s, from Overpass" % name, 4: name, 5: "Version 1.0", 6: name, 10: what, 13: old[13], 14: old[14]}.items():
         if v: n.setName(v, i, 3, 1, 0x409); n.setName(v, i, 1, 0, 0) if all(ord(c) < 256 for c in v) else None
+def without_accents(path):                           # the last step, so that nothing else in the file changes
+    f = TTFont(path); g = f["GPOS"].table; kern = [i for i, r in enumerate(g.FeatureList.FeatureRecord) if r.FeatureTag == "kern"]
+    if kern:
+        for s in g.ScriptList.ScriptRecord:
+            for l in [s.Script.DefaultLangSys] + [x.LangSys for x in s.Script.LangSysRecord]:
+                if l is not None: l.FeatureIndex = [kern.index(i) for i in l.FeatureIndex if i in kern]; l.FeatureCount = len(l.FeatureIndex)
+        g.FeatureList.FeatureRecord = [g.FeatureList.FeatureRecord[i] for i in kern]; g.FeatureList.FeatureCount = len(kern); used = sorted({i for r in g.FeatureList.FeatureRecord for i in r.Feature.LookupListIndex})
+        for r in g.FeatureList.FeatureRecord: r.Feature.LookupListIndex = [used.index(i) for i in r.Feature.LookupListIndex]
+        g.LookupList.Lookup = [g.LookupList.Lookup[i] for i in used]; g.LookupList.LookupCount = len(used)
+    for t in ("GSUB", "STAT") if kern else ("GSUB", "GPOS", "GDEF", "STAT"): del f[t]
+    f.save(path)
 def menu(source, out):
     f = one_weight(source, 700, ["kern", "mark", "mkmk", "ccmp"]); em = f["head"].unitsPerEm; cap = f["OS/2"].sCapHeight; up, down = round(cap / 2 + .60 * em), round(.60 * em - cap / 2)
     lines(f, ascent=up, descent=-down, lineGap=0, sTypoAscender=up, sTypoDescender=-down, sTypoLineGap=0, usWinAscent=up, usWinDescent=down)
-    names(f, "OpenTTD-Menu", "Overpass Bold as one file, with other line heights, for the main menu of a game. Changed from the original."); f.save(out)
+    names(f, "OpenTTD-Menu", "Overpass Bold as one file, with other line heights, for the main menu of a game. Changed from the original."); f.save(out); without_accents(out)
 def clear(source, weight, like, table, name, what, out):
     """The letters in the size of another font: as high capitals, as high lines. Without kerning, which would only be noise in whole pixels."""
     from ttfautohint import ttfautohint
@@ -43,6 +55,7 @@ def clear(source, weight, like, table, name, what, out):
     symbols.add(f, table, em * cap / 8); names(f, name, what)
     with tempfile.TemporaryDirectory() as d:
         f.save(d + "/raw.ttf"); ttfautohint(in_file=d + "/raw.ttf", out_file=out, hinting_range_min=6, hinting_range_max=40, hinting_limit=200, no_info=True)
+    without_accents(out)
 
 if __name__ == "__main__":
     source, base = sys.argv[1:3]; W = "Overpass in one weight, in the size of the letters that OpenTTD has always had, with the symbols of the game. Changed from the original."
