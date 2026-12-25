@@ -34,19 +34,34 @@ GameRole _last_game_role; ///< How the player took part in the game that was sav
 static std::optional<LastGame> _last_game; ///< The game that the main menu offers to continue.
 
 /**
- * Remember how the player takes part in the game that is being saved, for when it is continued from the main menu.
- * A change is written to the configuration file at once, so that it is still known after a crash.
+ * Get the name of a file without its folder.
+ * @param path The path of the file.
+ * @return Its name.
  */
-void RememberRoleInSavedGame()
+static std::string_view GetNameOfFile(std::string_view path)
+{
+	return path.substr(path.find_last_of("/\\") + 1);
+}
+
+/**
+ * Remember how the player takes part in the game that is being saved, for when it is continued from the main menu.
+ * It is written to the configuration files at once, so that it is still known after a crash.
+ * @param filename The file that the game is saved in. What is remembered is true for this one only.
+ */
+void RememberRoleInSavedGame(std::string_view filename)
 {
 	if (_network_dedicated || _game_mode != GameMode::Normal) return;
 
 	GameRole role = GameRole::Alone;
 	if (_networking) role = _network_server ? GameRole::Host : GameRole::Guest;
-	if (role == _last_game_role) return;
+	const std::string server = role == GameRole::Guest ? _settings_client.network.last_joined : std::string{};
+	const std::string_view file = GetNameOfFile(filename);
+	if (role == _last_game_role && file == _settings_client.network.last_game_file && server == _settings_client.network.last_game_server) return;
 
 	_last_game_role = role;
-	SaveToConfig(STCF_GENERIC | STCF_PRIVATE); // The address of the server that was joined is private.
+	_settings_client.network.last_game_file = file;
+	_settings_client.network.last_game_server = server;
+	if (_save_config) SaveToConfig(STCF_GENERIC | STCF_PRIVATE); // The address of the server and the name of the file are private.
 }
 
 /**
@@ -93,9 +108,12 @@ void FindLastGame()
 
 	for (const FiosItem &file : files) {
 		if (!CheckSavedGame(file)) continue;
+		if (_load_check_data.companies.empty()) continue; // A world from the scenario editor is not a game.
 
-		_last_game = {file, _last_game_role, GetCheckedCompanyName(), CalTime::ConvertDateToYMD(_load_check_data.current_date).year};
-		if (_last_game->role == GameRole::Guest && _settings_client.network.last_joined.empty()) _last_game->role = GameRole::Alone;
+		/* Of any other file nobody knows whether it was played with others, so nobody is let into it, and no server is asked for it. */
+		GameRole role = GetNameOfFile(file.name) == _settings_client.network.last_game_file ? _last_game_role : GameRole::Alone;
+		if (role == GameRole::Guest && _settings_client.network.last_game_server.empty()) role = GameRole::Alone;
+		_last_game = {file, role, GetCheckedCompanyName(), CalTime::ConvertDateToYMD(_load_check_data.current_date).year};
 		break;
 	}
 	_load_check_data.Clear();
@@ -123,18 +141,18 @@ void ContinueLastGame()
 
 	if (game.role == GameRole::Guest) {
 		/* The saved game is only a copy, the others go on with that of the server. */
-		NetworkClientConnectGame(_settings_client.network.last_joined, COMPANY_SPECTATOR);
+		NetworkClientConnectGame(_settings_client.network.last_game_server, COMPANY_SPECTATOR);
 		return;
 	}
 
-	_is_network_server = game.role == GameRole::Host;
-
-	/* The window for loading shows what is wrong with a saved game that cannot be loaded as it was. */
+	/* The window for loading shows what is wrong with a saved game that cannot be loaded as it was. What the player chooses there may be any other game, so it is not opened to others. */
 	if (!CheckSavedGame(game.file) || (_load_check_data.HasNewGrfs() && _load_check_data.grf_compatibility == GRFListCompatibility::NotFound)) {
+		_is_network_server = false;
 		ShowSaveLoadDialog(AbstractFileType::Savegame, SaveLoadOperation::Load);
 		return;
 	}
 
+	_is_network_server = game.role == GameRole::Host;
 	_file_to_saveload.Set(game.file);
 	_switch_mode = SwitchMode::LoadGame;
 	ClearErrorMessages();

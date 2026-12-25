@@ -4669,6 +4669,21 @@ SaveLoadResult SaveOrLoad(const std::string &filename, SaveLoadOperation fop, De
 }
 
 /**
+ * Save the game in the folder of the automatic saves, and remember how it was played.
+ * @param filename The name of the file.
+ * @param threaded Whether another thread may write it.
+ */
+static void SaveAmongAutosaves(const std::string &filename, bool threaded)
+{
+	Debug(sl, 2, "Autosaving to '{}'", filename);
+	if (SaveOrLoad(filename, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Autosave, threaded, SMF_ZSTD_OK) != SaveLoadResult::Ok) {
+		ShowErrorMessage(GetEncodedString(STR_ERROR_AUTOSAVE_FAILED), {}, WarningLevel::Error);
+	} else {
+		RememberRoleInSavedGame(filename);
+	}
+}
+
+/**
  * Create an autosave or netsave.
  * @param counter A reference to the counter variable to be used for rotating the file name.
  * @param netsave Indicates if this is a regular autosave or a netsave.
@@ -4689,19 +4704,18 @@ void DoAutoOrNetsave(FiosNumberedSaveName &counter, bool threaded, FiosNumberedS
 		}
 	}
 
-	Debug(sl, 2, "Autosaving to '{}'", filename);
-	if (SaveOrLoad(filename, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Autosave, threaded, SMF_ZSTD_OK) != SaveLoadResult::Ok) {
-		ShowErrorMessage(GetEncodedString(STR_ERROR_AUTOSAVE_FAILED), {}, WarningLevel::Error);
-	} else {
-		RememberRoleInSavedGame();
-	}
+	SaveAmongAutosaves(filename, threaded);
 }
 
 
-/** Do a save when exiting the game (_settings_client.gui.autosave_on_exit) */
+/** Save a game that is being left. Each time it is a file of its own, as with automatic saving, so that leaving one game does not write over another one. */
 void DoExitSave()
 {
-	if (SaveOrLoad("exit.sav", SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Autosave, true, SMF_ZSTD_OK) == SaveLoadResult::Ok) RememberRoleInSavedGame();
+	static constexpr uint MIN_EXIT_SAVES = 4; // So many are kept in any case, also for a player who wants fewer automatic saves.
+	static FiosNumberedSaveName counter("exit");
+
+	WaitTillSaved(); // While an automatic save is on its way to the disk nothing else would be saved, and the last moments of the game would be lost.
+	SaveAmongAutosaves(_settings_client.gui.keep_all_autosave ? GenerateDefaultSaveName() + counter.Extension() : counter.FilenameUsingMaxSaves(std::max<uint>(_settings_client.gui.max_num_autosaves, MIN_EXIT_SAVES)), true);
 }
 
 /**

@@ -648,6 +648,8 @@ struct NetworkSettings {
 	uint8_t       min_active_clients;                     ///< minimum amount of active clients to unpause the game
 	bool        reload_cfg;                               ///< reload the config file before restarting
 	std::string last_joined;                              ///< Last joined server
+	std::string last_game_server;                         ///< The server of the game that was saved last, for joining it again from the main menu
+	std::string last_game_file;                           ///< The file that this game was saved in, without its folder. The name can be one that the player has typed
 	UseRelayService use_relay_service;                    ///< Use relay service?
 	ParticipateSurvey participate_survey;                 ///< Participate in the automated survey
 	uint8_t       max_concurrent_content_downloads;       ///< maximum number of content files to download simultaneously

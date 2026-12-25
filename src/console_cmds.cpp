@@ -532,7 +532,7 @@ static bool ConSave(std::span<std::string_view> argv)
 		if (SaveOrLoad(filename, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Save) != SaveLoadResult::Ok) {
 			IConsolePrint(CC_ERROR, "Saving map failed.");
 		} else {
-			RememberRoleInSavedGame();
+			RememberRoleInSavedGame(filename);
 			IConsolePrint(CC_INFO, "Map successfully saved to '{}'.", filename);
 		}
 		return true;

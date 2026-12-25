@@ -28,7 +28,7 @@ struct LastGame {
 	CalTime::Year year;  ///< Year in the saved game.
 };
 
-void RememberRoleInSavedGame();
+void RememberRoleInSavedGame(std::string_view filename);
 void FindLastGame();
 void OfferLastGame();
 const std::optional<LastGame> &GetLastGame();

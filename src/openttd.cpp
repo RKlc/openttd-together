@@ -512,7 +512,7 @@ static bool LoadIntroGameWithNewGRFs()
 	return SaveOrLoad(INTRO_GAME_WITH_NEWGRFS, SaveLoadOperation::Load, DetailedFileType::GameFile, Subdirectory::Baseset) == SaveLoadResult::Ok;
 }
 
-static void LoadIntroGame(bool load_newgrfs = true)
+static void LoadIntroGame(bool load_newgrfs = true, bool offer_last_game = true)
 {
 	UnshowCriticalError();
 	for (Window *w : Window::Iterate()) {
@@ -545,7 +545,7 @@ static void LoadIntroGame(bool load_newgrfs = true)
 
 	CheckForMissingGlyphs();
 
-	if (!_intro_game_is_coming) OfferLastGame();
+	if (!_intro_game_is_coming && offer_last_game) OfferLastGame();
 
 	MusicLoop(); // ensure music is correct
 }
@@ -1499,7 +1499,7 @@ void SwitchToMode(SwitchMode new_mode)
 		}
 
 		case SwitchMode::JoinGame: // Join a multiplayer game
-			LoadIntroGame();
+			LoadIntroGame(true, false); // The menu is only seen again if that fails, and then it is made anew.
 			NetworkClientJoinGame();
 
 			SocialIntegration::EventJoiningMultiplayer();
@@ -1530,7 +1530,7 @@ void SwitchToMode(SwitchMode new_mode)
 			if (SaveOrLoad(_file_to_saveload.name, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::None, true, flags) != SaveLoadResult::Ok) {
 				ShowErrorMessage(GetSaveLoadErrorType(), GetSaveLoadErrorMessage(), WarningLevel::Error);
 			} else {
-				RememberRoleInSavedGame();
+				RememberRoleInSavedGame(_file_to_saveload.name);
 				CloseWindowById(WindowClass::SaveLoad, 0);
 			}
 			break;
