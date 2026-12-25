@@ -6,8 +6,8 @@
 A module is a folder modules/<number>-<name> with a module.json: what it is, its version, its licence and its files. To add something to
 the game, add a folder; nothing here has to change. The package, the list of files, the READ-ME, the page and the way by hand come from
 the modules, in the order of their numbers. Each entry of "files" is one of these:
-    our own file        {"id", "name", "file", "to", "what"}               found beside its module.json or in the folder above modules/
-    from the internet   {"id", "name", "how", "url", "to", "what"}         how: file, gz, gztar or zip; "leave_out" names what stays in the zip
+    our own file        {"id", "name", "file", "to", "what"}               found beside its module.json or in the folder above modules/; with "how": "zip" what is in it is laid down
+    from the internet   {"id", "name", "how", "url", "to", "what"}         how: file, gz, gztar or zip; "leave_out" names what stays in the zip, "lang/" a whole folder
                         url "store" is the file of that id in OpenTTD's own store, as pinned.csv names it
 "to" is the folder below the game's. "always_on" is the number of a graphics set that the settings load in every game. "beside" of a module
 names files that go into the package and are not installed.
@@ -25,20 +25,29 @@ def grf_md5(d):                                    # the fingerprint the game wr
 said = lambda what: re.search(r'%s\[\] = "([^"]*)"' % what, open(P + "/build-win/generated/rev.cpp").read()).group(1)
 rev = said("_openttd_revision") + ("-m" + said("simulation_hash")[:10] if said("simulation_hash") else "")   # what the program calls itself; built from the tag of its version, the tag alone
 pinned = {r["file"]: r for r in csv.DictReader(open(SRC + "/pinned.csv"))}; store = {r["id"]: r["url"] for r in pinned.values()}      # the very files from the internet that were tested
+def texts(): return int(re.search(r"LANGUAGE_PACK_VERSION += (0x[0-9A-Fa-f]+)", open(P + "/build-win/generated/table/strings.h").read())[1], 16)      # the fingerprint of all texts of the program
 def program():                                     # ours, never the one with test hooks, never an old one
     exe = P + "/win/ours/openttd.exe"; assert os.path.getmtime(exe) >= os.path.getmtime(P + "/build-win/openttd.exe"), "win/ours is older than the last build: strip it again"
     d = open(exe, "rb").read()
-    for hook in (b"PX_PLAY", b"PX_RECOUNT", b"PX_PARTS", b"PX_EDITS", b"PX_AIRDUMP", b"PX_FAST", b"PX_REV"): assert hook not in d, "a test hook is in the program: " + hook.decode()
+    for hook in (b"PX_PLAY", b"PX_RECOUNT", b"PX_PARTS", b"PX_EDITS", b"PX_AIRDUMP", b"PX_FAST", b"PX_REV", b"PX_CONTRAST"): assert hook not in d, "a test hook is in the program: " + hook.decode()
     assert ("OpenTTD Together " + V.split(".")[0]).encode() in d, "the program calls itself by another version: src/together.h"
+    assert texts().to_bytes(4, "little") in d, "the program is older than the texts of its languages, and would refuse them: build it again"
     return d
+def languages():                                   # they carry a fingerprint of all texts of the program, which refuses every other one: so they come from the same build, and not from the published game
+    want = texts(); out = io.BytesIO(); folder = P + "/build-win/lang/"; names = sorted(n for n in os.listdir(folder) if n.endswith(".lng"))
+    assert len(names) == 66, "%d languages instead of 66" % len(names)
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for n in names: b = open(folder + n, "rb").read(); assert int.from_bytes(b[4:8], "little") == want, n + " does not fit the program"; z.writestr(zipfile.ZipInfo("lang/" + n, (2026, 1, 1, 0, 0, 0)), b, zipfile.ZIP_DEFLATED, 9)
+    return out.getvalue()
 def own(folder, file):                             # a file of ours
     if file == EXE: return program()
+    if file == "languages.zip": return languages()
     for d in (folder, SRC):
         if os.path.exists(os.path.join(d, file)): return open(os.path.join(d, file), "rb").read()
     raise SystemExit("not found: " + file)
 PATCH = "changes-to-the-PX-patch.patch"
-def changes():                                     # what this edition changes in the program, out of its history: the release is the branch px-patch. The two files it names lie in the package themselves
-    return subprocess.run(["git", "-C", P + "/src", "diff", "px-patch", "HEAD", "--", "src", "media", "cmake", "CMakeLists.txt", ":!media/baseset/toolbar_icons.grf", ":!media/baseset/OpenTTD-Menu.ttf"], capture_output=True, check=True).stdout
+def changes():                                     # what this edition changes in the program, out of its history: the release is the branch px-patch. The pictures and letters it names lie in the package themselves
+    return subprocess.run(["git", "-C", P + "/src", "diff", "px-patch", "HEAD", "--", "src", "media", "cmake", "CMakeLists.txt", ":!media/baseset/toolbar_icons.grf", ":!media/baseset/OpenTTD-*.ttf"], capture_output=True, check=True).stdout
 def fetched(name, how):                            # a file from the internet, as it was tested
     for d in ("/downloads/", "/pinned/gz/"):
         if os.path.exists(P + d + name): b = open(P + d + name, "rb").read(); assert sha(b) == pinned[name]["sha256"], "not the file that was tested: " + name; return b
@@ -55,7 +64,7 @@ for folder in sorted(os.listdir(SRC + "/modules")):
         to = f["to"] + "/" if f["to"] else ""
         if "url" in f:
             url = store[f["id"]] if f["url"] == "store" else f["url"]; file = url.rsplit("/", 1)[1]; data, how, at = fetched(file, f["how"]), f["how"], file
-        else: url, file, how, data = "", f["file"], "file", own(here, f["file"]); at = "modules/%s/%s" % (short, file); pack(at, data); mine.append(f)
+        else: url, file, how, data = "", f["file"], f.get("how", "file"), own(here, f["file"]); at = "modules/%s/%s" % (short, file); pack(at, data); mine.append(f)
         row = dict(id=f["id"], name=f["name"], version=f.get("version", m["version"]), how=how, file=at, url=url, bytes=len(data), sha256=sha(data)); assert row["id"] not in {s["id"] for s in sources}, "two files with the id " + row["id"]
         sources.append(row); table.append(dict(row, file=file, what=f["what"], where=f["to"], module=m["name"]))
         if how == "file": put(to + file, data, f["id"])
@@ -66,11 +75,11 @@ for folder in sorted(os.listdir(SRC + "/modules")):
             with zipfile.ZipFile(io.BytesIO(data)) as z:
                 for i in z.infolist():
                     rel = i.filename.split("/", 1)[1] if "/" in i.filename else ""
-                    if not i.is_dir() and rel and rel not in f.get("leave_out", ()): put(to + rel, z.read(i), f["id"], i.filename)
+                    if not i.is_dir() and rel and not any(rel == x or x.endswith("/") and rel.startswith(x) for x in f.get("leave_out", ())): put(to + rel, z.read(i), f["id"], i.filename)
         else: raise SystemExit("unknown way: " + how)
         if "always_on" in f: static.append("%s|%s|%s = " % (f["always_on"], grf_md5(data), file))
     for n in m.get("beside", ()): pack("modules/%s/%s" % (short, n), changes() if n == PATCH else open(os.path.join(SRC, n), "rb").read())
-    if mine: pack("modules/%s/module.txt" % short, crlf(("%s, %s\n%s\n\n%s\n\n%s\n" % (m["name"], m["version"], m["what"], "\n".join("%s goes into %s" % (f["file"], ("the folder " + f["to"].replace("/", "\\")) if f["to"] else "the folder of the game") for f in mine), textwrap.fill(m["licence"], 110))).encode()))
+    if mine: pack("modules/%s/module.txt" % short, crlf(("%s, %s\n%s\n\n%s\n\n%s\n" % (m["name"], m["version"], m["what"], "\n".join("%s goes into %s" % (("what is in " if f.get("how") == "zip" else "") + f["file"], ("the folder " + f["to"].replace("/", "\\")) if f["to"] else "the folder of the game") for f in mine), textwrap.fill(m["licence"], 110))).encode()))
     modules.append(dict(name=m["name"], version=m["version"], what=m["what"], licence=m["licence"], folder=short, own=[dict(file=f["file"], to=f["to"]) for f in mine]))
 assert files[-1]["path"] == EXE, "the program has to come last, so that nobody starts half an installation"
 for name, rows in (("sources.csv", sources), ("files.csv", files)):

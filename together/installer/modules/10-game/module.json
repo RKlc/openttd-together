@@ -1,7 +1,7 @@
 {
  "name": "The game",
  "version": "pxp-2612.1-p4",
- "what": "OpenTTD with JGR's Patchpack and the PX patch, as its author released it, without the program itself",
+ "what": "OpenTTD with JGR's Patchpack and the PX patch, as its author released it, without the program itself and its languages",
  "licence": "OpenTTD, JGR's Patchpack and the PX patch are free software under the GNU General Public License, version 2.",
  "files": [
   {
@@ -11,9 +11,10 @@
    "url": "https://github.com/pulsexlb/OpenTTD-patches/releases/download/pxp-2612.1-p4/openttd-pxp-2612.1-p4-windows-win64.zip",
    "to": "",
    "leave_out": [
-    "openttd.exe"
+    "openttd.exe",
+    "lang/"
    ],
-   "what": "everything else of the game"
+   "what": "everything of the game but the program and its languages"
   }
  ]
 }
