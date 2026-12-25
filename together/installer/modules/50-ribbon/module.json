@@ -1,15 +1,15 @@
 {
- "name": "Ribbon, menus and sign",
- "version": "2.0, ours",
- "what": "the icons of the ribbon, of its menus, of the building tools and of the main menu, the golden sign over it, and its letters",
- "licence": "In toolbar_icons.grf the bus comes from \"CZTR Bus set\" 1.1.0 by the CZTR Team (Creative Commons BY-SA 3.0). All other icons and the sign were drawn for this package; the letters of the sign are Archivo Black by The Archivo Black Project Authors. The letters of the main menu, OpenTTD-Menu.ttf, are Overpass by The Overpass Project Authors, changed and under another name. Both typefaces are under the SIL Open Font License 1.1, whose text lies beside the font.",
+ "name": "Icons, letters and sign",
+ "version": "3.0, ours",
+ "what": "the icons of the ribbon, the menus, the tools and the windows, the small marks, the mouse pointers, the four worlds of the window for a new game, the golden sign over the main menu, and the letters of all windows",
+ "licence": "In toolbar_icons.grf the bus comes from \"CZTR Bus set\" 1.1.0 by the CZTR Team (Creative Commons BY-SA 3.0), and the smoke of engine and factory from \"CZTR Effects\" 1.0.0 by the CZTR Team (GNU General Public License, version 2). Everything else in it was drawn for this package; the letters of the sign are Archivo Black by The Archivo Black Project Authors. The letters of the main menu and of the windows, OpenTTD-Menu.ttf and OpenTTD-Clear*.ttf, are Overpass by The Overpass Project Authors, changed and under other names. Both typefaces are under the SIL Open Font License 1.1, whose text lies beside the letters.",
  "files": [
   {
    "id": "icons",
    "name": "Icons and sign",
    "file": "toolbar_icons.grf",
    "to": "baseset",
-   "what": "the icons of the ribbon, the menus and the building tools, and the sign over the main menu, drawn for every size"
+   "what": "the icons of the ribbon, the menus, the tools and the windows, the small marks, the mouse pointers, the four worlds for a new game, and the sign over the main menu, drawn for every size"
   },
   {
    "id": "menu-font",
@@ -19,11 +19,32 @@
    "what": "the letters of the main menu"
   },
   {
+   "id": "clear-font",
+   "name": "Letters of the windows",
+   "file": "OpenTTD-Clear.ttf",
+   "to": "baseset",
+   "what": "the letters of all windows"
+  },
+  {
+   "id": "clear-font-small",
+   "name": "Letters of the windows, small",
+   "file": "OpenTTD-ClearSmall.ttf",
+   "to": "baseset",
+   "what": "the small letters of the windows"
+  },
+  {
+   "id": "clear-font-large",
+   "name": "Letters of the windows, large",
+   "file": "OpenTTD-ClearLarge.ttf",
+   "to": "baseset",
+   "what": "the letters of headlines"
+  },
+  {
    "id": "menu-font-licence",
-   "name": "Licence of these letters",
+   "name": "Licence of the letters",
    "file": "OpenTTD-Menu-OFL.txt",
    "to": "baseset",
-   "what": "the licence of the letters of the main menu"
+   "what": "the licence of the letters of the main menu and of the windows"
   }
  ]
 }

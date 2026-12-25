@@ -7,9 +7,12 @@ command -v bsdtar >/dev/null || sudo DEBIAN_FRONTEND=noninteractive apt-get -qq 
 rm -rf "$H" "$S" /tmp/hand; mkdir -p "$H" "$S" /tmp/hand
 unzip -q "$P/downloads/$Z.zip" -d /tmp/hand; mv /tmp/hand/$Z/* "$H/"; rm "$H/openttd.exe"                       # 1
 cp "$P/package/PX-Together/files/openttd.cfg" "$H/"; python3 - "$P/package/table.json" "$P/package/PX-Together/files/modules" "$H" <<'OWN'      # 2
-import json, os, shutil, sys
+import json, os, shutil, sys, zipfile
 for m in json.load(open(sys.argv[1]))["modules"]:
-    for f in m["own"]: d = os.path.join(sys.argv[3], f["to"]); os.makedirs(d, exist_ok=True); shutil.copy(os.path.join(sys.argv[2], m["folder"], f["file"]), d)
+    for f in m["own"]:
+        d = os.path.join(sys.argv[3], f["to"]); os.makedirs(d, exist_ok=True); own = os.path.join(sys.argv[2], m["folder"], f["file"])
+        if own.endswith(".zip"): z = zipfile.ZipFile(own); [open(os.path.join(d, os.path.basename(n)), "wb").write(z.read(n)) for n in z.namelist()]
+        else: shutil.copy(own, d)
 OWN
 cp "$P/downloads/OpenGFX2_HighDef-20261202-main-ge51dbe9556.tar" "$H/baseset/"                                     # 3
 cp -al "$P"/pinned/gz/*.tar.gz "$S/"

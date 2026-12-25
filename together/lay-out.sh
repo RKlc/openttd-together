@@ -12,12 +12,12 @@ cp "$H"/tests/*.* $P/setup/; cp "$H"/tests/hooks/* $P/setup/hooks/; cp -r "$H"/t
 
 rm -rf $P/package/in/modules; cp -r "$H"/installer/* $P/package/in/        # the package
 mv $P/package/in/tests/* $P/package/in/; rmdir $P/package/in/tests
-cp "$H"/../media/baseset/toolbar_icons.grf "$H"/../media/baseset/opntitle_together.dat "$H"/icons/font/OpenTTD-Menu.ttf "$H"/icons/font/OpenTTD-Menu-OFL.txt $P/package/in/
+cp "$H"/../media/baseset/toolbar_icons.grf "$H"/../media/baseset/opntitle_together.dat "$H"/../media/baseset/OpenTTD-Clear*.ttf "$H"/icons/font/OpenTTD-Menu.ttf "$H"/icons/font/OpenTTD-Menu-OFL.txt $P/package/in/
 xz -dc "$H"/airports/Airport_Parts.grf.xz > $P/package/in/Airport_Parts.grf
 xz -dc "$H"/bridges/CZTR_Bridges_roads.grf.xz > $P/package/in/CZTR_Bridges_roads.grf
 
 cp "$H"/icons/*.* "$H"/icons/tests/* $P/ribbon/; cp -r "$H"/icons/logo "$H"/icons/font $P/ribbon/       # the icons, and their drawings
-for d in ribbon:fine menus:mfinal from-sets:pick sign:sign; do mkdir -p $P/ribbon/${d#*:}; cp "$H"/icons/drawings/${d%:*}/* $P/ribbon/${d#*:}/; done
+for d in ribbon:fine menus:mfinal from-sets:pick worlds:worlds sign:sign; do mkdir -p $P/ribbon/${d#*:}; cp "$H"/icons/drawings/${d%:*}/* $P/ribbon/${d#*:}/; done
 
 mkdir -p $P/start-screen; cp -r "$H"/start-screen/. $P/start-screen/
 cp "$H"/airports/*.* $P/parts/; rm $P/parts/Airport_Parts.grf.xz; cp -r "$H"/airports/scenes $P/parts/; cp $P/package/in/Airport_Parts.grf $P/parts/

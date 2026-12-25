@@ -2,6 +2,20 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5 — 25 December 2026
+
+- **Light windows.** Every window has a light ground, dark letters, one thin line and round corners instead of heavy frames. Its title bar has the colour of the window, or of the company it belongs to. *Game Options* brings the old look back.
+- **Error messages** say in plain letters on light red what is wrong, with a warning sign.
+- **Continue:** the first button of the main menu goes on with the last game, alone or together: a game that was hosted is hosted again, and one that was joined is joined again. Every game is saved when you leave it, each time in a file of its own.
+- **Clear letters** in all windows, with more room between the lines.
+- **The last old pictures are gone.** New are the icons in the windows of vehicles, depots, groups, orders and players, 45 small marks from the profit coins to the faces of the towns, the mouse pointer, which holds the tool in hand while you build, and an hourglass. The train, the tunnels, the loudspeaker and the bus station are drawn once more.
+- **Graphs** have smooth lines on white paper.
+- **The names of towns and stations** stand on light glass with a stripe in the colour of the company, and the vehicles of a station behind its name.
+- **The ribbon** shows its groups, each on a light field, and its menus are light too.
+- **If the game ever crashes:** it writes a log of every session, and the crash report ends with the last windows and buttons that were used. `SEND-LOG.cmd` in the folder of the game packs all of it into one zip on the desktop, without passwords and addresses. A window that finds a fault in itself no longer ends the game; the fault goes into the log.
+- **A new world:** the four landscapes to choose from are drawn new, with their names.
+- **The big title** has the plates of the road sign where the OpenTTD community has them.
+
 ## 4.1 — 24 December 2026
 
 - **The start screen shows the game as it is:** behind the main menu lives a city of 20,000 in the graphics you play with, with trams, trains on a double ring, trucks, ships, and planes between two airports, and the view glides slowly around it. If one of the sets is missing, the old start screen comes back.

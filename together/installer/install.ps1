@@ -107,7 +107,7 @@ $desktop = ''
 if ($windows) { try { $desktop = [Environment]::GetFolderPath('Desktop') } catch { $desktop = '' } }
 $shortcuts = @('OpenTTD-Together.lnk', 'OpenTTD Together.lnk', 'OpenTTD PX.lnk')      # the name now, in versions 3.1 and 4, and before
 $folders = @('Games\OpenTTD-Together', 'Games\OpenTTD Together', 'Games\OpenTTD-PX')     # the usual place on a drive now, in version 3.1, and before
-$earlier = @{ '4215e9181c867581be133bc46e6da4b19addda89454a5b07a64061bc29d8deb0' = 'version 1'; '30aa7f5d7ba8c1f4eb32292a8fdd980648ade733ec7741c7dbf1d80c85e5efc8' = 'version 2'; '0106fc05b480cf3fe16469a2868e646ceb269e562c3d9de39fdfc94931b30215' = 'version 3'; '3dc3cdc457a2e147f03fc6e37f21a4ce1c743b00769053ae6c214b2578ab811b' = 'version 4' }
+$earlier = @{ '4215e9181c867581be133bc46e6da4b19addda89454a5b07a64061bc29d8deb0' = 'version 1'; '30aa7f5d7ba8c1f4eb32292a8fdd980648ade733ec7741c7dbf1d80c85e5efc8' = 'version 2'; '0106fc05b480cf3fe16469a2868e646ceb269e562c3d9de39fdfc94931b30215' = 'version 3'; '3dc3cdc457a2e147f03fc6e37f21a4ce1c743b00769053ae6c214b2578ab811b' = 'version 4'; 'd6bf5d782f78acd0298d5570bc02e3210dc71e0e81e2066732f7e857f0011afb' = 'version 4.1' }
 $note = 'moving-here.txt'     # lies in a folder while a game is being moved there; its second line says from where
 $script:halves = @()
 function Read-Note([string]$path) {
@@ -602,7 +602,7 @@ if (-not $CheckOnly) {
     [IO.File]::WriteAllText((Target $answered), "OpenTTD Together @VERSION@`r`nThe question about music, rain and road layouts has been answered. Without this file INSTALL.cmd asks again.`r`n")
     if ($windows) {
         # A file from the internet carries a mark that makes Windows ask before it starts.
-        foreach ($name in $program, 'openttd.cfg') { Unblock-File -LiteralPath (Target $name) }
+        foreach ($name in $program, 'openttd.cfg', 'SEND-LOG.cmd', 'send-log.ps1') { if (Test-Path -LiteralPath (Target $name)) { Unblock-File -LiteralPath (Target $name) } }
     }
     if ($windows -and -not $NoShortcut) {
         $shell = New-Object -ComObject WScript.Shell

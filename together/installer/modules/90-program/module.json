@@ -1,15 +1,15 @@
 {
  "name": "The program",
  "version": "@REV@",
- "what": "OpenTTD with the PX patch, with our repairs, the new ribbon and the new menus. Not signed",
- "licence": "The source of this program is the release pxp-2612.1-p4 of https://github.com/pulsexlb/OpenTTD-patches with the patch file beside it applied (git apply), and toolbar_icons.grf and OpenTTD-Menu.ttf put into its folder media\\baseset. The licence is in COPYING.md of the installed game.",
+ "what": "OpenTTD with the PX patch, with our repairs, the new ribbon, the new menus and light windows. Not signed",
+ "licence": "The source of this program is the release pxp-2612.1-p4 of https://github.com/pulsexlb/OpenTTD-patches with the patch file beside it applied (git apply), and toolbar_icons.grf and the files OpenTTD-*.ttf of this package put into its folder media\\baseset. The licence is in COPYING.md of the installed game.",
  "files": [
   {
    "id": "program",
    "name": "openttd-together.exe",
    "file": "openttd-together.exe",
    "to": "",
-   "what": "the PX patch pxp-2612.1-p4 with our repairs, the new ribbon and the new menus"
+   "what": "the PX patch pxp-2612.1-p4 with our repairs, the new ribbon, the new menus and light windows"
   }
  ],
  "beside": [

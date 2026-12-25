@@ -4,27 +4,30 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-4.1-f5a623" alt="Version 4.1"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5-f5a623" alt="Version 5"></a>
 <img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
 
-![The start screen: a city in full detail, a golden sign, and a clear main menu with new icons](together/pictures/start-screen.jpg)
+![The start screen: a city in full detail, a golden sign, the ribbon, and a clear main menu with new icons](together/pictures/start-screen.jpg)
 
 ## What you get
 
 - **One package for everybody.** The installer fetches the game, 26 graphics sets, sounds and music from their authors' own addresses, checks every file, and ends with a code. Two computers that show the same code can play together.
 - **A world in full detail.** Tracks, trains, roads, towns, industries, airports and ships in high resolution, chosen and ordered so that they fit each other.
+- **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
-- **New menus, building tools and main menu** in the same style. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
+- **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, and the names of towns and stations on glass.
+- **Continue** in the main menu goes on with the last game, alone or together.
+- **A log for every session.** If the game crashes, one double click packs the logs, the crash report and the newest saved games into one zip that can be sent.
 - **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
 - **Updates only add.** A newer package finds the game you have, wherever it lies, and keeps your saved games.
 
-![The tools for building railways, above as before, below as now](together/pictures/tools-before-after.png)
+![The same windows, at the left as before, at the right as now](together/pictures/windows-before-after.png)
 
 ## Install
 
-1. Download `OpenTTD-Together-4.1-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-5-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
 3. Start the game with *OpenTTD-Together* on the desktop. Everybody who plays along must see the same code at the end of the installation.
 
@@ -40,7 +43,7 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 | **Saved games** | A game saved while a helicopter flies to its pad loads again. |
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
-| **Interface** | The ribbon, the menus, the building tools, the main menu and the sign, all with pictures of their own. |
+| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 
@@ -64,14 +67,14 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 |---|---|
 | [`src/`](src), [`media/`](media), [`docs/`](docs) and the rest | the program, as in the PX patch, whose own README is [docs/px-patch.md](docs/px-patch.md) |
 | [`together/installer/`](together/installer) | the installer, the tool that removes older games, the modules of the package, and their tests |
-| [`together/icons/`](together/icons) | how the icons, the sign and the font of the main menu are made |
+| [`together/icons/`](together/icons) | how the icons, the sign and the letters are made |
 | [`together/start-screen/`](together/start-screen) | the script that builds the world behind the main menu |
 | [`together/airports/`](together/airports), [`together/bridges/`](together/bridges) | the two graphics sets of this edition |
 | [`together/tests/`](together/tests) | tests with several players, of new worlds and of saved games |
 
 ## How far to trust it
 
-Every version goes through the program's 746 unit tests, the tests of the installer, and network games with players driven by a computer. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 763 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 

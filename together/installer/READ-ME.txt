@@ -3,10 +3,11 @@
 UPDATE: ONE OF OUR PACKAGES IS ALREADY ON THIS COMPUTER
   1. Right-click the zip, Properties, tick "Unblock", OK. Then "Extract All...".
   2. Close the game and double-click INSTALL.cmd. It finds your game on any drive, also where you moved it, and adds only what
-     is new. It asks whether the folder gets its new name, OpenTTD-Together, stays as it is, or moves to another drive. Nothing is
+     is new. Type 1 to update the game where it is; every line that begins with "Move it to" moves the whole game. Nothing is
      downloaded again; your saved games stay, and your settings change only if you say yes.
-     The program is called openttd-together.exe now. If you pinned the game to the taskbar, pin it again. The next time you
-     host a game, Windows asks once more whether it may use the network: allow it.
+     Only from version 3.1 or older: 1 also gives the folder its new name, OpenTTD-Together, and 2 keeps the old one. The program
+     is called openttd-together.exe now, so if you pinned the game to the taskbar, pin it again. The next time you host a game,
+     Windows asks once more whether it may use the network: allow it.
   3. Every computer that plays along must show this code:  @CODE@
   You do not need REMOVE-OLD.cmd for an update.
 
@@ -21,6 +22,13 @@ FIRST INSTALLATION
   5. Start the game with "OpenTTD-Together" on the desktop.
   To remove everything, delete the folder of the game and the shortcut.
 
+IF THE GAME CRASHES
+  Double-click SEND-LOG.cmd in the folder of the game. It puts the logs, the crash report and the newest saved games into one zip
+  on your desktop. Send that file to whoever gave you the game, and write what you did last. Passwords, addresses and invite
+  codes are not in it; the names of players and companies can be.
+  Your world is not lost: "Continue" in the main menu takes the newest saved game. The world at the moment of the crash lies in
+  the folder of the game, in a file that begins with "crash": Load Game, (Parent directory).
+
 WHAT IS IN HERE
   The folder "files" holds the installer, and one folder for each part of the game that is ours:
 @MODULES@
@@ -30,8 +38,8 @@ WHAT IS IN HERE
   files\sources.csv, files.csv   where every part comes from, and the SHA-256 of every file
 
 WHAT IT IS, AND WHOSE WORK
-  OpenTTD Together is an unofficial edition of OpenTTD. It is the PX patch, release pxp-2612.1-p4, with repairs, a new ribbon, new
-  menus and icons, a sign, airport pictures and this installer.
+  OpenTTD Together is an unofficial edition of OpenTTD. It is the PX patch, release pxp-2612.1-p4, with repairs, light windows, a
+  new ribbon, new menus, icons and letters, a sign, airport pictures and this installer.
   PX patch           by pulsexlb                          https://github.com/pulsexlb/OpenTTD-patches
   which builds on
   JGR's Patch Pack   by Jonathan G. Rennison (JGR)        https://github.com/JGRennison/OpenTTD-patches
