@@ -73,15 +73,15 @@ for st in players.values(): leave(st[1])
 try: s.wait(20)
 except subprocess.TimeoutExpired: s.kill()
 t = text(); dates = re.findall(r"Date: (\d{4}-\d\d-\d\d)", t) or re.findall(r"(\d{4}-\d\d-\d\d|\d{2}-\d{2}-\d{4})", t)
+files = sorted(d + "/" + f for d in os.listdir(R) if os.path.isdir(R + "/" + d) for f in os.listdir(R + "/" + d) if f.startswith(("crash", "desync")))
+who = [f.split("/")[0] for f in files if f.endswith(".log")]; crashed = ", ".join("%s %d" % (d, who.count(d)) for d in sorted(set(who)))
 left = {}
 for r in re.findall(r"has left the game \(([^)]*)\)", t): left[r] = left.get(r, 0) + 1
-print("%s: %d s, game time %s to %s, server %s" % (a.name, time.time() - t0, dates[0] if dates else "?", dates[-1] if dates else "?", "ran to the end" if running else "ENDED EARLY"))
+print("%s: %d s, game time %s to %s, server %s" % (a.name, time.time() - t0, dates[0] if dates else "?", dates[-1] if dates else "?", ("ran to the end" if running else "ENDED EARLY") + ("; WRONG, CRASHED OR OUT OF STEP: " + crashed if crashed else "")))
 print("  joined %d times; state at joining: %d the same, %d different" % (len(re.findall("has joined the game", t)), len(re.findall("join state digest matches", t)), len(re.findall("join state digest (?!matches)", t))))
 own = sum(open(R + "/" + f, errors="replace").read().count("Sync error detected!") for f in os.listdir(R) if f.endswith(".log") and f != "server.log")
 print("  SYNC ERRORS: %d by the server's log, %d by the Linux players' own; left: %s; came back by themselves: %d, on purpose: %d" % (left.get("desync error", 0), own, left or "none", again, hops))
 for l in re.findall(r"Client #\d+ name: .*status.*", t): print("  " + re.sub(r"\s+company.*", "", l))
 for l in re.findall(r"PLAY .*", t)[-1:] + re.findall(r"PLAYALL .*", t)[-1:]: print("  " + l[:700])
 for l in sorted(set(re.findall(r".*(?:reported an error|digest (?!matches)|ssert|kicked|too slow|Broken).*", t)))[:6]: print("  > " + l[:230])
-for d in os.listdir(R):
-    for f in os.listdir(R + "/" + d) if os.path.isdir(R + "/" + d) else []:
-        if f.startswith(("crash", "desync")): print("  file:", d + "/" + f)
+for f in files: print("  file:", f)

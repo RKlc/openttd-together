@@ -41,8 +41,10 @@ fine "before building"; play "$T" "$R" ""
 con a clients "save pair"; pair do a wait 3 shot end-a.png key grave wait .4; pair do b move 640 420 key Escape key Delete wait .5 shot end-b.png; fine "after building"
 # Both leave, the host last, and come back with the first button of the main menu
 for w in b a; do
-	pair do $w move 640 420 key Escape key Delete key ctrl+q wait 1.2 shot leave-$w.png key Return
-	for i in $(seq 40); do sleep .5; tail -1 "$P/pair/$w/session.log" | grep -q "ends as it should" && break; done; tail -1 "$P/pair/$w/session.log" | grep -q "ends as it should" || wrong "$w: the game could not be left"
+	for i in $(seq 60); do
+		[ $((i % 20)) = 1 ] && pair do $w move 640 420 key Escape key Delete key ctrl+q wait 1.2 shot leave-$w.png key Return
+		sleep .5; tail -1 "$P/pair/$w/session.log" | grep -q "ends as it should" && break
+	done; tail -1 "$P/pair/$w/session.log" | grep -q "ends as it should" || wrong "$w: the game could not be left"
 	ls "$P/pair/$w"/save/autosave/exit*.sav > /dev/null 2>&1 || wrong "$w: it was not saved when it was left"; sleep 1; pair stop $w
 done
 for w in a b; do begin $w; read -r x y <<< "$(button $w 1)"; pair do $w wait 1.5 shot again-$w.png; [ "$y" -gt 0 ] && pair do $w click "$x" "$y" wait 30 || wrong "$w: no button to continue"; done      # the host first

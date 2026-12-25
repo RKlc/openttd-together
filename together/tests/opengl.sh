@@ -33,5 +33,5 @@ for z in (100, 125, 150, 200, 300):
         print("       %3d %% %-7s %4d pixels differ around the pointer, %.2f %% of the screen%s" % (z, w, near, far, "" if ok else "   WRONG"))
 sys.exit(bad)
 E
-sed "s/-v sdl -r/-v sdl-opengl -r/; s#runs/storm-#runs/storm-gl-#g" "$H/storm.sh" > /tmp/storm-gl.sh; out=$(PROGRAM=$P/gl SIZE=${SIZE:-1600x900} bash /tmp/storm-gl.sh "$T" 163 "${SEED:-91}" 2>&1 | tail -1); [[ $out == *" 0 crashes"* ]]; say $? "storm with OpenGL: $out"
+out=$(DRIVER=sdl-opengl PROGRAM=$P/gl SIZE=${SIZE:-1600x900} bash "$H/storm.sh" "$T" 163 "${SEED:-91}" 2>&1 | grep "seconds on"); [[ $out == *" 0 crashes"* ]]; say $? "storm with OpenGL: $out"
 [ $bad = 0 ] && echo "ALL RIGHT" || echo "SOMETHING IS WRONG"; exit $bad

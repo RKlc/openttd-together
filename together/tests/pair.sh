@@ -19,7 +19,7 @@ do)
       click) xdotool mousemove "$2" "$3"; sleep 0.15; xdotool mousedown 1; sleep 0.08; xdotool mouseup 1; sleep 0.35; shift 3 ;;
       rclick) xdotool mousemove "$2" "$3"; sleep 0.15; xdotool mousedown 3; sleep 0.08; xdotool mouseup 3; sleep 0.35; shift 3 ;;
       move) xdotool mousemove "$2" "$3"; sleep 0.4; shift 3 ;;
-      key) xdotool key "$2"; sleep 0.25; shift 2 ;;
+      key) xdotool key --delay 160 "$2"; sleep 0.25; shift 2 ;;      # as long as a finger: a busy program asks for Ctrl only when it comes to the letter
       type) xdotool type --delay 60 "$2"; sleep 0.3; shift 2 ;;
       wait) sleep "$2"; shift 2 ;;
       shot) f=/opt/px/shots/pair-$2; case $2 in *.png) import -window root "$f" ;; *) import -window root -quality 90 "$f.jpg" ;; esac; shift 2 ;;

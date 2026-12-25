@@ -20,6 +20,7 @@ def sub(path, a, b):
 sub("src/console_cmds.cpp", '''static bool ConZoomToLevel(std::span<std::string_view> argv)
 {
 ''', '''#include "gui.h"
+#include "session_log.h"
 #include "ai/ai_gui.hpp"
 #include "aircraft.h"
 #include "blueprint_gui.h"
@@ -174,7 +175,7 @@ static void StormStep()
 	auto pick = [](uint n) { return InteractiveRandomRange(n); };
 	auto movable = [](const Window *w) { return w->window_class != WindowClass::MainWindow && w->window_class != WindowClass::MainToolbar && w->window_class != WindowClass::Statusbar && w->window_class != WindowClass::Console && w->window_class != WindowClass::ToolTips; };
 	auto some_window = [&]() -> Window * { uint n = pick(8); Window *found = nullptr; for (Window *w : Window::IterateFromFront()) if (movable(w)) { found = w; if (n-- == 0) break; } return found; };
-	auto say = [](std::string what) { Debug(misc, 0, "STORM {} {}", _storm_steps, what); };
+	auto say = [](std::string what) { SessionLog(fmt::format("STORM {} {}", _storm_steps, what)); };
 	const uint what = pick(1000);
 	if (what < 600) {
 		static const std::set<std::string_view> not_these{"content", "network", "progress", "scores", "end-chart", "newgrf", "newgrf-edit"};      // They ask the internet, fill the screen, or change the sets of a running game, which may end it.
@@ -227,7 +228,7 @@ static void StormStep()
 static const IntervalTimer<TimerWindow> _storm_timer(TimeType::Milliseconds{70}, [](auto) {
 	if (_storm_steps == 0) return;
 	StormStep();
-	if (--_storm_steps == 0) Debug(misc, 0, "STORM over");
+	if (--_storm_steps == 0) SessionLog("STORM over");
 });
 
 static bool ConStorm(std::span<std::string_view> argv)

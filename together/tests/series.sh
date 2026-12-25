@@ -21,4 +21,5 @@ for w in "$@"; do
   [ -f "$sav" ] || { echo "$w: no saved game" >> "$OUT"; continue; }
   timeout $((T + 100)) python3 net.py "$w" --save "$sav" --cfg "$cfg" --seconds "$T" --players linux,windows,hopper --port "${PORT:-3990}" --all "${ALL:-6}" --play $play --set difficulty.infinite_money=true >> "$OUT" 2>&1
 done
-echo "end of the series" >> "$OUT"
+n=$(grep -c "server ran to the end\|ENDED EARLY" "$OUT"); w=$(grep -c "ENDED EARLY\|WRONG\|no saved game" "$OUT"); s=$(grep -o "SYNC ERRORS: [0-9]* by the server's log, [0-9]*" "$OUT" | grep -vc ": 0 .* 0$")
+echo "end of the series: $n worlds, $([ "$w$s" = 00 ] && echo "ALL RIGHT" || echo "WRONG in $w, out of step in $s")" >> "$OUT"
