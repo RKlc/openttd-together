@@ -2280,3 +2280,42 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a rail pasted over a level
 		DoClearSquare(tile);
 	}
 }
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a track is not pasted into an object that only seemed to be cleared")
+{
+	AutoRestoreBackup height(_settings_game.construction.map_height_limit, uint8_t{15});
+	/* An object of two tiles which goes when the ground is raised. */
+	AutoRestoreBackup specs(_object_specs, std::vector<ObjectSpec>(6));
+	auto cleanup = scope_guard([] { _object_pool.CleanPool(); });
+	_object_specs[5].size = 0x12;
+	_object_specs[5].flags = ObjectFlag::Autoremove;
+	const TileIndex tile = TileXY(20, 20), next = TileXY(21, 20);
+	Object *object = Object::Create(5, Town::Get(TownID{0}), TileArea(tile, 2, 1), CalTime::Date{0}, 0);
+	Object::IncTypeCount(object->type);
+	for (TileIndex t : object->location) MakeObject(t, company->index, object->index, WaterClass::Invalid, 0);
+
+	/* The paste wants to raise the ground first. Each attempt gets as far as the object, and fails at its end, so the object stays. */
+	company->terraform_limit = 0;
+	BlueprintPasteData paste;
+	paste.blueprint.width = 2;
+	paste.blueprint.height = 1;
+	paste.blueprint.corner_heights.assign(6, 0);
+	paste.terraform_mode = BlueprintTerraformMode::Full;
+	paste.height_offset = 1;
+	/* The first track must take the whole object away, or the second one takes the first with it. */
+	paste.blueprint.rail_tracks.push_back({{1, 0}, TRACK_X, RAILTYPE_RAIL});
+	paste.blueprint.rail_tracks.push_back({{0, 0}, TRACK_X, RAILTYPE_RAIL});
+	AfterLoadCompanyStats();
+	Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, tile, paste);
+
+	CHECK(TileHeight(tile) == 0);
+	CHECK(Object::GetNumItems() == 0);
+	CHECK(IsPlainRailTile(tile));
+	CHECK(IsPlainRailTile(next));
+
+	/* A player who joins counts anew, and must come to the same numbers. */
+	const CompanyInfrastructure own = company->infrastructure;
+	AfterLoadCompanyStats();
+	CHECK(own == company->infrastructure);
+	for (TileIndex t : {tile, next}) DoClearSquare(t);
+}
