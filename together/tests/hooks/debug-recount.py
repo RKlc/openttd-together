@@ -20,6 +20,8 @@ static void TestRecount(const char *when, uint what)
 	static const bool on = std::getenv("PX_RECOUNT") != nullptr;
 	static uint faults = 0;
 	if (!on || faults > 40) return;
+	static uint counted = 0;
+	if (++counted % 250 == 0) Debug(misc, 0, "COUNTED {} times, {} different", counted, faults);
 	extern void AfterLoadCompanyStats();
 	extern void DumpCommandLog(format_target &buffer);
 	std::vector<CompanyInfrastructure> old;
