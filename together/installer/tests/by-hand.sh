@@ -11,6 +11,8 @@ import json, os, shutil, sys, zipfile
 for m in json.load(open(sys.argv[1]))["modules"]:
     for f in m["own"]:
         d = os.path.join(sys.argv[3], f["to"]); os.makedirs(d, exist_ok=True); own = os.path.join(sys.argv[2], m["folder"], f["file"])
+        if own.endswith(".zip"):      # the languages; those of the published program, in the folder above, fit no other program and may go
+            [os.remove(os.path.join(d, "..", n)) for n in os.listdir(os.path.join(d, "..")) if n.endswith(".lng")]
         if own.endswith(".zip"): z = zipfile.ZipFile(own); [open(os.path.join(d, os.path.basename(n)), "wb").write(z.read(n)) for n in z.namelist()]
         else: shutil.copy(own, d)
 OWN

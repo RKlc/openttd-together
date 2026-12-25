@@ -1,7 +1,7 @@
 {
  "name": "Languages",
  "version": "@REV@",
- "what": "every text of the game in 66 languages, with those of the new menus and windows. They fit this program and no other",
+ "what": "every text of the game in 66 languages, with those of the new menus and windows. They fit this program and no other, so each version has a folder of its own for them",
  "licence": "The texts are by the translators of OpenTTD and of JGR's Patchpack. GNU General Public License, version 2.",
  "files": [
   {
@@ -9,7 +9,7 @@
    "name": "languages.zip",
    "file": "languages.zip",
    "how": "zip",
-   "to": "lang",
+   "to": "lang/@VERSION@",
    "what": "every text of the game in 66 languages"
   }
  ]

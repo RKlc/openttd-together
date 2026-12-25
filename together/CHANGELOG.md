@@ -2,6 +2,19 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.1 — 25 December 2026
+
+- **Letters with accents are whole:** Š, Ž, Á, Ü and all their relatives. On Windows the foot of every capital with an accent was cut off, in names and headlines above all. No line got higher for it.
+- **The local authority** of a town has a button for everything you can do there, with its picture and its price. It turns golden under the mouse, and what you cannot pay for yet is pale. The rules of the town stand apart from it, each with its own menu. The companies are listed with a face for their rating, the best first, and a town without one says so.
+- **Transparency has two states,** *Normal* and *See-through*, and X only switches between them. Each remembers what you chose: solid, see-through or invisible, for every kind of thing, also when the game is closed. At the start *Normal* shows everything solid and *See-through* everything see-through. In the palette every picture looks like the thing on the map.
+- **Tools show what they build.** Waypoints on roads and tramways, and the depot, the stations, the tunnel and the conversion of tramways have pictures of their own. The lorry station is a loading dock, the arrow for levelling is yellow, and land for sale carries the sign that it gets on the map.
+- **The mouse pointer** shows the tool in hand everywhere: also for land area information, the picker, measuring, copying, pasting and placing houses.
+- **Join Again** leads straight back into your own company, as long as it exists.
+- **Ticket prices** are shown and typed in the currency you chose. They stood in pounds, whatever the options said, and ten times too high: the window said £2.5 per tile where £0.25 was meant and taken. What passengers pay has not changed.
+- **The installer** asks at the end whether you want an icon on the desktop. It is called *OpenTTD Together* now. Without it, `START.cmd` in the folder of the game starts it. An update may be interrupted at any moment: the game starts, the old one or the new one.
+- **Repaired:** the yellow label of a button no longer lies over its open menu.
+- **Repaired:** levelling land beside a large object, or placing a row of objects, could change the ground under something that still stood there.
+
 ## 5 — 25 December 2026
 
 - **Light windows.** Every window has a light ground, dark letters, one thin line and round corners instead of heavy frames. Its title bar has the colour of the window, or of the company it belongs to. *Game Options* brings the old look back.

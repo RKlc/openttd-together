@@ -19,6 +19,7 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `show.py`, `showcase/` | builds everything the graphics sets draw, side by side, and takes its pictures; section 11 lets road works loose on tram track (`show.py 11 works --no-shots --game /opt/px/dev`, it has to say "cleared") |
 | `looks.py` | every airport with building tile by tile off and on, compared pixel by pixel |
 | `screen.sh` | the game on a screen that nobody sees, driven by mouse, keyboard and console |
+| `studio.sh` | the same kept open between the photographs: one game, any saved game, size and language, windows opened by name |
 | `storm.sh` | a storm of windows: they open, move, change their size and close many times a second, look, size and language change, and a mouse clicks everywhere. Does the program live through it? With `FROM=menu` or `FROM=editor` the wild mouse alone, in the main menu or in the scenario editor, without a way to the internet |
 | `speed.sh` | is the light look as fast as the old one? |
 | `letters.sh`, `letters.cpp` | can any text end the game on Windows, where the system shapes our letters? Every text of every language and thousands of random ones, under Wine |

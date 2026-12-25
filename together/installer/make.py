@@ -59,7 +59,7 @@ def put(path, data, source, inside=""):
     files.append(dict(path=path, bytes=len(data), sha256=sha(data), source=source, inside=inside))
 def pack(path, data): t = os.path.join(PACK, "files", path); os.makedirs(os.path.dirname(t), exist_ok=True); open(t, "wb").write(data)
 for folder in sorted(os.listdir(SRC + "/modules")):
-    here = os.path.join(SRC, "modules", folder); m = json.load(open(here + "/module.json")); short = folder.split("-", 1)[1]; m["version"] = m["version"].replace("@REV@", rev); mine = []
+    here = os.path.join(SRC, "modules", folder); m = json.loads(open(here + "/module.json").read().replace("@VERSION@", V)); short = folder.split("-", 1)[1]; m["version"] = m["version"].replace("@REV@", rev); mine = []
     for f in m["files"]:
         to = f["to"] + "/" if f["to"] else ""
         if "url" in f:

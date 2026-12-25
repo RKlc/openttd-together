@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Version 5 on a screen nobody sees, always open, to photograph one case at a time. For a program with the hook debug-windows.py.
+#   studio.sh start [SIZE=1920x1080 ZOOMGUI=100 LNG=english SAVE=<file>]     studio.sh con '<console command>' ...     click <x> <y> [button]     move <x> <y>     key <keys>     type <text>     shot <name> [WxH+X+Y]     log     stop
+set -u; P=/opt/px; S=${S:-95}; prog=${PROGRAM:-$P/looks}; run=$P/runs/studio-$S; out=$P/shots/studio; mkdir -p "$out"; export DISPLAY=:$S; c=${1:?}; shift
+alive() { [ -f "$run/pid" ] && kill -0 "$(cat "$run/pid")" 2>/dev/null; }
+case $c in
+start) alive && { echo "it runs already"; exit 0; }; W=${SIZE:-1920x1080}; H=${W#*x}; W=${W%x*}
+	[ -f "$run/xpid" ] && kill "$(cat "$run/xpid")" 2>/dev/null; rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save" "$run/scripts"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; ln -sf $P/parts/Airport_Parts.grf "$run/newgrf/" 2>/dev/null
+	cp "${SAVE:-$prog/baseset/opntitle_together.dat}" "$run/save/world.sav"
+	sed -e '/^gui_scale *=/d' -e '/^language *=/d' -e "s/^\[misc\].*/&\ngui_scale = ${ZOOMGUI:--1}\nlanguage = ${LNG:-english}.lng/" -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
+	setsid nohup Xvfb :$S -screen 0 ${W}x${H}x24 +extension GLX -nolisten tcp > /dev/null 2>&1 & echo $! > "$run/xpid"; sleep 1
+	args=(-g "$run/save/world.sav"); [ "${MENU:-0}" = 1 ] && args=()
+	(cd "$run"; SDL_AUDIODRIVER=dummy setsid nohup "$prog/openttd" -c "$run/openttd.cfg" -x "${args[@]}" -r ${W}x${H} -v ${DRIVER:-sdl} -s null -m null -d misc=0,grf=0 > "$run/log" 2>&1 & echo $! > "$run/pid"); sleep ${WAIT:-7}; alive && echo "the studio is open: ${W}x${H}, screen $S" || { echo "it ended:"; tail -5 "$run/log"; exit 1; } ;;
+con) xdotool key grave; sleep .3; for x in "$@"; do xdotool type --delay 5 -- "$x"; xdotool key Return; sleep .15; done; xdotool key grave; sleep .3 ;;
+open) for x in "$@"; do xdotool key grave; sleep .3; xdotool type --delay 5 -- "open $x"; xdotool key Return; sleep .5; done ;;      # opens a window by its name; the console closes by itself
+click) xdotool mousemove "$1" "$2"; sleep .15; xdotool click "${3:-1}"; sleep .3 ;;
+move) xdotool mousemove "$1" "$2"; sleep .3 ;;
+drag) xdotool mousemove "$1" "$2"; sleep .15; xdotool mousedown 1; sleep .15; xdotool mousemove "$3" "$4"; sleep .2; xdotool mouseup 1; sleep .3 ;;
+key) xdotool key --clearmodifiers "$@"; sleep .3 ;;
+type) xdotool type --delay 15 -- "$*"; sleep .2 ;;
+shot) import -window root ${2:+-crop $2 +repage} "$out/$1.png"; identify -format '%f %wx%h\n' "$out/$1.png" ;;
+log) tail -${1:-20} "$run/log" ;;
+stop) alive && kill "$(cat "$run/pid")"; sleep 1; alive && kill -9 "$(cat "$run/pid")"; kill "$(cat "$run/xpid")" 2>/dev/null; rm -f "$run/pid" "$run/xpid"; echo closed ;;
+esac

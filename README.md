@@ -4,7 +4,7 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5-f5a623" alt="Version 5"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.1-f5a623" alt="Version 5.1"></a>
 <img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
@@ -18,7 +18,8 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
 - **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, and the names of towns and stations on glass.
-- **Continue** in the main menu goes on with the last game, alone or together.
+- **Continue** in the main menu goes on with the last game, alone or together, and in your own company.
+- **Look through the buildings** with one key, and choose what is solid, see-through or invisible.
 - **A log for every session.** If the game crashes, one double click packs the logs, the crash report and the newest saved games into one zip that can be sent.
 - **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
 - **Updates only add.** A newer package finds the game you have, wherever it lies, and keeps your saved games.
@@ -27,9 +28,9 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-5-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-5.1-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
-3. Start the game with *OpenTTD-Together* on the desktop. Everybody who plays along must see the same code at the end of the installation.
+3. Start the game with *OpenTTD Together* on the desktop, or with `START.cmd` in its folder. Everybody who plays along must see the same code at the end of the installation.
 
 The program is not signed, so *Smart App Control* of Windows 11 blocks it while it is on. The [guide](https://claude.ai/artifact/3GtCa4u83M7HfDJMAGRJ2t) shows that and every other step, how to host and join a game, how to remove an older OpenTTD completely, and what to do when a message appears.
 
@@ -74,7 +75,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 764 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 765 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 

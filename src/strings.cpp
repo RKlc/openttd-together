@@ -2871,37 +2871,29 @@ static bool GetLanguageFileHeader(const char *file, LanguagePackHeader *hdr)
 }
 
 /**
- * Gets a list of languages from the given directory.
- * @param path  the base directory to search in
+ * Finds the languages that fit this program, also in the folders inside the one for languages. The installer gives those of each version a folder of its own:
+ * so they never replace the ones that the program needs which is still there, and an update may stop at any moment.
  */
-static void GetLanguageList(const char *path)
-{
-	DIR *dir = opendir(OTTD2FS(path).c_str());
-	if (dir != nullptr) {
-		struct dirent *dirent;
-		while ((dirent = readdir(dir)) != nullptr) {
-			std::string d_name = FS2OTTD(dirent->d_name);
-			const char *extension = strrchr(d_name.c_str(), '.');
+class LanguagePackScanner : public FileScanner {
+public:
+	bool AddFile(const std::string &filename, size_t, const std::string &) override
+	{
+		LanguageMetadata lmd;
+		lmd.file = filename;
 
-			/* Not a language file */
-			if (extension == nullptr || strcmp(extension, ".lng") != 0) continue;
-
-			LanguageMetadata lmd;
-			lmd.file = path;
-			lmd.file += d_name;
-
-			/* Check whether the file is of the correct version */
-			if (!GetLanguageFileHeader(lmd.file.c_str(), &lmd)) {
-				Debug(misc, 3, "{} is not a valid language file", lmd.file);
-			} else if (GetLanguage(lmd.newgrflangid) != nullptr) {
-				Debug(misc, 3, "{}'s language ID is already known", lmd.file);
-			} else {
-				_languages.push_back(std::move(lmd));
-			}
+		/* Check whether the file is of the correct version */
+		if (!GetLanguageFileHeader(lmd.file.c_str(), &lmd)) {
+			Debug(misc, 3, "{} is not a valid language file", lmd.file);
+			return false;
 		}
-		closedir(dir);
+		if (GetLanguage(lmd.newgrflangid) != nullptr) {
+			Debug(misc, 3, "{}'s language ID is already known", lmd.file);
+			return false;
+		}
+		_languages.push_back(std::move(lmd));
+		return true;
 	}
-}
+};
 
 /**
  * Make a list of the available language packs. Put the data in
@@ -2910,8 +2902,7 @@ static void GetLanguageList(const char *path)
 void InitializeLanguagePacks()
 {
 	for (Searchpath sp : _valid_searchpaths) {
-		std::string path = FioGetDirectory(sp, Subdirectory::Lang);
-		GetLanguageList(path.c_str());
+		LanguagePackScanner{}.Scan(".lng", FioGetDirectory(sp, Subdirectory::Lang));
 	}
 	if (_languages.empty()) UserError("No available language packs (invalid versions?)");
 

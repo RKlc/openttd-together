@@ -25,8 +25,8 @@ function Say([string]$text, [string]$colour = 'Gray') { Write-Host (' ' + $text)
 function Size([double]$n) { if ($n -ge 1GB) { return ('{0:0.00} GB' -f ($n / 1GB)) }; if ($n -ge 1MB) { return ('{0:0.0} MB' -f ($n / 1MB)) }; return ('{0:0} KB' -f [Math]::Max(1, $n / 1KB)) }
 function Target([string]$path) { return (Join-Path $Folder ($path.Replace('/', $slash))) }
 function Fingerprint([string]$path) { return (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() }
-function Is-Right($file) {
-    $path = Target $file.path
+function Is-Right($file, [string]$path = '') {
+    if ($path -eq '') { $path = Target $file.path }
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
     if ((Get-Item -LiteralPath $path).Length -ne [long]$file.bytes) { return $false }
     return ((Fingerprint $path) -eq $file.sha256)
@@ -105,9 +105,9 @@ function Has-Game([string]$path) {
 }
 $desktop = ''
 if ($windows) { try { $desktop = [Environment]::GetFolderPath('Desktop') } catch { $desktop = '' } }
-$shortcuts = @('OpenTTD-Together.lnk', 'OpenTTD Together.lnk', 'OpenTTD PX.lnk')      # the name now, in versions 3.1 and 4, and before
+$shortcuts = @('OpenTTD Together.lnk', 'OpenTTD-Together.lnk', 'OpenTTD PX.lnk')      # the name now, in versions 4 and 5, and before; the icon is the one thing with a space in its name
 $folders = @('Games\OpenTTD-Together', 'Games\OpenTTD Together', 'Games\OpenTTD-PX')     # the usual place on a drive now, in version 3.1, and before
-$earlier = @{ '4215e9181c867581be133bc46e6da4b19addda89454a5b07a64061bc29d8deb0' = 'version 1'; '30aa7f5d7ba8c1f4eb32292a8fdd980648ade733ec7741c7dbf1d80c85e5efc8' = 'version 2'; '0106fc05b480cf3fe16469a2868e646ceb269e562c3d9de39fdfc94931b30215' = 'version 3'; '3dc3cdc457a2e147f03fc6e37f21a4ce1c743b00769053ae6c214b2578ab811b' = 'version 4'; 'd6bf5d782f78acd0298d5570bc02e3210dc71e0e81e2066732f7e857f0011afb' = 'version 4.1' }
+$earlier = @{ '4215e9181c867581be133bc46e6da4b19addda89454a5b07a64061bc29d8deb0' = 'version 1'; '30aa7f5d7ba8c1f4eb32292a8fdd980648ade733ec7741c7dbf1d80c85e5efc8' = 'version 2'; '0106fc05b480cf3fe16469a2868e646ceb269e562c3d9de39fdfc94931b30215' = 'version 3'; '3dc3cdc457a2e147f03fc6e37f21a4ce1c743b00769053ae6c214b2578ab811b' = 'version 4'; 'd6bf5d782f78acd0298d5570bc02e3210dc71e0e81e2066732f7e857f0011afb' = 'version 4.1'; '11a3d1922943fac055a77aee2714e0a8502823b875ed7a2ac91b1fce35927bc2' = 'version 5' }
 $note = 'moving-here.txt'     # lies in a folder while a game is being moved there; its second line says from where
 $script:halves = @()
 function Read-Note([string]$path) {
@@ -169,10 +169,11 @@ function Get-Drives {
     return @($list | Sort-Object system, root)
 }
 $script:asked = 0
-function Ask([string]$question) {
+function Ask([string]$question, [switch]$Last) {
+    # The last question comes when everything is done already: a run without questions may leave out its answer, which is Enter then.
     $script:asked++
     if ($Answer.Count -ge $script:asked) { Write-Host (' ' + $question + ' ' + $Answer[$script:asked - 1]); return $Answer[$script:asked - 1] }
-    if ($Answer.Count -gt 0) { Stop-Here @('There is no answer left for this question.') }
+    if ($Answer.Count -gt 0) { if ($Last) { Write-Host (' ' + $question); return '' }; Stop-Here @('There is no answer left for this question.') }
     Write-Host (' ' + $question + ' ') -NoNewline -ForegroundColor White
     return [string](Read-Host)
 }
@@ -485,14 +486,36 @@ function Get-Download($source) {
         'Look whether this computer is on the internet, and start INSTALL.cmd again. It goes on from here.')
 }
 
+$waiting = New-Object Collections.Generic.List[string]
 function Save-Stream($stream, [string]$path) {
     # Written beside its place first, so that a stop in the middle never leaves half a file under the right name.
+    # A file that takes the place of another one waits there until all of them are ready: see Exchange.
     $null = New-Item -ItemType Directory -Force -Path (Split-Path -Parent $path)
     $new = $path + '.new'
     $out = [IO.File]::Create($new)
     try { $stream.CopyTo($out) } finally { $out.Dispose() }
-    if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force }
-    Move-Item -LiteralPath $new -Destination $path
+    if (Test-Path -LiteralPath $path) { if (-not $waiting.Contains($path)) { $waiting.Add($path) } } else { Move-Item -LiteralPath $new -Destination $path }
+}
+function Exchange {
+    # The new files take the places of the old ones, all in one go and the program last. Until then the game before is complete, so it starts after a stop at
+    # any moment. The languages of the new program have been laid into a folder of their own already.
+    foreach ($path in $waiting) {
+        $done = $false
+        foreach ($attempt in 1..4) {                                                              # a virus scanner may still be reading the new file
+            try { [IO.File]::Replace($path + '.new', $path, [NullString]::Value); $done = $true; break }                   # one step for the disk
+            catch { if ($attempt -lt 4) { Start-Sleep -Milliseconds 400 } }
+        }
+        if ($done) { continue }
+        # A stick, for example, does not know that step. The old file goes aside first, and comes back if the new one cannot take its place.
+        $aside = $path + '.old'
+        try {
+            if (Test-Path -LiteralPath $aside) { Remove-Item -LiteralPath $aside -Force }
+            Move-Item -LiteralPath $path -Destination $aside -Force
+            try { Move-Item -LiteralPath ($path + '.new') -Destination $path } catch { Move-Item -LiteralPath $aside -Destination $path; throw }
+            Remove-Item -LiteralPath $aside -Force
+        } catch { Stop-Here @(('This file could not be exchanged: ' + $path), $_.Exception.Message, 'Close the game and every window of its folder, and start INSTALL.cmd again.') }
+    }
+    $waiting.Clear()
 }
 
 function Expand-Zip([string]$package, $wanted) {
@@ -577,6 +600,7 @@ foreach ($source in $todo) {
         'gz' { Expand-Gz $package (Target $wanted[0].path) }
         'gztar' {
             $tar = $package + '.tar'
+            if (Test-Path -LiteralPath $tar) { Remove-Item -LiteralPath $tar -Force }
             Expand-Gz $package $tar
             Expand-Tar $tar $wanted
             Remove-Item -LiteralPath $tar -Force
@@ -588,10 +612,13 @@ foreach ($source in $todo) {
         default { Stop-Here @('sources.csv holds something this script does not know: ' + $source.how) }
     }
     foreach ($file in $wanted) {
-        if (-not (Is-Right $file)) { Stop-Here @(('This file did not come out right: ' + $file.path), 'Start INSTALL.cmd again. If it says the same, show a picture of this window to whoever gave you the package.') }
+        $at = Target $file.path
+        if ($waiting.Contains($at)) { $at += '.new' }
+        if (-not (Is-Right $file $at)) { Stop-Here @(('This file did not come out right: ' + $file.path), 'Start INSTALL.cmd again. If it says the same, show a picture of this window to whoever gave you the package.') }
     }
     if ($source.url -ne '') { Remove-Item -LiteralPath $package -Force }
 }
+Exchange
 if (Test-Path -LiteralPath $store) { if (@(Get-ChildItem -LiteralPath $store).Count -eq 0) { Remove-Item -LiteralPath $store -Force } }
 
 # The settings are laid down once. The game writes its own into the same file later, and those stay.
@@ -602,9 +629,13 @@ if (-not $CheckOnly) {
     [IO.File]::WriteAllText((Target $answered), "OpenTTD Together @VERSION@`r`nThe question about music, rain and road layouts has been answered. Without this file INSTALL.cmd asks again.`r`n")
     if ($windows) {
         # A file from the internet carries a mark that makes Windows ask before it starts.
-        foreach ($name in $program, 'openttd.cfg', 'SEND-LOG.cmd', 'send-log.ps1') { if (Test-Path -LiteralPath (Target $name)) { Unblock-File -LiteralPath (Target $name) } }
+        foreach ($name in $program, 'openttd.cfg', 'START.cmd', 'SEND-LOG.cmd', 'send-log.ps1') { if (Test-Path -LiteralPath (Target $name)) { Unblock-File -LiteralPath (Target $name) } }
     }
-    if ($windows -and -not $NoShortcut) {
+}
+function Set-Icon([bool]$wanted) {
+    # The icon on the desktop, or none. START.cmd in the folder of the game starts it in the same way.
+    $first = 0
+    if ($wanted) {
         $shell = New-Object -ComObject WScript.Shell
         $link = $shell.CreateShortcut((Join-Path $desktop $shortcuts[0]))
         $link.TargetPath = Target $program
@@ -614,10 +645,15 @@ if (-not $CheckOnly) {
         $link.WorkingDirectory = $Folder
         $link.IconLocation = (Target $program) + ',0'
         $link.Save()
-        foreach ($name in $shortcuts[1..2]) {                      # the one of an earlier version leads to the same game, or to where it was
-            $old = Join-Path $desktop $name
-            if ((Test-Path -LiteralPath $old) -and ($program, $before) -contains [IO.Path]::GetFileName((Link-Target $old))) { Remove-Item -LiteralPath $old -Force }
-        }
+        $first = 1
+    }
+    foreach ($name in $shortcuts[$first..2]) {
+        $old = Join-Path $desktop $name
+        if (-not (Test-Path -LiteralPath $old)) { continue }
+        $leads = Link-Target $old
+        if (($program, $before) -notcontains [IO.Path]::GetFileName($leads)) { continue }
+        # With a new icon the one of an earlier version goes, for it leads to the same game, or to where it was. Without one, only what leads to this game.
+        if ($wanted -or [IO.Path]::GetDirectoryName($leads) -ieq $Folder -or ($from -ne '' -and [IO.Path]::GetDirectoryName($leads) -ieq $from)) { Remove-Item -LiteralPath $old -Force }
     }
 }
 
@@ -658,6 +694,24 @@ if (Test-Path -LiteralPath (Join-Path $Folder $note)) { Remove-Item -LiteralPath
 if (-not $CheckOnly -and (Test-Path -LiteralPath (Join-Path $Folder $before))) {
     # The program of an earlier version, under its old name. It goes only now, when the new one is there and right.
     try { [IO.File]::Delete((Join-Path $Folder $before)); Say ('The program is called ' + $program + ' now. The old one, ' + $before + ', is gone.') } catch { Say ('Delete this file by hand, it is the old program: ' + (Join-Path $Folder $before)) 'Yellow' }
+}
+if (-not $CheckOnly) {
+    # The languages of the version before: only its program could read them.
+    $mine = @($files | Where-Object { $_.path -like 'lang/*/*.lng' } | Select-Object -First 1)
+    if ($mine.Count -eq 1) {
+        $stays = $mine[0].path.Split('/')[1]
+        foreach ($d in @(Get-ChildItem -LiteralPath (Target 'lang') -Force -Directory | Where-Object { $_.Name -ne $stays }) + @(Get-Item -LiteralPath (Target 'lang'))) {
+            foreach ($f in @(Get-ChildItem -LiteralPath $d.FullName -Force -File | Where-Object { $_.Extension -eq '.lng' })) { try { [IO.File]::Delete($f.FullName) } catch { $null = $_ } }
+            if (@(Get-ChildItem -LiteralPath $d.FullName -Force).Count -eq 0) { try { [IO.Directory]::Delete($d.FullName) } catch { $null = $_ } }
+        }
+    }
+}
+if ($windows -and -not $CheckOnly -and -not $NoShortcut) {
+    Write-Host ''
+    $wanted = (Ask 'An icon "OpenTTD Together" on the desktop? Enter for yes, N for no:' -Last).Trim() -notmatch '^[nN]'
+    Set-Icon $wanted
+    if (-not $wanted) { Say 'No icon. START.cmd in the folder of the game starts it.' }
+    Write-Host ''
 }
 Say ('The game is in  ' + $Folder) 'Green'
 Say ('Code of this installation:  {0}-{1}' -f $code.Substring(0, 4), $code.Substring(4, 4)) 'Green'

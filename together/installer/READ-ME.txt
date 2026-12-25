@@ -4,7 +4,8 @@ UPDATE: ONE OF OUR PACKAGES IS ALREADY ON THIS COMPUTER
   1. Right-click the zip, Properties, tick "Unblock", OK. Then "Extract All...".
   2. Close the game and double-click INSTALL.cmd. It finds your game on any drive, also where you moved it, and adds only what
      is new. Type 1 to update the game where it is; every line that begins with "Move it to" moves the whole game. Nothing is
-     downloaded again; your saved games stay, and your settings change only if you say yes.
+     downloaded again; your saved games stay, and your settings change only if you say yes. At the end it asks whether you want
+     the icon on the desktop. It is called "OpenTTD Together" now, and that of an earlier version goes.
      Only from version 3.1 or older: 1 also gives the folder its new name, OpenTTD-Together, and 2 keeps the old one. The program
      is called openttd-together.exe now, so if you pinned the game to the taskbar, pin it again. The next time you host a game,
      Windows asks once more whether it may use the network: allow it.
@@ -19,8 +20,9 @@ FIRST INSTALLATION
      folder "OpenTTD-old-<date>", not deleted.
   4. Double-click INSTALL.cmd. It asks for the drive and the folder of the game; it needs no administrator. It fetches 2.2 GB,
      checks every file, and ends with the code above. It may be stopped and started again: what is right stays.
-  5. Start the game with "OpenTTD-Together" on the desktop.
-  To remove everything, delete the folder of the game and the shortcut.
+  5. Start the game with "OpenTTD Together" on the desktop. Without that icon, which the installer asks about at the end, start it
+     with START.cmd in the folder of the game.
+  To remove everything, delete the folder of the game and the icon.
 
 IF THE GAME CRASHES
   Double-click SEND-LOG.cmd in the folder of the game. It puts the logs, the crash report and the newest saved games into one zip
