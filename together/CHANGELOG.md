@@ -15,6 +15,7 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **If the game ever crashes:** it writes a log of every session, and the crash report ends with the last windows and buttons that were used. `SEND-LOG.cmd` in the folder of the game packs all of it into one zip on the desktop, without passwords and addresses. A window that finds a fault in itself no longer ends the game; the fault goes into the log.
 - **A new world:** the four landscapes to choose from are drawn new, with their names.
 - **The big title** has the plates of the road sign where the OpenTTD community has them.
+- **Repaired:** whoever cleared tram track in a town after road works there could end a network game for everybody. The fault is in OpenTTD itself.
 
 ## 4.1 — 24 December 2026
 

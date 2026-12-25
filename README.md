@@ -39,7 +39,7 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 
 | | |
 |---|---|
-| **Network game** | A newly bought aircraft no longer flies differently on each computer. Pasting a copied area, or building a road bridge over an underground entrance, no longer ends the game for everybody. |
+| **Network game** | A newly bought aircraft no longer flies differently on each computer. Pasting a copied area, building a road bridge over an underground entrance, or clearing tram track after road works no longer ends the game for everybody. |
 | **Saved games** | A game saved while a helicopter flies to its pad loads again. |
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
 | **Scripts** | Two functions about the upkeep of airports are back. |

@@ -16,11 +16,12 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `continue.sh`, `first-button.py` | leaves a game and comes back to it with the first button of the main menu: alone, as the host, in Slovak, in Arabic, on a small screen, after two games, with a saved game of somebody else, after the scenario editor |
 | `soak.sh`, `sim.py` | long runs with computer players, with the game checking its own books every month |
 | **Pictures** | |
-| `show.py`, `showcase/` | builds everything the graphics sets draw, side by side, and takes its pictures |
+| `show.py`, `showcase/` | builds everything the graphics sets draw, side by side, and takes its pictures; section 11 lets road works loose on tram track (`show.py 11 works --no-shots --game /opt/px/dev`, it has to say "cleared") |
 | `looks.py` | every airport with building tile by tile off and on, compared pixel by pixel |
 | `screen.sh` | the game on a screen that nobody sees, driven by mouse, keyboard and console |
 | `storm.sh` | a storm of windows: they open, move, change their size and close many times a second, look, size and language change, and a mouse clicks everywhere. Does the program live through it? With `FROM=menu` or `FROM=editor` the wild mouse alone, in the main menu or in the scenario editor, without a way to the internet |
 | `speed.sh` | is the light look as fast as the old one? |
+| `letters.sh`, `letters.cpp` | can any text end the game on Windows, where the system shapes our letters? Every text of every language and thousands of random ones, under Wine |
 | `opengl.sh` | the game drawing with OpenGL, as on every computer with a graphics card: pointer and windows compared with the plain way pixel by pixel, then a storm of windows |
 | **When something goes wrong** | |
 | `faults.sh` | every check of the interface that failed in any run and did not end the game. After a round of tests it has to say "none" |
