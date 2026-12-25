@@ -11,7 +11,7 @@ d, out = sys.argv[1:3]; tiles = []
 for i in sorted(os.listdir(d), key=int):
     p = os.path.join(d, i, "main-screen.png"); what = open(os.path.join(d, i, "what")).read().strip()
     if not os.path.exists(p): print("no picture:", what); continue
-    im = Image.open(p).convert("RGB"); a = np.array(im).astype(int); face = abs(a - (252, 176, 48)).max(2) < 6; ys = np.where(face.sum(1) > 60)[0]; xs = np.where(face.sum(0) > 60)[0]
+    im = Image.open(p).convert("RGB"); a = np.array(im).astype(int); face = abs(a - (255, 199, 98)).max(2) < 6; ys = np.where(face.sum(1) > 60)[0]; xs = np.where(face.sum(0) > 60)[0]
     if len(ys) < 50: print("no menu:", what); im.save("%s-%s.png" % (out[:-4], i)); continue
     b = face[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; print("%-22s menu %d x %d, %.0f %% of the height" % (what, xs.max() - xs.min(), ys.max() - ys.min(), 100 * (ys.max() - ys.min()) / im.height)); half = max(im.width // 6 + 30, (xs.max() - xs.min()) // 2 + 26); t = im.crop((im.width // 2 - half, 0, im.width // 2 + half, ys.max() + 22)); tiles.append((what, t if t.width < 760 else t.resize((t.width * 720 // t.width, t.height * 720 // t.width), Image.LANCZOS)))
 W = 1900; x = y = h = 0; sh = Image.new("RGB", (W, 4000), (40, 42, 48)); dr = ImageDraw.Draw(sh)

@@ -30,7 +30,7 @@ clean() { xdotool key Escape; nap .15; xdotool key Delete; nap .3; }
 asked ribbon && { clean; rest; import -window root -crop ${W}x$((B + 1))+0+0 +repage "$out/ribbon.png"; }
 for n in options save map towns subsidies stations finances company graphs league industries trains rail road tram waterways airport landscape sound news help; do asked $n || continue; clean; rest; import -window root $T/a.png; click $n; rest; import -window root $T/b.png; cut $n; done
 tool() { asked $1 || return; clean; rest; import -window root $T/a.png; shift; "$@"; nap .5; rest; import -window root $T/b.png; }
-enter() { click $1; local d=14; case $1 in rail|road|tram) d=${FILTER:-34} ;; esac; xdotool mousemove_relative 0 $((B / 2 + d)); nap .2; xdotool click 1; nap .5; }      # the first entry of the menu; three have a line to type in above it
+enter() { click $1; local d=14; case $1 in rail|road|tram) d=${FILTER:-46} ;; esac; xdotool mousemove_relative 0 $((B / 2 + d)); nap .2; xdotool click 1; nap .5; }      # the first entry of the menu; three have a line to type in above it
 for n in rail road tram waterways airport landscape; do asked $n-tools && { tool $n-tools enter $n; cut $n-tools; }; done
 asked copy-tools && { tool copy-tools click copy; cut copy-tools; }; asked undo-tools && { tool undo-tools click undo; cut undo-tools; }
 console() { xdotool key grave; nap .3; xdotool type --delay 5 -- "$1"; xdotool key Return; nap .2; xdotool key grave; nap .3; }

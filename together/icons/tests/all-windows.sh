@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Opens every window of the game, one after the other, in the world behind the main menu, and cuts each out of the screen. For a program with the hook debug-windows.py (../../tests/hooks.sh).
+#   PROGRAM=/opt/px/looks all-windows.sh <out folder> [name ...]        "open" alone in the game's console lists the names
+# Every text that is hard to read is written to <out folder>/contrast-<display>.txt. S= the display; run parts side by side with S=81, S=82 ... SIZE=1920x1080 the screen, ZOOMGUI= interface size, LNG= language, SAVE= another world, SET="gui.light_windows=false" one setting.
+set -u; P=/opt/px; out=$(readlink -m "$1"); shift; S=${S:-81}; W=${SIZE:-1920x1080}; H=${W#*x}; W=${W%x*}; prog=${PROGRAM:-$P/looks}; run=$P/runs/windows-$S; mkdir -p "$out"
+names=("$@"); [ $# -gt 0 ] || names=(company finances livery stations trains vehicles ships aircraft groups group-road train bus ship plane orders orders-road timetable dispatch refit tariff depot-train depot-road depot-ship depot-air buy-train buy-road buy-ship buy-air replace templates slots counters order-lists station departures tickets station-cargo towns town found-town town-graph industries industry chain found-industry industry-graph subsidies graph-profit graph-income graph-cargo graph-rating graph-value graph-rates league rating news about help land cheats players music save load options newgrf newgrf-edit new-game heightmap scenario ai game-script script-debug content network map legend view signs transparency zoning plans screenshot trees objects houses modifiers story goals cities economy blueprints undo-list frames sprites preview scores error error-critical warning question enter)
+rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; ln -sf $P/parts/Airport_Parts.grf "$run/newgrf/" 2>/dev/null; cp "${SAVE:-$prog/baseset/opntitle_together.dat}" "$run/save/world.sav"
+sed -e '/^gui_scale *=/d' -e '/^language *=/d' -e "s/^\[misc\].*/&\ngui_scale = ${ZOOMGUI:--1}\nlanguage = ${LNG:-english}.lng/" -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
+[ -z "${SET:-}" ] || { k=${SET%%=*}; sed -i -e "/^${k#*.} *=/d" -e "s/^\[${k%%.*}\].*/&\n${k#*.} = ${SET#*=}/" "$run/openttd.cfg"; }
+export DISPLAY=:$S SDL_AUDIODRIVER=dummy PX_CONTRAST="$out/contrast-$S.txt"; rm -f "$PX_CONTRAST"; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; T=$(mktemp -d); G=0
+trap 'kill -9 $G 2>/dev/null; wait $G 2>/dev/null; kill $X 2>/dev/null; rm -rf "$T"' EXIT
+(cd "$run"; exec "$prog/openttd" -c "$run/openttd.cfg" -x -g "$run/save/world.sav" -v sdl -r ${W}x${H} -s null -m null -d misc=0,grf=0) > "$run/log" 2>&1 & G=$!
+for i in $(seq 60); do sleep .5; [ "$(import -window root -crop $((W/2))x12+$((W/4))+3 +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep .8
+con() { xdotool key grave; sleep .25; for c in "$@"; do xdotool type --delay 4 -- "$c"; xdotool key Return; sleep .1; done; xdotool key grave; sleep .3; }
+xdotool mousemove 40 $((H - 60)); xdotool key Delete; con pause "${VIEW:-zoomto 2}"
+for n in "${names[@]}"; do
+	kill -0 $G 2>/dev/null || { echo "the program has ended before $n:"; tail -3 "$run/log"; exit 1; }
+	xdotool mousemove $((W / 2)) $((H - 90)) click 1; xdotool mousemove 40 $((H - 60)); sleep .1; xdotool key Delete Delete; sleep .25; import -window root "$T/a.png"      # a click on the world takes the keyboard back from a text field
+	xdotool key grave; sleep .25; xdotool type --delay 4 -- "open $n"; xdotool key Return; sleep .6; import -window root "$T/b.png"
+	python3 - "$T/a.png" "$T/b.png" "$out/$n.png" <<'Q'
+import sys, numpy as np
+from PIL import Image
+a, b = (np.array(Image.open(p).convert("RGB")).astype(int) for p in sys.argv[1:3]); d = np.abs(a - b).max(2) > 0; ys, xs = np.where(d)
+if len(ys) < 200: print("nothing opened:", sys.argv[3].split("/")[-1]); sys.exit()
+def span(n, low): on = np.where(n > n.max() * low)[0]; return on.min(), on.max() + 1
+l, r = span(d.sum(0), .25); t, e = span(d[:, l:r].sum(1), .25); l, r = span(d[t:e].sum(0), .25); m = 6
+Image.open(sys.argv[2]).convert("RGB").crop((max(0, l - m), max(0, t - m), r + m, e + m)).save(sys.argv[3])
+Q
+done; ls "$out" | grep -c png; [ -e "$PX_CONTRAST" ] && wc -l "$PX_CONTRAST"

@@ -12,15 +12,15 @@ key() { # the program asks for Shift and Ctrl when it gets to the key, so they a
   case $1 in shift+*|ctrl+*) xdotool keydown "${1%%+*}"; sleep 0.06; xdotool key "${1#*+}"; sleep 0.1; xdotool keyup "${1%%+*}" ;; *) xdotool key "$1" ;; esac; sleep 0.12
 }
 # The airport toolbar, its buttons where they are in the window of 960 x 600 that the package's settings give on a screen of 1280 x 800.
-air() { local s=(166 166 166 146 206 226 186); key shift+F10; sleep 0.3; click 940 "${s[RANDOM % 7]}"; sleep 0.3; }
+air() { local s=(171 171 171 151 211 231 191); key shift+F10; sleep 0.3; click 940 "${s[RANDOM % 7]}"; sleep 0.3; }
 at() { click $((X + ($2 - $1) * 32)) $((Y + ($1 + $2) * 16)); }                                      # one tile of the airport begun at X Y
 over() { drag $((X + ($2 - $1) * 32)) $((Y + ($1 + $2) * 16)) $((X + ($4 - $3) * 32)) $((Y + ($3 + $4) * 16)); }      # from one tile to another
 byhand() { # tile by tile: the surface, a runway, tracks, stands, a helicopter pad, a hangar, buildings
-  air; X=$((920 + RANDOM % 120)) Y=$((225 + RANDOM % 250)); click 856 161; over 0 0 5 3; click $((621 + 22 * (RANDOM % 2))) 183; over 0 0 5 0; click 878 161; over 0 1 5 1; over 2 1 2 2; over 3 1 3 2
-  click 669 183; at 2 2; at 3 2; click 691 183; at 5 2; click 739 183; at 1 3; [ $((RANDOM % 2)) = 0 ] && { click 713 183; at 5 3; }; click 975 161; at 4 3; click 996 161; at 0 3
+  air; X=$((920 + RANDOM % 120)) Y=$((225 + RANDOM % 250)); click 847 165; over 0 0 5 3; click $((588 + 22 * (RANDOM % 2))) 187; over 0 0 5 0; click 869 165; over 0 1 5 1; over 2 1 2 2; over 3 1 3 2
+  click 636 187; at 2 2; at 3 2; click 658 187; at 5 2; click 707 187; at 1 3; [ $((RANDOM % 2)) = 0 ] && { click 680 187; at 5 3; }; click 978 165; at 4 3; click 1000 165; at 0 3
 }
 change() { # what was just built: surface, looks and ground changed, parts taken away
-  case $((RANDOM % 6)) in 0) click 765 183; over 0 0 5 3 ;; 1) click 833 183; over 0 1 5 1 ;; 2) click 948 183; over 0 1 5 3 ;; 3) click 621 183; click 759 161; over 0 0 5 0 ;; 4) click 878 161; click 759 161; over 0 1 5 1 ;; 5) click 856 161; click 759 161; over 4 1 5 3 ;; esac
+  case $((RANDOM % 6)) in 0) click 732 187; over 0 0 5 3 ;; 1) click 807 187; over 0 1 5 1 ;; 2) click 942 187; over 0 1 5 3 ;; 3) click 588 187; click 738 165; over 0 0 5 0 ;; 4) click 869 165; click 738 165; over 0 1 5 1 ;; 5) click 847 165; click 738 165; over 4 1 5 3 ;; esac
 }
 while [ "$(date +%s)" -lt $end ]; do
   k=$((k + 1)); read -r x y <<< "$(p)"; dx=$((RANDOM % 200 - 100)); dy=$((RANDOM % 120 - 60)); what=$((RANDOM % 36)); echo "$(date +%T) $what $x $y" >> "$L"
@@ -45,10 +45,10 @@ while [ "$(date +%s)" -lt $end ]; do
     21) xdotool mousemove "$x" "$y"; xdotool click 5; sleep 0.3; xdotool click 4 ;;                                             # zoom out and in
     22) key F1; sleep 0.1; key F1 ;;                                                                                        # pause, and on
     23) key ctrl+z ;;
-    24|25|26) air; click 630 161; sleep 0.4; for ((i = RANDOM % 4; i > 0; i--)); do click 823 471; done; click $((180 + RANDOM % 400)) "$y"; sleep 0.3 ;;   # a ready-made airport, turned
+    24|25|26) air; click 596 165; sleep 0.4; for ((i = RANDOM % 4; i > 0; i--)); do click 796 479; done; click $((180 + RANDOM % 400)) "$y"; sleep 0.3 ;;   # a ready-made airport, turned
     27|28|29|30|31) byhand; change ;;
     32|33) [ -n "${X:-}" ] && { air; change; change; } ;;
-    34|35) [ -n "${X:-}" ] && { air; click 737 161; over $((RANDOM % 6)) $((RANDOM % 4)) $((RANDOM % 6)) $((RANDOM % 4)); } ;;    # the bomb on some of its tiles
+    34|35) [ -n "${X:-}" ] && { air; click 715 165; over $((RANDOM % 6)) $((RANDOM % 4)) $((RANDOM % 6)) $((RANDOM % 4)); } ;;    # the bomb on some of its tiles
   esac
   # the few windows that end the game, or need an answer
   key Escape

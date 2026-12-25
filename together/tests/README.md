@@ -8,15 +8,22 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `net.py`, `series.sh`, `two.sh` | one world played over the network by several programs, each player giving random orders of every kind: do they stay in step? |
 | `recount.sh` | one world alone: after every order, the tracks and roads of every company are counted anew |
 | `fresh.sh`, `fresh.py` | which start values were forgotten: all new memory is filled with one byte |
-| `pair.sh`, `pair-game.sh`, `monkey.sh` | two Windows installations of the package under Wine: host, search, join, and build with mouse and keyboard |
+| `pair.sh`, `pair-game.sh`, `monkey.sh` | two Windows installations of the package under Wine: host, search, join, chat, build with mouse and keyboard for as long as wanted, leave, continue together, and play on |
 | `coordinator.sh` | OpenTTD's service for invite codes on this computer, to try them without touching the real one |
 | **Worlds and saved games** | |
 | `worlds.sh`, `new-maps.sh` | what a new world contains, and what the game complains about |
 | `saves.py` | saves every few days and loads every one of them again |
+| `continue.sh`, `first-button.py` | leaves a game and comes back to it with the first button of the main menu: alone, as the host, in Slovak, in Arabic, on a small screen, after two games, with a saved game of somebody else, after the scenario editor |
 | `soak.sh`, `sim.py` | long runs with computer players, with the game checking its own books every month |
 | **Pictures** | |
 | `show.py`, `showcase/` | builds everything the graphics sets draw, side by side, and takes its pictures |
 | `looks.py` | every airport with building tile by tile off and on, compared pixel by pixel |
 | `screen.sh` | the game on a screen that nobody sees, driven by mouse, keyboard and console |
+| `storm.sh` | a storm of windows: they open, move, change their size and close many times a second, look, size and language change, and a mouse clicks everywhere. Does the program live through it? |
+| `speed.sh` | is the light look as fast as the old one? |
+| **When something goes wrong** | |
+| `faults.sh` | every check of the interface that failed in any run and did not end the game. After a round of tests it has to say "none" |
+| `crash.sh` | a crash on purpose in the Windows installation, and all that follows: the window, the report, the zip, the line of the source, the saved world |
+| `read-crash.sh` | reads a crash report, or the zip of `SEND-LOG.cmd`: which line of the source was running, who called it, and what the player did last |
 | **Test programs** | |
-| `hooks.sh`, `hooks/` | builds a program with one of the test hooks in it, and takes the hook out of the source again. Such a program is never handed out. |
+| `hooks.sh`, `hooks/` | builds a program with one of the test hooks in it, and takes the hook out of the source again. Such a program is never handed out. `debug-windows.py` opens any window from the console; [`all-windows.sh`](../icons/tests/all-windows.sh) photographs all of them with it, and lists every text that is hard to read. |

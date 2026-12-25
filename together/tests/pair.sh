@@ -3,7 +3,7 @@
 # (a Wine prefix) and its own screen.
 #   pair.sh start <a|b|hand>     starts it the way the shortcut does: in its own folder; hand is the one of by-hand.sh
 #   pair.sh stop <a|b>           ends that one only
-#   pair.sh do <a|b> <what>...   click X Y | rclick X Y | move X Y | key NAME | type TEXT | wait SECONDS | shot NAME
+#   pair.sh do <a|b> <what>...   click X Y | rclick X Y | move X Y | key NAME | type TEXT | wait SECONDS | shot NAME, or NAME.png for a picture without any loss
 set -uo pipefail
 c=$1; w=$2; shift 2; case $w in a) n=91 ;; b) n=92 ;; hand) n=93 ;; *) exit 2 ;; esac
 D=/opt/px/pair/$w; export DISPLAY=:$n WINEPREFIX=/opt/px/pair/windows-$w WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
@@ -22,7 +22,7 @@ do)
       key) xdotool key "$2"; sleep 0.25; shift 2 ;;
       type) xdotool type --delay 60 "$2"; sleep 0.3; shift 2 ;;
       wait) sleep "$2"; shift 2 ;;
-      shot) import -window root -quality 90 "/opt/px/shots/pair-$2.jpg"; shift 2 ;;
+      shot) f=/opt/px/shots/pair-$2; case $2 in *.png) import -window root "$f" ;; *) import -window root -quality 90 "$f.jpg" ;; esac; shift 2 ;;
       *) echo "unknown: $1"; exit 2 ;;
     esac
   done ;;
