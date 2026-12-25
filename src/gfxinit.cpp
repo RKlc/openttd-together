@@ -23,6 +23,7 @@
 #include "clear_func.h"
 #include "tree_map.h"
 #include "scope.h"
+#include "session_log.h"
 #include "debug.h"
 #include "table/tree_land.h"
 #include "blitter/32bpp_base.hpp"
@@ -316,6 +317,8 @@ static void RealChangeBlitter(std::string_view repl_blitter)
 		/* Failed to switch blitter, let's hope we can return to the old one. */
 		if (BlitterFactory::SelectBlitter(cur_blitter) == nullptr || !VideoDriver::GetInstance()->AfterBlitterChange()) UserError("Failed to reinitialize video driver. Specify a fixed blitter in the config");
 	}
+
+	SessionLog(fmt::format("blitter {} from now on", BlitterFactory::GetCurrentBlitter()->GetName()));
 
 	/* Clear caches that might have sprites for another blitter. */
 	VideoDriver::GetInstance()->ClearSystemSprites();

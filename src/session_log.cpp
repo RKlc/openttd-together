@@ -21,6 +21,7 @@
 #include <array>
 #include <chrono>
 #include <filesystem>
+#include <map>
 #include <mutex>
 
 #include "safeguards.h"
@@ -29,12 +30,14 @@ static constexpr int OLD_SESSION_LOGS = 5; ///< How many logs of earlier session
 static constexpr size_t MAX_SESSION_LOG_SIZE = 2 * 1024 * 1024; ///< A log does not become longer than this, in bytes.
 static constexpr uint MAX_DEBUG_LINES = 200; ///< At most so many debug messages go into one log.
 static constexpr uint MAX_GRAPHICS_LINES = 40; ///< Of those about graphics sets, which can be very many, only so many. They must not take the room of the others.
+static constexpr uint MAX_LINES_OF_A_KIND = 20; ///< Nor must the same message about one tile after the other.
 
 static std::mutex _session_log_mutex; ///< Saving and other threads write into the log as well.
 static std::optional<FileHandle> _session_log; ///< The log, if it could be opened.
 static size_t _session_log_size = 0; ///< How long the log is, in bytes.
 static uint _session_debug_lines = 0; ///< How many debug messages are in the log.
 static uint _session_graphics_lines = 0; ///< How many debug messages about graphics sets are in the log.
+static std::map<std::string, uint, std::less<>> _session_kinds; ///< How many debug messages of each other kind are in the log, by the words they begin with.
 
 /** Holds the log for one thread. If the program crashes while a thread holds it, nobody ever lets go of it: then a line is left out after half a second, for the crash report has to be written. */
 struct SessionLogLock {
@@ -78,14 +81,22 @@ void SessionLog(std::string_view what)
 void SessionLogDebug(std::string_view category, std::string_view what)
 {
 	if (category == "net") return; // These have addresses in them. What the player has to know about the network is shown in a message, and that is in the log.
+	bool last_of_kind = false;
 	{
 		SessionLogLock lock;
 		if (!lock || !_session_log.has_value()) return;
-		const bool graphics = category == "grf" || category == "sprite";
-		if (graphics ? _session_graphics_lines++ >= MAX_GRAPHICS_LINES : _session_debug_lines++ >= MAX_DEBUG_LINES) return;
+		if (category == "grf" || category == "sprite") {
+			if (_session_graphics_lines++ >= MAX_GRAPHICS_LINES) return;
+		} else {
+			if (_session_debug_lines >= MAX_DEBUG_LINES) return;
+			uint &lines = _session_kinds[fmt::format("{} {}", category, what.substr(0, std::min<size_t>(what.find_first_of("0123456789"), 24)))];
+			if (lines >= MAX_LINES_OF_A_KIND) return;
+			last_of_kind = ++lines == MAX_LINES_OF_A_KIND;
+			_session_debug_lines++;
+		}
 	}
 	while (!what.empty() && what.back() == '\n') what.remove_suffix(1);
-	SessionLog(fmt::format("[{}] {}", category, what));
+	SessionLog(fmt::format("[{}] {}{}", category, what, last_of_kind ? " (more of these are left out)" : ""));
 }
 
 /** Begin a new log for this session, next to the settings, and keep those of the last ones. */
