@@ -21,6 +21,8 @@
 #include "settings_type.h"
 #include "querystring_gui.h"
 #include "toolbar_icons.h"
+#include "light_look.h"
+#include "fontcache.h"
 
 #include "table/sprites.h"
 #include "table/strings.h"
@@ -74,7 +76,7 @@ static inline Dimension ScaleGUITrad(const Dimension &dim)
 Dimension GetScaledSpriteSize(SpriteID sprid)
 {
 	Point offset;
-	Dimension d = GetSpriteSize(sprid, &offset, ZoomLevel::Normal);
+	Dimension d = GetTraditionalSpriteSize(sprid, &offset, ZoomLevel::Normal);
 	d.width  -= offset.x;
 	d.height -= offset.y;
 	return ScaleGUITrad(d);
@@ -125,6 +127,18 @@ void SetupWidgetDimensions()
 	WidgetDimensions::scaled.dropdownlist = ScaleGUITrad(WidgetDimensions::unscaled.dropdownlist);
 	WidgetDimensions::scaled.modalpopup   = ScaleGUITrad(WidgetDimensions::unscaled.modalpopup);
 
+	if (HasLightLook()) {
+		/* Without bevels the text needs more room to the line around it. A button is drawn a little smaller than its widget, so that room is added. */
+		const uint8_t side = GetLightLineWidth() + ScaleGUITrad(4);
+		const uint8_t line = ScaleGUITrad(1);
+		const uint8_t button = GetLightLineWidth() + line;
+		WidgetDimensions::scaled.framerect = {side, button, side, button};
+		WidgetDimensions::scaled.dropdowntext = {side, button, side, button};
+		WidgetDimensions::scaled.inset = {side, button, side, button};
+		WidgetDimensions::scaled.matrix = {side, line, side, line};
+		WidgetDimensions::scaled.dropdownlist = ScaleGUITrad(RectPadding{2, 3, 2, 3});
+	}
+
 	WidgetDimensions::scaled.vsep_normal  = ScaleGUITrad(WidgetDimensions::unscaled.vsep_normal);
 	WidgetDimensions::scaled.vsep_wide    = ScaleGUITrad(WidgetDimensions::unscaled.vsep_wide);
 	WidgetDimensions::scaled.hsep_normal  = ScaleGUITrad(WidgetDimensions::unscaled.hsep_normal);
@@ -141,7 +155,7 @@ void SetupWidgetDimensions()
  * @param align Alignment of the object.
  * @return A point containing the position at which to draw.
  */
-static inline Point GetAlignedPosition(const Rect &r, const Dimension &d, Alignment align)
+Point GetAlignedPosition(const Rect &r, const Dimension &d, Alignment align)
 {
 	Point p;
 	/* In case we have a RTL language we swap the alignment. */
@@ -313,6 +327,8 @@ void DrawFrameRect(int left, int top, int right, int bottom, Colours colour, Fra
 {
 	if (flags.Test(FrameFlag::Transparent)) {
 		GfxFillRect(left, top, right, bottom, PALETTE_TO_TRANSPARENT, FillRectMode::Recolour);
+	} else if (HasLightLook()) {
+		DrawLightFrameRect({left, top, right, bottom}, colour, flags);
 	} else {
 		assert(colour < Colours::End);
 
@@ -392,22 +408,40 @@ static std::string_view GetFirstLine(std::string_view text)
 }
 
 /**
- * Draw a button with image and rext.
+ * Get what can be seen of the first letter of a text.
+ * @param text The text. Codes before its first letter are left out.
+ * @param fs Font size of the text.
+ * @return The place of the letter, seen from where the line begins.
+ */
+Rect GetLetterBounds(std::string_view text, FontSize fs)
+{
+	if (FontCache::Get(fs) != nullptr) {
+		for (char32_t letter : Utf8View(text)) {
+			if (!IsPrintable(letter)) continue; // Codes for the colour or the size of what follows.
+			const Sprite *glyph = GetGlyph(fs, letter);
+			return {glyph->x_offs, glyph->y_offs, glyph->x_offs + glyph->width - 1, glyph->y_offs + glyph->height - 1};
+		}
+	}
+	return {0, 0, 0, GetCharacterHeight(fs) - 1};
+}
+
+/**
+ * Draw what is on a button with a picture and a text.
  * @param r       Rectangle of the button.
- * @param colour  Colour of the button.
- * @param clicked Button is clicked.
  * @param img     Image caption.
  * @param text_colour Colour of the text.
- * @param text    Text caption. A second line is written smaller, and only as far as the button has room for it.
+ * @param text    Text caption. A second line is written smaller, and only if the button has room for it.
  * @param align   Alignment of the caption.
  * @param fs      Font size of the text.
  */
-static inline void DrawImageTextButtons(const Rect &r, Colours colour, bool clicked, SpriteID img, TextColour text_colour, const std::string &text, Alignment align, FontSize fs)
+void DrawImageAndText(const Rect &r, SpriteID img, TextColour text_colour, std::string_view text, Alignment align, FontSize fs)
 {
-	DrawFrameRect(r, colour, clicked ? FrameFlag::Lowered : FrameFlags{});
-
 	bool rtl = _current_text_dir == TD_RTL;
-	int image_width = img != 0 ? std::max<int>(GetSquareScaledSpriteSize(img).width, r.Shrink(WidgetDimensions::scaled.framerect).Height()) : 0;
+	const std::string_view first_line = GetFirstLine(text);
+	const bool two_lines = first_line.size() < text.size();
+	/* A button with two lines is higher than those below it, but its text begins where theirs do. */
+	const int image_height = r.Shrink(WidgetDimensions::scaled.framerect).Height() - (two_lines ? ScaleGUITrad(SECOND_LINE_ROOM) : 0);
+	int image_width = img != 0 ? std::max<int>(GetSquareScaledSpriteSize(img).width, image_height) : 0;
 	Rect r_img = r.Shrink(WidgetDimensions::scaled.framerect).WithWidth(image_width, rtl);
 	Rect r_text = r.Shrink(WidgetDimensions::scaled.framerect).Indent(image_width + WidgetDimensions::scaled.hsep_wide, rtl);
 
@@ -416,23 +450,47 @@ static inline void DrawImageTextButtons(const Rect &r, Colours colour, bool clic
 		const uint icon_size = fs == FontSize::Menu ? GetMainMenuIconSize(full_size) : GetIconSizeWithMargin(full_size);
 		DrawSpriteIgnorePadding(GetSharpIcon(img, icon_size), PAL_NONE, r_img, {AlignmentH::Centre, align.v});
 	}
+	if (text.empty()) return;
 
-	if (!text.empty()) {
-		std::string_view first_line = GetFirstLine(text);
-		Dimension d = GetStringBoundingBox(first_line, fs);
-		if (first_line.size() < text.size()) {
-			for (FontSize small_fs : {FontSize::Normal, FontSize::Small}) {
-				const int height = GetCharacterHeight(small_fs);
-				if (static_cast<int>(d.height) + height > r_text.Height()) continue;
-				r_text.top = CentreBounds(r_text.top, r_text.bottom + 1, d.height + height);
-				DrawString(r_text.left, r_text.right, r_text.top + d.height, std::string_view{text}.substr(first_line.size() + 1), text_colour, align, false, small_fs);
-				r_text.bottom = r_text.top + d.height - 1;
-				break;
-			}
+	const Dimension d = GetStringBoundingBox(first_line, fs);
+	if (first_line.size() + 1 < text.size()) {
+		/* Both lines have their places by what can be seen of the letters: the capitals of the one, a gap, the capitals of the other, and the same room above and below them.
+		 * The second line begins right below the first one. */
+		const std::string_view second_line = text.substr(first_line.size() + 1);
+		const Rect capital = GetLetterBounds("H", fs);
+		const int gap = ScaleGUITrad(4);
+		for (FontSize small_fs : {FontSize::MenuDetail, FontSize::Small}) {
+			const Rect small_capital = GetLetterBounds("H", small_fs);
+			if (small_capital.Height() * 4 > capital.Height() * 3) continue;
+			const int height = capital.Height() + gap + small_capital.Height();
+			if (height + 2 * gap > r.Height()) continue;
+
+			const int top = CentreBounds(r.top, r.bottom + 1, height);
+			const int indent = align.h == AlignmentH::Start && !rtl ? GetLetterBounds(first_line, fs).left - GetLetterBounds(second_line, small_fs).left : 0;
+			DrawString(r_text.left, r_text.right, top - capital.top, first_line, text_colour, align, false, fs);
+			DrawString(r_text.left + indent, r_text.right, top + capital.Height() + gap - small_capital.top, second_line, text_colour, align, false, small_fs);
+			return;
 		}
-		Point p = GetAlignedPosition(r_text, d, align);
-		DrawString(r_text.left, r_text.right, p.y, first_line, text_colour, align, false, fs);
 	}
+	Point p = GetAlignedPosition(r_text, d, align);
+	DrawString(r_text.left, r_text.right, p.y, first_line, text_colour, align, false, fs);
+}
+
+/**
+ * Draw a button with image and text.
+ * @param r       Rectangle of the button.
+ * @param colour  Colour of the button.
+ * @param clicked Button is clicked.
+ * @param img     Image caption.
+ * @param text_colour Colour of the text.
+ * @param text    Text caption, see #DrawImageAndText.
+ * @param align   Alignment of the caption.
+ * @param fs      Font size of the text.
+ */
+static inline void DrawImageTextButtons(const Rect &r, Colours colour, bool clicked, SpriteID img, TextColour text_colour, const std::string &text, Alignment align, FontSize fs)
+{
+	DrawFrameRect(r, colour, clicked ? FrameFlag::Lowered : FrameFlags{});
+	DrawImageAndText(r, img, text_colour, text, align, fs);
 }
 
 /**
@@ -554,6 +612,11 @@ static inline void DrawMatrix(const Rect &r, Colours colour, bool clicked, uint3
  */
 static inline void DrawVerticalScrollbar(const Rect &r, Colours colour, bool up_clicked, bool bar_dragged, bool down_clicked, const Scrollbar *scrollbar)
 {
+	if (HasLightLook()) {
+		DrawLightScrollbar(r, colour, false, up_clicked, bar_dragged, down_clicked, HandleScrollbarHittest(scrollbar, r.top, r.bottom, false));
+		return;
+	}
+
 	int height = NWidgetScrollbar::GetVerticalDimension().height;
 
 	/* draw up/down buttons */
@@ -595,6 +658,11 @@ static inline void DrawVerticalScrollbar(const Rect &r, Colours colour, bool up_
  */
 static inline void DrawHorizontalScrollbar(const Rect &r, Colours colour, bool left_clicked, bool bar_dragged, bool right_clicked, const Scrollbar *scrollbar)
 {
+	if (HasLightLook()) {
+		DrawLightScrollbar(r, colour, true, left_clicked, bar_dragged, right_clicked, HandleScrollbarHittest(scrollbar, r.left, r.right, true));
+		return;
+	}
+
 	int width = NWidgetScrollbar::GetHorizontalDimension().width;
 
 	DrawImageButtons(r.WithWidth(width, false), NWID_HSCROLLBAR, colour, left_clicked,  SPR_ARROW_LEFT,  {AlignmentH::Centre, AlignmentV::Middle});
@@ -751,12 +819,13 @@ static inline void DrawResizeBox(const Rect &r, Colours colour, bool at_left, bo
 static inline void DrawCloseBox(const Rect &r, Colours colour)
 {
 	if (colour != Colours::White) DrawFrameRect(r, colour, {});
+	const PaletteID pal = to_underlying(colour != Colours::White ? TextColour::Black : TextColour::Silver) | (1U << PALETTE_TEXT_RECOLOUR);
 	Point offset;
 	Dimension d = GetSpriteSize(SPR_CLOSEBOX, &offset);
 	d.width  -= offset.x;
 	d.height -= offset.y;
-	int s = ScaleSpriteTrad(1); // Offset to account for shadow of SPR_CLOSEBOX.
-	DrawSprite(SPR_CLOSEBOX, to_underlying(colour != Colours::White ? TextColour::Black : TextColour::Silver) | (1U << PALETTE_TEXT_RECOLOUR), CentreBounds(r.left, r.right, d.width - s) - offset.x, CentreBounds(r.top, r.bottom, d.height - s) - offset.y);
+	int s = GetSharpMark(SPR_CLOSEBOX, pal).has_value() ? 0 : ScaleSpriteTrad(1); // Offset to account for shadow of SPR_CLOSEBOX.
+	DrawSprite(SPR_CLOSEBOX, pal, CentreBounds(r.left, r.right, d.width - s) - offset.x, CentreBounds(r.top, r.bottom, d.height - s) - offset.y);
 }
 
 /**
@@ -772,6 +841,15 @@ static inline void DrawCloseBox(const Rect &r, Colours colour)
 void DrawCaption(const Rect &r, Colours colour, Owner owner, TextColour text_colour, std::string_view str, Alignment align, FontSize fs)
 {
 	bool company_owned = owner < MAX_COMPANIES;
+
+	if (HasLightLook()) {
+		const LightShades &shades = GetLightShades(company_owned ? _company_colours[owner] : colour);
+		GfxBlendRect(r, shades.title);
+		AutoRestoreBackup light_ground(_light_ground, shades.title_text != TextColour::White);
+		Dimension d = GetStringBoundingBox(str);
+		DrawString(r.left + WidgetDimensions::scaled.captiontext.left, r.right - WidgetDimensions::scaled.captiontext.left, GetAlignedPosition(r, d, align).y, str, text_colour, align, false, fs);
+		return;
+	}
 
 	DrawFrameRect(r, colour, FrameFlag::BorderOnly);
 	Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
@@ -819,9 +897,11 @@ static inline void DrawButtonDropdown(const Rect &r, Colours colour, bool clicke
  */
 void Window::DrawWidgets() const
 {
+	const bool light = HasLightLook();
+	if (light) DrawLightTitleGround(this);
 	this->nested_root->Draw(this);
 
-	if (this->flags.Test(WindowFlag::WhiteBorder)) {
+	if (!light && this->flags.Test(WindowFlag::WhiteBorder)) { // In the light look the line around the window shows it.
 		DrawFrameRect(0, 0, this->width - 1, this->height - 1, Colours::White, FrameFlag::BorderOnly);
 	}
 
@@ -856,6 +936,7 @@ void Window::DrawSortButton(WidgetID widget, bool descending) const
 
 	/* Sort button uses the same sprites as vertical scrollbar */
 	Dimension dim = NWidgetScrollbar::GetVerticalDimension();
+	if (HasLightLook()) r = GetLightButtonRect(this, r).Shrink(GetLightLineWidth(), 0); // Inside the line around the button.
 
 	DrawSpriteIgnorePadding(descending ? SPR_ARROW_DOWN : SPR_ARROW_UP, PAL_NONE, r.WithWidth(dim.width, _current_text_dir == TD_LTR), {AlignmentH::Centre, AlignmentV::Middle});
 }
@@ -1020,7 +1101,16 @@ void NWidgetBase::ApplyAspectRatio()
 
 void NWidgetBase::AdjustPaddingForZoom()
 {
-	this->padding = ScaleGUITrad(this->uz_padding);
+	/* The usual padding of a panel is another one in the light look. */
+	const RectPadding &usual = WidgetDimensions::unscaled.framerect;
+	const bool is_usual = this->uz_padding.left == usual.left && this->uz_padding.top == usual.top && this->uz_padding.right == usual.right && this->uz_padding.bottom == usual.bottom;
+	this->padding = is_usual ? WidgetDimensions::scaled.framerect : ScaleGUITrad(this->uz_padding);
+
+	/* A text with this padding stands beside a button and has to be as high as that. */
+	if ((this->type == WWT_TEXT || this->type == WWT_LABEL) && this->uz_padding.top == usual.top && this->uz_padding.bottom == usual.bottom) {
+		this->padding.top = WidgetDimensions::scaled.framerect.top;
+		this->padding.bottom = WidgetDimensions::scaled.framerect.bottom;
+	}
 }
 
 /**
@@ -2100,7 +2190,11 @@ void NWidgetMatrix::FillDirtyWidgets(std::vector<NWidgetBase *> &dirty_widgets)
 	this->base_flags.Reset(WidgetBaseFlag::Dirty);
 
 	/* Fill the background. */
-	GfxFillRect(this->GetCurrentRect(), GetColourGradient(this->colour, Shade::Light));
+	if (HasLightLook()) {
+		GfxBlendRect(this->GetCurrentRect(), GetLightShades(this->colour).list);
+	} else {
+		GfxFillRect(this->GetCurrentRect(), GetColourGradient(this->colour, Shade::Light));
+	}
 
 	/* Set up a clipping area for the previews. */
 	bool rtl = _current_text_dir == TD_RTL;
@@ -2350,7 +2444,9 @@ void NWidgetBackground::Draw(const Window *w)
 	const DrawPixelInfo *dpi = _cur_dpi;
 	if (dpi->left > r.right || dpi->left + dpi->width <= r.left || dpi->top > r.bottom || dpi->top + dpi->height <= r.top) return;
 
-	switch (this->type) {
+	const bool light = HasLightLook();
+	if (light) DrawLightBackground(w, this, r, this->type == WWT_PANEL ? std::string{} : GetStringForWidget(w, this));
+	if (!light) switch (this->type) {
 		case WWT_PANEL:
 			DrawFrameRect(r, this->colour, this->IsLowered() ? FrameFlag::Lowered : FrameFlags{});
 			break;
@@ -2370,7 +2466,9 @@ void NWidgetBackground::Draw(const Window *w)
 	if (this->index >= 0) w->DrawWidget(r, this->index);
 	if (this->child != nullptr) this->child->Draw(w);
 
-	if (this->IsDisabled()) {
+	if (this->IsDisabled() && light) {
+		DrawLightDisabledWidget(w, r, this->colour);
+	} else if (this->IsDisabled()) {
 		GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(this->colour, Shade::Darker), FillRectMode::Checker);
 	}
 
@@ -2654,7 +2752,9 @@ void NWidgetScrollbar::Draw(const Window *w)
 		DrawVerticalScrollbar(r, this->colour, up_lowered, middle_lowered, down_lowered, this);
 	}
 
-	if (this->IsDisabled()) {
+	if (this->IsDisabled() && HasLightLook()) {
+		DrawLightDisabled(r, this->colour);
+	} else if (this->IsDisabled()) {
 		GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(this->colour, Shade::Darker), FillRectMode::Checker);
 	}
 
@@ -2937,6 +3037,7 @@ void NWidgetLeaf::SetupSmallestSize(Window *w)
 			if (this->type == WWT_IMGBTN_2) d2 = maxdim(d2, GetScaledSpriteSize(this->widget_data.sprite + 1));
 			d2.width += padding.width;
 			d2.height += padding.height;
+			if (auto picture = GetLightPictureButtonSize(this->widget_data.sprite); picture.has_value()) d2 = *picture;
 			size = maxdim(size, d2);
 			break;
 		}
@@ -3018,6 +3119,32 @@ void NWidgetLeaf::SetupSmallestSize(Window *w)
 	this->ApplyAspectRatio();
 }
 
+/**
+ * Does a widget show the text it was given?
+ * @param type The type of the widget.
+ * @return \c false if it shows something else, or if its window writes on it.
+ */
+static bool HasText(WidgetType type)
+{
+	switch (type) {
+		case WWT_TEXTBTN:
+		case WWT_PUSHTXTBTN:
+		case WWT_TEXTBTN_2:
+		case WWT_IMGTEXTBTN:
+		case WWT_PUSHIMGTEXTBTN:
+		case WWT_LABEL:
+		case WWT_TEXT:
+		case WWT_CAPTION:
+		case WWT_DROPDOWN:
+		case NWID_BUTTON_DROPDOWN:
+		case NWID_PUSHBUTTON_DROPDOWN:
+			return true;
+
+		default:
+			return false;
+	}
+}
+
 void NWidgetLeaf::Draw(const Window *w)
 {
 	if (this->IsOutsideDrawArea()) return;
@@ -3038,7 +3165,9 @@ void NWidgetLeaf::Draw(const Window *w)
 	Rect r = this->GetCurrentRect();
 
 	bool clicked = this->IsLowered();
-	switch (this->type) {
+	const bool light = HasLightLook();
+	if (light) DrawLightWidget(w, this, r, HasText(this->type) ? GetStringForWidget(w, this, (type & WWT_MASK) == WWT_TEXTBTN_2 && clicked) : std::string{});
+	if (!light) switch (this->type) {
 		case WWT_EMPTY:
 			/* WWT_EMPTY used as a spacer indicates a potential design issue. */
 			if (this->index == -1 && _draw_widget_outlines) {
@@ -3150,7 +3279,9 @@ void NWidgetLeaf::Draw(const Window *w)
 	}
 	if (this->index >= 0) w->DrawWidget(r, this->index);
 
-	if (this->IsDisabled() && this->type != WWT_BOOLBTN) {
+	if (this->IsDisabled() && this->type != WWT_BOOLBTN && light) {
+		DrawLightDisabledWidget(w, r, this->colour);
+	} else if (this->IsDisabled() && this->type != WWT_BOOLBTN) {
 		/* WWT_BOOLBTN is excluded as it draws its own disabled state. */
 		GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(this->colour, Shade::Darker), FillRectMode::Checker);
 	}

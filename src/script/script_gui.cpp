@@ -26,6 +26,7 @@
 #include "../command_func.h"
 #include "../misc_cmd.h"
 #include "../strings_func.h"
+#include "../light_look.h"
 #include "../core/backup_type.hpp"
 #include "../core/string_consumer.hpp"
 
@@ -131,6 +132,7 @@ struct ScriptListWindow : public Window {
 				Rect tr = r.Shrink(WidgetDimensions::scaled.matrix);
 				/* First AI in the list is hardcoded to random */
 				if (this->vscroll->IsVisible(0)) {
+					if (this->selected == -1) DrawChosenLine(tr.left, tr.right, tr.top);
 					DrawString(tr, this->slot == OWNER_DEITY ? STR_AI_CONFIG_NONE : STR_AI_CONFIG_RANDOM_AI, this->selected == -1 ? TextColour::White : TextColour::Orange);
 					tr.top += this->line_height;
 				}
@@ -138,6 +140,7 @@ struct ScriptListWindow : public Window {
 				for (const auto &item : *this->info_list) {
 					i++;
 					if (this->vscroll->IsVisible(i)) {
+						if (this->selected == i - 1) DrawChosenLine(tr.left, tr.right, tr.top);
 						DrawString(tr, this->show_all ? GetString(STR_AI_CONFIG_NAME_VERSION, item.second->GetName(), item.second->GetVersion()) : item.second->GetName(), (this->selected == i - 1) ? TextColour::White : TextColour::Orange);
 						tr.top += this->line_height;
 					}
@@ -914,7 +917,7 @@ struct ScriptDebugWindow : public Window {
 			/* Check if the current line should be highlighted */
 			if (std::distance(std::begin(log), it) == this->highlight_row) {
 				fr.bottom = fr.top + this->resize.step_height - 1;
-				GfxFillRect(fr, PC_BLACK);
+				DrawChosenRow(fr, PC_BLACK);
 				if (colour == TextColour::Black) colour = TextColour::White; // Make black text readable by inverting it to white.
 			}
 

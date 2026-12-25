@@ -121,6 +121,26 @@ public:
 	virtual void DarkenRect(void *dst, int width, int height, uint8_t nom) {}
 
 	/**
+	 * Lay a colour of 32 bits over a rectangle of the screen. The colour is there to stay: palette animation leaves these pixels alone.
+	 * @param video The destination pointer (video-buffer), top-left of the rectangle.
+	 * @param width The width of the rectangle.
+	 * @param height The height of the rectangle.
+	 * @param colour The colour. Its alpha says how much of it there is to see.
+	 * @param coverage How much of each pixel is covered, from 0 to 255, or \c nullptr if all of them are covered.
+	 * @param pitch The number of bytes from one row of the coverage to the next one.
+	 */
+	virtual void BlendRect(void *video, int width, int height, Colour colour, const uint8_t *coverage, int pitch) = 0;
+
+	/**
+	 * Get the colour that a pixel of the screen shows now.
+	 * @param video The pointer (video-buffer).
+	 * @param x The x position within video-buffer.
+	 * @param y The y position within video-buffer.
+	 * @return The colour.
+	 */
+	virtual Colour GetPixel32(const void *video, int x, int y) = 0;
+
+	/**
 	 * Move the destination pointer the requested amount x and y, keeping in mind
 	 *  any pitch and bpp of the renderer.
 	 * @param video The destination pointer (video-buffer) to scroll.

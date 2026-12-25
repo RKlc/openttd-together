@@ -34,6 +34,7 @@
 #include "../debug.h"
 #include "../blitter/factory.hpp"
 #include "../zoom_func.h"
+#include "../toolbar_icons.h"
 #include "../core/string_consumer.hpp"
 #include <array>
 #include <numeric>
@@ -1108,10 +1109,11 @@ void OpenGLBackend::DrawMouseCursor()
 		if (this->cursor_cache.Contains(cs.image.sprite)) {
 			const OpenGLSprite *spr = this->cursor_cache.Get(cs.image.sprite).get();
 
+			const ZoomLevel zoom = GetIconZoom(cs.image.sprite);
 			this->RenderOglSprite(spr, cs.image.pal,
-					this->cursor_pos.x + cs.pos.x + UnScaleByZoom(spr->x_offs, _gui_zoom),
-					this->cursor_pos.y + cs.pos.y + UnScaleByZoom(spr->y_offs, _gui_zoom),
-					_gui_zoom);
+					this->cursor_pos.x + cs.pos.x + UnScaleByZoom(spr->x_offs, zoom),
+					this->cursor_pos.y + cs.pos.y + UnScaleByZoom(spr->y_offs, zoom),
+					zoom);
 		}
 	}
 }
@@ -1138,7 +1140,7 @@ void OpenGLBackend::PopulateCursorCache()
 	this->cursor_in_window = _cursor.in_window;
 
 	this->cursor_sprites.clear();
-	for (const auto &sc : _cursor.sprites) {
+	for (const auto &sc : GetSharpPointer(_cursor.sprites)) {
 		this->cursor_sprites.emplace_back(sc);
 
 		if (!this->cursor_cache.Contains(sc.image.sprite)) {

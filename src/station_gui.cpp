@@ -21,6 +21,7 @@
 #include "station_gui.h"
 #include "rail_platform_geometry.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "string_func.h"
 #include "window_func.h"
 #include "viewport_func.h"
@@ -267,6 +268,30 @@ void CheckRedrawRoadWaypointCoverage(Window *w)
 }
 
 /**
+ * Get the colour that says whether a rating is good.
+ * @param rating The rating, from 0 to 255.
+ * @return Green, amber or red.
+ */
+static Colour GetRatingColour(uint8_t rating)
+{
+	if (rating >= 153) return {63, 156, 70};
+	if (rating >= 90) return {224, 162, 28};
+	return {208, 67, 47};
+}
+
+/**
+ * Draw a rating as a bar.
+ * @param r The place for the bar.
+ * @param rating The rating, from 0 to 255.
+ */
+static void DrawRatingBar(const Rect &r, uint8_t rating)
+{
+	const int radius = r.Height() / 2;
+	DrawRoundedRect(r, GetLightShades(Colours::Grey).track, radius);
+	DrawRoundedRect(r.WithWidth(std::max(2 * radius, r.Width() * rating / 0xFF), _current_text_dir == TD_RTL), GetRatingColour(rating), radius);
+}
+
+/**
  * Draw small boxes of cargo amount and ratings data at the given
  * coordinates. If amount exceeds 576 units, it is shown 'full', same
  * goes for the rating: at above 90% orso (224) it is also 'full'
@@ -293,6 +318,21 @@ static void StationsWndShowStationRating(int left, int right, int y, CargoType c
 	uint w = std::min(amount + 5, units_full) * width / units_full;
 
 	int height = GetCharacterHeight(FontSize::Small) + padding - 1;
+
+	if (HasLightLook()) {
+		/* A pale field in the colour of the cargo, fuller the more of it waits, and below it a bar for the rating. */
+		static constexpr Colour WHITE{255, 255, 255};
+		const Colour cargo_colour = _cur_palette.palette[colour.p];
+		const Rect field{left, y, right - 1, y + height};
+		DrawRoundedRect(field, MixColours(cargo_colour, WHITE, 74), padding);
+		DrawRoundedRect(field.WithWidth(std::max<int>(w, 2 * padding), false), MixColours(cargo_colour, WHITE, 40), padding);
+		DrawString(left + padding, right, y, cs->abbrev, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle}, false, FontSize::Small);
+
+		const Rect bar = field.WithY(y + height + padding + 1, y + height + 2 * padding);
+		GfxBlendRect(bar, GetLightShades(Colours::Grey).track);
+		GfxBlendRect(bar.WithWidth(std::min<uint>(rating, rating_full) * bar.Width() / rating_full, false), GetRatingColour(rating));
+		return;
+	}
 
 	if (amount > 30) {
 		/* Draw total cargo (limited) on station */
@@ -2579,7 +2619,7 @@ struct StationViewWindow : public Window {
 					int x = DrawString(rating_rect, cs->name, TextColour::White);
 					if (x != 0) {
 						int line_y = rating_rect.top + (GetCharacterHeight(FontSize::Normal) / 2) - 1;
-						GfxDrawLine(rating_rect.left, line_y, x, line_y, PC_WHITE, 1);
+						GfxDrawLine(rating_rect.left, line_y, x, line_y, HasLightLook() ? PC_BLACK : PC_WHITE, 1);
 					}
 					tr.top += GetCharacterHeight(FontSize::Normal);
 				}
@@ -2596,7 +2636,12 @@ struct StationViewWindow : public Window {
 					ToPercent8(ge->rating)));
 			if (!ge->IsSupplyAllowed() && x != 0) {
 				int line_y = rating_rect.top + (GetCharacterHeight(FontSize::Normal) / 2) - 1;
-				GfxDrawLine(rating_rect.left, line_y, x, line_y, PC_WHITE, 1);
+				GfxDrawLine(rating_rect.left, line_y, x, line_y, HasLightLook() ? PC_BLACK : PC_WHITE, 1);
+			}
+			if (HasLightLook()) {
+				/* The rating once more as a bar, if there is room for it. */
+				const Rect bar = rating_rect.WithHeight(GetCharacterHeight(FontSize::Normal)).WithWidth(ScaleGUITrad(48), !rtl).CentreToHeight(ScaleGUITrad(5));
+				if (rtl ? x > bar.right + WidgetDimensions::scaled.hsep_wide : x < bar.left - WidgetDimensions::scaled.hsep_wide) DrawRatingBar(bar, ge->rating);
 			}
 			tr.top += GetCharacterHeight(FontSize::Normal);
 		}
@@ -4135,8 +4180,13 @@ struct TicketQueryWindow : Window {
 					area.left + area.Width() * bounds[col + 1] / 100 - pad, y, value,
 					ExtendedTextColour{colour, {ExtendedTextColourFlag::NoShade}});
 		};
-		GfxFillRect(area, GREY_SCALE(14));
-		GfxFillRect(area.WithHeight(HeaderHeight()), Shade(Shade::Dark));
+		if (HasLightLook()) {
+			DrawListGround(r.Shrink(WidgetDimensions::scaled.bevel), {});
+			GfxBlendRect(area.WithHeight(HeaderHeight()), GetLightShades(CompanyColour()).row_line);
+		} else {
+			GfxFillRect(area, GREY_SCALE(14));
+			GfxFillRect(area.WithHeight(HeaderHeight()), Shade(Shade::Dark));
+		}
 		constexpr StringID headers[] = {STR_TQ_SERVICE, STR_TQ_STATIONS, STR_TQ_TIMES, STR_TQ_ELAPSED, STR_TQ_STOCK, STR_TQ_FARE};
 		for (size_t col = 0; col < std::size(headers); ++col) cell(col, area.top + ScaleGUITrad(2), GetString(headers[col]), PC_WHITE);
 
@@ -4147,7 +4197,11 @@ struct TicketQueryWindow : Window {
 			const auto &o = offers[line.offer];
 			const Rect row = area.WithY(y, y + RowHeight() - 1);
 			if (line.detail != 0) {
-				GfxFillRect(row, Shade(Shade::Lighterest));
+				if (HasLightLook()) {
+					GfxBlendRect(row, GetLightShades(CompanyColour()).ground);
+				} else {
+					GfxFillRect(row, Shade(Shade::Lighterest));
+				}
 				const auto &detail = o.detail[line.detail - 1];
 				int text_left = row.left + 3 * pad;
 				const int title_y = y + (detail.journey.empty() ? (RowHeight() - line_height) / 2 : ScaleGUITrad(2));

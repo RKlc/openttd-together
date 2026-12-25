@@ -35,8 +35,10 @@ protected:
 	int height = 0; ///< The height of the font.
 	int ascender = 0; ///< The ascender value of the font.
 	int descender = 0; ///< The descender value of the font.
+	int line_room = 0; ///< The room above and below the letters that a line gets in the light look. It is a part of the height and of the ascender.
 
 	FontCache(FontSize fs) : fs(fs) {}
+	void SetLineRoom();
 	static void Register(std::unique_ptr<FontCache> &&fc);
 
 public:
@@ -70,6 +72,12 @@ public:
 	 * @return The height of the font.
 	 */
 	inline int GetHeight() const { return this->height; }
+
+	/**
+	 * Get the height that the font itself has, without the room that a line gets in the light look.
+	 * @return The height of the letters.
+	 */
+	inline int GetLetterHeight() const { return this->height - 2 * this->line_room; }
 
 	/**
 	 * Get the ascender value of the font.
@@ -226,6 +234,8 @@ inline FontCacheSubSetting *GetFontCacheSubSetting(FontSize fs)
 		case FontSize::Large: return &_fcsettings.large;
 		case FontSize::Monospace: return &_fcsettings.mono;
 		case FontSize::Menu: return &_fcsettings.menu;
+		case FontSize::MenuTitle: // The normal font, only in another size.
+		case FontSize::MenuDetail: return &_fcsettings.medium;
 	}
 }
 

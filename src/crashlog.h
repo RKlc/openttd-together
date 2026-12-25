@@ -206,6 +206,7 @@ public:
 	static void AfterCrashLogCleanup();
 
 	inline const char *GetMessage() const { return this->message; }
+	inline const char *GetErrorMessage() const { return this->message; } ///< The same, by a name that the headers of Windows do not take for one of their own functions.
 
 	static const char *GetAbortCrashlogReason();
 

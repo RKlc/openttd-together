@@ -146,7 +146,7 @@ static HFONT HFontFromFont(Font *font)
 	if (font->fc->GetOSHandle() != nullptr) return CreateFontIndirect(reinterpret_cast<PLOGFONT>(const_cast<void *>(font->fc->GetOSHandle())));
 
 	LOGFONT logfont{};
-	logfont.lfHeight = font->fc->GetHeight();
+	logfont.lfHeight = font->fc->GetLetterHeight();
 	logfont.lfWeight = FW_NORMAL;
 	logfont.lfCharSet = DEFAULT_CHARSET;
 	convert_to_fs(font->fc->GetFontName(), logfont.lfFaceName);

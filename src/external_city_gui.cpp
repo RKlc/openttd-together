@@ -12,6 +12,7 @@
 #include "window_gui.h"
 #include "window_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "dropdown_func.h"
 #include "querystring_gui.h"
 #include "settings_type.h"
@@ -283,6 +284,7 @@ struct ExternalCityWindow : Window {
  void DrawWidget(const Rect &rect, WidgetID widget) const override {
   if (widget != EC_OVERVIEW) return;
   GfxFillRect(rect.Shrink(2), PC_BLACK);
+  AutoRestoreBackup light_ground(_light_ground, false); // The map is black in the light look as well.
   for (uint e = 0; e < 4; ++e) {
    auto side = DiagDirection(e); auto a = BoundaryOverviewPoint(rect, side, 0), b = BoundaryOverviewPoint(rect, side, GetExternalBoundaryLength(side));
    GfxDrawLine(a.x, a.y, b.x, b.y, PC_DARK_GREY, 5);

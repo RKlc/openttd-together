@@ -26,6 +26,7 @@
 #include "settings_func.h"
 #include "spritecache.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "table/sprites.h"
 #include "table/strings.h"
 #include "textbuf_gui.h"
@@ -353,9 +354,11 @@ public:
 		this->BuildGroupList();
 		this->BuildTemplateGuiList();
 
-		/* sets the colour of that art thing */
-		this->GetWidget<NWidgetCore>(TRW_WIDGET_TRAIN_FLUFF_LEFT)->colour  = _company_colours[_local_company];
-		this->GetWidget<NWidgetCore>(TRW_WIDGET_TRAIN_FLUFF_RIGHT)->colour = _company_colours[_local_company];
+		/* sets the colour of that art thing, unless the title bar has it already */
+		if (!HasLightLook()) {
+			this->GetWidget<NWidgetCore>(TRW_WIDGET_TRAIN_FLUFF_LEFT)->colour  = _company_colours[_local_company];
+			this->GetWidget<NWidgetCore>(TRW_WIDGET_TRAIN_FLUFF_RIGHT)->colour = _company_colours[_local_company];
+		}
 
 		/* Show the selected railtype in the pulldown menu */
 		this->GetWidget<NWidgetCore>(TRW_WIDGET_TRAIN_RAILTYPE_DROPDOWN)->SetString(
@@ -717,6 +720,7 @@ public:
 			const int offset = (rtl ? -(int)this->fold_sprite_dim.width : (int)this->fold_sprite_dim.width) / 2;
 			const int level_width = rtl ? -WidgetDimensions::scaled.hsep_indent : WidgetDimensions::scaled.hsep_indent;
 			const PixelColour linecolour = GetColourGradient(Colours::Orange, Shade::Normal);
+			if (g_id == this->selected_group) DrawChosenRow({r.left + 1, y, r.right - 1, y + (int)this->top_matrix_step_height - 1});
 
 			if (it->indent > 0) {
 				/* Draw tree continuation lines. */
@@ -808,7 +812,7 @@ public:
 
 			/* Fill the background of the current cell in a darker tone for the currently selected template */
 			if (this->selected_template_index == (int32_t) i) {
-				GfxFillRect(r.left + 1, y, r.right, y + this->bottom_matrix_item_size, GetColourGradient(Colours::Grey, Shade::Dark));
+				DrawChosenRow({r.left + 1, y, r.right, y + (int)this->bottom_matrix_item_size}, GetColourGradient(Colours::Grey, Shade::Dark));
 			}
 
 			/* Draw the template */

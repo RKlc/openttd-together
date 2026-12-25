@@ -9,6 +9,7 @@
 
 #include "../stdafx.h"
 #include "../strings_func.h"
+#include "../light_look.h"
 #include "../date_func.h"
 #include "../fios.h"
 #include "network_client.h"
@@ -546,7 +547,7 @@ protected:
 		/* show highlighted item with a different colour */
 		if (highlight) {
 			Rect r = {std::min(name.left, info.left), y, std::max(name.right, info.right), y + (int)this->resize.step_height - 1};
-			GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), PC_GREY);
+			DrawChosenRow(r.Shrink(WidgetDimensions::scaled.bevel), PC_GREY);
 		}
 
 		/* Offset to vertically position text. */
@@ -826,7 +827,7 @@ public:
 
 		/* Draw the right menu */
 		/* Create the nice darker rectangle at the details top */
-		GfxFillRect(r.WithHeight(header_height).Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(Colours::LightBlue, Shade::Normal));
+		DrawHeadingGround(r.WithHeight(header_height), Colours::LightBlue, Shade::Normal);
 		hr.top = DrawStringMultiLine(hr, header_msg, TextColour::FromString, AlignmentH::Centre);
 		if (sel == nullptr) return;
 
@@ -2214,7 +2215,7 @@ public:
 
 				if (this->hover_index >= 0) {
 					Rect br = r.WithHeight(this->line_height).Translate(0, this->hover_index * this->line_height);
-					GfxFillRect(br.Shrink(WidgetDimensions::scaled.bevel), GREY_SCALE(9));
+					DrawChosenRow(br.Shrink(WidgetDimensions::scaled.bevel), GREY_SCALE(9));
 				}
 
 				auto [first, last] = this->vscroll->GetVisibleRangeIterators(this->buttons);
@@ -2275,8 +2276,7 @@ struct NetworkJoinStatusWindow : Window {
 		switch (widget) {
 			case WID_NJS_PROGRESS_BAR: {
 				/* Draw the % complete with a bar and a text */
-				DrawFrameRect(r, Colours::Grey, {FrameFlag::BorderOnly, FrameFlag::Lowered});
-				Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+				const Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
 				uint8_t progress; // used for progress bar
 				switch (_network_join_status) {
 					case NetworkJoinStatus::Connecting:
@@ -2297,7 +2297,7 @@ struct NetworkJoinStatusWindow : Window {
 						progress = 15 + _network_join_bytes * (100 - 15) / _network_join_bytes_total;
 						break;
 				}
-				DrawFrameRect(ir.WithWidth(ir.Width() * progress / 100, _current_text_dir == TD_RTL), Colours::Mauve, {});
+				DrawProgressBar(r, progress);
 				DrawString(ir.left, ir.right, CentreBounds(ir.top, ir.bottom, GetCharacterHeight(FontSize::Normal)), STR_NETWORK_CONNECTING_1 + to_underlying(_network_join_status), TextColour::FromString, AlignmentH::Centre);
 				break;
 			}

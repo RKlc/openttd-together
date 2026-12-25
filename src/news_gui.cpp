@@ -11,6 +11,7 @@
 #include "gui.h"
 #include "viewport_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "date_func.h"
 #include "vehicle_base.h"

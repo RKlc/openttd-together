@@ -28,6 +28,7 @@
 #include "zoom_func.h"
 #include "textbuf_gui.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "string_func.h"
 #include "settings_gui.h"
 #include "openttd.h"
@@ -445,7 +446,7 @@ public:
 
 			case WID_OL_ALL: {
 				/* Highlighted like a list row while it is the drop target. */
-				if (this->drag_root) GfxFillRect(r.left + 1, r.top, r.right, r.bottom, PC_LIGHT_BLUE);
+				if (this->drag_root) DrawChosenRow({r.left + 1, r.top, r.right, r.bottom}, PC_LIGHT_BLUE);
 				const Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
 				DrawString(ir.left, ir.right, ir.top + (r.Height() - GetCharacterHeight(FontSize::Normal)) / 2, STR_ORDER_LIST_ALL_SCHEDULES, TextColour::White);
 				break;
@@ -468,7 +469,7 @@ public:
 				for (int32_t i = this->vscroll->GetPosition(); this->vscroll->IsVisible(i) && i < this->vscroll->GetCount(); i++) {
 					OrderListID id = this->list[i];
 
-					if (i == this->selected || id == this->drag_target) GfxFillRect(r.left + 1, y, r.right, y + this->resize.step_height, id == this->drag_target ? PC_LIGHT_BLUE : PC_DARK_GREY);
+					if (i == this->selected || id == this->drag_target) DrawChosenRow({r.left + 1, (int)y, r.right, (int)(y + this->resize.step_height)}, id == this->drag_target ? PC_LIGHT_BLUE : PC_DARK_GREY);
 
 					if (OrderList::IsValidID(id)) {
 						const OrderList *ol = OrderList::Get(id);
@@ -476,7 +477,7 @@ public:
 						Rect br{(int) btn_left, (int) y + ((int) this->resize.step_height - SETTING_BUTTON_HEIGHT) / 2,
 								(int) btn_left + SETTING_BUTTON_WIDTH - 1, (int) y + ((int) this->resize.step_height + SETTING_BUTTON_HEIGHT) / 2 - 1};
 						if (!ol->IsScheduleGroup()) {
-							DrawFrameRect(br, Company::IsValidID(ol->GetCompany()) ? _company_colours[ol->GetCompany()] : Colours::Grey, {});
+							DrawColourPatch(br, Company::IsValidID(ol->GetCompany()) ? _company_colours[ol->GetCompany()] : Colours::Grey);
 							DrawSprite(SPR_RENAME, PAL_NONE, CentreBounds(br.left, br.right, this->edit_btn_spr_dim.width), CentreBounds(br.top, br.bottom, this->edit_btn_spr_dim.height));
 						}
 

@@ -27,6 +27,7 @@
 #include "waypoint_cmd.h"
 #include "texteff.hpp"
 #include "strings_func.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "querystring_gui.h"
 #include "core/geometry_func.hpp"
@@ -764,8 +765,12 @@ struct TooltipsWindow : public Window
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		if (widget != WID_TT_BACKGROUND) return;
-		GfxFillRect(r, PC_BLACK);
-		GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), PC_LIGHT_YELLOW);
+		if (HasLightLook()) {
+			GfxBlendRect(r, {255, 250, 226}); // The line around it is that of the window.
+		} else {
+			GfxFillRect(r, PC_BLACK);
+			GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), PC_LIGHT_YELLOW);
+		}
 
 		DrawStringMultiLine(r.Shrink(WidgetDimensions::scaled.framerect).Shrink(WidgetDimensions::scaled.fullbevel), this->text.GetDecodedString(), TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
 	}
@@ -870,12 +875,20 @@ void QueryString::DrawEditBox(const Window *w, WidgetID wid) const
 	Rect cr = r.WithWidth(clearbtn_width, !rtl);
 	Rect fr = r.Indent(clearbtn_width, !rtl);
 
-	DrawFrameRect(cr, wi->colour, wi->IsLowered() ? FrameFlag::Lowered : FrameFlags{});
+	if (HasLightLook()) {
+		/* White paper to write on. The button at its end is a part of it. */
+		const LightShades &shades = GetLightShades(wi->colour);
+		DrawRoundedBox(r.Shrink(GetLightHairWidth()), LIGHT_PAPER, w->IsWidgetGloballyFocused(wid) ? shades.pressed_line : shades.button_line, GetLightHairWidth(), GetLightButtonRadius());
+	} else {
+		DrawFrameRect(cr, wi->colour, wi->IsLowered() ? FrameFlag::Lowered : FrameFlags{});
+	}
 	DrawSpriteIgnorePadding(rtl ? SPR_IMG_DELETE_RIGHT : SPR_IMG_DELETE_LEFT, PAL_NONE, cr, {AlignmentH::Centre, AlignmentV::Middle});
 	if (this->text.GetText().empty()) GfxFillRect(cr.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(wi->colour, Shade::Darker), FillRectMode::Checker);
 
-	DrawFrameRect(fr, wi->colour, {FrameFlag::Lowered, FrameFlag::Darkened});
-	GfxFillRect(fr.Shrink(WidgetDimensions::scaled.bevel), PC_BLACK);
+	if (!HasLightLook()) {
+		DrawFrameRect(fr, wi->colour, {FrameFlag::Lowered, FrameFlag::Darkened});
+		GfxFillRect(fr.Shrink(WidgetDimensions::scaled.bevel), PC_BLACK);
+	}
 
 	fr = fr.Shrink(WidgetDimensions::scaled.framerect);
 	/* Limit the drawing of the string inside the widget boundaries */
@@ -893,9 +906,16 @@ void QueryString::DrawEditBox(const Window *w, WidgetID wid) const
 	fr = ScrollEditBoxTextRect(fr, *tb);
 
 	/* If we have a marked area, draw a background highlight. */
-	if (tb->marklength != 0) GfxFillRect(fr.left + tb->markxoffs, fr.top, fr.left + tb->markxoffs + tb->marklength - 1, fr.bottom, PC_GREY);
+	if (tb->marklength != 0) {
+		const Rect mark = fr.WithX(fr.left + tb->markxoffs, fr.left + tb->markxoffs + tb->marklength - 1);
+		if (HasLightLook()) {
+			GfxBlendRect(mark, LIGHT_GOLD);
+		} else {
+			GfxFillRect(mark, PC_GREY);
+		}
+	}
 
-	DrawString(fr.left, fr.right, CentreBounds(fr.top, fr.bottom, GetCharacterHeight(FontSize::Normal)), tb->GetText(), TextColour::Yellow);
+	DrawString(fr.left, fr.right, CentreBounds(fr.top, fr.bottom, GetCharacterHeight(FontSize::Normal)), tb->GetText(), HasLightLook() ? TextColour::Black : TextColour::Yellow);
 	bool focussed = w->IsWidgetGloballyFocused(wid) || IsOSKOpenedFor(w, wid);
 	if (focussed && tb->caret) {
 		int caret_width = GetCaretWidth();

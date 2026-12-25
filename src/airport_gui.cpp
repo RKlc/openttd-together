@@ -17,6 +17,7 @@
 #include "sound_func.h"
 #include "window_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "table/strings.h"
 #include "viewport_func.h"
 #include "company_func.h"
@@ -268,7 +269,7 @@ struct BuildAirToolbarWindow : Window {
 
 		if (this->last_user_action == WID_AT_RUNWAY_LANDING ||
 				this->last_user_action == WID_AT_RUNWAY_NO_LANDING) {
-			SetObjectToPlace(GetAirTypeInfo(_cur_airtype)->cursor.build_hangar, PAL_NONE, _remove_button_clicked ? HT_SPECIAL : HT_RECT, this->window_class, this->window_number);
+			SetObjectToPlace(GetButtonPicture(ToolbarIcon::Hangar, GetAirTypeInfo(_cur_airtype)->cursor.build_hangar), PAL_NONE, _remove_button_clicked ? HT_SPECIAL : HT_RECT, this->window_class, this->window_number);
 			this->LowerWidget(this->last_user_action);
 			this->SetWidgetLoweredState(WID_AT_REMOVE, _remove_button_clicked);
 		}
@@ -302,13 +303,13 @@ struct BuildAirToolbarWindow : Window {
 	{
 		switch (widget) {
 			case WID_AT_BUILD_TILE:
-				HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.add_airport_tiles, HT_RECT);
+				HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::AirTile, GetAirTypeInfo(_cur_airtype)->cursor.add_airport_tiles), HT_RECT);
 				this->last_user_action = widget;
 				break;
 
 			case WID_AT_TRACKS:
 				_airport_tile_type = ATT_SIMPLE_TRACK;
-				HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.build_track_tile, HT_RAIL);
+				HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::AirTracks, GetAirTypeInfo(_cur_airtype)->cursor.build_track_tile), HT_RAIL);
 				this->last_user_action = widget;
 				break;
 
@@ -329,13 +330,13 @@ struct BuildAirToolbarWindow : Window {
 				break;
 
 			case WID_AT_CONVERT:
-				HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.change_airtype, HT_RECT);
+				HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::AirConvert, GetAirTypeInfo(_cur_airtype)->cursor.change_airtype), HT_RECT);
 				this->last_user_action = widget;
 				break;
 
 			case WID_AT_INFRASTRUCTURE_CATCH:
 				_airport_tile_type = ATT_INFRASTRUCTURE_WITH_CATCH;
-				if (HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.build_catchment_infra, HT_RECT | HT_DIAGONAL)) {
+				if (HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::AirInfra, GetAirTypeInfo(_cur_airtype)->cursor.build_catchment_infra), HT_RECT | HT_DIAGONAL)) {
 					ShowAirportInfraWithCatchPicker(this);
 				}
 				this->last_user_action = widget;
@@ -343,7 +344,7 @@ struct BuildAirToolbarWindow : Window {
 
 			case WID_AT_INFRASTRUCTURE_NO_CATCH:
 				_airport_tile_type = ATT_INFRASTRUCTURE_NO_CATCH;
-				if (HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.build_noncatchment_infra, HT_RECT | HT_DIAGONAL)) {
+				if (HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::AirInfraNo, GetAirTypeInfo(_cur_airtype)->cursor.build_noncatchment_infra), HT_RECT | HT_DIAGONAL)) {
 					ShowAirportInfraNoCatchPicker(this);
 				}
 				this->last_user_action = widget;
@@ -351,19 +352,19 @@ struct BuildAirToolbarWindow : Window {
 
 			case WID_AT_APRON:
 				_airport_tile_type = ATT_APRON_NORMAL;
-				HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.build_apron, HT_RECT | HT_DIAGONAL);
+				HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::Apron, GetAirTypeInfo(_cur_airtype)->cursor.build_apron), HT_RECT | HT_DIAGONAL);
 				this->last_user_action = widget;
 				break;
 
 			case WID_AT_HELIPAD:
 				_airport_tile_type = ATT_APRON_HELIPAD;
-				HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.build_helipad, HT_RECT | HT_DIAGONAL);
+				HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::Helipad, GetAirTypeInfo(_cur_airtype)->cursor.build_helipad), HT_RECT | HT_DIAGONAL);
 				this->last_user_action = widget;
 				break;
 
 			case WID_AT_HELIPORT:
 				_airport_tile_type = ATT_APRON_HELIPORT;
-				if (HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.build_heliport, HT_RECT | HT_DIAGONAL)) {
+				if (HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::Heliport, GetAirTypeInfo(_cur_airtype)->cursor.build_heliport), HT_RECT | HT_DIAGONAL)) {
 					ShowHeliportPicker(this);
 				}
 				this->last_user_action = widget;
@@ -372,7 +373,7 @@ struct BuildAirToolbarWindow : Window {
 			case WID_AT_HANGAR_STANDARD:
 			case WID_AT_HANGAR_EXTENDED:
 				_airport_tile_type = widget == WID_AT_HANGAR_STANDARD ? ATT_HANGAR_STANDARD : ATT_HANGAR_EXTENDED;
-				if (HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.build_hangar, HT_RECT)) {
+				if (HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::Hangar, GetAirTypeInfo(_cur_airtype)->cursor.build_hangar), HT_RECT)) {
 					ShowHangarPicker(this);
 				}
 				this->last_user_action = widget;
@@ -380,13 +381,13 @@ struct BuildAirToolbarWindow : Window {
 
 			case WID_AT_RUNWAY_LANDING:
 				_airport_tile_type = ATT_RUNWAY_START_ALLOW_LANDING;
-				HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.define_landing_runway, _remove_button_clicked ? HT_SPECIAL : HT_RECT);
+				HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::RunwayLanding, GetAirTypeInfo(_cur_airtype)->cursor.define_landing_runway), _remove_button_clicked ? HT_SPECIAL : HT_RECT);
 				this->last_user_action = widget;
 				break;
 
 			case WID_AT_RUNWAY_NO_LANDING:
 				_airport_tile_type = ATT_RUNWAY_START_NO_LANDING;
-				HandlePlacePushButton(this, widget, GetAirTypeInfo(_cur_airtype)->cursor.define_nonlanding_runway, _remove_button_clicked ? HT_SPECIAL : HT_RECT);
+				HandlePlacePushButton(this, widget, GetButtonPicture(ToolbarIcon::RunwayNo, GetAirTypeInfo(_cur_airtype)->cursor.define_nonlanding_runway), _remove_button_clicked ? HT_SPECIAL : HT_RECT);
 				this->last_user_action = widget;
 				break;
 
@@ -947,6 +948,7 @@ public:
 					if (!IsAirportAvailable(as)) {
 						GfxFillRect(row, PC_BLACK, FillRectMode::Checker);
 					}
+					if (static_cast<int>(as->index) == _selected_airport_index) DrawChosenLine(text.left, text.right, text.top);
 					DrawString(text, as->name, (static_cast<int>(as->index) == _selected_airport_index) ? TextColour::White : TextColour::Black);
 					row = row.Translate(0, this->line_height);
 					text = text.Translate(0, this->line_height);

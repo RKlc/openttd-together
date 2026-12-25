@@ -29,6 +29,7 @@
 #include "newgrf_debug.h"
 #include "network/network.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "company_func.h"
 #include "tilehighlight_func.h"
 #include "string_func.h"
@@ -538,6 +539,7 @@ public:
 					IndustryType type = *it;
 					bool selected = this->selected_type == type;
 					const IndustrySpec *indsp = GetIndustrySpec(type);
+					if (selected) DrawChosenRow(r.WithX(r.left + 1, r.right - 1).WithY(text.top - WidgetDimensions::scaled.matrix.top, text.top - WidgetDimensions::scaled.matrix.top + (int)this->resize.step_height - 1));
 
 					Rect tr = text;
 					if (badge_column_widths.size() >= 1 && badge_column_widths[0] > 0) {
@@ -2046,8 +2048,11 @@ struct CargoesField {
 	static Dimension cargo_space;
 	static Dimension cargo_stub;
 
-	static const PixelColour INDUSTRY_LINE_COLOUR;
-	static const PixelColour CARGO_LINE_COLOUR;
+	/**
+	 * Get the colour of the lines around an industry and along a cargo.
+	 * @return The colour.
+	 */
+	static PixelColour GetLineColour() { return HasLightLook() ? GetColourGradient(Colours::Brown, Shade::Dark) : PC_YELLOW; }
 
 	static int small_height, normal_height;
 	static int cargo_field_width;
@@ -2221,7 +2226,7 @@ struct CargoesField {
 				int ypos1 = ypos + vert_inter_industry_space / 2;
 				int ypos2 = ypos + normal_height - 1 - vert_inter_industry_space / 2;
 				int xpos2 = xpos + industry_width - 1;
-				DrawRectOutline({xpos, ypos1, xpos2, ypos2}, INDUSTRY_LINE_COLOUR);
+				DrawRectOutline({xpos, ypos1, xpos2, ypos2}, GetLineColour());
 				ypos += (normal_height - GetCharacterHeight(FontSize::Normal)) / 2;
 				if (this->u.industry.ind_type < NUM_INDUSTRYTYPES) {
 					const IndustrySpec *indsp = GetIndustrySpec(this->u.industry.ind_type);
@@ -2257,13 +2262,13 @@ struct CargoesField {
 						const CargoSpec *csp = CargoSpec::Get(other_right[i]);
 						int xp = xpos + industry_width + CargoesField::cargo_stub.width;
 						DrawHorConnection(xpos + industry_width, xp - 1, ypos1, csp);
-						GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, CARGO_LINE_COLOUR);
+						GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, GetLineColour());
 					}
 					if (other_left[i] != INVALID_CARGO) {
 						const CargoSpec *csp = CargoSpec::Get(other_left[i]);
 						int xp = xpos - CargoesField::cargo_stub.width;
 						DrawHorConnection(xp + 1, xpos - 1, ypos1, csp);
-						GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, CARGO_LINE_COLOUR);
+						GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, GetLineColour());
 					}
 					ypos1 += GetCharacterHeight(FontSize::Normal) + CargoesField::cargo_space.height;
 				}
@@ -2276,14 +2281,14 @@ struct CargoesField {
 				int bot = ypos - (this->u.cargo.bottom_end ? vert_inter_industry_space / 2 + 1 : 0) + normal_height - 1;
 				int colpos = cargo_base;
 				for (int i = 0; i < this->u.cargo.num_cargoes; i++) {
-					if (this->u.cargo.top_end) GfxDrawLine(colpos, top - 1, colpos + CargoesField::cargo_line.width - 1, top - 1, CARGO_LINE_COLOUR);
-					if (this->u.cargo.bottom_end) GfxDrawLine(colpos, bot + 1, colpos + CargoesField::cargo_line.width - 1, bot + 1, CARGO_LINE_COLOUR);
-					GfxDrawLine(colpos, top, colpos, bot, CARGO_LINE_COLOUR);
+					if (this->u.cargo.top_end) GfxDrawLine(colpos, top - 1, colpos + CargoesField::cargo_line.width - 1, top - 1, GetLineColour());
+					if (this->u.cargo.bottom_end) GfxDrawLine(colpos, bot + 1, colpos + CargoesField::cargo_line.width - 1, bot + 1, GetLineColour());
+					GfxDrawLine(colpos, top, colpos, bot, GetLineColour());
 					colpos++;
 					const CargoSpec *csp = CargoSpec::Get(this->u.cargo.vertical_cargoes[i]);
 					GfxFillRect(colpos, top, colpos + CargoesField::cargo_line.width - 2, bot, csp->legend_colour, FillRectMode::Opaque);
 					colpos += CargoesField::cargo_line.width - 2;
-					GfxDrawLine(colpos, top, colpos, bot, CARGO_LINE_COLOUR);
+					GfxDrawLine(colpos, top, colpos, bot, GetLineColour());
 					colpos += 1 + CargoesField::cargo_space.width;
 				}
 
@@ -2431,9 +2436,9 @@ private:
 	 */
 	static void DrawHorConnection(int left, int right, int top, const CargoSpec *csp)
 	{
-		GfxDrawLine(left, top, right, top, CARGO_LINE_COLOUR);
+		GfxDrawLine(left, top, right, top, GetLineColour());
 		GfxFillRect(left, top + 1, right, top + CargoesField::cargo_line.height - 2, csp->legend_colour, FillRectMode::Opaque);
-		GfxDrawLine(left, top + CargoesField::cargo_line.height - 1, right, top + CargoesField::cargo_line.height - 1, CARGO_LINE_COLOUR);
+		GfxDrawLine(left, top + CargoesField::cargo_line.height - 1, right, top + CargoesField::cargo_line.height - 1, GetLineColour());
 	}
 };
 
@@ -2455,8 +2460,6 @@ int CargoesField::vert_inter_industry_space; ///< Amount of space between two in
 
 int CargoesField::blob_distance; ///< Distance of the industry legend colour from the edge of the industry box.
 
-const PixelColour CargoesField::INDUSTRY_LINE_COLOUR = PC_YELLOW; ///< Line colour of the industry type box.
-const PixelColour CargoesField::CARGO_LINE_COLOUR    = PC_YELLOW; ///< Line colour around the cargo.
 
 /** A single row of #CargoesField. */
 struct CargoesRow {

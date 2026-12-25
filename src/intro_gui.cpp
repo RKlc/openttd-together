@@ -43,6 +43,7 @@
 
 #include "widgets/intro_widget.h"
 
+#include "zoom_func.h"
 #include "table/strings.h"
 #include "table/sprites.h"
 
@@ -272,7 +273,7 @@ struct SelectGameWindow : public Window {
 
 	SelectGameWindow(WindowDesc &desc, std::unique_ptr<IntroViewportCommandsHandler> intro_command_handler) : Window(desc), intro_command_handler(std::move(intro_command_handler))
 	{
-		LoadStringWidthTable(FontSize::Menu); // The screen may have another size than when the font was loaded.
+		LoadStringWidthTable(FONTSIZES_MAIN_MENU); // The screen may have another size than when the font was loaded.
 		MainToolbarScaleAdjuster scale_adjust; // As large as the toolbar in the game.
 		this->CreateNestedTree();
 		this->FinishInitNested(0);
@@ -316,7 +317,7 @@ struct SelectGameWindow : public Window {
 		this->GetWidget<NWidgetStacked>(WID_SGI_TRANSLATION_SELECTION)->SetDisplayedPlane(missing_lang ? 0 : SZSP_NONE);
 
 		static constexpr std::tuple<WidgetID, ToolbarIcon, SpriteID> pictures[] = {
-			{WID_SGI_CONTINUE,         ToolbarIcon::Forward,     SPR_IMG_FASTFORWARD},
+			{WID_SGI_CONTINUE,         ToolbarIcon::Continue,    SPR_IMG_FASTFORWARD},
 			{WID_SGI_GENERATE_GAME,    ToolbarIcon::Newgame,     SPR_IMG_LANDSCAPING},
 			{WID_SGI_PLAY_HEIGHTMAP,   ToolbarIcon::Heightmap,   SPR_IMG_SHOW_COUNTOURS},
 			{WID_SGI_PLAY_SCENARIO,    ToolbarIcon::Scenario,    SPR_IMG_SUBSIDIES},
@@ -339,13 +340,19 @@ struct SelectGameWindow : public Window {
 		this->DrawWidgets();
 	}
 
+	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
+	{
+		/* The button with two lines is a little higher than the others. */
+		if (widget == WID_SGI_CONTINUE) size.height += ScaleGUITrad(SECOND_LINE_ROOM);
+	}
+
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		if (widget == WID_SGI_CAPTION) return std::string{TOGETHER_NAME};
 		std::string text = this->Window::GetWidgetString(widget, stringid);
-		if (const auto &last_game = GetLastGame(); widget == WID_SGI_CONTINUE && last_game.has_value() && !last_game->company.empty()) {
+		if (const auto &last_game = GetLastGame(); widget == WID_SGI_CONTINUE && last_game.has_value()) {
 			text += '\n';
-			text += GetString(STR_INTRO_CONTINUE_DETAILS, last_game->company, last_game->year);
+			if (!last_game->company.empty()) text += GetString(STR_INTRO_CONTINUE_DETAILS, last_game->company, last_game->year);
 		}
 		return text;
 	}
@@ -433,7 +440,7 @@ struct SelectGameWindow : public Window {
 };
 
 static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets = {
-	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetStringTip(STR_INTRO_CAPTION),
+	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetTextStyle(TextColour::White, FontSize::MenuTitle), SetStringTip(STR_INTRO_CAPTION),
 	NWidget(WWT_PANEL, Colours::Brown),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
 

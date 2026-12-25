@@ -17,6 +17,7 @@
 #include "station_base.h"
 #include "waypoint_base.h"
 #include "window_gui.h"
+#include "light_look.h"
 #include "station_cmd.h"
 #include "station_gui.h"
 #include "terraform_gui.h"
@@ -1013,23 +1014,22 @@ struct BuildRailToolbarWindow : Window {
 	CursorID GetCursorForWidget(WidgetID widget)
 	{
 		switch (widget) {
-			case WID_RAT_BUILD_NS: return GetRailTypeInfo(_cur_railtype)->cursor.rail_ns;
-			case WID_RAT_BUILD_X: return GetRailTypeInfo(_cur_railtype)->cursor.rail_swne;
-			case WID_RAT_BUILD_EW: return GetRailTypeInfo(_cur_railtype)->cursor.rail_ew;
-			case WID_RAT_BUILD_Y: return GetRailTypeInfo(_cur_railtype)->cursor.rail_nwse;
+			case WID_RAT_BUILD_NS: return GetButtonPicture(ToolbarIcon::RailNs, GetRailTypeInfo(_cur_railtype)->cursor.rail_ns);
+			case WID_RAT_BUILD_X: return GetButtonPicture(ToolbarIcon::RailX, GetRailTypeInfo(_cur_railtype)->cursor.rail_swne);
+			case WID_RAT_BUILD_EW: return GetButtonPicture(ToolbarIcon::RailEw, GetRailTypeInfo(_cur_railtype)->cursor.rail_ew);
+			case WID_RAT_BUILD_Y: return GetButtonPicture(ToolbarIcon::RailY, GetRailTypeInfo(_cur_railtype)->cursor.rail_nwse);
 
-			case WID_RAT_AUTORAIL:
-			case WID_RAT_POLYRAIL:
-				return GetRailTypeInfo(_cur_railtype)->cursor.autorail;
+			case WID_RAT_AUTORAIL: return GetButtonPicture(ToolbarIcon::AutoRail, GetRailTypeInfo(_cur_railtype)->cursor.autorail);
+			case WID_RAT_POLYRAIL: return GetButtonPicture(ToolbarIcon::PolyRail, GetRailTypeInfo(_cur_railtype)->cursor.autorail);
 
 			case WID_RAT_DEMOLISH: return ANIMCURSOR_DEMOLISH;
-			case WID_RAT_BUILD_DEPOT: return GetRailTypeInfo(_cur_railtype)->cursor.depot;
+			case WID_RAT_BUILD_DEPOT: return GetButtonPicture(ToolbarIcon::DepotRail, GetRailTypeInfo(_cur_railtype)->cursor.depot);
 			case WID_RAT_BUILD_WAYPOINT: return SPR_CURSOR_WAYPOINT;
 			case WID_RAT_BUILD_STATION: return SPR_CURSOR_RAIL_STATION;
 			case WID_RAT_BUILD_SIGNALS: return ANIMCURSOR_BUILDSIGNALS;
 			case WID_RAT_BUILD_BRIDGE: return SPR_CURSOR_BRIDGE;
-			case WID_RAT_BUILD_TUNNEL: return GetRailTypeInfo(_cur_railtype)->cursor.tunnel;
-			case WID_RAT_CONVERT_RAIL: return GetRailTypeInfo(_cur_railtype)->cursor.convert;
+			case WID_RAT_BUILD_TUNNEL: return GetButtonPicture(ToolbarIcon::Underground, GetRailTypeInfo(_cur_railtype)->cursor.tunnel);
+			case WID_RAT_CONVERT_RAIL: return GetButtonPicture(ToolbarIcon::ConvertRail, GetRailTypeInfo(_cur_railtype)->cursor.convert);
 			default: NOT_REACHED();
 		}
 	}
@@ -1104,7 +1104,7 @@ struct BuildRailToolbarWindow : Window {
 			/* close the tool explicitly so it can be re-opened in different snapping mode */
 			if (was_open) ResetObjectToPlace();
 			/* open the tool in desired mode */
-			if (do_open && HandlePlacePushButton(this, WID_RAT_POLYRAIL, GetRailTypeInfo(railtype)->cursor.autorail, do_snap ? (HT_RAIL | HT_POLY) : (HT_RAIL | HT_NEW_POLY))) {
+			if (do_open && HandlePlacePushButton(this, WID_RAT_POLYRAIL, GetButtonPicture(ToolbarIcon::PolyRail, GetRailTypeInfo(railtype)->cursor.autorail), do_snap ? (HT_RAIL | HT_POLY) : (HT_RAIL | HT_NEW_POLY))) {
 				/* if we are re-opening the tool but we couldn't switch the snapping
 				 * then close the tool instead of appearing to be doing nothing */
 				if (was_open && do_snap != CurrentlySnappingRailPlacement()) ResetObjectToPlace();
@@ -1165,7 +1165,7 @@ struct BuildRailToolbarWindow : Window {
 				return this->Window::OnHotkey(hotkey);
 
 			case WID_RAT_CONVERT_RAIL: {
-				HandlePlacePushButton(this, WID_RAT_CONVERT_RAIL, GetRailTypeInfo(_cur_railtype)->cursor.convert, HT_RECT | HT_DIAGONAL);
+				HandlePlacePushButton(this, WID_RAT_CONVERT_RAIL, GetButtonPicture(ToolbarIcon::ConvertRail, GetRailTypeInfo(_cur_railtype)->cursor.convert), HT_RECT | HT_DIAGONAL);
 				this->last_user_action = WID_RAT_CONVERT_RAIL;
 				this->UpdateRemoveWidgetStatus(WID_RAT_CONVERT_RAIL);
 				if (_ctrl_pressed) RailToolbar_CtrlChanged(this);
@@ -1173,7 +1173,7 @@ struct BuildRailToolbarWindow : Window {
 			}
 
 			case WID_RAT_CONVERT_RAIL_TRACK: {
-				bool active = HandlePlacePushButton(this, WID_RAT_CONVERT_RAIL, GetRailTypeInfo(_cur_railtype)->cursor.convert, HT_RAIL);
+				bool active = HandlePlacePushButton(this, WID_RAT_CONVERT_RAIL, GetButtonPicture(ToolbarIcon::ConvertRail, GetRailTypeInfo(_cur_railtype)->cursor.convert), HT_RAIL);
 				if (active) _thd.square_palette = SPR_ZONING_INNER_HIGHLIGHT_GREEN;
 				this->last_user_action = WID_RAT_CONVERT_RAIL;
 				this->UpdateRemoveWidgetStatus(WID_RAT_CONVERT_RAIL);
@@ -2101,7 +2101,7 @@ public:
 		switch (widget) {
 			case WID_BRAS_PLATFORM_DIR_X: {
 				/* Set up a clipping area for the '/' station preview */
-				Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+				Rect ir = GetPictureArea(r);
 				if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 					AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 					int x = (ir.Width()  - ScaleSpriteTrad(PREVIEW_WIDTH)) / 2 + ScaleSpriteTrad(PREVIEW_LEFT);
@@ -2115,7 +2115,7 @@ public:
 
 			case WID_BRAS_PLATFORM_DIR_Y: {
 				/* Set up a clipping area for the '\' station preview */
-				Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+				Rect ir = GetPictureArea(r);
 				if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 					AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 					int x = (ir.Width()  - ScaleSpriteTrad(PREVIEW_WIDTH)) / 2 + ScaleSpriteTrad(PREVIEW_LEFT);
@@ -2821,7 +2821,7 @@ struct BuildRailDepotWindow : public PickerWindowBase {
 		if (!IsInsideMM(widget, WID_BRAD_DEPOT_NE, WID_BRAD_DEPOT_NW + 1)) return;
 
 		DrawPixelInfo tmp_dpi;
-		Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+		Rect ir = GetPictureArea(r);
 		if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 			AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 			int x = (ir.Width()  - ScaleSpriteTrad(64)) / 2 + ScaleSpriteTrad(31);

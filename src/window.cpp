@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "company_func.h"
 #include "gfx_func.h"
+#include "light_look.h"
 #include "console_func.h"
 #include "console_gui.h"
 #include "viewport_func.h"
@@ -998,15 +999,16 @@ static void DispatchMouseWheelEvent(Window *w, NWidgetCore *nwid, int wheel)
  * into multiple pieces at the window edges, so obscured parts are not redrawn.
  *
  * @param w Window that needs to be repainted
+ * @param front The first window that may lie in front of the rectangle
  * @param left Left edge of the rectangle that should be repainted
  * @param top Top edge of the rectangle that should be repainted
  * @param right Right edge of the rectangle that should be repainted
  * @param bottom Bottom edge of the rectangle that should be repainted
  * @param flags Whether to mark gfx dirty, etc.
  */
-void DrawOverlappedWindow(Window *w, int left, int top, int right, int bottom, DrawOverlappedWindowFlags flags)
+static void DrawOverlappedWindow(Window *w, Window *front, int left, int top, int right, int bottom, DrawOverlappedWindowFlags flags)
 {
-	for (const Window *v : Window::IterateFromBack(w->z_front)) {
+	for (Window *v : Window::IterateFromBack(front)) {
 		if (MayBeShown(v) &&
 				right > v->left &&
 				bottom > v->top &&
@@ -1016,29 +1018,39 @@ void DrawOverlappedWindow(Window *w, int left, int top, int right, int bottom, D
 			int x;
 
 			if (left < (x = v->left)) {
-				DrawOverlappedWindow(w, left, top, x, bottom, flags);
-				DrawOverlappedWindow(w, x, top, right, bottom, flags);
+				DrawOverlappedWindow(w, v, left, top, x, bottom, flags);
+				DrawOverlappedWindow(w, v, x, top, right, bottom, flags);
 				return;
 			}
 
 			if (right > (x = v->left + v->width)) {
-				DrawOverlappedWindow(w, left, top, x, bottom, flags);
-				DrawOverlappedWindow(w, x, top, right, bottom, flags);
+				DrawOverlappedWindow(w, v, left, top, x, bottom, flags);
+				DrawOverlappedWindow(w, v, x, top, right, bottom, flags);
 				return;
 			}
 
 			if (top < (x = v->top)) {
-				DrawOverlappedWindow(w, left, top, right, x, flags);
-				DrawOverlappedWindow(w, left, x, right, bottom, flags);
+				DrawOverlappedWindow(w, v, left, top, right, x, flags);
+				DrawOverlappedWindow(w, v, left, x, right, bottom, flags);
 				return;
 			}
 
 			if (bottom > (x = v->top + v->height)) {
-				DrawOverlappedWindow(w, left, top, right, x, flags);
-				DrawOverlappedWindow(w, left, x, right, bottom, flags);
+				DrawOverlappedWindow(w, v, left, top, right, x, flags);
+				DrawOverlappedWindow(w, v, left, x, right, bottom, flags);
 				return;
 			}
 
+			/* v covers the rectangle, except where one can see through its round corners. */
+			if (flags & DOWF_ALL_WINDOWS) {
+				for (const Rect &corner : GetRoundCorners(v)) {
+					const int corner_left = std::max(left, corner.left);
+					const int corner_top = std::max(top, corner.top);
+					const int corner_right = std::min(right, corner.right + 1);
+					const int corner_bottom = std::min(bottom, corner.bottom + 1);
+					if (corner_left < corner_right && corner_top < corner_bottom) DrawOverlappedWindow(w, v->z_front, corner_left, corner_top, corner_right, corner_bottom, flags);
+				}
+			}
 			return;
 		}
 	}
@@ -1052,7 +1064,14 @@ void DrawOverlappedWindow(Window *w, int left, int top, int right, int bottom, D
 	dp->pitch = _screen.pitch;
 	dp->dst_ptr = BlitterFactory::GetCurrentBlitter()->MoveTo(_screen.dst_ptr, left, top);
 	dp->zoom = ZoomLevel::Min;
-	w->OnPaint();
+	{
+		const Rect area{left, top, right - 1, bottom - 1};
+		const bool light = HasLightFrame(w);
+		AutoRestoreBackup light_ground(_light_ground, light);
+		if (light) LookBehindRoundCorners(w, area, (flags & DOWF_ALL_WINDOWS) != 0);
+		w->OnPaint();
+		if (light) DrawLightWindowFrame(w, area);
+	}
 	if (unlikely(flags & DOWF_SHOW_DEBUG)) {
 		if (w->viewport != nullptr) ViewportDoDrawProcessAllPending();
 		extern void ViewportDrawDirtyBlocks(const DrawPixelInfo *dpi, bool increment_colour);
@@ -1062,6 +1081,12 @@ void DrawOverlappedWindow(Window *w, int left, int top, int right, int bottom, D
 		VideoDriver::GetInstance()->MakeDirty(left, top, right - left, bottom - top);
 		UnsetDirtyBlocks(left, top, right, bottom);
 	}
+}
+
+/** @copydoc DrawOverlappedWindow(Window *, Window *, int, int, int, int, DrawOverlappedWindowFlags) */
+void DrawOverlappedWindow(Window *w, int left, int top, int right, int bottom, DrawOverlappedWindowFlags flags)
+{
+	DrawOverlappedWindow(w, w->z_front, left, top, right, bottom, flags);
 }
 
 /**
@@ -1084,7 +1109,7 @@ void DrawOverlappedWindowForAll(int left, int top, int right, int bottom)
 				left < w->left + w->width &&
 				top < w->top + w->height) {
 			/* Window w intersects with the rectangle => needs repaint */
-			DrawOverlappedWindow(w, std::max(left, w->left), std::max(top, w->top), std::min(right, w->left + w->width), std::min(bottom, w->top + w->height), DOWF_NONE);
+			DrawOverlappedWindow(w, std::max(left, w->left), std::max(top, w->top), std::min(right, w->left + w->width), std::min(bottom, w->top + w->height), DOWF_ALL_WINDOWS);
 		}
 	}
 }
@@ -3921,7 +3946,7 @@ void ReInitAllWindows(bool zoom_changed)
 		std::optional<MainToolbarScaleAdjuster> main_menu_scale;
 		if (w->window_class == WindowClass::SelectGame && !_settings_client.gui.traditional_intro_menu) {
 			/* The main menu is as large as the toolbar, and so are its letters. */
-			LoadStringWidthTable(FontSize::Menu);
+			LoadStringWidthTable(FONTSIZES_MAIN_MENU);
 			main_menu_scale.emplace();
 		}
 		ReInitWindow(w, zoom_changed);

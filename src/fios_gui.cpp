@@ -17,6 +17,7 @@
 #include "network/network.h"
 #include "network/network_content.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "string_func.h"
 #include "fileio_func.h"
 #include "fios.h"
@@ -770,7 +771,7 @@ public:
 
 			case WID_SL_DRIVES_DIRECTORIES_LIST: {
 				const Rect br = r.Shrink(WidgetDimensions::scaled.bevel);
-				GfxFillRect(br, PC_BLACK);
+				DrawListGround(r, PC_BLACK);
 
 				Rect tr = r.Shrink(WidgetDimensions::scaled.inset).WithHeight(this->resize.step_height);
 				auto [first, last] = this->vscroll->GetVisibleRangeIterators(this->display_list);
@@ -779,9 +780,13 @@ public:
 					const FiosItem *item = *it;
 
 					if (item == this->selected) {
-						GfxFillRect(br.WithY(tr), PC_DARK_BLUE);
+						DrawChosenRow(br.WithY(tr), PC_DARK_BLUE);
 					} else if (item == this->highlighted) {
-						GfxFillRect(br.WithY(tr), PC_VERY_DARK_BLUE);
+						if (HasLightLook()) {
+							DrawLightMenuChoice(br.WithY(tr));
+						} else {
+							GfxFillRect(br.WithY(tr), PC_VERY_DARK_BLUE);
+						}
 					}
 					DrawString(tr, item->title.GetDecodedStringView(buffer), _fios_colours[item->type.detailed]);
 					tr = tr.Translate(0, this->resize.step_height);
@@ -805,7 +810,7 @@ public:
 		tr.top += HEADER_HEIGHT;
 
 		/* Create the nice lighter rectangle at the details top */
-		GfxFillRect(r.WithHeight(HEADER_HEIGHT).Shrink(WidgetDimensions::scaled.bevel.left, WidgetDimensions::scaled.bevel.top, WidgetDimensions::scaled.bevel.right, 0), GetColourGradient(Colours::Grey, Shade::Lightest));
+		DrawHeadingGround(r.WithHeight(HEADER_HEIGHT), Colours::Grey, Shade::Lightest);
 		DrawString(hr.left, hr.right, hr.top, STR_SAVELOAD_DETAIL_CAPTION, TextColour::FromString, AlignmentH::Centre);
 
 		if (this->selected == nullptr) return;

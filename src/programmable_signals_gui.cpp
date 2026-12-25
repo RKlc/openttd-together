@@ -14,6 +14,7 @@
 #include "command_func.h"
 #include "window_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "string_func.h"
 #include "viewport_func.h"
 #include "textbuf_gui.h"
@@ -221,6 +222,7 @@ static void DrawInstructionString(const SignalInstruction *instruction, int y, b
 	}
 
 	bool rtl = _current_text_dir == TD_RTL;
+	if (selected) DrawChosenLine(left, right, y);
 	DrawString(left + (rtl ? 0 : ScaleGUITrad(indent * 16)), right - (rtl ? ScaleGUITrad(indent * 16) : 0), y, instruction_string, selected ? TextColour::White : TextColour::Black);
 }
 

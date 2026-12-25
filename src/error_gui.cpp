@@ -21,6 +21,7 @@
 #include "company_func.h"
 #include "company_manager_face.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "zoom_func.h"
 #include "window_func.h"
 #include "console_func.h"
@@ -113,10 +114,50 @@ public:
 		this->InitNested();
 	}
 
+	/**
+	 * Get the size of the sign beside a message in the light look.
+	 * @return Width and height in pixels.
+	 */
+	static int GetWarningSignSize()
+	{
+		return ScaleGUITrad(20);
+	}
+
+	/**
+	 * Lay out the message in the light look: what happened, and below it why.
+	 * @param r The place for the text.
+	 * @param draw Whether to draw it, or only to find out how much room it takes.
+	 * @return The height of the text.
+	 */
+	int LayOutMessage(const Rect &r, bool draw) const
+	{
+		int y = r.top;
+		bool first = true;
+		for (const EncodedString *msg : {&this->summary_msg, &this->detailed_msg, &this->extra_msg}) {
+			if (msg->empty()) continue;
+			if (!first) y += WidgetDimensions::scaled.vsep_normal;
+
+			/* The texts bring colours that were made for a red ground. */
+			const ExtendedTextColour colour = first ? ExtendedTextColour{TextColour::Black, ExtendedTextColourFlag::Forced} : ExtendedTextColour{PixelColour{180}, ExtendedTextColourFlag::Forced};
+			const std::string text = msg->GetDecodedString();
+			const int height = GetStringHeight(text, r.Width());
+			if (draw) DrawStringMultiLine(r.left, r.right, y, y + height - 1, text, colour);
+			y += height;
+			first = false;
+		}
+		return y - r.top;
+	}
+
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		switch (widget) {
 			case WID_EM_MESSAGE: {
+				if (HasLightLook()) {
+					const int sign = GetWarningSignSize() + WidgetDimensions::scaled.hsep_wide;
+					size.width = std::max<uint>(size.width, ScaleGUITrad(180) + sign);
+					size.height = std::max<uint>(size.height, this->LayOutMessage({0, 0, static_cast<int>(size.width) - 1 - sign, INT16_MAX}, false));
+					break;
+				}
 				this->height_summary = GetStringHeight(this->summary_msg.GetDecodedString(), size.width);
 				this->height_detailed = (this->detailed_msg.empty()) ? 0 : GetStringHeight(this->detailed_msg.GetDecodedString(), size.width);
 				this->height_extra = (this->extra_msg.empty()) ? 0 : GetStringHeight(this->extra_msg.GetDecodedString(), size.width);
@@ -187,7 +228,14 @@ public:
 			}
 
 			case WID_EM_MESSAGE:
-				if (this->detailed_msg.empty()) {
+				if (HasLightLook()) {
+					const int size = GetWarningSignSize();
+					const bool rtl = _current_text_dir == TD_RTL;
+					Rect text = r.Indent(size + WidgetDimensions::scaled.hsep_wide, rtl);
+					text.top = std::max(r.top, CentreBounds(r.top, r.bottom, this->LayOutMessage(text, false)));
+					DrawLightWarning(r.WithWidth(size, rtl));
+					this->LayOutMessage(text, true);
+				} else if (this->detailed_msg.empty()) {
 					DrawStringMultiLineWithClipping(r, this->summary_msg.GetDecodedString(), TextColour::White, {AlignmentH::Centre, AlignmentV::Middle});
 				} else if (this->extra_msg.empty()) {
 					/* Extra space when message is shorter than company face window */

@@ -23,6 +23,8 @@ public:
 
 	void Draw(Blitter::BlitterParams *bp, BlitterMode mode, ZoomLevel zoom) override {};
 	void DrawColourMappingRect(void *dst, int width, int height, PaletteID pal) override {};
+	void BlendRect(void *video, int width, int height, Colour colour, const uint8_t *coverage, int pitch) override {};
+	Colour GetPixel32(const void *video, int x, int y) override { return Colour(); };
 	Sprite *Encode(SpriteType sprite_type, const SpriteLoader::SpriteCollection &sprite, SpriteAllocator &allocator) override;
 	void *MoveTo(void *video, int x, int y) override { return nullptr; };
 	void SetPixel(void *video, int x, int y, PixelColour colour) override {};

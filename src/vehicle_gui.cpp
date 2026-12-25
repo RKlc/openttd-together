@@ -27,6 +27,7 @@
 #include "group_cmd.h"
 #include "group_gui.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "strings_internal.h"
 #include "core/string_builder.hpp"
 #include "vehicle_func.h"
@@ -850,6 +851,7 @@ static void DrawVehicleRefitWindow(const RefitOptions &refits, const RefitOption
 			}
 
 			TextColour colour = (sel != nullptr && sel->cargo == refit.cargo && sel->subtype == refit.subtype) ? TextColour::White : TextColour::Black;
+			if (colour == TextColour::White) DrawChosenLine(tr.left, tr.right, tr.top);
 			/* Get the cargo name. */
 			DrawString(tr, GetString(STR_JUST_STRING_STRING, CargoSpec::Get(refit.cargo)->name, refit.string), colour);
 
@@ -1135,6 +1137,7 @@ struct RefitWindow : public Window {
 
 			case WID_VR_VEHICLE_PANEL_DISPLAY:
 				size.height = ScaleGUITrad(GetVehicleHeight(Vehicle::Get(this->window_number)->type));
+				if (HasLightLook()) size.height += 6 * GetLightLineWidth(); // Room for the frame around the chosen vehicles.
 				break;
 
 			case WID_VR_INFO:
@@ -1240,7 +1243,7 @@ struct RefitWindow : public Window {
 						int width = 0;
 
 						/* Determine top & bottom position of the highlight.*/
-						const int height = ScaleSpriteTrad(12);
+						const int height = HasLightLook() ? r.Height() - 4 * GetLightLineWidth() : ScaleSpriteTrad(12);
 						const int highlight_top = CentreBounds(r.top, r.bottom, height);
 						const int highlight_bottom = highlight_top + height - 1;
 
@@ -1593,6 +1596,7 @@ static void DrawVehicleCargoTypeWindow(CargoType sel, uint pos, uint rows, uint 
 			continue;
 		}
 		if (i >= pos + rows) break;
+		if (cs->Index() == sel) DrawChosenLine(ir.left, ir.right, y);
 		DrawString(ir.left, ir.right, y, GetString(STR_JUST_STRING, cs->name), cs->Index() == sel ? TextColour::White : TextColour::Black);
 		y += delta;
 		i++;

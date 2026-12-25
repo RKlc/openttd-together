@@ -20,6 +20,7 @@
 #include "window_func.h"
 #include "guitimer_func.h"
 #include "zoom_func.h"
+#include "light_look.h"
 
 #include "widgets/dropdown_widget.h"
 
@@ -192,6 +193,7 @@ struct DropdownWindow : Window {
 		this->drag_mode = !this->options.Test(DropDownOption::ClickOnly);
 
 		this->parent_wnd_token = parent->GetWindowToken();
+		wi_colour = GetLightListColour(parent, wi_colour);
 
 		this->CreateNestedTree();
 
@@ -432,7 +434,11 @@ struct DropdownWindow : Window {
 				Rect full = ir.Translate(0, y).WithHeight(item_height);
 
 				bool selected = (this->selected_result == item->result) && item->Selectable() && this->selected_click_result < 0;
-				if (selected) GfxFillRect(full, PC_BLACK);
+				if (selected && HasLightLook()) {
+					DrawLightMenuChoice(full.Shrink(GetLightLineWidth(), 0));
+				} else if (selected) {
+					GfxFillRect(full, PC_BLACK);
+				}
 
 				item->Draw(full, full.Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero), selected, selected ? this->selected_click_result : -1, colour);
 			}

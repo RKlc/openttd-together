@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "window_gui.h"
+#include "light_look.h"
 #include "transparency.h"
 #include "sound_func.h"
 #include "settings_type.h"
@@ -103,7 +104,7 @@ public:
 				for (WidgetID i = WID_TT_BEGIN; i < WID_TT_END; i++) {
 					if (i == WID_TT_LOADING || i == WIT_TT_TUNNELS) continue; // Do not draw button for invisible loading indicators.
 
-					const Rect wr = this->GetWidget<NWidgetBase>(i)->GetCurrentRect().Shrink(WidgetDimensions::scaled.fullbevel);
+					const Rect wr = this->GetWidget<NWidgetBase>(i)->GetCurrentRect().Shrink(HasLightLook() ? 2 * GetLightLineWidth() : WidgetDimensions::scaled.fullbevel.left);
 					TransparencyOption to = GetTransparencyOptionOfWidget(i);
 					DrawFrameRect(wr.WithY(fr), Colours::PaleGreen, _invisibility_opt.Test(to) ? FrameFlag::Lowered : FrameFlags{});
 				}

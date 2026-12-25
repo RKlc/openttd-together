@@ -18,6 +18,7 @@
 #include "string_func.h"
 #include "stringfilter_type.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "toolbar_icons.h"
 #include "window_gui.h"
 
@@ -39,10 +40,14 @@ public:
 
 	void Draw(const Rect &full, const Rect &, bool, int, Colours bg_colour) const override
 	{
+		int mid = CentreBounds(full.top, full.bottom, 0);
+		if (HasLightLook()) {
+			GfxBlendRect(full.Shrink(2 * GetLightLineWidth(), 0).WithY(mid, mid + GetLightHairWidth() - 1), GetLightShades(bg_colour).button_line);
+			return;
+		}
+
 		PixelColour c1 = GetColourGradient(bg_colour, Shade::Dark);
 		PixelColour c2 = GetColourGradient(bg_colour, Shade::Lightest);
-
-		int mid = CentreBounds(full.top, full.bottom, 0);
 		GfxFillRect(full.WithY(mid - WidgetDimensions::scaled.bevel.bottom, mid - 1), c1);
 		GfxFillRect(full.WithY(mid, mid + WidgetDimensions::scaled.bevel.top - 1), c2);
 	}

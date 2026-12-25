@@ -14,6 +14,7 @@
 #include "vehicle_base.h"
 #include "string_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "vehicle_func.h"
 #include "autoreplace_gui.h"
@@ -30,6 +31,7 @@
 #include "newgrf_debug.h"
 #include "group_cmd.h"
 #include "group_gui.h"
+#include "toolbar_icons.h"
 #include "zoom_func.h"
 #include "vehicle_cmd.h"
 #include "fileio_type.h"
@@ -379,10 +381,11 @@ private:
 	{
 		/* Highlight the group if a vehicle is dragged over it */
 		if (g_id == this->group_over) {
-			GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(Colours::Grey, Shade::Lightest));
+			DrawChosenRow(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(Colours::Grey, Shade::Lightest));
 		}
 
 		if (g_id == NEW_GROUP) return;
+		if (g_id == this->vli.ToGroupID()) DrawChosenRow(r.Shrink(GetLightLineWidth(), GetLightHairWidth()));
 
 		/* draw the selected group in white, else we draw it in black */
 		TextColour colour = g_id == this->vli.ToGroupID() ? TextColour::White : TextColour::Black;
@@ -523,7 +526,7 @@ public:
 		this->GetWidget<NWidgetCore>(WID_GL_CREATE_GROUP)->SetSprite(SPR_GROUP_CREATE_TRAIN + to_underlying(this->vli.vtype));
 		this->GetWidget<NWidgetCore>(WID_GL_RENAME_GROUP)->SetSprite(SPR_GROUP_RENAME_TRAIN + to_underlying(this->vli.vtype));
 		this->GetWidget<NWidgetCore>(WID_GL_DELETE_GROUP)->SetSprite(SPR_GROUP_DELETE_TRAIN + to_underlying(this->vli.vtype));
-		this->GetWidget<NWidgetCore>(WID_GL_LIVERY_GROUP)->SetSprite(SPR_GROUP_LIVERY_TRAIN + to_underlying(this->vli.vtype));
+		this->GetWidget<NWidgetCore>(WID_GL_LIVERY_GROUP)->SetSprite(GetButtonPicture(ToolbarIcon::Paint, SPR_GROUP_LIVERY_TRAIN + to_underlying(this->vli.vtype)));
 		this->GetWidget<NWidgetCore>(WID_GL_REPLACE_PROTECTION)->SetSprite(SPR_GROUP_REPLACE_OFF_TRAIN + to_underlying(this->vli.vtype));
 
 		this->FinishInitNested(window_number);

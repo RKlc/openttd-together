@@ -11,6 +11,7 @@
 #include "external_city.h"
 #include "terraform_gui.h"
 #include "window_gui.h"
+#include "light_look.h"
 #include "station_cmd.h"
 #include "station_gui.h"
 #include "station_map.h"
@@ -634,7 +635,7 @@ public:
 			case WID_BDD_Y: {
 				Axis axis = widget == WID_BDD_X ? Axis::X : Axis::Y;
 
-				Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+				Rect ir = GetPictureArea(r);
 				if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 					AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 					int x = (ir.Width()  - ScaleSpriteTrad(96)) / 2;

@@ -139,6 +139,7 @@ inline void DrawFrameRect(const Rect &r, Colours colour, FrameFlags flags)
 }
 
 void DrawCaption(const Rect &r, Colours colour, Owner owner, TextColour text_colour, std::string_view str, Alignment align, FontSize fs);
+void DrawImageAndText(const Rect &r, SpriteID img, TextColour text_colour, std::string_view text, Alignment align, FontSize fs);
 
 /* window.cpp */
 extern Window *_z_front_window;
@@ -382,6 +383,8 @@ public:
 	WidgetID mouse_capture_widget = INVALID_WIDGET; ///< ID of current mouse capture widget (e.g. dragged scrollbar). \c INVALID_WIDGET if no widget has mouse capture.
 
 	Window *parent = nullptr; ///< Parent window.
+
+	std::unique_ptr<struct RoundCorners> round_corners; ///< What can be seen behind the round corners of the window, see light_look.h.
 
 	template <class NWID>
 	inline const NWID *GetWidget(WidgetID widnum) const;

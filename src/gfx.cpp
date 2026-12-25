@@ -22,6 +22,8 @@
 #include "window_func.h"
 #include "newgrf_debug.h"
 #include "thread.h"
+#include "toolbar_icons.h"
+#include "light_look.h"
 #include "widget_type.h"
 #include "window_gui.h"
 #include "framerate_type.h"
@@ -74,6 +76,7 @@ struct GfxBlitterCtx {
 	const uint8_t *colour_remap_ptr = nullptr;
 	uint8_t string_colourremap[3]; ///< Recoloursprite for stringdrawing. The grf loader ensures that #SpriteType::Font sprites only use colours 0 to 2.
 	int sprite_brightness_adjust = 0;
+	bool light_ground = false; ///< Letters are drawn on a light ground, so they have to be dark.
 
 	GfxBlitterCtx(const DrawPixelInfo *dpi) : dpi(dpi) {}
 
@@ -178,7 +181,36 @@ void GfxFillRect(Blitter *blitter, const DrawPixelInfo *dpi, int left, int top, 
 
 void GfxFillRect(int left, int top, int right, int bottom, PixelColourOrPaletteID colour, FillRectMode mode)
 {
+	if (_light_ground && mode == FillRectMode::Checker) {
+		/* Something in a window that cannot be used now. In the light look it fades. */
+		GfxBlendRect({left, top, right, bottom}, {226, 229, 233, 150});
+		return;
+	}
 	GfxFillRect(BlitterFactory::GetCurrentBlitter(), _cur_dpi, left, top, right, bottom, colour, mode);
+}
+
+/**
+ * Lay a colour of 32 bits over a rectangle.
+ * @param r The rectangle.
+ * @param colour The colour. Its alpha says how much of it there is to see.
+ * @param coverage How much of each pixel of the rectangle is covered, from 0 to 255, row by row, or \c nullptr if all of them are covered.
+ */
+void GfxBlendRect(const Rect &r, Colour colour, const uint8_t *coverage)
+{
+	const DrawPixelInfo *dpi = _cur_dpi;
+	if (dpi->zoom != ZoomLevel::Min) return;
+
+	const int left = std::max(r.left, dpi->left);
+	const int top = std::max(r.top, dpi->top);
+	const int right = std::min(r.right, dpi->left + dpi->width - 1);
+	const int bottom = std::min(r.bottom, dpi->top + dpi->height - 1);
+	if (left > right || top > bottom) return;
+
+	const int pitch = r.Width();
+	if (coverage != nullptr) coverage += (top - r.top) * pitch + left - r.left;
+
+	Blitter *blitter = BlitterFactory::GetCurrentBlitter();
+	blitter->BlendRect(blitter->MoveTo(dpi->dst_ptr, left - dpi->left, top - dpi->top), right - left + 1, bottom - top + 1, colour, coverage, pitch);
 }
 
 typedef std::pair<Point, Point> LineSegment;
@@ -506,6 +538,7 @@ void DrawRectOutline(const Rect &r, PixelColour colour, int width, int dash)
 void GfxBlitterCtx::SetColourRemap(ExtendedTextColour colour)
 {
 	if (colour == TextColour::Invalid) return;
+	if (this->light_ground) colour = GetColourOnLightGround(colour);
 
 	/* Black strings have no shading ever; the shading is black, so it
 	 * would be invisible at best, but it actually makes it illegible. */
@@ -615,6 +648,7 @@ static int DrawLayoutLine(const ParagraphLayouter::Line &line, int y, int left, 
 	}
 
 	GfxBlitterCtx ctx(_cur_dpi);
+	ctx.light_ground = _light_ground;
 
 	const uint shadow_offset = ScaleGUITrad(1);
 
@@ -643,7 +677,7 @@ static int DrawLayoutLine(const ParagraphLayouter::Line &line, int y, int left, 
 			}
 			/* Update the last colour for the truncation ellipsis. */
 			last_colour = colour;
-			if (do_shadow && (!fc->GetDrawGlyphShadow() || !colour_has_shadow)) continue;
+			if (do_shadow && (!fc->GetDrawGlyphShadow() || !colour_has_shadow || ctx.light_ground)) continue;
 			ctx.SetColourRemap(do_shadow ? ExtendedTextColour{TextColour::Black} : colour); // the last run also sets the colour for the truncation dots
 
 			for (size_t i = 0; i < run.GetGlyphCount(); i++) {
@@ -1003,6 +1037,7 @@ Dimension GetStringListBoundingBox(std::span<const StringID> list, FontSize font
 void DrawCharCentered(char32_t c, const Rect &r, TextColour colour)
 {
 	GfxBlitterCtx ctx(_cur_dpi);
+	ctx.light_ground = _light_ground;
 	ctx.SetColourRemap(colour);
 	GfxMainBlitter(ctx, GetGlyph(FontSize::Normal, c),
 		CentreBounds(r.left, r.right, GetCharacterWidth(FontSize::Normal, c)),
@@ -1019,6 +1054,26 @@ void DrawCharCentered(char32_t c, const Rect &r, TextColour colour)
  * @note The size assumes (0, 0) as top-left coordinate and ignores any part of the sprite drawn at the left or above that position.
  */
 Dimension GetSpriteSize(SpriteID sprid, Point *offset, ZoomLevel zoom)
+{
+	/* A small mark has the size of the interface, whatever zoom level that would be. */
+	if (zoom == _gui_zoom) {
+		if (auto mark = GetSharpMark(sprid, PAL_NONE); mark.has_value()) {
+			if (offset != nullptr) *offset = {mark->room.left, mark->room.top};
+			return {static_cast<uint>(mark->room.right + 1), static_cast<uint>(mark->room.bottom + 1)};
+		}
+	}
+
+	return GetTraditionalSpriteSize(sprid, offset, zoom);
+}
+
+/**
+ * Get the size of a sprite, also if a small mark is drawn instead of it.
+ * @param sprid Sprite to examine.
+ * @param[out] offset Optionally returns the sprite position offset.
+ * @param zoom The zoom level applicable to the sprite.
+ * @return Sprite size in pixels.
+ */
+Dimension GetTraditionalSpriteSize(SpriteID sprid, Point *offset, ZoomLevel zoom)
 {
 	const Sprite *sprite = GetSprite(sprid, SpriteType::Normal, LowZoomMask(zoom));
 
@@ -1111,7 +1166,16 @@ void PrepareDrawSpriteViewportSpriteStore(SpritePointerHolder &sprite_store, con
 void DrawSprite(SpriteID img, PaletteID pal, int x, int y, const SubSprite *sub, ZoomLevel zoom)
 {
 	GfxBlitterCtx ctx(_cur_dpi);
+	ctx.light_ground = _light_ground;
 	SpriteID real_sprite = GB(img, 0, SPRITE_WIDTH);
+	if (zoom == _gui_zoom) {
+		if (auto mark = GetSharpMark(real_sprite, pal); mark.has_value()) {
+			real_sprite = mark->sprite;
+			x += mark->position.x;
+			y += mark->position.y;
+			zoom = ZoomLevel::Normal;
+		}
+	}
 	if (HasBit(img, PALETTE_MODIFIER_TRANSPARENT)) {
 		pal = GB(pal, 0, PALETTE_WIDTH);
 		ctx.colour_remap_ptr = GetNonSprite(pal, SpriteType::Recolour);
@@ -1371,7 +1435,7 @@ static void GfxMainBlitter(const GfxBlitterCtx &ctx, const Sprite *sprite, int x
  */
 void LoadStringWidthTable(FontSizes fontsizes)
 {
-	if (fontsizes.Test(FontSize::Normal)) fontsizes.Set(FontSize::Menu); // Loaded together, see FontCache::LoadFontCaches.
+	if (fontsizes.Test(FontSize::Normal)) fontsizes.Set(FONTSIZES_MAIN_MENU); // Loaded together, see FontCache::LoadFontCaches.
 	FontCache::ClearFontCaches(fontsizes);
 
 	for (FontSize fs : fontsizes.IterateSetBits()) {
@@ -1543,8 +1607,8 @@ void DrawMouseCursor()
 
 	/* Draw cursor on screen */
 	_cur_dpi = &_screen;
-	for (const auto &cs : _cursor.sprites) {
-		DrawSprite(cs.image.sprite, cs.image.pal, _cursor.pos.x + cs.pos.x, _cursor.pos.y + cs.pos.y);
+	for (const auto &cs : GetSharpPointer(_cursor.sprites)) {
+		DrawSprite(cs.image.sprite, cs.image.pal, _cursor.pos.x + cs.pos.x, _cursor.pos.y + cs.pos.y, nullptr, GetIconZoom(cs.image.sprite));
 	}
 
 	VideoDriverBase::GetInstance()->MakeDirty(_cursor.draw_pos.x, _cursor.draw_pos.y, _cursor.draw_size.x, _cursor.draw_size.y);
@@ -1682,6 +1746,22 @@ void DrawDirtyBlocks()
 		DrawPixelInfo bk;
 		Backup dpi_backup(_cur_dpi, &bk, FILE_LINE);
 
+		/* Draw a part of one window only. What is behind its round corners is known, unless something has changed there. */
+		auto draw_window = [](Window *w, const Rect &area, DrawOverlappedWindowFlags flags) {
+			if (HasLightLook()) {
+				for (const Rect &corner : GetRoundCorners(w)) {
+					for (const Rect &r : _dirty_blocks) {
+						if (corner.right >= r.left && corner.bottom >= r.top && corner.left < r.right && corner.top < r.bottom) {
+							SetPendingDirtyBlocks(corner.left, corner.top, corner.right + 1, corner.bottom + 1);
+							break;
+						}
+					}
+				}
+				RedrawRoundCornersInFront(w, area);
+			}
+			DrawOverlappedWindowWithClipping(w, area.left, area.top, area.right + 1, area.bottom + 1, flags);
+		};
+
 		for (Window *w : Window::IterateFromBack()) {
 			w->flags.Reset(WindowFlag::DragDirtied);
 			if (!MayBeShown(w)) continue;
@@ -1694,7 +1774,7 @@ void DrawDirtyBlocks()
 				if (unlikely(HasBit(_gfx_debug_flags, GDF_SHOW_WINDOW_DIRTY))) {
 					flags |= DOWF_SHOW_DEBUG;
 				}
-				DrawOverlappedWindowWithClipping(w, w->left, w->top, w->left + w->width, w->top + w->height, flags);
+				draw_window(w, {w->left, w->top, w->left + w->width - 1, w->top + w->height - 1}, flags);
 				w->flags.Reset(WindowFlag::Dirty);
 				w->flags.Reset(WindowFlag::WidgetsDirty);
 			} else if (w->flags.Test(WindowFlag::WidgetsDirty)) {
@@ -1706,7 +1786,7 @@ void DrawDirtyBlocks()
 						if (unlikely(HasBit(_gfx_debug_flags, GDF_SHOW_WIDGET_DIRTY))) {
 							flags |= DOWF_SHOW_DEBUG;
 						}
-						DrawOverlappedWindowWithClipping(w, w->left + widget->pos_x, w->top + widget->pos_y, w->left + widget->pos_x + widget->current_x, w->top + widget->pos_y + widget->current_y, flags);
+						draw_window(w, widget->GetCurrentRect().Translate(w->left, w->top), flags);
 					}
 					dirty_widgets.clear();
 				}
@@ -1756,6 +1836,18 @@ void DrawDirtyBlocks()
 									left < r.right &&
 									top < r.bottom) {
 								_dirty_viewport_occlusions.push_back({ r.left, r.top, r.right, r.bottom });
+							}
+						}
+					}
+
+					/* The round corners of the windows in front, through which one can see the world. */
+					std::vector<Rect> round_corners;
+					if (HasLightLook()) {
+						const Rect area{vp->left, vp->top, vp->left + vp->width - 1, vp->top + vp->height - 1};
+						for (const Window *v : Window::IterateFromBack(w->z_front)) {
+							if (!MayBeShown(v)) continue;
+							for (const Rect &corner : GetRoundCorners(v)) {
+								if (corner.left <= corner.right && corner.right >= area.left && corner.bottom >= area.top && corner.left <= area.right && corner.top <= area.bottom) round_corners.push_back(corner);
 							}
 						}
 					}
@@ -1856,6 +1948,11 @@ void DrawDirtyBlocks()
 								int draw_bottom = std::min<int>(_screen.height, std::min<int>(bottom << vp->GetDirtyBlockHeightShift(), vp->height) + vp->top);
 								if (draw_left < draw_right && draw_top < draw_bottom) {
 									DrawDirtyViewport(0, draw_left, draw_top, draw_right, draw_bottom);
+									std::erase_if(round_corners, [&](const Rect &corner) {
+										if (corner.right < draw_left || corner.bottom < draw_top || corner.left >= draw_right || corner.top >= draw_bottom) return false;
+										SetPendingDirtyBlocks(corner.left, corner.top, corner.right + 1, corner.bottom + 1);
+										return true;
+									});
 								}
 							}
 						}
@@ -2106,13 +2203,14 @@ void UpdateCursorSize()
 	if (GetMaxSpriteID() == 0) return;
 
 	bool first = true;
-	for (const auto &cs : _cursor.sprites) {
+	for (const auto &cs : GetSharpPointer(_cursor.sprites)) {
 		const Sprite *p = GetSprite(GB(cs.image.sprite, 0, SPRITE_WIDTH), SpriteType::Normal, {});
+		const ZoomLevel zoom = GetIconZoom(cs.image.sprite);
 		Point offs, size;
-		offs.x = UnScaleGUI(p->x_offs) + cs.pos.x;
-		offs.y = UnScaleGUI(p->y_offs) + cs.pos.y;
-		size.x = UnScaleGUI(p->width);
-		size.y = UnScaleGUI(p->height);
+		offs.x = UnScaleByZoom(p->x_offs, zoom) + cs.pos.x;
+		offs.y = UnScaleByZoom(p->y_offs, zoom) + cs.pos.y;
+		size.x = UnScaleByZoom(p->width, zoom);
+		size.y = UnScaleByZoom(p->height, zoom);
 
 		if (first) {
 			/* First sprite sets the total. */
@@ -2336,12 +2434,10 @@ bool AdjustGUIZoom(AdjustGUIZoomMode mode)
 	UpdateGUIZoom();
 	if (old_scale == _gui_scale && old_gui_zoom == _gui_zoom) return false;
 
-	/* Update cursors if sprite zoom level has changed. */
-	if (old_gui_zoom != _gui_zoom) {
-		VideoDriverBase::GetInstance()->ClearSystemSprites();
-		UpdateCursorSize();
-		if (mode != AGZM_STARTUP) UpdateRouteStepSpriteSize();
-	}
+	/* The traditional pointers change with the zoom level of the sprites only, the sharp ones with the size of the interface as well. */
+	VideoDriverBase::GetInstance()->ClearSystemSprites();
+	if (!_cursor.sprites.empty()) UpdateCursorSize();
+	if (old_gui_zoom != _gui_zoom && mode != AGZM_STARTUP) UpdateRouteStepSpriteSize();
 	if (old_font_zoom != _font_zoom) {
 		GfxClearFontSpriteCache();
 	}

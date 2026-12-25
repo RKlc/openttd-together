@@ -19,6 +19,7 @@
 #include "command_func.h"
 #include "window_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "string_func.h"
 #include "viewport_func.h"
 #include "textbuf_gui.h"
@@ -2322,6 +2323,7 @@ static void DrawInstructionString(const TraceRestrictProgram *prog, TraceRestric
 
 	bool rtl = _current_text_dir == TD_RTL;
 	ExtendedTextColour colour = selected ? TextColour::White : TextColour::Black;
+	if (selected) DrawChosenLine(left, right, y);
 	if (selected && instruction_record.instruction.GetType() == TRIT_GUI_LABEL) colour.flags.Set(ExtendedTextColourFlag::Forced);
 	DrawString(left + (rtl ? 0 : ScaleGUITrad(indent * 16)), right - (rtl ? ScaleGUITrad(indent * 16) : 0), y, instruction_string, colour);
 }
@@ -5053,7 +5055,9 @@ private:
 	{
 		/* Highlight the slot if a vehicle is dragged over it */
 		if (item.item == this->slot_over) {
-			GfxFillRect(draw_area, GetColourGradient(Colours::Grey, Shade::Lightest));
+			DrawChosenRow(draw_area, GetColourGradient(Colours::Grey, Shade::Lightest));
+		} else if (item.item == this->slot_sel) {
+			DrawChosenRow(draw_area);
 		}
 
 		const bool rtl = _current_text_dir == TD_RTL;
@@ -5313,11 +5317,11 @@ public:
 	{
 		switch (widget) {
 			case WID_TRSL_ALL_VEHICLES:
-				DrawSlotInfo(r.WithHeight(this->tiny_step_height).Shrink(WidgetDimensions::scaled.framerect), { SlotItem::Make<SlotItemType::Special>(ALL_TRAINS_TRACE_RESTRICT_SLOT_ID), 0 });
+				DrawSlotInfo(r.WithHeight(this->tiny_step_height).Shrink(WidgetDimensions::scaled.framerect, HasLightLook() ? RectPadding::zero : WidgetDimensions::scaled.framerect), { SlotItem::Make<SlotItemType::Special>(ALL_TRAINS_TRACE_RESTRICT_SLOT_ID), 0 });
 				break;
 
 			case WID_TRSL_LIST_SLOTS: {
-				Rect ir = r.WithHeight(this->tiny_step_height).Shrink(WidgetDimensions::scaled.framerect);
+				Rect ir = r.WithHeight(this->tiny_step_height).Shrink(WidgetDimensions::scaled.framerect, HasLightLook() ? RectPadding::zero : WidgetDimensions::scaled.framerect);
 				const int max = std::min<int>(this->slot_sb->GetPosition() + this->slot_sb->GetCapacity(), static_cast<int>(this->slots.size()));
 				for (int i = this->slot_sb->GetPosition(); i < max; ++i) {
 					const GUISlotListItem &item = this->slots[i];
@@ -5921,6 +5925,7 @@ private:
 
 		/* draw the selected counter in white, else we draw it in black */
 		TextColour colour = ctr_id == this->selected ? TextColour::White : TextColour::Black;
+		if (ctr_id == this->selected) DrawChosenRow(draw_area.WithHeight(this->tiny_step_height));
 
 		Rect r = info_area.Indent(this->value_col_width + WidgetDimensions::scaled.vsep_wide + this->public_col_width, !rtl);
 		DrawString(r.left, r.right, r.top + (this->tiny_step_height - GetCharacterHeight(FontSize::Normal)) / 2, GetString(STR_TRACE_RESTRICT_COUNTER_NAME, ctr_id), colour);
@@ -6021,7 +6026,7 @@ public:
 	{
 		switch (widget) {
 			case WID_TRCL_LIST_COUNTERS: {
-				Rect ir = r.WithHeight(this->tiny_step_height).Shrink(WidgetDimensions::scaled.framerect);
+				Rect ir = r.WithHeight(this->tiny_step_height).Shrink(WidgetDimensions::scaled.framerect, HasLightLook() ? RectPadding::zero : WidgetDimensions::scaled.framerect);
 				int max = std::min<int>(this->sb->GetPosition() + this->sb->GetCapacity(), static_cast<int>(this->ctrs.size()));
 				for (int i = this->sb->GetPosition(); i < max; ++i) {
 					const TraceRestrictCounter *ctr = this->ctrs[i];

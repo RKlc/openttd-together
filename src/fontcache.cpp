@@ -17,19 +17,21 @@
 #include "string_func.h"
 #include "core/utf8.hpp"
 #include "language.h"
+#include "light_look.h"
 #include "viewport_func.h"
 #include "window_func.h"
 #include "fileio_func.h"
 #include "zoom_func.h"
 
+#include "toolbar_gui.h"
 #include "table/strings.h"
 
 #include "safeguards.h"
 
 /** Default unscaled heights for the different sizes of fonts. */
-/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_HEIGHT{10, 6, 18, 10, 12};
+/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_HEIGHT{10, 6, 18, 10, 12, 10, 7};
 /** Default unscaled ascenders for the different sizes of fonts. */
-/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_ASCENDER{8, 5, 15, 8, 10};
+/* static */ const EnumIndexArray<int, FontSize, FontSize::End> FontCache::DEFAULT_FONT_ASCENDER{8, 5, 15, 8, 10, 8, 6};
 
 FontCacheSettings _fcsettings;
 
@@ -68,6 +70,21 @@ FontCacheSettings _fcsettings;
 int FontCache::GetDefaultFontHeight(FontSize fs)
 {
 	return FontCache::DEFAULT_FONT_HEIGHT[fs];
+}
+
+/**
+ * Give the lines of the normal and of the small font some room above and below the letters, if the windows have the light look.
+ * To be called whenever the height of the font has been set.
+ */
+void FontCache::SetLineRoom()
+{
+	this->line_room = 0;
+	if (HasLightLook()) {
+		if (this->fs == FontSize::Normal || this->fs == FontSize::MenuTitle) this->line_room = GetLightLineWidth();
+		if (this->fs == FontSize::Small) this->line_room = GetLightLineWidth() / 2;
+	}
+	this->height += 2 * this->line_room;
+	this->ascender += this->line_room;
 }
 
 EnumIndexArray<int, FontSize, FontSize::End> font_height_cache;
@@ -167,7 +184,9 @@ std::string_view GetDefaultFontFile(FontSize fs, int height, bool has_clear_lett
 {
 	const bool clear = has_clear_letters && height >= MIN_CLEAR_FONT_HEIGHT;
 	switch (fs) {
-		case FontSize::Normal: return clear ? "OpenTTD-Clear.ttf" : "OpenTTD-Sans.ttf";
+		case FontSize::Normal:
+		case FontSize::MenuTitle: return clear ? "OpenTTD-Clear.ttf" : "OpenTTD-Sans.ttf";
+		case FontSize::MenuDetail: return clear ? "OpenTTD-Clear.ttf" : "OpenTTD-Small.ttf";
 		case FontSize::Small: return clear ? "OpenTTD-ClearSmall.ttf" : "OpenTTD-Small.ttf";
 		case FontSize::Large: return clear ? "OpenTTD-ClearLarge.ttf" : "OpenTTD-Serif.ttf";
 		case FontSize::Monospace: return "OpenTTD-Mono.ttf";
@@ -205,6 +224,8 @@ static EnumIndexArray<std::string_view, FontSize, FontSize::End> _default_font_f
  */
 static std::string_view GetDefaultTruetypeFont(FontSize fs)
 {
+	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
+	if (FONTSIZES_MAIN_MENU.Test(fs)) toolbar_scale.emplace();
 	return GetDefaultFontFile(fs, ScaleGUITrad(FontCache::GetDefaultFontHeight(fs)), HasClearLetters());
 }
 #endif /* defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA) */
@@ -323,7 +344,7 @@ static bool HasMainMenuGlyphs(FontCache &fc)
 	FontCache::InitializeFontCaches();
 
 	/* The normal font stands in for that of the main menu where that lacks letters, so they are loaded together. */
-	if (fontsizes.Test(FontSize::Normal)) fontsizes.Set(FontSize::Menu);
+	if (fontsizes.Test(FontSize::Normal)) fontsizes.Set(FONTSIZES_MAIN_MENU);
 
 	for (FontSize fs : fontsizes.IterateSetBits()) {
 		Layouter::ResetFontCache(fs);
@@ -353,7 +374,7 @@ static bool HasMainMenuGlyphs(FontCache &fc)
 {
 #if defined(WITH_FREETYPE) || defined(_WIN32) || defined(WITH_COCOA)
 	FontSizes changed{};
-	for (FontSize fs : FONTSIZES_REQUIRED) {
+	for (FontSize fs : FONTSIZES_ALL) {
 		if (!_default_font_files[fs].empty() && _default_font_files[fs] != GetDefaultTruetypeFont(fs)) changed.Set(fs);
 	}
 	if (changed.Any()) FontCache::LoadFontCaches(changed);

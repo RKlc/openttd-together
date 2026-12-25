@@ -24,6 +24,7 @@
 #include "network/network.h"
 #include "string_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "sound_func.h"
 #include "tilehighlight_func.h"
 #include "sortlist_type.h"
@@ -330,6 +331,7 @@ public:
 
 				for (int i = 0; buttons; i++, buttons >>= 1) {
 					if (buttons & 1) {
+						if (this->sel_index == i) DrawChosenLine(ir.left, ir.right, y);
 						DrawString(ir.left, ir.right, y,
 								STR_LOCAL_AUTHORITY_ACTION_SMALL_ADVERTISING_CAMPAIGN + i, this->sel_index == i ? TextColour::White : TextColour::Orange);
 						y += GetCharacterHeight(FontSize::Normal);
@@ -340,6 +342,7 @@ public:
 					const bool selected = (this->sel_index == (0x100 + i));
 					const ExtendedTextColour tc = disabled ? ExtendedTextColour{selected ? TextColour::Silver : TextColour::Grey, ExtendedTextColourFlag::NoShade} : (selected ? TextColour::White : TextColour::Orange);
 					const bool overridden = HasBit(this->town->override_flags, i);
+					if (selected) DrawChosenLine(ir.left, ir.right, y);
 
 					format_buffer buf;
 					auto set_text = [&](StringID str, StringParameter param = {}) {

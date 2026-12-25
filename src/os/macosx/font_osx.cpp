@@ -44,7 +44,7 @@ void CoreTextFontCache::ClearFontCache()
 void CoreTextFontCache::SetFontSize(int pixels)
 {
 	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
-	if (this->fs == FontSize::Menu) toolbar_scale.emplace();
+	if (FONTSIZES_MAIN_MENU.Test(this->fs)) toolbar_scale.emplace();
 
 	if (pixels == 0) {
 		/* Try to determine a good height based on the height recommended by the font. */

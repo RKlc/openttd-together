@@ -23,7 +23,7 @@ class LinkGraphOverlay;
 enum class ViewportStringFlag : uint8_t {
 	Small, ///< Draw using the small font.
 	Shadow, ///< Draw an extra text shadow. Should only be used with ViewportStringFlag::Small, as normal font already has a shadow.
-	ColourRect, ///< Draw a colour rect around the sign.
+	Plate, ///< Draw a plate of dark glass behind the text, with a stripe in the colour of the owner.
 	TransparentRect, ///< Draw a transparent rect around the sign.
 	TextColour, ///< Draw text in colour.
 };

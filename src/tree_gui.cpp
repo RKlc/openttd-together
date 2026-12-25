@@ -14,6 +14,7 @@
 #include "company_func.h"
 #include "company_base.h"
 #include "command_func.h"
+#include "core/backup_type.hpp"
 #include "core/random_func.hpp"
 #include "sound_func.h"
 #include "strings_func.h"
@@ -23,6 +24,7 @@
 #include "tree_cmd.h"
 #include "tree_func.h"
 #include "error.h"
+#include "light_look.h"
 
 #include "widgets/tree_widget.h"
 
@@ -66,6 +68,7 @@ class BuildTreesWindow : public Window
 {
 	/** Visual Y offset of tree root from the bottom of the tree type buttons */
 	static const int BUTTON_BOTTOM_OFFSET = 7;
+	static const int TREE_FOOT_HEIGHT = 5; ///< In the light look: how much higher the trees stand, so that the ground under them stays inside the button.
 
 	enum PlantingMode : uint8_t {
 		PM_NORMAL,
@@ -188,6 +191,7 @@ public:
 			Dimension d = GetMaxTreeSpriteSize();
 			size.width = d.width + padding.width;
 			size.height = d.height + padding.height + ScaleGUITrad(BUTTON_BOTTOM_OFFSET); // we need some more space
+			if (HasLightLook()) size.height += ScaleGUITrad(TREE_FOOT_HEIGHT);
 		}
 	}
 
@@ -195,6 +199,16 @@ public:
 	{
 		if (widget >= WID_BT_TYPE_BUTTON_FIRST) {
 			const int index = widget - WID_BT_TYPE_BUTTON_FIRST;
+			if (HasLightLook()) {
+				/* The ground a tree stands on, and its shadow, stay inside the button. */
+				const Rect inside = GetPictureArea(r);
+				DrawPixelInfo tmp_dpi;
+				if (!FillDrawPixelInfo(&tmp_dpi, inside)) return;
+				AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
+				DrawSprite(_tree_sprites[index].sprite, _tree_sprites[index].pal, inside.Width() / 2, r.bottom - inside.top - ScaleGUITrad(BUTTON_BOTTOM_OFFSET + TREE_FOOT_HEIGHT));
+				return;
+			}
+
 			/* Trees "grow" in the centre on the bottom line of the buttons */
 			DrawSprite(_tree_sprites[index].sprite, _tree_sprites[index].pal, CentreBounds(r.left, r.right, 0), r.bottom - ScaleGUITrad(BUTTON_BOTTOM_OFFSET));
 		}

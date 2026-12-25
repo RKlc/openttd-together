@@ -126,3 +126,11 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Otvoriť
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Otvoriť nastavenia AI
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Otvoriť nastavenia skriptu
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetlé okná so zaoblenými rohmi
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlé pozadie, tenké čiary a tmavé písmo. Vypnutím sa vráti pôvodný vzhľad
+
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mierne pásmo
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktické
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropické
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Svet hračiek

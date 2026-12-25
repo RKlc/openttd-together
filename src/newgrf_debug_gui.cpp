@@ -18,6 +18,7 @@
 #include "string_func.h"
 #include "string_func_extra.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "textbuf_gui.h"
 #include "vehicle_gui.h"
 #include "zoom_func.h"
@@ -1615,6 +1616,7 @@ struct SpriteAlignerWindow : Window {
 				auto [first, last] = this->vscroll->GetVisibleRangeIterators(list);
 				for (auto it = first; it != last; ++it) {
 					const SpriteFile *file = GetOriginFile(*it);
+					if (*it == this->current_sprite) DrawChosenLine(ir.left, ir.right, ir.top);
 					if (file == nullptr) {
 						DrawString(ir, GetString(STR_JUST_COMMA, *it), *it == this->current_sprite ? TextColour::White : ExtendedTextColour{TextColour::Grey, ExtendedTextColourFlag::NoShade}, AlignmentH::ForceRight);
 					} else {

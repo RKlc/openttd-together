@@ -451,6 +451,7 @@ public:
 
 	inline TextColour GetTextColour() const { return this->text_colour; }
 	inline FontSize GetFontSize() const { return this->text_size; }
+	inline Alignment GetAlignment() const { return this->align; }
 
 	bool IsActiveInLayout() const;
 
@@ -875,6 +876,12 @@ public:
 	void Add(std::unique_ptr<NWidgetBase> &&nwid);
 	void SetPIP(uint8_t pip_pre, uint8_t pip_inter, uint8_t pip_post);
 	void SetPIPRatio(uint8_t pip_ratio_pre, uint8_t pip_ratio_inter, uint8_t pip_ratio_post);
+
+	/**
+	 * Is there nothing on this background but what its window draws there?
+	 * @return \c true if there is no other widget on it.
+	 */
+	inline bool IsLeaf() const { return this->child == nullptr; }
 
 	void AdjustPaddingForZoom() override;
 	void SetupSmallestSize(Window *w) override;

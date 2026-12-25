@@ -11,6 +11,7 @@
 #include "currency_func.h"
 #include "error.h"
 #include "settings_gui.h"
+#include "light_look.h"
 #include "textbuf_gui.h"
 #include "command_func.h"
 #include "network/network.h"
@@ -681,6 +682,9 @@ struct GameOptionsWindow : Window {
 			case WID_GO_GUI_SCALE_AUTO_TEXT:
 				return GetToggleString(STR_GAME_OPTIONS_GUI_SCALE_AUTO, WID_GO_GUI_SCALE_AUTO);
 
+			case WID_GO_GUI_LIGHT_WINDOWS_TEXT:
+				return GetToggleString(STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS, WID_GO_GUI_LIGHT_WINDOWS_BUTTON);
+
 			case WID_GO_GUI_SCALE_BEVEL_TEXT:
 				return GetToggleString(STR_GAME_OPTIONS_GUI_SCALE_BEVELS, WID_GO_GUI_SCALE_BEVEL_BUTTON);
 
@@ -1080,6 +1084,16 @@ struct GameOptionsWindow : Window {
 				this->SetWidgetDisabledState(WID_GO_REFRESH_RATE_DROPDOWN, _video_vsync);
 				this->SetWidgetDirty(WID_GO_REFRESH_RATE_DROPDOWN);
 				break;
+
+			case WID_GO_GUI_LIGHT_WINDOWS_BUTTON: {
+				_settings_client.gui.light_windows = !_settings_client.gui.light_windows;
+
+				this->SetWidgetLoweredState(WID_GO_GUI_LIGHT_WINDOWS_BUTTON, _settings_client.gui.light_windows);
+				this->SetDirty();
+
+				ApplyWindowLook();
+				break;
+			}
 
 			case WID_GO_GUI_SCALE_BEVEL_BUTTON: {
 				_settings_client.gui.scale_bevels = !_settings_client.gui.scale_bevels;
@@ -1682,7 +1696,9 @@ struct GameOptionsWindow : Window {
 #endif
 
 		this->SetWidgetLoweredState(WID_GO_GUI_SCALE_AUTO, _gui_scale_cfg == -1);
+		this->SetWidgetLoweredState(WID_GO_GUI_LIGHT_WINDOWS_BUTTON, _settings_client.gui.light_windows);
 		this->SetWidgetLoweredState(WID_GO_GUI_SCALE_BEVEL_BUTTON, _settings_client.gui.scale_bevels);
+		this->SetWidgetDisabledState(WID_GO_GUI_SCALE_BEVEL_BUTTON, _settings_client.gui.light_windows); // There are no bevels.
 #ifdef HAS_TRUETYPE_FONT
 		this->SetWidgetLoweredState(WID_GO_GUI_FONT_SPRITE, _fcsettings.prefer_sprite);
 		this->SetWidgetLoweredState(WID_GO_GUI_FONT_AA, _fcsettings.global_aa);
@@ -1808,6 +1824,10 @@ static constexpr std::initializer_list<NWidgetPart> _nested_game_options_widgets
 							NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_wide, 0),
 								NWidget(WWT_BOOLBTN, GAME_OPTIONS_BACKGROUND, WID_GO_GUI_SCALE_AUTO), SetAlternateColourTip(GAME_OPTIONS_BUTTON, STR_GAME_OPTIONS_GUI_SCALE_AUTO_TOOLTIP),
 								NWidget(WWT_TEXT, Colours::Invalid, WID_GO_GUI_SCALE_AUTO_TEXT), SetFill(1, 0), SetResize(1, 0), SetTextStyle(GAME_OPTIONS_LABEL),
+							EndContainer(),
+							NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_wide, 0),
+								NWidget(WWT_BOOLBTN, GAME_OPTIONS_BACKGROUND, WID_GO_GUI_LIGHT_WINDOWS_BUTTON), SetAlternateColourTip(GAME_OPTIONS_BUTTON, STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP),
+								NWidget(WWT_TEXT, Colours::Invalid, WID_GO_GUI_LIGHT_WINDOWS_TEXT), SetFill(1, 0), SetResize(1, 0), SetTextStyle(GAME_OPTIONS_LABEL),
 							EndContainer(),
 							NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_wide, 0),
 								NWidget(WWT_BOOLBTN, GAME_OPTIONS_BACKGROUND, WID_GO_GUI_SCALE_BEVEL_BUTTON), SetAlternateColourTip(GAME_OPTIONS_BUTTON, STR_GAME_OPTIONS_GUI_SCALE_BEVELS_TOOLTIP),
@@ -2102,6 +2122,18 @@ void DrawDropDownButton(int x, int y, Colours button_colour, bool state, bool cl
 void DrawBoolButton(int x, int y, Colours button_colour, Colours background, bool state, bool clickable)
 {
 	Rect r = {x, y, x + SETTING_BUTTON_WIDTH - 1, y + SETTING_BUTTON_HEIGHT - 1};
+	if (HasLightLook()) {
+		/* A switch: green with the knob at one end, or grey with the knob at the other. */
+		const bool at_right = (_current_text_dir == TD_RTL) != state;
+		const int line = GetLightHairWidth();
+		const int radius = r.Height() / 2;
+		const LightShades &shades = GetLightShades(state ? Colours::Green : background);
+		DrawRoundedBox(r, state ? shades.title : shades.track, state ? shades.pressed_line : shades.handle, line, radius);
+		const int gap = line + GetLightLineWidth();
+		DrawRoundedRect(r.Shrink(gap).WithWidth(r.Height() - 2 * gap, at_right), {255, 255, 255}, radius - gap);
+		if (!clickable) DrawLightDisabled(r, background);
+		return;
+	}
 	DrawFrameRect(r, state ? Colours::Green : background, state ? FrameFlags{FrameFlag::Lowered} : FrameFlags{FrameFlag::Lowered, FrameFlag::BorderOnly});
 	if (!clickable) {
 		GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(state ? Colours::Green : background, Shade::Darker), FillRectMode::Checker);

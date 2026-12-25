@@ -14,6 +14,7 @@
 #include "train.h"
 #include "train_cmd.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "vehicle_func.h"
 #include "vehicle_gui_base.h"
 #include "zoom_func.h"
@@ -735,7 +736,7 @@ void DrawTrainDetails(const Train *v, const Rect &r, int vscroll_pos, uint16_t v
 			}
 
 			int sprite_width = std::max<int>(dx, ScaleSpriteTrad(TRAIN_DETAILS_MIN_INDENT)) + WidgetDimensions::scaled.hsep_normal;
-			Rect dr = r.Indent(sprite_width, rtl);
+			Rect dr = content.Indent(sprite_width, rtl); // Beside the picture, which stands behind the bar in the colour of the company.
 			uint num_lines = std::max(1u, (unsigned)_cargo_summary.size());
 			for (uint i = 0; i < num_lines;) {
 				if (vscroll_pos <= 0 && vscroll_pos > -vscroll_cap) {

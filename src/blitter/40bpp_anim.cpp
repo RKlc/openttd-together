@@ -24,6 +24,37 @@
 static FBlitter_40bppAnim iFBlitter_40bppAnim;
 
 
+void Blitter_40bppAnim::BlendRect(void *video, int width, int height, Colour colour, const uint8_t *coverage, int pitch)
+{
+	if (_screen_disable_anim) {
+		Blitter_32bppOptimized::BlendRect(video, width, height, colour, coverage, pitch);
+		return;
+	}
+
+	Colour *dst = static_cast<Colour *>(video);
+	uint8_t *anim = VideoDriverBase::GetInstance()->GetAnimBuffer() + (static_cast<const uint32_t *>(video) - static_cast<const uint32_t *>(_screen.dst_ptr));
+	for (; height > 0; height--) {
+		for (int x = 0; x < width; x++) {
+			const uint alpha = coverage != nullptr ? coverage[x] * colour.a / 0xFF : colour.a;
+			if (alpha == 0) continue;
+			dst[x] = ComposeColourRGBA(colour.r, colour.g, colour.b, alpha, RealizeBlendedColour(anim[x], dst[x]));
+			anim[x] = 0;
+		}
+		dst += _screen.pitch;
+		anim += _screen.pitch;
+		if (coverage != nullptr) coverage += pitch;
+	}
+}
+
+Colour Blitter_40bppAnim::GetPixel32(const void *video, int x, int y)
+{
+	const Colour colour = Blitter_32bppOptimized::GetPixel32(video, x, y);
+	if (_screen_disable_anim) return colour;
+
+	const uint8_t *anim = VideoDriverBase::GetInstance()->GetAnimBuffer() + (static_cast<const uint32_t *>(video) - static_cast<const uint32_t *>(_screen.dst_ptr));
+	return RealizeBlendedColour(anim[x + y * _screen.pitch], colour);
+}
+
 void Blitter_40bppAnim::SetPixel(void *video, int x, int y, PixelColour colour)
 {
 	if (_screen_disable_anim) {

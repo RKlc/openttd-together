@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "window_gui.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "date_func.h"
 #include "gui.h"
 #include "story_base.h"

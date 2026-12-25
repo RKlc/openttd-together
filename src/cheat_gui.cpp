@@ -223,7 +223,7 @@ static constexpr VarMemType ActionCheat = SLE_VAR_U128; ///< Sentinel for action
 /** Width of an action cheat's execute button; depends on the current GUI scale, so only usable at runtime. */
 static int ExecuteButtonWidth()
 {
-	return SETTING_BUTTON_WIDTH * 2;
+	return std::max<int>(SETTING_BUTTON_WIDTH * 2, GetStringBoundingBox(STR_CHEAT_RESELECT_EXTERNAL_CARGOES_EXEC).width + WidgetDimensions::scaled.framerect.Horizontal());
 }
 
 /**

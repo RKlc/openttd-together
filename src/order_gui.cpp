@@ -16,6 +16,7 @@
 #include "roadveh.h"
 #include "timetable.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "company_func.h"
 #include "company_gui.h"
 #include "dropdown_type.h"
@@ -2973,6 +2974,7 @@ static std::string GetCoupleCheckPointLabel(const OrderList *orders, int order_i
 void DrawOrderString(const Vehicle *v, const Order *order, int order_index, int y, bool selected, bool timetable, int left, int middle, int right, bool dispatch_enabled, const OrderList *orders)
 {
 	bool rtl = _current_text_dir == TD_RTL;
+	if (selected) DrawChosenLine(left, right, y);
 
 	SpriteID sprite = rtl ? SPR_ARROW_LEFT : SPR_ARROW_RIGHT;
 	Dimension sprite_size = GetSpriteSize(sprite);
@@ -6083,6 +6085,7 @@ public:
 			} else {
 				str = GetString(this->primary_shared_orders ? STR_ORDERS_END_OF_SHARED_ORDERS : STR_ORDERS_END_OF_ORDERS);
 			}
+			if (i == this->selected_order) DrawChosenLine(ir.left, ir.right, y);
 			DrawString(rtl ? ir.left : middle, rtl ? middle : ir.right, y, str, (i == this->selected_order) ? TextColour::White : TextColour::Black);
 		}
 	}
@@ -6110,6 +6113,7 @@ public:
 				} else {
 					colour = ExtendedTextColour{(i == this->selected_order) ? TextColour::Silver : TextColour::Grey, ExtendedTextColourFlag::NoShade};
 				}
+				if (i == this->selected_order) DrawChosenLine(ir.left, ir.right, y);
 				DrawString(ir.left, ir.right, y, GetString(STR_ORDERS_OCCUPANCY_PERCENT, occupancy - 1), colour);
 			}
 			y += line_height;
@@ -6137,6 +6141,10 @@ public:
 			} else {
 				left += warning_dimensions.width;
 			}
+		}
+		if (HasLightLook()) {
+			DrawLightText(r.WithX(left, right), TextColour::FromString, GetString(STR_ORDERS_TIMETABLE_VIEW), {AlignmentH::Centre, AlignmentV::Middle});
+			return;
 		}
 		int offset = std::max(0, ((int)(r.bottom - r.top + 1) - (int)d.height) / 2); // Offset for rendering the text vertically centered
 		DrawString(left, right, r.top + offset + clicked, STR_ORDERS_TIMETABLE_VIEW, TextColour::FromString, AlignmentH::Centre);

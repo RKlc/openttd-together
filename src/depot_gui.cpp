@@ -21,6 +21,7 @@
 #include "depot_cmd.h"
 #include "spritecache.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "sound_func.h"
 #include "vehicle_func.h"
 #include "company_func.h"

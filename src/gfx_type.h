@@ -238,6 +238,8 @@ enum class FontSize : uint8_t {
 	Large, ///< Index of the large font in the font tables.
 	Monospace, ///< Index of the monospaced font in the font tables.
 	Menu, ///< Index of the font of the main menu in the font tables. It has the scale of the main toolbar, not that of the interface.
+	MenuTitle, ///< Index of the font of the title of the main menu in the font tables: the normal font, in the scale of the main toolbar.
+	MenuDetail, ///< Index of the font of the second line of a button in the main menu: the normal letters, smaller, in the scale of the main toolbar.
 
 	End, ///< Marker for the end of the enumerations.
 	Begin = FontSize::Normal, ///< Marker for the first font in the enumeration.
@@ -252,13 +254,15 @@ struct BaseBitSetEnableDirectIteration<FontSizes> {
 };
 
 /** Mask of all possible font sizes. */
-constexpr FontSizes FONTSIZES_ALL{FontSize::Normal, FontSize::Small, FontSize::Large, FontSize::Monospace, FontSize::Menu};
+constexpr FontSizes FONTSIZES_ALL{FontSize::Normal, FontSize::Small, FontSize::Large, FontSize::Monospace, FontSize::Menu, FontSize::MenuTitle, FontSize::MenuDetail};
+/** Mask of the font sizes of the main menu. */
+constexpr FontSizes FONTSIZES_MAIN_MENU{FontSize::Menu, FontSize::MenuTitle, FontSize::MenuDetail};
 /** Mask of font sizes required to be present. */
 constexpr FontSizes FONTSIZES_REQUIRED{FontSize::Normal, FontSize::Small, FontSize::Large};
 
 inline std::string_view FontSizeToName(FontSize fs)
 {
-	static const std::string_view SIZE_TO_NAME[] = { "medium", "small", "large", "mono", "menu" };
+	static const std::string_view SIZE_TO_NAME[] = { "medium", "small", "large", "mono", "menu", "menu title", "menu detail" };
 	assert(fs < FontSize::End);
 	return SIZE_TO_NAME[to_underlying(fs)];
 }

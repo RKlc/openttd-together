@@ -5,7 +5,7 @@
  * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
  */
 
-/** @file toolbar_icons.h The icons in toolbar_icons.grf, in the order of that file: all of them in the smallest size, then all in the next one, and so on. */
+/** @file toolbar_icons.h The icons and marks in toolbar_icons.grf, in the order of that file: all of them in the smallest size, then all in the next one, and so on. */
 
 #ifndef TABLE_TOOLBAR_ICONS_H
 #define TABLE_TOOLBAR_ICONS_H
@@ -50,6 +50,7 @@ enum class ToolbarIcon : uint16_t {
 	Object,
 	Underground,
 	Switch,
+	Continue,
 	Newgame,
 	Heightmap,
 	Scenario,
@@ -158,6 +159,46 @@ enum class ToolbarIcon : uint16_t {
 	MNext,
 	MStop,
 	MPlay,
+	SendTrain,
+	SendBus,
+	SendShip,
+	SendPlane,
+	CloneTrain,
+	CloneBus,
+	CloneShip,
+	ClonePlane,
+	PassRed,
+	Refit,
+	Turn,
+	Details,
+	SellTrain,
+	SellBus,
+	SellShip,
+	SellPlane,
+	SellWagons,
+	SellAllTrain,
+	SellAllBus,
+	SellAllShip,
+	SellAllPlane,
+	RenewTrain,
+	RenewBus,
+	RenewShip,
+	RenewPlane,
+	GroupNew,
+	GroupDelete,
+	GroupRename,
+	Paint,
+	GuardOn,
+	GuardOff,
+	PaintTrain,
+	PaintBus,
+	PaintShip,
+	PaintPlane,
+	SignalConvert,
+	Desert,
+	Rocks,
+	StationSign,
+	BridgeSign,
 	BpF0,
 	BpF1,
 	BpF2,
@@ -173,9 +214,87 @@ enum class ToolbarIcon : uint16_t {
 static constexpr uint TOOLBAR_ICON_SIZES[] = {20, 25, 30, 35, 40, 46, 53, 60, 70, 80, 100};
 
 /** Number of icons, from the first one, for the main toolbar and the main menu. Only these are drawn for every size. */
-static constexpr uint TOOLBAR_ICONS_IN_ALL_SIZES = 46;
+static constexpr uint TOOLBAR_ICONS_IN_ALL_SIZES = 47;
 
 /** Largest size of all other icons. In the larger sizes the file holds an empty picture for them. */
 static constexpr uint TOOLBAR_OTHER_ICONS_MAX_SIZE = 53;
+
+/** Width and height in pixels of the icons for buttons that are too small for those above. They come after all others. */
+static constexpr uint SMALL_ICON_SIZE = 16;
+
+/** The small marks of windows and lists. */
+enum class SmallMark : uint8_t {
+	Close,
+	Shade,
+	Unshade,
+	Defsize,
+	PinOff,
+	PinOn,
+	Lens,
+	Location,
+	Rename,
+	Bigger,
+	Menu,
+	ResizeLeft,
+	ResizeRight,
+	ArrowUp,
+	ArrowDown,
+	ArrowLeft,
+	ArrowRight,
+	Running,
+	Stopped,
+	ProfitNone,
+	ProfitNegative,
+	ProfitSome,
+	ProfitLot,
+	Warning,
+	LockMark,
+	FoldOut,
+	FoldIn,
+	TickOff,
+	TickOn,
+	EraseLeft,
+	EraseRight,
+	Chat,
+	Admin,
+	Join,
+	Host,
+	Self,
+	FaceNone,
+	FaceBad,
+	FaceFair,
+	FaceGood,
+	Unread,
+	Home,
+	Link,
+	Guard,
+	Swap,
+	CloseLight,
+	ShadeLight,
+	UnshadeLight,
+	DefsizeLight,
+	PinOffLight,
+	PinOnLight,
+	LensLight,
+	LocationLight,
+	RenameLight,
+	BiggerLight,
+	MenuLight,
+	End, ///< End marker.
+};
+
+/** The longer side in pixels which the marks are drawn for. */
+static constexpr uint SMALL_MARK_SIZES[] = {7, 8, 10, 12, 14, 15, 16, 18, 20, 21, 24, 28, 30, 32, 36, 40, 48, 60};
+
+/** The mouse pointers. */
+enum class SharpPointer : uint8_t {
+	Arrow,
+	Sign,
+	Wait,
+	End, ///< End marker.
+};
+
+/** The sizes of the interface in percent which the pointers are drawn for. */
+static constexpr uint SHARP_POINTER_SCALES[] = {100, 125, 150, 175, 200, 250, 300, 400, 500};
 
 #endif /* TABLE_TOOLBAR_ICONS_H */

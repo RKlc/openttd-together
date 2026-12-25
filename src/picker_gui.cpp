@@ -26,6 +26,7 @@
 #include "string_func.h"
 #include "stringfilter_type.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "widget_type.h"
 #include "window_func.h"
 #include "window_gui.h"
@@ -437,6 +438,7 @@ void PickerWindow::DrawWidget(const Rect &r, WidgetID widget) const
 			const int y_step = this->GetWidget<NWidgetResizeBase>(widget)->resize_y;
 			auto [first, last] = vscroll->GetVisibleRangeIterators(this->classes);
 			for (auto it = first; it != last; ++it) {
+				if (*it == selected) DrawChosenLine(ir.left, ir.right, ir.top);
 				DrawString(ir, this->callbacks.GetClassNameString(*it), *it == selected ? TextColour::White : TextColour::Black);
 				ir.top += y_step;
 			}
@@ -449,7 +451,7 @@ void PickerWindow::DrawWidget(const Rect &r, WidgetID widget) const
 			const auto &item = this->types[this->GetWidget<NWidgetBase>(widget)->GetParentWidget<NWidgetMatrix>()->GetCurrentElement()];
 
 			DrawPixelInfo tmp_dpi;
-			Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+			Rect ir = GetPictureArea(r);
 			if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 				AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 				int x = (ir.Width()  - ScaleSpriteTrad(PREVIEW_WIDTH)) / 2 + ScaleSpriteTrad(PREVIEW_LEFT);

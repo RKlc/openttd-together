@@ -28,6 +28,7 @@
 #include "object_map.h"
 #include "newgrf_object.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "blitter/factory.hpp"
 
 #include "smallmap_colours.h"
@@ -1320,6 +1321,7 @@ void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool highlig
 			Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
 			DrawPixelInfo new_dpi;
 			if (!FillDrawPixelInfo(&new_dpi, ir)) return;
+			AutoRestoreBackup light_ground(_light_ground, false); // The names of towns stand on the map.
 			this->DrawSmallMap(&new_dpi);
 			break;
 		}

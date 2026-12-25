@@ -65,7 +65,7 @@ FreeTypeFontCache::FreeTypeFontCache(FontSize fs, FT_Face face, int pixels) : Tr
 void FreeTypeFontCache::SetFontSize(int pixels)
 {
 	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
-	if (this->fs == FontSize::Menu) toolbar_scale.emplace();
+	if (FONTSIZES_MAIN_MENU.Test(this->fs)) toolbar_scale.emplace();
 
 	if (pixels == 0) {
 		/* Try to determine a good height based on the minimal height recommended by the font. */
@@ -114,6 +114,7 @@ void FreeTypeFontCache::SetFontSize(int pixels)
 		/* Both FT_Set_Pixel_Sizes and FT_Select_Size failed. */
 		Debug(fontcache, 0, "Font size selection failed. Using FontCache defaults.");
 	}
+	this->SetLineRoom();
 
 	font_height_cache[this->fs] = this->GetHeight();
 }

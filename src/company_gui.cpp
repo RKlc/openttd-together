@@ -25,6 +25,7 @@
 #include "newgrf.h"
 #include "company_manager_face.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "date_func.h"
 #include "dropdown_type.h"
 #include "tilehighlight_func.h"
@@ -306,7 +307,7 @@ struct PassengerTariffWindow : Window {
 		for (T::Field f : TariffFields()) {
 			const Rect row = r.WithY(y, y + h - 1);
 			const auto [label, slider, number] = GetColumns(row, this->label_width, this->value_width);
-			if (f == this->field) GfxFillRect(row, GetColourGradient(Colours::Grey, Shade::Lighter));
+			if (f == this->field) DrawChosenRow(row, GetColourGradient(Colours::Grey, Shade::Lighter));
 			DrawString(label.Shrink(gap, vgap), STR_FARE_MEDIUM_PRICE, TextColour::Black);
 			DrawSliderWidget(slider, Colours::Green, Colours::Grey, TextColour::Black, 0, this->SliderMax(f), 0, this->Effective(f), nullptr);
 			DrawString(number.Shrink(gap, vgap), this->FormatValue(f, this->Effective(f)), TextColour::Black);
@@ -1352,6 +1353,8 @@ public:
 
 		/* Helper function to draw livery info. */
 		auto draw_livery = [&](std::string_view str, const Livery &livery, bool is_selected, bool is_default_scheme, int indent) {
+			if (is_selected) DrawChosenRow(r.WithY(y - WidgetDimensions::scaled.matrix.top, y - WidgetDimensions::scaled.matrix.top + (int)this->line_height - 1));
+
 			/* Livery Label. */
 			DrawString(sch.left + (rtl ? 0 : indent), sch.right - (rtl ? indent : 0), y + text_offs, str, is_selected ? TextColour::White : TextColour::Black);
 

@@ -12,6 +12,7 @@
 #include "gui.h"
 #include "textbuf_gui.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "vehicle_func.h"
 #include "string_func.h"
@@ -1234,8 +1235,9 @@ void DeparturesWindow::DrawDeparturesListItems(const Rect &r) const
 
 	const int small_font_size = _settings_client.gui.departure_larger_font ? GetCharacterHeight(FontSize::Normal) : GetCharacterHeight(FontSize::Small);
 
-	/* Draw the black background. */
+	/* Draw the black background. A departure board is black in the light look as well. */
 	GfxFillRect(r.left + 1, r.top, r.right - 1, r.bottom, PC_BLACK);
+	AutoRestoreBackup light_ground(_light_ground, false);
 
 	/* Nothing selected? Then display the information text. */
 	bool no_vehs_selected = true;

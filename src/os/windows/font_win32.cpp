@@ -107,7 +107,7 @@ Win32FontCache::~Win32FontCache()
 void Win32FontCache::SetFontSize(int pixels)
 {
 	std::optional<MainToolbarScaleAdjuster> toolbar_scale;
-	if (this->fs == FontSize::Menu) toolbar_scale.emplace();
+	if (FONTSIZES_MAIN_MENU.Test(this->fs)) toolbar_scale.emplace();
 
 	if (pixels == 0) {
 		/* Try to determine a good height based on the minimal height recommended by the font. */
@@ -159,6 +159,7 @@ void Win32FontCache::SetFontSize(int pixels)
 	this->ascender = otm->otmTextMetrics.tmAscent;
 	this->descender = otm->otmTextMetrics.tmDescent;
 	this->height = this->ascender + this->descender;
+	this->SetLineRoom();
 	this->glyph_size.cx = otm->otmTextMetrics.tmMaxCharWidth;
 	this->glyph_size.cy = otm->otmTextMetrics.tmHeight;
 

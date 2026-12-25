@@ -11,6 +11,7 @@
 #include "order_func.h"
 #include "order_serialisation.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "vehicle_base.h"
 #include "widget_type.h"
 #include "window_func.h"

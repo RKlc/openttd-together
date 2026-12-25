@@ -18,7 +18,7 @@
 /** Get the font file for a text size at a size of the interface in percent. */
 static std::string_view FontFileAt(FontSize fs, int interface_size, bool has_clear_letters = true)
 {
-	static constexpr EnumIndexArray<int, FontSize, FontSize::End> heights{10, 6, 18, 10, 12};
+	static constexpr EnumIndexArray<int, FontSize, FontSize::End> heights{10, 6, 18, 10, 12, 10, 7};
 	return GetDefaultFontFile(fs, heights[fs] * interface_size / 100, has_clear_letters);
 }
 
@@ -55,4 +55,18 @@ TEST_CASE("Default fonts - the console and the main menu keep theirs")
 			CHECK(FontFileAt(FontSize::Menu, size, has_clear_letters) == "OpenTTD-Menu.ttf");
 		}
 	}
+}
+
+TEST_CASE("Default fonts - the title of the main menu has the normal letters")
+{
+	for (bool has_clear_letters : {false, true}) {
+		CHECK(FontFileAt(FontSize::MenuTitle, 200, has_clear_letters) == FontFileAt(FontSize::Normal, 200, has_clear_letters));
+	}
+}
+
+TEST_CASE("Default fonts - the second line of a button in the main menu can be read at every size")
+{
+	for (int size : {150, 200, 300, 500}) CHECK(FontFileAt(FontSize::MenuDetail, size) == "OpenTTD-Clear.ttf");
+	for (int size : {75, 100, 125}) CHECK(FontFileAt(FontSize::MenuDetail, size) == "OpenTTD-Small.ttf");
+	for (int size : {100, 200}) CHECK(FontFileAt(FontSize::MenuDetail, size, false) == "OpenTTD-Small.ttf");
 }

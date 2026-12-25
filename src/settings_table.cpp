@@ -50,6 +50,7 @@
 #include "train.h"
 #include "vehicle_base.h"
 #include "vehicle_func.h"
+#include "light_look.h"
 #include "viewport_func.h"
 #include "viewport_type.h"
 #include "void_map.h"

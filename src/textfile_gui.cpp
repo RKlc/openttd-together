@@ -13,6 +13,7 @@
 #include "fontcache.h"
 #include "gfx_type.h"
 #include "gfx_func.h"
+#include "light_look.h"
 #include "string_func.h"
 #include "core/string_builder.hpp"
 #include "textfile_gui.h"

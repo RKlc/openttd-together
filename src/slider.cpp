@@ -12,11 +12,58 @@
 #include "window_func.h"
 #include "strings_func.h"
 #include "slider_func.h"
+#include "light_look.h"
 #include "zoom_func.h"
 
 #include "safeguards.h"
 
 static const int SLIDER_WIDTH = 3;
+
+/**
+ * Draw a slider in the light look: a line that is full up to a round handle.
+ * @param r Rectangle to draw the widget in, without the room for its labels.
+ * @param colour Colour of the slider.
+ * @param text_colour Colour of the labels.
+ * @param min_value Minimum value of the slider.
+ * @param range Difference between its maximum and its minimum value.
+ * @param nmarks Number of marks to display.
+ * @param value Value to put the slider at.
+ * @param mark_func Callback function to get the label of a mark.
+ */
+static void DrawLightSlider(const Rect &r, Colours colour, TextColour text_colour, int min_value, int range, int nmarks, int value, SliderMarkFunc *mark_func)
+{
+	const bool rtl = _current_text_dir == TD_RTL;
+	const LightShades &shades = GetLightShades(colour);
+	const int sw = ScaleGUITrad(SLIDER_WIDTH);
+	auto position = [&](int v) { return r.left + ((rtl ? range - v : v) * (r.right - r.left - sw) / range) + sw / 2; };
+
+	const int thickness = std::max(3, ScaleGUITrad(3));
+	const Rect track = r.WithX(r.left + sw / 2, r.right - sw / 2).CentreToHeight(thickness);
+	const int middle = position(value - min_value);
+	DrawRoundedRect(track, shades.track, thickness / 2);
+	DrawRoundedRect(rtl ? track.WithX(middle, track.right) : track.WithX(track.left, middle), shades.handle, thickness / 2);
+
+	if (mark_func != nullptr) {
+		const int line = GetLightHairWidth();
+		for (int mark = 0; mark < nmarks; ++mark) {
+			const int mark_value = (range * mark) / (nmarks - 1);
+			auto str = mark_func(nmarks, mark, mark_value + min_value);
+			if (!str.has_value()) continue;
+
+			int x = position(mark_value);
+			GfxBlendRect({x, r.bottom - ScaleGUITrad(str->empty() ? 1 : 2), x + line - 1, r.bottom}, shades.button_line);
+			if (str->empty()) continue;
+
+			Dimension d = GetStringBoundingBox(*str, FontSize::Small);
+			x = Clamp(x - d.width / 2, r.left, r.right - d.width);
+			DrawString(x, x + d.width, r.bottom + 1 + WidgetDimensions::scaled.hsep_normal, *str, text_colour, {AlignmentH::Centre, AlignmentV::Middle}, false, FontSize::Small);
+		}
+	}
+
+	const int size = std::min(r.Height(), ScaleGUITrad(9)) / 2 * 2;
+	const Rect knob = r.WithX(middle - size / 2, middle - size / 2 + size - 1).CentreToHeight(size);
+	DrawRoundedBox(knob, {255, 255, 255}, shades.pressed_line, GetLightLineWidth(), size / 2);
+}
 
 /**
  * Draw a slider widget with knob at given value
@@ -36,6 +83,11 @@ void DrawSliderWidget(Rect r, Colours wedge_colour, Colours handle_colour, TextC
 	if (mark_func != nullptr) r.bottom -= GetCharacterHeight(FontSize::Small) + WidgetDimensions::scaled.hsep_normal;
 
 	max_value -= min_value;
+
+	if (HasLightLook()) {
+		DrawLightSlider(r, wedge_colour, text_colour, min_value, max_value, nmarks, value, mark_func);
+		return;
+	}
 
 	/* Draw a wedge indicating low to high value. */
 	const int ha = (r.bottom - r.top) / 5;

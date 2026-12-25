@@ -22,6 +22,8 @@ public:
 		this->SetScreenDepth(32);
 	}
 
+	void BlendRect(void *video, int width, int height, Colour colour, const uint8_t *coverage, int pitch) override;
+	Colour GetPixel32(const void *video, int x, int y) override;
 	void *MoveTo(void *video, int x, int y) override;
 	void SetPixel(void *video, int x, int y, PixelColour colour) override;
 	void SetPixel32(void *video, int x, int y, PixelColour colour, uint32_t colour32) override;

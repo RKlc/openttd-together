@@ -24,6 +24,7 @@
 #include "viewport_func.h"
 #include "tilehighlight_func.h"
 #include "window_gui.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "zoom_func.h"
 #include "settings_type.h"
@@ -214,7 +215,7 @@ public:
 
 				DrawPixelInfo tmp_dpi;
 				/* Set up a clipping area for the preview. */
-				Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+				Rect ir = GetPictureArea(r);
 				if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 					AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 					int x = (ir.Width()  - ScaleSpriteTrad(PREVIEW_WIDTH)) / 2 + ScaleSpriteTrad(PREVIEW_LEFT);

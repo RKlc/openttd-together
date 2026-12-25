@@ -13,6 +13,7 @@ add_test_files(
     history_func.cpp
     landscape_partial_pixel_z.cpp
     last_game.cpp
+    light_look.cpp
     linkgraph_incremental_mcf.cpp
     math_func.cpp
     orderlist_groups.cpp

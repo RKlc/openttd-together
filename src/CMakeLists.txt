@@ -311,6 +311,9 @@ add_files(
     league_gui.h
     league_gui.cpp
     league_type.h
+    light_look.cpp
+    light_look.h
+    light_widget.cpp
     library_loader.h
     livery.h
     load_check.h

@@ -26,6 +26,7 @@
 #include "group.h"
 #include "string_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "date_func.h"
 #include "vehicle_func.h"
@@ -1192,6 +1193,7 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 
 		Rect textr = ir.Shrink(WidgetDimensions::scaled.matrix);
 		Rect tr = ir.Indent(indent, rtl);
+		if (item.engine_id == selected_id) DrawChosenRow(ir.Shrink(0, GetLightHairWidth()));
 
 		if (item.indent > 0) {
 			/* Draw tree continuation lines. */

@@ -12,6 +12,7 @@
 #include "external_city.h"
 #include "gui.h"
 #include "window_gui.h"
+#include "light_look.h"
 #include "station_cmd.h"
 #include "station_gui.h"
 #include "terraform_gui.h"
@@ -659,18 +660,19 @@ struct BuildRoadToolbarWindow : Window {
 	 */
 	CursorID GetCursorForWidget(WidgetID widget)
 	{
+		const bool road = RoadTypeIsRoad(this->roadtype);
 		switch (widget) {
-			case WID_ROT_ROAD_X: return GetRoadTypeInfo(this->roadtype)->cursor.road_nwse;
-			case WID_ROT_ROAD_Y: return GetRoadTypeInfo(this->roadtype)->cursor.road_swne;
-			case WID_ROT_AUTOROAD: return GetRoadTypeInfo(this->roadtype)->cursor.autoroad;
+			case WID_ROT_ROAD_X: return GetButtonPicture(road ? ToolbarIcon::RoadX : ToolbarIcon::TramX, GetRoadTypeInfo(this->roadtype)->cursor.road_nwse);
+			case WID_ROT_ROAD_Y: return GetButtonPicture(road ? ToolbarIcon::RoadY : ToolbarIcon::TramY, GetRoadTypeInfo(this->roadtype)->cursor.road_swne);
+			case WID_ROT_AUTOROAD: return GetButtonPicture(road ? ToolbarIcon::AutoRoad : ToolbarIcon::AutoTram, GetRoadTypeInfo(this->roadtype)->cursor.autoroad);
 			case WID_ROT_DEMOLISH: return ANIMCURSOR_DEMOLISH;
-			case WID_ROT_DEPOT: return GetRoadTypeInfo(this->roadtype)->cursor.depot;
+			case WID_ROT_DEPOT: return GetButtonPicture(ToolbarIcon::DepotRoad, GetRoadTypeInfo(this->roadtype)->cursor.depot);
 			case WID_ROT_BUILD_WAYPOINT: return SPR_CURSOR_WAYPOINT;
 			case WID_ROT_BUS_STATION: return SPR_CURSOR_BUS_STATION;
 			case WID_ROT_TRUCK_STATION: return SPR_CURSOR_TRUCK_STATION;
 			case WID_ROT_BUILD_BRIDGE: return SPR_CURSOR_BRIDGE;
-			case WID_ROT_BUILD_TUNNEL: return GetRoadTypeInfo(this->roadtype)->cursor.tunnel;
-			case WID_ROT_CONVERT_ROAD: return GetRoadTypeInfo(this->roadtype)->cursor.convert_road;
+			case WID_ROT_BUILD_TUNNEL: return GetButtonPicture(ToolbarIcon::TunnelRoad, GetRoadTypeInfo(this->roadtype)->cursor.tunnel);
+			case WID_ROT_CONVERT_ROAD: return GetButtonPicture(ToolbarIcon::ConvertRoad, GetRoadTypeInfo(this->roadtype)->cursor.convert_road);
 			default: NOT_REACHED();
 		}
 	}
@@ -1503,7 +1505,7 @@ struct BuildRoadDepotWindow : public PickerWindowBase {
 		if (!IsInsideMM(widget, WID_BROD_DEPOT_NE, WID_BROD_DEPOT_NW + 1)) return;
 
 		DrawPixelInfo tmp_dpi;
-		Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+		Rect ir = GetPictureArea(r);
 		if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 			AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 			int x = (ir.Width()  - ScaleSpriteTrad(64)) / 2 + ScaleSpriteTrad(31);
@@ -1846,7 +1848,7 @@ public:
 				StationType st = GetRoadStationTypeByWindowClass(this->window_class);
 				const RoadStopSpec *spec = RoadStopClass::Get(_roadstop_gui.sel_class)->GetSpec(_roadstop_gui.sel_type);
 				DrawPixelInfo tmp_dpi;
-				Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+				Rect ir = GetPictureArea(r);
 				if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 					AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 					int x = (ir.Width()  - ScaleSpriteTrad(PREVIEW_WIDTH)) / 2 + ScaleSpriteTrad(PREVIEW_LEFT);

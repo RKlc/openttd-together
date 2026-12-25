@@ -9,6 +9,7 @@
 
 #include "../stdafx.h"
 #include "../gfx_func.h"
+#include "../palette_func.h"
 #include "8bpp_base.hpp"
 #include "common.hpp"
 
@@ -23,6 +24,25 @@ void Blitter_8bppBase::DrawColourMappingRect(void *dst, int width, int height, P
 		for (int i = 0; i != width; i++) *((uint8_t *)dst + i) = ctab[((uint8_t *)dst)[i]];
 		dst = (uint8_t *)dst + screen_pitch;
 	} while (--height);
+}
+
+void Blitter_8bppBase::BlendRect(void *video, int width, int height, Colour colour, const uint8_t *coverage, int pitch)
+{
+	/* There is no colour between two others, so it is there, or it is not. */
+	const uint8_t index = GetNearestColourIndex(colour);
+	uint8_t *dst = static_cast<uint8_t *>(video);
+	for (; height > 0; height--) {
+		for (int x = 0; x < width; x++) {
+			if ((coverage != nullptr ? coverage[x] : 0xFF) * colour.a >= 0x80 * 0xFF) dst[x] = index;
+		}
+		dst += this->GetScreenPitch();
+		if (coverage != nullptr) coverage += pitch;
+	}
+}
+
+Colour Blitter_8bppBase::GetPixel32(const void *video, int x, int y)
+{
+	return _cur_palette.palette[static_cast<const uint8_t *>(video)[x + y * this->GetScreenPitch()]];
 }
 
 void *Blitter_8bppBase::MoveTo(void *video, int x, int y)

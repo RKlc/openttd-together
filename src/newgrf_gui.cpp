@@ -12,6 +12,7 @@
 #include "settings_gui.h"
 #include "newgrf.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "gamelog.h"
 #include "settings_type.h"
@@ -327,6 +328,7 @@ struct NewGRFParametersWindow : public Window {
 				}
 			}
 
+			if (selected) DrawChosenLine(tr.left, tr.right, ir.top + text_y_offset);
 			DrawString(tr.left, tr.right, ir.top + text_y_offset, this->GetSettingString(par_info, i, current_value), selected ? TextColour::White : TextColour::LightBlue);
 			ir.top += this->line_height;
 		}
@@ -869,7 +871,7 @@ struct NewGRFWindow : public Window, NewGRFScanCallback {
 		switch (widget) {
 			case WID_NS_FILE_LIST: {
 				const Rect br = r.Shrink(WidgetDimensions::scaled.bevel);
-				GfxFillRect(br, PC_BLACK);
+				DrawListGround(r, PC_BLACK);
 
 				Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
 				uint step_height = this->GetWidget<NWidgetBase>(WID_NS_FILE_LIST)->resize_y;
@@ -893,7 +895,7 @@ struct NewGRFWindow : public Window, NewGRFScanCallback {
 						PaletteID pal = this->GetPalette(*c);
 
 						if (h) {
-							GfxFillRect(br.left, tr.top, br.right, tr.top + step_height - 1, PC_DARK_BLUE);
+							DrawChosenRow(br.WithY(tr.top, tr.top + step_height - 1), PC_DARK_BLUE);
 						} else if (i == this->active_over) {
 							/* Get index of current selection. */
 							int active_sel_pos = this->GetCurrentActivePosition();
@@ -918,7 +920,7 @@ struct NewGRFWindow : public Window, NewGRFScanCallback {
 
 			case WID_NS_AVAIL_LIST: {
 				const Rect br = r.Shrink(WidgetDimensions::scaled.bevel);
-				GfxFillRect(br, this->active_over == -2 ? PC_DARK_GREY : PC_BLACK);
+				DrawListGround(r, this->active_over == -2 ? PC_DARK_GREY : PC_BLACK);
 
 				Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
 				uint step_height = this->GetWidget<NWidgetBase>(WID_NS_AVAIL_LIST)->resize_y;
@@ -930,7 +932,7 @@ struct NewGRFWindow : public Window, NewGRFScanCallback {
 					bool h = (c == this->avail_sel);
 					std::string_view text = c->GetName();
 
-					if (h) GfxFillRect(br.left, tr.top, br.right, tr.top + step_height - 1, PC_DARK_BLUE);
+					if (h) DrawChosenRow(br.WithY(tr.top, tr.top + step_height - 1), PC_DARK_BLUE);
 					DrawString(tr.left, tr.right, tr.top + offset_y, std::move(text), h ? TextColour::White : TextColour::Silver);
 					tr.top += step_height;
 				}
@@ -939,7 +941,7 @@ struct NewGRFWindow : public Window, NewGRFScanCallback {
 
 			case WID_NS_NEWGRF_INFO_TITLE: {
 				/* Create the nice darker rectangle at the details top. */
-				GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(Colours::Mauve, Shade::Normal));
+				DrawHeadingGround(r, Colours::Mauve, Shade::Normal);
 				DrawString(r.left, r.right, CentreBounds(r.top, r.bottom, GetCharacterHeight(FontSize::Normal)), STR_NEWGRF_SETTINGS_INFO_TITLE, TextColour::FromString, AlignmentH::Centre);
 				break;
 			}
@@ -2168,7 +2170,7 @@ struct SavePresetWindow : public Window {
 		switch (widget) {
 			case WID_SVP_PRESET_LIST: {
 				const Rect br = r.Shrink(WidgetDimensions::scaled.bevel);
-				GfxFillRect(br, PC_BLACK);
+				DrawListGround(r, PC_BLACK);
 
 				uint step_height = this->GetWidget<NWidgetBase>(WID_SVP_PRESET_LIST)->resize_y;
 				int offset_y = (step_height - GetCharacterHeight(FontSize::Normal)) / 2;
@@ -2177,7 +2179,7 @@ struct SavePresetWindow : public Window {
 				auto [first, last] = this->vscroll->GetVisibleRangeIterators(this->presets);
 				for (auto it = first; it != last; ++it) {
 					int row = static_cast<int>(std::distance(std::begin(this->presets), it));
-					if (row == this->selected) GfxFillRect(br.left, tr.top, br.right, tr.top + step_height - 1, PC_DARK_BLUE);
+					if (row == this->selected) DrawChosenRow(br.WithY(tr.top, tr.top + step_height - 1), PC_DARK_BLUE);
 
 					DrawString(tr.left, tr.right, tr.top + offset_y, *it, (row == this->selected) ? TextColour::White : TextColour::Silver);
 					tr.top += step_height;
@@ -2286,10 +2288,9 @@ struct ScanProgressWindow : public Window {
 		switch (widget) {
 			case WID_SP_PROGRESS_BAR: {
 				/* Draw the % complete with a bar and a text */
-				DrawFrameRect(r, Colours::Grey, {FrameFlag::BorderOnly, FrameFlag::Lowered});
-				Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+				const Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
 				uint percent = scanned * 100 / std::max(1U, _settings_client.gui.last_newgrf_count);
-				DrawFrameRect(ir.WithWidth(ir.Width() * percent / 100, _current_text_dir == TD_RTL), Colours::Mauve, {});
+				DrawProgressBar(r, percent);
 				DrawString(ir.left, ir.right, CentreBounds(ir.top, ir.bottom, GetCharacterHeight(FontSize::Normal)), GetString(STR_GENERATION_PROGRESS, percent), TextColour::FromString, AlignmentH::Centre);
 				break;
 			}

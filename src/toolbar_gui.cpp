@@ -37,6 +37,8 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "object.h"
 #include "newgrf_object.h"
 #include "strings_func.h"
+#include "fontcache.h"
+#include "light_look.h"
 #include "company_func.h"
 #include "company_gui.h"
 #include "vehicle_base.h"
@@ -1548,6 +1550,7 @@ static CallBackFunction ToolbarSwitchClick(Window *w)
 		_toolbar_mode = ToolbarMode::Upper;
 	}
 
+	MainToolbarScaleAdjuster scale_adjust; // The toolbar has a scale of its own.
 	w->ReInit();
 	w->SetWidgetLoweredState(_game_mode == GameMode::Editor ? (WidgetID)WID_TE_SWITCH_BAR : (WidgetID)WID_TN_SWITCH_BAR, _toolbar_mode == ToolbarMode::Lower);
 	SndClickBeep();
@@ -1731,8 +1734,56 @@ static MenuClickedProc * const _menu_clicked_procs[] = {
 
 /** Full blown container to make it behave exactly as we want :) */
 class NWidgetToolbarContainer : public NWidgetContainer {
+	/**
+	 * Get the room between the edge of the toolbar and its buttons. Only the light look has some, for the fields that the groups of buttons stand on.
+	 * @return The room.
+	 */
+	static RectPadding GetMargin()
+	{
+		if (!HasLightLook()) return RectPadding::zero;
+		const uint8_t unit = GetLightLineWidth();
+		const uint8_t half = GetLightHairWidth();
+		return {static_cast<uint8_t>(2 * unit + half), static_cast<uint8_t>(unit + half), static_cast<uint8_t>(2 * unit + half), static_cast<uint8_t>(2 * unit + half)};
+	}
+
+	/**
+	 * Draw the ground of the toolbar in the light look, and a field for every group of buttons.
+	 * The groups are those that have a spacer between them, also where the screen is too narrow for the spacers.
+	 */
+	void DrawLightGround() const
+	{
+		const Rect r = this->GetCurrentRect();
+		GfxBlendRect(r, GetLightShades(Colours::Grey).ground);
+
+		/* The visible widgets from left to right, each with the number of its group. */
+		std::vector<std::pair<const NWidgetBase *, uint>> visible;
+		uint group = 0;
+		for (const auto &child_wid : this->children) {
+			if (child_wid->type == NWID_SPACER) {
+				group++;
+			} else if (child_wid->current_x != 0) {
+				visible.emplace_back(child_wid.get(), group);
+			}
+		}
+		std::ranges::sort(visible, {}, [](const auto &p) { return p.first->pos_x; });
+
+		const int unit = GetLightLineWidth();
+		for (auto first = visible.begin(); first != visible.end();) {
+			auto last = std::find_if(first, visible.end(), [first](const auto &p) { return p.second != first->second; });
+			const Rect left = first->first->GetCurrentRect();
+			const Rect right = std::prev(last)->first->GetCurrentRect();
+			/* Where the spacers have room, the fields are a little wider than their buttons, else a little narrower. */
+			const bool room_before = first == visible.begin() || std::prev(first)->first->GetCurrentRect().right + 3 * unit < left.left;
+			const bool room_after = last == visible.end() || right.right + 3 * unit < last->first->pos_x;
+			const Rect field{left.left - (room_before ? unit : -GetLightHairWidth()), r.top + this->margin.top, right.right + (room_after ? unit : -GetLightHairWidth()), r.bottom - this->margin.bottom};
+			DrawRoundedBox(field, {240, 242, 245}, {178, 186, 197}, GetLightHairWidth(), GetLightRadius());
+			first = last;
+		}
+	}
+
 protected:
 	uint spacers = 0; ///< Number of spacer widgets in this toolbar
+	RectPadding margin{}; ///< Room between the edge of the toolbar and its buttons. When a window changes its size, the interface has its own scale and not that of the toolbar, so this is measured before.
 
 public:
 	NWidgetToolbarContainer() : NWidgetContainer(NWID_HORIZONTAL)
@@ -1773,6 +1824,7 @@ public:
 		}
 
 		/* ... then in a second pass make sure the 'current' heights are set. Won't change ever. */
+		this->margin = GetMargin();
 		for (const auto &child_wid : this->children) {
 			child_wid->current_y = this->smallest_y;
 			if (!this->IsButton(child_wid->type)) {
@@ -1785,7 +1837,8 @@ public:
 		--nbuttons;
 
 		/* Allow space for all buttons, and include spacers at quarter the width of buttons. */
-		_toolbar_width = nbuttons * this->smallest_x + this->spacers * this->smallest_x / 4;
+		_toolbar_width = nbuttons * this->smallest_x + this->spacers * this->smallest_x / 4 + this->margin.Horizontal();
+		this->smallest_y += this->margin.Vertical();
 	}
 
 	void AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl) override
@@ -1796,6 +1849,13 @@ public:
 		this->pos_y = y;
 		this->current_x = given_width;
 		this->current_y = given_height;
+
+		if (given_width > this->margin.Horizontal() + this->smallest_x) {
+			x += this->margin.left;
+			given_width -= this->margin.Horizontal();
+		}
+		y += this->margin.top;
+		given_height -= this->margin.Vertical();
 
 		/* Figure out what are the visible buttons */
 		uint arrangeable_count, button_count, spacer_count;
@@ -1843,7 +1903,7 @@ public:
 			} else {
 				child_wid->current_x = child_wid->smallest_x;
 			}
-			child_wid->AssignSizePosition(sizing, x + position, y, child_wid->current_x, this->current_y, rtl);
+			child_wid->AssignSizePosition(sizing, x + position, y, child_wid->current_x, given_height, rtl);
 			position += child_wid->current_x;
 
 			if (rtl) {
@@ -1856,6 +1916,12 @@ public:
 
 	void Draw(const Window *w) override
 	{
+		if (HasLightLook()) {
+			this->DrawLightGround();
+			this->NWidgetContainer::Draw(w);
+			return;
+		}
+
 		/* Draw brown-red toolbar bg. */
 		const Rect r = this->GetCurrentRect();
 		GfxFillRect(r, PC_VERY_DARK_RED);
@@ -3120,7 +3186,10 @@ void UpdateMainToolbarSize()
 
 	MainToolbarScaleAdjuster scale_adjust;
 	if (w->scale == _gui_scale) return;
-	if (menu) LoadStringWidthTable(FontSize::Menu);
+	if (menu) {
+		FontCache::UpdateDefaultFonts();
+		LoadStringWidthTable(FONTSIZES_MAIN_MENU);
+	}
 
 	w->nested_root->AdjustPaddingForZoom();
 	w->ReInit();

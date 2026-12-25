@@ -15,6 +15,7 @@
 #include "company_func.h"
 #include "string_func.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "company_base.h"
 #include "tilehighlight_func.h"
 #include "news_gui.h"

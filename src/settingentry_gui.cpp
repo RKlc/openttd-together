@@ -16,6 +16,7 @@
 #include "settings_internal.h"
 #include "stringfilter_type.h"
 #include "strings_func.h"
+#include "light_look.h"
 
 #include "table/sprites.h"
 #include "table/strings.h"
@@ -311,6 +312,7 @@ void SettingEntry::DrawSettingString(uint left, uint right, int y, bool highligh
 {
 	const IntSettingDesc *sd = this->setting;
 	auto [param1, param2] = sd->GetValueParams(value);
+	if (highlight) DrawChosenLine(left, right, y);
 	int edge = DrawString(left, right, y, GetString(sd->GetTitle(), STR_CONFIG_SETTING_VALUE, param1, param2), highlight ? TextColour::White : TextColour::LightBlue);
 
 	if (this->setting->guiproc != nullptr && edge != 0) {
@@ -343,6 +345,7 @@ void CargoDestPerCargoSettingEntry::DrawSettingString(uint left, uint right, int
 	assert(this->setting->str == STR_CONFIG_SETTING_DISTRIBUTION_PER_CARGO);
 	auto [param1, param2] = this->setting->GetValueParams(value);
 	std::string str = GetString(STR_CONFIG_SETTING_DISTRIBUTION_PER_CARGO_PARAM, CargoSpec::Get(this->cargo)->name, STR_CONFIG_SETTING_VALUE, param1, param2);
+	if (highlight) DrawChosenLine(left, right, y);
 	DrawString(left, right, y, str, highlight ? TextColour::White : TextColour::LightBlue);
 }
 

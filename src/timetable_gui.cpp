@@ -14,6 +14,7 @@
 #include "window_func.h"
 #include "textbuf_gui.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "vehicle_base.h"
 #include "string_func.h"
 #include "string_func_extra.h"
@@ -881,6 +882,7 @@ struct TimetableWindow : GeneralVehicleWindow {
 						}
 					} else {
 						ExtendedTextColour colour = (i == selected) ? TextColour::White : TextColour::Black;
+						if (i == selected) DrawChosenLine(tr.left, tr.right, tr.top);
 						if (order->IsType(OT_CONDITIONAL) || order->HasNoTimetableTimes()) {
 							GetStringInPlace(buffer, STR_TIMETABLE_NO_TRAVEL);
 						} else if (order->IsType(OT_IMPLICIT)) {
@@ -974,6 +976,7 @@ struct TimetableWindow : GeneralVehicleWindow {
 				for (int i = this->vscroll->GetPosition(); i / 2 < NumOrders(); ++i) { // note: i is also incremented in the loop
 					/* Don't draw anything if it extends past the end of the window. */
 					if (!this->vscroll->IsVisible(i)) break;
+					if (i == selected) DrawChosenLine(tr.left, tr.right, tr.top);
 
 					if (i % 2 == 0) {
 						if (arr_dep[i / 2].arrival != INVALID_TICKS) {

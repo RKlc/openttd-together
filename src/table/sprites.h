@@ -452,9 +452,9 @@ static const uint16_t AIRTYPE_SPRITE_TOTAL_COUNT = AIRTYPE_SPRITE_COUNT + SPR_AI
 
 static const SpriteID SPR_DIAGONAL_PLATFORMS_BASE = SPR_AIRTYPE_BASE + AIRTYPE_SPRITE_TOTAL_COUNT;
 
-/** Icons for the main toolbar, see toolbar_icons.cpp: all of them in the smallest size, then all of them in the next one, and so on. */
+/** Icons for toolbars, menus and windows, see toolbar_icons.cpp: all of them in the smallest size, then all of them in the next one, and so on. */
 static const SpriteID SPR_TOOLBAR_ICONS_BASE = SPR_DIAGONAL_PLATFORMS_BASE + 32;
-static const uint16_t TOOLBAR_ICON_COUNT = 154;     ///< Number of icons.
+static const uint16_t TOOLBAR_ICON_COUNT = 195;     ///< Number of icons.
 static const uint16_t TOOLBAR_ICON_SIZE_COUNT = 11; ///< Number of sizes that each of them is drawn for.
 static const uint16_t TOOLBAR_ICONS_SPRITE_COUNT = TOOLBAR_ICON_COUNT * TOOLBAR_ICON_SIZE_COUNT;
 
@@ -462,8 +462,30 @@ static const uint16_t TOOLBAR_ICONS_SPRITE_COUNT = TOOLBAR_ICON_COUNT * TOOLBAR_
 static const SpriteID SPR_TITLE_SIGN_BASE = SPR_TOOLBAR_ICONS_BASE + TOOLBAR_ICONS_SPRITE_COUNT;
 static const uint16_t TITLE_SIGN_SPRITE_COUNT = 5; ///< Number of sizes that the sign is drawn for.
 
+/** The icons once more, for buttons that are too small for the smallest size above. */
+static const SpriteID SPR_SMALL_ICONS_BASE = SPR_TITLE_SIGN_BASE + TITLE_SIGN_SPRITE_COUNT;
+
+/** The small marks of windows and lists, in the same order as the icons for the main toolbar. */
+static const SpriteID SPR_SMALL_MARKS_BASE = SPR_SMALL_ICONS_BASE + TOOLBAR_ICON_COUNT;
+static const uint16_t SMALL_MARK_COUNT = 56;      ///< Number of marks.
+static const uint16_t SMALL_MARK_SIZE_COUNT = 18; ///< Number of sizes that each of them is drawn for.
+static const uint16_t SMALL_MARKS_SPRITE_COUNT = SMALL_MARK_COUNT * SMALL_MARK_SIZE_COUNT;
+
+/** The mouse pointers, in the same order as the icons for the main toolbar. */
+static const SpriteID SPR_SHARP_POINTERS_BASE = SPR_SMALL_MARKS_BASE + SMALL_MARKS_SPRITE_COUNT;
+static const uint16_t SHARP_POINTER_COUNT = 3;       ///< Number of pointers. The tools share one of them.
+static const uint16_t SHARP_POINTER_SCALE_COUNT = 9; ///< Number of sizes that each of them is drawn for.
+
+/** The pictures of the four kinds of world, to choose from for a new game. */
+static const SpriteID SPR_WORLD_PICTURES_BASE = SPR_SHARP_POINTERS_BASE + SHARP_POINTER_COUNT * SHARP_POINTER_SCALE_COUNT;
+static const uint16_t WORLD_PICTURE_COUNT = 4;       ///< Number of worlds.
+
+/** The vehicles behind the name of a station: for each of the sizes that the mouse pointers have, all of them, and for each vehicle its shape and that of the line around it. */
+static const SpriteID SPR_NAME_VEHICLES_BASE = SPR_WORLD_PICTURES_BASE + WORLD_PICTURE_COUNT;
+static const uint16_t NAME_VEHICLE_COUNT = 2 * 5;    ///< Number of pictures in one size.
+
 /* From where can we start putting NewGRFs? */
-static const SpriteID SPR_NEWGRFS_BASE = SPR_TITLE_SIGN_BASE + TITLE_SIGN_SPRITE_COUNT;
+static const SpriteID SPR_NEWGRFS_BASE = SPR_NAME_VEHICLES_BASE + NAME_VEHICLE_COUNT * SHARP_POINTER_SCALE_COUNT;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

@@ -14,6 +14,27 @@
 
 #include "../safeguards.h"
 
+void Blitter_32bppBase::BlendRect(void *video, int width, int height, Colour colour, const uint8_t *coverage, int pitch)
+{
+	Colour *dst = static_cast<Colour *>(video);
+	for (; height > 0; height--) {
+		if (coverage != nullptr) {
+			for (int x = 0; x < width; x++) dst[x] = ComposeColourRGBA(colour.r, colour.g, colour.b, coverage[x] * colour.a / 0xFF, dst[x]);
+			coverage += pitch;
+		} else if (colour.a == 0xFF) {
+			std::fill_n(dst, width, colour);
+		} else {
+			for (int x = 0; x < width; x++) dst[x] = ComposeColourRGBANoCheck(colour.r, colour.g, colour.b, colour.a, dst[x]);
+		}
+		dst += _screen.pitch;
+	}
+}
+
+Colour Blitter_32bppBase::GetPixel32(const void *video, int x, int y)
+{
+	return static_cast<const Colour *>(video)[x + y * _screen.pitch];
+}
+
 void *Blitter_32bppBase::MoveTo(void *video, int x, int y)
 {
 	return (uint32_t *)video + x + y * _screen.pitch;

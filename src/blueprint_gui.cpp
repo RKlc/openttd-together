@@ -46,6 +46,7 @@
 #include "sound_func.h"
 #include "station_cmd.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "tile_map.h"
 #include "tilehighlight_func.h"
 #include "track_func.h"
@@ -2715,7 +2716,7 @@ struct BlueprintUndoListWindow : Window {
 		for (size_t row = first; row < last; row++) {
 			size_t index = this->RowToIndex(row);
 			bool chosen = this->selected.contains(index);
-			if (chosen) GfxFillRect(ir.left - 2, ir.top - 1, ir.right + 2, ir.bottom + 1, PC_DARK_BLUE);
+			if (chosen) DrawChosenRow({ir.left - 2, ir.top - 1, ir.right + 2, ir.bottom + 1}, PC_DARK_BLUE);
 			std::string text = DescribeBlueprintUndoRecord(stack[index].built, filters, stack[index].portals);
 			TextColour colour = chosen ? TextColour::White : TextColour::Black;
 			if (text.empty()) {

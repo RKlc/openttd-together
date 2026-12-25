@@ -102,6 +102,7 @@ void FontChanged();
 void RedrawScreenRect(int left, int top, int right, int bottom);
 
 Dimension GetSpriteSize(SpriteID sprid, Point *offset = nullptr, ZoomLevel zoom = _gui_zoom);
+Dimension GetTraditionalSpriteSize(SpriteID sprid, Point *offset, ZoomLevel zoom);
 Dimension GetScaledSpriteSize(SpriteID sprid); /* widget.cpp */
 Dimension GetSquareScaledSpriteSize(SpriteID sprid); /* widget.cpp */
 struct SpritePointerHolder;
@@ -133,6 +134,7 @@ struct PixelColourOrPaletteID {
 
 void GfxFillRect(class Blitter *blitter, const DrawPixelInfo *dpi, int left, int top, int right, int bottom, PixelColourOrPaletteID colour, FillRectMode mode = FillRectMode::Opaque);
 void GfxFillRect(int left, int top, int right, int bottom, PixelColourOrPaletteID colour, FillRectMode mode = FillRectMode::Opaque);
+void GfxBlendRect(const Rect &r, Colour colour, const uint8_t *coverage = nullptr);
 void GfxFillPolygon(std::span<const Point> shape, PixelColourOrPaletteID colour, FillRectMode mode = FillRectMode::Opaque, GfxFillRectModeFunctor *fill_functor = nullptr);
 void GfxDrawLine(class Blitter * blitter, const DrawPixelInfo *dpi, int left, int top, int right, int bottom, PixelColour colour, int width = 1, int dash = 0);
 void GfxDrawLine(int left, int top, int right, int bottom, PixelColour colour, int width = 1, int dash = 0);
@@ -264,6 +266,7 @@ enum DrawOverlappedWindowFlags {
 	DOWF_NONE         =      0,
 	DOWF_MARK_DIRTY   = 1 << 0,
 	DOWF_SHOW_DEBUG   = 1 << 1,
+	DOWF_ALL_WINDOWS  = 1 << 2, ///< All windows are drawn one after the other, from the back to the front, so that one can see through round corners.
 };
 DECLARE_ENUM_AS_BIT_SET(DrawOverlappedWindowFlags)
 void DrawOverlappedWindowForAll(int left, int top, int right, int bottom);

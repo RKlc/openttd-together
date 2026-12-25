@@ -439,6 +439,25 @@ void Blitter_32bppAnim::DrawColourMappingRect(void *dst, int width, int height, 
 	Debug(misc, 0, "32bpp blitter doesn't know how to draw this colour table ('{}')", pal);
 }
 
+void Blitter_32bppAnim::BlendRect(void *video, int width, int height, Colour colour, const uint8_t *coverage, int pitch)
+{
+	Blitter_32bppOptimized::BlendRect(video, width, height, colour, coverage, pitch);
+	if (_screen_disable_anim) return;
+
+	uint16_t *anim = this->anim_buf + this->ScreenToAnimOffset(static_cast<const uint32_t *>(video));
+	for (; height > 0; height--) {
+		if (coverage != nullptr) {
+			for (int x = 0; x < width; x++) {
+				if (coverage[x] != 0) anim[x] = 0;
+			}
+			coverage += pitch;
+		} else {
+			std::fill_n(anim, width, 0);
+		}
+		anim += this->anim_buf_pitch;
+	}
+}
+
 void Blitter_32bppAnim::SetPixel(void *video, int x, int y, PixelColour colour)
 {
 	*((Colour *)video + x + y * _screen.pitch) = LookupColourInPalette(colour.p);
