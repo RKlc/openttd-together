@@ -6557,17 +6557,29 @@ static bool IsDepotDepartureCheckDue(Train &train)
 }
 
 /**
+ * Test if a train is fully inside a depot.
+ * @param v The train.
+ * @return \c true iff the train is fully inside a depot.
+ */
+bool IsTrainFullyInDepot(const Train *v)
+{
+	/* Walk from the physical chain head: the primary vehicle may sit mid-chain. */
+	for (const Train *u = v->First(); u != nullptr; u = u->Next()) {
+		if (u->track != TRACK_BIT_DEPOT || u->tile != v->tile) return false;
+	}
+
+	return true;
+}
+
+/**
  * Will the train stay in the depot the next tick?
  * @param v %Train to check.
  * @return True if it stays in the depot, false otherwise.
  */
 static bool CheckTrainStayInDepot(Train *v)
 {
-	/* bail out if not all wagons are in the same depot or not in a depot at all.
-	 * Walk from the physical chain head: the primary vehicle may sit mid-chain. */
-	for (const Train *u = v->First(); u != nullptr; u = u->Next()) {
-		if (u->track != TRACK_BIT_DEPOT || u->tile != v->tile) return false;
-	}
+	/* bail out if not all wagons are in the same depot or not in a depot at all */
+	if (!IsTrainFullyInDepot(v)) return false;
 
 	/* It was told to turn round while it drove in. Now the whole train is inside, and there is nothing left to turn:
 	 * with this wish it would never ask for its way out again, and stay here for good. */

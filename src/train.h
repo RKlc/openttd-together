@@ -189,6 +189,7 @@ std::vector<DecoupleCut> GetDecoupleCuts(Train *v);
 
 bool TrainOnCrossing(TileIndex tile);
 void NormalizeTrainVehInDepot(const Train *u);
+bool IsTrainFullyInDepot(const Train *v);
 
 /** Flags for TrainCache::cached_tflags */
 enum TrainCacheFlags : uint8_t {
