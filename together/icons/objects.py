@@ -6,7 +6,7 @@ Symbols stand upright, are seen from the front and are turned a little, so that 
 left, as on the buttons. Things of the game are seen as the game sees them: x runs to the lower left, y to the lower right, z up.
 Writes <name>.png, square, with a transparent background; compose.py makes the icons of it.
 """
-import bpy, math, os, sys
+import bpy, math, os, random, sys
 from mathutils import Matrix, Vector
 R = int(os.environ.get('SIZE', 448)); MATS = {}; ROOT = None; TURN = (-14, -16)
 
@@ -20,6 +20,8 @@ C = {'gold': ((255, 184, 40), .24, .75, .5), 'amber': ((255, 188, 0), .13, 0, .6
 C |= {'wood-a': ((136, 82, 46), .75, 0, 0), 'wood-b': ((112, 66, 38), .8, 0, 0), 'wood-c': ((92, 60, 42), .85, 0, 0), 'wood-d': ((176, 112, 60), .75, 0, 0), 'steel-side': ((62, 72, 88), .35, .5, .3), 'steel-top': ((142, 158, 178), .25, .35, .5),
       'cream2': ((250, 236, 200), .3, 0, .4), 'glow': ((255, 232, 140), .2, 0, .4), 'wire': ((52, 58, 68), .5, 0, 0), 'wave': ((150, 206, 246), .35, 0, .3), 'deep': ((30, 116, 206), .2, 0, .5),
       'iron-side': ((44, 50, 60), .35, .5, .3), 'iron-top': ((132, 146, 164), .25, .4, .5), 'rust-side': ((116, 58, 32), .85, 0, 0), 'rust-top': ((172, 184, 196), .2, .4, .5), 'gravel-dark': ((104, 100, 96), .95, 0, 0), 'gravel-grey': ((146, 140, 132), .95, 0, 0), 'earth': ((112, 84, 58), .95, 0, 0)}
+C |= {'coal': ((40, 42, 47), .55, 0, .1), 'coal2': ((66, 70, 78), .5, .1, .1), 'bottle': ((22, 92, 60), .45, 0, .15), 'wheel': ((206, 34, 26), .45, 0, .15), 'brass': ((222, 160, 58), .32, .7, .2), 'tyre': ((168, 176, 188), .35, .4, .2), 'lit': ((255, 244, 200), .4, 0, 0), 'soot': ((16, 17, 20), .9, 0, 0),
+      'brick3': ((188, 88, 60), .85, 0, 0), 'joint': ((214, 196, 170), .9, 0, 0), 'hill': ((94, 142, 56), .95, 0, 0), 'hill2': ((84, 128, 50), .95, 0, 0), 'inside': ((58, 56, 54), .95, 0, 0), 'inner': ((34, 34, 36), .95, 0, 0), 'signblue': ((22, 86, 186), .35, 0, .2)}
 def M(k):
     if k in MATS: return MATS[k]
     col, rough, metal, coat = C[k]; m = bpy.data.materials.new(k); m.use_nodes = True; b = m.node_tree.nodes['Principled BSDF'].inputs
@@ -27,6 +29,10 @@ def M(k):
     if k in ('gravel-dark', 'gravel-grey', 'earth'):                             # single stones, each a little lighter or darker
         t = m.node_tree; v = t.nodes.new('ShaderNodeTexVoronoi'); v.inputs['Scale'].default_value = 17; o = t.nodes.new('ShaderNodeTexCoord'); t.links.new(o.outputs['Object'], v.inputs['Vector']); h = t.nodes.new('ShaderNodeSeparateColor'); t.links.new(v.outputs['Color'], h.inputs[0])
         r = t.nodes.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].color = (*[(v_ * .68 / 255) ** 2.2 for v_ in col], 1); r.color_ramp.elements[1].color = (*[(min(255, v_ * 1.28) / 255) ** 2.2 for v_ in col], 1); t.links.new(h.outputs[0], r.inputs[0]); t.links.new(r.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    if k in ('hill', 'hill2'):                                                   # a meadow: lighter and darker patches, and a little rough
+        t = m.node_tree; b = t.nodes['Principled BSDF']; c = t.nodes.new('ShaderNodeTexCoord'); a = t.nodes.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value = 7; a.inputs['Detail'].default_value = 6; a.inputs['Roughness'].default_value = .7; t.links.new(c.outputs['Object'], a.inputs['Vector'])
+        r = t.nodes.new('ShaderNodeValToRGB'); e = r.color_ramp.elements; e[0].position, e[1].position = .32, .68; e[0].color = (*[(v * .66 / 255) ** 2.2 for v in col], 1); e[1].color = (*[(min(255, v * 1.16) / 255) ** 2.2 for v in col], 1); t.links.new(a.outputs['Fac'], r.inputs[0]); t.links.new(r.outputs[0], b.inputs['Base Color'])
+        f = t.nodes.new('ShaderNodeTexNoise'); f.inputs['Scale'].default_value = 34; f.inputs['Detail'].default_value = 3; t.links.new(c.outputs['Object'], f.inputs['Vector']); u = t.nodes.new('ShaderNodeBump'); u.inputs['Strength'].default_value = .55; u.inputs['Distance'].default_value = .02; t.links.new(f.outputs['Fac'], u.inputs['Height']); t.links.new(u.outputs[0], b.inputs['Normal'])
     MATS[k] = m; return m
 
 # ---- shapes. Upright ones: an outline in x and y, thick in z
@@ -157,9 +163,9 @@ def copy():
 def undo():
     a = (-62, 158); o = ring(0, -.04, .80, 48, *a) + ring(0, -.04, .46, 48, a[1], a[0] + .001) if False else ring(0, -.04, .80, 48, *a) + ring(0, -.04, .46, 48, *a)[::-1]; shape(o, -.14, .14, 'orange', bevel=.05)
     p = lambda r, w: (r * math.cos(math.radians(w)), -.04 + r * math.sin(math.radians(w))); shape(rounded([p(1.02, 156), p(.24, 156), p(.74, 219)], .05), -.14, .141, 'orange', bevel=.05)
-def sound():
-    global TURN; TURN = (-10, -20); shape(rounded(rect(-.94, -.56, -.30, .30), .05), -.16, .16, 'navy', bevel=.04); shape(rounded([(-.62, -.24), (-.02, -.80), (-.02, .80), (-.62, .24)], .05), -.20, .20, 'white', bevel=.05)
-    for r in (.40, .76): pipe([(x, y, 0) for x, y in ring(.02, 0, r, 24, -46, 46)], .075, 'amber')
+def wave(cx, r, w, a, m, z0=-.13, z1=.13): shape(rounded(ring(cx, 0, r + w / 2, 26, -a, a) + ring(cx, 0, r - w / 2, 26, -a, a)[::-1], .045, 4), z0, z1, m, bevel=.045)
+def sound():                                         # flat and cut like the cog wheel
+    global TURN; TURN = (-12, -14); shape(rounded([(-.90, -.28), (-.52, -.28), (.02, -.78), (.02, .78), (-.52, .28), (-.90, .28)], .045, 4), -.15, .15, 'steel', bevel=.05); shape(rounded(rect(-.90, -.60, -.28, .28), .045, 4), -.16, .17, 'iron', bevel=.05); [wave(.06, r, .155, 42, 'iron') for r in (.40, .76)]
 def news():
     global TURN; TURN = (-14, -14); shape(rounded(rect(-.90, .56, -.80, .94), .04), -.16, -.10, 'pale', bevel=.015); shape(rounded(rect(-.68, .84, -.94, .82), .04), .0, .07, 'paper', bevel=.015); z = (.065, .085)
     shape(rect(-.56, .72, .50, .70), *z, 'ink', bevel=.004); shape(rect(-.56, .06, -.14, .36), *z, 'blue', bevel=.004); mesh([(-.56, -.14, .088), (.06, -.14, .088), (-.10, .10, .088), (-.24, -.02, .088), (-.40, .16, .088)], [(0, 1, 2, 3, 4)], 'plan2')
@@ -186,14 +192,13 @@ def tree(x, y, s=1):
     turned([(.02 * s, 0), (.015 * s, .16 * s)], 'wood', (x, y, 0), 'z', 10); [ball((x + dx * s, y + dy * s, z * s), r * s, m, n=16) for dx, dy, z, r, m in ((0, 0, .26, .12, 'leaf'), (.05, .05, .22, .09, 'leaf2'), (-.05, .04, .30, .09, 'leaf2'), (.02, -.02, .36, .08, 'leaf'))]
 def towns():
     house(.04, .46, .02, .42, .62, .20, 'ochre', 'tile2', 'y', 3); house(.50, .96, -.02, .36, .36, .22, 'mint', 'slate', 'x', 2); house(.06, .44, .52, .96, .34, .22, 'plaster', 'slate', 'y', 2); house(.54, .98, .50, .92, .26, .24, 'plaster', 'tile', 'y', 1); box(.62, .69, .60, .67, .38, .60, 'brick'); tree(.50, 1.02, .9)
-def industries():
+def industries():                                    # without smoke: compose.py lays that over the icon
     box(.10, 1.02, .02, .98, 0, .30, 'brick2')
     for i in range(3):                               # the roof with its teeth: glass on one side
         y = .02 + .32 * i; prism([(y, .30), (y + .32, .30), (y + .32, .52)], 'x', .10, 1.02, 'brick2'); mesh([(.07, y - .01, .31), (1.05, y - .01, .31), (1.05, y + .33, .545), (.07, y + .33, .545)], [(0, 1, 2, 3)], 'slate').modifiers.new('s', 'SOLIDIFY').__setattr__('thickness', .02); box(.16, .96, y + .32, y + .326, .335, .50, 'pane')
     [box(1.02, 1.03, .10 + .30 * i, .28 + .30 * i, .08, .22, 'pane') for i in range(3)]; [box(.20 + .29 * i, .38 + .29 * i, .98, .99, .08, .22, 'pane') for i in range(2)]; box(.76, .94, .98, .992, 0, .20, 'iron')
     for x, y, h in ((-.04, .18, .96), (-.04, .60, .84)):
         turned([(.120, 0), (.088, h)], 'brick', (x, y, 0), 'z', 28); [turned([(.120 - .032 * (z / h) + .006, z), (.120 - .032 * ((z + .11) / h) + .006, z + .11)], 'white', (x, y, 0), 'z', 28) for z in (h - .28,)]; turned([(.102, h), (.102, h + .035)], 'dark', (x, y, 0), 'z', 28, True)
-        for k, (dx, dz, r) in enumerate(((-.02, .10, .085), (-.12, .17, .11))): ball((x + dx, y - dx * .9, h + dz), r, 'smoke')
 def hull(k, z0, z1, m, grow=0., rise=0.):            # a hull with its bow at x = +
     P = lambda s, w, z, up: [(x * s, y * w + (0 if y == 0 else math.copysign(grow, y)), z + (up * max(0, x / .8) ** 2)) for x, y in ((-.80, .10), (-.74, .17), (-.40, .20), (.20, .20), (.50, .15), (.70, .07), (.84, 0), (.70, -.07), (.50, -.15), (.20, -.20), (-.40, -.20), (-.74, -.17), (-.80, -.10))]
     a, b = P(*k[0], z0, 0 if z0 <= .1 else rise * .5), P(*k[1], z1, rise); n = len(a); mesh(a + b, [tuple(range(n))[::-1], tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], m)
@@ -207,16 +212,22 @@ def company():
     box(.20, .82, .20, .82, .17, 1.06, 'front'); [box(.185, .835, .185, .835, .17 + .148 * i, .222 + .148 * i, 'white') for i in range(7)]; [box(a - .012, a + .012, b - .012, b + .012, .17, 1.10, 'white') for a in (.20, .82) for b in (.20, .82)]
     box(.40, .62, .40, .62, 1.10, 1.17, 'steel'); pipe([(.51, .51, 1.17), (.51, .51, 1.52)], .014, 'iron'); mesh([(.51, .51, 1.33), (.51, .51, 1.52), (.28, .60, 1.50), (.28, .60, 1.31)], [(0, 1, 2, 3)], 'red').modifiers.new('s', 'SOLIDIFY').__setattr__('thickness', .02)
     turned([(.17, 0), (.17, .03)], 'white', (.51, .83, .69), 'y', 32, True); turned([(.140, .03), (.140, .045)], 'amber', (.51, .83, .69), 'y', 32, True)
-def engine():                                        # a steam engine, heading to the lower left like the other vehicles
-    box(-.66, .60, -.13, .13, .13, .20, 'dark', .01); box(.58, .65, -.21, .21, .12, .23, 'red', .01); [turned([(.030, 0), (.030, .05), (.050, .05), (.050, .07)], 'steel', (.65, s * .145, .175), 'x', 16, True) for s in (-1, 1)]
-    turned([(.175, -.22), (.175, .40)], 'engine', (0, 0, .39), 'x', 36, True); [turned([(.180, x), (.180, x + .025)], 'gold', (0, 0, .39), 'x', 36, True) for x in (-.10, .14, .385)]; turned([(.182, .41), (.182, .60), (.165, .62), (.02, .635)], 'iron', (0, 0, .39), 'x', 36, True); ball((.645, 0, .50), .040, 'line'); turned([(.05, .628), (.05, .65)], 'gold', (0, 0, .39), 'x', 16, True)
-    turned([(.062, .53), (.062, .70), (.095, .74), (.095, .78)], 'iron', (.50, 0, 0), 'z', 24, True); turned([(.099, .755), (.099, .785)], 'gold', (.50, 0, 0), 'z', 24, True); turned([(.085, .52), (.085, .59), (.060, .635), (.004, .65)], 'gold', (.12, 0, 0), 'z', 24)
-    box(-.64, -.20, -.215, .215, .20, .64, 'engine', .012); box(-.70, -.14, -.25, .25, .64, .685, 'iron', .02); [box(-.52, -.32, s * .2155 - .003, s * .2155 + .003, .42, .58, 'pane') for s in (-1, 1)]; [box(-.199, -.193, y - .055, y + .055, .59 - .06, .61, 'pane') for y in (-.12, .12)]; [box(-.62, -.22, s * .2155 - .002, s * .2155 + .002, .30, .325, 'gold') for s in (-1, 1)]
-    for s in (-1, 1):
-        for x, r in ((-.46, .135), (-.15, .135), (.16, .135), (.47, .085)):
-            turned([(r, -.022), (r, .022)], 'red', (x, s * .185, r), 'y', 28, True); turned([(r + .004, -.020), (r + .004, .012)], 'steel', (x, s * .185, r), 'y', 28, True); turned([(.034, 0), (.034, .034)], 'line', (x, s * .185, r), 'y', 14, True) if s > 0 else None
-        box(-.48, .18, s * .222 - .010, s * .222 + .010, .115, .150, 'steel')
-    [ball((.50 - .30 * i - .02, -.02 * i, .90 + .075 * i), (.085, .115, .10)[i], 'smoke') for i in range(2)]
+def drive(x, y, r, m='wheel', out=1):                # a tyre of steel, the wheel in it, a hub
+    turned([(r, -.026), (r, .026)], 'tyre', (x, y, r), 'y', 40, True); turned([(r * .84, .0), (r * .84, out * .034)], m, (x, y, r), 'y', 40, True); turned([(r * .24, .0), (r * .24, out * .046)], 'coal2', (x, y, r), 'y', 20, True)
+def roof(x0, x1, w, z, h, m, n=14): prism([(-w + 2 * w * i / n, z + h * math.sin(math.pi * i / n) ** .8) for i in range(n + 1)] + [(w, z - .02), (-w, z - .02)], 'x', x0, x1, m)
+def engine():                                        # a steam engine, heading to the lower left like the other vehicles. Few and large shapes: round front, tall chimney, long boiler, cab, large wheels with their rod
+    body = dome = 'bottle'; line = edge = 'brass'; bands = (.565,)
+    for x in (-.40, .02, .44): [drive(x, s * .19, .185, out=s) for s in (-1, 1)]
+    [drive(.84, s * .17, .10, out=s) for s in (-1, 1)]; [drive(-.80, s * .17, .115, out=s) for s in (-1, 1)]
+    box(-1.0, .98, -.13, .13, .14, .30, 'coal'); [box(-.44, .48, s * .240 - .014, s * .240 + .014, .150, .200, 'tyre', .006) for s in (-1, 1)]; [turned([(.085, -.15), (.085, .15)], 'coal2', (.80, s * .235, .235), 'x', 28, True) for s in (-1, 1)]; [box(.44, .66, s * .243 - .010, s * .243 + .010, .19, .235, 'tyre') for s in (-1, 1)]
+    box(-1.0, 1.0, -.25, .25, .375, .41, 'coal', .006); [box(-1.0, 1.0, s * .2525 - .004, s * .2525 + .004, .374, .411, edge) for s in (-1, 1)]
+    turned([(.205, -.55), (.205, .58)], body, (0, 0, .625), 'x', 48, True); [turned([(.211, x), (.211, x + .026)], line, (0, 0, .625), 'x', 48, True) for x in bands]
+    turned([(.210, .585), (.210, .93), (.19, .955)], 'coal', (0, 0, .625), 'x', 48, True); turned([(.165, .955), (.150, .975), (.02, .985)], 'coal2', (0, 0, .625), 'x', 40, True); turned([(.035, .98), (.035, 1.01)], line, (0, 0, .625), 'x', 20, True)
+    turned([(.100, .80), (.076, .87), (.082, 1.12), (.128, 1.16), (.128, 1.22)], 'coal', (.77, 0, 0), 'z', 32, True); turned([(.094, 1.216), (.094, 1.222)], 'soot', (.77, 0, 0), 'z', 28, True)
+    turned([(.115, .80), (.115, .885), (.090, .935), (.045, .962), (.004, .968)], dome, (.36, 0, 0), 'z', 32); turned([(.095, .80), (.095, .865), (.070, .90), (.004, .915)], body, (.02, 0, 0), 'z', 32)
+    box(-1.0, -.52, -.255, .255, .41, .93, body, .012); roof(-1.07, -.45, .315, .93, .075, 'coal2'); [box(-.90, -.64, s * .2565 - .004, s * .2565 + .004, .64, .85, 'pane') for s in (-1, 1)]; [box(-.519, -.512, y - .062, y + .062, .74, .87, 'pane') for y in (-.155, .155)]; [box(-.96, -.56, s * .2565 - .003, s * .2565 + .003, .50, .525, line) for s in (-1, 1)]
+    box(.98, 1.05, -.29, .29, .19, .325, 'wheel', .010); [turned([(.032, 0), (.032, .055), (.062, .058), (.062, .080)], 'tyre', (1.05, s * .185, .258), 'x', 24, True) for s in (-1, 1)]
+    [turned([(.050, 0), (.050, .035)], 'lit', (1.0, y, z), 'x', 24, True) for y, z in ((-.20, .455), (.20, .455), (0, .865))]; [turned([(.060, -.03), (.060, .012)], 'coal', (1.0, y, z), 'x', 24, True) for y, z in ((-.20, .455), (.20, .455), (0, .865))]; box(.90, .99, -.03, .03, .80, .84, 'coal')
 def plane():
     prof = [(.004, .84), (.040, .82), (.080, .76), (.112, .66), (.128, .52), (.130, .30), (.130, -.34), (.112, -.52), (.078, -.70), (.040, -.86), (.014, -.92)]; k = lambda x: .34 + (.06 * max(0, (-x - .3) / .6))
     n = 32; v = [(h, r * math.cos(2 * math.pi * j / n), k(h) + r * math.sin(2 * math.pi * j / n)) for r, h in prof for j in range(n)]; mesh(v, [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof) - 1) for j in range(n)] + [tuple(range(n)), tuple(range((len(prof) - 1) * n, len(prof) * n))], 'white', True)
@@ -263,6 +274,8 @@ def airport():
     box(x - .24, x + .24, y - .17, y + .17, 0, .17, 'white', .01); [box(x - .20 + .11 * i, x - .13 + .11 * i, y + .17, y + .176, .045, .125, 'front') for i in range(4)]; [box(x + .24, x + .246, y - .13 + .11 * i, y - .06 + .11 * i, .045, .125, 'front') for i in range(3)]
     T([(.150, .16), (.130, .52)], 'white', 24); T([(.156, .27), (.149, .40)], 'red', 24); T([(.14, .50), (.30, .58), (.30, .63)], 'white'); T([(.275, .63), (.415, .99)], 'navy'); T([(.43, .99), (.43, 1.03)], 'white'); T([(.40, 1.03), (.30, 1.10)], 'iron'); pipe([(x, y, 1.06), (x, y, 1.26)], .026, 'red')
     [pipe([(x + .282 * math.cos(k), y + .282 * math.sin(k), .63), (x + .422 * math.cos(k), y + .422 * math.sin(k), .99)], .017, 'white') for k in (math.pi / 4 * i for i in range(8))]
+def slab(pts, z0, z1, m, bevel=0):                   # an outline on the ground, as thick as z1 - z0
+    k = len(pts); return mesh([(x, y, z) for z in (z0, z1) for x, y in pts], [tuple(range(k))[::-1], tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], m, bevel=bevel)
 def fir(x, y, z, k):
     turned([(.035 * k, z), (.03 * k, z + .14 * k)], 'wood', (x, y, 0), 'z', 12); [turned([(r * k, z + a * k), (.012 * k, z + b * k)], m, (x, y, 0), 'z', 18) for r, a, b, m in ((.23, .10, .46, 'fir'), (.19, .30, .66, 'fir2'), (.14, .50, .86, 'fir'))]
 def landscape():
@@ -289,17 +302,34 @@ def lighthouse():
     r = lambda z: .205 - .085 * z; [turned([(r(z), .10 + z), (r(z + .215), .10 + z + .215)], m, (0, 0, 0), 'z', 32, True) for z, m in ((0, 'white'), (.215, 'red'), (.43, 'white'), (.645, 'red'), (.86, 'white'))]
     turned([(.10, 1.16), (.20, 1.18), (.20, 1.23)], 'dark', (0, 0, 0), 'z', 32, True); turned([(.095, 1.23), (.095, 1.42)], 'yellow', (0, 0, 0), 'z', 24, True); [pipe([(.115 * math.cos(a), .115 * math.sin(a), 1.23), (.115 * math.cos(a), .115 * math.sin(a), 1.42)], .012, 'dark') for a in (math.pi / 3 * i for i in range(6))]
     turned([(.165, 1.42), (.02, 1.58)], 'red', (0, 0, 0), 'z', 32, True); ball((0, 0, 1.59), .035, 'dark')
-def underground():
-    box(-.10, .60, -.10, 1.10, 0, .66, 'soil', .02); box(-.12, .62, -.12, 1.12, .66, .72, 'grass', .02); box(.60, .70, .08, .92, 0, .62, 'stone', .015); box(.60, .74, .04, .96, .62, .70, 'stone2', .015)
-    arch = lambda w, h: [(.5 - w, 0), (.5 - w, h), *[(.5 - w * math.cos(math.pi * i / 16), h + w * math.sin(math.pi * i / 16)) for i in range(1, 16)], (.5 + w, h), (.5 + w, 0)]
-    prism(arch(.315, .24), 'x', .70, .712, 'stone2'); prism(arch(.255, .24), 'x', .712, .718, 'dark'); way(.72, 1.30, .5, .30, 3, 0, over=0); way(.60, .74, .5, .30, 2, 0, bed=False, over=0, only=lambda x: False)
+def arcs(r0, r1, h, a0, a1, x0, x1, m): prism([(.5 + r * math.cos(math.radians(a)), h + r * math.sin(math.radians(a))) for r, aa in ((r0, (a0, (a0 + a1) / 2, a1)), (r1, (a1, (a0 + a1) / 2, a0))) for a in aa], 'x', x0, x1, m)
+def portal(x, r=.30, h=.24, wall=.50, ring_m=('stone', 'stone2'), face='brick3', edge='stone', n=11, thick=.10, back=(-.30, -.06)):       # the front of a tunnel: a round wall, in it the ring of stones round the opening
+    k = 24; [prism([(.5 + s * r, 0), (.5 + s * r, h), (.5 + s * wall, h), (.5 + s * wall, 0)][::s], 'x', x, x + thick, face) for s in (-1, 1)]; [arcs(r + .001, wall, h, 180 * i / k, 180 * (i + 1) / k, x, x + thick, face) for i in range(k)]
+    if face.startswith('brick'):                     # the courses of the bricks, as fine light lines
+        for z in [.06 * i + .03 for i in range(12)]:
+            for s in (-1, 1):
+                q = math.sqrt(max(0, (wall - .012) ** 2 - max(0, z - h) ** 2)); p = r + .09 if z <= h else math.sqrt(max(0, (r + .09) ** 2 - (z - h) ** 2)); q > p + .03 and box(x + thick, x + thick + .002, *sorted((.5 + s * p, .5 + s * q)), z - .004, z + .004, 'joint')
+    for i in range(n): arcs(r - .004, r + .088, h, 180 * i / n + .8, 180 * (i + 1) / n - .8, x + .01, x + thick + (.045 if i == n // 2 else .028), ring_m[i % 2])
+    for s in (-1, 1): [box(x + .01, x + thick + .028, *sorted((.5 + s * (r - .004), .5 + s * (r + .088))), z + .004, z + .116, ring_m[(j + (0 if s > 0 else 0)) % 2]) for j, z in enumerate((0, .12))]
+    for i in range(k): arcs(wall - .004, wall + .045, h, 180 * i / k, 180 * (i + 1) / k, x - .02, x + thick + .035, edge)
+    [box(x - .02, x + thick + .035, *sorted((.5 + s * (wall - .004), .5 + s * (wall + .045))), 0, h, edge) for s in (-1, 1)]
+    prism([(.5 - r, 0), (.5 - r, h), *[(.5 - r * math.cos(math.pi * i / 16), h + r * math.sin(math.pi * i / 16)) for i in range(1, 16)], (.5 + r, h), (.5 + r, 0)], 'x', x + back[0], x + back[1], 'soot')
+def hill(cx, cy, rx, ry, H, front, half, m='hill', n=56, p=.62, bumps=.010):      # a round hill; free where the front of the tunnel stands: beyond x = front, half as wide on each side
+    rnd = random.Random(4); f = lambda x, y: H * max(0, 1 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2) ** p; v = [(cx + rx * q * math.cos(a), cy + ry * q * math.sin(a)) for q in [math.sin(math.pi / 2 * i / n) for i in range(n + 1)] for a in (math.tau * j / 96 for j in range(96))]
+    z = [f(x, y) for x, y in v]; v = [(x, y, h + (rnd.uniform(-bumps, bumps) if h > .06 else 0)) for (x, y), h in zip(v, z)]; free = lambda q: any(v[i][0] > front and abs(v[i][1] - cy) < half for i in q)
+    mesh(v, [q for q in ((i * 96 + j, (i + 1) * 96 + j, (i + 1) * 96 + (j + 1) % 96, i * 96 + (j + 1) % 96) for i in range(n) for j in range(96)) if not free(q)], m, True)
+def lawn(cx, cy, rx, ry, m='hill2', t=.045): slab([(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in (math.tau * i / 72 for i in range(72))], -t, 0, m, .02)
+def vault(r=.30, h=.24, x0=.18, x1=.585):             # the vault inside, dark, so that nothing is seen through the hill
+    [arcs(r - .002, r + .07, h, 180 * i / 16, 180 * (i + 1) / 16, x0, x1, 'inner') for i in range(16)]; [box(x0, x1, *sorted((.5 + s * (r - .002), .5 + s * (r + .07))), -.02, h + .01, 'inner') for s in (-1, 1)]
+def tunnel(lane): lawn(.60, .5, .80, .70); hill(.14, .5, .70, .66, .90, .63, .47); portal(.56); lane(.68, 1.32); vault()        # a real arch in a round hill, no cut ground
+def underground(): tunnel(lambda x0, x1: (box(.26, .70, .20, .80, -.045, .004, 'inside', .002), box(.68, x1, .24, .76, -.045, .004, 'gravel-grey', .012), way(.30, x1, .5, .30, 7, .0, bed=False, over=0)))      # the lane runs into the tunnel as far as its dark end
 def switch(): [shape(rounded([(s * -.90, y - .15), (s * .20, y - .15), (s * .20, y - .40), (s * .92, y), (s * .20, y + .40), (s * .20, y + .15), (s * -.90, y + .15)], .05), -.14, .14, 'amber', bevel=.06) for s, y in ((1, .44), (-1, -.44))]
 
 FRONT = {'pause': pause, 'forward': forward, 'options': options, 'save': save, 'map': map_, 'subsidies': subsidies, 'finances': finances, 'story': story, 'goal': goal, 'graphs': graphs, 'league': league, 'zoom-in': lambda: lens('+'), 'zoom-out': lambda: lens('-'),
          'copy': copy, 'undo': undo, 'sound': sound, 'news': news, 'help': help_, 'ticket': ticket, 'sign': sign, 'switch': switch}
-GAME = {'towns': (towns, 1.95, (.50, .50, .34)), 'industries': (industries, 2.15, (.46, .46, .52)), 'ship': (ship, 2.15, (0, 0, .22)), 'plane': (plane, 2.35, (-.04, 0, .38)), 'engine': (engine, 1.95, (0, 0, .42)), 'company': (company, 2.20, (.51, .51, .60)), 'waterways': (waterways, 1.95, (.5, .5, -.06)),
+GAME = {'towns': (towns, 1.95, (.50, .50, .34)), 'industries': (industries, 2.15, (.46, .46, .52)), 'ship': (ship, 2.15, (0, 0, .22)), 'plane': (plane, 2.35, (-.04, 0, .38)), 'engine': (engine, 2.35, (0, 0, .48)), 'company': (company, 2.20, (.51, .51, .60)), 'waterways': (waterways, 1.95, (.5, .5, -.06)),
         'rail': (rail, 1.75, (.5, .5, -.06)), 'road': (road, 1.75, (.5, .5, -.06)), 'tramway': (tramway, 1.95, (.5, .5, .10)), 'landscape': (landscape, 2.05, (.5, .5, .26)), 'airport': (airport, 2.00, (.5, .5, .46)), 'station': (station, 1.80, (.5, .5, .22)),
-        'trees': (trees, 1.75, (.42, .54, .52)), 'object': (lighthouse, 1.85, (0, 0, .76)), 'underground': (underground, 2.05, (.55, .5, .26))}
+        'trees': (trees, 1.75, (.42, .54, .52)), 'object': (lighthouse, 1.85, (0, 0, .76)), 'underground': (underground, 2.25, (.52, .5, .34))}
 
 HIGH = dict.fromkeys(('rail', 'road', 'tramway', 'waterways'), 42) | {'landscape': 34, 'airport': 20}      # these lie flat: seen from higher up than the game does, or little of them is left
 

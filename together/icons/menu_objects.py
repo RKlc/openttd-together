@@ -27,8 +27,6 @@ def part(f, m):                                      # a group of shapes, moved 
 def about(a, c=(.5, .5, 0)): return Matrix.Translation(c) @ Matrix.Rotation(math.radians(a), 4, 'Z') @ Matrix.Translation([-q for q in c])
 def text(t, size, m, at, extrude=.045, turn=0):
     c = bpy.data.curves.new('t', 'FONT'); c.body = t; c.font = bpy.data.fonts.load('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'); c.size = size; c.extrude = extrude; c.bevel_depth = min(.022, extrude / 2); c.offset = .010; c.align_x = 'CENTER'; c.align_y = 'CENTER'; o = link(bpy.data.objects.new('t', c), m); o.location = at; o.rotation_euler = (0, 0, math.radians(turn)); return o
-def slab(pts, z0, z1, m, bevel=0):                   # an outline on the ground, as thick as z1 - z0
-    k = len(pts); return mesh([(x, y, z) for z in (z0, z1) for x, y in pts], [tuple(range(k))[::-1], tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], m, bevel=bevel)
 def arrow(x0, y0, x1, y1, w, head, z0, z1, m, bevel=.04):         # a straight arrow from one point to the other, w wide, its head as wide as head
     d = Vector((x1 - x0, y1 - y0)); L = d.length; d.normalize(); n = Vector((-d.y, d.x)); p, q = Vector((x0, y0)), Vector((x1, y1)); h = min(head * .62, L * .7); r = q - d * h
     shape(rounded([tuple(v) for v in (p + n * w / 2, p - n * w / 2, r - n * w / 2, r - n * head / 2, q, r + n * head / 2, r + n * w / 2)], max(.03, bevel * 1.25)), z0, z1, m, bevel=bevel)
@@ -96,8 +94,8 @@ def online():
 @front('exit', (-6, -20))
 def exit_():
     shape(rounded(rect(-.90, .34, -.94, .94), .05), -.14, .02, 'iron', [rect(-.72, .16, -.90, .76)], .03); shape(rect(-.74, .18, -.92, .78), -.14, -.10, 'cream', bevel=.004)
-    def leaf(): box(0, .80, -.90, .76, 0, .07, 'wood', .015); box(.10, .70, -.76, -.10, .07, .09, 'wood2', .008); box(.10, .70, .04, .62, .07, .09, 'wood2', .008); ball((.70, -.05, .12), .055, 'gold')
-    part(leaf, Matrix.Translation((-.72, 0, -.02)) @ Matrix.Rotation(math.radians(-58), 4, 'Y')); arrow(-.10, -.10, .98, -.10, .32, .84, .34, .52, 'red', .05)
+    def leaf(): box(0, .86, -.90, .76, 0, .07, 'wood', .015); box(.10, .76, -.76, -.10, .07, .09, 'wood2', .008); box(.10, .76, .04, .62, .07, .09, 'wood2', .008); ball((.76, -.05, .12), .055, 'gold')
+    part(leaf, Matrix.Translation((-.72, 0, -.02)) @ Matrix.Rotation(math.radians(-34), 4, 'Y')); arrow(.02, -.10, 1.10, -.10, .32, .84, .62, .80, 'red', .05)
 @game('heightmap', 1.75, (.5, .5, .12))
 def heightmap():
     box(0, 1, 0, 1, -.26, 0, 'soil'); box(0, 1, 0, 1, -.02, .012, 'grass')
@@ -271,10 +269,8 @@ def bridge():
         [box(x - .20, x + .20, -.86, -.18, -.34, .34, 'stone', .03) for x in (-1.62, 1.62)]; box(-1.98, 1.98, -.96, -.80, -.42, .42, 'water', .02)
     part(b, Matrix.Diagonal((.58, .58, .58, 1)))
 
-@game('tunnel-road', 2.05, (.55, .5, .26))
-def tunnel_road():
-    box(-.10, .60, -.10, 1.10, 0, .66, 'soil', .02); box(-.12, .62, -.12, 1.12, .66, .72, 'grass', .02); box(.60, .70, .08, .92, 0, .62, 'stone', .015); box(.60, .74, .04, .96, .62, .70, 'stone2', .015); arch = lambda w, h: [(.5 - w, 0), (.5 - w, h), *[(.5 - w * math.cos(math.pi * i / 16), h + w * math.sin(math.pi * i / 16)) for i in range(1, 16)], (.5 + w, h), (.5 + w, 0)]
-    prism(arch(.345, .20), 'x', .70, .712, 'stone2'); prism(arch(.290, .20), 'x', .712, .718, 'dark'); box(.70, 1.30, .10, .90, -.10, 0, 'asphalt', .01); [box(.70, 1.30, a, b, -.03, .03, 'curb', .006) for a, b in ((.10, .17), (.83, .90))]; [box(x, x + .16, .465, .535, .0, .006, 'line') for x in (.78, 1.06)]
+@game('tunnel-road', 2.25, (.52, .5, .34))
+def tunnel_road(): tunnel(lambda x0, x1: (box(.26, x1, .195, .805, -.045, .010, 'asphalt', .004), [box(x, x + .14, .470, .530, .010, .014, 'line') for x in (.50, x0 + .10, x0 + .36)], [box(.69, x1, a, b, -.04, .035, 'curb', .006) for a, b in ((.16, .20), (.80, .84))]))
 @game('remove', 1.80, (.54, .5, .36))
 def remove():                                        # the bulldozer of the original game: all yellow, two lamps on its roof, a blade of steel, black tracks with a yellow arm along them
     for y0, y1 in ((.02, .25), (.75, .98)):
@@ -295,10 +291,14 @@ def remove():                                        # the bulldozer of the orig
     a = [(1.13, .0), (1.05, .10), (1.02, .22), (1.03, .34), (1.09, .47)]; a = [tuple(v) for v in smooth(a, 6)]; prism(a + [(x - .05, z) for x, z in a[::-1]], 'y', -.06, 1.06, 'blade'); prism([(1.155, -.02), (1.085, .085), (1.055, .085), (1.115, -.02)], 'y', -.06, 1.06, 'edge')
     k = [(1.17, -.03), (1.075, .10), (1.045, .22), (1.055, .35), (1.115, .50), (.97, .50), (.95, .10), (1.0, -.03)]; prism(k, 'y', 1.055, 1.105, 'yellow'); prism(k, 'y', -.105, -.055, 'yellow')
     pipe([(.90, .16, .34), (.90, .16, .66)], .045, 'yellow'); pipe([(.90, .16, .62), (.99, .16, .40)], .028, 'steel-top')
-@game('bus-stop', 1.72, (.5, .5, .26))
-def bus_stop():
-    box(0, 1, .0, .62, -.16, .035, 'paving', .012); box(0, 1, .62, 1.0, -.16, 0, 'asphalt', .012); box(0, 1, .56, .62, -.16, .04, 'curb', .008); box(.10, .90, .08, .11, .035, .60, 'glass'); [box(x - .022, x + .022, y - .022, y + .022, .035, .60, 'iron') for x in (.10, .90) for y in (.09, .42)]; box(.04, .96, .02, .52, .60, .67, 'blue', .02); box(.22, .78, .16, .28, .16, .20, 'wood', .01)
-    pipe([(.98, .56, .03), (.98, .56, .86)], .024, 'steel'); part(lambda: (shape(ring(0, 0, .17), -.025, .025, 'yellow', bevel=.01), shape(ring(0, 0, .11), .02, .03, 'green', bevel=.004)), Matrix.Translation((.98, .56, .98)) @ Matrix.Rotation(math.radians(135), 4, 'Z') @ Matrix.Rotation(math.radians(90), 4, 'X'))
+@game('bus-stop', 1.78, (.5, .5, .24))
+def bus_stop():                                      # a shelter with a tilted roof, the sign beside it
+    box(0, 1, .0, .62, -.16, .035, 'paving', .012); box(0, 1, .62, 1.0, -.16, 0, 'asphalt', .012); box(0, 1, .56, .62, -.16, .04, 'curb', .008); [box(x, x + .16, .795, .825, 0, .006, 'line') for x in (.10, .42, .74)]
+    z = lambda y: .56 + (y - .06) * .36; box(.06, .68, .08, .105, .035, z(.08), 'glass'); box(.045, .07, .10, .40, .035, .56, 'glass')
+    for x in (.07, .67): [box(x - .020, x + .020, y - .020, y + .020, .035, z(y), 'iron') for y in (.095, .43)]
+    prism([(.0, z(.0)), (.56, z(.56)), (.56, z(.56) + .055), (.0, z(.0) + .055)], 'x', .0, .74, 'blue'); prism([(.545, z(.545) - .004), (.572, z(.572) - .004), (.572, z(.572) + .062), (.545, z(.545) + .062)], 'x', -.005, .745, 'white')
+    box(.16, .58, .15, .27, .16, .20, 'wood', .01); [box(x, x + .03, .18, .24, .035, .16, 'iron') for x in (.22, .49)]
+    pipe([(.95, .30, .03), (.95, .30, .76)], .024, 'steel'); box(.936, .964, .18, .42, .50, .80, 'signblue', .008); box(.964, .972, .215, .385, .565, .735, 'white'); box(.972, .977, .245, .355, .61, .69, 'coal')
 @game('truck-stop', 1.72, (.5, .5, .16))
 def truck_stop():
     box(0, 1, 0, .60, -.16, .16, 'stone', .012); box(0, 1, .60, 1.0, -.16, 0, 'asphalt', .012); [box(x, x + .125, .600, .608, .02, .13, 'yellow' if i % 2 else 'dark') for i, x in enumerate(k / 8 for k in range(8))]
@@ -407,6 +407,59 @@ def sliders(): [(shape(rounded(rect(-.94, .94, y - .085, y + .085), .06), -.08, 
 def frame():
     for i in range(4): part(lambda: [shape(rounded(rect(x, x + .32, .78, .92), .03), -.08, .08, 'amber', bevel=.03) for x in (-.92, -.42, .08)] + [shape(rounded(rect(.60, .92, .78, .92), .03), -.08, .08, 'amber', bevel=.03)], Matrix.Rotation(math.radians(90 * i), 4, 'Z'))
     shape(rounded(rect(-.54, .54, -.54, .54), .08), -.12, .06, 'plan', bevel=.03); [shape(rect(-.40, .40, y - .05, y + .05), .06, .08, 'plan2', bevel=.004) for y in (.24, -.24)]
+# ---- the windows of vehicles, depots and groups
+@front('signal-red', (-8, -18))
+def signal_red():                                    # it says stop, and nothing else
+    pipe([(0, -.96, 0), (0, -.10, 0)], .085, 'iron'); shape(rounded(rect(-.40, .40, -.96, -.80), .05), -.24, .24, 'stone2', bevel=.04); shape(rounded(rect(-.44, .44, -.44, .96), .34), -.16, .10, 'dark', bevel=.06)
+    turned([(.27, .08), (.27, .20), (.22, .20)], 'iron', (0, .52, 0), 'z', 32, True); ball((0, .52, .12), .235, 'red', .7); turned([(.27, .08), (.27, .20), (.22, .20)], 'iron', (0, -.02, 0), 'z', 32, True); ball((0, -.02, .10), .21, 'ink', .5)
+@front('crate', (24, -30))
+def crate_(): O.crate(-.72, .72, -.72, .72, -.72, .72)
+@game('wagons', 2.30, (0, 0, .30))
+def wagons():
+    O.way(-1.22, 1.22, 0, .30, 9)
+    for x, m, d in ((-.60, 'tile', 'rose'), (.60, 'navy', 'blue')):
+        box(x - .52, x + .52, -.26, .26, .20, .76, m, .03); box(x - .54, x + .54, -.28, .28, .76, .83, 'steel', .03); box(x - .20, x + .20, -.275, .275, .24, .72, d, .02); box(x - .46, x + .46, -.20, .20, .12, .20, 'dark')
+        [turned([(.115, -.24), (.115, .24)], 'ink', (x + q, 0, .135), 'y', 28, True) for q in (-.32, .32)]
+    box(-.09, .09, -.05, .05, .20, .28, 'dark', .01)
+@front('turn', (-10, -14))
+def turn():                                          # the traffic sign that allows it
+    shape(ring(0, 0, .95), -.14, .04, 'white', bevel=.05); shape(ring(0, 0, .84), .0, .09, 'blue', bevel=.04)
+    o = [(.46, -.56), (.46, .10)] + ring(0, .10, .46, 20, 0, 180) + [(-.46, -.10), (-.70, -.10), (-.34, -.62), (.02, -.10), (-.22, -.10), (-.22, .10)] + ring(0, .10, .22, 20, 0, 180)[::-1] + [(.22, -.56)]; shape(o, .07, .17, 'white', bevel=.02)
+def figure(x, y, k, m, z0, z1, b=.05): shape([(x + a * k, y + c * k) for a, c in ring(0, .44, .285, 40)], z0, z1, m, bevel=b); shape(rounded([(x + a * k, y + c * k) for a, c in [(.56, -.74)] + ring(0, -.42, .56, 30, 0, 180) + [(-.56, -.74)]], .04, 3), z0, z1, m, bevel=b)
+@front('group')
+def group():                                         # figures as a sign, in the steel of the cog wheel, so that the mark on them is what is seen first
+    [figure(q * .54, .16, .80, 'iron', -.16, .04) for q in (-1, 1)]; figure(0, -.12, 1.0, 'steel', .06, .26)
+@front('paint', (-14, -16))
+def paint():                                         # a roller with fresh paint
+    turned([(.10, -.74), (.27, -.72), (.29, -.68), (.29, .56), (.27, .60), (.10, .62)], 'red', (-.12, .56, 0), 'x', 48, True); turned([(.12, -.78), (.12, .68)], 'steel', (-.12, .56, 0), 'x', 32, True)
+    pipe([(.52, .56, 0), (.84, .56, 0), (.84, .08, 0), (-.02, .08, 0), (-.02, -.20, 0)], .055, 'steel'); turned([(.12, -.96), (.17, -.90), (.13, -.40), (.15, -.24), (.09, -.20)], 'wood', (-.02, 0, 0), sharp=True)
+@front('shield', (-10, -14))
+def shield():
+    o = lambda k: [(k * x, k * y + .01) for x, y in smooth([(-.80, .70), (-.36, .78), (0, .94), (.36, .78), (.80, .70), (.78, .10), (.56, -.44), (0, -.96), (-.56, -.44), (-.78, .10), (-.80, .70)], 8)[:-1]]
+    shape(o(1.0)[::-1], -.14, .04, 'white', bevel=.05); shape(o(.84)[::-1], .0, .12, 'blue', bevel=.05)
+@game('desert', 1.75, (.5, .5, .10))
+def desert():
+    ground(((0, 1, 0, 'sand'),)); pipe([(.5, .5, 0), (.5, .5, .74)], .095, 'leaf'); [pipe([(.5, .5, h), (.5 + d, .5 - d, h), (.5 + d, .5 - d, t)], .068, 'leaf') for d, h, t in ((.21, .30, .56), (-.21, .22, .46))]; [ball((x, y, 0), r, 'stone', .55) for x, y, r in ((.84, .30, .10), (.24, .80, .08))]
+@game('rocks', 1.75, (.5, .5, .04))
+def rocks(): ground(((0, 1, 0, 'grass'),)); [part(lambda: ball((0, 0, 0), 1, m, .74, 9), Matrix.Translation((x, y, .02)) @ Matrix.Rotation(q, 4, 'Z') @ Matrix.Diagonal((r, r * .84, r * 1.1, 1))) for x, y, r, q, m in ((.42, .46, .27, .3, 'stone2'), (.72, .66, .19, 1.1, 'stone'), (.70, .28, .15, 2.0, 'stone2'), (.24, .78, .13, .8, 'stone'), (.20, .24, .10, .1, 'stone2'))]
+# ---- closer to the pictures the game always had
+@front('b-cross', (0, 0))
+def b_cross(): cross(0, 0, .92, -.14, .14, 'red', .27)
+front('b-next-red', (0, 0))(lambda: arrow(-.92, 0, .95, 0, .62, 1.50, -.14, .14, 'red', .06))
+front('b-down-amber', (0, 0))(lambda: arrow(0, .92, 0, -.95, .62, 1.50, -.14, .14, 'amber', .06))
+front('b-up-amber', (0, 0))(lambda: arrow(0, -.92, 0, .95, .62, 1.50, -.14, .14, 'amber', .06))
+@front('b-paint', (0, 0))
+def b_paint():                                       # the roller once more, stouter, so that it is seen beside a vehicle
+    turned([(.12, -.78), (.33, -.76), (.37, -.70), (.37, .48), (.33, .54), (.12, .56)], 'red', (-.14, .55, 0), 'x', 48, True)
+    pipe([(.42, .55, 0), (.86, .55, 0), (.86, -.04, 0), (.0, -.04, 0), (.0, -.26, 0)], .10, 'iron'); turned([(.17, -.97), (.23, -.90), (.19, -.44), (.21, -.32), (.13, -.26)], 'wood', (.0, 0, 0), sharp=True)
+@front('b-back', (0, 0))
+def b_back(): bow(0, -.30, .62, .36, 0, 186, -.14, .14, 'amber', .92, .05)
+@front('b-tag', (0, 0))
+def b_tag():
+    part(lambda: (shape(rounded([(-.96, -.52), (.46, -.52), (.98, 0), (.46, .52), (-.96, .52)], .10), -.10, .06, 'paper', [ring(.58, 0, .14, 24)], .04), [shape(rounded(rect(-.76, .22, y - .07, y + .07), .02), .05, .09, 'ink', bevel=.01) for y in (.20, -.20)]), Matrix.Rotation(math.radians(38), 4, 'Z'))
+@front('sheet', (-12, -14))
+def sheet_of_text():
+    shape(rounded(rect(-.74, .74, -.94, .94), .06), -.10, .04, 'paper', bevel=.03); shape(rounded(rect(-.56, .56, .58, .76), .03), .03, .07, 'blue', bevel=.01); [shape(rounded(rect(-.56, w, y - .05, y + .05), .02), .03, .065, 'ink', bevel=.008) for y, w in ((.34, .50), (.12, .56), (-.10, .36), (-.32, .54), (-.54, .44), (-.76, .20))]
 if __name__ == '__main__':
     O.FRONT = FRONT; O.GAME = GAME; a = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(a[0], exist_ok=True); part_, parts = (int(q) for q in os.environ.get('PART', '0/1').split('/')); todo = [n for n in (*GAME, *FRONT) if len(a) < 2 or n in a[1:]]
     for name in todo[part_::parts]: s = O.scene(name); s.render.filepath = os.path.join(a[0], name + '.png'); bpy.ops.render.render(write_still=True); print('DONE', name, flush=True)
