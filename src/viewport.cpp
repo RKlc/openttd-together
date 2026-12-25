@@ -98,6 +98,9 @@
 #include "track_func.h"
 #include "waypoint_func.h"
 #include "window_func.h"
+#include "fontcache.h"
+#include "light_look.h"
+#include "spritecache.h"
 #include "tilehighlight_func.h"
 #include "zoning.h"
 #include "window_gui.h"
@@ -863,6 +866,14 @@ static void DoSetViewportPosition(Window *w, const Point move_offset, const int 
 
 	_vp_redraw_regions.clear();
 	DoViewportRedrawRegions(w, vp_left, vp_top, vp_width, vp_height);
+	if (HasLightLook()) {
+		/* The world moves behind the round corners of the windows as well. */
+		for (const Window *v : Window::IterateFromBack<const Window>(w)) {
+			for (const Rect &corner : GetRoundCorners(v)) {
+				if (corner.left <= corner.right && corner.right >= vp_left && corner.bottom >= vp_top && corner.left < vp_left + vp_width && corner.top < vp_top + vp_height) SetDirtyBlocks(corner.left, corner.top, corner.right + 1, corner.bottom + 1);
+			}
+		}
+	}
 
 	if (abs(xo) >= vp_width || abs(yo) >= vp_height) {
 		/* fully outside */
@@ -2236,6 +2247,70 @@ static void ViewportAddLandscape()
 	}
 }
 
+static constexpr uint8_t NAME_PLATE_ALPHA = 195; ///< How much one sees of the glass behind the name of a town, a station or a sign, from 0 to 255.
+
+/** The vehicles behind the name of a station, from left to right, and the width of the room that each takes, in tenths of a pixel at an interface size of 100%. */
+static constexpr std::pair<StationFacility, int> _name_vehicles[] = {
+	{StationFacility::Train,     122},
+	{StationFacility::TruckStop, 116},
+	{StationFacility::BusStop,   124},
+	{StationFacility::Dock,      130},
+	{StationFacility::Airport,   130},
+};
+
+/**
+ * Get the width of the stripe in the colour of the owner, at the left of a name plate.
+ * @return The width in pixels.
+ */
+static int GetNamePlateStripe()
+{
+	return (45 * _gui_scale + 500) / 1000;
+}
+
+/**
+ * Get the room between a name and the stripe or the edge of its plate.
+ * @param small Whether the name is written in small letters.
+ * @return The width in pixels.
+ */
+static int GetNamePlateGap(bool small)
+{
+	return ScaleGUITrad(small ? 3 : 4);
+}
+
+/**
+ * Get the height of a name in the world, with the plate behind it.
+ * @param small Whether the name is written in small letters.
+ * @return The height in pixels.
+ */
+static int GetViewportSignHeight(bool small)
+{
+	const FontCache *font = FontCache::Get(small ? FontSize::Small : FontSize::Normal);
+	return font->GetLetterHeight() + ScaleGUITrad(small ? 2 : 4);
+}
+
+/**
+ * Are there pictures of the vehicles that stand beside the name of a station?
+ * @return \c false without the file with the icons. Then the name is written with the traditional signs.
+ */
+static bool HasNameVehicles()
+{
+	return SpriteExists(SPR_NAME_VEHICLES_BASE);
+}
+
+/**
+ * Get the width of the vehicles behind the name of a station, with the room between the name and the first one.
+ * @param facilities What the station has.
+ * @return The width in pixels, or 0 if there are none.
+ */
+static int GetNameVehiclesWidth(StationFacilities facilities)
+{
+	int width = 0;
+	for (const auto &[facility, step] : _name_vehicles) {
+		if (facilities.Test(facility)) width += step;
+	}
+	return width == 0 ? 0 : (width * _gui_scale + 500) / 1000 + ScaleGUITrad(3);
+}
+
 /**
  * Add a string to draw in the current viewport.
  * @param vdd viewport drawer
@@ -2252,7 +2327,7 @@ static StringSpriteToDraw *ViewportAddString(ViewportDrawerDynamic *vdd, const D
 	int bottom = top + dpi->height;
 
 	bool small = flags.Test(ViewportStringFlag::Small);
-	int sign_height     = ScaleByZoom(WidgetDimensions::scaled.fullbevel.top + GetCharacterHeight(small ? FontSize::Small : FontSize::Normal) + WidgetDimensions::scaled.fullbevel.bottom, dpi->zoom);
+	int sign_height     = ScaleByZoom(GetViewportSignHeight(small), dpi->zoom);
 	int sign_half_width = ScaleByZoom((small ? sign->width_small : sign->width_normal) / 2, dpi->zoom);
 
 	if (bottom < sign->top ||
@@ -2286,9 +2361,9 @@ void ViewportAddString(ViewportDrawerDynamic *vdd, const DrawPixelInfo *dpi, con
 
 static Rect ExpandRectWithViewportSignMargins(Rect r, ZoomLevel zoom)
 {
-	const int fh = std::max(GetCharacterHeight(FontSize::Normal), GetCharacterHeight(FontSize::Small));
+	const int height = std::max(GetViewportSignHeight(false), GetViewportSignHeight(true));
 	const int max_tw = _viewport_sign_maxwidth / 2 + 1;
-	const int expand_y = ScaleByZoom(WidgetDimensions::scaled.fullbevel.top + fh + WidgetDimensions::scaled.fullbevel.bottom, zoom);
+	const int expand_y = ScaleByZoom(height, zoom);
 	const int expand_x = ScaleByZoom(WidgetDimensions::scaled.fullbevel.left + max_tw + WidgetDimensions::scaled.fullbevel.right, zoom);
 
 	r.left -= expand_x;
@@ -2309,7 +2384,12 @@ static Rect ExpandRectWithViewportSignMargins(Rect r, ZoomLevel zoom)
 static void ViewportAddTownStrings(ViewportDrawerDynamic *vdd, DrawPixelInfo *dpi, const std::vector<const Town *> &towns, bool small)
 {
 	ViewportStringFlags flags{};
-	if (small) flags.Set({ViewportStringFlag::Small, ViewportStringFlag::Shadow});
+	if (small) flags.Set(ViewportStringFlag::Small);
+	if (!vdd->IsTransparencySet(TransparencyOption::Signs)) {
+		flags.Set(ViewportStringFlag::Plate);
+	} else if (small) {
+		flags.Set(ViewportStringFlag::Shadow);
+	}
 
 	StringID stringid = small ? STR_VIEWPORT_TOWN_LABEL_TINY : STR_VIEWPORT_TOWN_LABEL;
 	for (const Town *t : towns) {
@@ -2335,7 +2415,7 @@ static void ViewportAddSignStrings(ViewportDrawerDynamic *vdd, DrawPixelInfo *dp
 	/* Signs placed by a game script don't have a frame. */
 	ViewportStringFlags deity_flags{flags};
 	deity_flags.Set(ViewportStringFlag::TextColour);
-	flags.Set(vdd->IsTransparencySet(TransparencyOption::Signs) ? ViewportStringFlag::TransparentRect : ViewportStringFlag::ColourRect);
+	flags.Set(vdd->IsTransparencySet(TransparencyOption::Signs) ? ViewportStringFlag::TransparentRect : ViewportStringFlag::Plate);
 
 	for (const Sign *si : signs) {
 		StringSpriteToDraw *str = ViewportAddString(vdd, dpi, &si->sign, (si->owner == OWNER_DEITY) ? deity_flags : flags);
@@ -2362,8 +2442,8 @@ static void ViewportAddSignStrings(ViewportDrawerDynamic *vdd, DrawPixelInfo *dp
  */
 static void ViewportAddStationStrings(ViewportDrawerDynamic *vdd, DrawPixelInfo *dpi, const std::vector<const BaseStation *> &stations, bool small)
 {
-	/* Transparent station signs have colour text instead of a colour panel. */
-	ViewportStringFlags flags{vdd->IsTransparencySet(TransparencyOption::Signs) ? ViewportStringFlag::TextColour : ViewportStringFlag::ColourRect};
+	/* Transparent station signs have colour text instead of a plate. */
+	ViewportStringFlags flags{vdd->IsTransparencySet(TransparencyOption::Signs) ? ViewportStringFlag::TextColour : ViewportStringFlag::Plate};
 	if (small) flags.Set(ViewportStringFlag::Small);
 
 	for (const BaseStation *st : stations) {
@@ -2480,8 +2560,16 @@ void ViewportSign::UpdatePosition(ZoomLevel maxzoom, int center, int top, std::s
 
 	format_buffer buffer;
 
-	AppendStringWithArgsInPlace(buffer, str, params);
-	this->width_normal = WidgetDimensions::scaled.fullbevel.left + Align(GetStringBoundingBox(buffer).width, 2) + WidgetDimensions::scaled.fullbevel.right;
+	StationFacilities facilities{};
+	if (str == STR_VIEWPORT_STATION && HasNameVehicles()) {
+		/* The vehicles of a station are drawn apart from its name. */
+		if (const uint64_t *value = std::get_if<uint64_t>(&params[1].data); value != nullptr) facilities = StationFacilities(static_cast<StationFacilities::BaseType>(*value));
+		AppendStringWithArgsInPlace(buffer, STR_STATION_NAME, params);
+		for (StringParameter &param : params) param.type = 0;
+	} else {
+		AppendStringWithArgsInPlace(buffer, str, params);
+	}
+	this->width_normal = Align(GetStringBoundingBox(buffer).width + GetNameVehiclesWidth(facilities) + GetNamePlateStripe() + 2 * GetNamePlateGap(false), 2);
 	this->center = center;
 
 	/* zoomed out version */
@@ -2492,7 +2580,7 @@ void ViewportSign::UpdatePosition(ZoomLevel maxzoom, int center, int top, std::s
 		}
 		AppendStringWithArgsInPlace(buffer, str_small, params);
 	}
-	this->width_small = WidgetDimensions::scaled.fullbevel.left + Align(GetStringBoundingBox(buffer, FontSize::Small).width, 2) + WidgetDimensions::scaled.fullbevel.right;
+	this->width_small = Align(GetStringBoundingBox(buffer, FontSize::Small).width + GetNamePlateStripe() + 2 * GetNamePlateGap(true), 2);
 
 	this->MarkDirty(maxzoom);
 }
@@ -2509,8 +2597,8 @@ void ViewportSign::MarkDirty(ZoomLevel maxzoom) const
 
 	EnumIndexArray<Rect, ZoomLevel, ZoomLevel::End> zoomlevels;
 
-	const uint small_height = WidgetDimensions::scaled.fullbevel.top + GetCharacterHeight(FontSize::Small) + WidgetDimensions::scaled.fullbevel.bottom + 1;
-	const uint normal_height = WidgetDimensions::scaled.fullbevel.top + GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.fullbevel.bottom + 1;
+	const uint small_height = GetViewportSignHeight(true) + 1;
+	const uint normal_height = GetViewportSignHeight(false) + 1;
 
 	for (ZoomLevel zoom : EnumRange(ZoomLevel::End)) {
 		const ZoomLevel small_from = (maxzoom == ZoomLevel::Out2x) ? ZoomLevel::Out2x : ZoomLevel::Out4x;
@@ -2836,6 +2924,66 @@ void ViewportDrawDirtyBlocks(const DrawPixelInfo *dpi, bool increment_colour)
 	} while (--bottom > 0);
 }
 
+/**
+ * Draw the name of a town, a station or a sign on its plate: light glass that has caught a little of the colour of the owner, at its left a stripe in this
+ * colour, and behind the name of a station its vehicles, in the same colour and with a fine darker line around them.
+ * @param r Area of the plate.
+ * @param colour Colour of the owner, or #Colours::Invalid if there is none.
+ * @param name The name.
+ * @param facilities The vehicles to draw behind the name.
+ * @param fs Size of the letters.
+ */
+static void DrawNamePlate(const Rect &r, Colours colour, std::string_view name, StationFacilities facilities, FontSize fs)
+{
+	static constexpr Colour PAPER{252, 252, 252};
+	const bool owned = colour != Colours::Invalid;
+	const bool white = colour == Colours::White;
+	auto shade = [colour](Shade shade) { return _cur_palette.palette[GetColourGradient(colour, shade).p]; };
+
+	/* White letters would not be seen on white glass, so a white company has slightly darker glass instead. */
+	Colour glass = !owned ? PAPER : MixColours(PAPER, white ? Colour{65, 64, 65} : shade(Shade::Normal), 30);
+	glass.a = NAME_PLATE_ALPHA;
+	const Colour bright = !owned || white ? PAPER : shade(Shade::Light);
+
+	const int stripe = owned ? GetNamePlateStripe() : 0;
+	const int radius = ScaleGUITrad(3) / 2;
+	DrawRoundedRect(r.Shrink(stripe, 0, 0, 0), glass, radius, owned ? RectCorners{RectCorner::TopRight, RectCorner::BottomRight} : ALL_RECT_CORNERS);
+	if (owned) DrawRoundedRect(r.WithWidth(stripe, false), bright, radius, {RectCorner::TopLeft, RectCorner::BottomLeft});
+
+	const int gap = GetNamePlateGap(fs == FontSize::Small);
+	const int vehicles = GetNameVehiclesWidth(facilities);
+	const bool rtl = _current_text_dir == TD_RTL;
+	const Rect inside = r.Shrink(stripe + gap, 0, gap, 0);
+	const int top = CentreBounds(r.top, r.bottom + 1, GetCharacterHeight(fs));
+	const Rect text = inside.Indent(vehicles, !rtl);
+	AutoRestoreBackup light_ground(_light_ground, true); // The glass is light in both looks.
+	DrawString(text.left, text.right, top, name, TextColour::Black, vehicles != 0 ? AlignmentH::Start : AlignmentH::Centre, false, fs);
+	if (vehicles == 0) return;
+
+	/* The line around the vehicles is the shade that is about four tenths as bright as their colour. */
+	Colour line{98, 101, 98};
+	if (!white) {
+		auto brightness = [](const Colour &c) { return c.r * c.r * 213 + c.g * c.g * 715 + c.b * c.b * 72; };
+		const int wanted = brightness(bright) / 10 * 4;
+		int best = INT32_MAX;
+		for (Shade s : {Shade::Darkest, Shade::Darker, Shade::Dark, Shade::Normal}) {
+			const Colour c = shade(s);
+			if (const int difference = abs(brightness(c) - wanted); difference < best) {
+				best = difference;
+				line = c;
+			}
+		}
+	}
+
+	const int base = top + FontCache::Get(fs)->GetAscender(); // The line that the letters stand on.
+	int x = (rtl ? inside.left : inside.right - vehicles + ScaleGUITrad(3) + 1) * 100;
+	for (uint i = 0; i < std::size(_name_vehicles); i++) {
+		if (!facilities.Test(_name_vehicles[i].first)) continue;
+		DrawNameVehicle(i, (x + 50) / 100, base, bright, line);
+		x += _name_vehicles[i].second * _gui_scale / 10;
+	}
+}
+
 static void ViewportDrawStrings(ViewportDrawerDynamic *vdd, ZoomLevel zoom, const StringSpriteToDrawVector *sstdv)
 {
 	for (const StringSpriteToDraw &ss : *sstdv) {
@@ -2843,16 +2991,20 @@ static void ViewportDrawStrings(ViewportDrawerDynamic *vdd, ZoomLevel zoom, cons
 		int w = ss.width;
 		int x = UnScaleByZoom(ss.x, zoom);
 		int y = UnScaleByZoom(ss.y, zoom);
-		int h = WidgetDimensions::scaled.fullbevel.Vertical() + GetCharacterHeight(small ? FontSize::Small : FontSize::Normal);
+		int h = GetViewportSignHeight(small);
 
 		format_buffer string;
+		if (ss.flags.Test(ViewportStringFlag::Plate)) {
+			/* The vehicles of a station are drawn apart from its name. */
+			const bool vehicles = ss.string == STR_VIEWPORT_STATION && HasNameVehicles();
+			AppendStringInPlace(string, vehicles ? STR_STATION_NAME : ss.string, ss.params[0], ss.params[1]);
+			DrawNamePlate({x, y, x + w - 1, y + h - 1}, ss.colour, string, vehicles ? StationFacilities(static_cast<StationFacilities::BaseType>(ss.params[1])) : StationFacilities{}, small ? FontSize::Small : FontSize::Normal);
+			continue;
+		}
 		AppendStringInPlace(string, ss.string, ss.params[0], ss.params[1]);
 
 		ExtendedTextColour colour{TextColour::White};
-		if (ss.flags.Test(ViewportStringFlag::ColourRect)) {
-			if (ss.colour != Colours::Invalid) DrawFrameRect(x, y, x + w - 1, y + h - 1, ss.colour, {});
-			colour = TextColour::Black;
-		} else if (ss.flags.Test(ViewportStringFlag::TransparentRect)) {
+		if (ss.flags.Test(ViewportStringFlag::TransparentRect)) {
 			DrawFrameRect(x, y, x + w - 1, y + h - 1, ss.colour, FrameFlag::Transparent);
 		}
 
@@ -2862,7 +3014,7 @@ static void ViewportDrawStrings(ViewportDrawerDynamic *vdd, ZoomLevel zoom, cons
 
 		int left = x + WidgetDimensions::scaled.fullbevel.left;
 		int right = x + w - 1 - WidgetDimensions::scaled.fullbevel.right;
-		int top = y + WidgetDimensions::scaled.fullbevel.top;
+		int top = CentreBounds(y, y + h, GetCharacterHeight(small ? FontSize::Small : FontSize::Normal));
 
 		int shadow_offset = 0;
 		if (small && ss.flags.Test(ViewportStringFlag::Shadow)) {
@@ -4759,6 +4911,7 @@ static void DrawUndergroundTunnels(Viewport *vp, DrawPixelInfo &dp)
 /* This is run in the main thread */
 static void ViewportDoDrawPhase3(Viewport *vp)
 {
+	AutoRestoreBackup light_ground(_light_ground, false); // The world is not one, also when it is drawn inside a window of the light look.
 	DrawPixelInfo dp = _vdd->dpi;
 	ZoomLevel zoom = _vdd->dpi.zoom;
 	dp.zoom = ZoomLevel::Min;
@@ -5864,7 +6017,7 @@ static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y, const Vie
 {
 	bool small = (vp->zoom >= ZoomLevel::Out4x);
 	int sign_half_width = ScaleByZoom((small ? sign->width_small : sign->width_normal) / 2, vp->zoom);
-	int sign_height = ScaleByZoom(WidgetDimensions::scaled.fullbevel.top + GetCharacterHeight(small ? FontSize::Small : FontSize::Normal) + WidgetDimensions::scaled.fullbevel.bottom, vp->zoom);
+	int sign_height = ScaleByZoom(GetViewportSignHeight(small), vp->zoom);
 
 	return y >= sign->top && y < sign->top + sign_height &&
 			x >= sign->center - sign_half_width && x < sign->center + sign_half_width;
