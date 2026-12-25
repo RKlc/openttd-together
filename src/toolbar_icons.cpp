@@ -459,7 +459,7 @@ SpriteID GetSharpMark(SmallMark mark, uint size)
 /** The traditional mouse pointers of the tools, and the icon that says which tool it is. Those with several pictures were animated. */
 static constexpr std::pair<CursorID, ToolbarIcon> _pointer_icons[] = {
 	{SPR_CURSOR_BUOY,               ToolbarIcon::Buoy},
-	{SPR_CURSOR_QUERY,              ToolbarIcon::Ruler},
+	{SPR_CURSOR_QUERY,              ToolbarIcon::InfoSign}, // Land area information. Game scripts ask for something with it.
 	{SPR_CURSOR_HQ,                 ToolbarIcon::Company},
 	{SPR_CURSOR_SHIP_DEPOT,         ToolbarIcon::DepotShip},
 	{SPR_CURSOR_SIGN,               ToolbarIcon::Sign},
@@ -479,7 +479,7 @@ static constexpr std::pair<CursorID, ToolbarIcon> _pointer_icons[] = {
 	{SPR_CURSOR_AQUEDUCT,           ToolbarIcon::Aqueduct},
 	{SPR_CURSOR_BRIDGE,             ToolbarIcon::BridgeSign},
 	{SPR_CURSOR_RAIL_STATION,       ToolbarIcon::StationSign},
-	{SPR_CURSOR_WAYPOINT,           ToolbarIcon::Waypoint},
+	{SPR_CURSOR_WAYPOINT,           ToolbarIcon::WaypointSign}, // Game scripts ask for any waypoint with it, on whatever track.
 	{SPR_CURSOR_NS_TRACK,           ToolbarIcon::RailNs},
 	{SPR_CURSOR_SWNE_TRACK,         ToolbarIcon::RailX},
 	{SPR_CURSOR_EW_TRACK,           ToolbarIcon::RailEw},
@@ -523,7 +523,7 @@ static constexpr std::pair<CursorID, ToolbarIcon> _pointer_icons[] = {
 	{SPR_CURSOR_TRUCK_STATION,      ToolbarIcon::TruckStop},
 	{SPR_CURSOR_ROAD_TUNNEL,        ToolbarIcon::TunnelRoad},
 	{SPR_CURSOR_CONVERT_ROAD,       ToolbarIcon::ConvertRoad},
-	{SPR_CURSOR_CONVERT_TRAM,       ToolbarIcon::ConvertRoad},
+	{SPR_CURSOR_CONVERT_TRAM,       ToolbarIcon::ConvertTram},
 	{SPR_CURSOR_CLONE_TRAIN,        ToolbarIcon::CloneTrain},
 	{SPR_CURSOR_CLONE_ROADVEH,      ToolbarIcon::CloneBus},
 	{SPR_CURSOR_CLONE_SHIP,         ToolbarIcon::CloneShip},

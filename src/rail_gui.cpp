@@ -1024,7 +1024,7 @@ struct BuildRailToolbarWindow : Window {
 
 			case WID_RAT_DEMOLISH: return ANIMCURSOR_DEMOLISH;
 			case WID_RAT_BUILD_DEPOT: return GetButtonPicture(ToolbarIcon::DepotRail, GetRailTypeInfo(_cur_railtype)->cursor.depot);
-			case WID_RAT_BUILD_WAYPOINT: return SPR_CURSOR_WAYPOINT;
+			case WID_RAT_BUILD_WAYPOINT: return GetButtonPicture(ToolbarIcon::Waypoint, SPR_CURSOR_WAYPOINT);
 			case WID_RAT_BUILD_STATION: return SPR_CURSOR_RAIL_STATION;
 			case WID_RAT_BUILD_SIGNALS: return ANIMCURSOR_BUILDSIGNALS;
 			case WID_RAT_BUILD_BRIDGE: return SPR_CURSOR_BRIDGE;

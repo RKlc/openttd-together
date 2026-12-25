@@ -563,10 +563,13 @@ struct BuildRoadToolbarWindow : Window {
 		this->GetWidget<NWidgetCore>(WID_ROT_ROAD_Y)->SetSprite(GetButtonPicture(road ? ToolbarIcon::RoadY : ToolbarIcon::TramY, rti->gui_sprites.build_y_road));
 		this->GetWidget<NWidgetCore>(WID_ROT_AUTOROAD)->SetSprite(GetButtonPicture(road ? ToolbarIcon::AutoRoad : ToolbarIcon::AutoTram, rti->gui_sprites.auto_road));
 		if (_game_mode != GameMode::Editor) {
-			this->GetWidget<NWidgetCore>(WID_ROT_DEPOT)->SetSprite(GetButtonPicture(ToolbarIcon::DepotRoad, rti->gui_sprites.build_depot));
+			this->GetWidget<NWidgetCore>(WID_ROT_DEPOT)->SetSprite(GetButtonPicture(road ? ToolbarIcon::DepotRoad : ToolbarIcon::DepotTram, rti->gui_sprites.build_depot));
+			this->GetWidget<NWidgetCore>(WID_ROT_BUILD_WAYPOINT)->SetSprite(GetButtonPicture(road ? ToolbarIcon::WaypointRoad : ToolbarIcon::WaypointTram, SPR_IMG_WAYPOINT));
+			this->GetWidget<NWidgetCore>(WID_ROT_BUS_STATION)->SetSprite(GetButtonPicture(road ? ToolbarIcon::BusStop : ToolbarIcon::BusStopTram, SPR_IMG_BUS_STATION));
+			this->GetWidget<NWidgetCore>(WID_ROT_TRUCK_STATION)->SetSprite(GetButtonPicture(road ? ToolbarIcon::TruckStop : ToolbarIcon::TruckStopTram, SPR_IMG_TRUCK_BAY));
 		}
-		this->GetWidget<NWidgetCore>(WID_ROT_CONVERT_ROAD)->SetSprite(GetButtonPicture(ToolbarIcon::ConvertRoad, rti->gui_sprites.convert_road));
-		this->GetWidget<NWidgetCore>(WID_ROT_BUILD_TUNNEL)->SetSprite(GetButtonPicture(ToolbarIcon::TunnelRoad, rti->gui_sprites.build_tunnel));
+		this->GetWidget<NWidgetCore>(WID_ROT_CONVERT_ROAD)->SetSprite(GetButtonPicture(road ? ToolbarIcon::ConvertRoad : ToolbarIcon::ConvertTram, rti->gui_sprites.convert_road));
+		this->GetWidget<NWidgetCore>(WID_ROT_BUILD_TUNNEL)->SetSprite(GetButtonPicture(road ? ToolbarIcon::TunnelRoad : ToolbarIcon::TunnelTram, rti->gui_sprites.build_tunnel));
 		if (rti->extra_flags.Test(RoadTypeExtraFlag::NoTunnels)) this->DisableWidget(WID_ROT_BUILD_TUNNEL);
 	}
 
@@ -666,13 +669,13 @@ struct BuildRoadToolbarWindow : Window {
 			case WID_ROT_ROAD_Y: return GetButtonPicture(road ? ToolbarIcon::RoadY : ToolbarIcon::TramY, GetRoadTypeInfo(this->roadtype)->cursor.road_swne);
 			case WID_ROT_AUTOROAD: return GetButtonPicture(road ? ToolbarIcon::AutoRoad : ToolbarIcon::AutoTram, GetRoadTypeInfo(this->roadtype)->cursor.autoroad);
 			case WID_ROT_DEMOLISH: return ANIMCURSOR_DEMOLISH;
-			case WID_ROT_DEPOT: return GetButtonPicture(ToolbarIcon::DepotRoad, GetRoadTypeInfo(this->roadtype)->cursor.depot);
-			case WID_ROT_BUILD_WAYPOINT: return SPR_CURSOR_WAYPOINT;
-			case WID_ROT_BUS_STATION: return SPR_CURSOR_BUS_STATION;
-			case WID_ROT_TRUCK_STATION: return SPR_CURSOR_TRUCK_STATION;
+			case WID_ROT_DEPOT: return GetButtonPicture(road ? ToolbarIcon::DepotRoad : ToolbarIcon::DepotTram, GetRoadTypeInfo(this->roadtype)->cursor.depot);
+			case WID_ROT_BUILD_WAYPOINT: return GetButtonPicture(road ? ToolbarIcon::WaypointRoad : ToolbarIcon::WaypointTram, SPR_CURSOR_WAYPOINT);
+			case WID_ROT_BUS_STATION: return GetButtonPicture(road ? ToolbarIcon::BusStop : ToolbarIcon::BusStopTram, SPR_CURSOR_BUS_STATION);
+			case WID_ROT_TRUCK_STATION: return GetButtonPicture(road ? ToolbarIcon::TruckStop : ToolbarIcon::TruckStopTram, SPR_CURSOR_TRUCK_STATION);
 			case WID_ROT_BUILD_BRIDGE: return SPR_CURSOR_BRIDGE;
-			case WID_ROT_BUILD_TUNNEL: return GetButtonPicture(ToolbarIcon::TunnelRoad, GetRoadTypeInfo(this->roadtype)->cursor.tunnel);
-			case WID_ROT_CONVERT_ROAD: return GetButtonPicture(ToolbarIcon::ConvertRoad, GetRoadTypeInfo(this->roadtype)->cursor.convert_road);
+			case WID_ROT_BUILD_TUNNEL: return GetButtonPicture(road ? ToolbarIcon::TunnelRoad : ToolbarIcon::TunnelTram, GetRoadTypeInfo(this->roadtype)->cursor.tunnel);
+			case WID_ROT_CONVERT_ROAD: return GetButtonPicture(road ? ToolbarIcon::ConvertRoad : ToolbarIcon::ConvertTram, GetRoadTypeInfo(this->roadtype)->cursor.convert_road);
 			default: NOT_REACHED();
 		}
 	}

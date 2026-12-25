@@ -1407,7 +1407,7 @@ static CallBackFunction PlacePickerTool()
 		ResetObjectToPlace();
 		return CallBackFunction::None;
 	} else {
-		SetObjectToPlace(SPR_CURSOR_QUERY, PAL_NONE, HT_RECT, WindowClass::MainToolbar, 0);
+		SetObjectToPlace(GetButtonPicture(ToolbarIcon::PickerSign, SPR_CURSOR_QUERY), PAL_NONE, HT_RECT, WindowClass::MainToolbar, 0);
 		SetSelectionPalette(SPR_ZONING_INNER_HIGHLIGHT_GREEN);
 		return CallBackFunction::PlacePicker;
 	}

@@ -49,6 +49,7 @@
 #include "light_look.h"
 #include "tile_map.h"
 #include "tilehighlight_func.h"
+#include "toolbar_icons.h"
 #include "track_func.h"
 #include "tunnelbridge_cmd.h"
 #include "viewport_func.h"
@@ -1880,7 +1881,7 @@ struct BlueprintToolbarWindow : Window {
 		 * the flag now rather than waiting for the paint that would clear it anyway. */
 		this->SetWidgetDisabledState(WID_BT_PASTE, false);
 
-		HandlePlacePushButton(this, WID_BT_PASTE, SPR_CURSOR_QUERY, HT_RECT);
+		HandlePlacePushButton(this, WID_BT_PASTE, GetButtonPicture(ToolbarIcon::BpPaste, SPR_CURSOR_QUERY), HT_RECT);
 		if (this->IsWidgetLowered(WID_BT_PASTE)) this->UpdatePasteSelectSize();
 		this->last_user_action = WID_BT_PASTE;
 	}
@@ -2156,12 +2157,12 @@ struct BlueprintToolbarWindow : Window {
 				return;
 
 			case WID_BT_COPY:
-				HandlePlacePushButton(this, WID_BT_COPY, SPR_CURSOR_CLONE_TRAIN, HT_RECT);
+				HandlePlacePushButton(this, WID_BT_COPY, GetButtonPicture(ToolbarIcon::FrameSign, SPR_CURSOR_CLONE_TRAIN), HT_RECT);
 				this->last_user_action = widget;
 				break;
 
 			case WID_BT_PASTE:
-				HandlePlacePushButton(this, WID_BT_PASTE, SPR_CURSOR_QUERY, HT_RECT);
+				HandlePlacePushButton(this, WID_BT_PASTE, GetButtonPicture(ToolbarIcon::BpPaste, SPR_CURSOR_QUERY), HT_RECT);
 				if (this->IsWidgetLowered(WID_BT_PASTE)) this->UpdatePasteSelectSize();
 				this->last_user_action = widget;
 				break;

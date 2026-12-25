@@ -454,7 +454,7 @@ static const SpriteID SPR_DIAGONAL_PLATFORMS_BASE = SPR_AIRTYPE_BASE + AIRTYPE_S
 
 /** Icons for toolbars, menus and windows, see toolbar_icons.cpp: all of them in the smallest size, then all of them in the next one, and so on. */
 static const SpriteID SPR_TOOLBAR_ICONS_BASE = SPR_DIAGONAL_PLATFORMS_BASE + 32;
-static const uint16_t TOOLBAR_ICON_COUNT = 195;     ///< Number of icons.
+static const uint16_t TOOLBAR_ICON_COUNT = 216;     ///< Number of icons.
 static const uint16_t TOOLBAR_ICON_SIZE_COUNT = 11; ///< Number of sizes that each of them is drawn for.
 static const uint16_t TOOLBAR_ICONS_SPRITE_COUNT = TOOLBAR_ICON_COUNT * TOOLBAR_ICON_SIZE_COUNT;
 

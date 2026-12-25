@@ -24,7 +24,7 @@ def cut_back(c, mark, at, r):                        # nothing of the drawing cl
     hole = Image.new("L", (S, S), 0); hole.paste(mark.getchannel("A"), at); hole = hole.filter(ImageFilter.MaxFilter(r)).filter(ImageFilter.GaussianBlur(2)); c.putalpha(ImageChops.subtract(c.getchannel("A"), hole)); return c
 def rimmed(im, r=8):                                 # with a dark rim of its own, as the red cross of the game has one
     c = Image.new("RGBA", (im.width + 2 * r, im.height + 2 * r), (0, 0, 0, 0)); a = Image.new("L", c.size, 0); a.paste(im.getchannel("A"), (r, r)); d = Image.new("RGBA", c.size, (26, 20, 20, 255)); d.putalpha(a.filter(ImageFilter.MaxFilter(2 * r + 1)).filter(ImageFilter.GaussianBlur(1))); t = Image.new("RGBA", c.size, (0, 0, 0, 0)); t.paste(im, (r, r)); return Image.alpha_composite(d, t)
-LARGE = {"b-paint": .68}                             # a mark that would not be seen for what it is
+LARGE = {"b-paint": .68, "b-level-amber": .64, "b-coin": .46}      # a mark that would not be seen for what it is, one that lies while its neighbours stand, and one that would hide a sign
 def marked(base, mark, name="", quiet=False):
     """quiet: the drawing is a sign and smaller, with more room round the mark, so that the mark is what is seen first"""
     cross = name == "b-cross"; k = LARGE.get(name, .56); m = rimmed(fit(mark, round(S * k) - 16, round(S * k) - 16)) if cross else fit(mark, round(S * k), round(S * k)); at = (S - m.width, S - m.height)
@@ -41,6 +41,7 @@ def flip(i):
 def icon_box(im, w, h):                              # as icon(), in a frame that is wider than high
     k = min((w - 2) / im.width, (h - 2) / im.height); side = max(w, h); f = min((side - 2) / im.width, (side - 2) / im.height); a = icon(im, side, k / f); y = (side - h) // 2; return a.crop((0, y, w, y + h))
 SMALL = {"m-stop": .80, "m-play": .90}               # plain and full: they would fill their buttons to the edge
+ADS = {n: get(n).width for n in ("ad-1", "ad-2", "ad-3")}; SMALL |= {n: w / max(ADS.values()) for n, w in ADS.items()}      # the megaphone is as large in all three, only the waves grow
 def big(n):
     if n in FLIPS: return flip(FLIPS.index(n))
     how = everything()[n]
