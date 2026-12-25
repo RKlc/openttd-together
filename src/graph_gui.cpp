@@ -17,6 +17,7 @@
 #include "economy_func.h"
 #include "cargotype.h"
 #include "strings_func.h"
+#include "light_look.h"
 #include "window_func.h"
 #include "sound_func.h"
 #include "date_func.h"
@@ -175,11 +176,16 @@ struct ValuesInterval {
 struct BaseGraphWindow : Window {
 protected:
 	static const int GRAPH_MAX_DATASETS     = 128;
-	static constexpr PixelColour GRAPH_BASE_COLOUR      =  GREY_SCALE(2);
-	static constexpr PixelColour GRAPH_GRID_COLOUR      =  GREY_SCALE(3);
-	static constexpr PixelColour GRAPH_AXIS_LINE_COLOUR =  GREY_SCALE(1);
-	static constexpr PixelColour GRAPH_ZERO_LINE_COLOUR =  GREY_SCALE(8);
-	static constexpr PixelColour GRAPH_YEAR_LINE_COLOUR =  GREY_SCALE(5);
+	/** The colours of the ground and the lines of a graph. */
+	struct GraphColours {
+		PixelColour base;      ///< Ground.
+		PixelColour grid;      ///< Fine lines.
+		PixelColour axis;      ///< The line at the left.
+		PixelColour zero_line; ///< The line at zero.
+		PixelColour year_line; ///< The line between two years.
+	};
+	static constexpr GraphColours TRADITIONAL_COLOURS{GREY_SCALE(2), GREY_SCALE(3), GREY_SCALE(1), GREY_SCALE(8), GREY_SCALE(5)}; ///< Light lines on dark grey.
+	static constexpr GraphColours LIGHT_COLOURS{PC_WHITE, GREY_SCALE(13), GREY_SCALE(4), GREY_SCALE(4), GREY_SCALE(10)}; ///< Dark lines on white paper.
 	static const int GRAPH_NUM_MONTHS       =  24; ///< Number of months displayed in the graph.
 	static const int GRAPH_PAYMENT_RATE_STEPS = 20; ///< Number of steps on Payment rate graph.
 	static const int PAYMENT_GRAPH_X_STEP_DAYS    = 10; ///< X-axis step label for cargo payment rates "Days in transit".
@@ -420,6 +426,10 @@ protected:
 		assert(this->num_vert_lines > 0);
 
 		bool rtl = _current_text_dir == TD_RTL;
+		const bool light = HasLightLook();
+
+		/* In the light look the labels are written on the same paper. */
+		if (light) DrawRoundedRect(r.Shrink(2 * GetLightLineWidth()), LIGHT_PAPER, GetLightButtonRadius());
 
 		/* Rect r will be adjusted to contain just the graph, with labels being
 		 * placed outside the area. */
@@ -460,12 +470,14 @@ protected:
 		/* Where to draw the X axis. Use floating point to avoid overflowing and results of zero. */
 		x_axis_offset = (int)((r.bottom - r.top) * (double)interval.highest / (double)interval_size);
 
+		const GraphColours &colours = light ? LIGHT_COLOURS : TRADITIONAL_COLOURS;
+
 		/* Draw the background of the graph itself. */
-		GfxFillRect(r.left, r.top, r.right, r.bottom, GRAPH_BASE_COLOUR);
+		if (!light) GfxFillRect(r.left, r.top, r.right, r.bottom, colours.base);
 
 		/* Draw the grid lines. */
-		int gridline_width = WidgetDimensions::scaled.bevel.top;
-		PixelColour grid_colour = GRAPH_GRID_COLOUR;
+		int gridline_width = light ? GetLightHairWidth() : WidgetDimensions::scaled.bevel.top;
+		PixelColour grid_colour = colours.grid;
 
 		/* Don't draw the first line, as that's where the axis will be. */
 		if (rtl) {
@@ -475,10 +487,15 @@ protected:
 			x = r.left + x_sep;
 		}
 
+		/* In the light look only the horizontal lines and those between the years are drawn. */
 		for (int i = 1; i < this->num_vert_lines + 1; i++) {
+			if (light && !(EconTime::UsingWallclockUnits() && i % 4 == 0)) {
+				x += x_sep;
+				continue;
+			}
 			/* If using wallclock units, we separate periods with a lighter line. */
 			if (EconTime::UsingWallclockUnits()) {
-				grid_colour = (i % 4 == 0) ? GRAPH_YEAR_LINE_COLOUR : GRAPH_GRID_COLOUR;
+				grid_colour = (i % 4 == 0) ? colours.year_line : colours.grid;
 			}
 			GfxFillRect(x, r.top, x + gridline_width - 1, r.bottom, grid_colour);
 			x += x_sep;
@@ -488,21 +505,23 @@ protected:
 		y = r.bottom;
 
 		for (int i = 0; i < (num_hori_lines + 1); i++) {
-			if (rtl) {
-				GfxFillRect(r.right + 1, y, r.right + ScaleGUITrad(3), y + gridline_width - 1, GRAPH_AXIS_LINE_COLOUR);
+			if (light) {
+				/* The lines begin right after their labels, without a mark. */
+			} else if (rtl) {
+				GfxFillRect(r.right + 1, y, r.right + ScaleGUITrad(3), y + gridline_width - 1, colours.axis);
 			} else {
-				GfxFillRect(r.left - ScaleGUITrad(3), y, r.left - 1, y + gridline_width - 1, GRAPH_AXIS_LINE_COLOUR);
+				GfxFillRect(r.left - ScaleGUITrad(3), y, r.left - 1, y + gridline_width - 1, colours.axis);
 			}
-			GfxFillRect(r.left, y, r.right + gridline_width - 1, y + gridline_width - 1, GRAPH_GRID_COLOUR);
+			GfxFillRect(r.left, y, r.right + gridline_width - 1, y + gridline_width - 1, colours.grid);
 			y -= y_sep;
 		}
 
 		/* Draw the y axis. */
-		GfxFillRect(r.left, r.top, r.left + gridline_width - 1, r.bottom + gridline_width - 1, GRAPH_AXIS_LINE_COLOUR);
+		if (!light) GfxFillRect(r.left, r.top, r.left + gridline_width - 1, r.bottom + gridline_width - 1, colours.axis);
 
 		/* Draw the x axis. */
 		y = x_axis_offset + r.top;
-		GfxFillRect(r.left, y, r.right + gridline_width - 1, y + gridline_width - 1, GRAPH_ZERO_LINE_COLOUR);
+		GfxFillRect(r.left, y, r.right + gridline_width - 1, y + gridline_width - 1, colours.zero_line);
 
 		/* Find the largest value that will be drawn. */
 		if (this->num_on_x_axis == 0) return;
@@ -557,7 +576,7 @@ protected:
 					yr++;
 
 					/* Draw a lighter grid line between years. Top and bottom adjustments ensure we don't draw over top and bottom horizontal grid lines. */
-					GfxFillRect(x + x_sep, r.top + gridline_width, x + x_sep + gridline_width - 1, r.bottom - 1, GRAPH_YEAR_LINE_COLOUR);
+					GfxFillRect(x + x_sep, r.top + gridline_width, x + x_sep + gridline_width - 1, r.bottom - 1, colours.year_line);
 				}
 				x += x_sep;
 			}
@@ -609,6 +628,13 @@ protected:
 			uint prev_x = INVALID_DATAPOINT_POS;
 			uint prev_y = INVALID_DATAPOINT_POS;
 
+			/* In the light look the points of an unbroken line are collected, and it is drawn as a whole: smooth, thinner, and without a mark at every point. */
+			std::vector<Point> smooth;
+			auto draw_smooth = [&]() {
+				if (!smooth.empty()) DrawSmoothLine(smooth, _cur_palette.palette[colour.p], ScaleGUITrad(_settings_client.gui.graph_line_thickness * 20) / 3, ScaleGUITrad(dataset.dash) * 2);
+				smooth.clear();
+			};
+
 			const uint dash = ScaleGUITrad(dataset.dash);
 			for (OverflowSafeInt64 datapoint : this->GetDataSetRange(dataset)) {
 				if (datapoint != INVALID_DATAPOINT) {
@@ -634,27 +660,33 @@ protected:
 					}
 					y = r.top + x_axis_offset - ((r.bottom - r.top) * datapoint) / (interval_size >> reduce_range);
 
-					/* Draw the point. */
-					GfxFillRect(x - pointoffs1, y - pointoffs1, x + pointoffs2, y + pointoffs2, colour);
+					if (light) {
+						smooth.emplace_back(x, y);
+					} else {
+						/* Draw the point. */
+						GfxFillRect(x - pointoffs1, y - pointoffs1, x + pointoffs2, y + pointoffs2, colour);
 
-					/* Draw the line connected to the previous point. */
-					if (prev_x != INVALID_DATAPOINT_POS) GfxDrawLine(prev_x, prev_y, x, y, colour, linewidth, dash);
+						/* Draw the line connected to the previous point. */
+						if (prev_x != INVALID_DATAPOINT_POS) GfxDrawLine(prev_x, prev_y, x, y, colour, linewidth, dash);
+					}
 
 					prev_x = x;
 					prev_y = y;
 				} else {
+					draw_smooth();
 					prev_x = INVALID_DATAPOINT_POS;
 					prev_y = INVALID_DATAPOINT_POS;
 				}
 
 				x += x_sep;
 			}
+			draw_smooth();
 		};
 
 		/* Draw unhighlighted datasets. */
 		for (const DataSet &dataset : this->data) {
 			if (dataset.exclude_bit != this->highlight_data && dataset.range_bit != this->highlight_range) {
-				draw_dataset(dataset, dataset.colour);
+				draw_dataset(dataset, GetColourOnPaper(dataset.colour));
 			}
 		}
 
@@ -663,7 +695,7 @@ protected:
 		if (this->highlight_state && (this->highlight_data != UINT8_MAX || this->highlight_range != UINT8_MAX)) {
 			for (const DataSet &dataset : this->data) {
 				if (dataset.exclude_bit == this->highlight_data || dataset.range_bit == this->highlight_range) {
-					draw_dataset(dataset, PC_WHITE);
+					draw_dataset(dataset, HasLightLook() ? PC_BLACK : PC_WHITE);
 				}
 			}
 		}
@@ -958,7 +990,8 @@ public:
 			if (c == nullptr) continue;
 
 			DataSet &dataset = this->data.emplace_back();
-			dataset.colour = GetColourGradient(c->colour, Shade::Lighter);
+			/* On white paper a white company has to be grey, and the others a little darker. */
+			dataset.colour = GetColourGradient(c->colour, !HasLightLook() ? Shade::Lighter : c->colour == Colours::White ? Shade::Darker : Shade::Light);
 			dataset.exclude_bit = k.base();
 
 			for (int j = this->num_on_x_axis, i = 0; --j >= 0;) {
@@ -1162,7 +1195,7 @@ struct ExcludingCargoBaseGraphWindow : BaseCompanyGraphWindow {
 			/* Cargo-colour box with outline */
 			const Rect cargo = text.WithWidth(this->legend_width, rtl);
 			GfxFillRect(cargo, PC_BLACK);
-			PixelColour pc = cs->legend_colour;
+			PixelColour pc = GetColourOnPaper(cs->legend_colour);
 			if (this->highlight_data == cs->Index()) pc = this->highlight_state ? PC_WHITE : PC_BLACK;
 			GfxFillRect(cargo.Shrink(WidgetDimensions::scaled.bevel), pc);
 
@@ -1659,7 +1692,7 @@ struct BaseCargoGraphWindow : BaseGraphWindow {
 			/* Cargo-colour box with outline */
 			const Rect cargo = text.WithWidth(this->legend_width, rtl);
 			GfxFillRect(cargo, PC_BLACK);
-			PixelColour pc = cs->legend_colour;
+			PixelColour pc = GetColourOnPaper(cs->legend_colour);
 			if (this->highlight_data == cs->Index()) pc = this->highlight_state ? PC_WHITE : PC_BLACK;
 			GfxFillRect(cargo.Shrink(WidgetDimensions::scaled.bevel), pc);
 
@@ -2091,8 +2124,16 @@ struct PerformanceRatingDetailWindow : Window {
 		}
 
 		/* Draw the bar */
-		if (x != this->bar_left)  GfxFillRect(this->bar_left, bar_top, x,               bar_top + this->bar_height - 1, rtl ? colour_notdone : colour_done);
-		if (x != this->bar_right) GfxFillRect(x,              bar_top, this->bar_right, bar_top + this->bar_height - 1, rtl ? colour_done : colour_notdone);
+		if (HasLightLook()) {
+			const Rect bar = Rect{static_cast<int>(this->bar_left), r.top, static_cast<int>(this->bar_right), r.bottom}.Shrink(0, 2 * GetLightLineWidth());
+			const int64_t percent = Clamp<int64_t>(val, 0, needed) * 100 / needed;
+			const Colour done = percent >= 60 ? Colour{120, 190, 116} : percent >= 30 ? Colour{240, 200, 104} : Colour{236, 150, 134};
+			DrawRoundedRect(bar, GetLightShades(Colours::Brown).track, GetLightButtonRadius());
+			if (rtl ? x < this->bar_right : x > this->bar_left) DrawRoundedRect(rtl ? bar.WithX(x, bar.right) : bar.WithX(bar.left, x), done, GetLightButtonRadius());
+		} else {
+			if (x != this->bar_left)  GfxFillRect(this->bar_left, bar_top, x,               bar_top + this->bar_height - 1, rtl ? colour_notdone : colour_done);
+			if (x != this->bar_right) GfxFillRect(x,              bar_top, this->bar_right, bar_top + this->bar_height - 1, rtl ? colour_done : colour_notdone);
+		}
 
 		/* Draw it */
 		DrawString(this->bar_left, this->bar_right, text_top, GetString(STR_PERFORMANCE_DETAIL_PERCENT, Clamp<int64_t>(val, 0, needed) * 100 / needed), TextColour::FromString, AlignmentH::Centre);
@@ -2702,7 +2743,7 @@ struct StationCargoGraphWindow final : BaseGraphWindow {
 			/* Cargo-colour box with outline */
 			const Rect cargo = text.WithWidth(this->legend_width, rtl);
 			GfxFillRect(cargo, PC_BLACK);
-			PixelColour pc = cs->legend_colour;
+			PixelColour pc = GetColourOnPaper(cs->legend_colour);
 			if (this->highlight_data == cs->Index()) pc = this->highlight_state ? PC_WHITE : PC_BLACK;
 			GfxFillRect(cargo.Shrink(WidgetDimensions::scaled.bevel), pc);
 
