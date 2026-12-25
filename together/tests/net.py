@@ -36,7 +36,7 @@ def folder(who, server=False):
     return d
 def rev():   # what the handed out program calls itself: its tag, or for any other build the release and ten digits of its source's fingerprint
     if a.rev: return a.rev
-    said = lambda what: re.search(r'%s\[\] = "([^"]*)"' % what, open("/opt/px/build-win/generated/rev.cpp").read()).group(1)
+    said = lambda what: re.search(r'%s\[\] = "([^"]*)"' % what, open(a.windows + "/rev.cpp").read()).group(1)      # build-windows.sh lays it beside the program
     return said("_openttd_revision") + ("-m" + said("simulation_hash")[:10] if said("simulation_hash") else "")
 version = rev(); sd = folder("server", True); log = open(R + "/server.log", "w")
 env = dict(os.environ, MALLOC_PERTURB_="165"); srv = (a.server or "/opt/px/dev") + "/openttd"
@@ -75,10 +75,11 @@ except subprocess.TimeoutExpired: s.kill()
 t = text(); dates = re.findall(r"Date: (\d{4}-\d\d-\d\d)", t) or re.findall(r"(\d{4}-\d\d-\d\d|\d{2}-\d{2}-\d{4})", t)
 files = sorted(d + "/" + f for d in os.listdir(R) if os.path.isdir(R + "/" + d) for f in os.listdir(R + "/" + d) if f.startswith(("crash", "desync")))
 who = [f.split("/")[0] for f in files if f.endswith(".log")]; crashed = ", ".join("%s %d" % (d, who.count(d)) for d in sorted(set(who)))
+joins = len(re.findall("has joined the game", t)); wrong = (["CRASHED OR OUT OF STEP: " + crashed] if crashed else []) + (["ONLY %d JOINED" % joins] if joins < len(a.players.split(",")) else [])
 left = {}
 for r in re.findall(r"has left the game \(([^)]*)\)", t): left[r] = left.get(r, 0) + 1
-print("%s: %d s, game time %s to %s, server %s" % (a.name, time.time() - t0, dates[0] if dates else "?", dates[-1] if dates else "?", ("ran to the end" if running else "ENDED EARLY") + ("; WRONG, CRASHED OR OUT OF STEP: " + crashed if crashed else "")))
-print("  joined %d times; state at joining: %d the same, %d different" % (len(re.findall("has joined the game", t)), len(re.findall("join state digest matches", t)), len(re.findall("join state digest (?!matches)", t))))
+print("%s: %d s, game time %s to %s, server %s" % (a.name, time.time() - t0, dates[0] if dates else "?", dates[-1] if dates else "?", ("ran to the end" if running else "ENDED EARLY") + ("; WRONG, " + ", ".join(wrong) if wrong else "")))
+print("  joined %d times; state at joining: %d the same, %d different" % (joins, len(re.findall("join state digest matches", t)), len(re.findall("join state digest (?!matches)", t))))
 own = sum(open(R + "/" + f, errors="replace").read().count("Sync error detected!") for f in os.listdir(R) if f.endswith(".log") and f != "server.log")
 print("  SYNC ERRORS: %d by the server's log, %d by the Linux players' own; left: %s; came back by themselves: %d, on purpose: %d" % (left.get("desync error", 0), own, left or "none", again, hops))
 for l in re.findall(r"Client #\d+ name: .*status.*", t): print("  " + re.sub(r"\s+company.*", "", l))

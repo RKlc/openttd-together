@@ -7,14 +7,14 @@
 set -u; P=/opt/px; T=$1; S=$2; RANDOM=${3:-1}; W=${SIZE:-1920x1080}; H=${W#*x}; W=${W%x*}; prog=${PROGRAM:-$P/looks}; run=$P/runs/storm-$S; rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save" "$run/bin"; printf "#!/bin/sh\n" > "$run/bin/xdg-open"; chmod +x "$run/bin/xdg-open"      # no web page opens, and a crash report is written without slow tools
 ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; cp "${SAVE:-$prog/baseset/opntitle_together.dat}" "$run/save/world.sav"; sed -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
 export DISPLAY=:$S SDL_AUDIODRIVER=dummy; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0; starts=0; crashes=0; end=$(( $(date +%s) + T )); trap 'kill -9 $G 2>/dev/null; kill $X 2>/dev/null' EXIT
-Z=; program=(env PATH="$run/bin" "$prog/openttd" -v ${DRIVER:-sdl})
-[ -e "$prog/openttd" ] || { Z=Z:; program=(env WINEPREFIX=$P/win/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine "$prog/openttd.exe" -v win32); }     # a folder with the Windows program
+Z=; debug=(-d misc=0); program=(env PATH="$run/bin" "$prog/openttd" -v ${DRIVER:-sdl})
+[ -e "$prog/openttd" ] || { Z=Z:; debug=(); program=(env WINEPREFIX=$P/win/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine "$prog/openttd.exe" -v win32); }     # a folder with the Windows program; with -d it would open a second window, for its messages
 from=(-g "$Z$run/save/world.sav"); net=(); case ${FROM:-game} in menu) from=(); net=(unshare -rn) ;; editor) from=(-e); net=(unshare -rn) ;; esac      # from the menu the mouse finds the ways to the internet: this one has none
 start() {
-	starts=$((starts + 1)); (cd "$run"; exec "${net[@]}" "${program[@]}" -c "$Z$run/openttd.cfg" -x "${from[@]}" -r ${W}x${H} -s null -m null -d misc=0) > "$run/log-$starts" 2>&1 & G=$!
-	for i in $(seq 60); do sleep .5; [ "$(import -window root -crop $((W/2))x12+$((W/4))+3 +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep .8
+	starts=$((starts + 1)); (cd "$run"; exec "${net[@]}" "${program[@]}" -c "$Z$run/openttd.cfg" -x "${from[@]}" -r ${W}x${H} -s null -m null "${debug[@]}") > "$run/log-$starts" 2>&1 & G=$!
+	for i in $(seq 60); do sleep .5; [ "$(import -window root -crop $((W/2))x8+$((W/4))+16 +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep .8
 	[ ${#net[@]} = 0 ] || return 0
-	xdotool key grave; sleep .3; xdotool type --delay 4 -- "storm 100000"; xdotool key Return; sleep .1; xdotool key grave
+	xdotool mousemove $((W / 2)) $((H / 3)) click 1; sleep .3; xdotool key grave; sleep .3; xdotool type --delay 4 -- "storm 100000"; xdotool key Return; sleep .1; xdotool key grave
 }
 look=$((SECONDS + 25)); steps=-1; start
 while [ "$(date +%s)" -lt $end ]; do
