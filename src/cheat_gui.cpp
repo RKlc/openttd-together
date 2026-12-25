@@ -600,7 +600,7 @@ struct CheatWindow : Window {
 			return;
 		} else if (cheat == CHT_MONEY && x >= 20 + this->box.width + SETTING_BUTTON_WIDTH) {
 			clicked_cheat = CHT_MONEY;
-			ShowQueryString(GetString(STR_JUST_INT, value), STR_CHEAT_EDIT_MONEY_QUERY_CAPT, 20, this, CS_NUMERAL_SIGNED, QueryStringFlag::AcceptUnchanged);
+			ShowQueryString(GetString(STR_JUST_INT, static_cast<int64_t>(value) * GetCurrency().rate), STR_CHEAT_EDIT_MONEY_QUERY_CAPT, 20, this, CS_NUMERAL_SIGNED, QueryStringFlag::AcceptUnchanged);
 			return;
 		} else if (ce->type == InflationCheat && x >= 20 + this->box.width + SETTING_BUTTON_WIDTH) {
 			clicked_cheat = cheat;
