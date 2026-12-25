@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
 # A storm of windows, to see whether the program ends by itself: windows open, move, change their size and close many times a second, look, size and language of the interface change, and a mouse
 # clicks, drags and types everywhere. For a program with the hook debug-windows.py (hooks.sh).
-#   PROGRAM=/opt/px/looks storm.sh <seconds> <display> [seed]        SIZE=1920x1080 the screen, SAVE= another world; writes /opt/px/runs/storm-<display>/report
+#   PROGRAM=/opt/px/looks storm.sh <seconds> <display> [seed]        SIZE=1920x1080 the screen, SAVE= another world, FROM=menu or FROM=editor begins there with the wild mouse alone, any program will do; writes /opt/px/runs/storm-<display>/report
 # A crash is what the report is about, and every check of the interface that failed and did not end the game. That the wild mouse ends the game properly now and then is no fault: it is started again.
 set -u; P=/opt/px; T=$1; S=$2; RANDOM=${3:-1}; W=${SIZE:-1920x1080}; H=${W#*x}; W=${W%x*}; prog=${PROGRAM:-$P/looks}; run=$P/runs/storm-$S; rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save" "$run/bin"; printf "#!/bin/sh\n" > "$run/bin/xdg-open"; chmod +x "$run/bin/xdg-open"      # no web page opens, and a crash report is written without slow tools
 ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; cp "${SAVE:-$prog/baseset/opntitle_together.dat}" "$run/save/world.sav"; sed -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
 export DISPLAY=:$S SDL_AUDIODRIVER=dummy; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0; starts=0; crashes=0; end=$(( $(date +%s) + T )); trap 'kill -9 $G 2>/dev/null; kill $X 2>/dev/null' EXIT
+from=(-g "$run/save/world.sav"); net=(); case ${FROM:-game} in menu) from=(); net=(unshare -rn) ;; editor) from=(-e); net=(unshare -rn) ;; esac      # from the menu the mouse finds the ways to the internet: this one has none
 start() {
-	starts=$((starts + 1)); (cd "$run"; exec env PATH="$run/bin" "$prog/openttd" -c "$run/openttd.cfg" -x -g "$run/save/world.sav" -v sdl -r ${W}x${H} -s null -m null -d misc=0) > "$run/log-$starts" 2>&1 & G=$!
+	starts=$((starts + 1)); (cd "$run"; exec "${net[@]}" env PATH="$run/bin" "$prog/openttd" -c "$run/openttd.cfg" -x "${from[@]}" -v sdl -r ${W}x${H} -s null -m null -d misc=0) > "$run/log-$starts" 2>&1 & G=$!
 	for i in $(seq 60); do sleep .5; [ "$(import -window root -crop $((W/2))x12+$((W/4))+3 +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep .8
+	[ ${#net[@]} = 0 ] || return 0
 	xdotool key grave; sleep .3; xdotool type --delay 4 -- "storm 100000"; xdotool key Return; sleep .1; xdotool key grave
 }
 start

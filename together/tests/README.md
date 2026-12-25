@@ -19,11 +19,12 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `show.py`, `showcase/` | builds everything the graphics sets draw, side by side, and takes its pictures |
 | `looks.py` | every airport with building tile by tile off and on, compared pixel by pixel |
 | `screen.sh` | the game on a screen that nobody sees, driven by mouse, keyboard and console |
-| `storm.sh` | a storm of windows: they open, move, change their size and close many times a second, look, size and language change, and a mouse clicks everywhere. Does the program live through it? |
+| `storm.sh` | a storm of windows: they open, move, change their size and close many times a second, look, size and language change, and a mouse clicks everywhere. Does the program live through it? With `FROM=menu` or `FROM=editor` the wild mouse alone, in the main menu or in the scenario editor, without a way to the internet |
 | `speed.sh` | is the light look as fast as the old one? |
+| `opengl.sh` | the game drawing with OpenGL, as on every computer with a graphics card: pointer and windows compared with the plain way pixel by pixel, then a storm of windows |
 | **When something goes wrong** | |
 | `faults.sh` | every check of the interface that failed in any run and did not end the game. After a round of tests it has to say "none" |
 | `crash.sh` | a crash on purpose in the Windows installation, and all that follows: the window, the report, the zip, the line of the source, the saved world |
 | `read-crash.sh` | reads a crash report, or the zip of `SEND-LOG.cmd`: which line of the source was running, who called it, and what the player did last |
 | **Test programs** | |
-| `hooks.sh`, `hooks/` | builds a program with one of the test hooks in it, and takes the hook out of the source again. Such a program is never handed out. `debug-windows.py` opens any window from the console; [`all-windows.sh`](../icons/tests/all-windows.sh) photographs all of them with it, and lists every text that is hard to read. |
+| `hooks.sh`, `hooks/` | builds a program with one of the test hooks in it, and takes the hook out of the source again. Such a program is never handed out. `debug-windows.py` opens any window from the console; [`all-windows.sh`](../icons/tests/all-windows.sh) photographs all of them with it, and lists every text that is hard to read. `debug-opengl.py` lets the game draw with a simulated graphics card, for `opengl.sh`. |

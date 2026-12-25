@@ -53,6 +53,7 @@ start=$(date +%s); echo "build starts $(date -Is) with $J jobs"
 nice -n 10 ninja -C "$B" -j "$J" openttd
 echo "build ends $(date -Is) after $(( $(date +%s) - start )) s"
 mkdir -p "$W/ours" "$W/symbols"; $T-strip -o "$W/ours/openttd.exe" "$B/openttd.exe"     # what make.py takes
+mkdir -p "$W/ours/lang" "$W/ours/baseset"; cp -u --remove-destination "$B"/lang/*.lng "$W/ours/lang/"; cp -u --remove-destination "$B"/baseset/* "$W/ours/baseset/"     # for tests that start it there: a program refuses the languages of another one
 # The same program with the names and lines of its source, under the hash of the one that players get. With it read-crash.sh finds the place of a crash.
 zstd -q -f -10 "$B/openttd.exe" -o "$W/symbols/$(sha256sum "$W/ours/openttd.exe" | cut -c1-16).exe.zst"
 ls -la "$W/ours/openttd.exe"
