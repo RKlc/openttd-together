@@ -237,7 +237,7 @@ static bool UniscribeShapeRun(const UniscribeParagraphLayoutFactory::CharType *b
 			if (temp_dc != nullptr) {
 				SelectObject(temp_dc, old_font);
 				DeleteObject(cur_font);
-				ReleaseDC(nullptr, temp_dc);
+				DeleteDC(temp_dc);
 			}
 			return false;
 		}
@@ -246,7 +246,7 @@ static bool UniscribeShapeRun(const UniscribeParagraphLayoutFactory::CharType *b
 	if (temp_dc != nullptr) {
 		SelectObject(temp_dc, old_font);
 		DeleteObject(cur_font);
-		ReleaseDC(nullptr, temp_dc);
+		DeleteDC(temp_dc); // It was created, so releasing it would not free it.
 	}
 
 	return true;
