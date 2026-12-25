@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # A crash on purpose in the Windows installation of the package, and all that follows: a fault in a window does not end the game; the window after a crash; the report; the zip of SEND-LOG.cmd, without what is private; the line of
 # the source that read-crash.sh finds in it; and the world of that moment, loaded again.
-#   crash.sh         runs after make.py, two minutes; pictures for the eyes: /opt/px/shots/pair-crash-{fault,window,report,again}.png
+#   crash.sh         runs after make.py, two minutes, in an installation of its own, so a match may go on beside it; pictures for the eyes: /opt/px/shots/pair-crash-{fault,window,report,again}.png
 set -uo pipefail
-P=/opt/px; w=a; D=$P/pair/$w; bad=0; cd "$(dirname "$0")"; pair() { bash pair.sh "$@"; }
+P=/opt/px; w=c; D=$P/pair/$w; bad=0; cd "$(dirname "$0")"; pair() { bash pair.sh "$@"; }
 ok() { if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "WRONG $1: expected $2, got $3"; bad=1; fi; }
 begin() { (setsid bash pair.sh start $w -X -c "Z:\\opt\\px\\pair\\$w\\openttd.cfg" "$@" > /tmp/crash-$w.out 2>&1 < /dev/null &); }
 con() { pair do $w move 640 420 key grave wait .5 type "$1" key Return wait "${2:-1}"; }

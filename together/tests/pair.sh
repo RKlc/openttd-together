@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Two Windows programs side by side, as on two computers: each its own installation (/opt/px/pair/a and b), its own Windows
 # (a Wine prefix) and its own screen.
-#   pair.sh start <a|b|hand>     starts it the way the shortcut does: in its own folder; hand is the one of by-hand.sh
+#   pair.sh start <a|b|c|hand>     starts it the way the shortcut does: in its own folder; hand is the one of by-hand.sh, c that of crash.sh
 #   pair.sh stop <a|b>           ends that one only
 #   pair.sh do <a|b> <what>...   click X Y | rclick X Y | move X Y | key NAME | type TEXT | wait SECONDS | shot NAME, or NAME.png for a picture without any loss
 set -uo pipefail
-c=$1; w=$2; shift 2; case $w in a) n=91 ;; b) n=92 ;; hand) n=93 ;; *) exit 2 ;; esac
+c=$1; w=$2; shift 2; case $w in a) n=91 ;; b) n=92 ;; hand) n=93 ;; c) n=94 ;; *) exit 2 ;; esac
 D=/opt/px/pair/$w; export DISPLAY=:$n WINEPREFIX=/opt/px/pair/windows-$w WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 case $c in
 start)
