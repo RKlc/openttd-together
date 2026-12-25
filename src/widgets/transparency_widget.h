@@ -10,24 +10,17 @@
 #ifndef WIDGETS_TRANSPARENCY_WIDGET_H
 #define WIDGETS_TRANSPARENCY_WIDGET_H
 
-/** Widgets of the #TransparenciesWindow class. */
+/** Widgets of the #TransparenciesWindow class: for each state its row, the button that switches to it, and one picture for every #TransparencyOption, in their order. */
 enum TransparencyToolbarWidgets : WidgetID {
-	/* Button row. */
-	WID_TT_BEGIN,                    ///< First toggle button.
-	WID_TT_SIGNS = WID_TT_BEGIN,     ///< Signs background transparency toggle button.
-	WID_TT_TREES,                    ///< Trees transparency toggle button.
-	WID_TT_HOUSES,                   ///< Houses transparency toggle button.
-	WID_TT_INDUSTRIES,               ///< industries transparency toggle button.
-	WID_TT_BUILDINGS,                ///< Company buildings and structures transparency toggle button.
-	WID_TT_BRIDGES,                  ///< Bridges transparency toggle button.
-	WID_TT_STRUCTURES,               ///< Object structure transparency toggle button.
-	WID_TT_CATENARY,                 ///< Catenary transparency toggle button.
-	WID_TT_LOADING,                  ///< Loading indicators transparency toggle button.
-	WIT_TT_TUNNELS,                  ///< Vehicles in tunnels toggle button.
-	WID_TT_END,                      ///< End of toggle buttons.
+	WID_TT_NORMAL_ROW,            ///< Row of the normal state.
+	WID_TT_NORMAL,                ///< Button that switches to the normal state.
+	WID_TT_NORMAL_BEGIN,          ///< First picture of the normal state.
+	WID_TT_NORMAL_LAST = WID_TT_NORMAL_BEGIN + 9, ///< Last picture of the normal state.
 
-	/* Panel with buttons for invisibility */
-	WID_TT_BUTTONS,                  ///< Panel with 'invisibility' buttons.
+	WID_TT_SEE_THROUGH_ROW,       ///< Row of the see-through state.
+	WID_TT_SEE_THROUGH,           ///< Button that switches to the see-through state.
+	WID_TT_SEE_THROUGH_BEGIN,     ///< First picture of the see-through state.
+	WID_TT_SEE_THROUGH_LAST = WID_TT_SEE_THROUGH_BEGIN + 9, ///< Last picture of the see-through state.
 };
 
 #endif /* WIDGETS_TRANSPARENCY_WIDGET_H */

@@ -1482,8 +1482,6 @@ bool IsConversionNeeded(const ConfigIniFile &ini, const std::string &group, cons
  */
 void LoadFromConfig(bool startup)
 {
-	PreTransparencyOptionSave();
-
 	ConfigIniFile generic_ini(_config_file, &_config_file_text);
 	ConfigIniFile private_ini(_private_file);
 	ConfigIniFile secrets_ini(_secrets_file);
@@ -1652,8 +1650,6 @@ void SaveToConfig(SaveToConfigFlags flags)
 	}
 
 	if ((flags & STCF_GENERIC) == 0) return;
-
-	PreTransparencyOptionSave();
 
 	ConfigIniFile generic_ini(_config_file);
 

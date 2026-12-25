@@ -5,15 +5,17 @@
  * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
  */
 
-/** @file transparency_gui.cpp The transparency GUI. */
+/** @file transparency_gui.cpp What can be seen through: the two states that the player switches between, and the window with their choices. */
 
 #include "stdafx.h"
 #include "window_gui.h"
 #include "light_look.h"
 #include "transparency.h"
 #include "sound_func.h"
-#include "settings_type.h"
+#include "strings_func.h"
 #include "toolbar_icons.h"
+#include "window_func.h"
+#include "zoom_func.h"
 
 #include "widgets/transparency_widget.h"
 
@@ -22,152 +24,338 @@
 
 #include "safeguards.h"
 
-TransparencyOptions _transparency_opt;  ///< The bits that should be transparent.
-TransparencyOptions _transparency_lock; ///< Prevent these bits from flipping with X.
-TransparencyOptions _transparency_opt_base;   ///< Separate base and extra fields for config save/load.
-TransparencyOptions _transparency_lock_base;  ///< "
-TransparencyOptions _transparency_opt_extra;  ///< "
-TransparencyOptions _transparency_lock_extra; ///< "
-TransparencyOptions _invisibility_opt;  ///< The bits that should be invisible.
+TransparencyOptions _transparency_opt;
+TransparencyOptions _invisibility_opt;
+TransparencyState _transparency_state; ///< The state that the player looks at the map in. Kept in the configuration file, like the choices of both states.
+TransparencyChoices _normal_choices; ///< What #TransparencyState::Normal remembers.
+TransparencyChoices _see_through_choices; ///< What #TransparencyState::SeeThrough remembers.
 DisplayOptions _display_opt; ///< What do we want to draw/do?
 uint8_t _extra_display_opt;
 StationFacilities _facility_display_opt; ///< What station facilities to draw.
 
-void PreTransparencyOptionSave()
+/**
+ * Get what a state remembers.
+ * @param state The state.
+ * @return Its choices.
+ */
+TransparencyChoices &GetTransparencyChoices(TransparencyState state)
 {
-	auto handler = [](TransparencyOptions value, TransparencyOptions &base, TransparencyOptions &extra) {
-		base.edit_base() = value.base() & 0x1FF;
-		extra.edit_base() = (value.base() >> 9) & 0x1;
-	};
-	handler(_transparency_opt, _transparency_opt_base, _transparency_opt_extra);
-	handler(_transparency_lock, _transparency_lock_base, _transparency_lock_extra);
+	return state == TransparencyState::SeeThrough ? _see_through_choices : _normal_choices;
 }
 
+/** The configuration has been read. */
 void PostTransparencyOptionLoad()
 {
-	auto handler = [](TransparencyOptions base, TransparencyOptions extra) -> TransparencyOptions {
-		return static_cast<TransparencyOptions>((base.base() & 0x3FF) | ((extra.base() & 0x1) << 9));
-	};
-	_transparency_opt = handler(_transparency_opt_base, _transparency_opt_extra);
-	_transparency_lock = handler(_transparency_lock_base, _transparency_lock_extra);
+	const TransparencyChoices &choices = GetTransparencyChoices(_transparency_state);
+	_transparency_opt = choices.transparent;
+	_invisibility_opt = choices.invisible;
 }
 
+/** Draw the map with the choices of the present state. To be called whenever they or the state have changed. */
+static void ApplyTransparencyChoices()
+{
+	const TransparencyOptions transparent = _transparency_opt;
+	const TransparencyOptions invisible = _invisibility_opt;
+	PostTransparencyOptionLoad();
+
+	if ((transparent ^ _transparency_opt).Test(TransparencyOption::Tunnels)) {
+		extern void UpdateAllVehiclesIsDrawn();
+		UpdateAllVehiclesIsDrawn();
+	}
+	if ((transparent ^ _transparency_opt).Test(TransparencyOption::Trees) || (invisible ^ _invisibility_opt).Test(TransparencyOption::Trees)) {
+		extern void MarkAllViewportMapLandscapesDirty();
+		MarkAllViewportMapLandscapesDirty();
+	}
+	MarkWholeScreenDirty();
+}
+
+/**
+ * How are things of a kind drawn in a state?
+ * @param state The state.
+ * @param to The kind.
+ * @return The look of them.
+ */
+TransparencyLook GetTransparencyLook(TransparencyState state, TransparencyOption to)
+{
+	const TransparencyChoices &choices = GetTransparencyChoices(state);
+	if (!choices.transparent.Test(to)) return TransparencyLook::Solid;
+	return CanBeInvisible(to) && choices.invisible.Test(to) ? TransparencyLook::Invisible : TransparencyLook::SeeThrough;
+}
+
+/**
+ * Choose how things of a kind are drawn in a state.
+ * @param state The state, which need not be the present one.
+ * @param to The kind.
+ * @param look The look of them.
+ */
+void SetTransparencyLook(TransparencyState state, TransparencyOption to, TransparencyLook look)
+{
+	TransparencyChoices &choices = GetTransparencyChoices(state);
+	choices.transparent.Set(to, look != TransparencyLook::Solid);
+	choices.invisible.Set(to, look == TransparencyLook::Invisible);
+	ApplyTransparencyChoices();
+}
+
+/**
+ * Look at the map in a certain state. No choice changes with that.
+ * @param state The state.
+ */
+void SwitchTransparencyState(TransparencyState state)
+{
+	_transparency_state = state;
+	ApplyTransparencyChoices();
+}
+
+/** Look at the map in the other state. */
+void ToggleTransparencyState()
+{
+	SwitchTransparencyState(_transparency_state == TransparencyState::Normal ? TransparencyState::SeeThrough : TransparencyState::Normal);
+}
+
+/**
+ * Make things of a kind solid in the present state, or as they were before that: see-through or invisible.
+ * @param to The kind.
+ */
+void ToggleTransparency(TransparencyOption to)
+{
+	GetTransparencyChoices(_transparency_state).transparent.Flip(to);
+	ApplyTransparencyChoices();
+}
+
+/**
+ * Make things of a kind invisible in the present state, or solid if they are invisible.
+ * @param to The kind.
+ */
+void ToggleInvisibilityWithTransparency(TransparencyOption to)
+{
+	SetTransparencyLook(_transparency_state, to, GetTransparencyLook(_transparency_state, to) == TransparencyLook::Invisible ? TransparencyLook::Solid : TransparencyLook::Invisible);
+}
+
+/** The pictures and the names of the kinds, in the order of #TransparencyOption. */
+static constexpr std::pair<SpriteID, StringID> _transparency_kinds[] = {
+	{SPR_IMG_SIGN,         STR_TRANSPARENCY_SIGNS},
+	{SPR_IMG_PLANTTREES,   STR_TRANSPARENCY_TREES},
+	{SPR_IMG_TOWN,         STR_TRANSPARENCY_HOUSES},
+	{SPR_IMG_INDUSTRY,     STR_TRANSPARENCY_INDUSTRIES},
+	{SPR_IMG_COMPANY_LIST, STR_TRANSPARENCY_BUILDINGS},
+	{SPR_IMG_BRIDGE,       STR_TRANSPARENCY_BRIDGES},
+	{SPR_IMG_TRANSMITTER,  STR_TRANSPARENCY_STRUCTURES},
+	{SPR_BUILD_X_ELRAIL,   STR_TRANSPARENCY_CATENARY},
+	{SPR_IMG_TRAINLIST,    STR_TRANSPARENCY_LOADING},
+	{SPR_IMG_ROAD_TUNNEL,  STR_TRANSPARENCY_TUNNELS},
+};
+static_assert(std::size(_transparency_kinds) == to_underlying(TransparencyOption::Invalid));
+
+/** The two states below each other. In each row every picture looks like the things on the map will: solid, see-through or gone. */
 class TransparenciesWindow : public Window
 {
+	static constexpr WidgetID KINDS = to_underlying(TransparencyOption::Invalid); ///< Number of pictures in a row.
+	static constexpr Colour ACTIVE_ROW{255, 241, 205}; ///< Ground of the row of the present state.
+	static constexpr Colour GLASS{214, 231, 249}; ///< Ground of a picture that can be seen through.
+	static constexpr Colour GLASS_LINE{134, 176, 220}; ///< Line around it.
+	static constexpr Colour GONE_LINE{134, 150, 128}; ///< Broken line around the place of an invisible one.
+
+	/**
+	 * Get the state that a widget belongs to.
+	 * @param widget The widget.
+	 * @return The state, or \c std::nullopt if it belongs to none.
+	 */
+	static std::optional<TransparencyState> GetState(WidgetID widget)
+	{
+		if (widget == WID_TT_NORMAL_ROW || widget == WID_TT_NORMAL || IsInsideBS(widget, WID_TT_NORMAL_BEGIN, KINDS)) return TransparencyState::Normal;
+		if (widget == WID_TT_SEE_THROUGH_ROW || widget == WID_TT_SEE_THROUGH || IsInsideBS(widget, WID_TT_SEE_THROUGH_BEGIN, KINDS)) return TransparencyState::SeeThrough;
+		return std::nullopt;
+	}
+
+	/**
+	 * Get the kind of things that a picture stands for.
+	 * @param widget The widget.
+	 * @return The kind, or #TransparencyOption::Invalid if it is no picture.
+	 */
+	static TransparencyOption GetKind(WidgetID widget)
+	{
+		for (WidgetID begin : {WID_TT_NORMAL_BEGIN, WID_TT_SEE_THROUGH_BEGIN}) {
+			if (IsInsideBS(widget, begin, KINDS)) return static_cast<TransparencyOption>(widget - begin);
+		}
+		return TransparencyOption::Invalid;
+	}
+
+	/**
+	 * Get the picture and the name of a state.
+	 * @param state The state.
+	 * @return Both of them.
+	 */
+	static std::pair<SpriteID, StringID> GetHead(TransparencyState state)
+	{
+		if (state == TransparencyState::Normal) return {GetButtonPicture(ToolbarIcon::House, SPR_IMG_TOWN), STR_TRANSPARENCY_STATE_NORMAL};
+		return {GetButtonPicture(ToolbarIcon::HouseGlass, SPR_IMG_TOWN), STR_TRANSPARENCY_STATE_SEE_THROUGH};
+	}
+
+	/**
+	 * Get the size of the pictures.
+	 * @return Width and height in pixels of an icon that would fill its place.
+	 */
+	static uint GetIconSize() { return ScaleGUITrad(TRADITIONAL_ICON_SIZE); }
+
+	/**
+	 * Draw the button that switches to a state.
+	 * @param r The place.
+	 * @param state The state.
+	 */
+	void DrawHead(const Rect &r, TransparencyState state) const
+	{
+		const auto &[sprite, name] = GetHead(state);
+		const bool active = state == _transparency_state;
+		const bool rtl = _current_text_dir == TD_RTL;
+		const int gap = ScaleGUITrad(4);
+		const Rect picture = r.Indent(gap, rtl).WithWidth(GetIconSize(), rtl);
+		const Rect text = r.Indent(2 * gap + GetIconSize(), rtl).Indent(gap, !rtl);
+
+		if (HasLightLook()) {
+			const LightShades &shades = GetLightShades(Colours::DarkGreen);
+			DrawRoundedBox(r, active ? LIGHT_GOLD : shades.button, active ? LIGHT_GOLD_LINE : shades.button_line, GetLightHairWidth(), GetLightButtonRadius());
+			DrawSpriteIgnorePadding(GetButtonIcon(sprite, GetIconSize()), PAL_NONE, picture, {AlignmentH::Centre, AlignmentV::Middle});
+			DrawLightText(text, TextColour::Black, GetString(name), {AlignmentH::Start, AlignmentV::Middle});
+		} else {
+			DrawFrameRect(r, Colours::DarkGreen, active ? FrameFlag::Lowered : FrameFlags{});
+			DrawSpriteIgnorePadding(GetButtonIcon(sprite, GetIconSize()), PAL_NONE, picture, {AlignmentH::Centre, AlignmentV::Middle});
+			DrawString(text.CentreToHeight(GetCharacterHeight(FontSize::Normal)), name, active ? TextColour::White : TextColour::Black);
+		}
+	}
+
+	/**
+	 * Draw one kind of things the way they are drawn on the map.
+	 * @param r The place.
+	 * @param state The state.
+	 * @param to The kind.
+	 */
+	void DrawKind(const Rect &r, TransparencyState state, TransparencyOption to) const
+	{
+		const TransparencyLook look = GetTransparencyLook(state, to);
+		const SpriteID sprite = to == TransparencyOption::Catenary ? GetButtonPicture(ToolbarIcon::Catenary, SPR_BUILD_X_ELRAIL) : _transparency_kinds[to_underlying(to)].first;
+		const SpriteID icon = GetButtonIcon(sprite, GetIconSize());
+		const Alignment centre{AlignmentH::Centre, AlignmentV::Middle};
+
+		if (!HasLightLook()) {
+			DrawFrameRect(r, Colours::DarkGreen, look == TransparencyLook::Solid ? FrameFlags{} : FrameFlag::Lowered);
+			DrawSpriteIgnorePadding(icon, PAL_NONE, r, centre);
+			if (look == TransparencyLook::Invisible) GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(Colours::DarkGreen, Shade::Darker), FillRectMode::Checker);
+			return;
+		}
+
+		const int hair = GetLightHairWidth();
+		const Rect place = r.Shrink(hair);
+		Colour ground = state == _transparency_state ? ACTIVE_ROW : GetLightShades(Colours::DarkGreen).ground;
+		if (look == TransparencyLook::SeeThrough) {
+			ground = GLASS;
+			DrawRoundedBox(place, GLASS, GLASS_LINE, hair, GetLightButtonRadius());
+		}
+		DrawSpriteIgnorePadding(icon, PAL_NONE, r, centre);
+		if (look == TransparencyLook::Solid) return;
+
+		/* What is left of the picture: nearly half of it, or only a trace. */
+		ground.a = look == TransparencyLook::SeeThrough ? 138 : 222;
+		GfxBlendRect(place.Shrink(GetLightButtonRadius() / 2), ground);
+		if (look == TransparencyLook::Invisible) {
+			const int width = GetLightLineWidth();
+			const Rect line = place.Shrink(width / 2);
+			const Point corners[] = {{line.left, line.top}, {line.right, line.top}, {line.right, line.bottom}, {line.left, line.bottom}, {line.left, line.top}};
+			DrawSmoothLine(corners, GONE_LINE, 10 * width, ScaleGUITrad(3));
+		}
+	}
+
 public:
 	TransparenciesWindow(WindowDesc &desc, int window_number) : Window(desc)
 	{
 		this->InitNested(window_number);
 	}
 
-	void OnInit() override
+	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
-		this->GetWidget<NWidgetCore>(WID_TT_CATENARY)->SetSprite(GetButtonPicture(ToolbarIcon::Catenary, SPR_BUILD_X_ELRAIL));
-	}
+		if (widget != WID_TT_NORMAL && widget != WID_TT_SEE_THROUGH) return;
 
-	void OnPaint() override
-	{
-		this->OnInvalidateData(0); // Must be sure that the widgets show the transparency variable changes, also when we use shortcuts.
-		this->DrawWidgets();
-	}
-
-	/**
-	 * Get the \c TransparencyOption associated with a widget.
-	 * @param widget the widget.
-	 * @return Transparency option associated with the widget.
-	 */
-	TransparencyOption GetTransparencyOptionOfWidget(WidgetID widget) const
-	{
-		if (!IsInsideMM(widget, WID_TT_BEGIN, WID_TT_END)) return TransparencyOption::Invalid;
-		return static_cast<TransparencyOption>(widget - WID_TT_BEGIN);
+		uint text = 0;
+		for (TransparencyState state : EnumRange(TransparencyState::End)) text = std::max(text, GetStringBoundingBox(GetHead(state).second).width);
+		size.width = std::max(size.width, text + GetIconSize() + ScaleGUITrad(14));
 	}
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
-		switch (widget) {
-			case WID_TT_SIGNS:
-			case WID_TT_TREES:
-			case WID_TT_HOUSES:
-			case WID_TT_INDUSTRIES:
-			case WID_TT_BUILDINGS:
-			case WID_TT_BRIDGES:
-			case WID_TT_STRUCTURES:
-			case WID_TT_CATENARY:
-			case WID_TT_LOADING:
-			case WIT_TT_TUNNELS: {
-				TransparencyOption to = GetTransparencyOptionOfWidget(widget);
-				if (_transparency_lock.Test(to)) DrawSprite(SPR_LOCK, PAL_NONE, r.left + WidgetDimensions::scaled.fullbevel.left, r.top + WidgetDimensions::scaled.fullbevel.top);
-				break;
-			}
-			case WID_TT_BUTTONS: {
-				const Rect fr = r.Shrink(WidgetDimensions::scaled.framerect);
-				for (WidgetID i = WID_TT_BEGIN; i < WID_TT_END; i++) {
-					if (i == WID_TT_LOADING || i == WIT_TT_TUNNELS) continue; // Do not draw button for invisible loading indicators.
+		const std::optional<TransparencyState> state = GetState(widget);
+		if (!state.has_value()) return;
 
-					const Rect wr = this->GetWidget<NWidgetBase>(i)->GetCurrentRect().Shrink(HasLightLook() ? 2 * GetLightLineWidth() : WidgetDimensions::scaled.fullbevel.left);
-					TransparencyOption to = GetTransparencyOptionOfWidget(i);
-					DrawFrameRect(wr.WithY(fr), Colours::PaleGreen, _invisibility_opt.Test(to) ? FrameFlag::Lowered : FrameFlags{});
-				}
-				break;
-			}
+		if (const TransparencyOption to = GetKind(widget); to != TransparencyOption::Invalid) {
+			this->DrawKind(r, *state, to);
+		} else if (widget == WID_TT_NORMAL || widget == WID_TT_SEE_THROUGH) {
+			this->DrawHead(r, *state);
+		} else if (*state == _transparency_state && HasLightLook()) {
+			DrawRoundedBox(r, ACTIVE_ROW, LIGHT_GOLD_LINE, GetLightLineWidth(), GetLightRadius());
 		}
+	}
+
+	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
+	{
+		const std::optional<TransparencyState> state = GetState(widget);
+		if (!state.has_value()) return false;
+
+		if (const TransparencyOption to = GetKind(widget); to != TransparencyOption::Invalid) {
+			static constexpr StringID looks[] = {STR_TRANSPARENCY_LOOK_SOLID, STR_TRANSPARENCY_LOOK_SEE_THROUGH, STR_TRANSPARENCY_LOOK_INVISIBLE};
+			GuiShowTooltips(this, GetEncodedString(STR_TRANSPARENCY_LOOK, _transparency_kinds[to_underlying(to)].second, looks[to_underlying(GetTransparencyLook(*state, to))]), close_cond);
+		} else {
+			GuiShowTooltips(this, GetEncodedString(STR_TRANSPARENCY_STATE_TOOLTIP), close_cond);
+		}
+		return true;
 	}
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
-		if (widget >= WID_TT_BEGIN && widget < WID_TT_END) {
-			if (_ctrl_pressed) {
-				/* toggle the bit of the transparencies lock variable */
-				ToggleTransparencyLock(GetTransparencyOptionOfWidget(widget));
-				this->SetDirty();
-			} else {
-				/* toggle the bit of the transparencies variable and play a sound */
-				ToggleTransparency(GetTransparencyOptionOfWidget(widget));
-				SndClickBeep();
-				MarkWholeScreenDirty();
-			}
-		} else if (widget == WID_TT_BUTTONS) {
-			uint i;
-			for (i = WID_TT_BEGIN; i < WID_TT_END; i++) {
-				const NWidgetBase *nwid = this->GetWidget<NWidgetBase>(i);
-				if (IsInsideBS(pt.x, nwid->pos_x, nwid->current_x)) {
-					break;
-				}
-			}
-			if (i == WID_TT_LOADING || i == WID_TT_END) return;
+		const std::optional<TransparencyState> state = GetState(widget);
+		if (!state.has_value()) return;
 
-			ToggleInvisibility(GetTransparencyOptionOfWidget(i));
-			SndClickBeep();
-
-			/* Redraw whole screen only if transparency is set */
-			if (IsTransparencySet(GetTransparencyOptionOfWidget(i))) {
-				MarkWholeScreenDirty();
-			} else {
-				this->SetWidgetDirty(WID_TT_BUTTONS);
+		if (const TransparencyOption to = GetKind(widget); to != TransparencyOption::Invalid) {
+			/* From solid to see-through, then invisible, and solid again. */
+			switch (GetTransparencyLook(*state, to)) {
+				case TransparencyLook::Solid: SetTransparencyLook(*state, to, TransparencyLook::SeeThrough); break;
+				case TransparencyLook::SeeThrough: SetTransparencyLook(*state, to, CanBeInvisible(to) ? TransparencyLook::Invisible : TransparencyLook::Solid); break;
+				case TransparencyLook::Invisible: SetTransparencyLook(*state, to, TransparencyLook::Solid); break;
 			}
+		} else if (widget == WID_TT_NORMAL || widget == WID_TT_SEE_THROUGH) {
+			SwitchTransparencyState(*state);
+		} else {
+			return;
 		}
+		SndClickBeep();
 	}
 
 	Point OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number) override
 	{
 		Point pt = GetToolbarAlignedWindowPosition(sm_width);
-		pt.y += 2 * (sm_height - this->GetWidget<NWidgetBase>(WID_TT_BUTTONS)->current_y);
+		pt.y += 2 * (sm_height - this->GetWidget<NWidgetBase>(WID_TT_SEE_THROUGH_ROW)->current_y);
 		return pt;
 	}
-
-	/**
-	 * Some data on this window has become invalid.
-	 * @param data Information about the changed data.
-	 * @param gui_scope Whether the call is done from GUI scope. You may not do everything when not in GUI scope. See #InvalidateWindowData() for details.
-	 */
-	void OnInvalidateData([[maybe_unused]] int data = 0, [[maybe_unused]] bool gui_scope = true) override
-	{
-		if (!gui_scope) return;
-		for (WidgetID i = WID_TT_BEGIN; i < WID_TT_END; i++) {
-			this->SetWidgetLoweredState(i, IsTransparencySet(GetTransparencyOptionOfWidget(i)));
-		}
-	}
 };
+
+/**
+ * Make the row of a state: a button that switches to it, and a picture for every kind of things.
+ * @param head The button.
+ * @param first The first picture.
+ * @return The row.
+ */
+static std::unique_ptr<NWidgetBase> MakeTransparencyRow(WidgetID head, WidgetID first)
+{
+	static constexpr int HEIGHT = 21; // At an interface size of 100%, like the widths.
+
+	auto row = std::make_unique<NWidgetHorizontal>();
+	auto add = [&row](WidgetID widget, int width) {
+		auto leaf = std::make_unique<NWidgetLeaf>(WWT_EMPTY, Colours::DarkGreen, widget, WidgetData{}, STR_NULL);
+		leaf->SetMinimalSize(width, HEIGHT);
+		row->Add(std::move(leaf));
+	};
+	add(head, 0);
+	row->Add(std::make_unique<NWidgetSpacer>(3, 0));
+	for (WidgetID i = 0; i < to_underlying(TransparencyOption::Invalid); i++) add(first + i, static_cast<TransparencyOption>(i) == TransparencyOption::Bridges ? 43 : 22);
+	return row;
+}
 
 static constexpr std::initializer_list<NWidgetPart> _nested_transparency_widgets = {
 	NWidget(NWID_HORIZONTAL),
@@ -175,21 +363,19 @@ static constexpr std::initializer_list<NWidgetPart> _nested_transparency_widgets
 		NWidget(WWT_CAPTION, Colours::DarkGreen), SetStringTip(STR_TRANSPARENCY_CAPTION, STR_TOOLTIP_WINDOW_TITLE_DRAG_THIS),
 		NWidget(WWT_STICKYBOX, Colours::DarkGreen),
 	EndContainer(),
-	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_SIGNS), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_SIGN, STR_TRANSPARENT_SIGNS_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_TREES), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_PLANTTREES, STR_TRANSPARENT_TREES_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_HOUSES), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_TOWN, STR_TRANSPARENT_HOUSES_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_INDUSTRIES), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_INDUSTRY, STR_TRANSPARENT_INDUSTRIES_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_BUILDINGS), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_COMPANY_LIST, STR_TRANSPARENT_BUILDINGS_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_BRIDGES), SetToolbarMinimalSize(2), SetFill(0, 1), SetSpriteTip(SPR_IMG_BRIDGE, STR_TRANSPARENT_BRIDGES_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_STRUCTURES), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_TRANSMITTER, STR_TRANSPARENT_STRUCTURES_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_CATENARY), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_BUILD_X_ELRAIL, STR_TRANSPARENT_CATENARY_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_TT_LOADING), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_TRAINLIST, STR_TRANSPARENT_LOADING_TOOLTIP),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WIT_TT_TUNNELS), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_ROAD_TUNNEL, STR_TRANSPARENT_TUNNELS_TOOLTIP),
-		NWidget(WWT_PANEL, Colours::DarkGreen), SetFill(1, 1), EndContainer(),
-	EndContainer(),
-	/* Panel with 'invisibility' buttons. */
-	NWidget(WWT_PANEL, Colours::DarkGreen, WID_TT_BUTTONS), SetMinimalSize(219, 13), SetToolTip(STR_TRANSPARENT_INVISIBLE_TOOLTIP),
+	NWidget(WWT_PANEL, Colours::DarkGreen),
+		NWidget(NWID_VERTICAL), SetPIP(0, 1, 0), SetPadding(2),
+			NWidget(WWT_PANEL, Colours::DarkGreen, WID_TT_NORMAL_ROW),
+				NWidget(NWID_VERTICAL), SetPadding(2),
+					NWidgetFunction([] { return MakeTransparencyRow(WID_TT_NORMAL, WID_TT_NORMAL_BEGIN); }),
+				EndContainer(),
+			EndContainer(),
+			NWidget(WWT_PANEL, Colours::DarkGreen, WID_TT_SEE_THROUGH_ROW),
+				NWidget(NWID_VERTICAL), SetPadding(2),
+					NWidgetFunction([] { return MakeTransparencyRow(WID_TT_SEE_THROUGH, WID_TT_SEE_THROUGH_BEGIN); }),
+				EndContainer(),
+			EndContainer(),
+		EndContainer(),
 	EndContainer(),
 };
 

@@ -37,20 +37,45 @@ enum class TransparencyOption : uint8_t {
 /** Bitset of \c TransparencyOption elements. */
 using TransparencyOptions = EnumBitSet<TransparencyOption, uint32_t>;
 
-extern TransparencyOptions _transparency_opt;
-extern TransparencyOptions _transparency_lock;
-extern TransparencyOptions _transparency_opt_base;
-extern TransparencyOptions _transparency_lock_base;
-extern TransparencyOptions _transparency_opt_extra;
-extern TransparencyOptions _transparency_lock_extra;
-extern TransparencyOptions _invisibility_opt;
+/** The two states that the player switches between with one key. Each remembers its own choices. */
+enum class TransparencyState : uint8_t {
+	Normal, ///< The map as it is, at the beginning.
+	SeeThrough, ///< What lies behind the buildings can be seen.
+
+	End, ///< End marker.
+};
+
+/** How things of one kind are drawn. */
+enum class TransparencyLook : uint8_t {
+	Solid, ///< As they are.
+	SeeThrough, ///< What is behind them can be seen.
+	Invisible, ///< Not at all.
+};
+
+/** What a state remembers. */
+struct TransparencyChoices {
+	TransparencyOptions transparent{}; ///< The kinds that are not solid.
+	TransparencyOptions invisible{}; ///< The kinds that are not drawn at all when they are not solid.
+};
+
+extern TransparencyOptions _transparency_opt; ///< What the map is drawn with now: the choices of the present state.
+extern TransparencyOptions _invisibility_opt; ///< What the map is drawn with now: the choices of the present state.
+extern TransparencyState _transparency_state;
+extern TransparencyChoices _normal_choices;
+extern TransparencyChoices _see_through_choices;
 
 extern DisplayOptions _display_opt;
 extern uint8_t _extra_display_opt;
 extern StationFacilities _facility_display_opt;
 
-void PreTransparencyOptionSave();
 void PostTransparencyOptionLoad();
+TransparencyChoices &GetTransparencyChoices(TransparencyState state);
+TransparencyLook GetTransparencyLook(TransparencyState state, TransparencyOption to);
+void SetTransparencyLook(TransparencyState state, TransparencyOption to, TransparencyLook look);
+void SwitchTransparencyState(TransparencyState state);
+void ToggleTransparencyState();
+void ToggleTransparency(TransparencyOption to);
+void ToggleInvisibilityWithTransparency(TransparencyOption to);
 
 /**
  * Check if the transparency option bit is set
@@ -77,87 +102,13 @@ inline bool IsInvisibilitySet(TransparencyOption to)
 }
 
 /**
- * Toggle the transparency option bit
- *
- * @param to the transparency option to be toggled
+ * Can things of a kind vanish altogether? The texts over the map and the vehicles in tunnels are either there or can be seen through.
+ * @param to The kind.
+ * @return \c true if they can.
  */
-inline void ToggleTransparency(TransparencyOption to)
+inline bool CanBeInvisible(TransparencyOption to)
 {
-	_transparency_opt.Flip(to);
-
-	extern void UpdateAllVehiclesIsDrawn();
-	if (to == TransparencyOption::Tunnels) UpdateAllVehiclesIsDrawn();
-
-	extern void MarkAllViewportMapLandscapesDirty();
-	if (to == TransparencyOption::Trees) MarkAllViewportMapLandscapesDirty();
-}
-
-/**
- * Toggle the invisibility option bit
- *
- * @param to the structure which invisibility option is toggle
- */
-inline void ToggleInvisibility(TransparencyOption to)
-{
-	_invisibility_opt.Flip(to);
-
-	extern void MarkAllViewportMapLandscapesDirty();
-	if (to == TransparencyOption::Trees) MarkAllViewportMapLandscapesDirty();
-}
-
-/**
- * Toggles between invisible and solid state.
- * If object is transparent, then it is made invisible.
- * Used by the keyboard shortcuts.
- *
- * @param to the object type which invisibility option to toggle
- */
-inline void ToggleInvisibilityWithTransparency(TransparencyOption to)
-{
-	if (IsInvisibilitySet(to)) {
-		_invisibility_opt.Reset(to);
-		_transparency_opt.Reset(to);
-	} else {
-		_invisibility_opt.Set(to);
-		_transparency_opt.Set(to);
-	}
-}
-
-/**
- * Toggle the transparency lock bit
- *
- * @param to the transparency option to be locked or unlocked
- */
-inline void ToggleTransparencyLock(TransparencyOption to)
-{
-	_transparency_lock.Flip(to);
-}
-
-/** Set or clear all non-locked transparency options */
-inline void ResetRestoreAllTransparency()
-{
-	const TransparencyOptions old_transparency_opt = _transparency_opt;
-	TransparencyOptions unlocked = _transparency_lock;
-	unlocked.Flip();
-
-	/* if none of the non-locked options are set */
-	if (!_transparency_opt.Any(unlocked)) {
-		/* set all non-locked options */
-		_transparency_opt.Set(unlocked);
-	} else {
-		/* clear all non-locked options */
-		_transparency_opt.Reset(unlocked);
-	}
-
-	if ((old_transparency_opt ^ _transparency_opt).Test(TransparencyOption::Tunnels)) {
-		extern void UpdateAllVehiclesIsDrawn();
-		UpdateAllVehiclesIsDrawn();
-	}
-	if ((old_transparency_opt ^ _transparency_opt).Test(TransparencyOption::Trees)) {
-		extern void MarkAllViewportMapLandscapesDirty();
-		MarkAllViewportMapLandscapesDirty();
-	}
-	MarkWholeScreenDirty();
+	return to != TransparencyOption::Loading && to != TransparencyOption::Tunnels;
 }
 
 #endif /* TRANSPARENCY_H */

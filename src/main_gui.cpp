@@ -431,7 +431,7 @@ struct MainWindow : Window
 				break;
 
 			case GHK_TRANSPARENCY:
-				ResetRestoreAllTransparency();
+				ToggleTransparencyState();
 				break;
 
 			case GHK_CHAT: // smart chat; send to team if any, otherwise to all
