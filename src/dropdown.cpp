@@ -734,6 +734,16 @@ int HideDropDownMenu(Window *pw)
 	return -1;
 }
 
+/**
+ * Has a menu been opened from a window that is still open?
+ * @param pw The window.
+ * @return \c true if there is one.
+ */
+bool HasDropDownMenu(Window *pw)
+{
+	return GetDropDownWindowForParent(pw) != nullptr;
+}
+
 void GetDropDownParentWindowInfo(const Window *w, WindowClass &parent_wc, WindowNumber &parent_wn)
 {
 	const DropdownWindow *dw = dynamic_cast<const DropdownWindow *>(w);

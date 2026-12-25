@@ -952,6 +952,9 @@ static void DispatchHoverEvent(Window *w, int x, int y)
 	/* No widget to handle */
 	if (wid == nullptr) return;
 
+	/* The label of a button would lie over the menu that hangs from it. */
+	if (HasDropDownMenu(w)) return;
+
 	Point pt = { x, y };
 
 	/* Show the tooltip if there is any */
