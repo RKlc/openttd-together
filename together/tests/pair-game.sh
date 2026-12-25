@@ -48,7 +48,7 @@ for w in b a; do
 	ls "$P/pair/$w"/save/autosave/exit*.sav > /dev/null 2>&1 || wrong "$w: it was not saved when it was left"; sleep 1; pair stop $w
 done
 for w in a b; do begin $w; read -r x y <<< "$(button $w 1)"; pair do $w wait 1.5 shot again-$w.png; [ "$y" -gt 0 ] && pair do $w click "$x" "$y" wait 30 || wrong "$w: no button to continue"; done      # the host first
-say a "Here we are again"; say b "Same place, same time"; pair do a wait 1 shot back-a.png; pair do b shot back-b.png click ${AGAIN:-328 287} wait 3 shot again-company-b.png; fine "after coming back"      # the button beside its own company
+say a "Here we are again"; say b "Same place, same time"; pair do a wait 1 shot back-a.png; pair do b shot back-b.png; fine "after coming back"; grep -q "back in the former company" "$P/pair/b/session.log" || wrong "b: Join Again did not lead back into its company"      # by itself, without a click
 [ "$T2" -gt 0 ] && { play "$T2" $((R + 2)) again; con a clients; pair do a wait 1 shot last-a.png; pair do b move 640 420 key Escape key Delete wait .5 shot last-b.png; fine "at the end"; }
 [ -n "${STAY:-}" ] || for w in a b; do pair stop $w; done
 n=$(ls $P/pair/a/save/autosave/autosave*.sav 2>/dev/null | wc -l); echo "the host saved by itself $n times"; [ "$n" -ge $((T / 900)) ] || wrong "a: too few automatic saves"      # every ten minutes

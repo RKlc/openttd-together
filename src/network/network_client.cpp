@@ -26,6 +26,7 @@
 #include "../gfx_func.h"
 #include "../map_func.h"
 #include "../error.h"
+#include "../last_game.h"
 #include "../rev.h"
 #include "network.h"
 #include "network_base.h"
@@ -1258,6 +1259,7 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerFrame(Packet &p)
 		last_ack_frame = _frame_counter + 10;
 		Debug(net, 7, "Sent ACK at {}", _frame_counter);
 		SendAck();
+		ReturnToFormerCompany(); // The server listens to this only after the first message above that shows a player who has caught up.
 	}
 
 	_network_client_commands_sent = 0;
@@ -1757,6 +1759,7 @@ void NetworkClientSendSettingsPassword(std::string_view password)
  */
 void NetworkClientRequestMove(CompanyID company_id, std::string_view pass)
 {
+	if (!_networking || _network_server) return; // There is no server to ask.
 	MyClient::SendMove(company_id, pass);
 }
 

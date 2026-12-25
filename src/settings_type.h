@@ -650,6 +650,7 @@ struct NetworkSettings {
 	bool        reload_cfg;                               ///< reload the config file before restarting
 	std::string last_joined;                              ///< Last joined server
 	std::string last_game_server;                         ///< The server of the game that was saved last, for joining it again from the main menu
+	std::string last_game_company;                        ///< The company that the player had there: its number, the year it was founded in, and the number of the world, with commas between them
 	std::string last_game_file;                           ///< The file that this game was saved in, without its folder. The name can be one that the player has typed
 	UseRelayService use_relay_service;                    ///< Use relay service?
 	ParticipateSurvey participate_survey;                 ///< Participate in the automated survey

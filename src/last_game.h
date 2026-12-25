@@ -33,5 +33,7 @@ void FindLastGame();
 void OfferLastGame();
 const std::optional<LastGame> &GetLastGame();
 void ContinueLastGame();
+void ForgetFormerCompany();
+void ReturnToFormerCompany();
 
 #endif /* LAST_GAME_H */

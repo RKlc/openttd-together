@@ -2040,6 +2040,8 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientRemoteConsoleComm
 
 NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientMove(Packet &p)
 {
+	/* A player who joins again asks for the former company right away, and once more if there is no answer. */
+	if (this->status == ClientStatus::PreActive) return NetworkRecvStatus::Okay;
 	if (this->status != ClientStatus::Active) return this->SendError(NetworkErrorCode::NotExpected);
 
 	CompanyID company_id = (Owner)p.Recv_uint8();

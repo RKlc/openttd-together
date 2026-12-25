@@ -10,13 +10,16 @@
 #include "stdafx.h"
 #include "last_game.h"
 #include "company_base.h"
+#include "company_func.h"
 #include "core/backup_type.hpp"
+#include "core/string_consumer.hpp"
 #include "date_func.h"
 #include "error.h"
 #include "load_check.h"
 #include "network/network.h"
 #include "network/network_func.h"
 #include "openttd.h"
+#include "session_log.h"
 #include "settings_func.h"
 #include "settings_type.h"
 #include "sl/saveload_func.h"
@@ -32,6 +35,18 @@ static constexpr size_t MAX_SAVED_GAMES_TO_TRY = 3;
 GameRole _last_game_role; ///< How the player took part in the game that was saved last. Kept in the configuration file.
 
 static std::optional<LastGame> _last_game; ///< The game that the main menu offers to continue.
+
+/** The company that a player had in the game of somebody else. */
+struct FormerCompany {
+	CompanyID company;       ///< The number of the company.
+	CalTime::Year founded;   ///< The year it was founded in. Another company may have got the number since.
+	uint32_t world;          ///< The number that tells the world from all others: the host may have begun a new one.
+	uint tries;              ///< How often the server may still be asked for it.
+};
+static std::optional<FormerCompany> _former_company; ///< The company to go back to in the game that is being joined, until the player has it.
+
+/** How often the server is asked for the company, about three times a second. It does not answer before the player has caught up with the game. */
+static constexpr uint FORMER_COMPANY_TRIES = 60;
 
 /**
  * Get the name of a file without its folder.
@@ -55,12 +70,15 @@ void RememberRoleInSavedGame(std::string_view filename)
 	GameRole role = GameRole::Alone;
 	if (_networking) role = _network_server ? GameRole::Host : GameRole::Guest;
 	const std::string server = role == GameRole::Guest ? _settings_client.network.last_joined : std::string{};
+	const Company *own = role == GameRole::Guest ? Company::GetIfValid(_local_company) : nullptr;
+	const std::string company = own != nullptr ? fmt::format("{},{},{}", own->index.base(), own->inaugurated_year.base(), _settings_game.game_creation.generation_unique_id) : std::string{};
 	const std::string_view file = GetNameOfFile(filename);
-	if (role == _last_game_role && file == _settings_client.network.last_game_file && server == _settings_client.network.last_game_server) return;
+	if (role == _last_game_role && file == _settings_client.network.last_game_file && server == _settings_client.network.last_game_server && company == _settings_client.network.last_game_company) return;
 
 	_last_game_role = role;
 	_settings_client.network.last_game_file = file;
 	_settings_client.network.last_game_server = server;
+	_settings_client.network.last_game_company = company;
 	if (_save_config) SaveToConfig(STCF_GENERIC | STCF_PRIVATE); // The address of the server and the name of the file are private.
 }
 
@@ -140,8 +158,16 @@ void ContinueLastGame()
 	}
 
 	if (game.role == GameRole::Guest) {
-		/* The saved game is only a copy, the others go on with that of the server. */
-		NetworkClientConnectGame(_settings_client.network.last_game_server, COMPANY_SPECTATOR);
+		/* The saved game is only a copy, the others go on with that of the server. Everybody can watch it, so that never fails; the company follows as soon as the player is in the game. */
+		if (!NetworkClientConnectGame(_settings_client.network.last_game_server, COMPANY_SPECTATOR)) return;
+
+		StringConsumer consumer{_settings_client.network.last_game_company};
+		const auto company = consumer.TryReadIntegerBase<uint8_t>(10);
+		if (!company.has_value() || !consumer.ReadCharIf(',')) return;
+		const auto founded = consumer.TryReadIntegerBase<int32_t>(10);
+		if (!founded.has_value() || !consumer.ReadCharIf(',')) return;
+		const auto world = consumer.TryReadIntegerBase<uint32_t>(10);
+		if (world.has_value()) _former_company = {CompanyID{*company}, CalTime::Year{*founded}, *world, FORMER_COMPANY_TRIES};
 		return;
 	}
 
@@ -156,4 +182,35 @@ void ContinueLastGame()
 	_file_to_saveload.Set(game.file);
 	_switch_mode = SwitchMode::LoadGame;
 	ClearErrorMessages();
+}
+
+/** Another game is joined than the last one, or the last one in another way: nobody is put into a company there. */
+void ForgetFormerCompany()
+{
+	_former_company.reset();
+}
+
+/**
+ * Ask the server for the company that the player had, as the button beside it in the list of players does. To be called again and again while the player is in the game of somebody else.
+ * It is over once the player has a company, or when that company is not there any more, the world is another one, or the company belongs to a computer player or has got a password.
+ */
+void ReturnToFormerCompany()
+{
+	if (!_former_company.has_value()) return;
+
+	if (_local_company != COMPANY_SPECTATOR) {
+		if (_local_company == _former_company->company) SessionLog("network: back in the former company");
+		_former_company.reset();
+		return;
+	}
+
+	const Company *c = Company::GetIfValid(_former_company->company);
+	if (c == nullptr || c->is_ai || c->inaugurated_year != _former_company->founded || _settings_game.game_creation.generation_unique_id != _former_company->world || NetworkCompanyIsPassworded(c->index) || _former_company->tries == 0) {
+		SessionLog("network: the former company cannot be had");
+		_former_company.reset();
+		return;
+	}
+
+	_former_company->tries--;
+	NetworkClientRequestMove(c->index);
 }

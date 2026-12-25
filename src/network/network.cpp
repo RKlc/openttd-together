@@ -37,6 +37,7 @@
 #include "../core/pool_func.hpp"
 #include "../gfx_func.h"
 #include "../error.h"
+#include "../last_game.h"
 #include "../core/checksum_func.hpp"
 #include "../string_func.h"
 #include "../string_func_extra.h"
@@ -966,6 +967,7 @@ bool NetworkClientConnectGame(std::string_view connection_string, CompanyID defa
 	CompanyID join_as = default_company;
 	std::string resolved_connection_string = ServerAddress::Parse(connection_string, NETWORK_DEFAULT_PORT, &join_as).connection_string;
 
+	ForgetFormerCompany();
 	if (!_network_available) return false;
 	if (!NetworkValidateOurClientName()) return false;
 
