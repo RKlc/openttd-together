@@ -129,3 +129,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Templado
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subártico
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}País de los juguetes
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Reglas para este municipio:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Aún no hay ninguna empresa de transporte en este municipio.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Quien construya una estación aquí aparecerá con su calificación.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Haz clic en una acción para leer lo que hace.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Solo estás mirando. Aquí solo puede actuar una empresa.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :En transparencia
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Muestra el mapa en este estado. La tecla X cambia de uno a otro, y cada uno recuerda sus propias opciones
+STR_TRANSPARENCY_LOOK_SOLID                                     :opacidad
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :transparencia
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :invisibilidad
+STR_TRANSPARENCY_SIGNS                                          :Letreros
+STR_TRANSPARENCY_TREES                                          :Árboles
+STR_TRANSPARENCY_HOUSES                                         :Casas
+STR_TRANSPARENCY_INDUSTRIES                                     :Industrias
+STR_TRANSPARENCY_BUILDINGS                                      :Estaciones, depósitos y puntos de ruta
+STR_TRANSPARENCY_BRIDGES                                        :Puentes
+STR_TRANSPARENCY_STRUCTURES                                     :Faros, antenas y otros objetos
+STR_TRANSPARENCY_CATENARY                                       :Catenaria
+STR_TRANSPARENCY_LOADING                                        :Carga, costes e ingresos sobre el mapa
+STR_TRANSPARENCY_TUNNELS                                        :Vehículos en túneles

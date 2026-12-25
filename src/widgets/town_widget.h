@@ -23,14 +23,28 @@ enum TownDirectoryWidgets : WidgetID {
 
 /** Widgets of the #TownAuthorityWindow class. */
 enum TownAuthorityWidgets : WidgetID {
-	WID_TA_CAPTION,      ///< Caption of window.
-	WID_TA_ZONE_BUTTON,  ///< Turn on/off showing local authority zone.
-	WID_TA_RATING_INFO,  ///< Overview with ratings for each company.
-	WID_TA_COMMAND_LIST, ///< List of commands for the player.
-	WID_TA_ACTION_INFO,  ///< Additional information about the action.
-	WID_TA_EXECUTE,      ///< Do-it button.
-	WID_TA_SETTING,      ///< Setting drop-down.
-	WID_TA_BTN_SEL,      ///< Button selector.
+	WID_TA_CAPTION,           ///< Caption of window.
+	WID_TA_ZONE_BUTTON,       ///< Turn on/off showing local authority zone.
+	WID_TA_RATING_TITLE,      ///< Heading above the companies.
+	WID_TA_RATING_INFO,       ///< Overview with ratings for each company.
+	WID_TA_RATING_SCROLL_SEL, ///< Container of the scrollbar, which is there only for many companies.
+	WID_TA_RATING_SCROLL,     ///< Scrollbar of the companies.
+	WID_TA_ACTION_TITLE,      ///< Heading above the actions.
+	WID_TA_COMMAND_LIST,      ///< Panel around the actions.
+	WID_TA_WATCHING_SEL,      ///< Container of the line for spectators.
+	WID_TA_WATCHING,          ///< Line for spectators, who cannot do anything here.
+	WID_TA_RULE_TITLE,        ///< Heading above the rules.
+	WID_TA_ACTION_INFO,       ///< Additional information about the action.
+	WID_TA_EXECUTE,           ///< Do-it button.
+
+	WID_TA_ACTION_SEL_BEGIN,  ///< Container of the first action.
+	WID_TA_ACTION_SEL_LAST = WID_TA_ACTION_SEL_BEGIN + 7, ///< Container of the last action.
+	WID_TA_ACTION_BEGIN,      ///< Button of the first action, in the order of #TownAction.
+	WID_TA_ACTION_LAST = WID_TA_ACTION_BEGIN + 7, ///< Button of the last action.
+	WID_TA_RULE_NAME_BEGIN,   ///< Name of the first rule, in the order of #TownSettingOverrideFlags.
+	WID_TA_RULE_NAME_LAST = WID_TA_RULE_NAME_BEGIN + 5, ///< Name of the last rule.
+	WID_TA_RULE_BEGIN,        ///< Menu of the first rule.
+	WID_TA_RULE_LAST = WID_TA_RULE_BEGIN + 5, ///< Menu of the last rule.
 };
 
 /** Widgets of the #TownViewWindow class. */

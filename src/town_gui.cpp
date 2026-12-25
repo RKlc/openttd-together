@@ -25,6 +25,7 @@
 #include "string_func.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "toolbar_icons.h"
 #include "sound_func.h"
 #include "tilehighlight_func.h"
 #include "sortlist_type.h"
@@ -62,6 +63,53 @@ TownKdtree _town_local_authority_kdtree{};
 
 typedef GUIList<const Town*, const bool &> GUITownList;
 
+/** How many things can be done for a town, and how many of its rules can be changed. */
+static constexpr WidgetID TOWN_ACTION_COUNT = to_underlying(TownAction::End);
+static constexpr WidgetID TOWN_RULE_COUNT = TSOF_OVERRIDE_END;
+static_assert(WID_TA_ACTION_LAST - WID_TA_ACTION_BEGIN + 1 == TOWN_ACTION_COUNT && WID_TA_ACTION_SEL_LAST - WID_TA_ACTION_SEL_BEGIN + 1 == TOWN_ACTION_COUNT);
+static_assert(WID_TA_RULE_LAST - WID_TA_RULE_BEGIN + 1 == TOWN_RULE_COUNT && WID_TA_RULE_NAME_LAST - WID_TA_RULE_NAME_BEGIN + 1 == TOWN_RULE_COUNT);
+
+/**
+ * Make the buttons with what can be done for a town. Each has a container of its own, because the settings of the game can forbid it.
+ * @return The buttons.
+ */
+static std::unique_ptr<NWidgetBase> MakeTownActionButtons()
+{
+	auto list = std::make_unique<NWidgetVertical>();
+	for (WidgetID i = 0; i < TOWN_ACTION_COUNT; i++) {
+		auto button = std::make_unique<NWidgetLeaf>(WWT_TEXTBTN, Colours::Brown, WID_TA_ACTION_BEGIN + i, WidgetData{.string = STR_EMPTY}, STR_NULL); // No label: it would lie over the buttons below.
+		button->SetFill(1, 0);
+		button->SetResize(1, 0);
+		auto selection = std::make_unique<NWidgetStacked>(WID_TA_ACTION_SEL_BEGIN + i);
+		selection->Add(std::move(button));
+		list->Add(std::move(selection));
+	}
+	return list;
+}
+
+/**
+ * Make the rows with the rules of a town: the name of each, and a menu to change it.
+ * @return The rows.
+ */
+static std::unique_ptr<NWidgetBase> MakeTownRules()
+{
+	auto list = std::make_unique<NWidgetVertical>();
+	list->SetPIP(0, 1, 0);
+	for (WidgetID i = 0; i < TOWN_RULE_COUNT; i++) {
+		auto name = std::make_unique<NWidgetLeaf>(WWT_TEXT, Colours::Brown, WID_TA_RULE_NAME_BEGIN + i, WidgetData{.string = STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_ROADS + i}, STR_NULL);
+		name->SetTextStyle(TextColour::Black, FontSize::Normal);
+		name->SetAlignment({AlignmentH::Start, AlignmentV::Middle});
+		name->SetFill(1, 1);
+		name->SetResize(1, 0);
+		auto row = std::make_unique<NWidgetHorizontal>();
+		row->SetPIP(2, 4, 0);
+		row->Add(std::move(name));
+		row->Add(std::make_unique<NWidgetLeaf>(WWT_DROPDOWN, Colours::Brown, WID_TA_RULE_BEGIN + i, WidgetData{.string = STR_EMPTY}, STR_NULL));
+		list->Add(std::move(row));
+	}
+	return list;
+}
+
 static constexpr std::initializer_list<NWidgetPart> _nested_town_authority_widgets = {
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Brown),
@@ -71,14 +119,31 @@ static constexpr std::initializer_list<NWidgetPart> _nested_town_authority_widge
 		NWidget(WWT_DEFSIZEBOX, Colours::Brown),
 		NWidget(WWT_STICKYBOX, Colours::Brown),
 	EndContainer(),
-	NWidget(WWT_PANEL, Colours::Brown, WID_TA_RATING_INFO), SetMinimalSize(317, 92), SetResize(1, 1), EndContainer(),
-	NWidget(WWT_PANEL, Colours::Brown, WID_TA_COMMAND_LIST), SetMinimalSize(317, 52), SetResize(1, 0), SetToolTip(STR_LOCAL_AUTHORITY_ACTIONS_TOOLTIP), EndContainer(),
-	NWidget(WWT_PANEL, Colours::Brown, WID_TA_ACTION_INFO), SetMinimalSize(317, 52), SetResize(1, 0), EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown, WID_TA_RATING_TITLE), SetFill(1, 0), SetResize(1, 0), EndContainer(),
 	NWidget(NWID_HORIZONTAL),
-		NWidget(NWID_SELECTION, Colours::Invalid, WID_TA_BTN_SEL),
-			NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_TA_EXECUTE),  SetMinimalSize(317, 12), SetResize(1, 0), SetFill(1, 0), SetStringTip(STR_LOCAL_AUTHORITY_DO_IT_BUTTON, STR_LOCAL_AUTHORITY_DO_IT_TOOLTIP),
-			NWidget(WWT_DROPDOWN, Colours::Brown, WID_TA_SETTING),  SetMinimalSize(317, 12), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TOOLTIP),
+		NWidget(WWT_PANEL, Colours::Brown, WID_TA_RATING_INFO), SetMinimalSize(317, 0), SetFill(1, 0), SetResize(1, 0), SetScrollbar(WID_TA_RATING_SCROLL), EndContainer(),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_TA_RATING_SCROLL_SEL),
+			NWidget(NWID_VSCROLLBAR, Colours::Brown, WID_TA_RATING_SCROLL),
 		EndContainer(),
+	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown, WID_TA_ACTION_TITLE), SetFill(1, 0), SetResize(1, 0), EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown, WID_TA_COMMAND_LIST),
+		NWidget(NWID_VERTICAL), SetPadding(3, 3, 3, 3),
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_TA_WATCHING_SEL),
+				NWidget(WWT_TEXT, Colours::Brown, WID_TA_WATCHING), SetFill(1, 0), SetResize(1, 0), SetPadding(1, 2, 3, 2), SetStringTip(STR_LOCAL_AUTHORITY_WATCHING), SetTextStyle(TextColour::Yellow),
+			EndContainer(),
+			NWidgetFunction(MakeTownActionButtons),
+		EndContainer(),
+	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown, WID_TA_RULE_TITLE), SetFill(1, 0), SetResize(1, 0), EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown),
+		NWidget(NWID_VERTICAL), SetPadding(3, 3, 3, 3),
+			NWidgetFunction(MakeTownRules),
+		EndContainer(),
+	EndContainer(),
+	NWidget(WWT_PANEL, Colours::Brown, WID_TA_ACTION_INFO), SetMinimalSize(317, 52), SetFill(1, 1), SetResize(1, 1), EndContainer(),
+	NWidget(NWID_HORIZONTAL),
+		NWidget(WWT_PUSHTXTBTN, Colours::Brown, WID_TA_EXECUTE), SetMinimalSize(317, 12), SetResize(1, 0), SetFill(1, 0), SetStringTip(STR_LOCAL_AUTHORITY_DO_IT_BUTTON, STR_LOCAL_AUTHORITY_DO_IT_TOOLTIP),
 		NWidget(WWT_RESIZEBOX, Colours::Brown),
 	EndContainer()
 };
@@ -86,33 +151,22 @@ static constexpr std::initializer_list<NWidgetPart> _nested_town_authority_widge
 /** Town authority window. */
 struct TownAuthorityWindow : Window {
 private:
+	static constexpr uint MAX_COMPANY_ROWS = 5; ///< How many companies are shown at once. More of them get a scrollbar.
+	static constexpr uint LOW_SCREEN_COMPANY_ROWS = 3; ///< The same on a screen that is too low for the window otherwise.
+
+	/** The pictures of the actions, in the order of #TownAction. */
+	static constexpr ToolbarIcon ACTION_ICONS[] = {
+		ToolbarIcon::Ad1, ToolbarIcon::Ad2, ToolbarIcon::Ad3, ToolbarIcon::RoadWorks,
+		ToolbarIcon::Statue, ToolbarIcon::NewHouse, ToolbarIcon::Contract, ToolbarIcon::Envelope,
+	};
+	static_assert(std::size(ACTION_ICONS) == TOWN_ACTION_COUNT);
+
 	Town *town = nullptr; ///< Town being displayed.
-	int sel_index = -1; ///< Currently selected town action, \c 0 to \c TACT_COUNT-1, \c -1 means no action selected.
-	TownActions displayed_actions{}; ///< Actions currently displayed
-	uint displayed_action_row_count = 0;
-
-	Dimension icon_size{}; ///< Dimensions of company icon
-	Dimension exclusive_size{}; ///< Dimensions of exclusive icon
-
-	/**
-	 * Get the position of the Nth set bit.
-	 *
-	 * If there is no Nth bit set return -1
-	 *
-	 * @param bits The value to search in
-	 * @param n The Nth set bit from which we want to know the position
-	 * @return The position of the Nth set bit
-	 */
-	static int GetNthSetBit(uint32_t bits, int n)
-	{
-		if (n >= 0) {
-			for (uint i : SetBitIterator(bits)) {
-				n--;
-				if (n < 0) return i;
-			}
-		}
-		return -1;
-	}
+	std::optional<TownAction> chosen = std::nullopt; ///< The action whose description is shown, if there is one.
+	std::optional<TownAction> hovered = std::nullopt; ///< The action that the mouse is on, if there is one.
+	std::vector<CompanyID> companies{}; ///< The companies that the town has an opinion of, the best rated first.
+	uint company_rows = 0; ///< For how many companies the window has room as it is now.
+	Scrollbar *vscroll = nullptr; ///< Scrollbar of the companies.
 
 	static bool ChangeSettingsDisabled()
 	{
@@ -120,56 +174,158 @@ private:
 				!(_local_company != COMPANY_SPECTATOR && _settings_game.difficulty.override_town_settings_in_multiplayer);
 	}
 
-	static const uint SETTING_OVERRIDE_COUNT = 6;
-
-	inline void UpdateActionMask(bool update_window)
+	/**
+	 * Do the settings of the game allow an action at all? What they forbid is not in the list.
+	 * @param action The action.
+	 * @return \c true if they do.
+	 */
+	static bool IsAllowedInGame(TownAction action)
 	{
-		const TownActions old_buttons = this->displayed_actions;
-		const uint old_row_count = this->displayed_action_row_count;
-		this->displayed_actions = GetMaskOfTownActions(_local_company, this->town);
-		this->displayed_action_row_count = std::max<uint>(old_row_count, 1 + SETTING_OVERRIDE_COUNT + std::max<uint>(CountBits(this->displayed_actions), 4)); // 1 for title row
-
-		if (update_window) {
-			if (old_row_count != this->displayed_action_row_count) {
-				this->ReInit(0, GetCharacterHeight(FontSize::Normal), false);
-			} else if (old_buttons != this->displayed_actions) {
-				this->SetDirty();
-			}
+		switch (action) {
+			case TownAction::RoadRebuild: return _settings_game.economy.fund_roads;
+			case TownAction::FundBuildings: return _settings_game.economy.fund_buildings;
+			case TownAction::BuyRights: return _settings_game.economy.exclusive_rights;
+			case TownAction::Bribe: return _settings_game.economy.bribe;
+			default: return true;
 		}
 	}
+
+	/**
+	 * Get the price of an action.
+	 * @param action The action.
+	 * @return The price at present.
+	 */
+	static Money GetPrice(TownAction action)
+	{
+		return _price[Price::TownAction] * GetTownActionCost(action) >> 8;
+	}
+
+	/**
+	 * Can the player do something for the town now?
+	 * @param action The action.
+	 * @return \c true if the town accepts it from this company, and the company can pay for it.
+	 */
+	bool IsPossible(TownAction action) const
+	{
+		return Company::IsValidID(_local_company) && GetMaskOfTownActions(_local_company, this->town).Test(action) && GetAvailableMoney(_local_company) >= GetPrice(action);
+	}
+
+	/**
+	 * Has the player done something for the town already that lasts?
+	 * @param action The action.
+	 * @return \c true if the statue stands, or the rights belong to this company.
+	 */
+	bool IsDone(TownAction action) const
+	{
+		if (!Company::IsValidID(_local_company)) return false;
+		if (action == TownAction::BuildStatue) return this->town->statues.Test(_local_company);
+		return action == TownAction::BuyRights && this->town->exclusive_counter != 0 && this->town->exclusivity == _local_company;
+	}
+
+	/**
+	 * Get the action of a button.
+	 * @param widget The widget.
+	 * @return The action, or \c std::nullopt if it is another widget.
+	 */
+	static std::optional<TownAction> GetAction(WidgetID widget)
+	{
+		if (!IsInsideMM(widget, WID_TA_ACTION_BEGIN, WID_TA_ACTION_LAST + 1)) return std::nullopt;
+		return static_cast<TownAction>(widget - WID_TA_ACTION_BEGIN);
+	}
+
+	/**
+	 * Get the rule of a row.
+	 * @param widget The widget, either the name of the rule or its menu.
+	 * @return The rule, or \c std::nullopt if it is another widget.
+	 */
+	static std::optional<TownSettingOverrideFlags> GetRule(WidgetID widget)
+	{
+		for (WidgetID begin : {WID_TA_RULE_NAME_BEGIN, WID_TA_RULE_BEGIN}) {
+			if (IsInsideBS(widget, begin, TOWN_RULE_COUNT)) return static_cast<TownSettingOverrideFlags>(widget - begin);
+		}
+		return std::nullopt;
+	}
+
+	/** Put the companies in order. */
+	void UpdateCompanies()
+	{
+		this->companies.clear();
+		for (const Company *c : Company::Iterate()) {
+			if (this->town->have_ratings.Test(c->index) || this->town->exclusivity == c->index) this->companies.push_back(c->index);
+		}
+		std::ranges::stable_sort(this->companies, std::greater<>{}, [this](CompanyID c) { return this->town->ratings[c]; });
+		if (this->vscroll != nullptr) this->vscroll->SetCount(this->companies.size());
+	}
+
+	/**
+	 * Get for how many companies there is room now.
+	 * @return The number of rows.
+	 */
+	uint GetCompanyRows() const
+	{
+		return static_cast<uint>(std::min<size_t>(this->companies.size(), _screen.height < ScaleGUITrad(560) ? LOW_SCREEN_COMPANY_ROWS : MAX_COMPANY_ROWS));
+	}
+
+	/**
+	 * Show the parts of the window that are needed now.
+	 * @return \c true if there are others than before.
+	 */
+	bool UpdateParts()
+	{
+		bool changed = this->GetWidget<NWidgetStacked>(WID_TA_RATING_SCROLL_SEL)->SetDisplayedPlane(this->companies.size() > this->GetCompanyRows() ? 0 : SZSP_NONE);
+		changed |= this->GetWidget<NWidgetStacked>(WID_TA_WATCHING_SEL)->SetDisplayedPlane(Company::IsValidID(_local_company) ? SZSP_NONE : 0);
+		for (TownAction action : EnumRange(TownAction::End)) {
+			changed |= this->GetWidget<NWidgetStacked>(WID_TA_ACTION_SEL_BEGIN + to_underlying(action))->SetDisplayedPlane(IsAllowedInGame(action) ? 0 : SZSP_NONE);
+		}
+		return changed;
+	}
+
+	/**
+	 * Get the height of a row in the list of companies.
+	 * @return The height in pixels.
+	 */
+	static uint GetCompanyRowHeight()
+	{
+		return std::max({static_cast<uint>(GetCharacterHeight(FontSize::Normal)), GetSpriteSize(SPR_COMPANY_ICON).height, GetSpriteSize(SPR_EXCLUSIVE_TRANSPORT).height, GetSpriteSize(SPR_TOWN_RATING_GOOD).height}) + WidgetDimensions::scaled.vsep_normal;
+	}
+
+	/**
+	 * Get the size of the picture beside the words that say that there is no company.
+	 * @return Width and height in pixels.
+	 */
+	static uint GetEmptyPictureSize() { return ScaleGUITrad(24); }
 
 public:
 	TownAuthorityWindow(WindowDesc &desc, WindowNumber window_number) : Window(desc)
 	{
 		this->town = Town::Get(window_number);
-		this->UpdateActionMask(false);
-		this->InitNested(window_number);
+		this->CreateNestedTree();
+		this->vscroll = this->GetScrollbar(WID_TA_RATING_SCROLL);
+		this->FinishInitNested(window_number);
 	}
 
 	void OnInit() override
 	{
-		this->icon_size      = GetSpriteSize(SPR_COMPANY_ICON);
-		this->exclusive_size = GetSpriteSize(SPR_EXCLUSIVE_TRANSPORT);
+		this->UpdateCompanies();
+		this->UpdateParts();
+		this->company_rows = this->GetCompanyRows();
+		this->vscroll->SetCapacity(this->company_rows);
 	}
 
 	void OnPaint() override
 	{
-		this->UpdateActionMask(true);
-
-		if (this->sel_index != -1 && this->sel_index < 0x100 && !HasBit(this->displayed_actions.base(), this->sel_index)) {
-			this->sel_index = -1;
-		}
+		this->UpdateCompanies();
+		if (!this->IsShaded() && (this->UpdateParts() || this->company_rows != this->GetCompanyRows())) this->ReInit();
 
 		this->SetWidgetLoweredState(WID_TA_ZONE_BUTTON, this->town->show_zone);
-		this->SetWidgetDisabledState(WID_TA_EXECUTE, this->sel_index == -1 || this->sel_index >= 0x100);
-		this->SetWidgetDisabledState(WID_TA_SETTING, ChangeSettingsDisabled());
-		this->GetWidget<NWidgetStacked>(WID_TA_BTN_SEL)->SetDisplayedPlane(this->sel_index >= 0x100 ? 1 : 0);
+		for (TownAction action : EnumRange(TownAction::End)) this->SetWidgetLoweredState(WID_TA_ACTION_BEGIN + to_underlying(action), this->chosen == action);
+		for (WidgetID i = 0; i < TOWN_RULE_COUNT; i++) this->SetWidgetDisabledState(WID_TA_RULE_BEGIN + i, ChangeSettingsDisabled());
+		this->SetWidgetDisabledState(WID_TA_EXECUTE, !this->chosen.has_value() || !this->IsPossible(*this->chosen));
 
 		this->DrawWidgets();
-		if (!this->IsShaded()) this->DrawRatings();
 	}
 
-	StringID GetRatingString(int rating) const
+	static StringID GetRatingString(int rating)
 	{
 		if (rating > RATING_EXCELLENT) return STR_CARGO_RATING_OUTSTANDING;
 		if (rating > RATING_VERYGOOD)  return STR_CARGO_RATING_EXCELLENT;
@@ -181,42 +337,36 @@ public:
 		return STR_CARGO_RATING_APPALLING;
 	}
 
-	/** Draw the contents of the ratings panel. May request a resize of the window if the contents does not fit. */
-	void DrawRatings()
+	/**
+	 * Get the face that shows a rating, as in the list of towns.
+	 * @param rating The rating.
+	 * @return The picture.
+	 */
+	static SpriteID GetRatingFace(int rating)
 	{
-		Rect r = this->GetWidget<NWidgetBase>(WID_TA_RATING_INFO)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
+		if (rating > RATING_GOOD) return SPR_TOWN_RATING_GOOD;
+		return rating > RATING_VERYPOOR ? SPR_TOWN_RATING_MEDIOCRE : SPR_TOWN_RATING_APPALLING;
+	}
 
-		int text_y_offset      = (this->resize.step_height - GetCharacterHeight(FontSize::Normal)) / 2;
-		int icon_y_offset      = (this->resize.step_height - this->icon_size.height) / 2;
-		int exclusive_y_offset = (this->resize.step_height - this->exclusive_size.height) / 2;
-
-		DrawString(r.left, r.right, r.top + text_y_offset, STR_LOCAL_AUTHORITY_COMPANY_RATINGS);
-		r.top += this->resize.step_height;
-
-		bool rtl = _current_text_dir == TD_RTL;
-		Rect icon      = r.WithWidth(this->icon_size.width, rtl);
-		Rect exclusive = r.Indent(this->icon_size.width + WidgetDimensions::scaled.hsep_normal, rtl).WithWidth(this->exclusive_size.width, rtl);
-		Rect text      = r.Indent(this->icon_size.width + WidgetDimensions::scaled.hsep_normal + this->exclusive_size.width + WidgetDimensions::scaled.hsep_normal, rtl);
-
-		/* Draw list of companies */
-		for (const Company *c : Company::Iterate()) {
-			if ((this->town->have_ratings.Test(c->index) || this->town->exclusivity == c->index)) {
-				DrawCompanyIcon(c->index, icon.left, text.top + icon_y_offset);
-
-				if (this->town->exclusivity == c->index) {
-					DrawSprite(SPR_EXCLUSIVE_TRANSPORT, GetCompanyPalette(c->index), exclusive.left, text.top + exclusive_y_offset);
-				}
-
-				int rating = this->town->ratings[c->index];
-				DrawString(text.left, text.right, text.top + text_y_offset, GetString(STR_LOCAL_AUTHORITY_COMPANY_RATING, c->index, c->index, GetRatingString(rating)));
-				text.top += this->resize.step_height;
+	/**
+	 * Get what a rule says now.
+	 * @param rule The rule.
+	 * @return The text.
+	 */
+	std::string GetRuleValue(TownSettingOverrideFlags rule) const
+	{
+		auto on_off = [](bool on) { return GetString(on ? STR_CONFIG_SETTING_ON : STR_CONFIG_SETTING_OFF); };
+		switch (rule) {
+			case TSOF_OVERRIDE_BUILD_ROADS: return on_off(this->town->GetAllowBuildRoads());
+			case TSOF_OVERRIDE_BUILD_LEVEL_CROSSINGS: return on_off(this->town->GetAllowBuildLevelCrossings());
+			case TSOF_OVERRIDE_BUILD_TUNNELS: return GetString(STR_CONFIG_SETTING_TOWN_TUNNELS_FORBIDDEN + this->town->GetBuildTunnelMode());
+			case TSOF_OVERRIDE_BUILD_INCLINED_ROADS: {
+				const uint8_t max_slope = this->town->GetBuildMaxRoadSlope();
+				return GetString(STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_VALUE + (max_slope == 0 ? 1 : 0), max_slope);
 			}
-		}
-
-		text.bottom = text.top - 1;
-		if (text.bottom > r.bottom) {
-			/* If the company list is too big to fit, mark ourself dirty and draw again. */
-			ResizeWindow(this, 0, text.bottom - r.bottom, false);
+			case TSOF_OVERRIDE_GROWTH: return GetString(this->town->IsTownGrowthDisabledByOverride() ? STR_CONFIG_SETTING_TOWN_GROWTH_NONE : STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH_ALLOWED);
+			case TSOF_OVERRIDE_BUILD_BRIDGES: return on_off(this->town->GetAllowBuildBridges());
+			default: NOT_REACHED();
 		}
 	}
 
@@ -224,209 +374,324 @@ public:
 	{
 		if (widget == WID_TA_CAPTION) return GetString(STR_LOCAL_AUTHORITY_CAPTION, this->window_number);
 
-		if (widget == WID_TA_SETTING) {
-			if (this->sel_index >= 0x100 && this->sel_index < (int)(0x100 + SETTING_OVERRIDE_COUNT)) {
-				if (!HasBit(this->town->override_flags, this->sel_index - 0x100)) {
-					return GetString(STR_COLOUR_DEFAULT);
-				} else {
-					int idx = this->sel_index - 0x100;
-					switch (idx) {
-						case TSOF_OVERRIDE_BUILD_ROADS:
-						case TSOF_OVERRIDE_BUILD_LEVEL_CROSSINGS:
-						case TSOF_OVERRIDE_BUILD_BRIDGES:
-							return GetString(HasBit(this->town->override_values, idx) ? STR_CONFIG_SETTING_ON : STR_CONFIG_SETTING_OFF);
-						case TSOF_OVERRIDE_BUILD_TUNNELS:
-							return GetString(STR_CONFIG_SETTING_TOWN_TUNNELS_FORBIDDEN + this->town->build_tunnels);
-						case TSOF_OVERRIDE_BUILD_INCLINED_ROADS:
-							return GetString(STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_VALUE + ((this->town->max_road_slope == 0) ? 1 : 0), this->town->max_road_slope);
-						case TSOF_OVERRIDE_GROWTH:
-							return GetString(HasBit(this->town->override_values, idx) ? STR_CONFIG_SETTING_ON : STR_CONFIG_SETTING_TOWN_GROWTH_NONE);
-					}
-				}
-			}
-			return {};
+		if (IsInsideMM(widget, WID_TA_RULE_BEGIN, WID_TA_RULE_LAST + 1)) {
+			const TownSettingOverrideFlags rule = *GetRule(widget);
+			std::string value = this->GetRuleValue(rule);
+			return HasBit(this->town->override_flags, rule) ? value : GetString(STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_DEFAULT, STR_JUST_RAW_STRING, std::move(value));
 		}
 
 		return this->Window::GetWidgetString(widget, stringid);
 	}
 
-	std::pair<std::string, TextColour> PrepareActionInfoString(int action_index) const
+	/**
+	 * Get what is written about an action: what it does, and its price.
+	 * @param action The action.
+	 * @return The text.
+	 */
+	static std::string GetDescription(TownAction action)
 	{
-		TextColour colour = TextColour::FromString;
-		std::string text;
-		if (action_index >= 0x100) {
-			StringID param = STR_NULL;
-			switch (action_index - 0x100) {
-				case TSOF_OVERRIDE_BUILD_ROADS:
-					param = STR_CONFIG_SETTING_ALLOW_TOWN_ROADS_HELPTEXT;
-					break;
-				case TSOF_OVERRIDE_BUILD_LEVEL_CROSSINGS:
-					param = STR_CONFIG_SETTING_ALLOW_TOWN_LEVEL_CROSSINGS_HELPTEXT;
-					break;
-				case TSOF_OVERRIDE_BUILD_TUNNELS:
-					param = STR_CONFIG_SETTING_TOWN_TUNNELS_HELPTEXT;
-					break;
-				case TSOF_OVERRIDE_BUILD_INCLINED_ROADS:
-					param = STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_HELPTEXT;
-					break;
-				case TSOF_OVERRIDE_GROWTH:
-					param = STR_CONFIG_SETTING_TOWN_GROWTH_HELPTEXT;
-					break;
-				case TSOF_OVERRIDE_BUILD_BRIDGES:
-					param = STR_CONFIG_SETTING_ALLOW_TOWN_BRIDGES_HELPTEXT;
-					break;
+		StringID str = STR_NULL;
+		switch (action) {
+			case TownAction::AdvertiseSmall: str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_SMALL_ADVERTISING; break;
+			case TownAction::AdvertiseMedium: str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_MEDIUM_ADVERTISING; break;
+			case TownAction::AdvertiseLarge: str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_LARGE_ADVERTISING; break;
+			case TownAction::RoadRebuild: str = EconTime::UsingWallclockUnits() ? STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_ROAD_RECONSTRUCTION_MINUTES : STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_ROAD_RECONSTRUCTION_MONTHS; break;
+			case TownAction::BuildStatue: str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_STATUE_OF_COMPANY; break;
+			case TownAction::FundBuildings: str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_NEW_BUILDINGS; break;
+			case TownAction::BuyRights: str = EconTime::UsingWallclockUnits() ? STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_EXCLUSIVE_TRANSPORT_MINUTES : STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_EXCLUSIVE_TRANSPORT_MONTHS; break;
+			case TownAction::Bribe: str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_BRIBE; break;
+			default: NOT_REACHED();
+		}
+		return GetString(str, GetPrice(action));
+	}
+
+	/**
+	 * Draw one of the headings.
+	 * @param r The place.
+	 * @param str The text.
+	 */
+	static void DrawTitle(const Rect &r, StringID str)
+	{
+		if (HasLightLook()) DrawHeadingGround(r, Colours::Brown, Shade::Normal);
+		DrawString(r.Shrink(WidgetDimensions::scaled.framerect).CentreToHeight(GetCharacterHeight(FontSize::Normal)), str);
+	}
+
+	/**
+	 * Draw the companies with their ratings, or say that there is none.
+	 * @param r The place.
+	 */
+	void DrawCompanies(const Rect &r) const
+	{
+		const bool rtl = _current_text_dir == TD_RTL;
+		const int gap = WidgetDimensions::scaled.hsep_normal;
+		Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
+
+		if (this->companies.empty()) {
+			const Rect place = ir.WithWidth(GetEmptyPictureSize(), rtl);
+			if (const SpriteID picture = GetSharpIcon(ToolbarIcon::Company, GetEmptyPictureSize()); picture != 0) {
+				DrawSpriteIgnorePadding(picture, PAL_NONE, place, {AlignmentH::Centre, AlignmentV::Middle});
+				if (HasLightLook()) DrawLightDisabled(place, Colours::Brown);
 			}
-			text = GetString(STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TEXT, STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_ROADS + action_index - 0x100, param);
-		} else {
-			colour = TextColour::Yellow;
-			StringID str = STR_NULL;
-			switch (action_index) {
-				case 0:
-					str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_SMALL_ADVERTISING;
-					break;
-				case 1:
-					str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_MEDIUM_ADVERTISING;
-					break;
-				case 2:
-					str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_LARGE_ADVERTISING;
-					break;
-				case 3:
-					str = EconTime::UsingWallclockUnits() ? STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_ROAD_RECONSTRUCTION_MINUTES : STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_ROAD_RECONSTRUCTION_MONTHS;
-					break;
-				case 4:
-					str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_STATUE_OF_COMPANY;
-					break;
-				case 5:
-					str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_NEW_BUILDINGS;
-					break;
-				case 6:
-					str = EconTime::UsingWallclockUnits() ? STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_EXCLUSIVE_TRANSPORT_MINUTES : STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_EXCLUSIVE_TRANSPORT_MONTHS;
-					break;
-				case 7:
-					str = STR_LOCAL_AUTHORITY_ACTION_TOOLTIP_BRIBE;
-					break;
-			}
-			text = GetString(str, _price[Price::TownAction] * GetTownActionCost(static_cast<TownAction>(action_index)) >> 8);
+			const int height = GetCharacterHeight(FontSize::Normal);
+			Rect text = ir.Indent(GetEmptyPictureSize() + 2 * gap, rtl).CentreToHeight(2 * height);
+			DrawString(text, STR_LOCAL_AUTHORITY_NO_COMPANY, TextColour::Yellow);
+			text.top += height;
+			DrawString(text, STR_LOCAL_AUTHORITY_NO_COMPANY_HINT, HasLightLook() ? TextColour::Grey : TextColour::Black);
+			return;
 		}
 
-		return { text, colour };
+		const int row_height = GetCompanyRowHeight();
+		const Alignment centre{AlignmentH::Centre, AlignmentV::Middle};
+		const auto [first, last] = this->vscroll->GetVisibleRangeIterators(this->companies);
+		for (auto it = first; it != last; ++it) {
+			const Rect row = ir.WithHeight(row_height);
+			ir.top += row_height;
+			const Company *c = Company::GetIfValid(*it);
+			if (c == nullptr) continue;
+
+			auto draw = [&](Rect &rest, SpriteID sprite, PaletteID pal, bool end) { // At one end of the row, which gets shorter by that.
+				const Dimension d = GetSpriteSize(sprite);
+				DrawSprite(sprite, pal, rest.WithWidth(d.width, end).left, rest.CentreToHeight(d.height).top);
+				rest = rest.Indent(d.width + 2 * gap, end);
+			};
+			Rect rest = row;
+			draw(rest, SPR_COMPANY_ICON, GetCompanyPalette(c->index), rtl);
+			if (this->town->exclusivity == c->index) {
+				if (HasLightLook()) {
+					const int size = GetCharacterHeight(FontSize::Normal) * 4 / 5;
+					DrawGoldenStar(rest.WithWidth(size, rtl).CentreToHeight(size));
+					rest = rest.Indent(size + gap, rtl);
+				} else {
+					draw(rest, SPR_EXCLUSIVE_TRANSPORT, GetCompanyPalette(c->index), rtl);
+				}
+			}
+			const int rating = this->town->ratings[c->index];
+			draw(rest, GetRatingFace(rating), PAL_NONE, !rtl);
+
+			const int text_height = GetCharacterHeight(FontSize::Normal);
+			const std::string word = GetString(GetRatingString(rating));
+			DrawString(rest.CentreToHeight(text_height), word, HasLightLook() ? TextColour::Black : TextColour::Orange, AlignmentH::End);
+			rest = rest.Indent(GetStringBoundingBox(word).width + 2 * gap, !rtl);
+			const TextColour own = HasLightLook() ? TextColour::Black : TextColour::White;
+			DrawString(rest.CentreToHeight(text_height), GetString(STR_COMPANY_NAME_COMPANY_NUM, c->index, c->index), c->index == _local_company ? own : TextColour::Yellow);
+		}
+	}
+
+	/**
+	 * Draw what is on the button of an action: its picture, its name and its price. It turns golden under the mouse, and pale if it is not possible now.
+	 * @param r The place of the button.
+	 * @param action The action.
+	 */
+	void DrawAction(const Rect &r, TownAction action) const
+	{
+		const bool light = HasLightLook();
+		const bool rtl = _current_text_dir == TD_RTL;
+		const bool possible = this->IsPossible(action);
+		const bool hovered = possible && this->hovered == action && this->chosen != action;
+		const Rect button = light ? GetLightButtonRect(this, r) : r.Shrink(WidgetDimensions::scaled.bevel);
+		const int gap = ScaleGUITrad(5);
+
+		if (light && hovered) DrawLightMenuChoice(button);
+
+		const uint size = std::min<uint>(ScaleGUITrad(18), button.Height());
+		if (const SpriteID picture = GetSharpIcon(ACTION_ICONS[to_underlying(action)], size); picture != 0) {
+			DrawSpriteIgnorePadding(picture, PAL_NONE, button.Indent(gap, rtl).WithWidth(size, rtl), {AlignmentH::Centre, AlignmentV::Middle});
+		}
+
+		Rect text = button.Indent(2 * gap + size, rtl).Indent(gap, !rtl);
+		const TextColour colour = light ? TextColour::Black : hovered || this->chosen == action ? TextColour::White : TextColour::Orange;
+		const std::string price = this->IsDone(action) ? GetString(STR_JUST_CHECKMARK) : GetString(STR_JUST_CURRENCY_LONG, GetPrice(action));
+		if (light) {
+			DrawLightText(text, colour, price, {AlignmentH::End, AlignmentV::Middle});
+		} else {
+			DrawString(text.CentreToHeight(GetCharacterHeight(FontSize::Normal)), price, colour, AlignmentH::End);
+		}
+		text = text.Indent(GetStringBoundingBox(price).width + gap, !rtl);
+		const StringID name = STR_LOCAL_AUTHORITY_ACTION_SMALL_ADVERTISING_CAMPAIGN + to_underlying(action);
+		if (light) {
+			DrawLightText(text, colour, GetString(name), {AlignmentH::Start, AlignmentV::Middle});
+		} else {
+			DrawString(text.CentreToHeight(GetCharacterHeight(FontSize::Normal)), name, colour);
+		}
+
+		if (possible) return;
+		if (light) {
+			DrawLightDisabled(button.Shrink(GetLightHairWidth()), Colours::Brown);
+		} else {
+			GfxFillRect(button, GetColourGradient(Colours::Brown, Shade::Darker), FillRectMode::Checker);
+		}
 	}
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
+		if (const std::optional<TownAction> action = GetAction(widget); action.has_value()) {
+			this->DrawAction(r, *action);
+			return;
+		}
+
 		switch (widget) {
-			case WID_TA_ACTION_INFO:
-				if (this->sel_index != -1) {
-					auto [text, colour] = this->PrepareActionInfoString(this->sel_index);
-					DrawStringMultiLine(r.Shrink(WidgetDimensions::scaled.framerect), text, colour);
-				}
-				break;
-			case WID_TA_COMMAND_LIST: {
-				uint buttons = GetMaskOfTownActions(_local_company, this->town).base();
-				Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
-				int y = ir.top;
+			case WID_TA_RATING_TITLE: DrawTitle(r, STR_LOCAL_AUTHORITY_COMPANY_RATINGS); break;
+			case WID_TA_ACTION_TITLE: DrawTitle(r, STR_LOCAL_AUTHORITY_ACTIONS_TITLE); break;
+			case WID_TA_RULE_TITLE: DrawTitle(r, STR_LOCAL_AUTHORITY_RULES_TITLE); break;
+			case WID_TA_RATING_INFO: this->DrawCompanies(r); break;
 
-				DrawString(ir.left, ir.right, y, STR_LOCAL_AUTHORITY_ACTIONS_TITLE);
-				y += GetCharacterHeight(FontSize::Normal);
-
-				for (int i = 0; buttons; i++, buttons >>= 1) {
-					if (buttons & 1) {
-						if (this->sel_index == i) DrawChosenLine(ir.left, ir.right, y);
-						DrawString(ir.left, ir.right, y,
-								STR_LOCAL_AUTHORITY_ACTION_SMALL_ADVERTISING_CAMPAIGN + i, this->sel_index == i ? TextColour::White : TextColour::Orange);
-						y += GetCharacterHeight(FontSize::Normal);
-					}
-				}
-				for (int i = 0; i < (int)SETTING_OVERRIDE_COUNT; i++) {
-					const bool disabled = ChangeSettingsDisabled();
-					const bool selected = (this->sel_index == (0x100 + i));
-					const ExtendedTextColour tc = disabled ? ExtendedTextColour{selected ? TextColour::Silver : TextColour::Grey, ExtendedTextColourFlag::NoShade} : (selected ? TextColour::White : TextColour::Orange);
-					const bool overridden = HasBit(this->town->override_flags, i);
-					if (selected) DrawChosenLine(ir.left, ir.right, y);
-
-					format_buffer buf;
-					auto set_text = [&](StringID str, StringParameter param = {}) {
-						AppendStringInPlace(buf, STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_STR,
-								STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_ROADS + i,
-								overridden ? STR_JUST_STRING1 : STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_DEFAULT,
-								str, std::move(param));
-					};
-
-					switch (i) {
-						case TSOF_OVERRIDE_BUILD_ROADS:
-							set_text(this->town->GetAllowBuildRoads() ? STR_CONFIG_SETTING_ON : STR_CONFIG_SETTING_OFF);
-							break;
-
-						case TSOF_OVERRIDE_BUILD_LEVEL_CROSSINGS:
-							set_text(this->town->GetAllowBuildLevelCrossings() ? STR_CONFIG_SETTING_ON : STR_CONFIG_SETTING_OFF);
-							break;
-
-						case TSOF_OVERRIDE_BUILD_TUNNELS: {
-							TownTunnelMode tunnel_mode = this->town->GetBuildTunnelMode();
-							set_text(STR_CONFIG_SETTING_TOWN_TUNNELS_FORBIDDEN + tunnel_mode);
-							break;
-						}
-
-						case TSOF_OVERRIDE_BUILD_INCLINED_ROADS: {
-							uint8_t max_slope = this->town->GetBuildMaxRoadSlope();
-							set_text(STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_VALUE + ((max_slope == 0) ? 1 : 0), max_slope);
-							break;
-						}
-
-						case TSOF_OVERRIDE_GROWTH:
-							set_text(this->town->IsTownGrowthDisabledByOverride() ? STR_CONFIG_SETTING_TOWN_GROWTH_NONE : STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH_ALLOWED);
-							break;
-
-						case TSOF_OVERRIDE_BUILD_BRIDGES:
-							set_text(this->town->GetAllowBuildBridges() ? STR_CONFIG_SETTING_ON : STR_CONFIG_SETTING_OFF);
-							break;
-					}
-					DrawString(ir.left, ir.right, y, buf, tc);
-					y += GetCharacterHeight(FontSize::Normal);
+			case WID_TA_ACTION_INFO: {
+				const Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
+				if (this->chosen.has_value()) {
+					DrawStringMultiLine(ir, GetDescription(*this->chosen), TextColour::Yellow);
+				} else {
+					DrawStringMultiLine(ir, STR_LOCAL_AUTHORITY_ACTIONS_HINT, HasLightLook() ? TextColour::Grey : TextColour::Black);
 				}
 				break;
 			}
+
+			default: break;
 		}
 	}
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
+		if (const std::optional<TownAction> action = GetAction(widget); action.has_value()) {
+			/* The names and prices of all of them stand below each other. */
+			uint name = 0;
+			uint price = 0;
+			for (TownAction i : EnumRange(TownAction::End)) {
+				name = std::max(name, GetStringBoundingBox(STR_LOCAL_AUTHORITY_ACTION_SMALL_ADVERTISING_CAMPAIGN + to_underlying(i)).width);
+				price = std::max(price, GetStringBoundingBox(GetString(STR_JUST_CURRENCY_LONG, GetPrice(i))).width);
+			}
+			size.width = std::max<uint>(size.width, name + price + ScaleGUITrad(18 + 6 * 5));
+			size.height = std::max<uint>(ScaleGUITrad(39) / 2, GetCharacterHeight(FontSize::Normal) + padding.height);
+			return;
+		}
+
+		if (IsInsideMM(widget, WID_TA_RULE_NAME_BEGIN, WID_TA_RULE_NAME_LAST + 1)) {
+			size.width += WidgetDimensions::scaled.framerect.Horizontal();
+			return;
+		}
+
+		if (IsInsideMM(widget, WID_TA_RULE_BEGIN, WID_TA_RULE_LAST + 1)) {
+			/* All menus are as wide as the widest of what they say most of the time. */
+			for (StringID str : {STR_CONFIG_SETTING_ON, STR_CONFIG_SETTING_OFF, STR_CONFIG_SETTING_TOWN_TUNNELS_FORBIDDEN, STR_CONFIG_SETTING_TOWN_TUNNELS_ALLOWED, STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_ZERO, STR_CONFIG_SETTING_TOWN_GROWTH_NONE, STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH_ALLOWED}) {
+				size.width = std::max(size.width, GetStringBoundingBox(GetString(STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_DEFAULT, str, 0)).width + padding.width);
+			}
+			size.width = std::max(size.width, GetStringBoundingBox(GetString(STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_DEFAULT, STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_VALUE, 8)).width + padding.width);
+			return;
+		}
+
 		switch (widget) {
+			case WID_TA_RATING_TITLE:
+			case WID_TA_ACTION_TITLE:
+			case WID_TA_RULE_TITLE:
+				size.height = GetCharacterHeight(FontSize::Normal) + padding.height;
+				break;
+
+			case WID_TA_RATING_INFO:
+				if (this->companies.empty()) {
+					const uint text = std::max(GetStringBoundingBox(STR_LOCAL_AUTHORITY_NO_COMPANY).width, GetStringBoundingBox(STR_LOCAL_AUTHORITY_NO_COMPANY_HINT).width);
+					size.width = std::max(size.width, text + GetEmptyPictureSize() + 2 * WidgetDimensions::scaled.hsep_normal + padding.width);
+					size.height = std::max<uint>(GetEmptyPictureSize(), 2 * GetCharacterHeight(FontSize::Normal)) + WidgetDimensions::scaled.vsep_wide + padding.height;
+				} else {
+					size.height = this->GetCompanyRows() * GetCompanyRowHeight() + padding.height;
+				}
+				break;
+
 			case WID_TA_ACTION_INFO: {
 				assert(size.width > padding.width && size.height > padding.height);
 				Dimension d = {0, 0};
-				for (TownAction i : EnumRange(TownAction::End)) {
-					auto [text, _] = this->PrepareActionInfoString(to_underlying(i));
-					d = maxdim(d, GetStringMultiLineBoundingBox(text, size));
-				}
-				for (int i = TSOF_OVERRIDE_BEGIN; i < TSOF_OVERRIDE_END; i++) {
-					auto [text, _] = this->PrepareActionInfoString(i + 0x100);
-					d = maxdim(d, GetStringMultiLineBoundingBox(text, size));
-				}
+				for (TownAction i : EnumRange(TownAction::End)) d = maxdim(d, GetStringMultiLineBoundingBox(GetDescription(i), size));
 				d.width += padding.width;
 				d.height += padding.height;
 				size = maxdim(size, d);
 				break;
 			}
+		}
+	}
 
-			case WID_TA_COMMAND_LIST:
-				size.height = this->displayed_action_row_count * GetCharacterHeight(FontSize::Normal) + padding.height;
-				size.width = GetStringBoundingBox(STR_LOCAL_AUTHORITY_ACTIONS_TITLE).width;
-				for (TownAction i : EnumRange(TownAction::End)) {
-					size.width = std::max(size.width, GetStringBoundingBox(STR_LOCAL_AUTHORITY_ACTION_SMALL_ADVERTISING_CAMPAIGN + to_underlying(i)).width + padding.width);
+	void OnMouseOver([[maybe_unused]] Point pt, WidgetID widget) override
+	{
+		const std::optional<TownAction> now = GetAction(widget);
+		if (now == this->hovered) return;
+		for (const std::optional<TownAction> &action : {this->hovered, now}) {
+			if (action.has_value()) this->SetWidgetDirty(WID_TA_ACTION_BEGIN + to_underlying(*action));
+		}
+		this->hovered = now;
+	}
+
+	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
+	{
+		static constexpr StringID texts[] = {
+			STR_CONFIG_SETTING_ALLOW_TOWN_ROADS_HELPTEXT,
+			STR_CONFIG_SETTING_ALLOW_TOWN_LEVEL_CROSSINGS_HELPTEXT,
+			STR_CONFIG_SETTING_TOWN_TUNNELS_HELPTEXT,
+			STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_HELPTEXT,
+			STR_CONFIG_SETTING_TOWN_GROWTH_HELPTEXT,
+			STR_CONFIG_SETTING_ALLOW_TOWN_BRIDGES_HELPTEXT,
+		};
+		static_assert(std::size(texts) == TOWN_RULE_COUNT);
+
+		const std::optional<TownSettingOverrideFlags> rule = GetRule(widget);
+		if (!rule.has_value()) return false;
+		GuiShowTooltips(this, GetEncodedString(STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TEXT, STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_ROADS + *rule, texts[*rule]), close_cond);
+		return true;
+	}
+
+	/**
+	 * Open the menu of a rule.
+	 * @param rule The rule.
+	 */
+	void ShowRuleMenu(TownSettingOverrideFlags rule)
+	{
+		const WidgetID widget = WID_TA_RULE_BEGIN + rule;
+		const bool overridden = HasBit(this->town->override_flags, rule);
+		const int on_off = overridden ? (HasBit(this->town->override_values, rule) ? 2 : 1) : 0;
+		switch (rule) {
+			case TSOF_OVERRIDE_BUILD_ROADS:
+			case TSOF_OVERRIDE_BUILD_LEVEL_CROSSINGS:
+			case TSOF_OVERRIDE_BUILD_BRIDGES: {
+				static constexpr StringID names[] = {STR_COLOUR_DEFAULT, STR_CONFIG_SETTING_OFF, STR_CONFIG_SETTING_ON};
+				ShowDropDownMenu(this, names, on_off, widget, 0, 0);
+				break;
+			}
+			case TSOF_OVERRIDE_BUILD_TUNNELS: {
+				static constexpr StringID names[] = {STR_COLOUR_DEFAULT, STR_CONFIG_SETTING_TOWN_TUNNELS_FORBIDDEN, STR_CONFIG_SETTING_TOWN_TUNNELS_ALLOWED_OBSTRUCTION, STR_CONFIG_SETTING_TOWN_TUNNELS_ALLOWED};
+				ShowDropDownMenu(this, names, overridden ? this->town->build_tunnels + 1 : 0, widget, 0, 0);
+				break;
+			}
+			case TSOF_OVERRIDE_BUILD_INCLINED_ROADS: {
+				DropDownList dlist;
+				dlist.push_back(MakeDropDownListStringItem(STR_COLOUR_DEFAULT, 0, false));
+				dlist.push_back(MakeDropDownListStringItem(STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_ZERO, 1, false));
+				for (int i = 1; i <= 8; i++) {
+					dlist.push_back(MakeDropDownListStringItem(GetString(STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_VALUE, i), i + 1, false));
 				}
-				size.width += padding.width;
+				ShowDropDownList(this, std::move(dlist), overridden ? this->town->max_road_slope + 1 : 0, widget);
 				break;
-
-			case WID_TA_RATING_INFO:
-				fill.height = resize.height = std::max({this->icon_size.height + WidgetDimensions::scaled.vsep_normal, this->exclusive_size.height + WidgetDimensions::scaled.vsep_normal, (uint)GetCharacterHeight(FontSize::Normal)});
-				size.height = 9 * resize.height + padding.height;
+			}
+			case TSOF_OVERRIDE_GROWTH: {
+				static constexpr StringID names[] = {STR_COLOUR_DEFAULT, STR_CONFIG_SETTING_TOWN_GROWTH_NONE, STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH_ALLOWED};
+				ShowDropDownMenu(this, names, on_off, widget, 0, 0);
 				break;
+			}
+			default: NOT_REACHED();
 		}
 	}
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
+		if (const std::optional<TownAction> action = GetAction(widget); action.has_value()) {
+			/* What is not possible now can be read about nevertheless. */
+			this->chosen = *action;
+			this->SetDirty();
+			SndClickBeep();
+			if (click_count == 1 || !this->IsPossible(*action)) return;
+			widget = WID_TA_EXECUTE; // A double click does it.
+		}
+
+		if (IsInsideMM(widget, WID_TA_RULE_BEGIN, WID_TA_RULE_LAST + 1)) {
+			this->ShowRuleMenu(*GetRule(widget));
+			return;
+		}
+
 		switch (widget) {
 			case WID_TA_ZONE_BUTTON: {
 				bool new_show_state = !this->town->show_zone;
@@ -442,99 +707,24 @@ public:
 				break;
 			}
 
-			case WID_TA_COMMAND_LIST: {
-				int y = this->GetRowFromWidget(pt.y, WID_TA_COMMAND_LIST, 1, GetCharacterHeight(FontSize::Normal));
-				if (!IsInsideMM(y, 0, this->displayed_action_row_count)) return;
-
-				const uint setting_override_offset = 32 - SETTING_OVERRIDE_COUNT;
-
-				y = GetNthSetBit(GetMaskOfTownActions(_local_company, this->town).base() | (UINT32_MAX << setting_override_offset), y - 1);
-				if (y >= (int)setting_override_offset) {
-					this->sel_index = y + 0x100 - setting_override_offset;
-					this->SetDirty();
-					break;
-				} else if (y >= 0) {
-					this->sel_index = y;
-					this->SetDirty();
-				}
-				/* When double-clicking, continue */
-				if (click_count == 1 || y < 0) break;
-				[[fallthrough]];
-			}
-
 			case WID_TA_EXECUTE:
-				Command<Commands::TownAction>::Post(STR_ERROR_CAN_T_DO_THIS, this->town->xy, static_cast<TownID>(this->window_number), static_cast<TownAction>(this->sel_index));
+				if (!this->chosen.has_value()) break;
+				Command<Commands::TownAction>::Post(STR_ERROR_CAN_T_DO_THIS, this->town->xy, static_cast<TownID>(this->window_number), *this->chosen);
 				break;
-
-			case WID_TA_SETTING: {
-				uint8_t idx = this->sel_index - 0x100;
-				switch (idx) {
-					case TSOF_OVERRIDE_BUILD_ROADS:
-					case TSOF_OVERRIDE_BUILD_LEVEL_CROSSINGS:
-					case TSOF_OVERRIDE_BUILD_BRIDGES: {
-						int value = HasBit(this->town->override_flags, idx) ? (HasBit(this->town->override_values, idx) ? 2 : 1) : 0;
-						const StringID names[] = {
-							STR_COLOUR_DEFAULT,
-							STR_CONFIG_SETTING_OFF,
-							STR_CONFIG_SETTING_ON,
-						};
-						ShowDropDownMenu(this, names, value, WID_TA_SETTING, 0, 0);
-						break;
-					}
-					case TSOF_OVERRIDE_BUILD_TUNNELS: {
-						const StringID names[] = {
-							STR_COLOUR_DEFAULT,
-							STR_CONFIG_SETTING_TOWN_TUNNELS_FORBIDDEN,
-							STR_CONFIG_SETTING_TOWN_TUNNELS_ALLOWED_OBSTRUCTION,
-							STR_CONFIG_SETTING_TOWN_TUNNELS_ALLOWED,
-						};
-						ShowDropDownMenu(this, names, HasBit(this->town->override_flags, idx) ? this->town->build_tunnels + 1 : 0, WID_TA_SETTING, 0, 0);
-						break;
-					}
-					case TSOF_OVERRIDE_BUILD_INCLINED_ROADS: {
-						DropDownList dlist;
-						dlist.push_back(MakeDropDownListStringItem(STR_COLOUR_DEFAULT, 0, false));
-						dlist.push_back(MakeDropDownListStringItem(STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_ZERO, 1, false));
-						for (int i = 1; i <= 8; i++) {
-							dlist.push_back(MakeDropDownListStringItem(GetString(STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_VALUE, i), i + 1, false));
-						}
-						ShowDropDownList(this, std::move(dlist), HasBit(this->town->override_flags, idx) ? this->town->max_road_slope + 1 : 0, WID_TA_SETTING);
-						break;
-					}
-					case TSOF_OVERRIDE_GROWTH: {
-						int value = HasBit(this->town->override_flags, idx) ? (HasBit(this->town->override_values, idx) ? 2 : 1) : 0;
-						const StringID names[] = {
-							STR_COLOUR_DEFAULT,
-							STR_CONFIG_SETTING_TOWN_GROWTH_NONE,
-							STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH_ALLOWED,
-						};
-						ShowDropDownMenu(this, names, value, WID_TA_SETTING, 0, 0);
-						break;
-					}
-				}
-				break;
-			}
 		}
 	}
 
-
-	virtual void OnDropdownSelect(WidgetID widget, int index, int) override
+	void OnDropdownSelect(WidgetID widget, int index, int) override
 	{
-		switch (widget) {
-			case WID_TA_SETTING: {
-				if (index < 0) break;
-				auto payload = CmdPayload<Commands::TownSettingOverride>::Make(this->window_number, static_cast<TownSettingOverrideFlags>(this->sel_index - 0x100), index > 0, (index > 0) ? index - 1 : 0);
-				if (IsNonAdminNetworkClient()) {
-					DoCommandP<Commands::TownSettingOverrideNonAdmin>(payload, STR_ERROR_CAN_T_DO_THIS);
-				} else {
-					DoCommandP<Commands::TownSettingOverride>(payload, STR_ERROR_CAN_T_DO_THIS);
-				}
-				break;
-			}
+		const std::optional<TownSettingOverrideFlags> rule = GetRule(widget);
+		if (!rule.has_value() || index < 0) return;
 
-			default: NOT_REACHED();
+		auto payload = CmdPayload<Commands::TownSettingOverride>::Make(this->window_number, *rule, index > 0, (index > 0) ? index - 1 : 0);
+		if (IsNonAdminNetworkClient()) {
+			DoCommandP<Commands::TownSettingOverrideNonAdmin>(payload, STR_ERROR_CAN_T_DO_THIS);
+		} else {
+			DoCommandP<Commands::TownSettingOverride>(payload, STR_ERROR_CAN_T_DO_THIS);
 		}
-
 		this->SetDirty();
 	}
 
@@ -551,7 +741,7 @@ static WindowDesc _town_authority_desc(__FILE__, __LINE__,
 	_nested_town_authority_widgets
 );
 
-static void ShowTownAuthorityWindow(uint town)
+void ShowTownAuthorityWindow(uint town)
 {
 	AllocateWindowDescFront<TownAuthorityWindow>(_town_authority_desc, town);
 }
@@ -2125,7 +2315,7 @@ public:
 			SetTileSelectSize(1, 1);
 			ResetObjectToPlace();
 		} else {
-			SetObjectToPlaceWnd(SPR_CURSOR_TOWN, PAL_NONE, HT_RECT | HT_DIAGONAL, this);
+			SetObjectToPlaceWnd(GetButtonPicture(ToolbarIcon::House, SPR_CURSOR_TOWN), PAL_NONE, HT_RECT | HT_DIAGONAL, this);
 			if (spec->building_flags.Test(BuildingFlag::Size2x2)) {
 				SetTileSelectSize(2, 2);
 			} else if (spec->building_flags.Test(BuildingFlag::Size2x1)) {

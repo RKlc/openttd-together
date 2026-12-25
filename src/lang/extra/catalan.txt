@@ -131,3 +131,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subàrtic
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}País de les joguines
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Normes per a aquesta població:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Encara no hi ha cap companyia de transports en aquesta població.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Qui construeixi una estació aquí hi apareix amb la seva valoració.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Feu clic en una acció per llegir què fa.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Només esteu mirant. Aquí només pot actuar una companyia.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Transparent
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Mostra el mapa en aquest estat. La tecla X canvia de l'un a l'altre, i cadascun recorda les seves pròpies opcions
+STR_TRANSPARENCY_LOOK_SOLID                                     :opacitat
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :transparència
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :invisibilitat
+STR_TRANSPARENCY_SIGNS                                          :Senyals
+STR_TRANSPARENCY_TREES                                          :Arbres
+STR_TRANSPARENCY_HOUSES                                         :Cases
+STR_TRANSPARENCY_INDUSTRIES                                     :Indústries
+STR_TRANSPARENCY_BUILDINGS                                      :Estacions, cotxeres i punts de pas
+STR_TRANSPARENCY_BRIDGES                                        :Ponts
+STR_TRANSPARENCY_STRUCTURES                                     :Fars, antenes i altres objectes
+STR_TRANSPARENCY_CATENARY                                       :Catenària
+STR_TRANSPARENCY_LOADING                                        :Càrrega, despeses i ingressos sobre el mapa
+STR_TRANSPARENCY_TUNNELS                                        :Vehicles en túnels

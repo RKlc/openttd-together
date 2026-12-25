@@ -123,14 +123,14 @@ static bool OpenTestWindow(std::string_view wanted, uint number)
 		{"ship", [&]() { with(VehicleType::Ship, [](const Vehicle *v) { ShowVehicleViewWindow(v); }); }}, {"plane", [&]() { with(VehicleType::Aircraft, [](const Vehicle *v) { ShowVehicleViewWindow(v); }); }},
 		{"orders", [&]() { with(VehicleType::Train, [](const Vehicle *v) { ShowOrdersWindow(v); }); }}, {"orders-road", [&]() { with(VehicleType::Road, [](const Vehicle *v) { ShowOrdersWindow(v); }); }},
 		{"timetable", [&]() { with(VehicleType::Train, [](const Vehicle *v) { ShowTimetableWindow(v); }); }}, {"dispatch", [&]() { with(VehicleType::Train, [](const Vehicle *v) { ShowSchdispatchWindow(v); }); }},
-		{"refit", [&]() { with(VehicleType::Train, [](const Vehicle *v) { ShowVehicleRefitWindow(v, INVALID_VEH_ORDER_ID, nullptr); }); }}, {"tariff", [&]() { with(VehicleType::Train, [](const Vehicle *v) { if (v->orders != nullptr) ShowScheduleTariff(*v->orders); }); }},
+		{"refit", [&]() { with(VehicleType::Train, [](const Vehicle *v) { ShowVehicleRefitWindow(v, INVALID_VEH_ORDER_ID, nullptr); }); }}, {"tariff-company", [&]() { ShowPassengerTariff(company, VehicleID::Invalid()); }}, {"tariff", [&]() { with(VehicleType::Train, [](const Vehicle *v) { if (v->orders != nullptr) ShowScheduleTariff(*v->orders); }); }},
 		{"depot-train", [&]() { depot(VehicleType::Train); }}, {"depot-road", [&]() { depot(VehicleType::Road); }}, {"depot-ship", [&]() { depot(VehicleType::Ship); }}, {"depot-air", [&]() { depot(VehicleType::Aircraft); }},
 		{"buy-train", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Train); }}, {"buy-road", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Road); }},
 		{"buy-ship", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Ship); }}, {"buy-air", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Aircraft); }},
 		{"replace", [&]() { ShowReplaceGroupVehicleWindow(DEFAULT_GROUP, VehicleType::Train); }}, {"templates", [&]() { ShowTemplateReplaceWindow(); }}, {"slots", [&]() { ShowTraceRestrictSlotWindow(company, VehicleType::Train); }},
 		{"counters", [&]() { ShowTraceRestrictCounterWindow(company); }}, {"order-lists", [&]() { ShowOrderListManager(); }},
 		{"station", [&]() { if (Station::IsValidID(station())) ShowStationViewWindow(station()); }}, {"departures", [&]() { if (Station::IsValidID(station())) ShowDeparturesWindow(station()); }}, {"tickets", [&]() { ShowPassengerTicketQuery(station()); }}, {"station-cargo", [&]() { if (Station::IsValidID(station())) ShowStationCargo(station()); }},
-		{"towns", [&]() { ShowTownDirectory(); }}, {"town", [&]() { ShowTownViewWindow(town()); }}, {"found-town", [&]() { ShowFoundTownWindow(); }}, {"town-graph", [&]() { ShowTownCargoGraph(town()); }},
+		{"towns", [&]() { ShowTownDirectory(); }}, {"town", [&]() { ShowTownViewWindow(town()); }}, {"authority", [&]() { extern void ShowTownAuthorityWindow(uint town); ShowTownAuthorityWindow(town().base()); }}, {"found-town", [&]() { ShowFoundTownWindow(); }}, {"town-graph", [&]() { ShowTownCargoGraph(town()); }},
 		{"industries", [&]() { ShowIndustryDirectory(); }}, {"industry", [&]() { if (Industry::IsValidID(industry())) ShowIndustryViewWindow(industry()); }}, {"chain", [&]() { ShowIndustryCargoesWindow(); }}, {"found-industry", [&]() { ShowBuildIndustryWindow(); }},
 		{"industry-graph", [&]() { if (Industry::IsValidID(industry())) ShowIndustryProductionGraph(industry()); }}, {"subsidies", [&]() { ShowSubsidiesList(); }},
 		{"graph-profit", [&]() { ShowOperatingProfitGraph(); }}, {"graph-income", [&]() { ShowIncomeGraph(); }}, {"graph-cargo", [&]() { ShowDeliveredCargoGraph(); }}, {"graph-rating", [&]() { ShowPerformanceHistoryGraph(); }},
@@ -156,8 +156,36 @@ static bool OpenTestWindow(std::string_view wanted, uint number)
 	return false;
 }
 
+/** What a window depends on, for photographs: seven companies that every town has an opinion of, or a player who only watches. */
+static bool PrepareTestWindow(std::string_view what)
+{
+	if (what == "seven-companies") {
+		static constexpr int ratings[] = {950, 850, 500, 150, -300, -900};
+		for (int rating : ratings) {
+			Company *c = DoStartupNewCompany(DSNC_NONE);
+			if (c == nullptr) break;
+			c->name = fmt::format("Test Railways {}", c->index.base() + 1); c->money = 40000;
+			for (Town *t : Town::Iterate()) { t->ratings[c->index] = rating; t->have_ratings.Set(c->index); }
+		}
+		for (Town *t : Town::Iterate()) { t->exclusivity = CompanyID(1); t->exclusive_counter = 5; }
+	} else if (what == "no-company") {
+		for (Town *t : Town::Iterate()) { t->have_ratings = {}; t->exclusivity = CompanyID::Invalid(); t->exclusive_counter = 0; }
+	} else if (what == "spectator") {
+		SetLocalCompany(COMPANY_SPECTATOR);
+	} else if (what == "own-company") {
+		SetLocalCompany(CompanyID(0));
+	} else if (what == "second-company") {
+		SetLocalCompany(CompanyID(1));
+	} else {
+		return false;
+	}
+	MarkWholeScreenDirty();
+	return true;
+}
+
 static bool ConOpenTestWindow(std::span<std::string_view> argv)
 {
+	if (argv.size() > 1 && PrepareTestWindow(argv[1])) return true;
 	const uint number = argv.size() > 2 ? ParseInteger<uint>(argv[2]).value_or(UINT_MAX) : UINT_MAX;
 	if (OpenTestWindow(argv.size() > 1 ? argv[1] : std::string_view{}, number)) return true;
 	std::string names;

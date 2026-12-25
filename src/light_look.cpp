@@ -505,6 +505,51 @@ void DrawSmoothLine(std::span<const Point> points, Colour colour, int width, int
 	GfxBlendRect(r, colour, coverage.data());
 }
 
+/**
+ * Draw a golden star with a thin dark line around it.
+ * @param r The place. The star stands in the middle of it, as large as fits.
+ */
+void DrawGoldenStar(const Rect &r)
+{
+	static constexpr int POINTS = 5;
+	static constexpr int SAMPLES = 4; // In each direction of a pixel.
+	static constexpr float PI = 3.14159265f;
+
+	/* Its width is that of the two points at the sides, its height from the upper point to the two at the bottom. */
+	const float radius = std::min(r.Width() / 1.92f, r.Height() / 1.83f);
+	const float centre_x = r.left + r.Width() / 2.0f;
+	const float centre_y = r.top + (r.Height() - 1.81f * radius) / 2.0f + radius;
+
+	std::vector<uint8_t> coverage(static_cast<size_t>(r.Width()) * r.Height());
+	auto draw = [&](float outer, Colour colour) {
+		/* By symmetry only half of one point has to be looked at: all that is on the inner side of the line from its tip to the corner beside it. */
+		const float inner = outer * 0.46f;
+		const float corner_x = inner * std::sin(PI / POINTS);
+		const float corner_y = inner * std::cos(PI / POINTS);
+		auto inside = [&](float x, float y) {
+			const float distance = std::hypot(x, y);
+			const float part = 2.0f * PI / POINTS;
+			float angle = std::fmod(std::atan2(x, -y) + 2.0f * PI, part);
+			if (angle > part / 2.0f) angle = part - angle;
+			const float px = distance * std::sin(angle);
+			const float py = distance * std::cos(angle);
+			return (px - corner_x) * (outer - corner_y) + (py - corner_y) * corner_x <= 0.0f;
+		};
+		for (int y = 0; y < r.Height(); y++) {
+			for (int x = 0; x < r.Width(); x++) {
+				int covered = 0;
+				for (int i = 0; i < SAMPLES * SAMPLES; i++) {
+					covered += inside(r.left + x + (i % SAMPLES + 0.5f) / SAMPLES - centre_x, r.top + y + (i / SAMPLES + 0.5f) / SAMPLES - centre_y);
+				}
+				coverage[static_cast<size_t>(y) * r.Width() + x] = static_cast<uint8_t>(covered * 0xFF / (SAMPLES * SAMPLES));
+			}
+		}
+		GfxBlendRect(r, colour, coverage.data());
+	};
+	draw(radius, {166, 108, 16});
+	draw(radius * 0.80f, {255, 204, 72});
+}
+
 /** Takes the pixels of a picture as they are in its file. */
 class PictureReader : public SpriteEncoder {
 public:

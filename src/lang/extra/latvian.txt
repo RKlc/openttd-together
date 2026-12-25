@@ -126,3 +126,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mērens 
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisks klimats
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropu klimats
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Rotaļlietu zeme
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Šīs pilsētas noteikumi:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Šajā pilsētā vēl nav neviena transporta uzņēmuma.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kas šeit uzbūvēs staciju, parādīsies šeit ar savu vērtējumu.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Noklikšķiniet uz darbības, lai izlasītu, ko tā dara.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Jūs tikai skatāties. Rīkoties šeit var tikai uzņēmums.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Parasti
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Caurspīdīgi
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Rāda karti šajā stāvoklī. Taustiņš X pārslēdz starp abiem, un katrs atceras savu izvēli
+STR_TRANSPARENCY_LOOK_SOLID                                     :necaurspīdīgi
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :caurspīdīgi
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :neredzami
+STR_TRANSPARENCY_SIGNS                                          :Zīmes
+STR_TRANSPARENCY_TREES                                          :Koki
+STR_TRANSPARENCY_HOUSES                                         :Mājas
+STR_TRANSPARENCY_INDUSTRIES                                     :Ražotnes
+STR_TRANSPARENCY_BUILDINGS                                      :Stacijas, depo un pieturas punkti
+STR_TRANSPARENCY_BRIDGES                                        :Tilti
+STR_TRANSPARENCY_STRUCTURES                                     :Bākas, antenas un citi objekti
+STR_TRANSPARENCY_CATENARY                                       :Kontakttīkls
+STR_TRANSPARENCY_LOADING                                        :Iekraušana, izmaksas un ienākumi virs kartes
+STR_TRANSPARENCY_TUNNELS                                        :Transportlīdzekļi tuneļos

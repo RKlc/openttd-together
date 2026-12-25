@@ -126,3 +126,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Sub-arctic
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Sub-tropical
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Țara jucăriilor
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Reguli pentru acest oraș:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Încă nu există nicio companie de transport în acest oraș.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Cine construiește o stație aici apare cu evaluarea sa.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Clic pe o acțiune pentru a citi ce face.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Doar privești. Numai o companie poate acționa aici.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Transparent
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Arată harta în această stare. Tasta X comută între cele două, iar fiecare își amintește propriile alegeri
+STR_TRANSPARENCY_LOOK_SOLID                                     :opacitate
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :transparență
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :invizibilitate
+STR_TRANSPARENCY_SIGNS                                          :Nume și semne
+STR_TRANSPARENCY_TREES                                          :Copaci
+STR_TRANSPARENCY_HOUSES                                         :Case
+STR_TRANSPARENCY_INDUSTRIES                                     :Industrii
+STR_TRANSPARENCY_BUILDINGS                                      :Stații, depouri și indicatoare
+STR_TRANSPARENCY_BRIDGES                                        :Poduri
+STR_TRANSPARENCY_STRUCTURES                                     :Faruri, antene și alte obiecte
+STR_TRANSPARENCY_CATENARY                                       :Catenare
+STR_TRANSPARENCY_LOADING                                        :Încărcare, costuri și venituri peste hartă
+STR_TRANSPARENCY_TUNNELS                                        :Vehicule în tuneluri

@@ -122,3 +122,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Normalus
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktinis
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropinis
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Žaislinis
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Šio miesto taisyklės:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Šiame mieste dar nėra nė vienos transporto kompanijos.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kas čia pastatys stotį, atsiras čia su savo reitingu.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Spustelėkite veiksmą, kad perskaitytumėte, ką jis daro.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Jūs tik stebite. Veikti čia gali tik kompanija.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Įprastai
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Permatomai
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Rodo žemėlapį šioje būsenoje. Klavišas X perjungia abi būsenas, ir kiekviena atsimena savo pasirinkimus
+STR_TRANSPARENCY_LOOK_SOLID                                     :nepermatomai
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :permatomai
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :nematomai
+STR_TRANSPARENCY_SIGNS                                          :Ženklai
+STR_TRANSPARENCY_TREES                                          :Medžiai
+STR_TRANSPARENCY_HOUSES                                         :Namai
+STR_TRANSPARENCY_INDUSTRIES                                     :Pramonės įmonės
+STR_TRANSPARENCY_BUILDINGS                                      :Stotys, garažai ir kelio taškai
+STR_TRANSPARENCY_BRIDGES                                        :Tiltai
+STR_TRANSPARENCY_STRUCTURES                                     :Švyturiai, siųstuvai ir kiti objektai
+STR_TRANSPARENCY_CATENARY                                       :Kontaktinis tinklas
+STR_TRANSPARENCY_LOADING                                        :Krovimas, išlaidos ir pajamos virš žemėlapio
+STR_TRANSPARENCY_TUNNELS                                        :Transporto priemonės tuneliuose

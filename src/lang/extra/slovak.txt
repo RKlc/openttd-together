@@ -134,3 +134,39 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mierne p
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktické
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropické
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Svet hračiek
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Pravidlá pre toto mesto:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :V tomto meste zatiaľ nie je žiadna dopravná spoločnosť.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kto tu postaví stanicu, objaví sa tu aj so svojím hodnotením.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknite na činnosť a prečítajte si, čo urobí.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Iba sa pozeráte. Konať tu môže len spoločnosť.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normálne
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Priehľadne
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stave. Kláves X prepína medzi oboma stavmi a každý si pamätá vlastné voľby
+STR_TRANSPARENCY_LOOK_SOLID                                     :nepriehľadne
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :priehľadne
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :neviditeľne
+STR_TRANSPARENCY_SIGNS                                          :Nápisy
+STR_TRANSPARENCY_TREES                                          :Stromy
+STR_TRANSPARENCY_HOUSES                                         :Domy
+STR_TRANSPARENCY_INDUSTRIES                                     :Priemysel
+STR_TRANSPARENCY_BUILDINGS                                      :Stanice, depá a smerové body
+STR_TRANSPARENCY_BRIDGES                                        :Mosty
+STR_TRANSPARENCY_STRUCTURES                                     :Majáky, vysielače a iné objekty
+STR_TRANSPARENCY_CATENARY                                       :Trakčné vedenie
+STR_TRANSPARENCY_LOADING                                        :Nakladanie, náklady a príjmy nad mapou
+STR_TRANSPARENCY_TUNNELS                                        :Vozidlá v tuneloch
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_ROADS                :Stavba ciest
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_LEVEL_CROSSINGS      :Stavba úrovňových priecestí
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TUNNELS                    :Stavba tunelov
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_MAX_ROAD_SLOPE             :Najdlhšia súvislá cesta do svahu
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TOWN_GROWTH                :Rast mesta
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_BRIDGES                    :Stavba mostov
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_DEFAULT                    :Predvolené ({STRING})
+STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TEXT                       :{YELLOW}Vlastné pravidlo len pre toto mesto:{}{STRING}{}{STRING}
+STR_CONFIG_SETTING_TOWN_TUNNELS_FORBIDDEN                       :Zakázané
+STR_CONFIG_SETTING_TOWN_TUNNELS_ALLOWED_OBSTRUCTION             :Povolené len cez malé prekážky
+STR_CONFIG_SETTING_TOWN_TUNNELS_ALLOWED                         :Povolené
+STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_VALUE                    :{NUM} políč{P ko ka ok}
+STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_ZERO                     :Bez obmedzenia
+STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH_ALLOWED            :Povolené

@@ -129,3 +129,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mérsék
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Szubarktikus
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Szubtrópusi
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Játékvilág
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}A város szabályai:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Ebben a városban még nincs szállítási vállalat.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Aki itt állomást épít, az értékelésével együtt megjelenik itt.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kattints egy intézkedésre, hogy elolvasd, mit tesz.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Te csak nézelődsz. Itt csak egy vállalat cselekedhet.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normál
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Átlátszó
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Ebben az állapotban mutatja a térképet. Az X billentyű vált a kettő között, és mindegyik megjegyzi a saját beállításait
+STR_TRANSPARENCY_LOOK_SOLID                                     :nem átlátszó
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :átlátszó
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :láthatatlan
+STR_TRANSPARENCY_SIGNS                                          :Feliratok
+STR_TRANSPARENCY_TREES                                          :Fák
+STR_TRANSPARENCY_HOUSES                                         :Házak
+STR_TRANSPARENCY_INDUSTRIES                                     :Gazdasági létesítmények
+STR_TRANSPARENCY_BUILDINGS                                      :Állomások, járműtelepek és ellenőrző pontok
+STR_TRANSPARENCY_BRIDGES                                        :Hidak
+STR_TRANSPARENCY_STRUCTURES                                     :Világítótornyok, adótornyok és más tereptárgyak
+STR_TRANSPARENCY_CATENARY                                       :Felsővezetékek
+STR_TRANSPARENCY_LOADING                                        :Rakodási, kiadási és bevételi feliratok
+STR_TRANSPARENCY_TUNNELS                                        :Járművek az alagutakban

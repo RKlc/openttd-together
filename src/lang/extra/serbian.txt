@@ -125,3 +125,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umereni
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subpolarni
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Suptropski
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Zemlja igračaka
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Pravila za ovo naselje:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :U ovom naselju još nema nijednog prevoznog preduzeća.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Ko ovde izgradi stanicu, pojaviće se ovde sa svojom ocenom.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknite na akciju da biste pročitali šta radi.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Vi samo gledate. Ovde može da deluje samo preduzeće.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normalno
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Prozirno
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Prikazuje mapu u ovom stanju. Taster X prebacuje između njih, a svako pamti svoje izbore
+STR_TRANSPARENCY_LOOK_SOLID                                     :neprozirno
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :prozirno
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :nevidljivo
+STR_TRANSPARENCY_SIGNS                                          :Znakovi
+STR_TRANSPARENCY_TREES                                          :Drveće
+STR_TRANSPARENCY_HOUSES                                         :Kuće
+STR_TRANSPARENCY_INDUSTRIES                                     :Fabrike
+STR_TRANSPARENCY_BUILDINGS                                      :Stanice, depoi i putanje
+STR_TRANSPARENCY_BRIDGES                                        :Mostovi
+STR_TRANSPARENCY_STRUCTURES                                     :Svetionici, repetitori i drugi objekti
+STR_TRANSPARENCY_CATENARY                                       :Kontaktna mreža
+STR_TRANSPARENCY_LOADING                                        :Utovar, troškovi i prihodi iznad mape
+STR_TRANSPARENCY_TUNNELS                                        :Vozila u tunelima

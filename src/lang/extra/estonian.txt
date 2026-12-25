@@ -125,3 +125,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Parasvö
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Lähisarktiline
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Lähistroopiline
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Mänguasjamaa
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Selle asula reeglid:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Selles asulas ei ole veel ühtegi veoettevõtet.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kes siia jaama ehitab, ilmub siia koos oma hinnanguga.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klõpsa toimingul, et lugeda, mida see teeb.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Sa ainult vaatad. Siin saab tegutseda vaid ettevõte.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Tavaline
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Läbipaistev
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näitab kaarti selles olekus. Klahv X vahetab neid ja kumbki mäletab oma valikuid
+STR_TRANSPARENCY_LOOK_SOLID                                     :läbipaistmatud
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :läbipaistvad
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :nähtamatud
+STR_TRANSPARENCY_SIGNS                                          :Sildid
+STR_TRANSPARENCY_TREES                                          :Puud
+STR_TRANSPARENCY_HOUSES                                         :Majad
+STR_TRANSPARENCY_INDUSTRIES                                     :Tööstusehitised
+STR_TRANSPARENCY_BUILDINGS                                      :Jaamad, depood ja vahepunktid
+STR_TRANSPARENCY_BRIDGES                                        :Sillad
+STR_TRANSPARENCY_STRUCTURES                                     :Majakad, antennid ja muud objektid
+STR_TRANSPARENCY_CATENARY                                       :Õhuliinid
+STR_TRANSPARENCY_LOADING                                        :Laadimise, kulu ja tulu tekstid
+STR_TRANSPARENCY_TUNNELS                                        :Sõidukid tunnelites

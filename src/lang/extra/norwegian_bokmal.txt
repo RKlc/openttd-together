@@ -125,3 +125,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperer
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisk
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisk
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Leketøyland
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Regler for denne byen:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Det er ikke noe transportselskap i denne byen ennå.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Den som bygger en stasjon her, vises med sin rangering.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klikk på en handling for å lese hva den gjør.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Du ser bare på. Bare et selskap kan handle her.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Gjennomsiktig
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Viser kartet i denne tilstanden. Tasten X bytter mellom de to, og hver av dem husker sine egne valg
+STR_TRANSPARENCY_LOOK_SOLID                                     :ugjennomsiktige
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :gjennomsiktige
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :usynlige
+STR_TRANSPARENCY_SIGNS                                          :Skilt
+STR_TRANSPARENCY_TREES                                          :Trær
+STR_TRANSPARENCY_HOUSES                                         :Hus
+STR_TRANSPARENCY_INDUSTRIES                                     :Industrier
+STR_TRANSPARENCY_BUILDINGS                                      :Stasjoner, garasjer og veipunkt
+STR_TRANSPARENCY_BRIDGES                                        :Broer
+STR_TRANSPARENCY_STRUCTURES                                     :Fyrtårn, antenner og andre objekter
+STR_TRANSPARENCY_CATENARY                                       :Kontaktledninger
+STR_TRANSPARENCY_LOADING                                        :Tekster om lasting, kostnad og inntekt
+STR_TRANSPARENCY_TUNNELS                                        :Kjøretøy i tunneler

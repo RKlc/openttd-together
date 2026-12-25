@@ -134,3 +134,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umiarkow
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Arktyczny
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Tropikalny
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Zabawkowy
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Zasady dla tego miasta:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :W tym mieście nie ma jeszcze żadnej firmy transportowej.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kto zbuduje tu stację, pojawi się tutaj ze swoją oceną.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknij działanie, aby przeczytać, co robi.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Tylko obserwujesz. Działać może tu tylko firma.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normalnie
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Przeźroczyście
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Pokazuje mapę w tym stanie. Klawisz X przełącza między nimi, a każdy pamięta własne ustawienia
+STR_TRANSPARENCY_LOOK_SOLID                                     :nieprzeźroczyście
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :przeźroczyście
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :niewidocznie
+STR_TRANSPARENCY_SIGNS                                          :Tablice z napisami
+STR_TRANSPARENCY_TREES                                          :Drzewa
+STR_TRANSPARENCY_HOUSES                                         :Domy
+STR_TRANSPARENCY_INDUSTRIES                                     :Przedsiębiorstwa
+STR_TRANSPARENCY_BUILDINGS                                      :Stacje, zajezdnie i posterunki
+STR_TRANSPARENCY_BRIDGES                                        :Mosty
+STR_TRANSPARENCY_STRUCTURES                                     :Latarnie morskie, anteny i inne obiekty
+STR_TRANSPARENCY_CATENARY                                       :Linie trakcyjne
+STR_TRANSPARENCY_LOADING                                        :Ładowanie, koszty i przychody nad mapą
+STR_TRANSPARENCY_TUNNELS                                        :Pojazdy w tunelach

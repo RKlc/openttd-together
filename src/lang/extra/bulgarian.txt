@@ -115,3 +115,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Умер
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Арктичен
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Тропически
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Земята на играчките
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Правила за този град:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :В този град все още няма транспортна компания.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Който построи станция тук, се появява с рейтинга си.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Щракнете върху дейност, за да прочетете какво прави.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Само наблюдавате. Тук може да действа само компания.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Нормално
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Прозрачно
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показва картата в това състояние. Клавишът X превключва между двете и всяко помни собствения си избор
+STR_TRANSPARENCY_LOOK_SOLID                                     :непрозрачно
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :прозрачно
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :невидимо
+STR_TRANSPARENCY_SIGNS                                          :Знаци
+STR_TRANSPARENCY_TREES                                          :Дървета
+STR_TRANSPARENCY_HOUSES                                         :Къщи
+STR_TRANSPARENCY_INDUSTRIES                                     :Промишленост
+STR_TRANSPARENCY_BUILDINGS                                      :Гари, депа и междинни пунктове
+STR_TRANSPARENCY_BRIDGES                                        :Мостове
+STR_TRANSPARENCY_STRUCTURES                                     :Фарове, антени и други обекти
+STR_TRANSPARENCY_CATENARY                                       :Контактна мрежа
+STR_TRANSPARENCY_LOADING                                        :Товарене, разходи и приходи над картата
+STR_TRANSPARENCY_TUNNELS                                        :Превозни средства в тунели

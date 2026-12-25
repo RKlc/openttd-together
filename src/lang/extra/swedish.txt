@@ -126,3 +126,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperer
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktiskt
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropiskt
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Leksaksland
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Regler för denna stad:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Det finns ännu inget transportföretag i denna stad.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Den som bygger en station här visas med sitt betyg.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klicka på en åtgärd för att läsa vad den gör.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Du tittar bara på. Bara ett företag kan agera här.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Genomskinlig
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Visar kartan i detta läge. Tangenten X växlar mellan de två, och vart och ett minns sina egna val
+STR_TRANSPARENCY_LOOK_SOLID                                     :ogenomskinliga
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :genomskinliga
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :osynliga
+STR_TRANSPARENCY_SIGNS                                          :Skyltar
+STR_TRANSPARENCY_TREES                                          :Träd
+STR_TRANSPARENCY_HOUSES                                         :Hus
+STR_TRANSPARENCY_INDUSTRIES                                     :Industrier
+STR_TRANSPARENCY_BUILDINGS                                      :Stationer, depåer och riktmärken
+STR_TRANSPARENCY_BRIDGES                                        :Broar
+STR_TRANSPARENCY_STRUCTURES                                     :Fyrar, antenner och andra objekt
+STR_TRANSPARENCY_CATENARY                                       :Kontaktledningar
+STR_TRANSPARENCY_LOADING                                        :Texter om lastning, kostnad och inkomst
+STR_TRANSPARENCY_TUNNELS                                        :Fordon i tunnlar

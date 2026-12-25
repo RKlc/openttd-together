@@ -131,3 +131,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Gematigd
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarctisch
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisch
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Speelgoedland
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Regels voor deze gemeente:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Er is nog geen transportbedrijf in deze gemeente.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Wie hier een station bouwt, verschijnt hier met zijn beoordeling.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klik op een actie om te lezen wat die doet.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Je kijkt alleen toe. Alleen een bedrijf kan hier iets doen.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normaal
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Doorzichtig
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Toont de kaart in deze stand. De toets X wisselt tussen beide, en elke stand onthoudt zijn eigen keuzes
+STR_TRANSPARENCY_LOOK_SOLID                                     :ondoorzichtig
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :doorzichtig
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :onzichtbaar
+STR_TRANSPARENCY_SIGNS                                          :Borden en namen
+STR_TRANSPARENCY_TREES                                          :Bomen
+STR_TRANSPARENCY_HOUSES                                         :Huizen
+STR_TRANSPARENCY_INDUSTRIES                                     :Industrieën
+STR_TRANSPARENCY_BUILDINGS                                      :Stations, remises en routepunten
+STR_TRANSPARENCY_BRIDGES                                        :Bruggen
+STR_TRANSPARENCY_STRUCTURES                                     :Vuurtorens, zendmasten en andere objecten
+STR_TRANSPARENCY_CATENARY                                       :Bovenleiding
+STR_TRANSPARENCY_LOADING                                        :Laden, kosten en inkomsten boven de kaart
+STR_TRANSPARENCY_TUNNELS                                        :Voertuigen in tunnels

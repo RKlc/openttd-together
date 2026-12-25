@@ -2310,3 +2310,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Умер
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Субарктический
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Субтропический
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Страна игрушек
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Правила для этого города:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :В этом городе пока нет ни одной транспортной компании.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Тот, кто построит здесь станцию, появится здесь со своим рейтингом.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Щёлкните по действию, чтобы прочитать, что оно делает.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Вы только наблюдаете. Действовать здесь может только компания.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Обычный
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Прозрачный
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показывает карту в этом состоянии. Клавиша X переключает между ними, и каждое помнит свой выбор
+STR_TRANSPARENCY_LOOK_SOLID                                     :непрозрачно
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :прозрачно
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :невидимо
+STR_TRANSPARENCY_SIGNS                                          :Надписи
+STR_TRANSPARENCY_TREES                                          :Деревья
+STR_TRANSPARENCY_HOUSES                                         :Дома
+STR_TRANSPARENCY_INDUSTRIES                                     :Предприятия
+STR_TRANSPARENCY_BUILDINGS                                      :Станции, депо и точки пути
+STR_TRANSPARENCY_BRIDGES                                        :Мосты
+STR_TRANSPARENCY_STRUCTURES                                     :Маяки, антенны и другие объекты
+STR_TRANSPARENCY_CATENARY                                       :Контактная сеть
+STR_TRANSPARENCY_LOADING                                        :Погрузка, расходы и доходы над картой
+STR_TRANSPARENCY_TUNNELS                                        :Транспорт в туннелях

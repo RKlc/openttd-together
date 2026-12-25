@@ -107,3 +107,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Zmerno
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktično
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropsko
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Dežela igrač
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Pravila za to mesto:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :V tem mestu še ni nobenega prevoznega podjetja.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kdor tukaj zgradi postajo, se pojavi tukaj s svojo oceno.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknite na storitev, da preberete, kaj naredi.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Samo opazujete. Tukaj lahko deluje samo podjetje.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Navadno
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Prozorno
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Prikaže zemljevid v tem stanju. Tipka X preklaplja med njima in vsako si zapomni svoje izbire
+STR_TRANSPARENCY_LOOK_SOLID                                     :neprozorno
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :prozorno
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :nevidno
+STR_TRANSPARENCY_SIGNS                                          :Napisi
+STR_TRANSPARENCY_TREES                                          :Drevesa
+STR_TRANSPARENCY_HOUSES                                         :Hiše
+STR_TRANSPARENCY_INDUSTRIES                                     :Industrije
+STR_TRANSPARENCY_BUILDINGS                                      :Postaje, garaže in točke poti
+STR_TRANSPARENCY_BRIDGES                                        :Mostovi
+STR_TRANSPARENCY_STRUCTURES                                     :Svetilniki, antene in drugi predmeti
+STR_TRANSPARENCY_CATENARY                                       :Kontaktna mreža
+STR_TRANSPARENCY_LOADING                                        :Nalaganje, stroški in prihodki nad zemljevidom
+STR_TRANSPARENCY_TUNNELS                                        :Vozila v predorih

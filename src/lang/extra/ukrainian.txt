@@ -125,3 +125,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Помі
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Субарктичний
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Субтропічний
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Іграшковий
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Правила для цього міста:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :У цьому місті ще немає жодної транспортної компанії.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Хто збудує тут станцію, з'явиться тут зі своїм рейтингом.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Клацніть дію, щоб прочитати, що вона робить.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Ви лише спостерігаєте. Діяти тут може тільки компанія.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Звичайний
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Прозорий
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показує карту в цьому стані. Клавіша X перемикає між ними, і кожен пам'ятає власний вибір
+STR_TRANSPARENCY_LOOK_SOLID                                     :непрозоро
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :прозоро
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :невидимо
+STR_TRANSPARENCY_SIGNS                                          :Написи
+STR_TRANSPARENCY_TREES                                          :Дерева
+STR_TRANSPARENCY_HOUSES                                         :Будинки
+STR_TRANSPARENCY_INDUSTRIES                                     :Промисловість
+STR_TRANSPARENCY_BUILDINGS                                      :Станції, депо та точки маршруту
+STR_TRANSPARENCY_BRIDGES                                        :Мости
+STR_TRANSPARENCY_STRUCTURES                                     :Маяки, антени та інші об'єкти
+STR_TRANSPARENCY_CATENARY                                       :Контактна мережа
+STR_TRANSPARENCY_LOADING                                        :Завантаження, витрати та прибуток над картою
+STR_TRANSPARENCY_TUNNELS                                        :Транспорт у тунелях

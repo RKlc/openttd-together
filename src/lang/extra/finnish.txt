@@ -128,3 +128,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Lauhkea
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Pohjoinen
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtrooppinen
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Lelumaa
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Tämän kunnan säännöt:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Tässä kunnassa ei ole vielä kuljetusyhtiötä.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Se, joka rakentaa tänne aseman, näkyy tässä arvioineen.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Napsauta toimintoa lukeaksesi, mitä se tekee.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Olet vain katsomassa. Vain yhtiö voi toimia täällä.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normaali
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Läpinäkyvä
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näyttää kartan tässä tilassa. Näppäin X vaihtaa niiden välillä, ja kumpikin muistaa omat valintansa
+STR_TRANSPARENCY_LOOK_SOLID                                     :läpinäkymättömät
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :läpinäkyvät
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :näkymättömät
+STR_TRANSPARENCY_SIGNS                                          :Kyltit
+STR_TRANSPARENCY_TREES                                          :Puut
+STR_TRANSPARENCY_HOUSES                                         :Talot
+STR_TRANSPARENCY_INDUSTRIES                                     :Tuotantolaitokset
+STR_TRANSPARENCY_BUILDINGS                                      :Asemat, varikot ja reittipisteet
+STR_TRANSPARENCY_BRIDGES                                        :Sillat
+STR_TRANSPARENCY_STRUCTURES                                     :Majakat, lähetysmastot ja muut kohteet
+STR_TRANSPARENCY_CATENARY                                       :Sähköratarakenteet
+STR_TRANSPARENCY_LOADING                                        :Lastaus-, kustannus- ja tulotekstit
+STR_TRANSPARENCY_TUNNELS                                        :Ajoneuvot tunneleissa

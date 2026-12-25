@@ -1718,3 +1718,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Gemäßi
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisch
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisch
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Spielzeugland
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Regeln für diese Stadt:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :In dieser Stadt gibt es noch keine Transportfirma.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Wer hier eine Station baut, erscheint hier mit seiner Bewertung.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klicken Sie auf eine Maßnahme, um zu lesen, was sie bewirkt.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Sie sehen nur zu. Nur eine Firma kann hier handeln.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Durchsichtig
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zeigt die Karte in diesem Zustand. Die Taste X wechselt zwischen beiden, und jeder merkt sich seine eigene Auswahl
+STR_TRANSPARENCY_LOOK_SOLID                                     :undurchsichtig
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :durchsichtig
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :unsichtbar
+STR_TRANSPARENCY_SIGNS                                          :Schilder
+STR_TRANSPARENCY_TREES                                          :Bäume
+STR_TRANSPARENCY_HOUSES                                         :Häuser
+STR_TRANSPARENCY_INDUSTRIES                                     :Industrien
+STR_TRANSPARENCY_BUILDINGS                                      :Stationen, Depots und Wegpunkte
+STR_TRANSPARENCY_BRIDGES                                        :Brücken
+STR_TRANSPARENCY_STRUCTURES                                     :Leuchttürme, Sendemasten und andere Objekte
+STR_TRANSPARENCY_CATENARY                                       :Oberleitungen
+STR_TRANSPARENCY_LOADING                                        :Beladung, Kosten und Einkommen über der Karte
+STR_TRANSPARENCY_TUNNELS                                        :Fahrzeuge in Tunneln

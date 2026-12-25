@@ -2022,3 +2022,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mírné 
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktické
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropické
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Země hraček
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Pravidla pro toto město:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :V tomto městě zatím není žádná dopravní společnost.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kdo tu postaví stanici, objeví se zde i se svým hodnocením.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klikněte na činnost a přečtěte si, co udělá.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Jen se díváte. Jednat tu může pouze společnost.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Normálně
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Průhledně
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stavu. Klávesa X přepíná mezi oběma stavy a každý si pamatuje vlastní volby
+STR_TRANSPARENCY_LOOK_SOLID                                     :neprůhledně
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :průhledně
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :neviditelně
+STR_TRANSPARENCY_SIGNS                                          :Popisky
+STR_TRANSPARENCY_TREES                                          :Stromy
+STR_TRANSPARENCY_HOUSES                                         :Domy
+STR_TRANSPARENCY_INDUSTRIES                                     :Průmysl
+STR_TRANSPARENCY_BUILDINGS                                      :Stanice, depa a směrování
+STR_TRANSPARENCY_BRIDGES                                        :Mosty
+STR_TRANSPARENCY_STRUCTURES                                     :Majáky, vysílače a jiné objekty
+STR_TRANSPARENCY_CATENARY                                       :Trakční vedení
+STR_TRANSPARENCY_LOADING                                        :Nakládka, náklady a příjmy nad mapou
+STR_TRANSPARENCY_TUNNELS                                        :Vozidla v tunelech

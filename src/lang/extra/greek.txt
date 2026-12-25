@@ -125,3 +125,25 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Εύκρ
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Πολικό
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Υποτροπικό
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Παιχνιδούπολη
+
+STR_LOCAL_AUTHORITY_RULES_TITLE                                 :{BLACK}Κανόνες για αυτήν την πόλη:
+STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Δεν υπάρχει ακόμη εταιρεία μεταφορών σε αυτήν την πόλη.
+STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Όποιος χτίσει σταθμό εδώ, εμφανίζεται με τη βαθμολογία του.
+STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Πατήστε σε μια πράξη για να διαβάσετε τι κάνει.
+STR_LOCAL_AUTHORITY_WATCHING                                    :Απλώς παρακολουθείτε. Μόνο μια εταιρεία μπορεί να δράσει εδώ.
+STR_TRANSPARENCY_STATE_NORMAL                                   :Κανονικά
+STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Διάφανα
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Δείχνει τον χάρτη σε αυτήν την κατάσταση. Το πλήκτρο X εναλλάσσει τις δύο, και η καθεμία θυμάται τις δικές της επιλογές
+STR_TRANSPARENCY_LOOK_SOLID                                     :αδιαφανή
+STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :διάφανα
+STR_TRANSPARENCY_LOOK_INVISIBLE                                 :αόρατα
+STR_TRANSPARENCY_SIGNS                                          :Πινακίδες
+STR_TRANSPARENCY_TREES                                          :Δέντρα
+STR_TRANSPARENCY_HOUSES                                         :Σπίτια
+STR_TRANSPARENCY_INDUSTRIES                                     :Βιομηχανίες
+STR_TRANSPARENCY_BUILDINGS                                      :Σταθμοί, αμαξοστάσια και σημεία καθοδήγησης
+STR_TRANSPARENCY_BRIDGES                                        :Γέφυρες
+STR_TRANSPARENCY_STRUCTURES                                     :Φάροι, κεραίες και άλλα αντικείμενα
+STR_TRANSPARENCY_CATENARY                                       :Εναέρια ηλεκτροδότηση
+STR_TRANSPARENCY_LOADING                                        :Φόρτωση, κόστος και έσοδα πάνω στον χάρτη
+STR_TRANSPARENCY_TUNNELS                                        :Οχήματα σε σήραγγες
