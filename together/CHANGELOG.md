@@ -16,6 +16,7 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **A new world:** the four landscapes to choose from are drawn new, with their names.
 - **The big title** has the plates of the road sign where the OpenTTD community has them.
 - **Repaired:** whoever cleared tram track in a town after road works there could end a network game for everybody. The fault is in OpenTTD itself.
+- **Repaired:** a copied area that was pasted over a large object could lose a track again, and whoever joined the network game later was thrown out.
 
 ## 4.1 — 24 December 2026
 

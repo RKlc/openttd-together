@@ -39,7 +39,7 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 
 | | |
 |---|---|
-| **Network game** | A newly bought aircraft no longer flies differently on each computer. Pasting a copied area, building a road bridge over an underground entrance, or clearing tram track after road works no longer ends the game for everybody. |
+| **Network game** | A newly bought aircraft no longer flies differently on each computer. Pasting a copied area, building a road bridge over an underground entrance, or clearing tram track after road works no longer ends the game for everybody. Pasting over crossings and objects keeps the count of the tracks right, so players can still join. |
 | **Saved games** | A game saved while a helicopter flies to its pad loads again. |
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
@@ -74,7 +74,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 763 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 764 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 
