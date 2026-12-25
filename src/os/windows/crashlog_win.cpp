@@ -506,6 +506,7 @@ static const uint MAX_FRAMES     = 64;
 
 			/* Print module and instruction pointer. */
 			buffer.format("[{:02}] {:<20} 0x" FMT_LOC, num, mod_name, (uintptr_t) frame.AddrPC.Offset);
+			if (image_base != 0) buffer.format(" +0x{:X}", (uintptr_t) (frame.AddrPC.Offset - image_base)); // With this the line in the source can be found, wherever the program was loaded.
 
 			/* Get symbol name and line info if possible. */
 			DWORD64 offset;
@@ -923,11 +924,8 @@ void CrashLogWindowsInitThread()
 static bool _expanded;
 
 static const TCHAR _crash_desc[] =
-	L"A serious fault condition occurred in the game. The game will shut down.\n"
-	L"Please send the crash information (log files and crash saves, if any) to the patchpack developer.\n"
-	L"This will greatly help debugging. The correct place to do this is https://www.tt-forums.net/viewtopic.php?t=92910"
-	L" or https://github.com/pulsexlb/OpenTTD-patches\n"
-	L"The information contained in the report is displayed below.\n";
+	L"The game has found a fault and has to close. It has tried to save your world, see below.\n"
+	L"Please start SEND-LOG.cmd in the folder of the game. It packs what is needed to find the fault into one zip on your desktop. Send that file to whoever gave you the game, and not to OpenTTD, JGR or the PX patch.\n";
 
 static const wchar_t * const _expand_texts[] = {L"S&how report >>", L"&Hide report <<" };
 
@@ -1015,6 +1013,11 @@ static INT_PTR CALLBACK CrashDialogFunc(HWND wnd, UINT msg, WPARAM wParam, LPARA
 				*desc = L'\0';
 			};
 
+			/* What happened, in one line, before the names of the files. */
+			if (const char *message = cur->GetErrorMessage(); message != nullptr && *message != '\0') {
+				append_str(StrMakeValid(std::string_view(message).substr(0, 200)));
+				append_newline();
+			}
 			append_str(cur->crashlog_filename);
 			if (_settings_client.gui.developer > 0 && cur->crashdump_filename[0] != 0) {
 				append_newline();

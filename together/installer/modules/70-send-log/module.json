@@ -1,0 +1,22 @@
+{
+ "name": "Send a log",
+ "version": "1.0, ours",
+ "what": "SEND-LOG.cmd, for the day the game crashes: it packs the logs, the crash report and the newest saved games into one zip on the desktop",
+ "licence": "Written for this package. GNU General Public License, version 2.",
+ "files": [
+  {
+   "id": "send-log",
+   "name": "SEND-LOG.cmd",
+   "file": "SEND-LOG.cmd",
+   "to": "",
+   "what": "packs what is needed to find a fault"
+  },
+  {
+   "id": "send-log-script",
+   "name": "send-log.ps1",
+   "file": "send-log.ps1",
+   "to": "",
+   "what": "what SEND-LOG.cmd starts"
+  }
+ ]
+}

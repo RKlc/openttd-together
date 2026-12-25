@@ -2244,6 +2244,28 @@ static bool ConExit(std::span<std::string_view> argv)
 	return true;
 }
 
+/** Crash, to try the crash log and what is made of it. @copydoc IConsoleCmdProc */
+static bool ConCrashOnPurpose(std::span<std::string_view> argv)
+{
+	if (argv.size() == 2 && argv[1] == "window") {
+		assert_interface_error(__LINE__, "console_cmds.cpp", "a fault in a window on purpose, from the console");
+		IConsolePrint(CC_INFO, "The game goes on, and the fault is in the session log.");
+		return true;
+	}
+
+	if (argv.size() != 2 || argv[1] != "now") {
+		IConsolePrint(CC_HELP, "End the game with a crash, to try whether the crash log is written. Your world is saved in crash-....sav. Usage: 'crash_on_purpose now'.");
+		IConsolePrint(CC_HELP, "With 'crash_on_purpose window' it is a fault in a window, which goes into the session log and does not end the game.");
+		return true;
+	}
+
+	if (_networking) {
+		IConsolePrint(CC_ERROR, "Not in a network game.");
+		return true;
+	}
+	FatalError("Crashed on purpose, from the console");
+}
+
 /** Part the game, i.e. go back to the main menu. @copydoc IConsoleCmdProc */
 static bool ConPart(std::span<std::string_view> argv)
 {
@@ -5308,6 +5330,7 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("exec",                    ConExec);
 	IConsole::CmdRegister("schedule",                ConSchedule);
 	IConsole::CmdRegister("exit",                    ConExit);
+	IConsole::CmdRegister("crash_on_purpose",        ConCrashOnPurpose);
 	IConsole::CmdRegister("part",                    ConPart);
 	IConsole::CmdRegister("help",                    ConHelp);
 	IConsole::CmdRegister("info_cmd",                ConInfoCmd);

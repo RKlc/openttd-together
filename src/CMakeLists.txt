@@ -513,6 +513,8 @@ add_files(
     scope_info.h
     screenshot_type.h
     screenshot_pcx.cpp
+    session_log.cpp
+    session_log.h
     session_stats.h
     settingentry_gui.cpp
     settingentry_gui.h

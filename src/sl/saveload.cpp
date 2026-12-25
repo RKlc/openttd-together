@@ -22,6 +22,8 @@
 
 #include "../stdafx.h"
 #include "../debug.h"
+#include "../session_log.h"
+#include <filesystem>
 #include "../station_base.h"
 #include "../thread.h"
 #include "../town.h"
@@ -4559,6 +4561,24 @@ SaveLoadResult LoadWithFilter(std::shared_ptr<LoadFilter> reader)
 }
 
 /**
+ * Get what the session log says about the name of a file.
+ * @param filename The path of the file.
+ * @return Its name if the program has given it. Any other may have been typed by the player, and stays out of the log.
+ */
+static std::string GetFileNameForLog(const std::string &filename)
+{
+	std::string name = FS2OTTD(std::filesystem::path(OTTD2FS(filename)).filename().native());
+	for (std::string_view own : {"autosave", "netsave", "exit", "ltautosave", "crash-", "desync-", "dmp_cmds_", "opntitle"}) {
+		if (!name.starts_with(own)) continue;
+
+		/* After the word that the program has chosen only a number, a time or a part of the program's own names may follow. */
+		const std::string_view rest = std::string_view(name).substr(own.size());
+		if (rest.find_first_not_of("0123456789abcdefTZ_-.togehrsv") == std::string_view::npos) return name;
+	}
+	return "a file with a name of its own";
+}
+
+/**
  * Main Save or Load function where the high-level saveload functions are
  * handled. It opens the savegame, selects format and checks versions
  * @param filename The name of the savegame being created/loaded
@@ -4575,6 +4595,7 @@ SaveLoadResult SaveOrLoad(const std::string &filename, SaveLoadOperation fop, De
 		if (!_do_autosave) ShowErrorMessage(GetEncodedString(STR_ERROR_SAVE_STILL_IN_PROGRESS), {}, WarningLevel::Error);
 		return SaveLoadResult::Ok;
 	}
+	SessionLog(fmt::format("{} {}", fop == SaveLoadOperation::Save ? "saving" : fop == SaveLoadOperation::Load ? "loading" : "looking into", GetFileNameForLog(filename)));
 	WaitTillSaved();
 
 	try {

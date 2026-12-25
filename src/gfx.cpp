@@ -1630,6 +1630,9 @@ void DrawMouseCursor()
 void RedrawScreenRect(int left, int top, int right, int bottom)
 {
 	assert(right <= _screen.width && bottom <= _screen.height);
+	right = std::min(right, _screen.width); // Never draw outside the screen.
+	bottom = std::min(bottom, _screen.height);
+	if (left >= right || top >= bottom) return;
 	if (_cursor.visible) {
 		if (right > _cursor.draw_pos.x &&
 				left < _cursor.draw_pos.x + _cursor.draw_size.x &&

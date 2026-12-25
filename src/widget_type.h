@@ -1088,8 +1088,9 @@ public:
 	auto GetVisibleRangeIterators(Tcontainer &container) const
 	{
 		assert(static_cast<size_t>(this->GetCount()) == container.size()); // Scrollbar and container size must match.
-		auto first = std::next(std::begin(container), this->GetPosition());
-		auto last = std::next(first, std::min<size_t>(this->GetCapacity(), this->GetCount() - this->GetPosition()));
+		const size_t begin = std::min<size_t>(this->GetPosition(), container.size()); // Should they not, never beyond the end of the container.
+		auto first = std::next(std::begin(container), begin);
+		auto last = std::next(first, std::min<size_t>(this->GetCapacity(), container.size() - begin));
 		return std::make_pair(first, last);
 	}
 
@@ -1108,7 +1109,7 @@ public:
 	{
 		assert(static_cast<size_t>(this->GetCount()) == container.size()); // Scrollbar and container size must match.
 		size_type row = this->GetScrolledRowFromWidget(clickpos, w, widget, padding, line_height);
-		if (row == Scrollbar::npos) return std::end(container);
+		if (row == Scrollbar::npos || static_cast<size_t>(row) >= container.size()) return std::end(container);
 
 		return std::next(std::begin(container), row);
 	}

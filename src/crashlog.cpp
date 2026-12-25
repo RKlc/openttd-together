@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "crashlog.h"
+#include "session_log.h"
 #include "crashlog_bfd.h"
 #include "gamelog.h"
 #include "date_func.h"
@@ -575,6 +576,10 @@ char *CrashLog::FillCrashLog(char *buffer, const char *last, bool have_game_lock
 		});
 	}
 #endif
+
+	buffer = this->TryCrashLogFaultSection(buffer, last, "interface events", [](CrashLog *self, format_target_ctrl &buffer) {
+		LogInterfaceEvents(buffer);
+	});
 
 	if (_networking && have_game_lock) {
 		buffer = this->TryCrashLogFaultSection(buffer, last, "network sync", [](CrashLog *self, format_target_ctrl &buffer) {

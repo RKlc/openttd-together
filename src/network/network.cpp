@@ -10,6 +10,7 @@
 #include "../stdafx.h"
 
 #include "../core/string_builder.hpp"
+#include "../session_log.h"
 #include "../strings_func.h"
 #include "../command_func.h"
 #include "../date_func.h"
@@ -338,6 +339,15 @@ bool NetworkCompanyIsPassworded(CompanyID company_id)
  */
 void NetworkTextMessage(NetworkAction action, ExtendedTextColour colour, bool self_send, std::string_view name, std::string_view str, NetworkTextMessageData data, std::string_view data_str)
 {
+	/* Who it was is nobody's business in a log. */
+	switch (action) {
+		case NetworkAction::ClientJoin: SessionLog("network: a player has joined"); break;
+		case NetworkAction::ClientLeave: SessionLog("network: a player has left"); break;
+		case NetworkAction::CompanyNew: SessionLog("network: a player has founded a company"); break;
+		case NetworkAction::CompanyJoin: SessionLog("network: a player has joined a company"); break;
+		default: break;
+	}
+
 	std::string replacement_name;
 
 	/* All of these strings start with "***". These characters are interpreted as both left-to-right and
@@ -986,6 +996,7 @@ bool NetworkClientConnectGame(std::string_view connection_string, CompanyID defa
 void NetworkClientJoinGame()
 {
 	NetworkDisconnect();
+	SessionLog("network: joining the game of somebody else");
 	NetworkInitialize();
 
 	_settings_client.network.last_joined = _network_join.connection_string;
@@ -1072,6 +1083,7 @@ bool NetworkServerStart()
 	if (_network_dedicated) CheckClientAndServerName();
 
 	NetworkDisconnect(false);
+	SessionLog(fmt::format("network: this game is open to others, {}", _settings_client.network.server_game_type == ServerGameType::Local ? "in the local network" : _settings_client.network.server_game_type == ServerGameType::InviteOnly ? "by invitation" : "to everybody"));
 	NetworkInitialize(false);
 	NetworkUDPInitialize();
 	Debug(net, 5, "Starting listeners for clients");
@@ -1182,6 +1194,7 @@ void NetworkReboot()
  */
 void NetworkDisconnect(bool close_admins)
 {
+	if (_networking) SessionLog(_network_server ? "network: this game is closed to others" : "network: the game of somebody else is left");
 	if (_network_server) {
 		for (NetworkClientSocket *cs : NetworkClientSocket::Iterate()) {
 			cs->SendShutdown();

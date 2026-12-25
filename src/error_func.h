@@ -24,4 +24,6 @@
 #define UserError(format_string, ...) UserErrorI(fmt::format(FMT_STRING(format_string) __VA_OPT__(,) __VA_ARGS__))
 #define FatalError(format_string, ...) FatalErrorI(fmt::format(FMT_STRING(format_string) __VA_OPT__(,) __VA_ARGS__))
 
+extern bool _go_on_after_interface_errors;
+
 #endif /* ERROR_FUNC_H */

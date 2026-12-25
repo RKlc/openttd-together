@@ -208,6 +208,7 @@ public:
 	void AppendDecodedStringInPlace(struct format_target &result) const;
 
 	std::string_view GetDecodedStringView(struct format_buffer_base &buffer) const;
+	std::string_view GetTemplate() const;
 
 	inline void clear() { this->string.clear(); }
 	inline bool empty() const { return this->string.empty(); }

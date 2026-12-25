@@ -362,17 +362,45 @@ typedef uint64_t unaligned_uint64;
 [[noreturn]] void assert_str_error(int line, const char *file, const char *expr, const char *str);
 [[noreturn]] void assert_str_error(int line, const char *file, const char *expr);
 [[noreturn]] void not_reached_error(int line, const char *file);
+void assert_interface_error(int line, const char *file, const char *expr);
+
+/**
+ * Does a source file only draw windows, or answer what a player does to them?
+ * An assertion that fails there says that something looks wrong, not that the world is damaged. The game can go on, see #assert_interface_error.
+ * The files that lay out lines of text are not among them: their assertions guard the ends of arrays, and to go on would write past them.
+ * @param path The path of the file.
+ * @return \c true if it does nothing else.
+ */
+constexpr bool IsInterfaceSource(std::string_view path)
+{
+	const std::string_view name = path.substr(path.find_last_of("/\\") + 1);
+	if (name.ends_with("_gui.cpp")) return true;
+	for (std::string_view other : {"window.cpp", "window_gui.h", "widget.cpp", "widget_type.h", "gfx.cpp", "light_look.cpp", "light_widget.cpp", "toolbar_icons.cpp",
+			"dropdown.cpp", "dropdown_common_type.h", "slider.cpp", "textbuf.cpp", "querystring_gui.h", "fontcache.cpp", "fontcache.h", "truetypefontcache.cpp", "freetypefontcache.cpp", "spritefontcache.cpp",
+			"font_win32.cpp"}) {
+		if (name == other) return true;
+	}
+	return false;
+}
+
 #define NOT_REACHED() not_reached_error(__LINE__, __FILE__);
 
 /* Asserts are enabled if NDEBUG isn't defined or WITH_ASSERT is defined. */
 #if !defined(NDEBUG) || defined(WITH_ASSERT)
 #	undef assert
-#	define assert(expression) do { if (unlikely(!(expression))) assert_str_error(__LINE__, __FILE__, #expression); } while (false)
+#	if defined(STRGEN) || defined(SETTINGSGEN)
+#		define assert(expression) do { if (unlikely(!(expression))) assert_str_error(__LINE__, __FILE__, #expression); } while (false)
+#	else
+#		define assert(expression) do { if (unlikely(!(expression))) { if constexpr (IsInterfaceSource(__FILE__)) assert_interface_error(__LINE__, __FILE__, #expression); else assert_str_error(__LINE__, __FILE__, #expression); } } while (false)
+#	endif
+/** An assertion that ends the program also in a file that only draws windows, because to go on would write outside an array, never end, or change the world. */
+#	define assert_fatal(expression) do { if (unlikely(!(expression))) assert_str_error(__LINE__, __FILE__, #expression); } while (false)
 #	define assert_tile(expression, tile) do { if (unlikely(!(expression))) assert_tile_error(__LINE__, __FILE__, #expression, tile); } while (false)
 #	define assert_str(expression, str) do { if (unlikely(!(expression))) assert_str_error(__LINE__, __FILE__, #expression, str); } while (false)
 #else
 #	undef assert
 #	define assert(expression)
+#	define assert_fatal(expression)
 #	define assert_tile(expression, tile)
 #	define assert_str(expression, str)
 #endif

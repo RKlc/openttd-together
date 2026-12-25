@@ -267,6 +267,21 @@ EncodedString EncodedString::ReplaceParam(size_t param, StringParameter &&data) 
 	return GetEncodedStringWithArgs(str, params);
 }
 
+std::string_view GetStringPtr(StringID string);
+
+/**
+ * Get this text as it stands in the language file: without the names, numbers and other texts that are put into it.
+ * @return The text with its control codes, or nothing if it does not come from the language file.
+ */
+std::string_view EncodedString::GetTemplate() const
+{
+	StringConsumer consumer(this->string);
+	if (!consumer.ReadUtf8If(SCC_ENCODED_INTERNAL)) return {};
+
+	const auto str = consumer.TryReadIntegerBase<uint32_t>(16);
+	return str.has_value() ? GetStringPtr(static_cast<StringID>(*str)) : std::string_view{};
+}
+
 /**
  * Decode the encoded string and append in place into an existing format_buffer.
  * @param result The format_buffer to append to.

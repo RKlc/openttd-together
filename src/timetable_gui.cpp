@@ -116,9 +116,9 @@ static bool CanDetermineTimeTaken(const Order *order, bool travelling)
  */
 static void FillTimetableArrivalDepartureTable(const Vehicle *v, VehicleOrderID start, bool travelling, TimetableArrivalDeparture *table, Ticks offset)
 {
-	assert(table != nullptr);
-	assert(v->GetNumOrders() >= 2);
-	assert(start < v->GetNumOrders());
+	assert_fatal(table != nullptr);
+	assert_fatal(v->GetNumOrders() >= 2);
+	assert_fatal(start < v->GetNumOrders());
 
 	/* Pre-initialize with unknown time */
 	for (VehicleOrderID i = 0; i < v->GetNumOrders(); ++i) {

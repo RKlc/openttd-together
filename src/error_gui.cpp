@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "core/geometry_func.hpp"
+#include "session_log.h"
 #include "core/mem_func.hpp"
 #include "command_type.h"
 #include "landscape.h"
@@ -372,6 +373,11 @@ void ShowErrorMessage(EncodedString &&summary_msg, EncodedString &&detailed_msg,
 		}
 
 		IConsolePrint(wl == WarningLevel::Warning ? CC_WARNING : CC_ERROR, message.to_string());
+		/* The log gets the texts without what is put into them, because that can be the name of somebody, or what somebody has typed. */
+		std::string plain;
+		for (const EncodedString *msg : {&summary_msg, &detailed_msg, &extra_msg}) plain.append(msg->GetTemplate()).push_back(' ');
+		str_strip_colours(plain.data());
+		SessionLog(fmt::format("message to the player: {}", plain.c_str()));
 	}
 
 	bool no_timeout = wl == WarningLevel::Critical;

@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "core/string_consumer.hpp"
+#include "session_log.h"
 #include "console_func.h"
 #include "core/math_func.hpp"
 #include "debug.h"
@@ -178,6 +179,8 @@ void debug_print_intl(DebugLevelID dbg, int8_t level, const char *buf, size_t pr
 
 void debug_print_partial_buffer(DebugLevelID dbg, int8_t level, fmt::memory_buffer &buf, size_t prefix_size)
 {
+	if (level == 0 && dbg != DebugLevelID::desync) SessionLogDebug(GetDebugLevelName(dbg), std::string_view(buf.data() + prefix_size, buf.size() - prefix_size));
+
 	buf.push_back('\n');
 	buf.push_back('\0');
 

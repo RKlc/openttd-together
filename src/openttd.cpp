@@ -9,6 +9,8 @@
 
 #include "stdafx.h"
 #include "tracerestrict_overtaking.h"
+#include "session_log.h"
+#include "language.h"
 
 #include "blitter/factory.hpp"
 #include "sound/sound_driver.hpp"
@@ -174,6 +176,7 @@ static std::atomic<bool> _sound_inited;
  */
 void UserErrorI(const std::string &str)
 {
+	SessionLog(fmt::format("the program cannot go on: {}", str));
 	ShowOSErrorBox(str, false);
 	if (VideoDriver::GetInstance() != nullptr) VideoDriver::GetInstance()->Stop();
 
@@ -197,9 +200,13 @@ void FatalErrorI(const std::string &str)
 {
 	if (CrashLog::HaveAlreadyCrashed()) DoOSAbort();
 
+	SessionLog(fmt::format("fatal error: {}", str));
+
+#if !defined(_WIN32) // There the window after a crash says what happened. A box before it would keep the report from being written until somebody clicks on it.
 	if (VideoDriver::GetInstance() == nullptr || VideoDriver::GetInstance()->HasGUI()) {
 		ShowOSErrorBox(str, true);
 	}
+#endif
 
 	/* Set the error message for the crash log and then invoke it. */
 	CrashLog::SetErrorMessage(str.c_str());
@@ -916,6 +923,8 @@ int openttd_main(std::span<char * const> arguments)
 	}
 
 	DeterminePaths(arguments[0], only_local_path);
+	StartSessionLog();
+	_go_on_after_interface_errors = true;
 	TarScanner::DoScan(TarScanner::Mode::Baseset);
 
 	if (dedicated) Debug(net, 3, "Starting dedicated server, version {}", _openttd_revision);
@@ -1077,12 +1086,15 @@ int openttd_main(std::span<char * const> arguments)
 	_general_worker_pool.Start("ottd:worker", 8);
 
 	if (_network_available) DebugPort::Start();
+	SessionLog(fmt::format("video {}, blitter {}, sound {}, music {}, screen {} x {}, full screen {}, interface {} %, language {}, light windows {}", VideoDriver::GetInstance()->GetName(), BlitterFactory::GetCurrentBlitter()->GetName(),
+			SoundDriver::GetInstance()->GetName(), MusicDriver::GetInstance()->GetName(), _cur_resolution.width, _cur_resolution.height, _fullscreen, _gui_scale, _current_language->isocode, _settings_client.gui.light_windows));
 	VideoDriver::GetInstance()->MainLoop();
 	DebugPort::Stop();
 
 	_general_worker_pool.Stop();
 
 	PostMainLoop();
+	EndSessionLog();
 	return 0;
 }
 
@@ -1364,6 +1376,10 @@ static void UpdateSocialIntegration(GameMode game_mode)
 
 void SwitchToMode(SwitchMode new_mode)
 {
+	static constexpr std::string_view names[] = {"nothing", "a new game", "the same game from its beginning", "the same file again", "the scenario editor", "a saved game", "the main menu", "saving", "saving a heightmap", "random land in the editor", "a scenario in the editor",
+			"a new game on a heightmap", "a heightmap in the editor", "the same heightmap again", "a game of somebody else"};
+	SessionLog(fmt::format("the program goes to: {}", to_underlying(new_mode) < std::size(names) ? names[to_underlying(new_mode)] : "?"));
+
 	/* If we are saving something, the network stays in its current state */
 	if (new_mode != SwitchMode::SaveGame) {
 		/* If the network is active, make it not-active */

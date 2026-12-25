@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "company_func.h"
+#include "session_log.h"
 #include "gfx_func.h"
 #include "light_look.h"
 #include "console_func.h"
@@ -572,6 +573,16 @@ Point GetFocusedWindowTopLeft()
 }
 
 /**
+ * What a player does is done for the company of that player. Should a fault have left another one behind, this is put right, because commands would be given in its name otherwise:
+ * a host would change the company of somebody else, and a guest would be thrown out of the game.
+ */
+static void ActForLocalCompany()
+{
+	assert(HasModalProgress() || IsLocalCompany());
+	if (!HasModalProgress()) _current_company = _local_company;
+}
+
+/**
  * Check if an edit box is in global focus. That is if focused window
  * has a edit box as focused widget, or if a console is focused.
  * @return returns true if an edit box is in global focus or if the focused window is a console, else false
@@ -785,6 +796,7 @@ static void DispatchLeftClickEvent(Window *w, int x, int y, int click_count)
 	if (nw->IsDisabled()) return;
 
 	WidgetID widget_index = nw->GetIndex(); ///< Index of the widget
+	RememberInterfaceEvent(InterfaceEvent::Click, w->window_class, w->window_number, widget_index);
 
 	/* Clicked on a widget that is not disabled.
 	 * So unless the clicked widget is the caption bar, change focus to this widget.
@@ -907,6 +919,7 @@ static void DispatchRightClickEvent(Window *w, int x, int y)
 {
 	NWidgetCore *wid = w->nested_root->GetWidgetFromPos(x, y);
 	if (wid == nullptr) return;
+	RememberInterfaceEvent(InterfaceEvent::RightClick, w->window_class, w->window_number, wid->GetIndex());
 
 	Point pt = { x, y };
 
@@ -1271,6 +1284,7 @@ void Window::CloseChildWindowById(WindowClass wc, WindowNumber number) const
  */
 void Window::Close([[maybe_unused]] int data)
 {
+	RememberInterfaceEvent(InterfaceEvent::Close, this->window_class, this->window_number, 0);
 	if (_thd.window_token == this->window_token) {
 		ResetObjectToPlace();
 	} else if (_thd.window_token == WindowToken(0) &&
@@ -1310,8 +1324,8 @@ void Window::Close([[maybe_unused]] int data)
  */
 Window::~Window()
 {
-	assert(this->window_class == WindowClass::Invalid);
-	assert(_focused_window != this);
+	assert_fatal(this->window_class == WindowClass::Invalid);
+	assert_fatal(_focused_window != this);
 
 	if (this->viewport != nullptr) DeleteWindowViewport(this);
 }
@@ -2120,6 +2134,7 @@ void Window::CreateNestedTree()
  */
 void Window::FinishInitNested(WindowNumber window_number)
 {
+	RememberInterfaceEvent(InterfaceEvent::Open, this->window_desc.cls, window_number, 0);
 	this->nested_root->AdjustPaddingForZoom();
 	this->InitializeData(window_number);
 	this->ApplyDefaults();
@@ -3021,7 +3036,7 @@ static EventState HandleHotkey(Window *w, int hotkey)
  */
 void HandleToolbarHotkey(int hotkey)
 {
-	assert(HasModalProgress() || IsLocalCompany());
+	ActForLocalCompany();
 
 	Window *w = FindWindowById(WindowClass::MainToolbar, 0);
 	if (w != nullptr) {
@@ -3040,7 +3055,10 @@ void HandleKeypress(uint keycode, char32_t key)
 {
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
-	assert(HasModalProgress() || IsLocalCompany());
+	ActForLocalCompany();
+
+	/* What a player writes stays out of every log: in a text field and in the console only the keys that write nothing are remembered. */
+	if (!EditBoxInGlobalFocus() || IsInsideMM(keycode & ~WKC_SPECIAL_KEYS, WKC_ESC, WKC_F12 + 1)) RememberInterfaceEvent(InterfaceEvent::Key, WindowClass::Invalid, 0, keycode);
 
 	/*
 	 * The Unicode standard defines an area called the private use area. Code points in this
@@ -3268,7 +3286,7 @@ static void MouseLoop(MouseClick click, int mousewheel)
 {
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
-	assert(HasModalProgress() || IsLocalCompany());
+	ActForLocalCompany();
 
 	HandlePlacePresize();
 	UpdateTileSelection();
@@ -3381,7 +3399,7 @@ void HandleMouseEvents()
 {
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
-	assert(HasModalProgress() || IsLocalCompany());
+	ActForLocalCompany();
 
 	static std::chrono::steady_clock::time_point double_click_time = {};
 	static Point double_click_pos = {0, 0};
@@ -3509,7 +3527,7 @@ void InputLoop()
 {
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
-	assert(HasModalProgress() || IsLocalCompany());
+	ActForLocalCompany();
 
 	CheckSoftLimit();
 
@@ -3924,6 +3942,8 @@ void ReInitWindow(Window *w, bool zoom_changed)
 /** Re-initialize all windows. */
 void ReInitAllWindows(bool zoom_changed)
 {
+	RememberInterfaceEvent(InterfaceEvent::Layout, WindowClass::Invalid, 0, _gui_scale);
+
 	/* Do this first to suppress any cursor/network chat undraw operations.
 	 * These are not valid in some (e.g. network) contexts in which this function is called. */
 	MarkWholeScreenDirty();

@@ -47,12 +47,14 @@ if [ ! -f "$P/lib/libopusfile.a" ]; then   # four C files and no CMake: compiled
 fi
 ls "$P/lib" | tr '\n' ' '; echo; [ "${2:-}" = libs ] && exit 0
 export CCACHE_DIR=/opt/px/ccache CCACHE_MAXSIZE=4G
-cmake -S "$SRC" -B "$B" -G Ninja -DCMAKE_DISABLE_FIND_PACKAGE_Grfcodec=ON -DCMAKE_TOOLCHAIN_FILE="$W/toolchain.cmake" -DCMAKE_BUILD_TYPE=Release -DHOST_BINARY_DIR="$HOST" \
+cmake -S "$SRC" -B "$B" -G Ninja -DCMAKE_DISABLE_FIND_PACKAGE_Grfcodec=ON -DCMAKE_TOOLCHAIN_FILE="$W/toolchain.cmake" -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-g1 -DCMAKE_CXX_FLAGS=-g1 -DHOST_BINARY_DIR="$HOST" \
   -DCMAKE_EXE_LINKER_FLAGS="-static" -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache > "$B.cmake.log" 2>&1 || { tail -40 "$B.cmake.log"; exit 1; }
 start=$(date +%s); echo "build starts $(date -Is) with $J jobs"
 nice -n 10 ninja -C "$B" -j "$J" openttd
 echo "build ends $(date -Is) after $(( $(date +%s) - start )) s"
-mkdir -p "$W/ours"; $T-strip -o "$W/ours/openttd.exe" "$B/openttd.exe"     # what make.py takes
+mkdir -p "$W/ours" "$W/symbols"; $T-strip -o "$W/ours/openttd.exe" "$B/openttd.exe"     # what make.py takes
+# The same program with the names and lines of its source, under the hash of the one that players get. With it read-crash.sh finds the place of a crash.
+zstd -q -f -10 "$B/openttd.exe" -o "$W/symbols/$(sha256sum "$W/ours/openttd.exe" | cut -c1-16).exe.zst"
 ls -la "$W/ours/openttd.exe"
 # what the program was built with, beside the published one's
 for x in "$W/published/openttd.exe" "$B/openttd.exe"; do

@@ -543,8 +543,8 @@ void EngList_Sort(GUIEngineList &el, EngList_SortTypeFunction compare)
 void EngList_SortPartial(GUIEngineList &el, EngList_SortTypeFunction compare, size_t begin, size_t num_items)
 {
 	if (num_items < 2) return;
-	assert(begin < el.size());
-	assert(begin + num_items <= el.size());
+	assert_fatal(begin < el.size());
+	assert_fatal(begin + num_items <= el.size());
 	std::sort(el.begin() + begin, el.begin() + begin + num_items, [&](const GUIEngineListItem &a, const GUIEngineListItem &b) {
 		return compare(a, b, el.SortParameterData());
 	});

@@ -936,7 +936,7 @@ struct ScenarioEditorLandscapeGenerationWindow : Window {
 		int n = _terraform_size * _terraform_size;
 		const int8_t *coords = &_multi_terraform_coords[0][0];
 
-		assert(n != 0);
+		assert_fatal(n != 0);
 		do {
 			DrawSprite(SPR_WHITE_POINT, PAL_NONE, center_x + ScaleGUITrad(coords[0]), center_y + ScaleGUITrad(coords[1]));
 			coords += 2;

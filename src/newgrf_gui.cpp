@@ -744,7 +744,7 @@ struct NewGRFWindow : public Window, NewGRFScanCallback {
 			if (iter == grfid_map.end() || iter->second->version >= a->version) continue;
 
 			auto c = std::ranges::find_if(this->actives, [&iter](const auto &grfconfig) { return grfconfig.get() == iter->second; });
-			assert(c != std::end(this->actives));
+			assert_fatal(c != std::end(this->actives));
 			auto d = std::make_unique<GRFConfig>(*a);
 			if (d->IsCompatible((*c)->version)) {
 				d->CopyParams(**c);
