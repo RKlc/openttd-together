@@ -4,6 +4,7 @@ add_test_files(
     alternating_iterator.cpp
     audit_regressions.cpp
     bitmath_func.cpp
+    cleared_objects.cpp
     command.cpp
     blueprint.cpp
     default_fonts.cpp

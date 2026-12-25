@@ -302,6 +302,13 @@ CommandCost DoCommandImplementation(Commands cmd, TileIndex tile, const CommandP
 
 	_docommand_recursive++;
 
+	/* A command that fails has changed nothing, so an object that it only pretended to clear is still there. Whatever comes next in the same command,
+	 * such as the next tile of an area, must not build there as if the object was gone. */
+	const size_t cleared_objects = _docommand_recursive == 1 ? 0 : _cleared_object_areas.size();
+	auto keep_cleared_objects = [cleared_objects]() {
+		if (_cleared_object_areas.size() > cleared_objects) _cleared_object_areas.erase(_cleared_object_areas.begin() + cleared_objects, _cleared_object_areas.end());
+	};
+
 	/* only execute the test call if it's toplevel, or we're not execing. */
 	if (_docommand_recursive == 1 || !flags.Test(DoCommandFlag::Execute)) {
 		if (_docommand_recursive == 1) _cleared_object_areas.clear();
@@ -310,6 +317,7 @@ CommandCost DoCommandImplementation(Commands cmd, TileIndex tile, const CommandP
 		SetTownRatingTestMode(false);
 		if (res.Failed()) {
 			_docommand_recursive--;
+			keep_cleared_objects();
 			return res;
 		}
 
@@ -339,6 +347,7 @@ CommandCost DoCommandImplementation(Commands cmd, TileIndex tile, const CommandP
 	if (_docommand_recursive == 1) EndBlueprintUndoGroup(res.Succeeded());
 	if (res.Failed()) {
 		_docommand_recursive--;
+		keep_cleared_objects();
 		return res;
 	}
 
