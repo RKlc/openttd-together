@@ -9,7 +9,7 @@ sed -e '/^gui_scale *=/d' -e '/^language *=/d' -e "s/^\[misc\].*/&\ngui_scale = 
 [ -z "${SET:-}" ] || { k=${SET%%=*}; sed -i -e "/^${k#*.} *=/d" -e "s/^\[${k%%.*}\].*/&\n${k#*.} = ${SET#*=}/" "$run/openttd.cfg"; }
 export DISPLAY=:$S SDL_AUDIODRIVER=dummy PX_CONTRAST="$out/contrast-$S.txt"; rm -f "$PX_CONTRAST"; Xvfb :$S -screen 0 ${W}x${H}x24 +extension GLX -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; T=$(mktemp -d); G=0
 trap 'kill -9 $G 2>/dev/null; wait $G 2>/dev/null; kill $X 2>/dev/null; rm -rf "$T"' EXIT
-Z=; debug=(-d misc=0,grf=0); program=("$prog/openttd" -v ${DRIVER:-sdl}); [ -e "$prog/openttd" ] || { Z=Z:; debug=(); program=(env WINEPREFIX=$P/win/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine "$prog/openttd.exe" -v win32); }     # a folder with the Windows program
+Z=; debug=(-d misc=0,grf=0); program=("$prog/openttd" -v ${DRIVER:-sdl}); [ -e "$prog/openttd" ] || { Z=Z:; debug=(); W32=$P/win/prefix-$S; [ -d $W32 ] || cp -r $P/win/prefix $W32; program=(env WINEPREFIX=$W32 WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine "$prog/openttd.exe" -v win32); }     # a folder with the Windows program; each display has a Windows of its own, for Wine mixes up two screens
 (cd "$run"; exec "${program[@]}" -c "$Z$run/openttd.cfg" -x -g "$Z$run/save/world.sav" -r ${W}x${H} -s null -m null "${debug[@]}") > "$run/log" 2>&1 & G=$!
 for i in $(seq 60); do sleep .5; [ "$(import -window root -crop $((W/2))x8+$((W/4))+16 +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep .8
 con() { xdotool key grave; sleep .25; for c in "$@"; do xdotool type --delay 4 -- "$c"; xdotool key Return; sleep .1; done; xdotool key grave; sleep .3; }
