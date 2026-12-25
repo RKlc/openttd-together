@@ -643,6 +643,8 @@ if ($bad.Count -gt 0) {
     exit 1
 }
 Say ('ALL {0} FILES ARE RIGHT.' -f $files.Count) 'Green'
+# Nothing that was fetched is needed any more. Something is only left where an earlier run was stopped just after its last file.
+if (-not $CheckOnly -and (Test-Path -LiteralPath $store)) { Remove-Item -LiteralPath $store -Recurse -Force -ErrorAction SilentlyContinue }
 if ($moved.Count -gt 0) {
     # Now that the new place is complete, the old one goes: only the files that were copied and compared, then the empty folders.
     foreach ($path in $moved) { try { [IO.File]::SetAttributes($path, [IO.FileAttributes]::Normal); [IO.File]::Delete($path) } catch { $kept += $path } }

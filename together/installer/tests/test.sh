@@ -19,7 +19,7 @@ room() { # not enough room on the drive
 # stopped again and again in the middle, then left to finish
 for i in 1 2 3 4 5 6; do "$P/pwsh/pwsh" -NoLogo -NoProfile -File "$N/install.ps1" -Folder "$T" -NoShortcut > /dev/null 2>&1 & p=$!; sleep $((1 + RANDOM % 4)); kill -9 $p; pkill -9 -f "output $T/_download"; wait $p 2>/dev/null; done
 half=$(find "$T" -type f | wc -l); run; ok "stopped six times ($half files by then), then finished" 0 $?; ok "  the result is the reference" "" "$(same)"
-run; ok "a second run" 0 $?; ok "  fetches nothing" 1 "$(grep -c 'Nothing to fetch' /tmp/inst.txt)"
+mkdir -p "$T/_download"; head -c 100000 /dev/zero > "$T/_download/stopped.tar"; run; ok "a second run" 0 $?; ok "  what an interrupted run has left is gone" no "$([ -e "$T/_download" ] && echo yes || echo no)"; ok "  fetches nothing" 1 "$(grep -c 'Nothing to fetch' /tmp/inst.txt)"
 echo "mine" >> "$T/openttd.cfg"; before=$(md5sum < "$T/openttd.cfg")
 # files damaged, missing, cut off
 printf 'X' | dd of="$T/content_download/newgrf/4d490104-CZTR_Rails-2.2.4.tar" bs=1 seek=5000000 conv=notrunc 2>/dev/null; rm "$T/lang/english.lng"; truncate -s 1000 "$T/openttd-together.exe"; rm "$T"/content_download/baseset/*/careless*; touch "$T/newgrf/CZTR_Bridges_roads.grf.new"
