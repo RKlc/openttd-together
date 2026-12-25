@@ -66,10 +66,13 @@ def draw(width, sub="", glints=False):
     s.over((84, 46, 8), every)
     for i, ((c, cap, x), m) in enumerate(zip(spots, shapes)): k = x + (0, .02, .06, .02, .10, .10, .04)[i]; relief(s, m, .062 * u, GOLD, top=s.px(0, 1 - cap)[1], bottom=s.px(0, 1.0)[1], shine=((k + .62 - LEFT, .115, .50), (k + .79 - LEFT, .045, .42), (k + 1.22 - LEFT, .07, .30)))
     # the road sign
-    cx, cy, r = .60, .47, .80; b = diamond(s, cx, cy, r, .075); green = [plate(s, cx + g * .445, cy + .445, .58, .215, -45 * g, .03) for g in (-1, 1)]; rim = np.maximum(grown(b, .034 * u), np.max([grown(g, .026 * u) for g in green], 0)); shadow(s, rim, .13 * u, .05 * u, .50); depth(s, rim, .105 * u); s.over((84, 46, 8), grown(b, .034 * u))
-    relief(s, b, .055 * u, GOLD, shine=((cx + .20 - LEFT + .42, .20, .34), (cx + .20 - LEFT + .66, .07, .30))); inner = diamond(s, cx, cy, r * .865, .05); line = np.clip(inner - diamond(s, cx, cy, r * .835, .045), 0, 1); s.over((120, 66, 10), line * .85)
+    # as the logo of the community has it: the two green plates lie along the lower edges of the sign and look out from behind it, OPEN downwards on the left, TTD upwards on the right
+    cx, cy, r = .60, .47, .80; b = diamond(s, cx, cy, r, .075); out, hid = .200, .070; mid = lambda q: r / 2 + q / math.sqrt(2)
+    green = [plate(s, cx + g * mid((out - hid) / 2), cy + mid((out - hid) / 2), .770, out + hid, 45 * g, .035) for g in (-1, 1)]; back = np.max([grown(g, .030 * u) for g in green], 0); rim = np.maximum(grown(b, .034 * u), back); shadow(s, rim, .13 * u, .05 * u, .50); depth(s, rim, .105 * u)
     for g, m, t in zip((-1, 1), green, ("OPEN", "TTD")):
-        s.over((12, 26, 10), grown(m, .026 * u)); relief(s, m, .022 * u, GREEN); w, _ = text(s, t, .104, cx + g * .445, cy + .445, track=.012 if g < 0 else .03, angle=-45 * g, centre=True); s.over((10, 34, 10), w)
+        s.over((12, 26, 10), grown(m, .030 * u)); relief(s, m, .022 * u, GREEN); w, _ = text(s, t, .128, cx + g * mid(out / 2 + .004), cy + mid(out / 2 + .004), track=.022 if g < 0 else .050, angle=45 * g, centre=True); s.over((10, 34, 10), w)
+    s.over((84, 46, 8), grown(b, .034 * u))
+    relief(s, b, .055 * u, GOLD, shine=((cx + .20 - LEFT + .42, .20, .34), (cx + .20 - LEFT + .66, .07, .30))); inner = diamond(s, cx, cy, r * .865, .05); line = np.clip(inner - diamond(s, cx, cy, r * .835, .045), 0, 1); s.over((120, 66, 10), line * .85)
     f = ImageFont.truetype(FONT, 100); m, _ = text(s, "$", .66, cx, cy - .085, centre=True); o = grown(m, .040 * u); q = np.zeros_like(o); k = max(1, round(.028 * u)); q[k:, k:] = o[:-k, :-k]; s.over((40, 22, 6), np.maximum(o, q)); relief(s, m, .038 * u, SILVER, light=.9, dark=.45)
     if sub: m, _ = text(s, sub, .175, 0, 1.0, track=.045); x0 = np.where(m.max(0) > .5)[0]; w = (x0.max() - x0.min()) / u; m, _ = text(s, sub, .175, spots[-1][2] + (X - .27 - spots[-1][2]) - w, 1.335, track=.045); e = grown(m, .024 * u); shadow(s, e, .04 * u, .02 * u, .5); depth(s, e, .030 * u); s.over((70, 38, 8), e); relief(s, m, .022 * u, GOLD, light=.8)
     if glints: glint(s, 1.66, .16, .20); glint(s, spots[-1][2] + .70, .10, .16, .85); glint(s, cx - .47, cy - .06, .15, .8)
