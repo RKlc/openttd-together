@@ -114,3 +114,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Atvērt 
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Atvērt MI iestatījumus
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Atvērt spēles skripta iestatījumi
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Turpināt
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Turpināt kopā
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Pievienoties vēlreiz
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Turpināt pēdējo spēli
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Turpināt pēdējo spēli. Citi var pievienoties vēlreiz
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Vēlreiz pievienoties pēdējam serverim
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Gaiši logi ar noapaļotiem stūriem
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Gaišs fons, tievas līnijas un tumši burti. Izslēdziet, lai atgrieztu tradicionālo izskatu
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mērens klimats
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisks klimats
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropu klimats
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Rotaļlietu zeme

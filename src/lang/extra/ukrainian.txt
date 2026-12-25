@@ -113,3 +113,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Відк
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Показати налаштування ШІ
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Відкрити налаштування ігрового скрипту
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Продовжити
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Продовжити разом
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Приєднатися знову
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Продовжити останню гру
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Продовжити останню гру. Інші можуть знову приєднатися
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Знову приєднатися до останнього сервера
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Світлі вікна із заокругленими кутами
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Світле тло, тонкі лінії та темні літери. Вимкніть, щоб повернути традиційний вигляд
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Помірний
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Субарктичний
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Субтропічний
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Іграшковий

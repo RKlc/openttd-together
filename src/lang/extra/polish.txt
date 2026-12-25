@@ -122,3 +122,15 @@ STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD 
 
 STR_CONFIG_SETTING_LINEAR_MAINTENANCE                           :Liniowy wzrost kosztu utrzymania: {STRING}
 STR_CONFIG_SETTING_LINEAR_MAINTENANCE_HELPTEXT                  :Po włączeniu, koszty utrzymania infrastruktury rosną liniowo zamiast wielomianowo
+STR_INTRO_CONTINUE                                              :{BLACK}Kontynuuj
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Kontynuuj razem
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Dołącz ponownie
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Kontynuuj ostatnią grę
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Kontynuuj ostatnią grę. Inni mogą dołączyć ponownie
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Dołącz ponownie do ostatnio używanego serwera
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Jasne okna z zaokrąglonymi rogami
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Jasne tło, cienkie linie i ciemne litery. Wyłącz, aby przywrócić tradycyjny wygląd
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umiarkowany
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Arktyczny
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Tropikalny
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Zabawkowy

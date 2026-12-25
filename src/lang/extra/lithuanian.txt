@@ -110,3 +110,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Atidaryt
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Atidaryti DI nustatymus
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Atidaryti žaidimo scenarijaus nustatymus
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Tęsti
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Tęsti kartu
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Prisijungti vėl
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Tęsti paskutinį žaidimą
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Tęsti paskutinį žaidimą. Kiti gali vėl prisijungti
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Vėl prisijungti prie paskutinio serverio
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Šviesūs langai užapvalintais kampais
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Šviesus fonas, plonos linijos ir tamsios raidės. Išjunkite, kad grąžintumėte tradicinę išvaizdą
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Normalus
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktinis
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropinis
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Žaislinis

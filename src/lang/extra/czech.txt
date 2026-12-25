@@ -2010,3 +2010,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Otevří
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Otevřít nastavení AI
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Otevřít nastavení herních skriptů
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Pokračovat
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Pokračovat společně
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Znovu se připojit
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Pokračovat v poslední hře
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Pokračovat v poslední hře. Ostatní se mohou znovu připojit
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Znovu se připojit k serveru, na kterém jste hráli naposledy
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Světlá okna se zaoblenými rohy
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Světlé pozadí, tenké čáry a tmavé písmo. Vypnutím se vrátí původní vzhled
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mírné pásmo
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktické
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropické
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Země hraček

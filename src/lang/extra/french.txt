@@ -123,3 +123,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Ouvrir l
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Ouvrir la configuration des IAs
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Ouvrir la configuration du script de jeu
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Continuer
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Continuer ensemble
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Rejoindre à nouveau
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Reprendre la dernière partie
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Reprendre la dernière partie. Les autres peuvent la rejoindre à nouveau
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Rejoindre à nouveau le dernier serveur utilisé
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Fenêtres claires aux coins arrondis
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fonds clairs, lignes fines et lettres sombres. Désactiver pour retrouver l’apparence traditionnelle
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempéré
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Arctique
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Tropical
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Monde des jouets

@@ -116,3 +116,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Avaa New
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Avaa tekoälyasetukset
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Avaa peliskriptiasetukset
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Jatka
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Jatka yhdessä
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Liity uudelleen
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Jatka viimeisintä peliäsi
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Jatka viimeisintä peliäsi. Muut voivat liittyä uudelleen
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Liity uudelleen palvelimelle, jolla pelasit viimeksi
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Vaaleat ikkunat pyöristetyin kulmin
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Vaalea tausta, ohuet viivat ja tummat kirjaimet. Poista käytöstä, jos haluat perinteisen ulkoasun
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Lauhkea
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Pohjoinen
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtrooppinen
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Lelumaa

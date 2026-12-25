@@ -113,3 +113,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Εμφά
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Εμφάνιση ρυθμίσεων ΤΝ
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Εμφάνιση ρυθμίσεων σενάριου παιχνιδιού
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Συνέχεια
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Συνέχεια μαζί
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Επανασύνδεση
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Συνέχεια του τελευταίου παιχνιδιού
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Συνέχεια του τελευταίου παιχνιδιού. Οι άλλοι μπορούν να συμμετάσχουν ξανά
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Επανασύνδεση στον τελευταίο διακομιστή
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ανοιχτόχρωμα παράθυρα με στρογγυλεμένες γωνίες
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Ανοιχτό φόντο, λεπτές γραμμές και σκούρα γράμματα. Απενεργοποιήστε το για την παραδοσιακή εμφάνιση
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Εύκρατο
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Πολικό
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Υποτροπικό
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Παιχνιδούπολη

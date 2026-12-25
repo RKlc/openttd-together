@@ -113,3 +113,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Åpne Ne
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Åpne KI-innstillinger
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Åpne Game Script-innstillinger
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Fortsett
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Fortsett sammen
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Bli med igjen
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Fortsett det siste spillet ditt
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Fortsett det siste spillet ditt. Andre kan bli med igjen
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Bli med igjen på serveren du spilte på sist
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lyse vinduer med runde hjørner
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lys bakgrunn, tynne linjer og mørke bokstaver. Slå av for det tradisjonelle utseendet
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperert
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisk
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisk
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Leketøyland

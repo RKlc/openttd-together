@@ -113,3 +113,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Prikaži
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Otvori podešavanja VI
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Otvori podešavanja skripte
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Nastavi
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Nastavi zajedno
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Ponovo se priključi
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Nastavi poslednju igru
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Nastavi poslednju igru. Ostali mogu ponovo da se priključe
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ponovo se priključi na poslednji server
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetli prozori sa zaobljenim uglovima
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetla pozadina, tanke linije i tamna slova. Isključi za tradicionalni izgled
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umereni
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subpolarni
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Suptropski
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Zemlja igračaka

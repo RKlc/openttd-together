@@ -95,3 +95,15 @@ STR_COMPANY_VIEW_SET_PASSWORD                                   :{BLACK}Nastavi 
 STR_INTRO_NEWGRF_SETTINGS                                       :{BLACK}NewGRF nastavitve
 STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Prikaži nastavitve NewGRF
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Nadaljuj
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Nadaljuj skupaj
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Ponovno se pridruži
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Nadaljuj zadnjo igro
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Nadaljuj zadnjo igro. Drugi se lahko spet pridružijo
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ponovno se pridruži zadnjemu strežniku
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetla okna z zaobljenimi vogali
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlo ozadje, tanke črte in temne črke. Izklopi za tradicionalni videz
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Zmerno
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktično
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropsko
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Dežela igrač

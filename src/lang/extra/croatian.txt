@@ -102,3 +102,15 @@ STR_COMPANY_VIEW_SET_PASSWORD                                   :{BLACK}Postavi 
 STR_INTRO_NEWGRF_SETTINGS                                       :{BLACK}NewGRF Postavke
 STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Prikaži postavke NewGRF
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Nastavi
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Nastavi zajedno
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Ponovno se pridruži
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Nastavi posljednju igru
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Nastavi posljednju igru. Ostali se mogu ponovno pridružiti
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ponovno se pridruži posljednjem poslužitelju
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svijetli prozori sa zaobljenim kutovima
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svijetla pozadina, tanke linije i tamna slova. Isključi za tradicionalni izgled
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Blagi
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktički
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Suptropski
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Zemlja igračaka

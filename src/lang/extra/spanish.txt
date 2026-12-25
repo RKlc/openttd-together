@@ -117,3 +117,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Abre la 
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Abre la configuración de IA
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Abre la configuración de Script de juego
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Continuar
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Continuar juntos
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Volver a unirse
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Continuar la última partida
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Continuar la última partida. Los demás pueden volver a unirse
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Volver a unirse al último servidor en el que jugaste
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ventanas claras con esquinas redondeadas
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fondos claros, líneas finas y letras oscuras. Desactivar para el aspecto tradicional
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Templado
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subártico
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}País de los juguetes

@@ -114,3 +114,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Afișeaz
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Afișează setările AI
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Afișează setările scriptului de joc
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Continuă
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Continuă împreună
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Intră din nou
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Continuă ultimul joc
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Continuă ultimul joc. Ceilalți pot intra din nou
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Intră din nou pe serverul pe care ai jucat ultima dată
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ferestre luminoase cu colțuri rotunjite
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fundal deschis, linii subțiri și litere închise la culoare. Dezactivează pentru aspectul tradițional
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Sub-arctic
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Sub-tropical
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Țara jucăriilor

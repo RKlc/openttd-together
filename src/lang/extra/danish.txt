@@ -118,3 +118,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Åben Ne
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Åben AI indstillinger
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Åben indstillinger for spilscript
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Fortsæt
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Fortsæt sammen
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Deltag igen
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Fortsæt dit seneste spil
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Fortsæt dit seneste spil. Andre kan deltage igen
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Deltag igen på den server, du spillede på sidst
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lyse vinduer med runde hjørner
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lys baggrund, tynde linjer og mørke bogstaver. Slå fra for det traditionelle udseende
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempereret
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisk
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisk
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Legetøjsland

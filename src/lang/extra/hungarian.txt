@@ -117,3 +117,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}NewGRF b
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}MI beállítások megnyitása
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Játékszkript beállítások megnyitása
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Folytatás
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Közös folytatás
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Újracsatlakozás
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}A legutóbbi játék folytatása
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}A legutóbbi játék folytatása. A többiek újra csatlakozhatnak
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Újracsatlakozás ahhoz a szerverhez, amelyen legutóbb játszottál
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Világos ablakok lekerekített sarkokkal
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Világos háttér, vékony vonalak és sötét betűk. Kapcsold ki a hagyományos megjelenéshez
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mérsékelt égövi
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Szubarktikus
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Szubtrópusi
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Játékvilág

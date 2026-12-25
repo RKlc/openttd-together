@@ -119,3 +119,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}NewGRF-i
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}AI-instellingen openen
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Spelscript-instellingen openen
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Doorgaan
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Samen doorgaan
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Opnieuw meespelen
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Doorgaan met het laatste spel
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Doorgaan met het laatste spel. Anderen kunnen weer meespelen
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Opnieuw meespelen op de server waarop je het laatst speelde
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lichte vensters met ronde hoeken
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lichte achtergronden, dunne lijnen en donkere letters. Zet uit voor het traditionele uiterlijk
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Gematigd
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarctisch
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisch
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Speelgoedland

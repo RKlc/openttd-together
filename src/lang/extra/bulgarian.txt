@@ -103,3 +103,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Отва
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Отворете ИИ настройки
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Отворете настройките на игровия скрипт
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Продължаване
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Продължаване заедно
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Ново присъединяване
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Продължаване на последната игра
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Продължаване на последната игра. Другите могат да се присъединят отново
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ново присъединяване към последния сървър
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Светли прозорци със заоблени ъгли
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Светъл фон, тънки линии и тъмни букви. Изключете за традиционния вид
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Умерен
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Арктичен
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Тропически
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Земята на играчките

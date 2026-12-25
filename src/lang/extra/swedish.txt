@@ -114,3 +114,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Öppna i
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Öppna inställningar för AI
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Öppna inställningar för spelskript
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Fortsätt
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Fortsätt tillsammans
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Gå med igen
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Fortsätt med ditt senaste spel
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Fortsätt med ditt senaste spel. Andra kan gå med igen
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Gå med igen på servern där du spelade senast
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ljusa fönster med runda hörn
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Ljus bakgrund, tunna linjer och mörka bokstäver. Stäng av för det traditionella utseendet
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempererat
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktiskt
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropiskt
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Leksaksland

@@ -113,3 +113,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Ava NewG
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Ava TI-seaded
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Ava GameScript'i seaded
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Jätka
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Jätka koos
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Liitu uuesti
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Jätka viimast mängu
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Jätka viimast mängu. Teised saavad uuesti liituda
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Liitu uuesti serveriga, kus viimati mängisid
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Heledad aknad ümarate nurkadega
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Hele taust, peened jooned ja tumedad tähed. Lülita välja, et taastada tavapärane välimus
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Parasvööde
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Lähisarktiline
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Lähistroopiline
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Mänguasjamaa

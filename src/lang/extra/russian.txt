@@ -2298,3 +2298,15 @@ STR_INTRO_TOOLTIP_NEWGRF_SETTINGS                               :{BLACK}Откр
 STR_INTRO_TOOLTIP_AI_SETTINGS                                   :{BLACK}Открыть настройки ИИ
 STR_INTRO_TOOLTIP_GAMESCRIPT_SETTINGS                           :{BLACK}Открыть настройки игровых скриптов
 STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD {REV}
+STR_INTRO_CONTINUE                                              :{BLACK}Продолжить
+STR_INTRO_CONTINUE_HOST                                         :{BLACK}Продолжить вместе
+STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Войти снова
+STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Продолжить последнюю игру
+STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Продолжить последнюю игру. Другие смогут снова присоединиться
+STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Снова присоединиться к последнему серверу
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Светлые окна со скруглёнными углами
+STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Светлый фон, тонкие линии и тёмные буквы. Отключите, чтобы вернуть традиционный вид
+STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Умеренный
+STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Субарктический
+STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Субтропический
+STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Страна игрушек
