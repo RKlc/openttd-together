@@ -2,6 +2,23 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.3 — 26 December 2026
+
+- **Any train depot on any track.** The window offers four buildings, on every kind of track: the brick depot of the original game, which is back in high resolution, the old shed, the large hall and the grey one. Each is complete on a single square. The depots that you have built already become complete too, and a depot keeps its building when you change the track under it.
+- **The game places it for you.** Beside a track the depot takes over its kind, turns its gate to it and adds the curves. At the end of a track you click on the last piece, and the depot takes its place. In the middle of a track one click places two of them back to back: one long building with a gate at each end. While you move the mouse you see the building as it will stand. The four directions in the window count on open land, or while you hold **Ctrl**. Click on a depot of yours with another building chosen, and it becomes that one.
+- **Trains drive through two depots back to back** from the start, in every new world. Before, a setting among the advanced ones had to be found first. A saved world keeps its own choice, and in a network game the choice of the host counts. Where it is off, two depots in the middle of a track are shown red, and a click names the setting.
+- **Below ground trains turn round** in a station at the end of a line, and the engine leads them out at full speed. Before, trains whose first and last part differ in length backed out of the tunnel at 32 km/h.
+- **Windows open where you left them:** the map, the building tools, the lists, the graphs and everything else that exists only once, as soon as you have moved it. The map and the viewport also keep their zoom and, in the same world, the part of it they show. The places last after a restart.
+- **Orders and details open under the window of their vehicle** instead of over it, or beside it where there is no room, and both can be open at the same time. The same goes for the timetable and the refit window.
+- *Open windows where they were left*, among the advanced options under *Interface*, turns both off.
+- **The orders window** opens half as wide as before and can be made as narrow as the window of the train. Its buttons then go into more rows, with their whole texts.
+- In the see-through view there is a track under every train depot, also under those that face away.
+- **Repaired:** pasting a copied area could end a network game for everybody, if a road in it crossed the tracks of another company.
+- **Repaired:** a train that was told to turn while it moved could stop with one end in a tunnel and stay there for good, with the line blocked behind it. It goes on now.
+- **Repaired:** a train could drive through the depot of another company, if it stood right behind its own.
+- **Repaired:** in the details of a train the text started on the picture of the wagon.
+- **Repaired:** a label in *Transparency Options* promised that costs and income disappear with the loading arrows. They do not, and it no longer says so.
+
 ## 5.2 — 26 December 2026
 
 - **Zoning with one key.** The zoning toolbar has four buttons. Each holds a choice for the outer and for the inner borders of the tiles, and shows both as small pictures. One of them is always pressed, and what you choose in the two boxes belongs to it, also when the game is closed. At the start they hold nothing; station catchment with unserved buildings; unserved industries; and the authority of the towns.

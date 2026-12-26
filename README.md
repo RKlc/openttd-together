@@ -4,7 +4,7 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.2-f5a623" alt="Version 5.2"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.3-f5a623" alt="Version 5.3"></a>
 <img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
@@ -18,6 +18,8 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
 - **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, and the names of towns and stations on glass.
+- **Any depot on any track.** Four buildings for trains, among them the brick depot of the original game. One click beside a track, at its end or in its middle, and the game lays the curves and turns the gate.
+- **Windows stay where you put them,** also after a restart, and the orders and details of a train open under its window.
 - **Continue** in the main menu goes on with the last game, alone or together, and in your own company.
 - **Look through the buildings** with one key, and choose what is solid, see-through or invisible.
 - **Zoning** with another one: what your stations reach, which houses and industries nobody serves, and what the towns think of you.
@@ -27,9 +29,11 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ![The same windows, at the left as before, at the right as now](together/pictures/windows-before-after.png)
 
+![Train depots in all four directions: at the left three kinds, half of them cut open, at the right four kinds, all complete](together/pictures/depots-before-after.jpg)
+
 ## Install
 
-1. Download `OpenTTD-Together-5.2-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-5.3-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
 3. Start the game with *OpenTTD Together* on the desktop, or with `START.cmd` in its folder. Everybody who plays along must see the same code at the end of the installation.
 
@@ -45,8 +49,9 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 | **Saved games** | A game saved while a helicopter flies to its pad loads again. |
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
-| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. |
-| **Map** | The train depots of the CZTR tracks are placed as whole buildings, with one click. Stations on the motorways of a road set have no stray pictures on them. |
+| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. Windows open where they were left, and the orders and details of a vehicle under its window. |
+| **Trains** | Four buildings for train depots go on every kind of track, beside it, at its end or in its middle, and the depot of the original game is one of them. Below ground trains turn round at the end of a line. |
+| **Map** | Stations on the motorways of a road set have no stray pictures on them. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 
