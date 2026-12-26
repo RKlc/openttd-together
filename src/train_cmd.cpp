@@ -5899,6 +5899,8 @@ static void ReverseTrainDirection(Train *consist, bool during_split)
 					DebugBuriedTrain(consist, 1, "buried-reverse: still spans a portal; front=({},{},{}) rear=({},{},{})",
 							moving_front->x_pos, moving_front->y_pos, moving_front->z_pos, moving_back->x_pos, moving_back->y_pos, moving_back->z_pos);
 				}
+				/* A train that was asked to turn while it was still moving can come to a stand astride the portal. It would stay there for good: go on instead. */
+				consist->flags.Reset(VehicleRailFlag::Reversing);
 				return;
 			}
 			const auto reverse_claim = _underground_reservations.Claims().find(consist->index);

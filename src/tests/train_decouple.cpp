@@ -8919,6 +8919,15 @@ TEST_CASE_METHOD(BuriedTurnFixture, "Buried train backs out of a curve, a slope 
 		this->SetPlace(this->parts[2], places[2] + 2);
 		CHECK_FALSE(turns_round());
 	}
+	SECTION("a part that is not in the tunnel yet") {
+		/* It cannot turn astride a portal. It does not wait there for ever either. */
+		this->parts[2]->vehstatus.Reset(VehState::Hidden);
+		this->moving->flags.Set(VehicleRailFlag::Reversing);
+		REQUIRE(CmdReverseTrainDirection(DoCommandFlag::Execute, this->moving->index, false).Succeeded());
+		CHECK(this->moving->GetMovingDirection() == Direction::SW);
+		CHECK(this->GetPlaces() == places);
+		CHECK_FALSE(this->moving->flags.Test(VehicleRailFlag::Reversing));
+	}
 	SECTION("the setting forbids it") {
 		_settings_game.difficulty.train_flip_reverse_allowed = TrainFlipReversingAllowed::None;
 		CHECK_FALSE(turns_round());
