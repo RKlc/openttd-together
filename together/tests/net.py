@@ -34,10 +34,12 @@ def folder(who, server=False):
         src = os.path.dirname(a.cfg) + "/" + sub
         if server and os.path.isdir(src) and sub != "scripts": shutil.copytree(src, d + "/" + sub, symlinks=True)
     return d
-def rev():   # what the handed out program calls itself: its tag, or for any other build the release and ten digits of its source's fingerprint
+def rev():   # what the program of these players calls itself in a network game, by the rule of GetNetworkRevisionString(): its tag, or for a build with changes the ten first digits of its source's fingerprint after the last dash
     if a.rev: return a.rev
-    said = lambda what: re.search(r'%s\[\] = "([^"]*)"' % what, open(a.windows + "/rev.cpp").read()).group(1)      # build-windows.sh lays it beside the program
-    return said("_openttd_revision") + ("-m" + said("simulation_hash")[:10] if said("simulation_hash") else "")
+    t = open(a.windows + "/rev.cpp").read(); said = lambda what: re.search(r'%s\[\] = "([^"]*)"' % what, t).group(1); n = lambda what: int(re.search(r"%s = (\d+)" % what, t).group(1))      # build-windows.sh lays it beside the program
+    name, print10 = said("_openttd_revision"), said("simulation_hash")[:10]
+    if n("_openttd_revision_tagged") and not print10: return name
+    return (name[:name.rindex("-")] if "-" in name else name) + "-" + "gum"[n("_openttd_revision_modified")] + (print10 or said("_openttd_revision_hash")[:10])
 version = rev(); sd = folder("server", True); log = open(R + "/server.log", "w")
 env = dict(os.environ, MALLOC_PERTURB_="165"); srv = (a.server or "/opt/px/dev") + "/openttd"
 if not a.normal: env.update(PX_FAST="1", PX_REV=version, PX_PLAY=str(a.play), PX_PLAY_ALL=str(a.all), PX_COSTS="1"); srv = (a.server or "/opt/px/net") + "/openttd"
