@@ -9,6 +9,7 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `recount.sh` | one world alone: after every order, the tracks and roads of every company are counted anew |
 | `fresh.sh`, `fresh.py` | which start values were forgotten: all new memory is filled with one byte |
 | `pair.sh`, `pair-game.sh`, `monkey.sh` | two Windows installations of the package under Wine: host, search, join, chat, build with mouse and keyboard for as long as wanted, leave, continue together, and play on |
+| `depot-robot.sh` | in both games of `pair-game.sh`, which `STAY=1` leaves open: a player who does nothing but place and turn train depots, whole and alone, with double clicks and over whatever stands there |
 | `coordinator.sh` | OpenTTD's service for invite codes on this computer, to try them without touching the real one |
 | **Worlds and saved games** | |
 | `worlds.sh`, `new-maps.sh` | what a new world contains, and what the game complains about |
@@ -24,6 +25,7 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `speed.sh` | is the light look as fast as the old one? |
 | `letters.sh`, `letters.cpp` | can any text end the game on Windows, where the system shapes our letters? Every text of every language and thousands of random ones, under Wine |
 | `opengl.sh` | the game drawing with OpenGL, as on every computer with a graphics card: pointer and windows compared with the plain way pixel by pixel, then a storm of windows |
+| `lost-texts.sh` | which translations does the game leave out, because they do not fit their English original? It has to say "none" |
 | **When something goes wrong** | |
 | `faults.sh` | every check of the interface that failed in any run and did not end the game. After a round of tests it has to say "none" |
 | `crash.sh` | a crash on purpose in the Windows installation, and all that follows: the window, the report, the zip, the line of the source, the saved world |
