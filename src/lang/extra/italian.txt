@@ -151,7 +151,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stazioni, depos
 STR_TRANSPARENCY_BRIDGES                                        :Ponti
 STR_TRANSPARENCY_STRUCTURES                                     :Fari, antenne e altri oggetti
 STR_TRANSPARENCY_CATENARY                                       :Catenarie
-STR_TRANSPARENCY_LOADING                                        :Caricamento, costi ed entrate sulla mappa
+STR_TRANSPARENCY_LOADING                                        :Caricamento sulla mappa
 STR_TRANSPARENCY_TUNNELS                                        :Veicoli nelle gallerie
 STR_SETTINGS_MENU_ZONING                                        :Zone
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra delle zone

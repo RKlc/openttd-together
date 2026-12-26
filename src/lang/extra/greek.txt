@@ -145,7 +145,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Σταθμοί,
 STR_TRANSPARENCY_BRIDGES                                        :Γέφυρες
 STR_TRANSPARENCY_STRUCTURES                                     :Φάροι, κεραίες και άλλα αντικείμενα
 STR_TRANSPARENCY_CATENARY                                       :Εναέρια ηλεκτροδότηση
-STR_TRANSPARENCY_LOADING                                        :Φόρτωση, κόστος και έσοδα πάνω στον χάρτη
+STR_TRANSPARENCY_LOADING                                        :Φόρτωση πάνω στον χάρτη
 STR_TRANSPARENCY_TUNNELS                                        :Οχήματα σε σήραγγες
 STR_SETTINGS_MENU_ZONING                                        :Ζώνες
 STR_ZONING_TOOLBAR                                              :{WHITE}Γραμμή εργαλείων ζωνών

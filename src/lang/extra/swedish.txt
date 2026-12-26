@@ -146,7 +146,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stationer, dep�
 STR_TRANSPARENCY_BRIDGES                                        :Broar
 STR_TRANSPARENCY_STRUCTURES                                     :Fyrar, antenner och andra objekt
 STR_TRANSPARENCY_CATENARY                                       :Kontaktledningar
-STR_TRANSPARENCY_LOADING                                        :Texter om lastning, kostnad och inkomst
+STR_TRANSPARENCY_LOADING                                        :Texter om lastning
 STR_TRANSPARENCY_TUNNELS                                        :Fordon i tunnlar
 STR_SETTINGS_MENU_ZONING                                        :Zoner
 STR_ZONING_TOOLBAR                                              :{WHITE}Verktygsfält för zoner

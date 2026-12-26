@@ -154,7 +154,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stanice, depá 
 STR_TRANSPARENCY_BRIDGES                                        :Mosty
 STR_TRANSPARENCY_STRUCTURES                                     :Majáky, vysielače a iné objekty
 STR_TRANSPARENCY_CATENARY                                       :Trakčné vedenie
-STR_TRANSPARENCY_LOADING                                        :Nakladanie, náklady a príjmy nad mapou
+STR_TRANSPARENCY_LOADING                                        :Nakladanie nad mapou
 STR_TRANSPARENCY_TUNNELS                                        :Vozidlá v tuneloch
 STR_SETTINGS_MENU_ZONING                                        :Zóny
 STR_ZONING_TOOLBAR                                              :{WHITE}Panel zón

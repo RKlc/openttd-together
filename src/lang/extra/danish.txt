@@ -150,7 +150,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stationer, remi
 STR_TRANSPARENCY_BRIDGES                                        :Broer
 STR_TRANSPARENCY_STRUCTURES                                     :Fyrtårne, antenner og andre objekter
 STR_TRANSPARENCY_CATENARY                                       :Køreledninger
-STR_TRANSPARENCY_LOADING                                        :Tekster om læsning, pris og indtægt
+STR_TRANSPARENCY_LOADING                                        :Tekster om læsning
 STR_TRANSPARENCY_TUNNELS                                        :Køretøjer i tunneller
 STR_ZONING_TOOLBAR                                              :{WHITE}Værktøjslinje for zoner
 STR_ZONING_OUTER                                                :{BLACK}Felternes yderkant:

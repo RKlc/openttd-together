@@ -135,7 +135,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Гари, де�
 STR_TRANSPARENCY_BRIDGES                                        :Мостове
 STR_TRANSPARENCY_STRUCTURES                                     :Фарове, антени и други обекти
 STR_TRANSPARENCY_CATENARY                                       :Контактна мрежа
-STR_TRANSPARENCY_LOADING                                        :Товарене, разходи и приходи над картата
+STR_TRANSPARENCY_LOADING                                        :Товарене над картата
 STR_TRANSPARENCY_TUNNELS                                        :Превозни средства в тунели
 STR_SETTINGS_MENU_ZONING                                        :Зони
 STR_ZONING_TOOLBAR                                              :{WHITE}Лента за зони

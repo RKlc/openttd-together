@@ -2337,5 +2337,5 @@ STR_TRANSPARENCY_BUILDINGS                                      :Станции,
 STR_TRANSPARENCY_BRIDGES                                        :Мосты
 STR_TRANSPARENCY_STRUCTURES                                     :Маяки, антенны и другие объекты
 STR_TRANSPARENCY_CATENARY                                       :Контактная сеть
-STR_TRANSPARENCY_LOADING                                        :Погрузка, расходы и доходы над картой
+STR_TRANSPARENCY_LOADING                                        :Погрузка над картой
 STR_TRANSPARENCY_TUNNELS                                        :Транспорт в туннелях

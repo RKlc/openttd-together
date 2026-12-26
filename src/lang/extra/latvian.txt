@@ -146,7 +146,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stacijas, depo 
 STR_TRANSPARENCY_BRIDGES                                        :Tilti
 STR_TRANSPARENCY_STRUCTURES                                     :Bākas, antenas un citi objekti
 STR_TRANSPARENCY_CATENARY                                       :Kontakttīkls
-STR_TRANSPARENCY_LOADING                                        :Iekraušana, izmaksas un ienākumi virs kartes
+STR_TRANSPARENCY_LOADING                                        :Iekraušana virs kartes
 STR_TRANSPARENCY_TUNNELS                                        :Transportlīdzekļi tuneļos
 STR_SETTINGS_MENU_ZONING                                        :Zonas
 STR_ZONING_TOOLBAR                                              :{WHITE}Zonu rīkjosla

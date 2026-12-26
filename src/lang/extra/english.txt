@@ -873,7 +873,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stations, depot
 STR_TRANSPARENCY_BRIDGES                                        :Bridges
 STR_TRANSPARENCY_STRUCTURES                                     :Lighthouses, masts and other objects
 STR_TRANSPARENCY_CATENARY                                       :Overhead lines
-STR_TRANSPARENCY_LOADING                                        :Loading, costs and income over the map
+STR_TRANSPARENCY_LOADING                                        :Loading over the map
 STR_TRANSPARENCY_TUNNELS                                        :Vehicles in tunnels
 
 STR_LINKGRAPH_STATS_TOOLTIP_TIME_EXTENSION_GENERAL              :{}Average travel time: {STRING1}

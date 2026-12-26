@@ -134,7 +134,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Postaje, spremi
 STR_TRANSPARENCY_BRIDGES                                        :Mostovi
 STR_TRANSPARENCY_STRUCTURES                                     :Svjetionici, antene i drugi objekti
 STR_TRANSPARENCY_CATENARY                                       :Kontaktna mreža
-STR_TRANSPARENCY_LOADING                                        :Utovar, troškovi i prihodi iznad karte
+STR_TRANSPARENCY_LOADING                                        :Utovar iznad karte
 STR_TRANSPARENCY_TUNNELS                                        :Vozila u tunelima
 STR_SETTINGS_MENU_ZONING                                        :Zone
 STR_ZONING_TOOLBAR                                              :{WHITE}Alatna traka zona

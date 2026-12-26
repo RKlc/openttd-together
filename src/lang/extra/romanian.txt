@@ -146,7 +146,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stații, depour
 STR_TRANSPARENCY_BRIDGES                                        :Poduri
 STR_TRANSPARENCY_STRUCTURES                                     :Faruri, antene și alte obiecte
 STR_TRANSPARENCY_CATENARY                                       :Catenare
-STR_TRANSPARENCY_LOADING                                        :Încărcare, costuri și venituri peste hartă
+STR_TRANSPARENCY_LOADING                                        :Încărcare peste hartă
 STR_TRANSPARENCY_TUNNELS                                        :Vehicule în tuneluri
 STR_SETTINGS_MENU_ZONING                                        :Zone
 STR_ZONING_TOOLBAR                                              :{WHITE}Bara de zone

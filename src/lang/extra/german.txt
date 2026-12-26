@@ -1745,5 +1745,5 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stationen, Depo
 STR_TRANSPARENCY_BRIDGES                                        :Brücken
 STR_TRANSPARENCY_STRUCTURES                                     :Leuchttürme, Sendemasten und andere Objekte
 STR_TRANSPARENCY_CATENARY                                       :Oberleitungen
-STR_TRANSPARENCY_LOADING                                        :Beladung, Kosten und Einkommen über der Karte
+STR_TRANSPARENCY_LOADING                                        :Beladung über der Karte
 STR_TRANSPARENCY_TUNNELS                                        :Fahrzeuge in Tunneln

@@ -151,7 +151,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stations, remis
 STR_TRANSPARENCY_BRIDGES                                        :Bruggen
 STR_TRANSPARENCY_STRUCTURES                                     :Vuurtorens, zendmasten en andere objecten
 STR_TRANSPARENCY_CATENARY                                       :Bovenleiding
-STR_TRANSPARENCY_LOADING                                        :Laden, kosten en inkomsten boven de kaart
+STR_TRANSPARENCY_LOADING                                        :Laden boven de kaart
 STR_TRANSPARENCY_TUNNELS                                        :Voertuigen in tunnels
 STR_SETTINGS_MENU_ZONING                                        :Zones
 STR_ZONING_TOOLBAR                                              :{WHITE}Werkbalk zones

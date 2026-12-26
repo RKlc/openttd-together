@@ -145,7 +145,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Jaamad, depood 
 STR_TRANSPARENCY_BRIDGES                                        :Sillad
 STR_TRANSPARENCY_STRUCTURES                                     :Majakad, antennid ja muud objektid
 STR_TRANSPARENCY_CATENARY                                       :Õhuliinid
-STR_TRANSPARENCY_LOADING                                        :Laadimise, kulu ja tulu tekstid
+STR_TRANSPARENCY_LOADING                                        :Laadimise tekstid
 STR_TRANSPARENCY_TUNNELS                                        :Sõidukid tunnelites
 STR_SETTINGS_MENU_ZONING                                        :Tsoonid
 STR_ZONING_TOOLBAR                                              :{WHITE}Tsoonide tööriistariba

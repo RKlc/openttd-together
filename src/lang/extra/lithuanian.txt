@@ -142,7 +142,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stotys, garaža
 STR_TRANSPARENCY_BRIDGES                                        :Tiltai
 STR_TRANSPARENCY_STRUCTURES                                     :Švyturiai, siųstuvai ir kiti objektai
 STR_TRANSPARENCY_CATENARY                                       :Kontaktinis tinklas
-STR_TRANSPARENCY_LOADING                                        :Krovimas, išlaidos ir pajamos virš žemėlapio
+STR_TRANSPARENCY_LOADING                                        :Krovimas virš žemėlapio
 STR_TRANSPARENCY_TUNNELS                                        :Transporto priemonės tuneliuose
 STR_SETTINGS_MENU_ZONING                                        :Zonos
 STR_ZONING_TOOLBAR                                              :{WHITE}Zonų įrankių juosta

@@ -148,7 +148,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Asemat, varikot
 STR_TRANSPARENCY_BRIDGES                                        :Sillat
 STR_TRANSPARENCY_STRUCTURES                                     :Majakat, lähetysmastot ja muut kohteet
 STR_TRANSPARENCY_CATENARY                                       :Sähköratarakenteet
-STR_TRANSPARENCY_LOADING                                        :Lastaus-, kustannus- ja tulotekstit
+STR_TRANSPARENCY_LOADING                                        :Lastaustekstit
 STR_TRANSPARENCY_TUNNELS                                        :Ajoneuvot tunneleissa
 STR_SETTINGS_MENU_ZONING                                        :Vyöhykkeet
 STR_ZONING_TOOLBAR                                              :{WHITE}Vyöhykepalkki

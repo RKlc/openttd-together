@@ -149,7 +149,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Állomások, j�
 STR_TRANSPARENCY_BRIDGES                                        :Hidak
 STR_TRANSPARENCY_STRUCTURES                                     :Világítótornyok, adótornyok és más tereptárgyak
 STR_TRANSPARENCY_CATENARY                                       :Felsővezetékek
-STR_TRANSPARENCY_LOADING                                        :Rakodási, kiadási és bevételi feliratok
+STR_TRANSPARENCY_LOADING                                        :Rakodási feliratok
 STR_TRANSPARENCY_TUNNELS                                        :Járművek az alagutakban
 STR_SETTINGS_MENU_ZONING                                        :Zónák
 STR_ZONING_TOOLBAR                                              :{WHITE}Zónák eszköztára

@@ -127,7 +127,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Postaje, garaž
 STR_TRANSPARENCY_BRIDGES                                        :Mostovi
 STR_TRANSPARENCY_STRUCTURES                                     :Svetilniki, antene in drugi predmeti
 STR_TRANSPARENCY_CATENARY                                       :Kontaktna mreža
-STR_TRANSPARENCY_LOADING                                        :Nalaganje, stroški in prihodki nad zemljevidom
+STR_TRANSPARENCY_LOADING                                        :Nalaganje nad zemljevidom
 STR_TRANSPARENCY_TUNNELS                                        :Vozila v predorih
 STR_SETTINGS_MENU_ZONING                                        :Območja
 STR_ZONING_TOOLBAR                                              :{WHITE}Orodna vrstica območij

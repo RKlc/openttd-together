@@ -145,7 +145,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Станції,
 STR_TRANSPARENCY_BRIDGES                                        :Мости
 STR_TRANSPARENCY_STRUCTURES                                     :Маяки, антени та інші об'єкти
 STR_TRANSPARENCY_CATENARY                                       :Контактна мережа
-STR_TRANSPARENCY_LOADING                                        :Завантаження, витрати та прибуток над картою
+STR_TRANSPARENCY_LOADING                                        :Завантаження над картою
 STR_TRANSPARENCY_TUNNELS                                        :Транспорт у тунелях
 STR_SETTINGS_MENU_ZONING                                        :Зони
 STR_ZONING_TOOLBAR                                              :{WHITE}Панель зон

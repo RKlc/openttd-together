@@ -149,7 +149,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Estaciones, dep
 STR_TRANSPARENCY_BRIDGES                                        :Puentes
 STR_TRANSPARENCY_STRUCTURES                                     :Faros, antenas y otros objetos
 STR_TRANSPARENCY_CATENARY                                       :Catenaria
-STR_TRANSPARENCY_LOADING                                        :Carga, costes e ingresos sobre el mapa
+STR_TRANSPARENCY_LOADING                                        :Carga sobre el mapa
 STR_TRANSPARENCY_TUNNELS                                        :Vehículos en túneles
 STR_SETTINGS_MENU_ZONING                                        :Zonas
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zonas

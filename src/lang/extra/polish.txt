@@ -154,7 +154,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stacje, zajezdn
 STR_TRANSPARENCY_BRIDGES                                        :Mosty
 STR_TRANSPARENCY_STRUCTURES                                     :Latarnie morskie, anteny i inne obiekty
 STR_TRANSPARENCY_CATENARY                                       :Linie trakcyjne
-STR_TRANSPARENCY_LOADING                                        :Ładowanie, koszty i przychody nad mapą
+STR_TRANSPARENCY_LOADING                                        :Ładowanie nad mapą
 STR_TRANSPARENCY_TUNNELS                                        :Pojazdy w tunelach
 STR_SETTINGS_MENU_ZONING                                        :Strefy
 STR_ZONING_TOOLBAR                                              :{WHITE}Pasek stref

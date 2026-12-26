@@ -151,7 +151,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Estacions, cotx
 STR_TRANSPARENCY_BRIDGES                                        :Ponts
 STR_TRANSPARENCY_STRUCTURES                                     :Fars, antenes i altres objectes
 STR_TRANSPARENCY_CATENARY                                       :Catenària
-STR_TRANSPARENCY_LOADING                                        :Càrrega, despeses i ingressos sobre el mapa
+STR_TRANSPARENCY_LOADING                                        :Càrrega sobre el mapa
 STR_TRANSPARENCY_TUNNELS                                        :Vehicles en túnels
 STR_SETTINGS_MENU_ZONING                                        :Zones
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zones

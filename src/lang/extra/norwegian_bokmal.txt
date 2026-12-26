@@ -145,7 +145,7 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stasjoner, gara
 STR_TRANSPARENCY_BRIDGES                                        :Broer
 STR_TRANSPARENCY_STRUCTURES                                     :Fyrtårn, antenner og andre objekter
 STR_TRANSPARENCY_CATENARY                                       :Kontaktledninger
-STR_TRANSPARENCY_LOADING                                        :Tekster om lasting, kostnad og inntekt
+STR_TRANSPARENCY_LOADING                                        :Tekster om lasting
 STR_TRANSPARENCY_TUNNELS                                        :Kjøretøy i tunneler
 STR_SETTINGS_MENU_ZONING                                        :Soner
 STR_ZONING_TOOLBAR                                              :{WHITE}Verktøylinje for soner

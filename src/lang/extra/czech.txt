@@ -2049,5 +2049,5 @@ STR_TRANSPARENCY_BUILDINGS                                      :Stanice, depa a
 STR_TRANSPARENCY_BRIDGES                                        :Mosty
 STR_TRANSPARENCY_STRUCTURES                                     :Majáky, vysílače a jiné objekty
 STR_TRANSPARENCY_CATENARY                                       :Trakční vedení
-STR_TRANSPARENCY_LOADING                                        :Nakládka, náklady a příjmy nad mapou
+STR_TRANSPARENCY_LOADING                                        :Nakládka nad mapou
 STR_TRANSPARENCY_TUNNELS                                        :Vozidla v tunelech
