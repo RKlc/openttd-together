@@ -707,12 +707,17 @@ void DrawTrainDetails(const Train *v, const Rect &r, int vscroll_pos, uint16_t v
 			/* Draw sprites */
 			uint dx = 0;
 			int px = x;
+			int picture_end = 0; // How far the pictures reach. Graphics sets draw their vehicles somewhat longer than they count.
 			const Train *unit_first;
 			const Train *unit_last;
 			GetDetailsUnitRun(v, unit_first, unit_last);
 			for (const Train *u = unit_first; u != nullptr; u = u->Next()) {
 				Point offset;
 				int width = u->GetDisplayImageWidth(&offset);
+				VehicleSpriteSeq seq;
+				u->GetImage(dir, EngineImageType::InDetails, &seq);
+				const Rect16 bounds = seq.GetBounds();
+				picture_end = std::max(picture_end, static_cast<int>(dx) + offset.x + (rtl ? -UnScaleGUI(bounds.left) : UnScaleGUI(bounds.right) + 1));
 				if (vscroll_pos <= 0 && vscroll_pos > -vscroll_cap && line_number == 0) {
 					int pitch = 0;
 					const Engine *e = Engine::Get(u->engine_type);
@@ -720,8 +725,6 @@ void DrawTrainDetails(const Train *v, const Rect &r, int vscroll_pos, uint16_t v
 						pitch = ScaleSpriteTrad(e->GetGRF()->traininfo_vehicle_pitch);
 					}
 					PaletteID pal = u->vehstatus.Test(VehState::Crashed) ? PALETTE_CRASH : GetVehiclePalette(u);
-					VehicleSpriteSeq seq;
-					u->GetImage(dir, EngineImageType::InDetails, &seq);
 					seq.Draw(px + (rtl ? -offset.x : offset.x), r.top - line_height * vscroll_pos + sprite_y_offset + pitch, pal, u->vehstatus.Test(VehState::Crashed));
 				}
 				px += rtl ? -width : width;
@@ -733,6 +736,9 @@ void DrawTrainDetails(const Train *v, const Rect &r, int vscroll_pos, uint16_t v
 			if (separate_sprite_row) {
 				vscroll_pos--;
 				dx = 0;
+			} else if (picture_end > static_cast<int>(dx)) {
+				/* The text begins after the picture. In large steps, so that it begins at the same place for vehicles of the same length, whose pictures differ by some pixels. */
+				dx += Ceil(picture_end - dx, ScaleGUITrad(8));
 			}
 
 			int sprite_width = std::max<int>(dx, ScaleSpriteTrad(TRAIN_DETAILS_MIN_INDENT)) + WidgetDimensions::scaled.hsep_normal;
