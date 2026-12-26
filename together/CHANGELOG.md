@@ -2,6 +2,13 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.2 — 26 December 2026
+
+- **Zoning with one key.** The zoning toolbar has four buttons. Each holds a choice for the outer and for the inner borders of the tiles, and shows both as small pictures. One of them is always pressed, and what you choose in the two boxes belongs to it, also when the game is closed. At the start they hold nothing; station catchment with unserved buildings; unserved industries; and the authority of the towns.
+- **N** goes to the next button and after the last one to the first, also while the toolbar is closed. Then a small label at the mouse says for two seconds what the map shows. **Ctrl + N** opens the toolbar.
+- **Repaired:** old mouse pointers lay on the bus and lorry stations of the two motorways. The CZTR Road set has no picture for the ground there, and the game took the first pictures of its whole collection instead. OpenTTD 16 does the same.
+- **Repaired:** the zip of `SEND-LOG.cmd` said that the English language file was missing. It looked for it in the folder of older versions.
+
 ## 5.1 — 25 December 2026
 
 - **Letters with accents are whole:** Š, Ž, Á, Ü and all their relatives. On Windows the foot of every capital with an accent was cut off, in names and headlines above all. No line got higher for it.

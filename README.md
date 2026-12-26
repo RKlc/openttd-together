@@ -4,7 +4,7 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.1-f5a623" alt="Version 5.1"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.2-f5a623" alt="Version 5.2"></a>
 <img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
@@ -20,6 +20,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, and the names of towns and stations on glass.
 - **Continue** in the main menu goes on with the last game, alone or together, and in your own company.
 - **Look through the buildings** with one key, and choose what is solid, see-through or invisible.
+- **Zoning** with another one: what your stations reach, which houses and industries nobody serves, and what the towns think of you.
 - **A log for every session.** If the game crashes, one double click packs the logs, the crash report and the newest saved games into one zip that can be sent.
 - **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
 - **Updates only add.** A newer package finds the game you have, wherever it lies, and keeps your saved games.
@@ -28,7 +29,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-5.1-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-5.2-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
 3. Start the game with *OpenTTD Together* on the desktop, or with `START.cmd` in its folder. Everybody who plays along must see the same code at the end of the installation.
 
@@ -44,7 +45,8 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 | **Saved games** | A game saved while a helicopter flies to its pad loads again. |
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
-| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. |
+| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. |
+| **Map** | Stations on the motorways of a road set have no stray pictures on them. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 
