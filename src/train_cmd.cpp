@@ -2249,38 +2249,78 @@ static bool WaitAtBuriedSignal(Train *train)
 	return true;
 }
 
-/** A legacy cabless consist can turn in place on a straight, level stretch of its
- * committed route if both ends stay at exactly the same positions. */
-static bool CanRestoreBuriedCab(const Train *consist)
+static int GetBuriedPieceProgress(const Train *front, Trackdir td);
+static std::optional<int> LayeredStationStopDistance(const Train *front);
+static const TraceRestrictProgram *BuriedProgramFacing(const UndergroundRouteStep &step);
+
+/**
+ * Find out whether a consist can turn in place below ground, and how far its parts move when it does.
+ *
+ * It has to stand on a straight, level stretch of its committed route. Its first and its last part exchange their places. If they are not equally long, every
+ * part also moves by the difference, so that the buffers at both ends stay where they are, or by as much of it as leaves the new ends on the committed route.
+ * @param consist The consist.
+ * @param restore_cab Whether the same end goes on leading, with a cab from then on. Otherwise the consist turns round and the other end leads.
+ * @return Number of steps towards the end that leads now, or nothing if the consist cannot turn here.
+ */
+static std::optional<int> GetBuriedTurnShift(const Train *consist, bool restore_cab)
 {
 	const Train *front = consist->GetMovingFront(), *back = consist->GetMovingBack();
 	const auto claim = _underground_reservations.Claims().find(consist->index);
-	if (!IsTrainOnBuriedRail(front) || claim == _underground_reservations.Claims().end() ||
-			front->gcache.cached_veh_length != back->gcache.cached_veh_length) return false;
-	const int dx = back->x_pos - front->x_pos, dy = back->y_pos - front->y_pos;
-	if ((dx == 0) == (dy == 0)) return false;
+	if (!IsTrainOnBuriedRail(front) || claim == _underground_reservations.Claims().end()) return std::nullopt;
+	const int dx = front->x_pos - back->x_pos, dy = front->y_pos - back->y_pos;
+	if ((dx == 0) == (dy == 0)) return std::nullopt;
 	const int sx = (dx > 0) - (dx < 0), sy = (dy > 0) - (dy < 0);
-	const auto &path = claim->second;
-	const auto end = path.route.begin() + path.end;
-	auto piece = std::find_if(path.route.begin() + path.first, end, [&](const auto &step) { return step.MatchesPosition(TileVirtXY(back->x_pos, back->y_pos), back->z_pos); });
-	for (; piece != end; ++piece) {
-		const auto heading = TileIndexDiffCByDiagDir(TrackdirToExitdir(piece->direction));
-		if (piece->entry_level != piece->exit_level || piece->entry_level * int(TILE_HEIGHT) != front->z_pos ||
-				TrackdirToTrack(piece->direction) != (dx == 0 ? TRACK_Y : TRACK_X) || heading.x != -sx || heading.y != -sy) return false;
-		if (piece->tile == TileVirtXY(front->x_pos, front->y_pos)) break;
-	}
-	if (piece == end) return false;
+
+	/* The middle of a part with an odd length lies nearer to one of its ends, so a joint may be a step off after a curve or a depot. */
 	int space = 0;
-	for (const Train *v = back; v != nullptr; v = v->GetMovingPrev()) {
-		if (!IsTrainInsideRailTunnel(v) || v->tile != front->tile || v->direction != front->direction || v->IsDrivingBackwards() != front->IsDrivingBackwards() ||
-				v->z_pos != front->z_pos || v->gv_flags.Any({GroundVehicleFlag::GoingUp, GroundVehicleFlag::GoingDown})) return false;
-		const Train *next = v->GetMovingPrev();
+	for (const Train *v = front; v != nullptr; v = v->GetMovingNext()) {
+		if (!IsTrainOnBuriedRail(v) || v->tile != front->tile || v->direction != front->direction || v->IsDrivingBackwards() != front->IsDrivingBackwards() ||
+				v->z_pos != front->z_pos || v->gv_flags.Any({GroundVehicleFlag::GoingUp, GroundVehicleFlag::GoingDown})) return std::nullopt;
+		const Train *next = v->GetMovingNext();
 		if (next == nullptr) break;
-		const int gap = next->CalcNextVehicleOffset();
-		if (v->x_pos - next->x_pos != sx * gap || v->y_pos - next->y_pos != sy * gap) return false;
-		space += CoupleJointOffset(v->gcache.cached_veh_length, next->gcache.cached_veh_length, !v->IsDrivingBackwards());
+		const int gap = v->CalcNextVehicleOffset(), gap_x = v->x_pos - next->x_pos, gap_y = v->y_pos - next->y_pos;
+		if (gap_x * sy != gap_y * sx || abs(gap_x * sx + gap_y * sy - gap) > 1) return std::nullopt;
+		space += gap;
 	}
-	return space == std::max(abs(dx), abs(dy));
+	if (abs(space - abs(dx + dy)) > 1) return std::nullopt;
+
+	const auto &path = claim->second;
+	const auto begin = path.route.begin() + path.first, end = path.route.begin() + path.end;
+	/* A depot is entered and left right at the middle of its tile. No part may jump over that. */
+	const auto is_level = [&](const UndergroundRouteStep &step) {
+		const auto heading = TileIndexDiffCByDiagDir(TrackdirToExitdir(step.direction));
+		if (step.entry_level != step.exit_level || step.entry_level * int(TILE_HEIGHT) != front->z_pos || !IsDiagonalTrackdir(step.direction) ||
+				heading.x != sx || heading.y != sy) return false;
+		const auto rail = FindBuriedTile(step.entry_level, step.tile);
+		return rail == _buried_tracks.end() || !rail->second.IsDepot();
+	};
+	const auto rear = std::find_if(begin, end, [&](const auto &step) { return step.MatchesPosition(TileVirtXY(back->x_pos, back->y_pos), back->z_pos); });
+	auto nose = rear;
+	for (;; ++nose) {
+		if (nose == end || !is_level(*nose)) return std::nullopt;
+		if (nose->tile == TileVirtXY(front->x_pos, front->y_pos)) break;
+	}
+
+	/* From the middle of the first and the last part to their buffers at the ends of the consist. */
+	const int first_half = (consist->First()->gcache.cached_veh_length + 1) / 2, last_half = consist->Last()->gcache.cached_veh_length / 2;
+	const int shift = consist->IsDrivingBackwards() ? last_half - first_half : first_half - last_half;
+	const int nose_progress = GetBuriedPieceProgress(front, nose->direction), rear_progress = GetBuriedPieceProgress(back, rear->direction);
+	const bool level_behind = rear != begin && is_level(*std::prev(rear));
+	if (restore_cab) {
+		/* The middle of the leading part starts whatever happens at the edge of a tile and at a stopping point. A few steps further on it fits.
+		 * With another part ahead the stopping point can be nearer by half the length of the one that led until now. */
+		if (!IsInsideMM(nose_progress + shift, 0, TILE_SIZE) || (rear_progress + shift < 0 && !level_behind)) return std::nullopt;
+		if (const auto stop = LayeredStationStopDistance(front); stop.has_value() && IsInsideMM(*stop, 0, 3 + std::max(first_half, last_half))) return std::nullopt;
+		return shift;
+	}
+
+	/* The new ends have to stand on level, booked rail, and the new leading one not beyond a signal that acts on trains which pass it. */
+	const auto is_free_of_program = [](const UndergroundRouteStep &step) {
+		return BuriedProgramFacing({step.tile, ReverseTrackdir(step.direction), step.exit_level, step.entry_level}) == nullptr;
+	};
+	const bool level_ahead = std::next(nose) != end && is_level(*std::next(nose));
+	return Clamp(shift, -rear_progress - (level_behind && is_free_of_program(*std::prev(rear)) ? int(TILE_SIZE) : 0),
+			int(TILE_SIZE) - 1 - nose_progress + (level_ahead ? int(TILE_SIZE) : 0));
 }
 
 /** Whether full flipping should restore a driving cab before normal travel. */
@@ -2291,7 +2331,7 @@ bool Train::NeedsCabFlip() const
 			!(consist->tcache.cached_tflags & TCF_NO_DRIVING_CAB) || !consist->GetMovingBack()->CanLeadTrain() ||
 			consist->current_order.IsType(OT_GOTO_COUPLE) || consist->current_order.IsAnyLoadingType() ||
 			IsHoldingForCouple(consist) || consist->flags.Test(VehicleRailFlag::Reversing)) return false;
-	if (IsTrainInsideRailTunnel(consist->GetMovingFront())) return CanRestoreBuriedCab(consist);
+	if (IsTrainInsideRailTunnel(consist->GetMovingFront())) return GetBuriedTurnShift(consist, true).has_value();
 	for (const Train *u = consist->First(); u != nullptr; u = u->Next()) {
 		if ((u->track & (TRACK_BIT_WORMHOLE | TRACK_BIT_DEPOT)) || IsTrainInsideRailTunnel(u)) return false;
 	}
@@ -5685,6 +5725,47 @@ static void AdvanceWagonsAfterSwap(Train *moving_front)
 	}
 }
 
+/**
+ * Turn a consist in place below ground.
+ * @param consist The consist.
+ * @param restore_cab Whether the same end goes on leading, with a cab from then on.
+ * @param shift What GetBuriedTurnShift() said for it.
+ */
+static void TurnBuriedTrainInPlace(Train *consist, bool restore_cab, int shift)
+{
+	const Train *front = consist->GetMovingFront(), *back = consist->GetMovingBack();
+	const int dx = front->x_pos - back->x_pos, dy = front->y_pos - back->y_pos;
+	int sx = (dx > 0) - (dx < 0), sy = (dy > 0) - (dy < 0); // Towards the leading end.
+	const Train *place = restore_cab ? front : back;
+	int x = place->x_pos + sx * shift, y = place->y_pos + sy * shift;
+	if (restore_cab) {
+		sx = -sx;
+		sy = -sy;
+	}
+
+	ReverseTrainSwapVehicles(consist->First());
+	if (restore_cab) {
+		for (Train *v = consist->First(); v != nullptr; v = v->Next()) v->vehicle_flags.Flip(VehicleFlag::DrivingBackwards);
+	}
+
+	/* If the joints were not exact, the longest one takes the difference. */
+	int rest = abs(dx + dy);
+	const Train *longest = consist->GetMovingFront();
+	for (const Train *v = longest; v->GetMovingNext() != nullptr; v = v->GetMovingNext()) {
+		rest -= v->CalcNextVehicleOffset();
+		if (v->CalcNextVehicleOffset() > longest->CalcNextVehicleOffset()) longest = v;
+	}
+	for (Train *v = consist->GetMovingFront(); v != nullptr; v = v->GetMovingNext()) {
+		v->x_pos = x;
+		v->y_pos = y;
+		v->UpdatePosition();
+		v->UpdateViewport(true, true);
+		const int offset = v->CalcNextVehicleOffset() + (v == longest ? rest : 0);
+		x += sx * offset;
+		y += sy * offset;
+	}
+}
+
 static bool IsWholeTrainInsideDepot(const Train *v)
 {
 	for (const Train *u = v; u != nullptr; u = u->Next()) {
@@ -5820,17 +5901,20 @@ static void ReverseTrainDirection(Train *consist, bool during_split)
 				}
 				return;
 			}
-			/* A physical swap must not move a wagon off a curve or a grade. */
-			const bool flip = !during_split && !consist->IsDrivingBackwards() && !moving_back->CanLeadTrain() &&
-					_settings_game.difficulty.train_flip_reverse_allowed != TrainFlipReversingAllowed::None && CanRestoreBuriedCab(consist);
-				const auto reverse_claim = _underground_reservations.Claims().find(consist->index);
-				if ((consist->lookahead && consist->lookahead->flags.Test(TrainReservationLookAheadFlag::BuriedExitApproach)) ||
-						(reverse_claim != _underground_reservations.Claims().end() && reverse_claim->second.joined_exit != INVALID_TILE)) {
-					FreeTrainTrackReservation(consist);
-				}
-				if (flip) AdvanceWagonsBeforeSwap(moving_front);
+			const auto reverse_claim = _underground_reservations.Claims().find(consist->index);
+			if ((consist->lookahead && consist->lookahead->flags.Test(TrainReservationLookAheadFlag::BuriedExitApproach)) ||
+					(reverse_claim != _underground_reservations.Claims().end() && reverse_claim->second.joined_exit != INVALID_TILE)) {
+				FreeTrainTrackReservation(consist);
+			}
+			std::optional<int> turn;
+			if (!during_split && !consist->IsDrivingBackwards() && !moving_back->CanLeadTrain() &&
+					_settings_game.difficulty.train_flip_reverse_allowed != TrainFlipReversingAllowed::None) turn = GetBuriedTurnShift(consist, false);
 			const auto piece = GetTrainBuriedPosition(moving_front);
-			if (!piece.has_value() || !_underground_reservations.ReverseOccupied(consist->index, piece->tile, moving_front->z_pos, piece->direction)) {
+			/* The last part can come to stand on the piece after the one that the nose is on. */
+			const auto ahead = TileIndexDiffCByDir(moving_front->GetMovingDirection());
+			const int extra = std::max(turn.value_or(0), 0);
+			if (!piece.has_value() || !_underground_reservations.ReverseOccupied(consist->index, TileVirtXY(moving_front->x_pos + ahead.x * extra, moving_front->y_pos + ahead.y * extra),
+					moving_front->z_pos, piece->direction)) {
 				if (SampleBuriedWait(consist)) {
 					DebugBuriedTrain(consist, 1, "buried-reverse: footprint rejected at ({},{},{}) td={} distance={} piece_found={}",
 							moving_front->x_pos, moving_front->y_pos, moving_front->z_pos,
@@ -5841,9 +5925,8 @@ static void ReverseTrainDirection(Train *consist, bool during_split)
 			consist->flags.Reset({VehicleRailFlag::Reversing, VehicleRailFlag::Stuck, VehicleRailFlag::WaitingRestriction});
 			consist->reverse_distance = 0;
 			consist->wait_counter = 0;
-			if (flip) {
-				ReverseTrainSwapVehicles(first);
-				AdvanceWagonsAfterSwap(moving_front);
+			if (turn.has_value()) {
+				TurnBuriedTrainInPlace(consist, false, *turn);
 			} else {
 				for (Train *u = first; u != nullptr; u = u->Next()) {
 					u->vehicle_flags.Flip(VehicleFlag::DrivingBackwards);
@@ -5859,7 +5942,7 @@ static void ReverseTrainDirection(Train *consist, bool during_split)
 			const Train *new_front = consist->GetMovingFront();
 			DebugBuriedTrain(consist, 1, "buried-reverse: reversed; new front={} at ({},{},{}) td={} order={} flip={}",
 					new_front->index, new_front->x_pos, new_front->y_pos, new_front->z_pos,
-					static_cast<int>(new_front->GetVehicleTrackdir()), static_cast<int>(consist->current_order.GetType()), flip);
+					static_cast<int>(new_front->GetVehicleTrackdir()), static_cast<int>(consist->current_order.GetType()), turn.has_value());
 			return;
 		}
 		_underground_reservations.ReleaseThrough(consist->index, buried->second.route.size());
@@ -16568,19 +16651,8 @@ static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_ti
 	 * end when full flipping is allowed. This also recovers already-running saves. */
 	if (consist->cur_speed == 0 && consist->NeedsCabFlip()) {
 		if (IsTrainInsideRailTunnel(consist->GetMovingFront())) {
-			const Train *front = consist->GetMovingFront(), *back = consist->GetMovingBack();
-			int x = front->x_pos, y = front->y_pos;
-			const int sx = (back->x_pos > x) - (back->x_pos < x), sy = (back->y_pos > y) - (back->y_pos < y);
-			ReverseTrainSwapVehicles(consist->First());
-			for (Train *v = consist->First(); v != nullptr; v = v->Next()) v->vehicle_flags.Flip(VehicleFlag::DrivingBackwards);
-			for (Train *v = consist->GetMovingFront(); v != nullptr; v = v->GetMovingNext()) {
-				v->x_pos = x;
-				v->y_pos = y;
-				v->UpdatePosition();
-				v->UpdateViewport(true, true);
-				x += sx * v->CalcNextVehicleOffset();
-				y += sy * v->CalcNextVehicleOffset();
-			}
+			/* The nose stays where it is, and from there the train counts its way ahead. */
+			TurnBuriedTrainInPlace(consist, true, *GetBuriedTurnShift(consist, true));
 			consist->First()->ConsistChanged(CCF_TRACK);
 			consist->subspeed = consist->progress = 0;
 			return true;

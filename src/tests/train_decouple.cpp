@@ -8658,6 +8658,279 @@ TEST_CASE_METHOD(BuriedTrainMovementFixture, "Buried reverse waypoint runs and c
 	CHECK(moving->last_station_visited == station->index);
 }
 
+/** A train of five parts on a straight, level line below ground, whose first and last part can have any length. */
+class BuriedTurnFixture : public BuriedTrainMovementFixture {
+protected:
+	static constexpr int FIRST_TILE = 20;
+	static constexpr int LINE_TILES = 8;
+	AutoRestoreBackup<TrainFlipReversingAllowed> flip_allowed{_settings_game.difficulty.train_flip_reverse_allowed, TrainFlipReversingAllowed::All};
+	std::array<Engine *, VEHICLE_LENGTH> stock{}; ///< An engine type for every length that a part can have.
+	std::vector<Train *> parts;
+	DiagDirection heading = DiagDirection::SW;
+	int nose_tile = 0; ///< Last tile booked, counted along the line.
+	int rear_tile = 0; ///< First tile booked, counted along the line.
+
+	BuriedTurnFixture()
+	{
+		for (uint8_t i = 0; i < VEHICLE_LENGTH; i++) {
+			this->stock[i] = Engine::Create(VehicleType::Train, i + 1);
+			this->stock[i]->VehInfo<RailVehicleInfo>().shorten_factor = VEHICLE_LENGTH - 1 - i;
+		}
+		this->parts.push_back(this->moving);
+		for (uint8_t length : {3, 8, 5, 1}) {
+			Train *part = this->MakeTrain();
+			part->ClearEngine();
+			part->SetWagon();
+			part->owner = this->moving->owner;
+			part->vehstatus.Set(VehState::Hidden);
+			part->flags.Set(VehicleRailFlag::OnBuriedTrack);
+			part->tile = this->moving->tile;
+			this->SetLength(part, length);
+			this->parts.back()->SetNext(part);
+			this->parts.push_back(part);
+		}
+		BindTrainPrimary(this->moving, this->moving);
+		this->moving->vehstatus.Set(VehState::Hidden);
+		this->moving->flags.Set(VehicleRailFlag::OnBuriedTrack);
+		this->moving->current_order.MakeGoToStation(StationID{2410});
+		this->moving->orders = OrderList::Create(Order(this->moving->current_order), this->moving);
+		this->moving->primary_order = this->moving->orders->index;
+		if (GetRailTypeInfo(RAILTYPE_RAIL)->label.Empty()) ResetRailTypes();
+	}
+
+	void SetLength(Train *part, uint8_t length)
+	{
+		part->engine_type = this->stock[length - 1]->index;
+		part->gcache.cached_veh_length = length;
+	}
+
+	/** Give the parts between the ends one of sixteen lengths in a row, so that the train ends at any place on a tile. */
+	void SetLengthBetween(int steps)
+	{
+		this->SetLength(this->parts[1], steps % 8 + 1);
+		for (Train *part : {this->parts[2], this->parts[3]}) this->SetLength(part, steps < 8 ? 1 : 5);
+	}
+
+	bool IsXAxis() const { return DiagDirToAxis(this->heading) == Axis::X; }
+	bool IsIncreasing() const { return this->heading == DiagDirection::SW || this->heading == DiagDirection::SE; }
+
+	TileIndex LineTile(int i) const
+	{
+		const int along = this->IsIncreasing() ? FIRST_TILE + i : FIRST_TILE + LINE_TILES - 1 - i;
+		return this->IsXAxis() ? TileXY(along, 10) : TileXY(10, along);
+	}
+
+	/** Steps along the line from its beginning, sixteen for each tile. */
+	int GetPlace(const Train *part) const
+	{
+		const int along = this->IsXAxis() ? part->x_pos : part->y_pos;
+		return this->IsIncreasing() ? along - FIRST_TILE * int(TILE_SIZE) : (FIRST_TILE + LINE_TILES) * int(TILE_SIZE) - 1 - along;
+	}
+
+	void SetPlace(Train *part, int place)
+	{
+		const int along = this->IsIncreasing() ? FIRST_TILE * int(TILE_SIZE) + place : (FIRST_TILE + LINE_TILES) * int(TILE_SIZE) - 1 - place;
+		const int across = 10 * int(TILE_SIZE) + int(TILE_SIZE) / 2;
+		part->x_pos = this->IsXAxis() ? along : across;
+		part->y_pos = this->IsXAxis() ? across : along;
+		part->z_pos = level * int(TILE_HEIGHT);
+	}
+
+	/**
+	 * Put the train on the line and book what it stands on.
+	 * @param first Length of the first part, the one with a cab.
+	 * @param last Length of the last part.
+	 * @param progress Place of the middle of the leading part on its tile, in the direction of travel.
+	 * @param backwards Whether the last part leads.
+	 * @param book_nose Whether the tile that only the buffers of the leading part reach is booked, too.
+	 * @param dead_end Whether the line ends with the last tile booked.
+	 */
+	void PlaceTrain(uint8_t first, uint8_t last, int progress, bool backwards, bool book_nose, bool dead_end)
+	{
+		if (_underground_reservations.Claims().contains(this->moving->index)) {
+			_underground_reservations.ReleaseThrough(this->moving->index, _underground_reservations.Claims().at(this->moving->index).route.size());
+		}
+		this->SetLength(this->parts.front(), first);
+		this->SetLength(this->parts.back(), last);
+		const Direction facing = DiagDirToDir(backwards ? ReverseDiagDir(this->heading) : this->heading);
+		for (Train *part : this->parts) {
+			part->vehicle_flags.Set(VehicleFlag::DrivingBackwards, backwards);
+			part->direction = facing;
+			part->track = this->IsXAxis() ? TRACK_BIT_X : TRACK_BIT_Y;
+		}
+		int place = 5 * TILE_SIZE + progress;
+		for (Train *part = this->moving->GetMovingFront(); part != nullptr; part = part->GetMovingNext()) {
+			this->SetPlace(part, place);
+			place -= part->CalcNextVehicleOffset();
+		}
+		const Train *front = this->moving->GetMovingFront(), *back = this->moving->GetMovingBack();
+		this->nose_tile = (this->GetPlace(front) + (book_nose ? (front->gcache.cached_veh_length + 1) / 2 : 0)) / int(TILE_SIZE);
+		this->rear_tile = (this->GetPlace(back) - (back->gcache.cached_veh_length + 1) / 2) / int(TILE_SIZE);
+		_buried_tracks.clear();
+		std::vector<UndergroundRouteStep> route;
+		const Track track = DiagDirToDiagTrack(this->heading);
+		for (int i = 0; i < LINE_TILES && !(dead_end && i > this->nose_tile); i++) {
+			_buried_tracks.emplace(std::pair{int(level), this->LineTile(i)}, BuriedTrack{this->LineTile(i), level, FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_RAIL)->label),
+					static_cast<uint8_t>(TrackToTrackBits(track)), _current_company.base()});
+			if (i >= this->rear_tile && i <= this->nose_tile) route.push_back({this->LineTile(i), DiagDirToDiagTrackdir(this->heading), level, level});
+		}
+		REQUIRE(_underground_reservations.Restore(this->moving->index, route, 0));
+		this->moving->cur_speed = 0;
+		this->moving->flags.Reset({VehicleRailFlag::Reversing, VehicleRailFlag::Stuck});
+		this->moving->ConsistChanged(CCF_TRACK);
+	}
+
+	/** The places that the train covers, from the buffers at its one end to those at the other. */
+	std::pair<int, int> GetExtent() const
+	{
+		const Train *first = this->parts.front(), *last = this->parts.back();
+		const int sign = this->GetPlace(first) > this->GetPlace(last) ? 1 : -1;
+		return std::minmax(this->GetPlace(first) + sign * (first->gcache.cached_veh_length + 1) / 2, this->GetPlace(last) - sign * (last->gcache.cached_veh_length / 2));
+	}
+
+	bool JointsAreExact() const
+	{
+		for (const Train *part = this->moving->GetMovingFront(); part->GetMovingNext() != nullptr; part = part->GetMovingNext()) {
+			if (abs(this->GetPlace(part) - this->GetPlace(part->GetMovingNext())) != part->CalcNextVehicleOffset()) return false;
+		}
+		return true;
+	}
+
+	bool IsWholeTrainBooked() const { return std::ranges::all_of(this->parts, [](const Train *part) { return GetTrainBuriedPosition(part).has_value(); }); }
+
+	std::vector<int> GetPlaces() const
+	{
+		std::vector<int> places;
+		for (const Train *part : this->parts) places.push_back(this->GetPlace(part));
+		return places;
+	}
+};
+
+TEST_CASE_METHOD(BuriedTurnFixture, "Buried train turns round on the spot whatever the lengths of its ends", "[underground-movement]")
+{
+	this->heading = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	const bool book_nose = GENERATE(true, false);
+	const bool dead_end = GENERATE(true, false);
+	int moved = 0;
+	for (int config = 0; config < 8 * 8 * 16 * 16; config++) {
+		const uint8_t first = config % 8 + 1, last = config / 8 % 8 + 1;
+		const int progress = config / 64 % 16, between = config / 1024;
+		this->SetLengthBetween(between);
+		this->PlaceTrain(first, last, progress, false, book_nose, dead_end);
+		const auto places = this->GetPlaces();
+		const auto extent = this->GetExtent();
+		const Direction direction = this->moving->GetMovingDirection();
+		/* The buffers can reach over the edge of the last tile booked. Then the train may move by what its first part is longer than its last one. */
+		const int slack = extent.second >= (this->nose_tile + 1) * int(TILE_SIZE) ? abs((first + 1) / 2 - last / 2) : 0;
+		const auto turn = [&](Direction heads, const std::pair<int, int> &before) {
+			if (!CmdReverseTrainDirection(DoCommandFlag::Execute, this->moving->index, false).Succeeded()) return false;
+			const auto now = this->GetExtent();
+			return !this->moving->IsDrivingBackwards() && this->moving->GetMovingFront() == this->parts.front() && this->JointsAreExact() && this->IsWholeTrainBooked() &&
+					std::ranges::all_of(this->parts, [&](const Train *part) { return part->GetMovingDirection() == heads; }) &&
+					now.second - now.first == before.second - before.first && abs(now.first - before.first) <= slack;
+		};
+		bool ok = turn(ReverseDir(direction), extent);
+		const auto turned = this->GetPlaces();
+		const bool in_place = this->GetExtent() == extent;
+		if (!in_place) moved++;
+		/* Once more. If the first turn left the buffers where they were, then everything is where it was. */
+		ok = ok && turn(direction, this->GetExtent()) && (!in_place || this->GetPlaces() == places);
+		if (!ok) {
+			CAPTURE(this->heading, book_nose, dead_end, first, last, progress, between, places, turned, this->GetPlaces(), extent.first, extent.second, this->rear_tile, this->nose_tile);
+			REQUIRE(ok);
+		}
+	}
+	CAPTURE(this->heading, book_nose, dead_end, moved);
+	CHECK((moved == 0) == book_nose);
+	CHECK(moved < 8 * 8 * 16 * 16 / 5);
+}
+
+TEST_CASE_METHOD(BuriedTurnFixture, "Buried train that backs gets its cab to the leading end on the spot", "[underground-movement]")
+{
+	this->heading = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	/* After coupling, the cab can also be on the last part. Then the train drives backwards once it leads. */
+	const bool cab_first = GENERATE(true, false);
+	if (!cab_first) {
+		this->parts.front()->ClearEngine();
+		this->parts.back()->SetEngine();
+	}
+	for (int config = 0; config < 8 * 8 * 16; config++) {
+		const uint8_t first = config % 8 + 1, last = config / 8 % 8 + 1;
+		const int between = config / 64;
+		int fits = 0;
+		for (int progress = 0; progress < int(TILE_SIZE); progress++) {
+			this->SetLengthBetween(between);
+			this->PlaceTrain(first, last, progress, cab_first, true, false);
+			if (!this->moving->NeedsCabFlip()) continue;
+			fits++;
+			const Train *front = this->moving->GetMovingFront();
+			const auto extent = this->GetExtent();
+			const int margin = GetTileMarginInFrontOfTrain(front);
+			const TileIndex tile = TileVirtXY(front->x_pos, front->y_pos);
+			const Direction direction = front->GetMovingDirection();
+			bool ok = !front->CanLeadTrain() && this->moving->First()->Tick();
+			front = this->moving->GetMovingFront();
+			ok &= front->CanLeadTrain() && this->moving->IsDrivingBackwards() != cab_first && front->GetMovingDirection() == direction;
+			ok &= this->GetExtent() == extent && GetTileMarginInFrontOfTrain(front) == margin && TileVirtXY(front->x_pos, front->y_pos) == tile;
+			ok &= this->JointsAreExact() && this->IsWholeTrainBooked() && !this->moving->NeedsCabFlip();
+			if (!ok) {
+				CAPTURE(this->heading, cab_first, first, last, between, progress, extent.first, extent.second, this->GetPlaces());
+				REQUIRE(ok);
+			}
+		}
+		/* While it goes on, it comes to such a place on every tile. */
+		CAPTURE(this->heading, cab_first, first, last, between, fits);
+		REQUIRE(fits >= int(TILE_SIZE) / 2);
+	}
+}
+
+TEST_CASE_METHOD(BuriedTurnFixture, "Buried train backs out of a curve, a slope and a depot", "[underground-movement]")
+{
+	this->heading = DiagDirection::SW;
+	this->PlaceTrain(4, 7, 8, false, true, true);
+	const auto turns_round = [&] {
+		REQUIRE(CmdReverseTrainDirection(DoCommandFlag::Execute, this->moving->index, false).Succeeded());
+		REQUIRE(this->moving->GetMovingDirection() == Direction::NE);
+		return !this->moving->IsDrivingBackwards();
+	};
+	const auto places = this->GetPlaces();
+	auto &rail = _buried_tracks.at({level, this->LineTile(4)});
+	SECTION("a straight, level line") { CHECK(turns_round()); }
+	SECTION("a depot under the train") {
+		rail.depot = 0;
+		CHECK_FALSE(turns_round());
+		CHECK(this->GetPlaces() == places);
+	}
+	SECTION("a part that still goes up") {
+		this->parts[2]->gv_flags.Set(GroundVehicleFlag::GoingUp);
+		CHECK_FALSE(turns_round());
+	}
+	SECTION("a part that is still on a curve") {
+		this->parts.back()->direction = Direction::W;
+		this->parts.back()->track = TRACK_BIT_LEFT;
+		CHECK(this->moving->NeedsCabFlip() == false);
+	}
+	SECTION("joints that are one step off are closed") {
+		this->SetPlace(this->parts[2], places[2] + 1);
+		CHECK(turns_round());
+		CHECK(this->JointsAreExact());
+	}
+	SECTION("a joint that is open stays as it is") {
+		this->SetPlace(this->parts[2], places[2] + 2);
+		CHECK_FALSE(turns_round());
+	}
+	SECTION("the setting forbids it") {
+		_settings_game.difficulty.train_flip_reverse_allowed = TrainFlipReversingAllowed::None;
+		CHECK_FALSE(turns_round());
+		CHECK(this->GetPlaces() == places);
+	}
+	SECTION("a cab at the rear end") {
+		this->parts.back()->SetEngine();
+		CHECK_FALSE(turns_round());
+		CHECK(this->GetPlaces() == places);
+	}
+}
+
 TEST_CASE_METHOD(AutomaticYieldFixture, "Native workshop identities are layer specific and survive reindexing", "[buried-depot-native]")
 {
 	REQUIRE(_buried_tracks.empty());
