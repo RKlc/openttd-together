@@ -144,3 +144,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Švyturiai, si�
 STR_TRANSPARENCY_CATENARY                                       :Kontaktinis tinklas
 STR_TRANSPARENCY_LOADING                                        :Krovimas, išlaidos ir pajamos virš žemėlapio
 STR_TRANSPARENCY_TUNNELS                                        :Transporto priemonės tuneliuose
+STR_SETTINGS_MENU_ZONING                                        :Zonos
+STR_ZONING_TOOLBAR                                              :{WHITE}Zonų įrankių juosta
+STR_ZONING_OUTER                                                :{BLACK}Išoriniai langelių kraštai:
+STR_ZONING_INNER                                                :{BLACK}Vidiniai langelių kraštai:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Pasirinkite, kurią zoną rodo išorinis langelio kraštas.
+STR_ZONING_INNER_INFO                                           :{BLACK}Pasirinkite, kurią zoną rodo vidinis langelio kraštas.
+STR_ZONING_NO_ZONING                                            :Nieko
+STR_ZONING_AUTHORITY                                            :Vietinė valdžia
+STR_ZONING_CAN_BUILD                                            :Kur negaliu statyti
+STR_ZONING_STA_CATCH                                            :Stočių aptarnaujama teritorija
+STR_ZONING_STA_CATCH_OPEN                                       :Stočių aptarnaujama teritorija (kai langas atvertas)
+STR_ZONING_BUL_UNSER                                            :Neaptarnaujami pastatai
+STR_ZONING_IND_UNSER                                            :Neaptarnaujamos pramonės įmonės
+STR_ZONING_TRACERESTRICT                                        :Signalai su apribojimu
+STR_ZONING_2x2_GRID                                             :Miesto kelių tinklelis 2x2
+STR_ZONING_3x3_GRID                                             :Miesto kelių tinklelis 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Vienos krypties keliai
+STR_ZONING_OFF                                                  :Zonos išjungtos
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Rodo žemėlapį su šiomis zonomis. Klavišas N pereina prie kito mygtuko, ir kiekvienas atsimena, ką pasirenkate abiejuose laukuose

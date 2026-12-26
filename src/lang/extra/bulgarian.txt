@@ -137,3 +137,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Фарове, �
 STR_TRANSPARENCY_CATENARY                                       :Контактна мрежа
 STR_TRANSPARENCY_LOADING                                        :Товарене, разходи и приходи над картата
 STR_TRANSPARENCY_TUNNELS                                        :Превозни средства в тунели
+STR_SETTINGS_MENU_ZONING                                        :Зони
+STR_ZONING_TOOLBAR                                              :{WHITE}Лента за зони
+STR_ZONING_OUTER                                                :{BLACK}Външни граници на полетата:
+STR_ZONING_INNER                                                :{BLACK}Вътрешни граници на полетата:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Изберете каква зона да показва външната граница на полето.
+STR_ZONING_INNER_INFO                                           :{BLACK}Изберете каква зона да показва вътрешната граница на полето.
+STR_ZONING_NO_ZONING                                            :Нищо
+STR_ZONING_AUTHORITY                                            :Местни власти
+STR_ZONING_CAN_BUILD                                            :Където не мога да строя
+STR_ZONING_STA_CATCH                                            :Обхват на станциите
+STR_ZONING_STA_CATCH_OPEN                                       :Обхват на станциите (с отворен прозорец)
+STR_ZONING_BUL_UNSER                                            :Необслужвани сгради
+STR_ZONING_IND_UNSER                                            :Необслужвана промишленост
+STR_ZONING_TRACERESTRICT                                        :Сигнали с ограничение
+STR_ZONING_2x2_GRID                                             :Градска пътна мрежа 2x2
+STR_ZONING_3x3_GRID                                             :Градска пътна мрежа 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Еднопосочни пътища
+STR_ZONING_OFF                                                  :Зоните са изключени
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Показва картата с тези зони. Клавишът N преминава към следващия бутон и всеки помни какво избирате в двете полета

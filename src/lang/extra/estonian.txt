@@ -147,3 +147,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Majakad, antenn
 STR_TRANSPARENCY_CATENARY                                       :Õhuliinid
 STR_TRANSPARENCY_LOADING                                        :Laadimise, kulu ja tulu tekstid
 STR_TRANSPARENCY_TUNNELS                                        :Sõidukid tunnelites
+STR_SETTINGS_MENU_ZONING                                        :Tsoonid
+STR_ZONING_TOOLBAR                                              :{WHITE}Tsoonide tööriistariba
+STR_ZONING_OUTER                                                :{BLACK}Ruutude välisservad:
+STR_ZONING_INNER                                                :{BLACK}Ruutude siseservad:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Vali, millist tsooni ruudu välisserv näitab.
+STR_ZONING_INNER_INFO                                           :{BLACK}Vali, millist tsooni ruudu siseserv näitab.
+STR_ZONING_NO_ZONING                                            :Mitte midagi
+STR_ZONING_AUTHORITY                                            :Omavalitsus
+STR_ZONING_CAN_BUILD                                            :Kuhu ma ehitada ei saa
+STR_ZONING_STA_CATCH                                            :Jaamade mõjupiirkond
+STR_ZONING_STA_CATCH_OPEN                                       :Jaamade mõjupiirkond (avatud aknaga)
+STR_ZONING_BUL_UNSER                                            :Teenindamata hooned
+STR_ZONING_IND_UNSER                                            :Teenindamata tööstusehitised
+STR_ZONING_TRACERESTRICT                                        :Piirangutega signaalid
+STR_ZONING_2x2_GRID                                             :Linnateede 2x2 võrgustik
+STR_ZONING_3x3_GRID                                             :Linnateede 3x3 võrgustik
+STR_ZONING_ONE_WAY_ROAD                                         :Ühesuunalised teed
+STR_ZONING_OFF                                                  :Tsoonid on välja lülitatud
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Näitab kaarti nende tsoonidega. Klahv N läheb järgmisele nupule ja igaüks mäletab, mida sa kahest loendist valid

@@ -1,6 +1,7 @@
 """The drawings since version 5.1, in Blender:   blender -b --python-exit-code 1 -P more_objects.py -- <folder> [name]...      needs menu_objects.py and objects.py beside it
 What can be done for a town: advertising in three sizes, road works, a statue, a contract, an envelope. Waypoints, depot, stations and tunnel with the track of a tramway, and its crossing with the paving of the single
 track. The lorry station as a loading dock. A tramway for the ribbon without its tram. The arrow for levelling, the land that can be bought, with its sign, a house of glass, and what is simpler or white on the mouse pointer.
+For the zoning toolbar: the area of a station within a blue ring, the face that says what a town thinks of you, and the two grids for the streets of a town.
 Where a name is here and in menu_objects.py, this one counts. menu_order.py and menu_compose.py make the icons of them."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -140,6 +141,25 @@ def house_glass():
     ground(((0, 1, 0, 'grass'),), .16); glass_material('gwall', .34); glass_material('groof', .42); x0, x1, y0, y1, h, r = .14, .82, .20, .82, .44, .36; O.house(x0, x1, y0, y1, h, r, 'gwall', 'groof', 'y', 0); c = (x0 + x1) / 2; e = .03; top = h + r + .02
     for a, b in [((x, y, 0), (x, y, h)) for x in (x0, x1) for y in (y0, y1)] + [((x0, y, 0), (x1, y, 0)) for y in (y0, y1)] + [((x, y0, 0), (x, y1, 0)) for x in (x0, x1)] + [((x, y, h), (c, y, top)) for x in (x0 - e, x1 + e) for y in (y0 - e, y1 + e)] + [((x, y0 - e, h), (x, y1 + e, h)) for x in (x0 - e, x1 + e)] + [((c, y0 - e, top), (c, y1 + e, top))]: pipe([a, b], .013, 'gline')
 _, *seen = MO_GAME['house']; GAME['house-glass'] = (house_glass, *seen); O.HIGH |= {'house-glass': O.HIGH['house']} if 'house' in O.HIGH else {}
+# ---- the zoning toolbar: what a button shows of the ten kinds of zoning. The other kinds are put together from drawings that exist
+O.C |= {'zone': ((26, 122, 226), .30, 0, .35), 'street': ((92, 96, 104), .8, 0, 0), 'smile': ((112, 206, 92), .16, 0, .5)}
+def area(inside, k):                                 # a round piece of land with the ring of the external cities, but blue, as the lines on the map
+    turned([(.80, -.12), (.80, 0)], 'grass', (.5, .5, 0), 'z', 48, True); n = 14
+    for i in range(n): a = 2 * math.pi * i / n; part(lambda: box(-.115, .115, -.036, .036, 0, .06, 'zone', .010), Matrix.Translation((.5 + .70 * math.cos(a), .5 + .70 * math.sin(a), 0)) @ Matrix.Rotation(a + math.pi / 2, 4, 'Z'))
+    part(inside, Matrix.Translation((.5, .5, 0)) @ Matrix.Scale(k, 4) @ Matrix.Translation((-.5, -.5, 0)))
+@front('b-face', (0, 0))
+def b_face():                                        # what the town thinks of you: the good one of the three faces in its window
+    shape(ring(0, 0, .95), -.14, .06, 'smile', bevel=.07); [ball((x, .24, .06), .135, 'ink', .7) for x in (-.33, .33)]; pipe([(.54 * math.cos(math.radians(a)), -.02 + .54 * math.sin(math.radians(a)), .085) for a in range(205, 336, 10)], .085, 'ink')
+@game('zone-catch', 1.95, (.5, .5, .22))
+def zone_catch(): area(O.station, .88)
+def grid(n):                                         # a block of n by n tiles with streets on all sides
+    box(-.10, 1.10, -.10, 1.10, -.16, 0, 'street', .01); a, b = .10, .90; w = (b - a) / n
+    [box(a + w * i + .018, a + w * (i + 1) - .018, a + w * j + .018, a + w * (j + 1) - .018, 0, .075, 'grass', .012) for i in range(n) for j in range(n)]
+    [box(x, x + .16, y - .012, y + .012, 0, .006, 'line') for y in (0, 1.0) for x in (.12, .42, .72)]; [box(x - .012, x + .012, y, y + .16, 0, .006, 'line') for x in (0, 1.0) for y in (.12, .42, .72)]
+@game('zone-grid2', 1.90, (.5, .5, -.04), 40)
+def zone_grid2(): grid(2)
+@game('zone-grid3', 1.90, (.5, .5, -.04), 40)
+def zone_grid3(): grid(3)
 if __name__ == '__main__':
     O.FRONT = FRONT; O.GAME = GAME; a = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(a[0], exist_ok=True); part_, parts = (int(q) for q in os.environ.get('PART', '0/1').split('/')); todo = [n for n in (*GAME, *FRONT) if len(a) < 2 or n in a[1:]]
     for name in todo[part_::parts]: s = O.scene(name); s.render.filepath = os.path.join(a[0], name + '.png'); bpy.ops.render.render(write_still=True); print('DONE', name, flush=True)

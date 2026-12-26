@@ -156,6 +156,25 @@ STR_TRANSPARENCY_STRUCTURES                                     :Majáky, vysiel
 STR_TRANSPARENCY_CATENARY                                       :Trakčné vedenie
 STR_TRANSPARENCY_LOADING                                        :Nakladanie, náklady a príjmy nad mapou
 STR_TRANSPARENCY_TUNNELS                                        :Vozidlá v tuneloch
+STR_SETTINGS_MENU_ZONING                                        :Zóny
+STR_ZONING_TOOLBAR                                              :{WHITE}Panel zón
+STR_ZONING_OUTER                                                :{BLACK}Vonkajšie okraje políčok:
+STR_ZONING_INNER                                                :{BLACK}Vnútorné okraje políčok:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Vyberte, akú zónu má ukazovať vonkajší okraj políčka.
+STR_ZONING_INNER_INFO                                           :{BLACK}Vyberte, akú zónu má ukazovať vnútorný okraj políčka.
+STR_ZONING_NO_ZONING                                            :Nič
+STR_ZONING_AUTHORITY                                            :Miestna správa
+STR_ZONING_CAN_BUILD                                            :Kde nemôžem stavať
+STR_ZONING_STA_CATCH                                            :Pokrytie staníc
+STR_ZONING_STA_CATCH_OPEN                                       :Pokrytie staníc (s otvoreným oknom)
+STR_ZONING_BUL_UNSER                                            :Neobsluhované budovy
+STR_ZONING_IND_UNSER                                            :Neobsluhovaný priemysel
+STR_ZONING_TRACERESTRICT                                        :Návestidlá s obmedzením
+STR_ZONING_2x2_GRID                                             :Mriežka mestských ciest 2x2
+STR_ZONING_3x3_GRID                                             :Mriežka mestských ciest 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Jednosmerné cesty
+STR_ZONING_OFF                                                  :Zóny sú vypnuté
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Zobrazí mapu s týmito zónami. Kláves N prejde na ďalšie tlačidlo a každé si pamätá, čo si vyberiete v oboch poliach
 STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_ROADS                :Stavba ciest
 STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_LEVEL_CROSSINGS      :Stavba úrovňových priecestí
 STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TUNNELS                    :Stavba tunelov

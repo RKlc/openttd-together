@@ -147,3 +147,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Fyrtårn, anten
 STR_TRANSPARENCY_CATENARY                                       :Kontaktledninger
 STR_TRANSPARENCY_LOADING                                        :Tekster om lasting, kostnad og inntekt
 STR_TRANSPARENCY_TUNNELS                                        :Kjøretøy i tunneler
+STR_SETTINGS_MENU_ZONING                                        :Soner
+STR_ZONING_TOOLBAR                                              :{WHITE}Verktøylinje for soner
+STR_ZONING_OUTER                                                :{BLACK}Rutenes ytterkant:
+STR_ZONING_INNER                                                :{BLACK}Rutenes innerkant:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Velg hvilken sone rutens ytterkant viser.
+STR_ZONING_INNER_INFO                                           :{BLACK}Velg hvilken sone rutens innerkant viser.
+STR_ZONING_NO_ZONING                                            :Ingenting
+STR_ZONING_AUTHORITY                                            :Lokale myndigheter
+STR_ZONING_CAN_BUILD                                            :Hvor jeg ikke kan bygge
+STR_ZONING_STA_CATCH                                            :Stasjoners dekningsområde
+STR_ZONING_STA_CATCH_OPEN                                       :Stasjoners dekningsområde (med åpent vindu)
+STR_ZONING_BUL_UNSER                                            :Bygninger uten betjening
+STR_ZONING_IND_UNSER                                            :Industrier uten betjening
+STR_ZONING_TRACERESTRICT                                        :Signaler med begrensning
+STR_ZONING_2x2_GRID                                             :2x2-rutenett av byveier
+STR_ZONING_3x3_GRID                                             :3x3-rutenett av byveier
+STR_ZONING_ONE_WAY_ROAD                                         :Enveiskjørte veier
+STR_ZONING_OFF                                                  :Soner er slått av
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Viser kartet med disse sonene. Tasten N går til neste knapp, og hver av dem husker hva du velger i de to feltene

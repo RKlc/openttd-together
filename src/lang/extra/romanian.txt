@@ -148,3 +148,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Faruri, antene 
 STR_TRANSPARENCY_CATENARY                                       :Catenare
 STR_TRANSPARENCY_LOADING                                        :Încărcare, costuri și venituri peste hartă
 STR_TRANSPARENCY_TUNNELS                                        :Vehicule în tuneluri
+STR_SETTINGS_MENU_ZONING                                        :Zone
+STR_ZONING_TOOLBAR                                              :{WHITE}Bara de zone
+STR_ZONING_OUTER                                                :{BLACK}Marginile exterioare ale câmpurilor:
+STR_ZONING_INNER                                                :{BLACK}Marginile interioare ale câmpurilor:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Alegeți ce zonă arată marginea exterioară a câmpului.
+STR_ZONING_INNER_INFO                                           :{BLACK}Alegeți ce zonă arată marginea interioară a câmpului.
+STR_ZONING_NO_ZONING                                            :Nimic
+STR_ZONING_AUTHORITY                                            :Autoritatea locală
+STR_ZONING_CAN_BUILD                                            :Unde nu pot construi
+STR_ZONING_STA_CATCH                                            :Aria stațiilor
+STR_ZONING_STA_CATCH_OPEN                                       :Aria stațiilor (cu fereastra deschisă)
+STR_ZONING_BUL_UNSER                                            :Clădiri nedeservite
+STR_ZONING_IND_UNSER                                            :Industrii nedeservite
+STR_ZONING_TRACERESTRICT                                        :Semnale cu restricții
+STR_ZONING_2x2_GRID                                             :Grila de drumuri 2x2 a orașelor
+STR_ZONING_3x3_GRID                                             :Grila de drumuri 3x3 a orașelor
+STR_ZONING_ONE_WAY_ROAD                                         :Drumuri cu sens unic
+STR_ZONING_OFF                                                  :Zonele sunt oprite
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Arată harta cu aceste zone. Tasta N trece la butonul următor, iar fiecare își amintește ce alegeți în cele două câmpuri

@@ -147,3 +147,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Svetionici, rep
 STR_TRANSPARENCY_CATENARY                                       :Kontaktna mreža
 STR_TRANSPARENCY_LOADING                                        :Utovar, troškovi i prihodi iznad mape
 STR_TRANSPARENCY_TUNNELS                                        :Vozila u tunelima
+STR_SETTINGS_MENU_ZONING                                        :Zone
+STR_ZONING_TOOLBAR                                              :{WHITE}Alatna traka zona
+STR_ZONING_OUTER                                                :{BLACK}Spoljašnje ivice polja:
+STR_ZONING_INNER                                                :{BLACK}Unutrašnje ivice polja:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Izaberite koju zonu prikazuje spoljašnja ivica polja.
+STR_ZONING_INNER_INFO                                           :{BLACK}Izaberite koju zonu prikazuje unutrašnja ivica polja.
+STR_ZONING_NO_ZONING                                            :Ništa
+STR_ZONING_AUTHORITY                                            :Lokalna vlast
+STR_ZONING_CAN_BUILD                                            :Gde ne mogu da gradim
+STR_ZONING_STA_CATCH                                            :Područje stanica
+STR_ZONING_STA_CATCH_OPEN                                       :Područje stanica (sa otvorenim prozorom)
+STR_ZONING_BUL_UNSER                                            :Neopslužene zgrade
+STR_ZONING_IND_UNSER                                            :Neopslužene fabrike
+STR_ZONING_TRACERESTRICT                                        :Signali sa ograničenjem
+STR_ZONING_2x2_GRID                                             :Mreža gradskih puteva 2x2
+STR_ZONING_3x3_GRID                                             :Mreža gradskih puteva 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Jednosmerni putevi
+STR_ZONING_OFF                                                  :Zone su isključene
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Prikazuje mapu sa ovim zonama. Taster N prelazi na sledeće dugme, a svako pamti šta izaberete u oba polja

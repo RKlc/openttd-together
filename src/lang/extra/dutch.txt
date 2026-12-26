@@ -153,3 +153,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Vuurtorens, zen
 STR_TRANSPARENCY_CATENARY                                       :Bovenleiding
 STR_TRANSPARENCY_LOADING                                        :Laden, kosten en inkomsten boven de kaart
 STR_TRANSPARENCY_TUNNELS                                        :Voertuigen in tunnels
+STR_SETTINGS_MENU_ZONING                                        :Zones
+STR_ZONING_TOOLBAR                                              :{WHITE}Werkbalk zones
+STR_ZONING_OUTER                                                :{BLACK}Buitenranden van tegels:
+STR_ZONING_INNER                                                :{BLACK}Binnenranden van tegels:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Kies welke zone de buitenrand van een tegel toont.
+STR_ZONING_INNER_INFO                                           :{BLACK}Kies welke zone de binnenrand van een tegel toont.
+STR_ZONING_NO_ZONING                                            :Niets
+STR_ZONING_AUTHORITY                                            :Gemeente
+STR_ZONING_CAN_BUILD                                            :Waar ik niet kan bouwen
+STR_ZONING_STA_CATCH                                            :Dekkingsgebied van stations
+STR_ZONING_STA_CATCH_OPEN                                       :Dekkingsgebied van stations (met open venster)
+STR_ZONING_BUL_UNSER                                            :Niet bediende gebouwen
+STR_ZONING_IND_UNSER                                            :Niet bediende industrieën
+STR_ZONING_TRACERESTRICT                                        :Seinen met beperkingen
+STR_ZONING_2x2_GRID                                             :2x2-raster van stadswegen
+STR_ZONING_3x3_GRID                                             :3x3-raster van stadswegen
+STR_ZONING_ONE_WAY_ROAD                                         :Eenrichtingswegen
+STR_ZONING_OFF                                                  :Zones staan uit
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Toont de kaart met deze zones. De toets N gaat naar de volgende knop, en elke knop onthoudt wat je in de twee lijsten kiest

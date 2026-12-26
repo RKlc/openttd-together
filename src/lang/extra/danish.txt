@@ -152,3 +152,21 @@ STR_TRANSPARENCY_STRUCTURES                                     :Fyrtårne, ante
 STR_TRANSPARENCY_CATENARY                                       :Køreledninger
 STR_TRANSPARENCY_LOADING                                        :Tekster om læsning, pris og indtægt
 STR_TRANSPARENCY_TUNNELS                                        :Køretøjer i tunneller
+STR_ZONING_TOOLBAR                                              :{WHITE}Værktøjslinje for zoner
+STR_ZONING_OUTER                                                :{BLACK}Felternes yderkant:
+STR_ZONING_INNER                                                :{BLACK}Felternes inderkant:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Vælg, hvilken zone feltets yderkant viser.
+STR_ZONING_INNER_INFO                                           :{BLACK}Vælg, hvilken zone feltets inderkant viser.
+STR_ZONING_NO_ZONING                                            :Intet
+STR_ZONING_AUTHORITY                                            :Myndigheder
+STR_ZONING_CAN_BUILD                                            :Hvor jeg ikke kan bygge
+STR_ZONING_STA_CATCH                                            :Stationers dækningsområde
+STR_ZONING_STA_CATCH_OPEN                                       :Stationers dækningsområde (med åbent vindue)
+STR_ZONING_BUL_UNSER                                            :Bygninger uden betjening
+STR_ZONING_IND_UNSER                                            :Industrier uden betjening
+STR_ZONING_TRACERESTRICT                                        :Signaler med begrænsning
+STR_ZONING_2x2_GRID                                             :2x2-gitter af byveje
+STR_ZONING_3x3_GRID                                             :3x3-gitter af byveje
+STR_ZONING_ONE_WAY_ROAD                                         :Ensrettede veje
+STR_ZONING_OFF                                                  :Zoner er slået fra
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Viser kortet med disse zoner. Tasten N går til den næste knap, og hver af dem husker, hvad du vælger i de to felter

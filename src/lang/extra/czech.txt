@@ -1693,6 +1693,8 @@ STR_ZONING_TRACERESTRICT                                        :návěstidla s 
 STR_ZONING_2x2_GRID                                             :městská silniční mřížka 2x2
 STR_ZONING_3x3_GRID                                             :městská silniční mřížka 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :jednosměrné silnice
+STR_ZONING_OFF                                                  :Zóny jsou vypnuté
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Zobrazí mapu s těmito zónami. Klávesa N přejde na další tlačítko a každé si pamatuje, co vyberete v obou polích
 
 STR_STATION_RATING_TOOLTIP_RATING_DETAILS                       :Detaily hodnocení ({STRING})
 STR_STATION_RATING_TOOLTIP_TOTAL_RATING                         :Celkové hodnocení dle cíle: {LTBLUE}{NUM}%

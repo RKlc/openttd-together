@@ -150,3 +150,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Majakat, lähet
 STR_TRANSPARENCY_CATENARY                                       :Sähköratarakenteet
 STR_TRANSPARENCY_LOADING                                        :Lastaus-, kustannus- ja tulotekstit
 STR_TRANSPARENCY_TUNNELS                                        :Ajoneuvot tunneleissa
+STR_SETTINGS_MENU_ZONING                                        :Vyöhykkeet
+STR_ZONING_TOOLBAR                                              :{WHITE}Vyöhykepalkki
+STR_ZONING_OUTER                                                :{BLACK}Ruutujen ulkoreunat:
+STR_ZONING_INNER                                                :{BLACK}Ruutujen sisäreunat:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Valitse, minkä vyöhykkeen ruudun ulkoreuna näyttää.
+STR_ZONING_INNER_INFO                                           :{BLACK}Valitse, minkä vyöhykkeen ruudun sisäreuna näyttää.
+STR_ZONING_NO_ZONING                                            :Ei mitään
+STR_ZONING_AUTHORITY                                            :Paikallisviranomaiset
+STR_ZONING_CAN_BUILD                                            :Mihin en voi rakentaa
+STR_ZONING_STA_CATCH                                            :Asemien vaikutusalue
+STR_ZONING_STA_CATCH_OPEN                                       :Asemien vaikutusalue (ikkuna auki)
+STR_ZONING_BUL_UNSER                                            :Rakennukset ilman palvelua
+STR_ZONING_IND_UNSER                                            :Tuotantolaitokset ilman palvelua
+STR_ZONING_TRACERESTRICT                                        :Rajoitetut opastimet
+STR_ZONING_2x2_GRID                                             :Kaupungin 2×2-tieruudukko
+STR_ZONING_3x3_GRID                                             :Kaupungin 3×3-tieruudukko
+STR_ZONING_ONE_WAY_ROAD                                         :Yksisuuntaiset tiet
+STR_ZONING_OFF                                                  :Vyöhykkeet ovat pois päältä
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Näyttää kartan näillä vyöhykkeillä. Näppäin N siirtyy seuraavaan painikkeeseen, ja jokainen muistaa, mitä valitset kahdesta luettelosta

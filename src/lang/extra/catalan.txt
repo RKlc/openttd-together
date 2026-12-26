@@ -153,3 +153,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Fars, antenes i
 STR_TRANSPARENCY_CATENARY                                       :Catenària
 STR_TRANSPARENCY_LOADING                                        :Càrrega, despeses i ingressos sobre el mapa
 STR_TRANSPARENCY_TUNNELS                                        :Vehicles en túnels
+STR_SETTINGS_MENU_ZONING                                        :Zones
+STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zones
+STR_ZONING_OUTER                                                :{BLACK}Vores exteriors de les caselles:
+STR_ZONING_INNER                                                :{BLACK}Vores interiors de les caselles:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Trieu quina zona mostra la vora exterior de la casella.
+STR_ZONING_INNER_INFO                                           :{BLACK}Trieu quina zona mostra la vora interior de la casella.
+STR_ZONING_NO_ZONING                                            :Res
+STR_ZONING_AUTHORITY                                            :Autoritat local
+STR_ZONING_CAN_BUILD                                            :On no puc construir
+STR_ZONING_STA_CATCH                                            :Àrea de cobertura de les estacions
+STR_ZONING_STA_CATCH_OPEN                                       :Àrea de cobertura de les estacions (amb la finestra oberta)
+STR_ZONING_BUL_UNSER                                            :Edificis sense servei
+STR_ZONING_IND_UNSER                                            :Indústries sense servei
+STR_ZONING_TRACERESTRICT                                        :Senyals amb restriccions
+STR_ZONING_2x2_GRID                                             :Graella de carrers 2x2
+STR_ZONING_3x3_GRID                                             :Graella de carrers 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Carreteres d'un sentit
+STR_ZONING_OFF                                                  :Les zones estan desactivades
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Mostra el mapa amb aquestes zones. La tecla N passa al botó següent, i cadascun recorda què trieu a les dues llistes

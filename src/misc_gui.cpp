@@ -36,6 +36,8 @@
 #include "tunnelbridge_map.h"
 #include "viewport_type.h"
 #include "guitimer_func.h"
+#include "timer/timer.h"
+#include "timer/timer_window.h"
 #include "viewport_func.h"
 #include "tile_cmd.h"
 #include "underground_rail.h"
@@ -714,6 +716,7 @@ struct TooltipsWindow : public Window
 	int viewport_virtual_left{};        ///< Owner viewport state: left
 	int viewport_virtual_top{};         ///< Owner viewport state: top
 	bool delete_next_mouse_loop{};      ///< Delete window on the next mouse loop
+	TimeoutTimer<TimerWindow> timeout{TimeType::Milliseconds(2000), [this]() { this->Close(); }}; ///< When a timed tooltip goes. It runs for no other one.
 
 	TooltipsWindow(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip) : Window(_tool_tips_desc), text(std::move(text))
 	{
@@ -724,6 +727,7 @@ struct TooltipsWindow : public Window
 			this->viewport_virtual_left = parent->viewport->virtual_left;
 			this->viewport_virtual_top = parent->viewport->virtual_top;
 		}
+		if (close_tooltip == TooltipCloseCondition::Timed) this->timeout.Reset();
 
 		this->InitNested();
 
@@ -754,7 +758,8 @@ struct TooltipsWindow : public Window
 	{
 		if (widget != WID_TT_BACKGROUND) return;
 		auto str = this->text.GetDecodedString();
-		size.width  = std::min<uint>(GetStringBoundingBox(str).width, ScaleGUITrad(194));
+		/* What a key has shown is read at a glance, so it stays on one line. */
+		size.width  = std::min<uint>(GetStringBoundingBox(str).width, this->close_cond == TooltipCloseCondition::Timed ? _screen.width * 3 / 4 : ScaleGUITrad(194));
 		size.height = GetStringHeight(str, size.width);
 
 		/* Increase slightly to have some space around the box. */
@@ -789,6 +794,7 @@ struct TooltipsWindow : public Window
 			case TooltipCloseCondition::RightClick: if (!_right_button_down) this->Close();; break;
 			case TooltipCloseCondition::Hover: if (!_mouse_hovering) this->Close();; break;
 			case TooltipCloseCondition::None: break;
+			case TooltipCloseCondition::Timed: break;
 
 			case TooltipCloseCondition::HoverViewport:
 				if (_settings_client.gui.hover_delay_ms == 0) {
@@ -820,6 +826,11 @@ struct TooltipsWindow : public Window
  */
 void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip)
 {
+	/* The mouse has come to rest on something that has nothing to say. That is no reason to take away what a key has just shown. */
+	if (text.empty()) {
+		const TooltipsWindow *shown = dynamic_cast<const TooltipsWindow *>(FindWindowById(WindowClass::ToolTips, 0));
+		if (shown != nullptr && shown->close_cond == TooltipCloseCondition::Timed) return;
+	}
 	CloseWindowById(WindowClass::ToolTips, 0);
 
 	if (text.empty() || !_cursor.in_window) return;

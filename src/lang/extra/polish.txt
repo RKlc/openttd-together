@@ -156,3 +156,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Latarnie morski
 STR_TRANSPARENCY_CATENARY                                       :Linie trakcyjne
 STR_TRANSPARENCY_LOADING                                        :Ładowanie, koszty i przychody nad mapą
 STR_TRANSPARENCY_TUNNELS                                        :Pojazdy w tunelach
+STR_SETTINGS_MENU_ZONING                                        :Strefy
+STR_ZONING_TOOLBAR                                              :{WHITE}Pasek stref
+STR_ZONING_OUTER                                                :{BLACK}Zewnętrzne krawędzie pól:
+STR_ZONING_INNER                                                :{BLACK}Wewnętrzne krawędzie pól:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Wybierz, jaką strefę pokazuje zewnętrzna krawędź pola.
+STR_ZONING_INNER_INFO                                           :{BLACK}Wybierz, jaką strefę pokazuje wewnętrzna krawędź pola.
+STR_ZONING_NO_ZONING                                            :Nic
+STR_ZONING_AUTHORITY                                            :Lokalne władze
+STR_ZONING_CAN_BUILD                                            :Gdzie nie mogę budować
+STR_ZONING_STA_CATCH                                            :Zasięg stacji
+STR_ZONING_STA_CATCH_OPEN                                       :Zasięg stacji (z otwartym oknem)
+STR_ZONING_BUL_UNSER                                            :Nieobsługiwane budynki
+STR_ZONING_IND_UNSER                                            :Nieobsługiwane przedsiębiorstwa
+STR_ZONING_TRACERESTRICT                                        :Sygnały z ograniczeniami
+STR_ZONING_2x2_GRID                                             :Siatka dróg miejskich 2x2
+STR_ZONING_3x3_GRID                                             :Siatka dróg miejskich 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Drogi jednokierunkowe
+STR_ZONING_OFF                                                  :Strefy są wyłączone
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Pokazuje mapę z tymi strefami. Klawisz N przechodzi do następnego przycisku, a każdy z nich pamięta, co wybierzesz w obu polach

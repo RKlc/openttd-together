@@ -22,6 +22,7 @@
 #include "map_func.h"
 #include "sound_func.h"
 #include "transparency.h"
+#include "zoning.h"
 #include "strings_func.h"
 #include "zoom_func.h"
 #include "company_base.h"
@@ -228,6 +229,8 @@ enum GlobalHotKeys : int32_t {
 	GHK_TOGGLE_INVISIBILITY = GHK_TOGGLE_TRANSPARENCY + 10,
 	GHK_TRANSPARENCY_TOOLBAR = GHK_TOGGLE_INVISIBILITY + 8,
 	GHK_TRANSPARENCY,
+	GHK_ZONING_TOOLBAR,
+	GHK_NEXT_ZONING,
 	GHK_CHAT,
 	GHK_CHAT_ALL,
 	GHK_CHAT_COMPANY,
@@ -434,6 +437,14 @@ struct MainWindow : Window
 				ToggleTransparencyState();
 				break;
 
+			case GHK_ZONING_TOOLBAR:
+				ShowZoningToolbar();
+				break;
+
+			case GHK_NEXT_ZONING:
+				SwitchToNextZoningPreset();
+				break;
+
 			case GHK_CHAT: // smart chat; send to team if any, otherwise to all
 				if (_networking) {
 					const NetworkClientInfo *cio = NetworkClientInfo::GetByClientID(_network_own_client_id);
@@ -618,6 +629,8 @@ struct MainWindow : Window
 		Hotkey('8' | WKC_CTRL | WKC_SHIFT, "invisibility_catenary", GHK_TOGGLE_INVISIBILITY + 7),
 		Hotkey('X' | WKC_CTRL, "transparency_toolbar", GHK_TRANSPARENCY_TOOLBAR),
 		Hotkey('X', "toggle_transparency", GHK_TRANSPARENCY),
+		Hotkey('N' | WKC_CTRL, "zoning_toolbar", GHK_ZONING_TOOLBAR),
+		Hotkey('N', "next_zoning", GHK_NEXT_ZONING),
 		Hotkey({WKC_RETURN, 'T'}, "chat", GHK_CHAT),
 		Hotkey({WKC_SHIFT | WKC_RETURN, WKC_SHIFT | 'T'}, "chat_all", GHK_CHAT_ALL),
 		Hotkey({WKC_CTRL | WKC_RETURN, WKC_CTRL | 'T'}, "chat_company", GHK_CHAT_COMPANY),

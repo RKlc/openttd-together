@@ -129,3 +129,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Svetilniki, ant
 STR_TRANSPARENCY_CATENARY                                       :Kontaktna mreža
 STR_TRANSPARENCY_LOADING                                        :Nalaganje, stroški in prihodki nad zemljevidom
 STR_TRANSPARENCY_TUNNELS                                        :Vozila v predorih
+STR_SETTINGS_MENU_ZONING                                        :Območja
+STR_ZONING_TOOLBAR                                              :{WHITE}Orodna vrstica območij
+STR_ZONING_OUTER                                                :{BLACK}Zunanji robovi polj:
+STR_ZONING_INNER                                                :{BLACK}Notranji robovi polj:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Izberite, katero območje kaže zunanji rob polja.
+STR_ZONING_INNER_INFO                                           :{BLACK}Izberite, katero območje kaže notranji rob polja.
+STR_ZONING_NO_ZONING                                            :Nič
+STR_ZONING_AUTHORITY                                            :Mestni svet
+STR_ZONING_CAN_BUILD                                            :Kjer ne morem graditi
+STR_ZONING_STA_CATCH                                            :Območje zajema postaj
+STR_ZONING_STA_CATCH_OPEN                                       :Območje zajema postaj (z odprtim oknom)
+STR_ZONING_BUL_UNSER                                            :Neoskrbovane stavbe
+STR_ZONING_IND_UNSER                                            :Neoskrbovane industrije
+STR_ZONING_TRACERESTRICT                                        :Signali z omejitvijo
+STR_ZONING_2x2_GRID                                             :Mreža mestnih cest 2x2
+STR_ZONING_3x3_GRID                                             :Mreža mestnih cest 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Enosmerne ceste
+STR_ZONING_OFF                                                  :Območja so izklopljena
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Prikaže zemljevid s temi območji. Tipka N preide na naslednji gumb in vsak si zapomni, kaj izberete v obeh poljih

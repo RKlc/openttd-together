@@ -148,3 +148,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Fyrar, antenner
 STR_TRANSPARENCY_CATENARY                                       :Kontaktledningar
 STR_TRANSPARENCY_LOADING                                        :Texter om lastning, kostnad och inkomst
 STR_TRANSPARENCY_TUNNELS                                        :Fordon i tunnlar
+STR_SETTINGS_MENU_ZONING                                        :Zoner
+STR_ZONING_TOOLBAR                                              :{WHITE}Verktygsfält för zoner
+STR_ZONING_OUTER                                                :{BLACK}Rutornas ytterkant:
+STR_ZONING_INNER                                                :{BLACK}Rutornas innerkant:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Välj vilken zon rutans ytterkant visar.
+STR_ZONING_INNER_INFO                                           :{BLACK}Välj vilken zon rutans innerkant visar.
+STR_ZONING_NO_ZONING                                            :Inget
+STR_ZONING_AUTHORITY                                            :Lokala myndigheter
+STR_ZONING_CAN_BUILD                                            :Där jag inte kan bygga
+STR_ZONING_STA_CATCH                                            :Stationers upptagningsområde
+STR_ZONING_STA_CATCH_OPEN                                       :Stationers upptagningsområde (med öppet fönster)
+STR_ZONING_BUL_UNSER                                            :Byggnader utan trafik
+STR_ZONING_IND_UNSER                                            :Industrier utan trafik
+STR_ZONING_TRACERESTRICT                                        :Signaler med begränsning
+STR_ZONING_2x2_GRID                                             :2x2-rutnät av stadsvägar
+STR_ZONING_3x3_GRID                                             :3x3-rutnät av stadsvägar
+STR_ZONING_ONE_WAY_ROAD                                         :Enkelriktade vägar
+STR_ZONING_OFF                                                  :Zoner är avstängda
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Visar kartan med dessa zoner. Tangenten N går till nästa knapp, och var och en minns vad du väljer i de två fälten

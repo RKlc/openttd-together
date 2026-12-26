@@ -57,7 +57,12 @@ struct Zoning {
 	ZoningEvaluationMode outer;
 };
 
+/** Number of buttons of the zoning toolbar. Each holds a choice for either border, and one of them is always pressed. */
+static constexpr uint ZONING_PRESET_COUNT = 4;
+
 extern Zoning _zoning;
+extern std::array<Zoning, ZONING_PRESET_COUNT> _zoning_presets;
+extern uint8_t _zoning_preset;
 
 SpriteID TileZoningSpriteEvaluation(TileIndex tile, Owner owner, ZoningEvaluationMode ev_mode);
 
@@ -66,6 +71,7 @@ int TileZoningEvaluation(TileIndex tile, Owner owner, ZoningEvaluationMode ev_mo
 void DrawTileZoning(const TileInfo *ti);
 
 void ShowZoningToolbar();
+void SwitchToNextZoningPreset();
 
 void ZoningMarkDirtyStationCoverageArea(const Station *st, ZoningModeMask mask = ZMM_ALL);
 inline void ZoningMarkDirtyStationCoverageArea(const Waypoint *st) { } // no-op
@@ -74,7 +80,8 @@ void ZoningStationWindowOpenClose(const Station *st);
 void ZoningTownAuthorityRatingChange();
 
 void SetZoningMode(bool inner, ZoningEvaluationMode mode);
-void PostZoningModeChange();
+void SetZoningPreset(uint8_t preset);
+void PostZoningPresetLoad();
 
 void ClearZoningCaches();
 

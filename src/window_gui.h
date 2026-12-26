@@ -310,6 +310,7 @@ enum class TooltipCloseCondition : uint8_t {
 	None,           ///< Do not automatically close the tooltip.
 	HoverViewport,  ///< Close the tooltip when no longer hovering, or when no longer in the viewport.
 	ExitViewport,   ///< Close the tooltip when leaving the viewport.
+	Timed,          ///< Close the tooltip after two seconds: a key was pressed, and it says what happened.
 };
 
 typedef std::vector<const Vehicle *> VehicleList;

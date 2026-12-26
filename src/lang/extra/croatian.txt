@@ -136,3 +136,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Svjetionici, an
 STR_TRANSPARENCY_CATENARY                                       :Kontaktna mreža
 STR_TRANSPARENCY_LOADING                                        :Utovar, troškovi i prihodi iznad karte
 STR_TRANSPARENCY_TUNNELS                                        :Vozila u tunelima
+STR_SETTINGS_MENU_ZONING                                        :Zone
+STR_ZONING_TOOLBAR                                              :{WHITE}Alatna traka zona
+STR_ZONING_OUTER                                                :{BLACK}Vanjski rubovi polja:
+STR_ZONING_INNER                                                :{BLACK}Unutarnji rubovi polja:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Odaberite koju zonu prikazuje vanjski rub polja.
+STR_ZONING_INNER_INFO                                           :{BLACK}Odaberite koju zonu prikazuje unutarnji rub polja.
+STR_ZONING_NO_ZONING                                            :Ništa
+STR_ZONING_AUTHORITY                                            :Lokalna samouprava
+STR_ZONING_CAN_BUILD                                            :Gdje ne mogu graditi
+STR_ZONING_STA_CATCH                                            :Područje pokrivanja postaja
+STR_ZONING_STA_CATCH_OPEN                                       :Područje pokrivanja postaja (s otvorenim prozorom)
+STR_ZONING_BUL_UNSER                                            :Neopslužene zgrade
+STR_ZONING_IND_UNSER                                            :Neopslužene industrije
+STR_ZONING_TRACERESTRICT                                        :Signali s ograničenjem
+STR_ZONING_2x2_GRID                                             :Mreža gradskih cesta 2x2
+STR_ZONING_3x3_GRID                                             :Mreža gradskih cesta 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Jednosmjerne ceste
+STR_ZONING_OFF                                                  :Zone su isključene
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Prikazuje kartu s ovim zonama. Tipka N prelazi na sljedeći gumb, a svaki pamti što odaberete u oba polja

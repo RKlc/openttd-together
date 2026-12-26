@@ -147,3 +147,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Маяки, а�
 STR_TRANSPARENCY_CATENARY                                       :Контактна мережа
 STR_TRANSPARENCY_LOADING                                        :Завантаження, витрати та прибуток над картою
 STR_TRANSPARENCY_TUNNELS                                        :Транспорт у тунелях
+STR_SETTINGS_MENU_ZONING                                        :Зони
+STR_ZONING_TOOLBAR                                              :{WHITE}Панель зон
+STR_ZONING_OUTER                                                :{BLACK}Зовнішні межі клітинок:
+STR_ZONING_INNER                                                :{BLACK}Внутрішні межі клітинок:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Виберіть, яку зону показує зовнішня межа клітинки.
+STR_ZONING_INNER_INFO                                           :{BLACK}Виберіть, яку зону показує внутрішня межа клітинки.
+STR_ZONING_NO_ZONING                                            :Нічого
+STR_ZONING_AUTHORITY                                            :Місцева влада
+STR_ZONING_CAN_BUILD                                            :Де я не можу будувати
+STR_ZONING_STA_CATCH                                            :Зона покриття станцій
+STR_ZONING_STA_CATCH_OPEN                                       :Зона покриття станцій (з відкритим вікном)
+STR_ZONING_BUL_UNSER                                            :Будинки без обслуговування
+STR_ZONING_IND_UNSER                                            :Підприємства без обслуговування
+STR_ZONING_TRACERESTRICT                                        :Сигнали з обмеженням
+STR_ZONING_2x2_GRID                                             :Сітка міських доріг 2x2
+STR_ZONING_3x3_GRID                                             :Сітка міських доріг 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Односторонні дороги
+STR_ZONING_OFF                                                  :Зони вимкнено
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Показує карту з цими зонами. Клавіша N переходить до наступної кнопки, і кожна пам'ятає, що ви вибираєте в обох полях

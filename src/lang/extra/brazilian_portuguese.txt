@@ -150,3 +150,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Faróis, antena
 STR_TRANSPARENCY_CATENARY                                       :Catenária
 STR_TRANSPARENCY_LOADING                                        :Carregamento, custos e receitas sobre o mapa
 STR_TRANSPARENCY_TUNNELS                                        :Veículos em túneis
+STR_SETTINGS_MENU_ZONING                                        :Zonas
+STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zonas
+STR_ZONING_OUTER                                                :{BLACK}Bordas externas dos quadrados:
+STR_ZONING_INNER                                                :{BLACK}Bordas internas dos quadrados:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Escolha a zona que a borda externa do quadrado mostra.
+STR_ZONING_INNER_INFO                                           :{BLACK}Escolha a zona que a borda interna do quadrado mostra.
+STR_ZONING_NO_ZONING                                            :Nada
+STR_ZONING_AUTHORITY                                            :Autoridade local
+STR_ZONING_CAN_BUILD                                            :Onde não posso construir
+STR_ZONING_STA_CATCH                                            :Área de cobertura das estações
+STR_ZONING_STA_CATCH_OPEN                                       :Área de cobertura das estações (com janela aberta)
+STR_ZONING_BUL_UNSER                                            :Prédios sem atendimento
+STR_ZONING_IND_UNSER                                            :Indústrias sem atendimento
+STR_ZONING_TRACERESTRICT                                        :Sinais com restrições
+STR_ZONING_2x2_GRID                                             :Grade de ruas 2x2
+STR_ZONING_3x3_GRID                                             :Grade de ruas 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Estradas de sentido único
+STR_ZONING_OFF                                                  :As zonas estão desligadas
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Mostra o mapa com estas zonas. A tecla N passa para o próximo botão, e cada um lembra o que você escolhe nas duas listas

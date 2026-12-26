@@ -1596,7 +1596,7 @@ void LoadFromConfig(bool startup)
 		ValidateSettings();
 		DebugReconsiderSendRemoteMessages();
 
-		PostZoningModeChange();
+		PostZoningPresetLoad();
 
 		/* Display scheduled errors */
 		ScheduleErrorMessage(_settings_error_list);

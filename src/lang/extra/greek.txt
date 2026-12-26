@@ -147,3 +147,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Φάροι, κ�
 STR_TRANSPARENCY_CATENARY                                       :Εναέρια ηλεκτροδότηση
 STR_TRANSPARENCY_LOADING                                        :Φόρτωση, κόστος και έσοδα πάνω στον χάρτη
 STR_TRANSPARENCY_TUNNELS                                        :Οχήματα σε σήραγγες
+STR_SETTINGS_MENU_ZONING                                        :Ζώνες
+STR_ZONING_TOOLBAR                                              :{WHITE}Γραμμή εργαλείων ζωνών
+STR_ZONING_OUTER                                                :{BLACK}Εξωτερικά όρια τετραγώνων:
+STR_ZONING_INNER                                                :{BLACK}Εσωτερικά όρια τετραγώνων:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Επιλέξτε ποια ζώνη θα δείχνει το εξωτερικό όριο του τετραγώνου.
+STR_ZONING_INNER_INFO                                           :{BLACK}Επιλέξτε ποια ζώνη θα δείχνει το εσωτερικό όριο του τετραγώνου.
+STR_ZONING_NO_ZONING                                            :Τίποτα
+STR_ZONING_AUTHORITY                                            :Τοπική αρχή
+STR_ZONING_CAN_BUILD                                            :Όπου δεν μπορώ να χτίσω
+STR_ZONING_STA_CATCH                                            :Κάλυψη σταθμών
+STR_ZONING_STA_CATCH_OPEN                                       :Κάλυψη σταθμών (με ανοιχτό παράθυρο)
+STR_ZONING_BUL_UNSER                                            :Κτίρια χωρίς εξυπηρέτηση
+STR_ZONING_IND_UNSER                                            :Βιομηχανίες χωρίς εξυπηρέτηση
+STR_ZONING_TRACERESTRICT                                        :Σηματοδότες με περιορισμό
+STR_ZONING_2x2_GRID                                             :Πλέγμα δρόμων πόλης 2x2
+STR_ZONING_3x3_GRID                                             :Πλέγμα δρόμων πόλης 3x3
+STR_ZONING_ONE_WAY_ROAD                                         :Μονόδρομοι
+STR_ZONING_OFF                                                  :Οι ζώνες είναι απενεργοποιημένες
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Δείχνει τον χάρτη με αυτές τις ζώνες. Το πλήκτρο N πηγαίνει στο επόμενο κουμπί, και το καθένα θυμάται τι επιλέγετε στα δύο πεδία

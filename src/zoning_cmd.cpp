@@ -32,7 +32,9 @@
 #include "debug.h"
 #include "3rdparty/cpp-btree/btree_set.h"
 
-Zoning _zoning;
+Zoning _zoning; ///< What the map is drawn with: what the pressed button of the toolbar holds.
+std::array<Zoning, ZONING_PRESET_COUNT> _zoning_presets; ///< What the buttons of the toolbar hold. Kept in the configuration file, as is the one that is pressed.
+uint8_t _zoning_preset; ///< The button that is pressed.
 static const SpriteID ZONING_INVALID_SPRITE_ID = UINT_MAX;
 
 static btree::btree_set<uint32_t> _zoning_cache_inner;
@@ -416,7 +418,7 @@ SpriteID TileZoningSpriteEvaluation(TileIndex tile, Owner owner, ZoningEvaluatio
 
 inline SpriteID TileZoningSpriteEvaluationCached(TileIndex tile, Owner owner, ZoningEvaluationMode ev_mode, bool is_inner)
 {
-	if (owner == COMPANY_SPECTATOR && (ev_mode == ZEM_CAN_BUILD || (ev_mode >= ZEM_STA_CATCH && ev_mode <= ZEM_IND_UNSER))) return ZONING_INVALID_SPRITE_ID;
+	if (owner == COMPANY_SPECTATOR && (ev_mode == ZEM_AUTHORITY || ev_mode == ZEM_CAN_BUILD || (ev_mode >= ZEM_STA_CATCH && ev_mode <= ZEM_IND_UNSER))) return ZONING_INVALID_SPRITE_ID;
 	if (ev_mode == ZEM_BUL_UNSER && !IsTileType(tile, TileType::House)) return ZONING_INVALID_SPRITE_ID;
 	if (ev_mode == ZEM_IND_UNSER && !IsTileType(tile, TileType::Industry)) return ZONING_INVALID_SPRITE_ID;
 	if (ev_mode >= ZEM_STA_CATCH && ev_mode <= ZEM_IND_UNSER) {
@@ -589,21 +591,48 @@ void ClearZoningCaches()
 	_zoning_cache_outer.clear();
 }
 
-void SetZoningMode(bool inner, ZoningEvaluationMode mode)
+/** Draw the map with what the pressed button holds. To be called whenever that has changed, or another one is pressed. */
+static void ApplyZoningPreset()
 {
-	ZoningEvaluationMode &current_mode = inner ? _zoning.inner : _zoning.outer;
-	btree::btree_set<uint32_t> &cache = inner ? _zoning_cache_inner : _zoning_cache_outer;
+	const Zoning &preset = _zoning_presets[_zoning_preset];
+	if (preset.inner == _zoning.inner && preset.outer == _zoning.outer) return;
 
-	if (current_mode == mode) return;
-
-	current_mode = mode;
-	cache.clear();
+	if (preset.inner != _zoning.inner) _zoning_cache_inner.clear();
+	if (preset.outer != _zoning.outer) _zoning_cache_outer.clear();
+	PostZoningPresetLoad();
 	MarkWholeNonMapViewportsDirty();
-	PostZoningModeChange();
 }
 
-void PostZoningModeChange()
+/** The configuration has been read. */
+void PostZoningPresetLoad()
 {
+	_zoning = _zoning_presets[_zoning_preset];
+
 	extern bool _mark_tile_dirty_on_road_cache_one_way_state_update;
 	_mark_tile_dirty_on_road_cache_one_way_state_update = (_zoning.inner == ZEM_ONE_WAY_ROAD) || (_zoning.outer == ZEM_ONE_WAY_ROAD);
+}
+
+/**
+ * Choose what one of the two borders shows. The choice belongs to the pressed button.
+ * @param inner The inner border, not the outer one.
+ * @param mode What it shows.
+ */
+void SetZoningMode(bool inner, ZoningEvaluationMode mode)
+{
+	Zoning &preset = _zoning_presets[_zoning_preset];
+	(inner ? preset.inner : preset.outer) = mode;
+	ApplyZoningPreset();
+	InvalidateWindowData(WindowClass::ZoningToolbar, 0);
+}
+
+/**
+ * Press another button of the toolbar.
+ * @param preset Its number, from 0 on.
+ */
+void SetZoningPreset(uint8_t preset)
+{
+	assert(preset < ZONING_PRESET_COUNT);
+	_zoning_preset = preset;
+	ApplyZoningPreset();
+	InvalidateWindowData(WindowClass::ZoningToolbar, 0);
 }

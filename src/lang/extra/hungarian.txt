@@ -151,3 +151,22 @@ STR_TRANSPARENCY_STRUCTURES                                     :Világítótorn
 STR_TRANSPARENCY_CATENARY                                       :Felsővezetékek
 STR_TRANSPARENCY_LOADING                                        :Rakodási, kiadási és bevételi feliratok
 STR_TRANSPARENCY_TUNNELS                                        :Járművek az alagutakban
+STR_SETTINGS_MENU_ZONING                                        :Zónák
+STR_ZONING_TOOLBAR                                              :{WHITE}Zónák eszköztára
+STR_ZONING_OUTER                                                :{BLACK}Mezők külső szegélye:
+STR_ZONING_INNER                                                :{BLACK}Mezők belső szegélye:
+STR_ZONING_OUTER_INFO                                           :{BLACK}Válaszd ki, melyik zónát mutassa a mezők külső szegélye.
+STR_ZONING_INNER_INFO                                           :{BLACK}Válaszd ki, melyik zónát mutassa a mezők belső szegélye.
+STR_ZONING_NO_ZONING                                            :Semmi
+STR_ZONING_AUTHORITY                                            :Önkormányzat
+STR_ZONING_CAN_BUILD                                            :Ahol nem építhetek
+STR_ZONING_STA_CATCH                                            :Állomások körzete
+STR_ZONING_STA_CATCH_OPEN                                       :Állomások körzete (nyitott ablakkal)
+STR_ZONING_BUL_UNSER                                            :Kiszolgálatlan épületek
+STR_ZONING_IND_UNSER                                            :Kiszolgálatlan gazdasági létesítmények
+STR_ZONING_TRACERESTRICT                                        :Korlátozott jelzők
+STR_ZONING_2x2_GRID                                             :2x2-es városi úthálózat
+STR_ZONING_3x3_GRID                                             :3x3-as városi úthálózat
+STR_ZONING_ONE_WAY_ROAD                                         :Egyirányú utak
+STR_ZONING_OFF                                                  :A zónák ki vannak kapcsolva
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Ezekkel a zónákkal mutatja a térképet. Az N billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben

@@ -1519,6 +1519,8 @@ STR_ZONING_TRACERESTRICT                                        :Routing-beschr�
 STR_ZONING_2x2_GRID                                             :2x2 Muster des Straßenbauplans
 STR_ZONING_3x3_GRID                                             :3x3 Muster des Straßenbauplans
 STR_ZONING_ONE_WAY_ROAD                                         :Einbahnstraßen
+STR_ZONING_OFF                                                  :Es werden keine Bereiche angezeigt
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Zeigt die Karte mit diesen Bereichen. Die Taste N geht zum nächsten Knopf, und jeder merkt sich, was in den beiden Feldern gewählt wird
 
 STR_TMPL_RPL_TITLE                                              :{WHITE}Fahrzeugersetzung nach Vorlage
 STR_TMPL_TEMPLATE_REPLACEMENT                                   :Ersetzung nach Vorlage
