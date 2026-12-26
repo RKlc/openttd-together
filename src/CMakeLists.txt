@@ -743,6 +743,8 @@ add_files(
     waypoint_gui.cpp
     widget.cpp
     widget_type.h
+    whole_depot.cpp
+    whole_depot.h
     window.cpp
     window_func.h
     window_gui.h

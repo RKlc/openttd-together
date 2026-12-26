@@ -172,3 +172,8 @@ STR_ZONING_3x3_GRID                                             :Griglia stradal
 STR_ZONING_ONE_WAY_ROAD                                         :Strade a senso unico
 STR_ZONING_OFF                                                  :Le zone sono disattivate
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Mostra la mappa con queste zone. Il tasto N passa al pulsante successivo e ciascuno ricorda ciò che scegli nelle due caselle
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Edificio intero
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Costruisce il deposito insieme alla seconda metà del suo edificio, sulla casella dietro di esso
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Solo deposito
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Costruisce solo il deposito, su una sola casella, ad esempio per metterne due schiena contro schiena
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Impossibile costruire qui la seconda metà del deposito...

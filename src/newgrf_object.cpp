@@ -20,6 +20,7 @@
 #include "tile_cmd.h"
 #include "town.h"
 #include "water.h"
+#include "whole_depot.h"
 #include "clear_func.h"
 #include "newgrf_animation_base.h"
 #include "newgrf_extension.h"
@@ -491,6 +492,21 @@ void DrawObjectLandscapeGround(TileInfo *ti)
 }
 
 /**
+ * Exchange the building in the layout of an object.
+ * @param dts The layout as the set has it.
+ * @param building The picture to draw instead, or 0 for none.
+ * @param[out] sequence Room for the new building. It has to live as long as the layout is used.
+ * @return The layout to draw. The one of the set, if its building is not made of a single picture.
+ */
+static DrawTileSpriteSpan ExchangeBuilding(const DrawTileSpriteSpan &dts, SpriteID building, DrawTileSeqStruct &sequence)
+{
+	if (building == 0 || dts.GetSequence().size() != 1) return dts;
+	sequence = dts.GetSequence().front();
+	sequence.image = {building, PAL_NONE};
+	return DrawTileSpriteSpan(dts.ground, {&sequence, 1});
+}
+
+/**
  * Draw an group of sprites on the map.
  * @param ti    Information about the tile to draw on.
  * @param group The group of sprites to draw.
@@ -499,8 +515,10 @@ void DrawObjectLandscapeGround(TileInfo *ti)
 static void DrawTileLayout(TileInfo *ti, const TileLayoutSpriteGroup *group, const ObjectSpec *spec, int building_z_offset)
 {
 	auto processor = group->ProcessRegisters(nullptr);
-	auto dts = processor.GetLayout();
-	PaletteID palette = (spec->flags.Test(ObjectFlag::Uses2CC) ? SPR_2CCMAP_BASE : PALETTE_RECOLOUR_START) + Object::GetByTile(ti->tile)->recolour_offset;
+	const Object *o = Object::GetByTile(ti->tile);
+	DrawTileSeqStruct sequence;
+	const DrawTileSpriteSpan dts = ExchangeBuilding(processor.GetLayout(), GetClosedDepotHalf(ti->tile, spec, o->view), sequence);
+	PaletteID palette = (spec->flags.Test(ObjectFlag::Uses2CC) ? SPR_2CCMAP_BASE : PALETTE_RECOLOUR_START) + o->recolour_offset;
 
 	SpriteID image = dts.ground.sprite;
 	PaletteID pal = dts.ground.pal;
@@ -517,8 +535,10 @@ static void DrawTileLayout(TileInfo *ti, const TileLayoutSpriteGroup *group, con
 		}
 	}
 
+	/* Half of a train depot is seen through together with the depot. */
+	const TransparencyOption to = IsSecondDepotHalf(spec) ? TransparencyOption::Buildings : TransparencyOption::Structures;
 	if (building_z_offset) ti->z += building_z_offset;
-	DrawNewGRFTileSeq(ti, &dts, TransparencyOption::Structures, 0, palette);
+	DrawNewGRFTileSeq(ti, &dts, to, 0, palette);
 	if (building_z_offset) ti->z -= building_z_offset;
 }
 
@@ -544,15 +564,18 @@ void DrawNewObjectTile(TileInfo *ti, const ObjectSpec *spec, int building_z_offs
  * @param y    Position y of image.
  * @param spec Object spec to draw.
  * @param view The object's view.
+ * @param building Another picture for its building, or 0 for the set's own.
+ * @param draw_ground Whether to draw the ground, too.
  */
-void DrawNewObjectTileInGUI(int x, int y, const ObjectSpec *spec, uint8_t view)
+void DrawNewObjectTileInGUI(int x, int y, const ObjectSpec *spec, uint8_t view, SpriteID building, bool draw_ground)
 {
 	ObjectResolverObject object(spec, nullptr, INVALID_TILE, view);
 	const TileLayoutSpriteGroup *group = object.Resolve<TileLayoutSpriteGroup>();
 	if (group == nullptr) return;
 
 	auto processor = group->ProcessRegisters(nullptr);
-	auto dts = processor.GetLayout();
+	DrawTileSeqStruct sequence;
+	const DrawTileSpriteSpan dts = ExchangeBuilding(processor.GetLayout(), building, sequence);
 
 	PaletteID palette;
 	if (Company::IsValidID(_local_company)) {
@@ -571,7 +594,7 @@ void DrawNewObjectTileInGUI(int x, int y, const ObjectSpec *spec, uint8_t view)
 	SpriteID image = dts.ground.sprite;
 	PaletteID pal = dts.ground.pal;
 
-	if (GB(image, 0, SPRITE_WIDTH) != 0) {
+	if (draw_ground && GB(image, 0, SPRITE_WIDTH) != 0) {
 		DrawSprite(image, GroundSpritePaletteTransform(image, pal, palette), x, y);
 	}
 

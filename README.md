@@ -46,7 +46,7 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
 | **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. |
-| **Map** | Stations on the motorways of a road set have no stray pictures on them. |
+| **Map** | The train depots of the CZTR tracks are placed as whole buildings, with one click. Stations on the motorways of a road set have no stray pictures on them. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 

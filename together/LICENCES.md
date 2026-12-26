@@ -9,6 +9,7 @@ The program, and every script in this folder, is under the [GNU General Public L
 | the smoke over the train and the factory among the icons, [`smoke-59.png` and `smoke-65.png`](icons/drawings/from-sets) | *CZTR Effects* 1.0.0, by the CZTR Team; two pictures of its smoke | GNU GPL, version 2 |
 | `Airport_Parts.grf` | drawn for this edition | GNU GPL, version 2 |
 | `CZTR_Bridges_roads.grf` | *CZTR Bridges* 0.9.1, by the CZTR Team; two road bridges finished with the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
+| [`CZTR_Rails_hall_end.grf`](depots) | *CZTR Rails* 2.2.4, by the CZTR Team; the end of the large hall for trains, put together out of the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
 | `OpenTTD-Menu.ttf`, the letters of the main menu, and `OpenTTD-Clear.ttf`, `OpenTTD-ClearSmall.ttf` and `OpenTTD-ClearLarge.ttf`, those of the windows | *Overpass*, by The Overpass Project Authors; one weight each, other sizes and line heights, the symbols of the game added, other names | [SIL Open Font License 1.1](icons/font/OpenTTD-Menu-OFL.txt) |
 | the letters of the sign | *Archivo Black*, by The Archivo Black Project Authors | [SIL Open Font License 1.1](icons/logo/ArchivoBlack-OFL.txt) |
 

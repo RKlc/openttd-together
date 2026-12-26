@@ -247,6 +247,9 @@ static void LoadSpriteTables()
 	LoadGrfFile("route_step.grf", SPR_ROUTE_STEP_BASE, false);
 	LoadGrfFile("diagonal_platforms.grf", SPR_DIAGONAL_PLATFORMS_BASE, false);
 
+	/* The end of a hall for trains, for which a graphics set has no picture. Without it the hall stays open there. */
+	if (FioCheckFileExists("CZTR_Rails_hall_end.grf", Subdirectory::Baseset)) LoadGrfFile("CZTR_Rails_hall_end.grf", SPR_CLOSED_DEPOT_HALVES_BASE, false);
+
 	/* The icons of the main toolbar. Without them it shows the pictures of the base graphics. */
 	if (FioCheckFileExists("toolbar_icons.grf", Subdirectory::Baseset)) LoadGrfFile("toolbar_icons.grf", SPR_TOOLBAR_ICONS_BASE, false);
 
@@ -288,7 +291,7 @@ static void LoadSpriteTables()
 		}
 	}
 
-	uint total_extra_graphics = SPR_TOOLBAR_ICONS_BASE - SPR_OPENTTD_BASE; // No base graphics has the icons of the main toolbar.
+	uint total_extra_graphics = SPR_CLOSED_DEPOT_HALVES_BASE - SPR_OPENTTD_BASE; // No base graphics has what comes after that: the end of a hall for trains and the icons of the main toolbar.
 	Debug(sprite, 4, "Checking sprites from fallback grf");
 	_missing_extra_graphics = GetSpriteCountForFile(default_filename, SPR_OPENTTD_BASE, SPR_NEWGRFS_BASE);
 	Debug(sprite, 1, "{} extra sprites, {} from baseset, {} from fallback", total_extra_graphics, total_extra_graphics - _missing_extra_graphics, _missing_extra_graphics);

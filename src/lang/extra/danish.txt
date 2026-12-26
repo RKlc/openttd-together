@@ -170,3 +170,8 @@ STR_ZONING_3x3_GRID                                             :3x3-gitter af b
 STR_ZONING_ONE_WAY_ROAD                                         :Ensrettede veje
 STR_ZONING_OFF                                                  :Zoner er slået fra
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Viser kortet med disse zoner. Tasten N går til den næste knap, og hver af dem husker, hvad du vælger i de to felter
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Hel bygning
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Byg remisen sammen med den anden halvdel af bygningen på feltet bagved
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Kun remise
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Byg kun remisen på et enkelt felt, for eksempel for at stille to ryg mod ryg
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Kan ikke bygge den anden halvdel af remisen her...

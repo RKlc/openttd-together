@@ -6,8 +6,10 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 
 - **Zoning with one key.** The zoning toolbar has four buttons. Each holds a choice for the outer and for the inner borders of the tiles, and shows both as small pictures. One of them is always pressed, and what you choose in the two boxes belongs to it, also when the game is closed. At the start they hold nothing; station catchment with unserved buildings; unserved industries; and the authority of the towns.
 - **N** goes to the next button and after the last one to the first, also while the toolbar is closed. Then a small label at the mouse says for two seconds what the map shows. **Ctrl + N** opens the toolbar.
+- **Whole train depots with one click.** Two of the CZTR depots are one half of a long building, and the other half was hidden among the objects. The old shed now comes with its tower and the large hall in its full length, on two tiles, for a gate in any of the four directions. The window shows them whole. *Depot alone* places a depot on one tile as before, for example to put two back to back. If the second tile is not free, nothing is built and the game says why.
 - **Repaired:** old mouse pointers lay on the bus and lorry stations of the two motorways. The CZTR Road set has no picture for the ground there, and the game took the first pictures of its whole collection instead. OpenTTD 16 does the same.
 - **Repaired:** the zip of `SEND-LOG.cmd` said that the English language file was missing. It looked for it in the folder of older versions.
+- **Repaired:** in a message of a single line, such as an estimated cost, the warning sign was cut off at the top and bottom.
 
 ## 5.1 — 25 December 2026
 

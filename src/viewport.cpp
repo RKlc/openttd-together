@@ -1994,7 +1994,7 @@ static void DrawTileSelection(const TileInfo *ti)
 						AddSortableSpriteToDraw(SPR_SELECT_TILE, _thd.square_palette, ti->x, ti->y,
 								GetBridgePixelHeight(_thd.bridge_selection) + 1, {{}, {TILE_SIZE, TILE_SIZE, 0}, {}});
 					}
-				} else if (_thd.outersize.x > 0 && (tht == TileHighlightType::None || tht == TileHighlightType::Red) &&
+				} else if ((_thd.outersize.x > 0 || _thd.outersize.y > 0) && (tht == TileHighlightType::None || tht == TileHighlightType::Red) &&
 						/* Check if it's inside the outer area? */
 						IsInsideBS(ti->x, _thd.pos.x + _thd.offs.x, _thd.size.x + _thd.outersize.x) &&
 						IsInsideBS(ti->y, _thd.pos.y + _thd.offs.y, _thd.size.y + _thd.outersize.y)) {

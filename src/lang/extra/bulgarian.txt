@@ -156,3 +156,8 @@ STR_ZONING_3x3_GRID                                             :Градска 
 STR_ZONING_ONE_WAY_ROAD                                         :Еднопосочни пътища
 STR_ZONING_OFF                                                  :Зоните са изключени
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Показва картата с тези зони. Клавишът N преминава към следващия бутон и всеки помни какво избирате в двете полета
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Цялата сграда
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Построява депото заедно с втората половина на сградата върху полето зад него
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Само депото
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Построява само депото върху едно поле, например за да се поставят две гръб в гръб
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Втората половина на депото не може да бъде построена тук...

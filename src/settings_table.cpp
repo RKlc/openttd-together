@@ -57,6 +57,7 @@
 #include "widget_type.h"
 #include "window_func.h"
 #include "window_type.h"
+#include "whole_depot.h"
 #include "zoning.h"
 #include "ai/ai.hpp"
 #include "ai/ai_config.hpp"

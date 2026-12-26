@@ -1521,6 +1521,11 @@ STR_ZONING_3x3_GRID                                             :3x3 Muster des 
 STR_ZONING_ONE_WAY_ROAD                                         :Einbahnstraßen
 STR_ZONING_OFF                                                  :Es werden keine Bereiche angezeigt
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Zeigt die Karte mit diesen Bereichen. Die Taste N geht zum nächsten Knopf, und jeder merkt sich, was in den beiden Feldern gewählt wird
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Ganzes Gebäude
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Baut das Depot zusammen mit der zweiten Hälfte seines Gebäudes auf dem Feld dahinter
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Nur das Depot
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Baut nur das Depot auf einem einzelnen Feld, zum Beispiel für zwei Depots Rücken an Rücken
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Die zweite Hälfte des Depots kann hier nicht gebaut werden ...
 
 STR_TMPL_RPL_TITLE                                              :{WHITE}Fahrzeugersetzung nach Vorlage
 STR_TMPL_TEMPLATE_REPLACEMENT                                   :Ersetzung nach Vorlage

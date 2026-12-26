@@ -166,3 +166,8 @@ STR_ZONING_3x3_GRID                                             :3x3-rutenett av
 STR_ZONING_ONE_WAY_ROAD                                         :Enveiskjørte veier
 STR_ZONING_OFF                                                  :Soner er slått av
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Viser kartet med disse sonene. Tasten N går til neste knapp, og hver av dem husker hva du velger i de to feltene
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Hel bygning
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Bygg togstallen sammen med den andre halvdelen av bygningen på ruten bak
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Bare togstall
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Bygg bare togstallen på én enkelt rute, for eksempel for å sette to rygg mot rygg
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Kan ikke bygge den andre halvdelen av togstallen her...

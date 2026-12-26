@@ -167,3 +167,8 @@ STR_ZONING_3x3_GRID                                             :Grila de drumur
 STR_ZONING_ONE_WAY_ROAD                                         :Drumuri cu sens unic
 STR_ZONING_OFF                                                  :Zonele sunt oprite
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Arată harta cu aceste zone. Tasta N trece la butonul următor, iar fiecare își amintește ce alegeți în cele două câmpuri
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Clădirea întreagă
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Construiește depoul împreună cu a doua jumătate a clădirii, pe careul din spatele lui
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Doar depoul
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Construiește doar depoul, pe un singur careu, de exemplu pentru a pune două spate în spate
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Nu se poate construi aici a doua jumătate a depoului...

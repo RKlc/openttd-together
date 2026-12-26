@@ -44,6 +44,7 @@
 #include "date_func.h"
 #include "newgrf_debug.h"
 #include "vehicle_func.h"
+#include "whole_depot.h"
 #include "station_func.h"
 #include "tile_cmd.h"
 #include "pathfinder/water_regions.h"
@@ -195,6 +196,7 @@ void BuildObject(ObjectType type, TileIndex tile, CompanyID owner, Town *town, u
 			SetObjectHasViewportMapViewOverride(t, true);
 		}
 		MarkTileDirtyByTile(t, VMDF_NOT_MAP_MODE);
+		MarkDepotHalvesBehindDirty(t);
 	}
 
 	Object::IncTypeCount(type);
@@ -744,6 +746,7 @@ static void ReallyClearObjectTile(Object *o)
 		DeleteNewGRFInspectWindow(GrfSpecFeature::Objects, tile_cur.base());
 
 		MakeWaterKeepingClass(tile_cur, GetTileOwner(tile_cur));
+		MarkDepotHalvesBehindDirty(tile_cur);
 	}
 	delete o;
 }

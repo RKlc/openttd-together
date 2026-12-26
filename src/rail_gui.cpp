@@ -63,6 +63,11 @@
 #include "rail_platform_geometry.h"
 #include "tunnelbridge_map.h"
 
+#include "landscape_cmd.h"
+#include "newgrf_object.h"
+#include "object_cmd.h"
+#include "whole_depot.h"
+
 #include "widgets/rail_widget.h"
 
 #include "table/strings.h"
@@ -174,6 +179,27 @@ static void SetRailStationSelectionSize()
 
 	const int rad = (_settings_game.station.modified_catchment ? CA_TRAIN : CA_UNMODIFIED) + _settings_game.station.catchment_increase;
 	if (_settings_client.gui.station_show_coverage) SetTileSelectBigSize(-rad, -rad, 2 * rad, 2 * rad);
+}
+
+/**
+ * Get the second half of the building that a depot will have.
+ * @param dir The way that its gate faces.
+ * @return The object, or nothing if the track has none, if the player wants the depot alone, or below ground, where there are no objects.
+ */
+static std::optional<SecondDepotHalf> GetChosenSecondDepotHalf(DiagDirection dir)
+{
+	if (!_whole_rail_depots || _underground_rail_view) return std::nullopt;
+	return GetSecondDepotHalf(_cur_railtype, dir);
+}
+
+/** Mark the tile of a depot under the mouse, and in another colour the one for the second half of its building. */
+static void SetRailDepotSelectionSize()
+{
+	SetTileSelectSize(1, 1);
+	if (!GetChosenSecondDepotHalf(_build_depot_direction).has_value()) return;
+
+	const TileIndexDiffC behind = TileIndexDiffCByDiagDir(ReverseDiagDir(_build_depot_direction));
+	SetTileSelectBigSize(std::min<int>(behind.x, 0), std::min<int>(behind.y, 0), std::abs(behind.x), std::abs(behind.y));
 }
 
 static void HandleStationPlacement(TileArea area);
@@ -310,6 +336,153 @@ void CcRailDepot(const CommandCost &result, TileIndex tile, RailType railtype, D
 
 		PlaceExtraDepotRail(tile, _place_depot_extra_dir[2][dir], _place_depot_extra_track[2][dir]);
 	}
+}
+
+/**
+ * Tell a player why the second half of a building does not stand behind its depot.
+ * @param result Whether it was built.
+ * @param tile Its tile.
+ * @param type The object.
+ * @param view Its view.
+ */
+void CcSecondDepotHalf(const CommandCost &result, TileIndex tile, ObjectType type, uint8_t view)
+{
+	/* In a network game a second click may come while the first one is still on its way. Then the half stands there already, and nothing is wrong. */
+	if (result.Succeeded() || IsSecondDepotHalfTile(tile, {ObjectSpec::Get(type), view})) return;
+
+	CommandCost reason = result;
+	ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF), TileX(tile) * TILE_SIZE, TileY(tile) * TILE_SIZE, reason);
+}
+
+/**
+ * Go on with the building of a depot on the tile behind it.
+ * @param result Whether the depot was built.
+ * @param tile Its tile.
+ * @param railtype Its track.
+ * @param dir The way that its gate faces.
+ */
+void CcWholeRailDepot(const CommandCost &result, TileIndex tile, RailType railtype, DiagDirection dir)
+{
+	/* What follows belongs to an order that was given already. A key that is held down by now must not make an estimate of it. */
+	AutoRestoreBackup shift_backup(_shift_pressed, false);
+
+	CcRailDepot(result, tile, railtype, dir);
+	if (result.Failed()) return;
+
+	const std::optional<SecondDepotHalf> half = GetSecondDepotHalf(railtype, dir);
+	const TileIndex behind = GetTileBehindDepot(tile, dir);
+	if (!half.has_value() || behind == INVALID_TILE || IsSecondDepotHalfTile(behind, *half)) return;
+
+	const CommandCost possible = Command<Commands::BuildObject>::Do(CommandFlagsToDCFlags(GetCommandFlags<Commands::BuildObject>()), behind, half->spec->Index(), half->view);
+	if (possible.Failed()) {
+		CcSecondDepotHalf(possible, behind, half->spec->Index(), half->view);
+		return;
+	}
+	Command<Commands::BuildObject>::Post(CommandCallback::SecondDepotHalf, behind, half->spec->Index(), half->view);
+}
+
+/**
+ * Does the second half of a building stand on a tile, and its depot in front of it?
+ * @param tile The tile, may be INVALID_TILE.
+ * @param except A depot that does not count.
+ * @return Whether a depot of the player needs what stands there.
+ */
+static bool IsDepotHalfInUse(TileIndex tile, TileIndex except)
+{
+	if (tile == INVALID_TILE || !IsTileType(tile, TileType::Object)) return false;
+	for (DiagDirection dir : EnumRange(DiagDirection::End)) {
+		const TileIndex depot = AddTileIndexDiffCWrap(tile, TileIndexDiffCByDiagDir(dir));
+		if (depot == INVALID_TILE || depot == except || !IsRailDepotTile(depot) || GetRailDepotDirection(depot) != dir) continue;
+		const std::optional<SecondDepotHalf> half = GetSecondDepotHalf(GetRailType(depot), dir);
+		if (half.has_value() && IsSecondDepotHalfTile(tile, *half)) return true;
+	}
+	return false;
+}
+
+/**
+ * Find the second half of a building that nobody needs any more when its depot is turned round.
+ * @param tile The tile of the depot.
+ * @param dir The way that its gate will face.
+ * @return The tile of the half, or INVALID_TILE if there is none, or if the building goes on beyond it, to another depot for example.
+ */
+static TileIndex GetAbandonedDepotHalf(TileIndex tile, DiagDirection dir)
+{
+	if (!IsRailDepotTile(tile) || !IsTileOwner(tile, _local_company) || GetRailType(tile) != _cur_railtype) return INVALID_TILE;
+
+	const DiagDirection old_dir = GetRailDepotDirection(tile);
+	const std::optional<SecondDepotHalf> half = GetSecondDepotHalf(_cur_railtype, old_dir);
+	const TileIndex behind = GetTileBehindDepot(tile, old_dir);
+	if (old_dir == dir || !half.has_value() || !IsSecondDepotHalfTile(behind, *half)) return INVALID_TILE;
+	if (IsDepotHalfInUse(behind, tile) || IsSecondDepotHalfTile(GetTileBehindDepot(behind, old_dir), *half)) return INVALID_TILE;
+	return behind;
+}
+
+/**
+ * Place a depot together with the second half of its building. These are the orders that a player could also give one after the other. All of them are tried first, so that
+ * neither half is left alone when the other one cannot be built.
+ * @param tile The tile for the depot.
+ * @param half The second half.
+ */
+static void PlaceWholeRailDepot(TileIndex tile, const SecondDepotHalf &half)
+{
+	const DiagDirection dir = _build_depot_direction;
+	const TileIndex behind = GetTileBehindDepot(tile, dir);
+	const TileIndex abandoned = GetAbandonedDepotHalf(tile, dir);
+	const bool half_exists = IsSecondDepotHalfTile(behind, half);
+
+	/* Not one order after the other has to be affordable, but all together. */
+	auto flags_to_try = [](CommandFlags flags) { return CommandFlagsToDCFlags(flags).Set(DoCommandFlag::QueryCost); };
+	auto refuse = [](StringID message, TileIndex at, CommandCost &reason) {
+		ShowErrorMessage(GetEncodedString(message), TileX(at) * TILE_SIZE, TileY(at) * TILE_SIZE, reason);
+	};
+
+	/* The set lets its halves give way to whatever is built in their place. That must not tear down another building. */
+	CommandCost cost = IsDepotHalfInUse(tile, INVALID_TILE) ? CommandCost(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED) :
+			Command<Commands::BuildRailDepot>::Do(flags_to_try(GetCommandFlags<Commands::BuildRailDepot>()), tile, _cur_railtype, dir);
+	if (cost.Failed()) {
+		refuse(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, tile, cost);
+		return;
+	}
+
+	if (!half_exists) {
+		CommandCost second;
+		const bool on_map = behind != INVALID_TILE && IsValidTile(behind);
+		if (!on_map) {
+			second = CommandCost(STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP);
+		} else if (GetTileMaxZ(behind) != GetTileMaxZ(tile)) {
+			second = CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
+		} else if (IsDepotHalfInUse(behind, tile)) {
+			second = CommandCost(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED);
+		} else {
+			second = Command<Commands::BuildObject>::Do(flags_to_try(GetCommandFlags<Commands::BuildObject>()), behind, half.spec->Index(), half.view);
+		}
+		if (second.Failed()) {
+			refuse(STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF, on_map ? behind : tile, second);
+			return;
+		}
+		cost.AddCost(second.GetCost());
+	}
+
+	if (abandoned != INVALID_TILE) {
+		CommandCost clear = Command<Commands::LandscapeClear>::Do(flags_to_try(GetCommandFlags<Commands::LandscapeClear>()), abandoned);
+		if (clear.Failed()) {
+			refuse(STR_ERROR_CAN_T_CLEAR_THIS_AREA, abandoned, clear);
+			return;
+		}
+		cost.AddCost(clear.GetCost());
+	}
+
+	if (_shift_pressed) {
+		ShowEstimatedCostOrIncome(cost.GetCost(), TileX(tile) * TILE_SIZE, TileY(tile) * TILE_SIZE);
+		return;
+	}
+	if (!CheckCompanyHasMoney(cost)) {
+		refuse(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, tile, cost);
+		return;
+	}
+
+	if (abandoned != INVALID_TILE && !Command<Commands::LandscapeClear>::Post(STR_ERROR_CAN_T_CLEAR_THIS_AREA, abandoned)) return;
+	Command<Commands::BuildRailDepot>::Post(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, half_exists ? CommandCallback::RailDepot : CommandCallback::WholeRailDepot, tile, _cur_railtype, dir);
 }
 
 /**
@@ -1218,6 +1391,8 @@ struct BuildRailToolbarWindow : Window {
 				if (_underground_rail_view && GetTileMaxZ(tile) > _rail_slice_level) {
 					Command<Commands::BuildBuriedRailDepot>::Post(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, CommandCallback::PlaySound_CONSTRUCTION_RAIL,
 							tile, int16_t(_rail_slice_level), _cur_railtype, _build_depot_direction);
+				} else if (const std::optional<SecondDepotHalf> half = GetChosenSecondDepotHalf(_build_depot_direction); half.has_value()) {
+					PlaceWholeRailDepot(tile, *half);
 				} else {
 					Command<Commands::BuildRailDepot>::Post(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, CommandCallback::RailDepot, tile, _cur_railtype, _build_depot_direction);
 				}
@@ -2802,18 +2977,81 @@ static void ShowSignalBuilder(Window *parent)
 }
 
 struct BuildRailDepotWindow : public PickerWindowBase {
+	RailType railtype = INVALID_RAILTYPE; ///< The track whose depots the window shows.
+	bool underground = false;             ///< Whether it shows those below ground.
+	bool has_second_half = false;         ///< Whether the building of these depots goes on over the tile behind them, so that there is a choice between all of it and the depot alone.
+
 	BuildRailDepotWindow(WindowDesc &desc, Window *parent) : PickerWindowBase(desc, parent)
 	{
-		this->InitNested(TransportType::Rail);
+		this->CreateNestedTree();
+		this->ShowChosenTrack();
+		this->FinishInitNested(TransportType::Rail);
 		this->LowerWidget(WID_BRAD_DEPOT_NE + _build_depot_direction);
+		this->LowerWidget(_whole_rail_depots ? WID_BRAD_WHOLE : WID_BRAD_ALONE);
+	}
+
+	/** Take over which track is chosen, and whether the player builds below ground. */
+	void ShowChosenTrack()
+	{
+		this->railtype = _cur_railtype;
+		this->underground = _underground_rail_view;
+		this->has_second_half = !this->underground && GetSecondDepotHalf(this->railtype, _build_depot_direction).has_value();
+		this->GetWidget<NWidgetStacked>(WID_BRAD_WHOLE_SEL)->SetDisplayedPlane(this->has_second_half ? 0 : SZSP_NONE);
+		SetRailDepotSelectionSize();
+	}
+
+	void OnRealtimeTick([[maybe_unused]] uint delta_ms) override
+	{
+		/* The track changes by mouse and by key, and the view below ground also when it follows a train into a tunnel. */
+		if (this->railtype == _cur_railtype && this->underground == _underground_rail_view) return;
+		this->ShowChosenTrack();
+		this->ReInit();
 	}
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		if (!IsInsideMM(widget, WID_BRAD_DEPOT_NE, WID_BRAD_DEPOT_NW + 1)) return;
 
+		if (this->has_second_half) {
+			/* The same size for both choices, so that the window keeps its own: two tiles side by side, with a tower that rises above them. */
+			size.width  = ScaleSpriteTrad(96) + ScaleGUITrad(20);
+			size.height = ScaleSpriteTrad(68) + ScaleGUITrad(20);
+			fill.width  = 1; // as wide as the two buttons below
+			return;
+		}
 		size.width  = ScaleGUITrad(64) + WidgetDimensions::scaled.fullbevel.Horizontal();
 		size.height = ScaleGUITrad(48) + WidgetDimensions::scaled.fullbevel.Vertical();
+	}
+
+	/**
+	 * Draw a depot with the second half of its building.
+	 * @param width Width of the area to draw to.
+	 * @param height Height of the area to draw to.
+	 * @param dir The way that the gate faces.
+	 * @param half The second half.
+	 */
+	static void DrawWholeDepot(int width, int height, DiagDirection dir, const SecondDepotHalf &half)
+	{
+		/* The two tiles together are one and a half tiles wide and high. */
+		const int left = (width - ScaleSpriteTrad(96)) / 2 + ScaleSpriteTrad(31);
+		const int top = (height + ScaleSpriteTrad(68)) / 2 - ScaleSpriteTrad(48);
+		const bool depot_left = dir == DiagDirection::SW || dir == DiagDirection::NW;
+		const bool depot_first = dir == DiagDirection::NE || dir == DiagDirection::NW; // the tile that lies further away from the viewer is drawn first
+
+		const int depot_x = depot_left ? left : left + ScaleSpriteTrad(32);
+		const int depot_y = depot_first ? top : top + ScaleSpriteTrad(16);
+		const int half_x = depot_left ? left + ScaleSpriteTrad(32) : left;
+		const int half_y = depot_first ? top + ScaleSpriteTrad(16) : top;
+
+		if (depot_first) {
+			/* The walls of the depot reach over the edge of its tile, so the ground of the other one must not come after them. */
+			DrawSprite(SPR_FLAT_GRASS_TILE, PAL_NONE, half_x, half_y);
+			DrawTrainDepotSprite(depot_x, depot_y, dir, _cur_railtype);
+			DrawSecondDepotHalfInGUI(half_x, half_y, half, dir, false);
+		} else {
+			DrawSecondDepotHalfInGUI(half_x, half_y, half, dir, true);
+			DrawTrainDepotSprite(depot_x, depot_y, dir, _cur_railtype);
+		}
 	}
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override
@@ -2824,9 +3062,14 @@ struct BuildRailDepotWindow : public PickerWindowBase {
 		Rect ir = GetPictureArea(r);
 		if (FillDrawPixelInfo(&tmp_dpi, ir)) {
 			AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
+			const DiagDirection dir = static_cast<DiagDirection>(widget - WID_BRAD_DEPOT_NE + to_underlying(DiagDirection::NE));
+			if (const std::optional<SecondDepotHalf> half = GetChosenSecondDepotHalf(dir); half.has_value()) {
+				DrawWholeDepot(ir.Width(), ir.Height(), dir, *half);
+				return;
+			}
 			int x = (ir.Width()  - ScaleSpriteTrad(64)) / 2 + ScaleSpriteTrad(31);
 			int y = (ir.Height() + ScaleSpriteTrad(48)) / 2 - ScaleSpriteTrad(31);
-			DrawTrainDepotSprite(x, y, static_cast<DiagDirection>(widget - WID_BRAD_DEPOT_NE + to_underlying(DiagDirection::NE)), _cur_railtype);
+			DrawTrainDepotSprite(x, y, dir, _cur_railtype);
 		}
 	}
 
@@ -2840,6 +3083,17 @@ struct BuildRailDepotWindow : public PickerWindowBase {
 				this->RaiseWidget(WID_BRAD_DEPOT_NE + _build_depot_direction);
 				_build_depot_direction = (DiagDirection)(widget - WID_BRAD_DEPOT_NE);
 				this->LowerWidget(WID_BRAD_DEPOT_NE + _build_depot_direction);
+				SetRailDepotSelectionSize();
+				SndClickBeep();
+				this->SetDirty();
+				break;
+
+			case WID_BRAD_WHOLE:
+			case WID_BRAD_ALONE:
+				_whole_rail_depots = widget == WID_BRAD_WHOLE;
+				this->SetWidgetLoweredState(WID_BRAD_WHOLE, _whole_rail_depots);
+				this->SetWidgetLoweredState(WID_BRAD_ALONE, !_whole_rail_depots);
+				SetRailDepotSelectionSize();
 				SndClickBeep();
 				this->SetDirty();
 				break;
@@ -2854,14 +3108,22 @@ static constexpr std::initializer_list<NWidgetPart> _nested_build_depot_widgets 
 		NWidget(WWT_CAPTION, Colours::DarkGreen), SetStringTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_CAPTION, STR_TOOLTIP_WINDOW_TITLE_DRAG_THIS),
 	EndContainer(),
 	NWidget(WWT_PANEL, Colours::DarkGreen),
-		NWidget(NWID_HORIZONTAL_LTR), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0), SetPIPRatio(1, 0, 1), SetPadding(WidgetDimensions::unscaled.picker),
-			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
-				NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_NW), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
-				NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_SW), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
+		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0), SetPadding(WidgetDimensions::unscaled.picker),
+			NWidget(NWID_HORIZONTAL_LTR), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0), SetPIPRatio(1, 0, 1),
+				NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_NW), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_SW), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
+				EndContainer(),
+				NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_NE), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_SE), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
+				EndContainer(),
 			EndContainer(),
-			NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0),
-				NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_NE), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
-				NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_DEPOT_SE), SetToolTip(STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP),
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_BRAD_WHOLE_SEL),
+				NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_WHOLE), SetFill(1, 0), SetStringTip(STR_BUILD_DEPOT_WHOLE_BUILDING, STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BRAD_ALONE), SetFill(1, 0), SetStringTip(STR_BUILD_DEPOT_ALONE, STR_BUILD_DEPOT_ALONE_TOOLTIP),
+				EndContainer(),
 			EndContainer(),
 		EndContainer(),
 	EndContainer(),

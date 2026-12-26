@@ -61,6 +61,7 @@
 #include "timetable_cmd.h"
 #include "train_cmd.h"
 #include "train.h"
+#include "whole_depot.h"
 
 #include "table/strings.h"
 
@@ -4075,6 +4076,7 @@ CommandCost CmdModifyOrder(DoCommandFlags flags, OrderTargetType target_type, ui
 						if (Depot *portal = Depot::GetIfValid(order->GetDestination().ToDepotID()); portal != nullptr && GetTileOwner(portal->xy) == _current_company) {
 							portal->is_external_connection = true;
 							MarkTileDirtyByTile(portal->xy);
+							MarkDepotHalvesBehindDirty(portal->xy);
 						}
 						break;
 					case DA_ALWAYS_GO:

@@ -203,7 +203,7 @@ uint16_t GetObjectCallback(CallbackID callback, uint32_t param1, uint32_t param2
 
 void DrawObjectLandscapeGround(TileInfo *ti);
 void DrawNewObjectTile(TileInfo *ti, const ObjectSpec *spec, int building_z_offset);
-void DrawNewObjectTileInGUI(int x, int y, const ObjectSpec *spec, uint8_t view);
+void DrawNewObjectTileInGUI(int x, int y, const ObjectSpec *spec, uint8_t view, SpriteID building = 0, bool draw_ground = true);
 void AnimateNewObjectTile(TileIndex tile);
 uint8_t GetNewObjectTileAnimationSpeed(TileIndex tile);
 bool TriggerObjectTileAnimation(Object *o, TileIndex tile, ObjectAnimationTrigger trigger, const ObjectSpec *spec);

@@ -172,3 +172,8 @@ STR_ZONING_3x3_GRID                                             :Graella de carr
 STR_ZONING_ONE_WAY_ROAD                                         :Carreteres d'un sentit
 STR_ZONING_OFF                                                  :Les zones estan desactivades
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Mostra el mapa amb aquestes zones. La tecla N passa al botó següent, i cadascun recorda què trieu a les dues llistes
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Edifici sencer
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Construeix les cotxeres amb la segona meitat del seu edifici, a la casella del darrere
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Només cotxeres
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Construeix només les cotxeres, en una sola casella, per exemple per posar-ne dues d'esquena
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Aquí no es pot construir la segona meitat de les cotxeres...

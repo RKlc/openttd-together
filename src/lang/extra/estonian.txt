@@ -166,3 +166,8 @@ STR_ZONING_3x3_GRID                                             :Linnateede 3x3 
 STR_ZONING_ONE_WAY_ROAD                                         :Ühesuunalised teed
 STR_ZONING_OFF                                                  :Tsoonid on välja lülitatud
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Näitab kaarti nende tsoonidega. Klahv N läheb järgmisele nupule ja igaüks mäletab, mida sa kahest loendist valid
+STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Terve hoone
+STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Ehitab depoo koos hoone teise poolega selle taga olevale ruudule
+STR_BUILD_DEPOT_ALONE                                           :{BLACK}Ainult depoo
+STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Ehitab ainult depoo ühele ruudule, näiteks kahe depoo paigutamiseks seljad vastamisi
+STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Depoo teist poolt ei saa siia ehitada...

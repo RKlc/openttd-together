@@ -123,6 +123,9 @@ enum BuildRailDepotWidgets : WidgetID {
 	WID_BRAD_DEPOT_SE, ///< Build a depot with the entrance in the south east.
 	WID_BRAD_DEPOT_SW, ///< Build a depot with the entrance in the south west.
 	WID_BRAD_DEPOT_NW, ///< Build a depot with the entrance in the north west.
+	WID_BRAD_WHOLE_SEL, ///< Holds the choice between the whole building and the depot alone, for tracks that have one.
+	WID_BRAD_WHOLE, ///< Build the depot together with the second half of its building.
+	WID_BRAD_ALONE, ///< Build the depot alone.
 };
 
 /** Widgets of the #BuildRailWaypointWindow class. */

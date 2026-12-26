@@ -58,6 +58,7 @@
 #include "object_base.h"
 #include "tile_cmd.h"
 #include "tile_track_func.h"
+#include "whole_depot.h"
 
 #include "table/strings.h"
 #include "table/railtypes.h"
@@ -1876,6 +1877,7 @@ CommandCost CmdBuildTrainDepot(DoCommandFlags flags, TileIndex tile, RailType ra
 		}
 
 		MarkTileDirtyByTile(tile);
+		MarkDepotHalvesBehindDirty(tile);
 		AddSideToSignalBuffer(tile, DiagDirection::Invalid, _current_company);
 		YapfNotifyTrackLayoutChange(tile, DiagDirToDiagTrack(dir));
 
@@ -3413,6 +3415,8 @@ static CommandCost ConvertRailArea(DoCommandFlags flags, TileIndex tile, TileInd
 							/* notify YAPF about the track layout change */
 							YapfNotifyTrackLayoutChange(tile, GetRailDepotTrack(tile));
 
+							MarkDepotHalvesBehindDirty(tile);
+
 							/* Update build vehicle window related to this depot */
 							InvalidateWindowData(WindowClass::VehicleDepot, tile.base());
 							InvalidateWindowData(WindowClass::BuildVehicle, tile.base());
@@ -3743,6 +3747,8 @@ static CommandCost ConvertRailStretch(DoCommandFlags flags, TileIndex end_tile, 
 							/* notify YAPF about the track layout change */
 							YapfNotifyTrackLayoutChange(tile, GetRailDepotTrack(tile));
 
+							MarkDepotHalvesBehindDirty(tile);
+
 							/* Update build vehicle window related to this depot */
 							InvalidateWindowData(WindowClass::VehicleDepot, tile.base());
 							InvalidateWindowData(WindowClass::BuildVehicle, tile.base());
@@ -3924,6 +3930,7 @@ static CommandCost RemoveTrainDepot(TileIndex tile, DoCommandFlags flags)
 
 		delete Depot::GetByTile(tile);
 		DoClearSquare(tile);
+		MarkDepotHalvesBehindDirty(tile);
 		AddSideToSignalBuffer(tile, dir, owner);
 		YapfNotifyTrackLayoutChange(tile, DiagDirToDiagTrack(dir));
 		if (v != nullptr) ReReserveTrainPath(v);

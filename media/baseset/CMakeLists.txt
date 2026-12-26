@@ -31,6 +31,7 @@ set(BASESET_OTHER_SOURCE_FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/extra_signals.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/route_step.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/diagonal_platforms.grf
+        ${CMAKE_CURRENT_SOURCE_DIR}/CZTR_Rails_hall_end.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/toolbar_icons.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/tracerestrict.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/misc_gui.grf

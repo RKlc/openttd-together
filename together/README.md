@@ -11,6 +11,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`start-screen/`](start-screen) | the world behind the main menu: a script that builds a city, its railway, airports and harbour |
 | [`airports/`](airports) | the graphics set for parts of airports and for turned airports |
 | [`bridges/`](bridges) | the CZTR bridges with their two unfinished road bridges finished |
+| [`depots/`](depots) | the end of the large hall for trains, made out of the pictures of the CZTR tracks |
 | [`tests/`](tests) | network games, new worlds, saved games, pictures of everything the sets draw |
 | [`CHANGELOG.md`](CHANGELOG.md), [`LICENCES.md`](LICENCES.md) | what changed in which version, and the licences of the pictures and letters |
 
