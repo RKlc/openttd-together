@@ -311,14 +311,20 @@ if ($Folder -eq '') {
     if ($from -ieq $Folder) { $from = '' }
 }
 $Folder = Full-Path $Folder
-# What has another value since version 4. An older settings file may follow, if the player wants that: asked once, and only about values that are still as the
-# game or an earlier package set them. A line that is missing has the game's own value.
+# What has another value since a certain version. An older settings file may follow, if the player wants that: asked once for each version, and only about values
+# that are still as the game or an earlier package set them. A line that is missing has the game's own value.
 $answered = 'together.txt'
 $changes = @(
-    [pscustomobject]@{ section = 'music'; name = 'playing'; old = 'true'; missing = $true; new = 'false'; says = 'The music is off at the start. The button with the loudspeaker turns it on.' },
-    [pscustomobject]@{ section = 'difficulty'; name = 'rain'; old = 'true'; missing = $false; new = 'false'; says = 'The rain is off. It also made the whole map dark, like night.' },
-    [pscustomobject]@{ section = 'economy'; name = 'town_layout'; old = '0'; missing = $true; new = '4'; says = 'In new worlds each town has its own road layout: only so do shops, schools and the police find a place.' }
+    [pscustomobject]@{ since = '4'; section = 'music'; name = 'playing'; old = 'true'; missing = $true; new = 'false'; says = 'The music is off at the start. The button with the loudspeaker turns it on.' },
+    [pscustomobject]@{ since = '4'; section = 'difficulty'; name = 'rain'; old = 'true'; missing = $false; new = 'false'; says = 'The rain is off. It also made the whole map dark, like night.' },
+    [pscustomobject]@{ since = '4'; section = 'economy'; name = 'town_layout'; old = '0'; missing = $true; new = '4'; says = 'In new worlds each town has its own road layout: only so do shops, schools and the police find a place.' },
+    [pscustomobject]@{ since = '5.3'; section = 'vehicle'; name = 'drive_through_train_depot'; old = 'false'; missing = $true; new = 'true'; says = 'In new worlds trains drive through two depots that stand back to back.' }
 )
+function Version-Of([string]$text) {
+    # The version in the first line of a file, or 0.
+    if ($text -match '^OpenTTD Together (\d+(\.\d+)?)') { $n = $Matches[1]; if ($n -notmatch '\.') { $n += '.0' }; return [version]$n }
+    return [version]'0.0'
+}
 function Find-Setting([string[]]$lines, [string]$section, [string]$name) {
     # Where a setting stands: the line of its section and its own, -1 where there is none, and its value.
     $at = -1
@@ -331,9 +337,10 @@ function Find-Setting([string[]]$lines, [string]$section, [string]$name) {
     }
     return [pscustomobject]@{ section = $at; line = -1; value = '' }
 }
-function Old-Settings([string]$settings) {
+function Old-Settings([string]$settings, [version]$known) {
     $lines = [IO.File]::ReadAllLines($settings, (New-Object Text.UTF8Encoding ($false)))
     foreach ($c in $changes) {
+        if ((Version-Of ('OpenTTD Together ' + $c.since)) -le $known) { continue }
         $found = Find-Setting $lines $c.section $c.name
         if (($found.line -ge 0 -and $found.value -eq $c.old) -or ($found.line -lt 0 -and $c.missing)) { $c }
     }
@@ -353,13 +360,14 @@ function Change-Settings([string]$settings, $wanted) {
 }
 $take = @()
 $now = Join-Path $(if ($from -ne '') { $from } else { $Folder }) 'openttd.cfg'
-if (-not $CheckOnly -and (Test-Path -LiteralPath $now) -and -not (Test-Path -LiteralPath (Join-Path (Split-Path -Parent $now) $answered))) {
-    $take = @(Old-Settings $now)
+if (-not $CheckOnly -and (Test-Path -LiteralPath $now)) {
+    $remembered = Join-Path (Split-Path -Parent $now) $answered
+    $take = @(Old-Settings $now $(if (Test-Path -LiteralPath $remembered) { Version-Of ([IO.File]::ReadAllText($remembered)) } else { [version]'0.0' }))
     if ($take.Count -gt 0) {
         Write-Host ''
-        Say 'Three things are set differently since version 4. Your settings file still has the old values for:' 'White'
+        Say 'Some settings have a new value in this version. Your settings file still has the old one:' 'White'
         foreach ($c in $take) { Say ('  - ' + $c.says) }
-        if ((Ask 'Enter to change them, N to leave your settings as they are:').Trim() -match '^[nN]') { $take = @(); Say 'Your settings stay as they are.' }
+        if ((Ask 'Enter to take the new value, N to leave your settings as they are:').Trim() -match '^[nN]') { $take = @(); Say 'Your settings stay as they are.' }
     }
 }
 if ($Folder -eq '' -or ($windows -and $Folder.Length -le 3)) { Stop-Here @('The folder must be a full path, for example D:\Games\Trains') }
@@ -626,7 +634,7 @@ if (-not $CheckOnly) {
     $settings = Target 'openttd.cfg'
     if (-not (Test-Path -LiteralPath $settings)) { Copy-Item -LiteralPath (Join-Path $here 'openttd.cfg') -Destination $settings }
     else { Add-Static $settings (Join-Path $here 'openttd.cfg'); if ($take.Count -gt 0) { Change-Settings $settings $take } }
-    [IO.File]::WriteAllText((Target $answered), "OpenTTD Together @VERSION@`r`nThe question about music, rain and road layouts has been answered. Without this file INSTALL.cmd asks again.`r`n")
+    [IO.File]::WriteAllText((Target $answered), "OpenTTD Together @VERSION@`r`nThe questions about settings with a new value have been answered up to this version. Without this file INSTALL.cmd asks all of them again.`r`n")
     if ($windows) {
         # A file from the internet carries a mark that makes Windows ask before it starts.
         foreach ($name in $program, 'openttd.cfg', 'START.cmd', 'SEND-LOG.cmd', 'send-log.ps1') { if (Test-Path -LiteralPath (Target $name)) { Unblock-File -LiteralPath (Target $name) } }
