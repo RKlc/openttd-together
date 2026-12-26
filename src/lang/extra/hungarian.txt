@@ -169,7 +169,7 @@ STR_ZONING_2x2_GRID                                             :2x2-es városi 
 STR_ZONING_3x3_GRID                                             :3x3-as városi úthálózat
 STR_ZONING_ONE_WAY_ROAD                                         :Egyirányú utak
 STR_ZONING_OFF                                                  :A zónák ki vannak kapcsolva
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Ezekkel a zónákkal mutatja a térképet. Az N billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Ezekkel a zónákkal mutatja a térképet. Az N billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben
 STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Teljes épület
 STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}A járműtelepet az épület másik felével együtt építi meg, a mögötte lévő mezőn
 STR_BUILD_DEPOT_ALONE                                           :{BLACK}Csak a járműtelep

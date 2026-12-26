@@ -112,7 +112,7 @@ STR_COMPANY_VIEW_SET_PASSWORD                                   :{BLACK}Nastavte
 STR_INTRO_CONTINUE                                              :{BLACK}Pokračovať
 STR_INTRO_CONTINUE_HOST                                         :{BLACK}Pokračovať spolu
 STR_INTRO_CONTINUE_GUEST                                        :{BLACK}Znova sa pripojiť
-STR_INTRO_CONTINUE_DETAILS                                      :{BLACK}{RAW_STRING}, {NUM}
+STR_INTRO_CONTINUE_DETAILS                                      :{BLACK}{STRING}, {NUM}
 STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Pokračovať v poslednej hre
 STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Pokračovať v poslednej hre. Ostatní sa môžu znova pripojiť
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Znova sa pripojiť na server, na ktorom ste hrali naposledy
@@ -174,7 +174,7 @@ STR_ZONING_2x2_GRID                                             :Mriežka mestsk
 STR_ZONING_3x3_GRID                                             :Mriežka mestských ciest 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Jednosmerné cesty
 STR_ZONING_OFF                                                  :Zóny sú vypnuté
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Zobrazí mapu s týmito zónami. Kláves N prejde na ďalšie tlačidlo a každé si pamätá, čo si vyberiete v oboch poliach
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Zobrazí mapu s týmito zónami. Kláves N prejde na ďalšie tlačidlo a každé si pamätá, čo si vyberiete v oboch poliach
 STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Celá budova
 STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Postaví depo aj s druhou polovicou budovy na políčku za ním
 STR_BUILD_DEPOT_ALONE                                           :{BLACK}Len depo

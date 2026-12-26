@@ -169,7 +169,7 @@ STR_ZONING_2x2_GRID                                             :Cuadrícula de 
 STR_ZONING_3x3_GRID                                             :Cuadrícula de calles 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Carreteras de sentido único
 STR_ZONING_OFF                                                  :Las zonas están desactivadas
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Muestra el mapa con estas zonas. La tecla N pasa al botón siguiente, y cada uno recuerda lo que eliges en las dos listas
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Muestra el mapa con estas zonas. La tecla N pasa al botón siguiente, y cada uno recuerda lo que eliges en las dos listas
 STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Edificio entero
 STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Construye el depósito junto con la segunda mitad de su edificio, en la casilla que hay detrás
 STR_BUILD_DEPOT_ALONE                                           :{BLACK}Solo el depósito

@@ -175,7 +175,7 @@ STR_ZONING_2x2_GRID                                             :Grille de route
 STR_ZONING_3x3_GRID                                             :Grille de routes urbaines 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Routes à sens unique
 STR_ZONING_OFF                                                  :Les zones sont désactivées
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Affiche la carte avec ces zones. La touche N passe au bouton suivant, et chacun garde ce que vous choisissez dans les deux listes
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Affiche la carte avec ces zones. La touche N passe au bouton suivant, et chacun garde ce que vous choisissez dans les deux listes
 STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Bâtiment entier
 STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Construire le dépôt avec la seconde moitié de son bâtiment, sur la case située derrière lui
 STR_BUILD_DEPOT_ALONE                                           :{BLACK}Dépôt seul

@@ -165,7 +165,7 @@ STR_ZONING_2x2_GRID                                             :Сітка мі
 STR_ZONING_3x3_GRID                                             :Сітка міських доріг 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Односторонні дороги
 STR_ZONING_OFF                                                  :Зони вимкнено
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Показує карту з цими зонами. Клавіша N переходить до наступної кнопки, і кожна пам'ятає, що ви вибираєте в обох полях
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Показує карту з цими зонами. Клавіша N переходить до наступної кнопки, і кожна пам'ятає, що ви вибираєте в обох полях
 STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Уся будівля
 STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Збудувати депо разом із другою половиною будівлі на клітинці позаду нього
 STR_BUILD_DEPOT_ALONE                                           :{BLACK}Лише депо

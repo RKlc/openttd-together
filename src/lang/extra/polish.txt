@@ -174,7 +174,7 @@ STR_ZONING_2x2_GRID                                             :Siatka dróg mi
 STR_ZONING_3x3_GRID                                             :Siatka dróg miejskich 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Drogi jednokierunkowe
 STR_ZONING_OFF                                                  :Strefy są wyłączone
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Pokazuje mapę z tymi strefami. Klawisz N przechodzi do następnego przycisku, a każdy z nich pamięta, co wybierzesz w obu polach
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Pokazuje mapę z tymi strefami. Klawisz N przechodzi do następnego przycisku, a każdy z nich pamięta, co wybierzesz w obu polach
 STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Cały budynek
 STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Buduje warsztaty razem z drugą połową budynku, na polu za nimi
 STR_BUILD_DEPOT_ALONE                                           :{BLACK}Same warsztaty

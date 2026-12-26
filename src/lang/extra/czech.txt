@@ -1694,7 +1694,7 @@ STR_ZONING_2x2_GRID                                             :městská silni
 STR_ZONING_3x3_GRID                                             :městská silniční mřížka 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :jednosměrné silnice
 STR_ZONING_OFF                                                  :Zóny jsou vypnuté
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Zobrazí mapu s těmito zónami. Klávesa N přejde na další tlačítko a každé si pamatuje, co vyberete v obou polích
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Zobrazí mapu s těmito zónami. Klávesa N přejde na další tlačítko a každé si pamatuje, co vyberete v obou polích
 STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Celá budova
 STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Postaví depo i s druhou polovinou budovy na políčku za ním
 STR_BUILD_DEPOT_ALONE                                           :{BLACK}Jen depo
