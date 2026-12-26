@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # A player with mouse and keyboard who takes one tool after the other and uses it somewhere: a way to find what the windows
 # of the game change on one computer only. Runs once for each of the two programs of pair.sh.
-#   monkey.sh <a|b> <seconds> [seed]        writes what it does to /opt/px/pair/<a|b>.monkey
+#   monkey.sh <a|b> <seconds> [seed]        writes what it does to /opt/px/pair/<a|b>.monkey       ONLY=<number> does one thing again and again, see the list below
 w=$1; T=$2; RANDOM=${3:-1}; case $w in a) n=91 ;; b) n=92 ;; esac
 export DISPLAY=:$n; L=/opt/px/pair/$w.monkey; : > "$L"; end=$(( $(date +%s) + T )); k=0
 X0=${X0:-180} Y0=${Y0:-150} W=${W:-900} H=${H:-520}
@@ -23,7 +23,7 @@ change() { # what was just built: surface, looks and ground changed, parts taken
   case $((RANDOM % 6)) in 0) click 732 187; over 0 0 5 3 ;; 1) click 807 187; over 0 1 5 1 ;; 2) click 942 187; over 0 1 5 3 ;; 3) click 588 187; click 738 165; over 0 0 5 0 ;; 4) click 869 165; click 738 165; over 0 1 5 1 ;; 5) click 847 165; click 738 165; over 4 1 5 3 ;; esac
 }
 while [ "$(date +%s)" -lt $end ]; do
-  k=$((k + 1)); read -r x y <<< "$(p)"; dx=$((RANDOM % 200 - 100)); dy=$((RANDOM % 120 - 60)); what=$((RANDOM % 36)); echo "$(date +%T) $what $x $y" >> "$L"
+  k=$((k + 1)); read -r x y <<< "$(p)"; dx=$((RANDOM % 200 - 100)); dy=$((RANDOM % 120 - 60)); what=${ONLY:-$((RANDOM % 36))}; echo "$(date +%T) $what $x $y" >> "$L"
   key Escape; key Delete                                      # Delete closes all windows that are not pinned
   case $what in
     0|1|2) key shift+F7; key 5; for i in 1 2 3; do drag "$x" "$y" $((x + dx)) $((y + dy)); x=$((x + dx)) y=$((y + dy)); done ;;   # rails: automatic direction
