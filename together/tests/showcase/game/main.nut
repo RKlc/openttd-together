@@ -347,6 +347,118 @@ function Showcase::RoadWorks()
 	if (bare < tiles.len()) Fail("road works: only " + bare + " tiles are bare"); else Item("road works: all " + bare + " tiles are bare");
 }
 
+/* Lines that only depots join: two back to back, or up to five in a row, with a station on either side. Without vehicle.drive_through_train_depot no train gets to the other station.
+ * One line with one train for every engine, and rings with signals, three pairs of depots side by side and five trains one behind the other. */
+function Showcase::Train(depot, e, wagons, first, stops)
+{
+	local v = GSVehicle.BuildVehicle(depot, e);
+	if (!GSVehicle.IsValidVehicle(v)) return null;
+	for (local k = 0, tried = 0; k < 3 && tried < 12 && wagons.len() > 0; tried++) {
+		local g = GSVehicle.BuildVehicle(depot, wagons[(first + tried) % wagons.len()]);
+		if (!GSVehicle.IsValidVehicle(g)) continue;
+		if (GSVehicle.MoveWagonChain(g, 0, v, GSVehicle.GetNumWagons(v) - 1)) k++; else GSVehicle.SellVehicle(g);
+	}
+	foreach (s in stops) if (!GSOrder.AppendOrder(v, s[0], s[1])) Fail("order for " + GSEngine.GetName(e));
+	if (GSVehicle.StartStopVehicle(v)) return v;
+	GSVehicle.SellWagonChain(v, 0); return null;      // only the half of a train that needs the other one
+}
+
+/* Is all of this land flat and free? */
+function Clear(x0, y0, x1, y1)
+{
+	for (local y = y0; y <= y1; y++) for (local x = x0; x <= x1; x++) if (!GSTile.IsBuildable(T(x, y)) || GSTile.GetSlope(T(x, y)) != GSTile.SLOPE_FLAT) return false;
+	return true;
+}
+
+/* Counts how often trains come out on the other side, by the game's own calendar: a script sleeps on while the game stands still for a player who joins. */
+function Showcase::Through(lines, days)
+{
+	local from = GSDate.GetCurrentDate(), all = 0, through = 0;
+	foreach (l in lines) l.passes = 0;
+	while (GSDate.GetCurrentDate() < from + days) {
+		foreach (l in lines) {
+			if (!GSVehicle.IsValidVehicle(l.v)) continue;
+			local at = GSVehicle.GetLocation(l.v), x = GSMap.GetTileX(at), side = x < l.a ? 1 : x > l.b ? 2 : 0;
+			if (side == 0 || side == l.side || GSMap.GetTileY(at) > l.y) continue;
+			if (l.side != 0 && !(l.ring && side == 1)) l.passes++;
+			l.side = side;
+		}
+		GSController.Sleep(15);
+	}
+	foreach (l in lines) { all += l.passes; if (l.passes > 0) through++; }
+	Item("through the depots: " + through + " of " + lines.len() + " trains, " + all + " times in " + days + " days, until " + GSDate.GetYear(GSDate.GetCurrentDate()) + "-" + GSDate.GetMonth(GSDate.GetCurrentDate()));
+}
+
+/* In a loaded game, such as one over the network: builds nothing and goes on counting. */
+function Showcase::DoublesAgain()
+{
+	local lines = [];
+	foreach (v, _ in GSVehicleList()) {
+		local n = GSOrder.GetOrderCount(v), a = n > 1 ? GSOrder.GetOrderDestination(v, 1) : GSMap.TILE_INVALID; if (!GSMap.IsValidTile(a)) continue;
+		lines.push({v = v, a = GSMap.GetTileX(a), b = n == 4 ? GSMap.GetTileX(GSOrder.GetOrderDestination(v, 3)) : GSMap.GetTileX(a) + 1, y = GSMap.GetTileY(a) + 2, ring = n != 4, side = 0, passes = 0, name = GSVehicle.GetName(v)});
+	}
+	Item(lines.len() + " trains from before");
+	while (lines.len() > 0) this.Through(lines, 60);
+}
+
+function Showcase::Doubles()
+{
+	if (GSVehicleList().Count() > 0) return this.DoublesAgain();
+	local engines = [], wagons = [], rails = [BestRail()], lines = [], n = 0, go = GSOrder.OF_NONE, places = [], halves = 0;
+	for (local y = 8; y < 110; y += 2) for (local x = 6; x < 225; x += 24) places.push([x, y]);
+	foreach (e, _ in GSEngineList(GSVehicle.VT_RAIL)) if (GSEngine.IsBuildable(e)) { if (GSEngine.IsWagon(e)) wagons.push(e); else engines.push(e); }
+	foreach (rt, _ in GSRailTypeList()) rails.push(rt);
+	foreach (e in engines) {
+		local rail = null; foreach (rt in rails) if (GSEngine.HasPowerOnRail(e, rt)) { rail = rt; break; }
+		if (rail == null) continue;
+		GSRail.SetCurrentRailType(rail);
+		while (places.len() > 0 && !Clear(places[0][0], places[0][1], places[0][0] + 22, places[0][1])) places.remove(0);
+		if (places.len() == 0) { Fail("no room for " + GSEngine.GetName(e)); continue; }
+		local x = places[0][0], y = places[0][1], more = n % 4, a = x + 9, b = a + 1 + more; n++; places.remove(0);      // a and b: the first and the last depot
+		RailX(x + 4, a - 1, y); RailX(b + 1, b + 5, y);
+		local ok = GSRail.BuildRailDepot(T(a, y), T(a - 1, y)) && GSRail.BuildRailDepot(T(b, y), T(b + 1, y));
+		for (local k = 1; k <= more; k++) ok = GSRail.BuildRailDepot(T(a + k, y), T(a + k + ((n / 4) % 2 == 0 ? -1 : 1), y)) && ok;
+		ok = GSRail.BuildRailStation(T(x, y), GSRail.RAILTRACK_NE_SW, 1, 4, GSStation.STATION_NEW) && GSRail.BuildRailStation(T(b + 6, y), GSRail.RAILTRACK_NE_SW, 1, 4, GSStation.STATION_NEW) && ok;
+		if (!ok) { Fail("line " + n); continue; }
+		local v = this.Train(T(a, y), e, wagons, n * 3, [[T(x, y), go], [T(a, y), go], [T(b + 6, y), go], [T(b, y), go]]);
+		if (v == null) { halves++; continue; }
+		lines.push({v = v, a = a, b = b, y = y, ring = false, side = 0, passes = 0, name = GSEngine.GetName(e) + " on " + GSRail.GetName(rail) + ", " + (more + 2) + " depots"});
+	}
+	Item(lines.len() + " lines with one train each; " + halves + " engines do not go alone");
+	GSRail.SetCurrentRailType(rails[0]);
+	local strong = []; foreach (e in engines) if (GSEngine.HasPowerOnRail(e, rails[0])) strong.push(e);
+	local S = GSRail.SIGNALTYPE_PBS_ONEWAY, first = places.len() > 0 ? places[0][1] + 4 : 114, rings = 0;
+	for (local y0 = first; y0 + 9 < 246 && rings < 12; y0 += 2) for (local x0 = 4; x0 < 190 && rings < 12; x0 += 6) {
+		/* driven along y0 with x, back along y1 */
+		local x1 = x0 + 56, y1 = y0 + 8; if (!Clear(x0, y0, x1, y0 + 2) || !Clear(x0, y1, x1, y1) || !Clear(x0, y0, x0, y1) || !Clear(x1, y0, x1, y1)) continue;
+		local xb = x0 + 14, xd = xb + 12, xm = xd + 10, xs = x0 + 24; rings++;
+		RailX(x0 + 1, xd - 1, y0); RailX(xd + 2, x1 - 1, y0); RailX(x0 + 1, x1 - 1, y1); RailY(x0, y0 + 1, y1 - 1); RailY(x1, y0 + 1, y1 - 1);
+		GSRail.BuildRailTrack(T(x0, y0), GSRail.RAILTRACK_SW_SE); GSRail.BuildRailTrack(T(x1, y0), GSRail.RAILTRACK_NE_SE); GSRail.BuildRailTrack(T(x1, y1), GSRail.RAILTRACK_NW_NE); GSRail.BuildRailTrack(T(x0, y1), GSRail.RAILTRACK_NW_SW);
+		foreach (r in [0, 1]) {
+			local p = xb + 3 * r, q = xm + 3 * (1 - r), y = y0 + r;
+			GSRail.BuildRailTrack(T(p, y), GSRail.RAILTRACK_NE_SE); GSRail.BuildRailTrack(T(p, y + 1), GSRail.RAILTRACK_NW_SW); RailX(p + 1, xd - 1, y + 1);
+			RailX(xd + 2, q - 1, y + 1); GSRail.BuildRailTrack(T(q, y + 1), GSRail.RAILTRACK_NW_NE); GSRail.BuildRailTrack(T(q, y), GSRail.RAILTRACK_SW_SE);
+		}
+		foreach (r in [0, 1, 2]) {
+			if (!GSRail.BuildRailDepot(T(xd, y0 + r), T(xd - 1, y0 + r)) || !GSRail.BuildRailDepot(T(xd + 1, y0 + r), T(xd + 2, y0 + r))) Fail("depots of ring " + rings);
+			GSRail.BuildSignal(T(xd + 7, y0 + r), T(xd + 7 - 1, y0 + r), S);
+		}
+		GSRail.BuildSignal(T(xb - 2, y0), T(xb - 2 - 1, y0), S);
+		for (local x = xm + 10; x < x1 - 2; x += 7) GSRail.BuildSignal(T(x, y0), T(x - 1, y0), S);
+		if (!GSRail.BuildRailStation(T(xs, y1), GSRail.RAILTRACK_NE_SW, 1, 5, GSStation.STATION_NEW)) Fail("station of ring " + rings);
+		for (local x = x1 - 3; x > x0 + 3; x -= 7) if (x > xs + 6 || x < xs - 3) GSRail.BuildSignal(T(x, y1), T(x + 1, y1), S);
+		GSRail.BuildSignal(T(xs + 5, y1), T(xs + 5 + 1, y1), S); GSRail.BuildSignal(T(xs - 1, y1), T(xs - 1 + 1, y1), S);
+		for (local k = 0; k < 5; k++) {
+			local e = strong[(rings * 5 + k) % strong.len()], d = T(xd, y0 + k % 3), v = this.Train(d, e, wagons, rings * 15 + k * 3, [[T(xs, y1), go], [d, k < 3 ? go : GSOrder.OF_GOTO_NEAREST_DEPOT]]);
+			if (v != null) lines.push({v = v, a = xd, b = xd + 1, y = y0 + 2, ring = true, side = 0, passes = 0, name = GSEngine.GetName(e) + " in ring " + rings});
+		}
+		Spot("ring-" + rings, xd, y0 + 2, 0);
+	}
+	Item(rings + " rings with up to five trains each");
+	this.Through(lines, 110);
+	foreach (l in lines) if (l.passes == 0) Fail("never through: " + l.name);
+}
+
 /* Builds nothing: leads to the largest towns, the highest hill and an industry of a normally made map. */
 function Showcase::Tour()
 {
@@ -392,6 +504,7 @@ function Showcase::Start()
 			case 5: this.Ships(); break;
 			case 7: this.Roads(); break;
 			case 8: this.Objects(); break;
+			case 12: this.Doubles(); break;
 		}
 	}
 	if (s == 6) this.Industries(); // these two are the map's own acts, not a company's

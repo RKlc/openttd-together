@@ -16,7 +16,7 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `continue.sh`, `first-button.py` | leaves a game and comes back to it with the first button of the main menu: alone, as the host, in Slovak, in Arabic, on a small screen, after two games, with a saved game of somebody else, after the scenario editor |
 | `soak.sh`, `sim.py` | long runs with computer players, with the game checking its own books every month |
 | **Pictures** | |
-| `show.py`, `showcase/` | builds everything the graphics sets draw, side by side, and takes its pictures; section 11 lets road works loose on tram track (`show.py 11 works --no-shots --game /opt/px/dev`, it has to say "cleared") |
+| `show.py`, `showcase/` | builds everything the graphics sets draw, side by side, and takes its pictures; section 11 lets road works loose on tram track (`show.py 11 works --no-shots --game /opt/px/dev`, it has to say "cleared"); in section 12 only depots back to back join the lines, so every train has to pass through them (`show.py 12 doubles --no-shots --game /opt/px/dev --set vehicle.drive_through_train_depot=true`; "through the depots" in its log has to count all its trains, and none without the setting) |
 | `looks.py` | every airport with building tile by tile off and on, compared pixel by pixel |
 | `screen.sh` | the game on a screen that nobody sees, driven by mouse, keyboard and console |
 | `studio.sh` | the same kept open between the photographs: one game, any saved game, size and language, windows opened by name |
