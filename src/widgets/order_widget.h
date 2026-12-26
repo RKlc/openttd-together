@@ -95,6 +95,12 @@ enum OrderWidgets : WidgetID {
 	WID_O_WAIT_COUPLE_STATION,       ///< Select the station a waiting train travels to before holding.
 	WID_O_WAIT_COUPLE_MORE,          ///< Open the window with the remaining wait-for-coupling criteria.
 	WID_O_PLAN_FARE,                 ///< Edit the displayed schedule's passenger fare.
+	WID_O_TITLE_BUTTONS,             ///< Holds the buttons for the whole window while there is room for them in the title bar.
+	WID_O_BUTTONS,                   ///< Everything below the list of orders.
+	WID_O_ROWS_ORDER,                ///< The buttons for the selected order, on every plane of the top row.
+	WID_O_RESIZE_HOME,               ///< Container with the resize box at its end, unless that stands in the last row.
+	WID_O_RESIZE,                    ///< Resize box.
+	WID_O_LAST_ROW,                  ///< Holds the buttons for the whole window when the title bar has no room for them.
 };
 
 /** Widgets of the #CargoTypeOrdersWindow class. */

@@ -707,6 +707,7 @@ public:
 	 * @return Initial position of the top-left corner of the window.
 	 */
 	virtual Point OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number);
+	virtual Dimension GetDefaultSize() const;
 
 	/**
 	 * The window must be repainted.

@@ -4096,10 +4096,35 @@ enum OrderHotKeys : int32_t {
 	OHK_CLOSE,
 };
 
+/** What stands in the buttons of the window, besides the conditions for a jump and all names. */
+static const StringID _order_button_texts[] = {
+	STR_ORDER_NON_STOP,
+	STR_ORDER_TOGGLE_FULL_LOAD,
+	STR_ORDER_DROP_RV_LOAD_NEXT,
+	STR_ORDER_TOGGLE_UNLOAD,
+	STR_ORDER_DROP_UNLOAD_ALL_ROAD_VEHICLES,
+	STR_ORDER_REFIT,
+	STR_ORDER_REFIT_AUTO,
+	STR_ORDER_REVERSE,
+	STR_ORDER_WAYPOINT_STOP_BUTTON,
+	STR_ORDERS_MANAGE_ORDER,
+	STR_ORDERS_MANAGE_LIST,
+	STR_ORDERS_STOP_SHARING_BUTTON,
+	STR_ORDERS_EXIT_EXECUTE_BUTTON,
+	STR_ORDERS_DECOUPLE_FIRST_KEEP_ORDERS_BUTTON,
+	STR_ORDERS_DECOUPLE_SECOND_KEEP_ORDERS_BUTTON,
+	STR_ORDER_COUPLE_USE_WAITING_BUTTON,
+	STR_ORDER_COUPLE_MORE_BUTTON,
+	STR_ORDER_WAIT_COUPLE_MORE_BUTTON,
+	STR_WAIT_COUPLE_COMPANY_BUTTON,
+	STR_WAIT_COUPLE_SLOT_NONE,
+};
+
 /**
  * %Order window code for all vehicles.
  *
  * At the bottom of the window two button rows are located for changing the orders of the vehicle.
+ * In a narrow window each of them goes on in further rows, and the buttons of the title bar stand in a last one.
  *
  * \section top-row Top row
  * The top-row is for manipulating an individual order. What row is displayed depends on the type of vehicle, and whether or not you are the owner of the vehicle.
@@ -4240,16 +4265,23 @@ private:
 	TileIndex stacked_order_tile = INVALID_TILE;
 	Scrollbar *vscroll = nullptr;
 	Scrollbar *decouple_scroll = nullptr;
-	int current_decouple_plane = SZSP_NONE;
 	bool primary_shared_orders = false; ///< Home sharing includes vehicles currently executing a sub-schedule.
 	bool can_do_refit = false;     ///< Vehicle chain can be refitted in depot.
 	bool can_do_autorefit = false; ///< Vehicle chain can be auto-refitted.
 	int query_text_widget = -1;    ///< widget which most recently called ShowQueryString
-	std::array<int, 4> current_aux_planes{};
-	int current_value_plane = 0;
-	int current_external_city_plane = SZSP_NONE;
-	int current_mgmt_plane = 0;
 	OrderListID list_id = OrderListID::Invalid(); ///< Target list id when editing a standalone (player-created) order list.
+
+	static constexpr int NARROWEST_WIDTH = 248; ///< The window gets as narrow as that of its vehicle.
+	static constexpr int WIDEST_EVEN_WIDTH = 540; ///< The window does not open wider than this only to make all its buttons as wide as each other.
+	static constexpr int USUAL_LINES = 6;       ///< Number of lines in the list of orders when the window opens.
+	static constexpr int FEWEST_LINES = 3;      ///< Number of lines that the list keeps.
+
+	Dimension usual_size{};     ///< Size that the window opens with, unless the player has stored another one.
+	int usual_scale = 0;        ///< Size of the interface that #usual_size and #wanted_height are for.
+	uint narrowest = 0;         ///< Smallest width of the window.
+	uint title_bar_buttons = 0; ///< Width of the buttons in the title bar.
+	int wanted_height = 0;      ///< Height that the player has given the window. It is higher while its buttons need more room than that.
+	bool fitting = true;        ///< Whether the window is being laid out by #Open or #FitButtons.
 
 public:
 	/** Owner the picked schedule must be visible to. */
@@ -4379,7 +4411,7 @@ private:
 	 */
 	VehicleOrderID GetOrderFromPt(int y)
 	{
-		int32_t sel = this->vscroll->GetScrolledRowFromWidget(y, this, WID_O_ORDER_LIST, WidgetDimensions::scaled.framerect.top);
+		int32_t sel = this->vscroll->GetScrolledRowFromWidget(y, this, WID_O_ORDER_LIST, WidgetDimensions::scaled.framerect.top, GetCharacterHeight(FontSize::Normal));
 		if (sel == INT32_MAX) return INVALID_VEH_ORDER_ID;
 		/* One past the orders is the 'End of Orders' line. */
 		assert(IsInsideBS(sel, 0, NumOrders() + 1));
@@ -5149,43 +5181,153 @@ private:
 		return this->selected_order == NumOrders() ? DP_MGMT_LIST_BTN : DP_MGMT_BTN;
 	}
 
+	/** Only the buttons that are shown count for the size of the window. Which these are depends on the selected order. */
+	void SetupPlanes()
+	{
+		for (WidgetID widget : {WID_O_SEL_TOP_ROW_GROUNDVEHICLE, WID_O_SEL_TOP_ROW, WID_O_SEL_TOP_LEFT, WID_O_SEL_TOP_MIDDLE, WID_O_SEL_TOP_RIGHT, WID_O_SEL_EXTERNAL_REFIT, WID_O_SEL_COND_AUX, WID_O_SEL_COND_AUX2,
+				WID_O_SEL_COND_AUX3, WID_O_SEL_COND_AUX4, WID_O_SEL_COND_VALUE, WID_O_SEL_MGMT, WID_O_SEL_BOTTOM_MIDDLE}) {
+			if (auto *sel = this->GetWidget<NWidgetStacked>(widget); sel != nullptr) sel->independent_planes = true;
+		}
+		for (WidgetID widget : {WID_O_SEL_COND_AUX, WID_O_SEL_COND_AUX2, WID_O_SEL_COND_AUX3, WID_O_SEL_COND_AUX4, WID_O_SEL_EXTERNAL_CITY, WID_O_SEL_DECOUPLE_PREVIEW}) {
+			if (auto *sel = this->GetWidget<NWidgetStacked>(widget); sel != nullptr) sel->SetDisplayedPlane(SZSP_NONE);
+		}
+		if (auto *sel = this->GetWidget<NWidgetStacked>(WID_O_SEL_MGMT); sel != nullptr) sel->SetDisplayedPlane(this->GetOrderManagementPlane());
+		/* The window opens wide enough for the four buttons of an order to go to a station. */
+		if (auto *sel = this->GetWidget<NWidgetStacked>(WID_O_SEL_TOP_RIGHT); sel != nullptr) sel->SetDisplayedPlane(DP_RIGHT_REFIT);
+	}
+
+	/**
+	 * Finish the widgets, and open the window with the size that the player has stored, or else with all buttons for an order beside each other, and those for the list below them.
+	 * @param number The number of the window.
+	 */
+	void Open(WindowNumber number)
+	{
+		this->nested_root->AdjustPaddingForZoom();
+		this->OnInit();
+		this->nested_root->SetupSmallestSize(this);
+		this->usual_size = Dimension(this->nested_root->smallest_x, this->nested_root->smallest_y);
+		if (this->IsLocalTarget()) {
+			const uint needed = std::max(this->GetWidget<NWidgetRows>(WID_O_ROWS_ORDER)->GetWidthForSingleRow(), this->GetWidget<NWidgetRows>(WID_O_RESIZE_HOME)->GetWidthForSingleRow());
+			this->usual_size.width = std::min(this->usual_size.width, std::max<uint>(needed, ScaleGUITrad(WIDEST_EVEN_WIDTH)));
+		}
+		this->usual_scale = _gui_scale;
+
+		/* A stored width can be from another size of the interface. */
+		this->width = std::max<int>(this->narrowest, std::min<int>(this->GetDefaultSize().width, _screen.width));
+		this->PlaceButtons();
+		this->FinishInitNested(number);
+		this->wanted_height = this->height;
+		this->fitting = false;
+	}
+
+	/**
+	 * Put the buttons for the whole window into the title bar, or into a row of their own where the title would have too little room beside them.
+	 * The button for shared orders and the resize box stand at the end of the two rows above, or of that last one.
+	 * @return Whether the title bar has changed.
+	 */
+	bool PlaceButtons()
+	{
+		static constexpr WidgetID TITLE_ORDER[] = {WID_O_PLAN_FARE, WID_O_TIMETABLE_VIEW, WID_O_OCCUPANCY_TOGGLE};
+		static constexpr WidgetID ROW_ORDER[] = {WID_O_TIMETABLE_VIEW, WID_O_PLAN_FARE, WID_O_OCCUPANCY_TOGGLE};
+		auto get_button = [this](WidgetID widget) { return widget == WID_O_OCCUPANCY_TOGGLE && !this->HasVehicle() ? nullptr : this->GetWidget<NWidgetCore>(widget); };
+
+		uint buttons = 0;
+		for (WidgetID widget : TITLE_ORDER) {
+			const auto *nwid = get_button(widget);
+			if (nwid == nullptr) continue;
+			/* What they need in the title bar, wherever they stand now. So they come back at the width at which they left. */
+			buttons += widget == WID_O_PLAN_FARE ? GetPlanFareWidth() : widget == WID_O_OCCUPANCY_TOGGLE ? GetOccupancyWidth() : nwid->smallest_x;
+		}
+		const uint title = GetStringBoundingBox(this->GetWidgetString(WID_O_CAPTION, STR_NULL)).width + WidgetDimensions::scaled.captiontext.Horizontal();
+		const bool in_title_bar = this->width == 0 || GetTitleBarBoxes() + buttons + std::min<uint>(title, this->width / 3) <= static_cast<uint>(this->width);
+		const bool changed = in_title_bar == this->GetWidget<NWidgetContainer>(WID_O_TITLE_BUTTONS)->IsEmpty();
+		this->title_bar_buttons = in_title_bar ? buttons : 0;
+
+		auto *last_row = this->GetWidget<NWidgetContainer>(WID_O_LAST_ROW);
+		for (WidgetID widget : in_title_bar ? TITLE_ORDER : ROW_ORDER) {
+			auto *nwid = get_button(widget);
+			if (nwid == nullptr) continue;
+			nwid->SetResize(in_title_bar ? 0 : 1, 0);
+			(in_title_bar ? this->GetWidget<NWidgetContainer>(WID_O_TITLE_BUTTONS) : last_row)->TakeOver(nwid);
+		}
+		if (auto *shared = this->GetWidget<NWidgetBase>(WID_O_SEL_SHARED); shared != nullptr) {
+			(in_title_bar ? this->GetWidget<NWidgetContainer>(WID_O_ROWS_ORDER) : last_row)->TakeOver(shared);
+		}
+		(in_title_bar ? this->GetWidget<NWidgetContainer>(WID_O_RESIZE_HOME) : last_row)->TakeOver(this->GetWidget<NWidgetBase>(WID_O_RESIZE));
+		return changed;
+	}
+
+	/**
+	 * Lay the buttons out for what they say and for the width of the window.
+	 * If they need another number of rows, the list of orders gets shorter or longer. The window becomes higher only if the list is down to its last lines, and
+	 * it gets its old height back as soon as it can.
+	 */
+	void FitButtons()
+	{
+		if (this->fitting || this->IsShaded()) return;
+		AutoRestoreBackup fitting_backup(this->fitting, true);
+
+		const bool title_bar_changed = this->PlaceButtons();
+		auto *buttons = this->GetWidget<NWidgetBase>(WID_O_BUTTONS);
+		buttons->SetupSmallestSize(this);
+		if (title_bar_changed || buttons->smallest_y != buttons->current_y || buttons->smallest_x > this->nested_root->smallest_x) {
+			const int old_width = this->width;
+			this->ReInit(0, this->wanted_height - this->height);
+			/* A window that is partly outside of the screen stays there. */
+			if (this->width < old_width) ResizeWindow(this, old_width - this->width, 0, false, false);
+		} else {
+			buttons->AssignSizePosition(SizingType::Resize, buttons->pos_x, buttons->pos_y, buttons->current_x, buttons->current_y, _current_text_dir == TD_RTL);
+		}
+		/* The buttons in the title bar leave it when the window gets narrower, so they do not count. */
+		this->nested_root->smallest_x = std::min(this->nested_root->smallest_x, this->narrowest);
+		this->SetDirty();
+	}
+
+	/**
+	 * Get the width of what stands in the title bar besides the title and the buttons.
+	 * @return The width of the boxes to close the window, to roll it up, to give it its usual size and to pin it.
+	 */
+	uint GetTitleBarBoxes() const
+	{
+		uint width = 0;
+		for (WidgetType type : {WWT_CLOSEBOX, WWT_SHADEBOX, WWT_DEFSIZEBOX, WWT_STICKYBOX}) width += this->nested_root->GetWidgetOfType(type)->smallest_x;
+		return width;
+	}
+
+	/**
+	 * Get the width of the button for the fares, which says something else for an order to execute a schedule.
+	 * @return The width in pixels for both.
+	 */
+	static uint GetPlanFareWidth()
+	{
+		return std::max(GetStringBoundingBox(STR_FARE_PLAN_BUTTON).width, GetStringBoundingBox(STR_FARE_REFERENCED_PLAN).width) + WidgetDimensions::scaled.framerect.Horizontal();
+	}
+
+	/**
+	 * Get the width of the list with the occupancy of each order.
+	 * @return The width in pixels.
+	 */
+	static uint GetOccupancyWidth()
+	{
+		return GetStringBoundingBox(GetString(STR_ORDERS_OCCUPANCY_PERCENT, GetParamMaxValue(100))).width + 10 + WidgetDimensions::unscaled.framerect.Horizontal();
+	}
+
 public:
 	OrdersWindow(WindowDesc &desc, const Vehicle *v) : GeneralVehicleWindow(desc, v)
 	{
 		this->CreateNestedTree();
 		this->vscroll = this->GetScrollbar(WID_O_SCROLLBAR);
-		/* Hide the optional destination row before measuring the window. Its
-		 * cached plane already starts hidden, so the first button update would
-		 * otherwise hide it without recomputing the space it occupied. */
-		if (auto *city = this->GetWidget<NWidgetStacked>(WID_O_SEL_EXTERNAL_CITY); city != nullptr) {
-			city->SetDisplayedPlane(this->current_external_city_plane);
-		}
-		if (auto *preview = this->GetWidget<NWidgetStacked>(WID_O_SEL_DECOUPLE_PREVIEW); preview != nullptr) {
-			preview->SetDisplayedPlane(SZSP_NONE);
+		this->SetupPlanes();
+		if (auto *value = this->GetWidget<NWidgetStacked>(WID_O_SEL_DECOUPLE_VALUE); value != nullptr) {
 			this->decouple_scroll = this->GetScrollbar(WID_O_DECOUPLE_SCROLLBAR);
-			this->GetWidget<NWidgetStacked>(WID_O_SEL_DECOUPLE_VALUE)->SetDisplayedPlane(SZSP_NONE);
+			value->SetDisplayedPlane(SZSP_NONE);
 		}
 		if (NWidgetCore *nwid = this->GetWidget<NWidgetCore>(WID_O_DEPOT_ACTION); nwid != nullptr) {
 			nwid->SetToolTip(STR_ORDER_TRAIN_DEPOT_ACTION_TOOLTIP + to_underlying(v->type));
 		}
 		this->GetWidget<NWidgetStacked>(WID_O_SEL_OCCUPANCY)->SetDisplayedPlane(_settings_client.gui.show_order_occupancy_by_default ? 0 : SZSP_NONE);
 		this->SetWidgetLoweredState(WID_O_OCCUPANCY_TOGGLE, _settings_client.gui.show_order_occupancy_by_default);
-		this->current_aux_planes.fill(SZSP_NONE);
-		this->current_value_plane = DP_COND_VALUE_NUMBER;
-		this->current_mgmt_plane = this->GetOrderManagementPlane();
-		if (v->owner == _local_company) {
-			auto setup_plane = [&](WidgetID id, int current, bool independent) {
-				NWidgetStacked *sel = this->GetWidget<NWidgetStacked>(id);
-				sel->independent_planes = independent;
-				sel->SetDisplayedPlane(current);
-			};
-			for (size_t i = 0; i < this->current_aux_planes.size(); i++) {
-				setup_plane((WidgetID)(WID_O_SEL_COND_AUX + i), this->current_aux_planes[i], true);
-			}
-			setup_plane(WID_O_SEL_COND_VALUE, this->current_value_plane, true);
-			setup_plane(WID_O_SEL_MGMT, this->current_mgmt_plane, false);
-		}
-		this->FinishInitNested(v->index);
+		this->Open(v->index);
 
 		this->owner = v->owner;
 
@@ -5216,31 +5358,14 @@ public:
 
 		this->CreateNestedTree();
 		this->vscroll = this->GetScrollbar(WID_O_SCROLLBAR);
-		if (auto *preview = this->GetWidget<NWidgetStacked>(WID_O_SEL_DECOUPLE_PREVIEW); preview != nullptr) {
-			preview->SetDisplayedPlane(SZSP_NONE);
-			this->decouple_scroll = this->GetScrollbar(WID_O_DECOUPLE_SCROLLBAR);
+		this->SetupPlanes();
+		if (this->GetWidget<NWidgetStacked>(WID_O_SEL_DECOUPLE_PREVIEW) != nullptr) this->decouple_scroll = this->GetScrollbar(WID_O_DECOUPLE_SCROLLBAR);
+		/* No occupancy data without executing vehicles, so its button is not shown either. */
+		if (auto *occupancy = this->GetWidget<NWidgetStacked>(WID_O_SEL_OCCUPANCY); occupancy != nullptr) {
+			occupancy->SetDisplayedPlane(SZSP_NONE);
+			occupancy->TakeOver(this->GetWidget<NWidgetBase>(WID_O_OCCUPANCY_TOGGLE));
 		}
-		/* No occupancy data without executing vehicles. */
-		if (auto *occupancy = this->GetWidget<NWidgetStacked>(WID_O_SEL_OCCUPANCY); occupancy != nullptr) occupancy->SetDisplayedPlane(SZSP_NONE);
-		this->current_aux_planes.fill(SZSP_NONE);
-		this->current_value_plane = DP_COND_VALUE_NUMBER;
-		{
-			/* The read-only layout for another company's schedule has none of the editing
-			 * selectors, so they are set up only when they are part of this tree. */
-			auto setup_plane = [&](WidgetID wid, int current, bool independent) {
-				NWidgetStacked *sel = this->GetWidget<NWidgetStacked>(wid);
-				if (sel == nullptr) return;
-				sel->independent_planes = independent;
-				sel->SetDisplayedPlane(current);
-			};
-			for (size_t i = 0; i < this->current_aux_planes.size(); i++) {
-				setup_plane((WidgetID)(WID_O_SEL_COND_AUX + i), this->current_aux_planes[i], true);
-			}
-			setup_plane(WID_O_SEL_COND_VALUE, this->current_value_plane, true);
-			setup_plane(WID_O_SEL_MGMT, DP_MGMT_BTN, false);
-			this->current_mgmt_plane = DP_MGMT_BTN;
-		}
-		this->FinishInitNested(id.base());
+		this->Open(id.base());
 
 		this->owner = this->order_list->GetCompany();
 
@@ -5257,11 +5382,50 @@ public:
 		this->GeneralVehicleWindow::Close();
 	}
 
+	void OnInit() override
+	{
+		if (this->usual_scale != 0) {
+			this->usual_size.width = this->usual_size.width * _gui_scale / this->usual_scale;
+			this->usual_size.height = this->usual_size.height * _gui_scale / this->usual_scale;
+			this->wanted_height = this->wanted_height * _gui_scale / this->usual_scale;
+			this->usual_scale = _gui_scale;
+		}
+
+		/* The names of stations and slots are cut off where they are too long, but all that the game itself says can be read. */
+		Dimension longest{};
+		if (this->IsLocalTarget()) {
+			for (OrderConditionVariable ocv : _order_conditional_variable) longest = maxdim(longest, GetStringBoundingBox(OrderStringForVariable(this->vehicle, ocv)));
+			for (std::span<const StringID> list : std::initializer_list<std::span<const StringID>>{_order_button_texts, _order_conditional_condition, _order_conditional_condition_has, _order_conditional_condition_occupancy,
+					this->RefType() == VehicleType::Train ? _order_conditional_condition_is_in_slot : _order_conditional_condition_is_in_slot_non_train}) {
+				longest = maxdim(longest, GetStringListBoundingBox(list));
+			}
+			longest.width += NWidgetLeaf::GetDropdownBoxDimension().width + WidgetDimensions::scaled.dropdowntext.Horizontal() + WidgetDimensions::scaled.fullbevel.Horizontal();
+		}
+		this->narrowest = std::max<uint>(ScaleGUITrad(NARROWEST_WIDTH), longest.width);
+	}
+
+	Dimension GetDefaultSize() const override
+	{
+		const Dimension size = this->GeneralVehicleWindow::GetDefaultSize();
+		if (this->window_desc.GetPreferences().pref_width != 0) return size;
+		return maxdim(size, this->usual_size);
+	}
+
+	Point OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number) override
+	{
+		const Dimension size = this->GetDefaultSize();
+		return this->GeneralVehicleWindow::OnInitialPosition(std::max<int>(sm_width, size.width), std::max<int>(sm_height, size.height), window_number);
+	}
+
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		switch (widget) {
+			case WID_O_CAPTION:
+				size.width = std::min(size.width, this->narrowest - std::min(this->narrowest, GetTitleBarBoxes() + (this->width == 0 ? 0 : this->title_bar_buttons)));
+				break;
+
 			case WID_O_PLAN_FARE:
-				size.width = std::max(GetStringBoundingBox(STR_FARE_PLAN_BUTTON).width, GetStringBoundingBox(STR_FARE_REFERENCED_PLAN).width) + padding.width;
+				if (this->title_bar_buttons != 0 || this->width == 0) size.width = GetPlanFareWidth();
 				break;
 			case WID_O_DECOUPLE_PREVIEW:
 				size.height = ScaleGUITrad(GetVehicleHeight(VehicleType::Train) + 12) + GetCharacterHeight(FontSize::Normal) + padding.height + 2 * WidgetDimensions::scaled.vsep_normal;
@@ -5276,40 +5440,19 @@ public:
 				break;
 
 			case WID_O_OCCUPANCY_LIST:
-				size.width = GetStringBoundingBox(GetString(STR_ORDERS_OCCUPANCY_PERCENT, GetParamMaxValue(100))).width + 10 + WidgetDimensions::unscaled.framerect.Horizontal();
-				/* FALL THROUGH */
+				size.width = GetOccupancyWidth();
+				[[fallthrough]];
 
 			case WID_O_SEL_OCCUPANCY:
-				resize.height = GetCharacterHeight(FontSize::Normal);
-				size.height = 6 * resize.height + padding.height;
-				break;
-
 			case WID_O_ORDER_LIST:
-				resize.height = GetCharacterHeight(FontSize::Normal);
-				size.height = 6 * resize.height + padding.height;
-				break;
+				/* The window keeps its height when the buttons take another row, so what the list gets is not always a whole number of lines. */
+				resize.height = 1;
+				size.height = (this->width == 0 ? USUAL_LINES : FEWEST_LINES) * GetCharacterHeight(FontSize::Normal) + padding.height;
+				if (widget != WID_O_ORDER_LIST) break;
 
-			case WID_O_COND_VARIABLE: {
-				Dimension d = {0, 0};
-				for (const auto &ocv : _order_conditional_variable) {
-					if (this->RefType() != VehicleType::Train && (ocv == OrderConditionVariable::FreePlatforms || ocv == OrderConditionVariable::DecouplePart)) {
-						continue;
-					}
-					d = maxdim(d, GetStringBoundingBox(OrderStringForVariable(this->vehicle, ocv)));
-				}
-				d.width += padding.width;
-				d.height += padding.height;
-				size = maxdim(size, d);
+				size.width = this->narrowest - NWidgetScrollbar::GetVerticalDimension().width;
+				if (const auto *occupancy = this->GetWidget<NWidgetStacked>(WID_O_SEL_OCCUPANCY); occupancy != nullptr && occupancy->shown_plane == 0) size.width -= GetOccupancyWidth();
 				break;
-			}
-
-			case WID_O_COND_COMPARATOR: {
-				Dimension d = GetStringListBoundingBox(_order_conditional_condition);
-				d.width += padding.width;
-				d.height += padding.height;
-				size = maxdim(size, d);
-				break;
-			}
 
 			case WID_O_DELETE: {
 				Dimension d = maxdim(GetStringBoundingBox(STR_ORDERS_DELETE_BUTTON), GetStringBoundingBox(STR_ORDERS_DELETE_ALL_BUTTON));
@@ -5320,7 +5463,11 @@ public:
 			}
 
 			case WID_O_OCCUPANCY_TOGGLE:
-				size.width = GetStringBoundingBox(GetString(STR_ORDERS_OCCUPANCY_PERCENT, GetParamMaxValue(100))).width + 10 + WidgetDimensions::unscaled.framerect.Horizontal();
+				if (this->title_bar_buttons != 0 || this->width == 0) {
+					size.width = GetOccupancyWidth();
+				} else {
+					size.width = GetStringBoundingBox(GetString(STR_ORDERS_OCCUPANCY_PERCENT, GetParamMaxValue(100))).width + padding.width;
+				}
 				break;
 
 			case WID_O_TIMETABLE_VIEW: {
@@ -5338,7 +5485,19 @@ public:
 			case WID_O_ADD_VEH_GROUP:
 				size.width = std::max(size.width, NWidgetLeaf::GetResizeBoxDimension().width);
 				break;
+
+			case WID_O_SLOT:
+				/* Leave room for the empty panel beside it. */
+				size.width = std::min(size.width, this->narrowest - 1);
+				break;
+
+			case WID_O_RESIZE:
+				/* As wide as the button above it, so that the other buttons of both rows stand below each other. */
+				if (const auto *shared = this->GetWidget<NWidgetBase>(WID_O_SEL_SHARED); shared != nullptr && (this->title_bar_buttons != 0 || this->width == 0)) size.width = std::max(size.width, shared->smallest_x);
+				break;
 		}
+
+		size.width = std::min(size.width, this->narrowest);
 	}
 
 	/**
@@ -5447,7 +5606,8 @@ public:
 			if (auto *occupancy = this->GetWidget<NWidgetStacked>(WID_O_SEL_OCCUPANCY); occupancy != nullptr) {
 				occupancy->SetDisplayedPlane(IsWidgetLowered(WID_O_OCCUPANCY_TOGGLE) ? 0 : SZSP_NONE);
 			}
-			return; // No buttons are displayed with competitor order windows.
+			this->FitButtons();
+			return; // No other buttons are displayed with competitor order windows.
 		}
 
 		bool executing_schedule = this->HasVehicle() && this->vehicle->IsExecutingSchedule();
@@ -5515,30 +5675,7 @@ public:
 		auto *preview_sel = this->GetWidget<NWidgetStacked>(WID_O_SEL_DECOUPLE_PREVIEW);
 		if (preview_sel != nullptr) preview_sel->SetDisplayedPlane(this->GetDecouplePreviewOrder() != nullptr ? 0 : SZSP_NONE);
 
-		auto aux_plane_guard = scope_guard([&]() {
-			bool reinit = false;
-			auto reinit_on_plane_change = [&reinit](NWidgetStacked *sel, int &current) {
-				if (current != sel->shown_plane) {
-					current = sel->shown_plane;
-					reinit = true;
-				}
-			};
-			if (preview_sel != nullptr) reinit_on_plane_change(preview_sel, this->current_decouple_plane);
-			if (external_city_sel != nullptr) reinit_on_plane_change(external_city_sel, this->current_external_city_plane);
-			reinit_on_plane_change(aux_sel, this->current_aux_planes[0]);
-			reinit_on_plane_change(aux2_sel, this->current_aux_planes[1]);
-			reinit_on_plane_change(aux3_sel, this->current_aux_planes[2]);
-			reinit_on_plane_change(aux4_sel, this->current_aux_planes[3]);
-			reinit_on_plane_change(this->GetWidget<NWidgetStacked>(WID_O_SEL_COND_VALUE), this->current_value_plane);
-
-			if ((this->current_mgmt_plane == SZSP_NONE) != (mgmt_sel->shown_plane == SZSP_NONE)) {
-				this->current_mgmt_plane = mgmt_sel->shown_plane;
-				reinit = true;
-			} else if (this->current_mgmt_plane != mgmt_sel->shown_plane) {
-				this->current_mgmt_plane = mgmt_sel->shown_plane;
-			}
-			if (reinit) this->ReInit();
-		});
+		auto fit_guard = scope_guard([this]() { this->FitButtons(); });
 
 		aux_sel->SetDisplayedPlane(SZSP_NONE);
 		aux2_sel->SetDisplayedPlane(SZSP_NONE);
@@ -6032,7 +6169,7 @@ public:
 		int middle = rtl ? ir.right - index_column_width : ir.left + index_column_width;
 
 		int y = ir.top;
-		int line_height = this->GetWidget<NWidgetBase>(WID_O_ORDER_LIST)->resize_y;
+		int line_height = GetCharacterHeight(FontSize::Normal);
 
 		int i = this->vscroll->GetPosition();
 		const Order *order = OrderAt(i);
@@ -6094,7 +6231,7 @@ public:
 	{
 		Rect ir = r.Shrink(WidgetDimensions::scaled.framerect);
 		int y = ir.top;
-		int line_height = this->GetWidget<NWidgetBase>(WID_O_ORDER_LIST)->resize_y;
+		int line_height = GetCharacterHeight(FontSize::Normal);
 
 		int i = this->vscroll->GetPosition();
 
@@ -8348,10 +8485,16 @@ public:
 	void OnResize() override
 	{
 		/* Update the scroll bar */
-		this->vscroll->SetCapacityFromWidget(this, WID_O_ORDER_LIST, WidgetDimensions::scaled.framerect.Vertical());
-		if (this->decouple_scroll != nullptr && this->current_decouple_plane != SZSP_NONE) {
+		const int list_height = this->GetWidget<NWidgetBase>(WID_O_ORDER_LIST)->current_y - WidgetDimensions::scaled.framerect.Vertical();
+		this->vscroll->SetCapacity(list_height / GetCharacterHeight(FontSize::Normal));
+		if (this->decouple_scroll != nullptr && this->GetWidget<NWidgetStacked>(WID_O_SEL_DECOUPLE_PREVIEW)->shown_plane == 0) {
 			this->decouple_scroll->SetCapacity(this->GetWidget<NWidgetBase>(WID_O_DECOUPLE_PREVIEW)->current_x - WidgetDimensions::scaled.framerect.Horizontal());
 		}
+
+		if (this->fitting || this->IsShaded()) return;
+		/* What it is higher than that because of its buttons was not wanted. */
+		if (this->height < this->wanted_height || this->height > static_cast<int>(this->nested_root->smallest_y)) this->wanted_height = this->height;
+		this->FitButtons();
 	}
 
 	bool OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
@@ -8648,20 +8791,24 @@ void InvalidateOrderListWindowOnOrderMove(VehicleID veh, VehicleOrderID from, Ve
 	}
 }
 
+static constexpr int ORDER_BUTTON_WIDTH = 30; ///< Smallest width of the buttons, for those without a text.
+
 /** Nested widget definition for "your" train orders. */
 static constexpr std::initializer_list<NWidgetPart> _nested_orders_train_widgets = {
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Grey),
 		NWidget(WWT_CAPTION, Colours::Grey, WID_O_CAPTION),
-		NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_PLAN_FARE), SetStringTip(STR_FARE_PLAN_BUTTON),
-		NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
-		NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_OCCUPANCY_TOGGLE), SetMinimalSize(36, 12), SetStringTip(STR_ORDERS_OCCUPANCY_BUTTON, STR_ORDERS_OCCUPANCY_BUTTON_TOOLTIP),
+		NWidget(NWID_HORIZONTAL, NWidContainerFlags{}, WID_O_TITLE_BUTTONS),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_PLAN_FARE), SetStringTip(STR_FARE_PLAN_BUTTON),
+			NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
+			NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_OCCUPANCY_TOGGLE), SetMinimalSize(36, 12), SetStringTip(STR_ORDERS_OCCUPANCY_BUTTON, STR_ORDERS_OCCUPANCY_BUTTON_TOOLTIP),
+		EndContainer(),
 		NWidget(WWT_SHADEBOX, Colours::Grey),
 		NWidget(WWT_DEFSIZEBOX, Colours::Grey),
 		NWidget(WWT_STICKYBOX, Colours::Grey),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetMinimalSize(372, 62), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
+		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
 		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_OCCUPANCY),
 			NWidget(WWT_PANEL, Colours::Grey, WID_O_OCCUPANCY_LIST), SetMinimalSize(50, 0), SetFill(0, 1), SetToolTip(STR_ORDERS_OCCUPANCY_LIST_TOOLTIP),
 															SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
@@ -8670,181 +8817,180 @@ static constexpr std::initializer_list<NWidgetPart> _nested_orders_train_widgets
 	EndContainer(),
 
 
-	/* First button row. */
-	NWidget(NWID_HORIZONTAL),
+	NWidget(NWID_VERTICAL, NWidContainerFlags{}, WID_O_BUTTONS),
+		/* The buttons for the chosen order. */
 		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_TOP_ROW_GROUNDVEHICLE),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_NON_STOP), SetMinimalSize(93, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlag::EqualSize, WID_O_ROWS_ORDER),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_NON_STOP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDER_NON_STOP, STR_ORDER_TOOLTIP_NON_STOP), SetResize(1, 0),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_TOP_LEFT),
-					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_FULL_LOAD), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_FULL_LOAD), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDER_TOGGLE_FULL_LOAD, STR_ORDER_TOOLTIP_FULL_LOAD), SetResize(1, 0),
-					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_REFIT), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_REFIT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDER_REFIT, STR_ORDER_REFIT_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_REVERSE), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_REVERSE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDER_REVERSE, STR_ORDER_REVERSE_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_TOP_MIDDLE),
-					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_UNLOAD), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_UNLOAD), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDER_TOGGLE_UNLOAD, STR_ORDER_TOOLTIP_UNLOAD), SetResize(1, 0),
-					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_DEPOT_ACTION), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_DEPOT_ACTION), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetResize(1, 0),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_WAYPOINT_STOP), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_WAYPOINT_STOP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 						SetStringTip(STR_ORDER_WAYPOINT_STOP_BUTTON, STR_ORDER_WAYPOINT_STOP_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(93, 12), SetFill(1, 0), SetResize(1, 0), EndContainer(),
+					NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetFill(1, 0), SetResize(1, 0), EndContainer(),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_TOP_RIGHT),
-					NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(93, 12), SetFill(1, 0), SetResize(1, 0), EndContainer(),
-					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_REFIT_DROPDOWN), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetFill(1, 0), SetResize(1, 0), EndContainer(),
+					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_REFIT_DROPDOWN), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDER_REFIT_AUTO, STR_ORDER_REFIT_AUTO_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_AUTO_REFIT_STATE), SetMinimalSize(93, 12), SetFill(1, 0), SetResize(1, 0), SetStringTip(STR_ORDER_STOP_REFIT_NONE, STR_ORDER_STOP_REFIT_HELP),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_AUTO_REFIT_STATE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0), SetResize(1, 0), SetStringTip(STR_ORDER_STOP_REFIT_NONE, STR_ORDER_STOP_REFIT_HELP),
+				EndContainer(),
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_SHARED),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_O_SHARED_ORDER_LIST), SetAspect(1), SetSpriteTip(SPR_SHARED_ORDERS_ICON, STR_ORDERS_VEH_WITH_SHARED_ORDERS_LIST_TOOLTIP),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_ADD_VEH_GROUP), SetAspect(1), SetStringTip(STR_BLACK_PLUS, STR_ORDERS_NEW_GROUP_TOOLTIP),
 				EndContainer(),
 			EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_VARIABLE), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_VARIABLE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_VARIABLE_TOOLTIP), SetResize(1, 0),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_AUX_CARGO), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_AUX_CARGO), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetToolTip(STR_ORDER_CONDITIONAL_CARGO_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIME_DATE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIME_DATE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_TIME_DATE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIMETABLE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIMETABLE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_TIMETABLE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COUNTER), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COUNTER), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_COUNTER_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_SELECT), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_SELECT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SCHED_SELECT_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX3),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_STATION), SetMinimalSize(72, 12),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_STATION), SetMinimalSize(ORDER_BUTTON_WIDTH, 12),
 													SetStringTip(STR_ORDER_CONDITIONAL_STATION, STR_ORDER_CONDITIONAL_STATION_TOOLTIP),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX2),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_VIA), SetMinimalSize(36, 12),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_VIA), SetMinimalSize(ORDER_BUTTON_WIDTH, 12),
 													SetStringTip(STR_ORDER_CONDITIONAL_VIA, STR_ORDER_CONDITIONAL_VIA_TOOLTIP),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_TEST), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_TEST), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SCHED_TEST_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX4),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_REFIT_MODE), SetMinimalSize(72, 12),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_REFIT_MODE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12),
 													SetStringTip(STR_ORDER_CONDITIONAL_REFIT_MODE, STR_ORDER_CONDITIONAL_REFIT_MODE_TOOLTIP),
 				EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COMPARATOR), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COMPARATOR), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_COMPARATOR_TOOLTIP), SetResize(1, 0),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_VALUE),
-					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_VALUE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(62, 12), SetFill(0, 0),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(0, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_VALUE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_CARGO), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_CARGO), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_CARGO_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SLOT_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT_GROUP), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT_GROUP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SLOT_GROUP_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_VALUE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SLOT_GROUP_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 			EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_SLOT), SetMinimalSize(124, 12), SetFill(1, 0), SetResize(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetResize(1, 0), EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_SLOT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0), SetResize(1, 0),
 			EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COUNTER_OP), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COUNTER_OP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_TRACE_RESTRICT_COUNTER_OP_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_CHANGE_COUNTER), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_CHANGE_COUNTER), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_ORDER_CHANGE_COUNTER_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUNTER_VALUE), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUNTER_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_TRACE_RESTRICT_COND_VALUE_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_TEXT_LABEL), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetResize(1, 0), EndContainer(),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_TEXT_LABEL), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDER_LABEL_TEXT_BUTTON, STR_ORDER_LABEL_TEXT_BUTTON_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_DEPARTURE_VIA_TYPE), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetResize(1, 0), EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_DEPARTURE_VIA_TYPE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_ORDER_LABEL_DEPARTURES_VIA_TYPE_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
-			NWidget(WWT_PANEL, Colours::Grey), SetFill(1, 0), SetResize(1, 0), EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COUPLE_SLOT), SetMinimalSize(112, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetFill(1, 0), SetResize(1, 0), EndContainer(),
+			EndContainer(),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COUPLE_SLOT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 												SetStringTip(STR_ORDER_COUPLE_SLOT_BUTTON, STR_ORDER_COUPLE_SLOT_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUPLE_STATION), SetMinimalSize(112, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUPLE_STATION), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 												SetStringTip(STR_ORDER_COUPLE_STATION_BUTTON, STR_ORDER_COUPLE_STATION_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUPLE_USE_WAITING), SetMinimalSize(112, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUPLE_USE_WAITING), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 												SetStringTip(STR_ORDER_COUPLE_USE_WAITING_BUTTON, STR_ORDER_COUPLE_USE_WAITING_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUPLE_MORE), SetMinimalSize(112, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUPLE_MORE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 												SetStringTip(STR_ORDER_COUPLE_MORE_BUTTON, STR_ORDER_COUPLE_MORE_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_ORDERS_FIRST), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_ORDERS_FIRST), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDERS_DECOUPLE_FIRST_KEEP_ORDERS_BUTTON, STR_ORDER_DECOUPLE_FIRST_ORDERS_TOOLTIP), SetResize(1, 0),
-				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_ORDERS_SECOND), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_ORDERS_SECOND), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDERS_DECOUPLE_SECOND_KEEP_ORDERS_BUTTON, STR_ORDER_DECOUPLE_SECOND_ORDERS_TOOLTIP), SetResize(1, 0),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_DECOUPLE_VALUE),
-					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_DECOUPLE_VALUE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_DECOUPLE_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDERS_DECOUPLE_VALUE_BUTTON, STR_ORDER_DECOUPLE_VALUE_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 			EndContainer(),
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_WAIT_COUPLE_SLOT), SetMinimalSize(112, 12), SetFill(1, 0), SetResize(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_WAIT_COUPLE_SLOT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0), SetResize(1, 0),
 													SetStringTip(STR_WAIT_COUPLE_SLOT_NONE, STR_WAIT_COUPLE_SLOT_TOOLTIP),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_WAIT_COUPLE_COMPANY), SetMinimalSize(112, 12), SetFill(1, 0),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_WAIT_COUPLE_COMPANY), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetStringTip(STR_WAIT_COUPLE_COMPANY_BUTTON, STR_WAIT_COUPLE_COMPANY_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_WAIT_COUPLE_STATION), SetMinimalSize(112, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_WAIT_COUPLE_STATION), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDER_COUPLE_STATION_BUTTON, STR_ORDER_WAIT_COUPLE_STATION_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_WAIT_COUPLE_MORE), SetMinimalSize(112, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_WAIT_COUPLE_MORE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDER_WAIT_COUPLE_MORE_BUTTON, STR_ORDER_WAIT_COUPLE_MORE_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
 		EndContainer(),
-		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_SHARED),
-			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_O_SHARED_ORDER_LIST), SetAspect(1), SetSpriteTip(SPR_SHARED_ORDERS_ICON, STR_ORDERS_VEH_WITH_SHARED_ORDERS_LIST_TOOLTIP),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_ADD_VEH_GROUP), SetAspect(1), SetStringTip(STR_BLACK_PLUS, STR_ORDERS_NEW_GROUP_TOOLTIP),
-		EndContainer(),
-	EndContainer(),
 
-	NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_DECOUPLE_PREVIEW),
-		NWidget(NWID_VERTICAL),
-			NWidget(WWT_PANEL, Colours::Grey, WID_O_DECOUPLE_PREVIEW), SetFill(1, 0), SetResize(1, 0), SetToolTip(STR_ORDERS_DECOUPLE_PREVIEW_TOOLTIP), SetScrollbar(WID_O_DECOUPLE_SCROLLBAR), EndContainer(),
-			NWidget(NWID_HSCROLLBAR, Colours::Grey, WID_O_DECOUPLE_SCROLLBAR),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_DECOUPLE_PREVIEW),
+			NWidget(NWID_VERTICAL),
+				NWidget(WWT_PANEL, Colours::Grey, WID_O_DECOUPLE_PREVIEW), SetFill(1, 0), SetResize(1, 0), SetToolTip(STR_ORDERS_DECOUPLE_PREVIEW_TOOLTIP), SetScrollbar(WID_O_DECOUPLE_SCROLLBAR), EndContainer(),
+				NWidget(NWID_HSCROLLBAR, Colours::Grey, WID_O_DECOUPLE_SCROLLBAR),
+			EndContainer(),
 		EndContainer(),
-	EndContainer(),
 
-	/* Second button row. */
-	NWidget(NWID_HORIZONTAL),
-		NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
+		/* The buttons for the whole list. */
+		NWidget(NWID_ROWS, NWidContainerFlag::EqualSize, WID_O_RESIZE_HOME),
 			NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_MGMT),
-				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_MGMT_BTN), SetMinimalSize(100, 12), SetFill(1, 0),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_MGMT_BTN), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDERS_MANAGE_ORDER, STR_ORDERS_MANAGE_ORDER_TOOLTIP), SetResize(1, 0), SetAlignment({AlignmentH::Start, AlignmentV::Top}),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_MGMT_LIST_BTN), SetMinimalSize(100, 12), SetFill(1, 0),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_MGMT_LIST_BTN), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDERS_MANAGE_LIST, STR_ORDERS_MANAGE_LIST_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_SKIP), SetMinimalSize(100, 12), SetFill(1, 0),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_SKIP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetStringTip(STR_ORDERS_SKIP_BUTTON, STR_ORDERS_SKIP_TOOLTIP), SetResize(1, 0),
 			NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_BOTTOM_MIDDLE),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_DELETE), SetMinimalSize(100, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_DELETE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDERS_DELETE_BUTTON, STR_ORDERS_DELETE_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_STOP_SHARING), SetMinimalSize(100, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_STOP_SHARING), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDERS_STOP_SHARING_BUTTON, STR_ORDERS_STOP_SHARING_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_EXIT_EXECUTE), SetMinimalSize(100, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_EXIT_EXECUTE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDERS_EXIT_EXECUTE_BUTTON, STR_ORDERS_EXIT_EXECUTE_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
-			NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_GOTO), SetMinimalSize(100, 12), SetFill(1, 0),
+			NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_GOTO), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetStringTip(STR_ORDERS_GO_TO_BUTTON, STR_ORDERS_GO_TO_TOOLTIP_EXTRA), SetResize(1, 0),
+			NWidget(WWT_RESIZEBOX, Colours::Grey, WID_O_RESIZE),
 		EndContainer(),
-		NWidget(WWT_RESIZEBOX, Colours::Grey),
+		NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_LAST_ROW),
+		EndContainer(),
 	EndContainer(),
 };
 
 /** Order-editor description for standalone (player-created) order lists. */
 static WindowDesc _orderlist_editor_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, "view_order_list_editor", 384, 100,
+	WindowPosition::Automatic, "order_list_editor", 384, 100,
 	WindowClass::OrderListEditor, WindowClass::None,
 	WindowDefaultFlag::Construction,
 	_nested_orders_train_widgets,
@@ -8852,7 +8998,7 @@ static WindowDesc _orderlist_editor_desc(__FILE__, __LINE__,
 );
 
 static WindowDesc _orders_train_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, "view_vehicle_orders_train", 384, 100,
+	WindowPosition::Automatic, "vehicle_orders_train", 384, 100,
 	WindowClass::VehicleOrders, WindowClass::VehicleView,
 	WindowDefaultFlag::Construction,
 	_nested_orders_train_widgets,
@@ -8864,15 +9010,17 @@ static constexpr std::initializer_list<NWidgetPart> _nested_orders_widgets = {
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Grey),
 		NWidget(WWT_CAPTION, Colours::Grey, WID_O_CAPTION),
-		NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_PLAN_FARE), SetStringTip(STR_FARE_PLAN_BUTTON),
-		NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
-		NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_OCCUPANCY_TOGGLE), SetMinimalSize(36, 12), SetStringTip(STR_ORDERS_OCCUPANCY_BUTTON, STR_ORDERS_OCCUPANCY_BUTTON_TOOLTIP),
+		NWidget(NWID_HORIZONTAL, NWidContainerFlags{}, WID_O_TITLE_BUTTONS),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_PLAN_FARE), SetStringTip(STR_FARE_PLAN_BUTTON),
+			NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
+			NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_OCCUPANCY_TOGGLE), SetMinimalSize(36, 12), SetStringTip(STR_ORDERS_OCCUPANCY_BUTTON, STR_ORDERS_OCCUPANCY_BUTTON_TOOLTIP),
+		EndContainer(),
 		NWidget(WWT_SHADEBOX, Colours::Grey),
 		NWidget(WWT_DEFSIZEBOX, Colours::Grey),
 		NWidget(WWT_STICKYBOX, Colours::Grey),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetMinimalSize(372, 62), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
+		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
 		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_OCCUPANCY),
 			NWidget(WWT_PANEL, Colours::Grey, WID_O_OCCUPANCY_LIST), SetMinimalSize(50, 0), SetFill(0, 1), SetToolTip(STR_ORDERS_OCCUPANCY_LIST_TOOLTIP),
 															SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
@@ -8880,149 +9028,149 @@ static constexpr std::initializer_list<NWidgetPart> _nested_orders_widgets = {
 		NWidget(NWID_VSCROLLBAR, Colours::Grey, WID_O_SCROLLBAR),
 	EndContainer(),
 
-	/* First button row. */
-	NWidget(NWID_HORIZONTAL),
+	NWidget(NWID_VERTICAL, NWidContainerFlags{}, WID_O_BUTTONS),
+		/* The buttons for the chosen order. */
 		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_TOP_ROW),
 			/* Load + unload + refit + destination buttons. */
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_FULL_LOAD), SetMinimalSize(93, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlag::EqualSize, WID_O_ROWS_ORDER),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_FULL_LOAD), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDER_TOGGLE_FULL_LOAD, STR_ORDER_TOOLTIP_FULL_LOAD), SetResize(1, 0),
-				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_UNLOAD), SetMinimalSize(93, 12), SetFill(1, 0),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_UNLOAD), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDER_TOGGLE_UNLOAD, STR_ORDER_TOOLTIP_UNLOAD), SetResize(1, 0),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_EXTERNAL_REFIT),
-					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_REFIT_DROPDOWN), SetMinimalSize(93, 12), SetFill(1, 0),
+					NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_REFIT_DROPDOWN), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetStringTip(STR_ORDER_REFIT_AUTO, STR_ORDER_REFIT_AUTO_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_AUTO_REFIT_STATE), SetMinimalSize(93, 12), SetFill(1, 0), SetResize(1, 0), SetStringTip(STR_ORDER_STOP_REFIT_NONE, STR_ORDER_STOP_REFIT_HELP),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_AUTO_REFIT_STATE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0), SetResize(1, 0), SetStringTip(STR_ORDER_STOP_REFIT_NONE, STR_ORDER_STOP_REFIT_HELP),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_EXTERNAL_CITY),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_EXTERNAL_CITY), SetMinimalSize(93, 12), SetFill(1, 0), SetResize(1, 0), SetStringTip(STR_EXTERNAL_FLIGHT_DESTINATION, STR_EXTERNAL_FLIGHT_DESTINATION_HELP),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_EXTERNAL_CITY), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0), SetResize(1, 0), SetStringTip(STR_EXTERNAL_FLIGHT_DESTINATION, STR_EXTERNAL_FLIGHT_DESTINATION_HELP),
+				EndContainer(),
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_SHARED),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_O_SHARED_ORDER_LIST), SetAspect(1), SetSpriteTip(SPR_SHARED_ORDERS_ICON, STR_ORDERS_VEH_WITH_SHARED_ORDERS_LIST_TOOLTIP),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_ADD_VEH_GROUP), SetAspect(1), SetStringTip(STR_BLACK_PLUS, STR_ORDERS_NEW_GROUP_TOOLTIP),
 				EndContainer(),
 			EndContainer(),
 			/* Refit + service buttons. */
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_REFIT), SetMinimalSize(186, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlag::EqualSize, WID_O_ROWS_ORDER),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_REFIT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetStringTip(STR_ORDER_REFIT, STR_ORDER_REFIT_TOOLTIP), SetResize(1, 0),
-				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_DEPOT_ACTION), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_DEPOT_ACTION), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetResize(1, 0),
 			EndContainer(),
 
 			/* Buttons for setting a condition. */
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_VARIABLE), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_VARIABLE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetToolTip(STR_ORDER_CONDITIONAL_VARIABLE_TOOLTIP), SetResize(1, 0),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_AUX_CARGO), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_AUX_CARGO), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetToolTip(STR_ORDER_CONDITIONAL_CARGO_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIME_DATE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIME_DATE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_TIME_DATE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIMETABLE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_TIMETABLE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_TIMETABLE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COUNTER), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COUNTER), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_COUNTER_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_SELECT), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_SELECT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SCHED_SELECT_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX3),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_STATION), SetMinimalSize(72, 12),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_STATION), SetMinimalSize(ORDER_BUTTON_WIDTH, 12),
 													SetStringTip(STR_ORDER_CONDITIONAL_STATION, STR_ORDER_CONDITIONAL_STATION_TOOLTIP),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX2),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_VIA), SetMinimalSize(36, 12),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_VIA), SetMinimalSize(ORDER_BUTTON_WIDTH, 12),
 													SetStringTip(STR_ORDER_CONDITIONAL_VIA, STR_ORDER_CONDITIONAL_VIA_TOOLTIP),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_TEST), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_TEST), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SCHED_TEST_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_AUX4),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_REFIT_MODE), SetMinimalSize(72, 12),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_COND_AUX_REFIT_MODE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12),
 													SetStringTip(STR_ORDER_CONDITIONAL_REFIT_MODE, STR_ORDER_CONDITIONAL_REFIT_MODE_TOOLTIP),
 				EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COMPARATOR), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_COMPARATOR), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 													SetToolTip(STR_ORDER_CONDITIONAL_COMPARATOR_TOOLTIP), SetResize(1, 0),
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_COND_VALUE),
-					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_VALUE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(62, 12), SetFill(0, 0),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COND_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(0, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_VALUE_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_CARGO), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_CARGO), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_CARGO_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SLOT_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT_GROUP), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SLOT_GROUP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SLOT_GROUP_TOOLTIP), SetResize(1, 0),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_VALUE), SetMinimalSize(124, 12), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COND_SCHED_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 															SetToolTip(STR_ORDER_CONDITIONAL_SLOT_GROUP_TOOLTIP), SetResize(1, 0),
 				EndContainer(),
 			EndContainer(),
 
 			/* Buttons for releasing a slot. */
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_SLOT), SetMinimalSize(124, 12), SetFill(1, 0), SetResize(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetResize(1, 0), EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_SLOT), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0), SetResize(1, 0),
 			EndContainer(),
 
 			/* Buttons for changing a counter. */
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COUNTER_OP), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_COUNTER_OP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_TRACE_RESTRICT_COUNTER_OP_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_CHANGE_COUNTER), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_CHANGE_COUNTER), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_ORDER_CHANGE_COUNTER_TOOLTIP), SetResize(1, 0),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUNTER_VALUE), SetMinimalSize(124, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_COUNTER_VALUE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_TRACE_RESTRICT_COND_VALUE_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
 
 			/* Buttons for changing a text label */
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_TEXT_LABEL), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetResize(1, 0), EndContainer(),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_TEXT_LABEL), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetStringTip(STR_ORDER_LABEL_TEXT_BUTTON, STR_ORDER_LABEL_TEXT_BUTTON_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
 
 			/* Buttons for changing a departure board via order */
-			NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_DEPARTURE_VIA_TYPE), SetMinimalSize(124, 12), SetFill(1, 0),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetResize(1, 0), EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_DEPARTURE_VIA_TYPE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
 														SetToolTip(STR_ORDER_LABEL_DEPARTURES_VIA_TYPE_TOOLTIP), SetResize(1, 0),
 			EndContainer(),
 
 			/* No buttons */
-			NWidget(WWT_PANEL, Colours::Grey), SetFill(1, 0), SetResize(1, 0), EndContainer(),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_ROWS_ORDER),
+				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 12), SetFill(1, 0), SetResize(1, 0), EndContainer(),
+			EndContainer(),
 		EndContainer(),
 
-		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_SHARED),
-			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_O_SHARED_ORDER_LIST), SetAspect(1), SetSpriteTip(SPR_SHARED_ORDERS_ICON, STR_ORDERS_VEH_WITH_SHARED_ORDERS_LIST_TOOLTIP),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_ADD_VEH_GROUP), SetAspect(1), SetStringTip(STR_BLACK_PLUS, STR_ORDERS_NEW_GROUP_TOOLTIP),
+		/* The buttons for the whole list. */
+		NWidget(NWID_ROWS, NWidContainerFlag::EqualSize, WID_O_RESIZE_HOME),
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_MGMT),
+				NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_MGMT_BTN), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
+														SetStringTip(STR_ORDERS_MANAGE_ORDER, STR_ORDERS_MANAGE_ORDER_TOOLTIP), SetResize(1, 0), SetAlignment({AlignmentH::Start, AlignmentV::Top}),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_MGMT_LIST_BTN), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
+														SetStringTip(STR_ORDERS_MANAGE_LIST, STR_ORDERS_MANAGE_LIST_TOOLTIP), SetResize(1, 0),
+			EndContainer(),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_SKIP), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
+													SetStringTip(STR_ORDERS_SKIP_BUTTON, STR_ORDERS_SKIP_TOOLTIP), SetResize(1, 0),
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_BOTTOM_MIDDLE),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_DELETE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
+														SetStringTip(STR_ORDERS_DELETE_BUTTON, STR_ORDERS_DELETE_TOOLTIP), SetResize(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_STOP_SHARING), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
+														SetStringTip(STR_ORDERS_STOP_SHARING_BUTTON, STR_ORDERS_STOP_SHARING_TOOLTIP), SetResize(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_EXIT_EXECUTE), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
+														SetStringTip(STR_ORDERS_EXIT_EXECUTE_BUTTON, STR_ORDERS_EXIT_EXECUTE_TOOLTIP), SetResize(1, 0),
+			EndContainer(),
+			NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_GOTO), SetMinimalSize(ORDER_BUTTON_WIDTH, 12), SetFill(1, 0),
+												SetStringTip(STR_ORDERS_GO_TO_BUTTON, STR_ORDERS_GO_TO_TOOLTIP_EXTRA), SetResize(1, 0),
+			NWidget(WWT_RESIZEBOX, Colours::Grey, WID_O_RESIZE),
 		EndContainer(),
-	EndContainer(),
-
-	/* Second button row. */
-	NWidget(NWID_HORIZONTAL),
-		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_MGMT),
-			NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_MGMT_BTN), SetMinimalSize(100, 12), SetFill(1, 0),
-													SetStringTip(STR_ORDERS_MANAGE_ORDER, STR_ORDERS_MANAGE_ORDER_TOOLTIP), SetResize(1, 0), SetAlignment({AlignmentH::Start, AlignmentV::Top}),
-			NWidget(WWT_DROPDOWN, Colours::Grey, WID_O_MGMT_LIST_BTN), SetMinimalSize(100, 12), SetFill(1, 0),
-													SetStringTip(STR_ORDERS_MANAGE_LIST, STR_ORDERS_MANAGE_LIST_TOOLTIP), SetResize(1, 0),
+		NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_LAST_ROW),
 		EndContainer(),
-		NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_SKIP), SetMinimalSize(100, 12), SetFill(1, 0),
-												SetStringTip(STR_ORDERS_SKIP_BUTTON, STR_ORDERS_SKIP_TOOLTIP), SetResize(1, 0),
-		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_BOTTOM_MIDDLE),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_DELETE), SetMinimalSize(100, 12), SetFill(1, 0),
-													SetStringTip(STR_ORDERS_DELETE_BUTTON, STR_ORDERS_DELETE_TOOLTIP), SetResize(1, 0),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_STOP_SHARING), SetMinimalSize(100, 12), SetFill(1, 0),
-													SetStringTip(STR_ORDERS_STOP_SHARING_BUTTON, STR_ORDERS_STOP_SHARING_TOOLTIP), SetResize(1, 0),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_O_EXIT_EXECUTE), SetMinimalSize(100, 12), SetFill(1, 0),
-													SetStringTip(STR_ORDERS_EXIT_EXECUTE_BUTTON, STR_ORDERS_EXIT_EXECUTE_TOOLTIP), SetResize(1, 0),
-		EndContainer(),
-		NWidget(NWID_BUTTON_DROPDOWN, Colours::Grey, WID_O_GOTO), SetMinimalSize(100, 12), SetFill(1, 0),
-											SetStringTip(STR_ORDERS_GO_TO_BUTTON, STR_ORDERS_GO_TO_TOOLTIP_EXTRA), SetResize(1, 0),
-		NWidget(WWT_RESIZEBOX, Colours::Grey),
 	EndContainer(),
 };
 
 static WindowDesc _orders_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, "view_vehicle_orders", 384, 100,
+	WindowPosition::Automatic, "vehicle_orders", 384, 100,
 	WindowClass::VehicleOrders, WindowClass::VehicleView,
 	WindowDefaultFlag::Construction,
 	_nested_orders_widgets,
@@ -9034,21 +9182,27 @@ static constexpr std::initializer_list<NWidgetPart> _nested_other_orders_widgets
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Grey),
 		NWidget(WWT_CAPTION, Colours::Grey, WID_O_CAPTION),
-		NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
-		NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_OCCUPANCY_TOGGLE), SetMinimalSize(36, 12), SetStringTip(STR_ORDERS_OCCUPANCY_BUTTON, STR_ORDERS_OCCUPANCY_BUTTON_TOOLTIP),
+		NWidget(NWID_HORIZONTAL, NWidContainerFlags{}, WID_O_TITLE_BUTTONS),
+			NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
+			NWidget(WWT_TEXTBTN, Colours::Grey, WID_O_OCCUPANCY_TOGGLE), SetMinimalSize(36, 12), SetStringTip(STR_ORDERS_OCCUPANCY_BUTTON, STR_ORDERS_OCCUPANCY_BUTTON_TOOLTIP),
+		EndContainer(),
 		NWidget(WWT_SHADEBOX, Colours::Grey),
 		NWidget(WWT_DEFSIZEBOX, Colours::Grey),
 		NWidget(WWT_STICKYBOX, Colours::Grey),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetMinimalSize(372, 72), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
+		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
 		NWidget(NWID_SELECTION, Colours::Invalid, WID_O_SEL_OCCUPANCY),
 			NWidget(WWT_PANEL, Colours::Grey, WID_O_OCCUPANCY_LIST), SetMinimalSize(50, 0), SetFill(0, 1), SetToolTip(STR_ORDERS_OCCUPANCY_LIST_TOOLTIP),
 															SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
 		EndContainer(),
-		NWidget(NWID_VERTICAL),
+		NWidget(NWID_VERTICAL, NWidContainerFlags{}, WID_O_RESIZE_HOME),
 			NWidget(NWID_VSCROLLBAR, Colours::Grey, WID_O_SCROLLBAR),
-			NWidget(WWT_RESIZEBOX, Colours::Grey),
+			NWidget(WWT_RESIZEBOX, Colours::Grey, WID_O_RESIZE),
+		EndContainer(),
+	EndContainer(),
+	NWidget(NWID_VERTICAL, NWidContainerFlags{}, WID_O_BUTTONS),
+		NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_LAST_ROW),
 		EndContainer(),
 	EndContainer(),
 };
@@ -9070,16 +9224,22 @@ static constexpr std::initializer_list<NWidgetPart> _nested_other_orderlist_widg
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Grey),
 		NWidget(WWT_CAPTION, Colours::Grey, WID_O_CAPTION),
-		NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
+		NWidget(NWID_HORIZONTAL, NWidContainerFlags{}, WID_O_TITLE_BUTTONS),
+			NWidget(WWT_PUSHBTN, Colours::Grey, WID_O_TIMETABLE_VIEW), SetMinimalSize(61, 14), SetToolTip(STR_ORDERS_TIMETABLE_VIEW_TOOLTIP),
+		EndContainer(),
 		NWidget(WWT_SHADEBOX, Colours::Grey),
 		NWidget(WWT_DEFSIZEBOX, Colours::Grey),
 		NWidget(WWT_STICKYBOX, Colours::Grey),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetMinimalSize(372, 72), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
-		NWidget(NWID_VERTICAL),
+		NWidget(WWT_PANEL, Colours::Grey, WID_O_ORDER_LIST), SetToolTip(STR_ORDERS_LIST_TOOLTIP), SetResize(1, 1), SetScrollbar(WID_O_SCROLLBAR), EndContainer(),
+		NWidget(NWID_VERTICAL, NWidContainerFlags{}, WID_O_RESIZE_HOME),
 			NWidget(NWID_VSCROLLBAR, Colours::Grey, WID_O_SCROLLBAR),
-			NWidget(WWT_RESIZEBOX, Colours::Grey),
+			NWidget(WWT_RESIZEBOX, Colours::Grey, WID_O_RESIZE),
+		EndContainer(),
+	EndContainer(),
+	NWidget(NWID_VERTICAL, NWidContainerFlags{}, WID_O_BUTTONS),
+		NWidget(NWID_ROWS, NWidContainerFlags{}, WID_O_LAST_ROW),
 		EndContainer(),
 	EndContainer(),
 };

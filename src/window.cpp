@@ -905,16 +905,20 @@ static void DispatchLeftClickEvent(Window *w, int x, int y, int click_count)
 					prefs.pref_height = w->height;
 				}
 			} else {
-				int16_t def_width = std::max<int16_t>(std::min<int16_t>(w->window_desc.GetDefaultWidth(), _screen.width), w->nested_root->smallest_x);
-				int16_t def_height = std::max<int16_t>(std::min<int16_t>(w->window_desc.GetDefaultHeight(), _screen.height - 50), w->nested_root->smallest_y);
-
+				const Dimension size = w->GetDefaultSize();
+				/* The differences have to go by step.. calculate it.
+				 * The cast to int is necessary else they are implicitly cast to unsigned int, which won't work. */
+				int16_t def_width = std::max<int16_t>(std::min<int16_t>(size.width, _screen.width), w->nested_root->smallest_x);
 				int dx = (w->resize.step_width  == 0) ? 0 : def_width  - w->width;
-				int dy = (w->resize.step_height == 0) ? 0 : def_height - w->height;
-				/* dx and dy has to go by step.. calculate it.
-				 * The cast to int is necessary else dx/dy are implicitly cast to unsigned int, which won't work. */
 				if (w->resize.step_width  > 1) dx -= dx % (int)w->resize.step_width;
+				ResizeWindow(w, dx, 0, false);
+
+				/* How high it has to be at least can depend on its width. */
+				w->ProcessScheduledResize();
+				int16_t def_height = std::max<int16_t>(std::min<int16_t>(size.height, _screen.height - 50), w->nested_root->smallest_y);
+				int dy = (w->resize.step_height == 0) ? 0 : def_height - w->height;
 				if (w->resize.step_height > 1) dy -= dy % (int)w->resize.step_height;
-				ResizeWindow(w, dx, dy, false);
+				ResizeWindow(w, 0, dy, false);
 			}
 
 			nw->SetLowered(true);
@@ -2221,6 +2225,15 @@ static Point LocalGetWindowPlacement(const WindowDesc &desc, int16_t sm_width, i
 }
 
 /**
+ * Get the size that the window opens with, and that the button in its title bar gives it back.
+ * @return The size that the player has stored, or else the one from the description of the window.
+ */
+/* virtual */ Dimension Window::GetDefaultSize() const
+{
+	return Dimension(this->window_desc.GetDefaultWidth(), this->window_desc.GetDefaultHeight());
+}
+
+/**
  * Does the window open the way the user left it the last time?
  * @return Whether it does: there is only one of its kind, and it is not open yet. A second one opens as if nothing was remembered.
  */
@@ -2311,7 +2324,8 @@ void Window::FinishInitNested(WindowNumber window_number)
 	/* It gets its size first. Near an edge of the screen it would become smaller, but it shall move. */
 	Point pt = placed ? Point{0, GetMainViewTop()} : this->OnInitialPosition(this->nested_root->smallest_x, this->nested_root->smallest_y, window_number);
 	this->InitializePositionSize(pt.x, pt.y, this->nested_root->smallest_x, this->nested_root->smallest_y);
-	this->FindWindowPlacementAndResize(this->window_desc.GetDefaultWidth(), this->window_desc.GetDefaultHeight(), true);
+	const Dimension size = this->GetDefaultSize();
+	this->FindWindowPlacementAndResize(size.width, size.height, true);
 	if (placed) this->MoveToPlace({prefs.pref_left, prefs.pref_top});
 	if (placed || this->window_desc.parent_cls != WindowClass::None) this->flags.Set(WindowFlag::Settling);
 	this->ProcessScheduledResize();

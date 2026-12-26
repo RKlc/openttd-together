@@ -74,6 +74,7 @@ enum WidgetType : uint8_t {
 	NWID_SPACER,          ///< Invisible widget that takes some space.
 	NWID_SELECTION,       ///< Stacked widgets, only one visible at a time (eg in a panel with tabs).
 	NWID_LAYER,           ///< Layered widgets, all visible together.
+	NWID_ROWS,            ///< Container for buttons that go on in another row where they do not fit beside each other.
 	NWID_VIEWPORT,        ///< Nested widget containing a viewport.
 	NWID_BUTTON_DROPDOWN, ///< Button with a drop-down.
 	NWID_HSCROLLBAR,      ///< Horizontal scrollbar
@@ -666,6 +667,7 @@ public:
 
 	void AdjustPaddingForZoom() override;
 	void Add(std::unique_ptr<NWidgetBase> &&wid);
+	void TakeOver(NWidgetBase *wid);
 	void FillWidgetLookup(WidgetLookup &widget_lookup) override;
 
 	void Draw(const Window *w) override;
@@ -806,6 +808,41 @@ public:
 	void AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl) override;
 
 	bool bottom_up = false; ///< Set to flow the widget from bottom-to-top instead of top-to-bottom.
+};
+
+/** Something that stands beside others in a row of a #NWidgetRows. */
+struct RowItem {
+	uint width = 0;        ///< The width that it needs, 0 if it is not there.
+	bool stretches = true; ///< Whether it takes more than that if there is room.
+};
+
+std::vector<uint> DivideIntoRows(std::span<const RowItem> items, uint available, bool even = false);
+std::vector<uint> ShareWidth(std::span<const RowItem> row, uint available);
+
+/**
+ * Container for buttons that stand side by side, and go on in another row where the window is too narrow for all of them.
+ *
+ * It takes the whole width of its window, and how high it is depends on that. All other widgets have one smallest height, whatever their width is, so a window with such a
+ * container has to measure it again when its width changes, and to call Window::ReInit() if the container needs another height.
+ * While a window has no width yet, the container asks for a single row in which all buttons are as wide as the widest of them.
+ *
+ * Widgets that can be resized share the width of their row, as evenly as what they need allows. The others keep their size.
+ * With #NWidContainerFlag::EqualSize three or more of them rather go on in another row than differ much from each other.
+ * @ingroup NestedWidgets
+ */
+class NWidgetRows : public NWidgetContainer {
+public:
+	NWidgetRows(NWidContainerFlags flags = {}, WidgetID index = INVALID_WIDGET) : NWidgetContainer(NWID_ROWS, index), flags(flags) {}
+
+	void SetupSmallestSize(Window *w) override;
+	void AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl) override;
+
+	uint GetWidthForSingleRow() const;
+
+private:
+	NWidContainerFlags flags{}; ///< Flags of the container.
+	std::vector<RowItem> items{}; ///< What each child needs.
+	uint row_height = 0;        ///< The height of every row.
 };
 
 /**
@@ -1693,7 +1730,7 @@ constexpr NWidgetPart NWidget(WidgetType tp, Colours col, WidgetID idx = INVALID
 
 /**
  * Widget part function for starting a new horizontal container, vertical container, or spacer widget.
- * @param tp         Type of the new nested widget, #NWID_HORIZONTAL, #NWID_VERTICAL, #NWID_SPACER, #NWID_SELECTION, and #NWID_MATRIX.
+ * @param tp         Type of the new nested widget, #NWID_HORIZONTAL, #NWID_VERTICAL, #NWID_ROWS, #NWID_SPACER, #NWID_SELECTION, and #NWID_MATRIX.
  * @param cont_flags Flags for the containers (#NWID_HORIZONTAL and #NWID_VERTICAL).
  * @param idx Optional identifier of the widget.
  * @return The created widget part.

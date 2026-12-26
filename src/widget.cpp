@@ -1353,6 +1353,21 @@ void NWidgetContainer::Add(std::unique_ptr<NWidgetBase> &&wid)
 	this->children.push_back(std::move(wid));
 }
 
+/**
+ * Take a widget over from another container of the same window, or bring it to the end of this one. The window has to be laid out again afterwards.
+ * @param wid Widget to take.
+ */
+void NWidgetContainer::TakeOver(NWidgetBase *wid)
+{
+	auto *from = dynamic_cast<NWidgetContainer *>(wid->parent);
+	assert(from != nullptr);
+	auto it = std::ranges::find(from->children, wid, &std::unique_ptr<NWidgetBase>::get);
+	assert(it != std::end(from->children));
+	std::unique_ptr<NWidgetBase> taken = std::move(*it);
+	from->children.erase(it);
+	this->Add(std::move(taken));
+}
+
 void NWidgetContainer::FillWidgetLookup(WidgetLookup &widget_lookup)
 {
 	this->NWidgetBase::FillWidgetLookup(widget_lookup);
@@ -1994,6 +2009,174 @@ void NWidgetVertical::AssignSizePosition(SizingType sizing, int x, int y, uint g
 			uint padded_child_height = child_height + child_wid->padding.Vertical() + inter;
 			position = this->bottom_up ? position - padded_child_height : position + padded_child_height;
 		}
+	}
+}
+
+/**
+ * Divide things that stand side by side among as few rows as possible, and as evenly as possible among those.
+ * @param items The things. One that is wider than a row gets a row of its own.
+ * @param available The width of a row.
+ * @param even Whether three or more only stand in one row if the widest of them does not need much more than an equal part of it.
+ * @return How many of them stand in each row. The later rows are filled first, so that a small thing at the end never stands alone.
+ */
+std::vector<uint> DivideIntoRows(std::span<const RowItem> items, uint available, bool even)
+{
+	auto fits = [available, even](std::span<const RowItem> row, uint limit) {
+		uint count = 0;
+		uint width = 0;
+		uint stretching = 0;
+		uint widest = 0;
+		uint fixed = 0;
+		for (const RowItem &item : row) {
+			if (item.width == 0) continue;
+			count++;
+			width += item.width;
+			if (item.stretches) {
+				stretching++;
+				widest = std::max(widest, item.width);
+			} else {
+				fixed += item.width;
+			}
+		}
+		if (count <= 1) return true;
+		return width <= limit && (!even || stretching <= 2 || widest * stretching * 4 <= (available - fixed) * 5);
+	};
+	auto fill = [&items, &fits](uint limit) {
+		std::vector<uint> rows;
+		for (size_t end = items.size(); end > 0;) {
+			size_t begin = end - 1;
+			while (begin > 0 && (items[begin - 1].width == 0 || fits(items.subspan(begin - 1, end - begin + 1), limit))) begin--;
+			rows.push_back(static_cast<uint>(end - begin));
+			end = begin;
+		}
+		std::ranges::reverse(rows);
+		return rows;
+	};
+
+	std::vector<uint> best = fill(available);
+	/* The widest row is as wide as some of the things that follow each other. The least width with which the number of rows stays the same is the most even division. */
+	uint narrowest = available;
+	for (size_t first = 0; first < items.size(); first++) {
+		uint width = 0;
+		for (const RowItem &item : items.subspan(first)) {
+			width += item.width;
+			if (width >= narrowest) break;
+			if (std::vector<uint> rows = fill(width); rows.size() == best.size()) {
+				best = std::move(rows);
+				narrowest = width;
+				break;
+			}
+		}
+	}
+	return best;
+}
+
+/**
+ * Share the width of a row among the things in it: all that stretch get the same, except for those that need more than that.
+ * @param row The things. If none of them stretches, all do.
+ * @param available The width of the row.
+ * @return The width that each of them gets, which adds up to the width of the row. A single one gets all of it, even if that is less than it needs.
+ */
+std::vector<uint> ShareWidth(std::span<const RowItem> row, uint available)
+{
+	const bool stretch_all = std::ranges::none_of(row, [](const RowItem &item) { return item.width != 0 && item.stretches; });
+	std::vector<uint> shares(row.size(), 0);
+	uint open = 0;
+	for (size_t i = 0; i < row.size(); i++) {
+		if (row[i].width == 0) continue;
+		if (row[i].stretches || stretch_all) {
+			open++;
+		} else {
+			shares[i] = row[i].width;
+			available -= shares[i];
+		}
+	}
+
+	for (bool changed = true; changed;) {
+		changed = false;
+		for (size_t i = 0; i < row.size() && open > 1; i++) {
+			if (shares[i] != 0 || row[i].width <= available / open) continue;
+			shares[i] = std::min(row[i].width, available);
+			available -= shares[i];
+			open--;
+			changed = true;
+		}
+	}
+	for (size_t i = 0; i < row.size(); i++) {
+		if (shares[i] != 0 || row[i].width == 0) continue;
+		shares[i] = available / open;
+		available -= shares[i];
+		open--;
+	}
+	return shares;
+}
+
+void NWidgetRows::SetupSmallestSize(Window *w)
+{
+	this->items.clear();
+	this->row_height = 0;
+	uint widest = 0;
+	for (const auto &child_wid : this->children) {
+		child_wid->SetupSmallestSize(w);
+		const bool hidden = child_wid->smallest_x == 0 && child_wid->resize_x == 0;
+		const uint width = hidden ? 0 : std::max(1U, child_wid->smallest_x + child_wid->padding.Horizontal());
+		this->items.push_back({width, child_wid->resize_x != 0});
+		widest = std::max(widest, width);
+		if (!hidden) this->row_height = std::max(this->row_height, child_wid->smallest_y + child_wid->padding.Vertical());
+	}
+
+	/* Every row is as high as one with buttons, even if there is only an empty panel in it. */
+	if (this->row_height != 0) {
+		this->row_height = std::max<uint>({this->row_height, NWidgetLeaf::GetDropdownBoxDimension().height,
+				GetStringBoundingBox("_").height + std::max(WidgetDimensions::scaled.framerect.Vertical(), WidgetDimensions::scaled.dropdowntext.Vertical())});
+	}
+
+	this->fill_x = 1;
+	this->fill_y = 0;
+	this->resize_x = 1;
+	this->resize_y = 0;
+
+	uint width = w->width;
+	this->smallest_x = widest;
+	if (width == 0) {
+		for (const RowItem &item : this->items) width += item.stretches ? widest : item.width;
+		width = this->smallest_x = std::max(widest, std::min<uint>(width, _screen.width));
+	}
+	this->smallest_y = static_cast<uint>(DivideIntoRows(this->items, width, this->flags.Test(NWidContainerFlag::EqualSize)).size()) * this->row_height;
+}
+
+/**
+ * Get the smallest width with which everything stands in one row.
+ * @return The width in pixels, after #SetupSmallestSize.
+ */
+uint NWidgetRows::GetWidthForSingleRow() const
+{
+	uint width = 0;
+	for (const RowItem &item : this->items) width += item.width;
+	while (DivideIntoRows(this->items, width, this->flags.Test(NWidContainerFlag::EqualSize)).size() > 1) width++;
+	return width;
+}
+
+void NWidgetRows::AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl)
+{
+	assert(given_width >= this->smallest_x && given_height >= this->smallest_y);
+	this->StoreSizePosition(sizing, x, y, given_width, given_height);
+
+	size_t next = 0;
+	for (uint count : DivideIntoRows(this->items, given_width, this->flags.Test(NWidContainerFlag::EqualSize))) {
+		uint position = 0;
+		for (uint width : ShareWidth(std::span(this->items).subspan(next, count), given_width)) {
+			NWidgetBase *child_wid = this->children[next++].get();
+			if (width == 0) continue;
+
+			const uint child_height = this->row_height - child_wid->padding.Vertical();
+			child_wid->AssignSizePosition(SizingType::Smallest, x, y, child_wid->smallest_x, child_height, rtl);
+
+			const int child_x = x + (rtl ? given_width - position - width + child_wid->padding.right : position + child_wid->padding.left);
+			child_wid->AssignSizePosition(SizingType::Resize, child_x, y + child_wid->padding.top, width - child_wid->padding.Horizontal(), child_height, rtl);
+			position += width;
+		}
+		y += this->row_height;
 	}
 }
 
@@ -3461,6 +3644,7 @@ static std::unique_ptr<NWidgetBase> MakeNWidget(const NWidgetPart &nwid)
 		case NWID_MATRIX: return std::make_unique<NWidgetMatrix>(nwid.u.widget.colour, nwid.u.widget.index);
 		case NWID_VIEWPORT: return std::make_unique<NWidgetViewport>(nwid.u.widget.index);
 		case NWID_LAYER: return std::make_unique<NWidgetLayer>(nwid.u.widget.index);
+		case NWID_ROWS: return std::make_unique<NWidgetRows>(nwid.u.container.flags, nwid.u.container.index);
 
 		case NWID_HSCROLLBAR: [[fallthrough]];
 		case NWID_VSCROLLBAR: return std::make_unique<NWidgetScrollbar>(nwid.type, nwid.u.widget.colour, nwid.u.widget.index);
@@ -3516,7 +3700,7 @@ static std::span<const NWidgetPart>::iterator MakeNWidget(std::span<const NWidge
 bool IsContainerWidgetType(WidgetType tp)
 {
 	return tp == NWID_HORIZONTAL || tp == NWID_HORIZONTAL_LTR || tp == NWID_VERTICAL || tp == NWID_MATRIX
-		|| tp == WWT_PANEL || tp == WWT_FRAME || tp == WWT_INSET || tp == NWID_SELECTION || tp == NWID_LAYER;
+		|| tp == WWT_PANEL || tp == WWT_FRAME || tp == WWT_INSET || tp == NWID_SELECTION || tp == NWID_LAYER || tp == NWID_ROWS;
 }
 
 /**

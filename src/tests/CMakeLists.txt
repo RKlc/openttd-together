@@ -44,5 +44,6 @@ add_test_files(
     underground_reservations.cpp
     underground_undo.cpp
     utf8.cpp
+    widget_rows.cpp
     window_place.cpp
 )
