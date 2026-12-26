@@ -1257,6 +1257,7 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 
 			case TileType::Station:
 			case TileType::Road:
+				if (dir == DiagDirection::Invalid) goto no_rail_on_this_side; // The depot or bridge that was here has given way to plain track.
 				if ((TrackdirBitsToTrackBits(GetTileTrackdirBits(tile, TransportType::Rail, 0)) & _enterdir_to_trackbits[dir]) != TRACK_BIT_NONE) {
 					/* only add to set when there is some 'interesting' track */
 					_tbdset.Add(tile, dir);
@@ -1395,9 +1396,9 @@ void AddTrackToSignalBuffer(TileIndex tile, Track track, Owner owner)
 		DiagDirection::SW, DiagDirection::NW, DiagDirection::NW, DiagDirection::SW, DiagDirection::NW, DiagDirection::NE
 	};
 
-	/* do not allow signal updates for two companies in one run,
-	 * if these companies are not part of the same signal block */
-	assert(_globset.IsEmpty() || IsOneSignalBlock(owner, _last_owner));
+	/* Do not allow signal updates for two companies in one run, if these companies are not part of the same signal block: those that wait already are updated first.
+	 * One order can touch the tracks of two companies. A copied area for example can hold tracks, and a road that crosses those of somebody else where it is pasted. */
+	UpdateSignalsInBufferIfOwnerNotAddable(owner);
 
 	_last_owner = owner;
 
@@ -1426,9 +1427,9 @@ void AddTrackToSignalBuffer(TileIndex tile, Track track, Owner owner)
  */
 void AddSideToSignalBuffer(TileIndex tile, DiagDirection side, Owner owner)
 {
-	/* do not allow signal updates for two companies in one run,
-	 * if these companies are not part of the same signal block */
-	assert(_globset.IsEmpty() || IsOneSignalBlock(owner, _last_owner));
+	/* Do not allow signal updates for two companies in one run, if these companies are not part of the same signal block: those that wait already are updated first.
+	 * One order can touch the tracks of two companies. A copied area for example can hold tracks, and a road that crosses those of somebody else where it is pasted. */
+	UpdateSignalsInBufferIfOwnerNotAddable(owner);
 
 	_last_owner = owner;
 

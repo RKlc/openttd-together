@@ -25,6 +25,7 @@ add_test_files(
     mock_spritecache.h
     serialisation.cpp
     session_log.cpp
+    signal_buffer.cpp
     string_consumer.cpp
     string_func.cpp
     strings_func.cpp
