@@ -38,7 +38,9 @@ try {
     # what kind of computer it is
     $about = New-Object Collections.Generic.List[string]
     $about.Add('OpenTTD Together, log of ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')); $about.Add('PowerShell ' + $PSVersionTable.PSVersion)
-    foreach ($name in 'openttd-together.exe', 'baseset\toolbar_icons.grf', 'lang\english.lng') {
+    # since version 5.1 each version has a folder of its own for its languages
+    $words = @(Get-ChildItem -LiteralPath $game -Filter 'lang' -Directory | Get-ChildItem -Recurse -Filter 'english.lng' -File | ForEach-Object { $_.FullName.Substring($game.TrimEnd('\', '/').Length + 1) }); if ($words.Count -eq 0) { $words = @('lang\english.lng') }
+    foreach ($name in @('openttd-together.exe', 'baseset\toolbar_icons.grf') + $words) {
         $path = Join-Path $game $name
         if (Test-Path -LiteralPath $path) { $about.Add(('{0}  {1:N0} bytes  SHA-256 {2}' -f $name, (Get-Item -LiteralPath $path).Length, (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower())) } else { $about.Add($name + ' IS MISSING') }
     }

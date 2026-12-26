@@ -1,6 +1,6 @@
 {
  "name": "Send a log",
- "version": "1.0, ours",
+ "version": "1.1, ours",
  "what": "SEND-LOG.cmd, for the day the game crashes: it packs the logs, the crash report and the newest saved games into one zip on the desktop",
  "licence": "Written for this package. GNU General Public License, version 2.",
  "files": [
