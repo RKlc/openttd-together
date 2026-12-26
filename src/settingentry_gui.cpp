@@ -703,6 +703,7 @@ SettingsContainer &GetSettingsTree()
 				general->Add(new SettingEntry("gui.errmsg_duration"));
 				general->Add(new SettingEntry("gui.window_snap_radius"));
 				general->Add(new SettingEntry("gui.window_soft_limit"));
+				general->Add(new SettingEntry("gui.keep_window_places"));
 				general->Add(new SettingEntry("gui.right_click_wnd_close"));
 				general->Add(new SettingEntry("gui.toolbar_dropdown_autoselect"));
 			}

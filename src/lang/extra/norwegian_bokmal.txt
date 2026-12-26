@@ -121,6 +121,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Fortsett
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Bli med igjen på serveren du spilte på sist
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lyse vinduer med runde hjørner
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lys bakgrunn, tynne linjer og mørke bokstaver. Slå av for det tradisjonelle utseendet
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Åpne vinduer der de ble forlatt: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartet, verktøyene, listene og alle andre vinduer som bare finnes én gang, åpnes der du forlot dem. Ordrene og detaljene til et kjøretøy åpnes under vinduet til kjøretøyet og kan være åpne samtidig. Når dette er slått av, åpnes alle vinduer på sine vanlige plasser, og de lagrede plassene glemmes
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperert
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisk
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisk

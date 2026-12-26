@@ -1559,7 +1559,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_build_road_depot_wid
 
 /** Window definition for the build road depot window. */
 static WindowDesc _build_road_depot_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_depot_road", 0, 0,
 	WindowClass::BuildDepot, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_build_road_depot_widgets

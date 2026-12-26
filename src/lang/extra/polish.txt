@@ -130,6 +130,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Kontynuu
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Dołącz ponownie do ostatnio używanego serwera
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Jasne okna z zaokrąglonymi rogami
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Jasne tło, cienkie linie i ciemne litery. Wyłącz, aby przywrócić tradycyjny wygląd
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otwieraj okna tam, gdzie je zostawiono: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, narzędzia, listy i wszystkie inne okna, które istnieją tylko raz, otwierają się tam, gdzie je zostawisz. Polecenia i szczegóły pojazdu otwierają się pod jego oknem i mogą być otwarte jednocześnie. Po wyłączeniu wszystkie okna otwierają się w swoich zwykłych miejscach, a zapamiętane miejsca zostają zapomniane
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umiarkowany
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Arktyczny
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Tropikalny

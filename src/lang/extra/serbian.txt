@@ -121,6 +121,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Nastavi 
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ponovo se priključi na poslednji server
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetli prozori sa zaobljenim uglovima
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetla pozadina, tanke linije i tamna slova. Isključi za tradicionalni izgled
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otvaraj prozore tamo gde su ostavljeni: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, alati, spiskovi i svi drugi prozori koji postoje samo jednom otvaraju se tamo gde ste ih ostavili. Naredbe i detalji vozila otvaraju se ispod njegovog prozora i mogu biti otvoreni istovremeno. Kad je isključeno, svi prozori se otvaraju na uobičajenim mestima, a zapamćena mesta se zaboravljaju
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umereni
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subpolarni
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Suptropski

@@ -129,6 +129,8 @@ STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD 
 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetlé okná so zaoblenými rohmi
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlé pozadie, tenké čiary a tmavé písmo. Vypnutím sa vráti pôvodný vzhľad
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otvárať okná tam, kde zostali: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, nástroje, zoznamy a všetky ostatné okná, ktoré existujú len raz, sa otvoria tam, kde ste ich nechali. Príkazy a detaily vozidla sa otvoria pod jeho oknom a môžu byť otvorené naraz. Po vypnutí sa všetky okná otvárajú na svojich obvyklých miestach a zapamätané miesta sa zabudnú
 
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mierne pásmo
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktické

@@ -15,6 +15,7 @@
 
 #include "../window_gui.h"
 #include "../window_func.h"
+#include "../window_place.h"
 #include "../core/format.hpp"
 
 #include <set>
@@ -55,12 +56,14 @@ TEST_CASE("WindowDesc - ini_key validity")
 
 	bool has_inikey = window_desc->ini_key != nullptr;
 	bool has_widget = std::any_of(std::begin(window_desc->nwid_parts), std::end(window_desc->nwid_parts), [](const NWidgetPart &part) { return part.type == WWT_DEFSIZEBOX || part.type == WWT_STICKYBOX; });
+	bool has_place = IsSingleWindow(window_desc->cls);
 
 	INFO(fmt::format("{}:{}", window_desc->file, window_desc->line));
 	CAPTURE(has_inikey);
 	CAPTURE(has_widget);
+	CAPTURE(has_place);
 
-	CHECK((has_widget == has_inikey));
+	CHECK(((has_widget || has_place) == has_inikey));
 }
 
 /**

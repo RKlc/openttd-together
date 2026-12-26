@@ -124,6 +124,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Jatka vi
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Liity uudelleen palvelimelle, jolla pelasit viimeksi
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Vaaleat ikkunat pyöristetyin kulmin
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Vaalea tausta, ohuet viivat ja tummat kirjaimet. Poista käytöstä, jos haluat perinteisen ulkoasun
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Avaa ikkunat sinne, mihin ne jätettiin: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartta, työkalut, luettelot ja kaikki muut ikkunat, joita on vain yksi, avautuvat sinne, mihin jätit ne. Kulkuneuvon käskyt ja yksityiskohdat avautuvat sen ikkunan alle, ja ne voivat olla auki yhtä aikaa. Kun asetus on pois päältä, kaikki ikkunat avautuvat tavallisille paikoilleen ja muistetut paikat unohdetaan
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Lauhkea
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Pohjoinen
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtrooppinen

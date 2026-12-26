@@ -9095,7 +9095,7 @@ static WindowDesc _orderlist_other_desc(__FILE__, __LINE__,
 void ShowOrdersWindow(const Vehicle *v)
 {
 	if (v->type == VehicleType::Train) v = v->Primary();
-	CloseWindowById(WindowClass::VehicleDetails, v->index, false);
+	if (!_settings_client.gui.keep_window_places) CloseWindowById(WindowClass::VehicleDetails, v->index, false); // Otherwise there is a place for both.
 	CloseWindowById(WindowClass::VehicleTimetable, v->index, false);
 	if (BringWindowToFrontById(WindowClass::VehicleOrders, v->index) != nullptr) return;
 

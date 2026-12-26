@@ -125,6 +125,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}A legut�
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Újracsatlakozás ahhoz a szerverhez, amelyen legutóbb játszottál
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Világos ablakok lekerekített sarkokkal
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Világos háttér, vékony vonalak és sötét betűk. Kapcsold ki a hagyományos megjelenéshez
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ablakok megnyitása ott, ahol legutóbb voltak: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :A térkép, az eszközök, a listák és minden más ablak, amelyből csak egy van, ott nyílik meg, ahol hagytad. Egy jármű utasításai és adatai az ablaka alatt nyílnak meg, és egyszerre is nyitva lehetnek. Kikapcsolva minden ablak a szokásos helyén nyílik meg, és a megjegyzett helyek törlődnek
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mérsékelt égövi
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Szubarktikus
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Szubtrópusi

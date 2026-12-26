@@ -127,6 +127,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Continua
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Rientra nel server su cui hai giocato l'ultima volta
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Finestre chiare con angoli arrotondati
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Sfondi chiari, linee sottili e lettere scure. Disattivare per l'aspetto tradizionale
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Apri le finestre dove sono state lasciate: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :La mappa, gli strumenti, gli elenchi e tutte le altre finestre che esistono una sola volta si aprono dove le hai lasciate. Gli ordini e i dettagli di un veicolo si aprono sotto la sua finestra e possono essere aperti insieme. Se disattivato, tutte le finestre si aprono nelle posizioni abituali e quelle memorizzate vengono dimenticate
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperato
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subartico
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropicale

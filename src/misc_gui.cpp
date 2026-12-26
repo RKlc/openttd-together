@@ -68,7 +68,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_land_info_widgets = 
 
 /** Window definition for the land information window. */
 static WindowDesc _land_info_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "land_info", 0, 0,
 	WindowClass::LandInfo, WindowClass::None,
 	{},
 	_nested_land_info_widgets
@@ -417,7 +417,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_about_widgets = {
 
 /** Window definition for the about window. */
 static WindowDesc _about_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "about", 0, 0,
 	WindowClass::GameOptions, WindowClass::None,
 	{},
 	_nested_about_widgets

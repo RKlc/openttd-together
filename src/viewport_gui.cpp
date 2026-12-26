@@ -65,12 +65,18 @@ public:
 		this->invalidation_policy = WindowInvalidationPolicy::QueueSingle;
 		this->InitNested(window_number);
 
+		const bool as_left = this->OpensAsLeft();
+		const int8_t zoom = as_left ? this->window_desc.GetPreferences().pref_zoom : WindowDescPreferences::NO_ZOOM;
+
 		NWidgetViewport *nvp = this->GetWidget<NWidgetViewport>(WID_EV_VIEWPORT);
-		nvp->InitializeViewport(this, 0, ScaleZoomGUI(ZoomLevel::Viewport));
+		nvp->InitializeViewport(this, 0, zoom != WindowDescPreferences::NO_ZOOM ? static_cast<ZoomLevel>(zoom) : ScaleZoomGUI(ZoomLevel::Viewport));
 		if (_settings_client.gui.zoom_min == viewport->zoom) this->DisableWidget(WID_EV_ZOOM_IN);
+		if (_settings_client.gui.zoom_max == viewport->zoom) this->DisableWidget(WID_EV_ZOOM_OUT);
 
 		Point pt;
-		if (tile == INVALID_TILE) {
+		if (const std::optional<Point> seen = this->window_desc.last_seen.Get(); tile == INVALID_TILE && as_left && seen.has_value()) {
+			pt = *seen;
+		} else if (tile == INVALID_TILE) {
 			/* No tile? Use center of main viewport. */
 			const Window *w = GetMainWindow();
 
@@ -88,6 +94,18 @@ public:
 		this->viewport->map_type = (ViewportMapType) _settings_client.gui.default_viewport_map_mode;
 	}
 
+	void Close([[maybe_unused]] int data = 0) override
+	{
+		this->window_desc.last_seen.Set({this->viewport->scrollpos_x + this->viewport->virtual_width / 2, this->viewport->scrollpos_y + this->viewport->virtual_height / 2});
+		this->Window::Close();
+	}
+
+	/** Keep how far the user zoomed for the next time that the window opens. */
+	void RememberZoom()
+	{
+		if (_settings_client.gui.keep_window_places) this->window_desc.GetPreferences().pref_zoom = to_underlying(this->viewport->zoom);
+	}
+
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		switch (widget) {
@@ -103,8 +121,8 @@ public:
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
 		switch (widget) {
-			case WID_EV_ZOOM_IN: DoZoomInOutWindow(ZOOM_IN,  this); break;
-			case WID_EV_ZOOM_OUT: DoZoomInOutWindow(ZOOM_OUT, this); break;
+			case WID_EV_ZOOM_IN: DoZoomInOutWindow(ZOOM_IN,  this); this->RememberZoom(); break;
+			case WID_EV_ZOOM_OUT: DoZoomInOutWindow(ZOOM_OUT, this); this->RememberZoom(); break;
 
 			case WID_EV_MAIN_TO_VIEW: { // location button (move main view to same spot as this view) 'Paste Location'
 				Window *w = GetMainWindow();
@@ -160,6 +178,7 @@ public:
 			this->SetDirty();
 		} else if (_settings_client.gui.scrollwheel_scrolling != ScrollWheelScrolling::Off) {
 			ZoomInOrOutToCursorWindow(wheel < 0, this);
+			this->RememberZoom();
 		}
 	}
 

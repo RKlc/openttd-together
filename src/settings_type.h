@@ -342,6 +342,7 @@ struct GUISettings : public TimeSettings {
 	uint8_t     statusbar_pos;                                   ///< position of statusbar, 0=left, 1=center, 2=right
 	uint8_t     window_snap_radius;                              ///< windows snap at each other if closer than this
 	uint8_t     window_soft_limit;                               ///< soft limit of maximum number of non-stickied non-vital windows (0 = no limit)
+	bool        keep_window_places;                              ///< windows that exist only once open where they were left, and those of a vehicle beside its window
 	ZoomLevel   zoom_min;                                        ///< minimum zoom out level
 	ZoomLevel   zoom_max;                                        ///< maximum zoom out level
 	ZoomLevel   sprite_zoom_min;                                 ///< maximum zoom level at which higher-resolution alternative sprites will be used (if available) instead of scaling a lower resolution sprite

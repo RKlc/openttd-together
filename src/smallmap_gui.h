@@ -185,6 +185,7 @@ protected:
 
 	Point TileToPixel(int tx, int ty) const;
 	Point PixelToTile(int px, int py) const;
+	Point GetMapCentre() const;
 	void SetZoomLevel(ZoomLevelChange change, const Point *zoom_pt);
 	void SetOverlayCargoMask();
 	void SetupWidgetData();
@@ -201,6 +202,7 @@ public:
 	static void RebuildColourIndexIfNecessary();
 
 	void SmallMapCenterOnCurrentPos();
+	void SmallMapCenterOn(const Point &pos);
 	Point GetStationMiddle(const Station *st) const;
 
 	void Close([[maybe_unused]] int data = 0) override;

@@ -1184,7 +1184,7 @@ struct GenerateLandscapeWindow : public Window {
 
 /** Window definition for the landscape generation window. */
 static WindowDesc _generate_landscape_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "generate_landscape", 0, 0,
 	WindowClass::GenerateLandscape, WindowClass::None,
 	{},
 	_nested_generate_landscape_widgets
@@ -1192,7 +1192,7 @@ static WindowDesc _generate_landscape_desc(__FILE__, __LINE__,
 
 /** Window definition for the heightmap configuration window. */
 static WindowDesc _heightmap_load_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "generate_heightmap", 0, 0,
 	WindowClass::GenerateLandscape, WindowClass::None,
 	{},
 	_nested_heightmap_load_widgets
@@ -1506,7 +1506,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_create_scenario_widg
 
 /** Window definition for the create scenario window. */
 static WindowDesc _create_scenario_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "create_scenario", 0, 0,
 	WindowClass::GenerateLandscape, WindowClass::None,
 	{},
 	_nested_create_scenario_widgets

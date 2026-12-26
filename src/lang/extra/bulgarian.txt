@@ -111,6 +111,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Прод
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ново присъединяване към последния сървър
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Светли прозорци със заоблени ъгли
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Светъл фон, тънки линии и тъмни букви. Изключете за традиционния вид
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Отваряне на прозорците там, където са оставени: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Картата, инструментите, списъците и всички други прозорци, които съществуват само веднъж, се отварят там, където сте ги оставили. Заповедите и подробностите за превозното средство се отварят под прозореца му и могат да бъдат отворени едновременно. При изключване всички прозорци се отварят на обичайните си места, а запомнените места се забравят
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Умерен
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Арктичен
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Тропически

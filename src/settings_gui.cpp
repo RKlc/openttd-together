@@ -2372,7 +2372,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_cust_currency_widget
 
 /** Window definition for the custom currency window. */
 static WindowDesc _cust_currency_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "custom_currency", 0, 0,
 	WindowClass::CustomCurrenty, WindowClass::None,
 	{},
 	_nested_cust_currency_widgets

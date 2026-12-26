@@ -1839,15 +1839,32 @@ void ShowUndergroundView(bool activate)
 			if (rail == nullptr) rail = FindWindowById(WindowClass::BuildToolbar, TransportType::Road);
 			Window *terrain = _settings_client.gui.link_terraform_toolbar ? FindWindowById(WindowClass::ScenarioGenerateLandscape, 0) : nullptr;
 			if (rail != nullptr) {
+				/* What the player moved somewhere stays there. The others stand in a row that begins with the construction toolbar, or beside it. */
+				std::vector<Window *> row;
+				int total = 0;
+				for (Window *tool : {rail, static_cast<Window *>(w), terrain}) {
+					if (tool == nullptr || tool->flags.Test(WindowFlag::Placed)) continue;
+					row.push_back(tool);
+					total += tool->width;
+				}
 				const int available = GetMainWindow()->width;
-				const int total = rail->width + w->width + (terrain == nullptr ? 0 : terrain->width);
 				const bool rtl = _current_text_dir == TD_RTL;
 				int x = std::clamp(rail->left, 0, std::max(0, available - total));
-				if (rtl) x += std::min(total, available);
 				int y = rail->top, row_height = 0;
-				for (Window *tool : {rail, static_cast<Window *>(w), terrain}) {
-					if (tool == nullptr) continue;
-					const int needed = tool == w && terrain != nullptr && w->width + terrain->width <= available ? w->width + terrain->width : tool->width;
+				if (rail->flags.Test(WindowFlag::Placed)) {
+					const int before = rail->left - total, after = rail->left + rail->width;
+					const bool room_before = before >= 0, room_after = after + total <= available;
+					if (room_after && (!rtl || !room_before)) {
+						x = after;
+					} else if (room_before) {
+						x = before;
+					} else {
+						y += rail->height;
+					}
+				}
+				if (rtl) x += std::min(total, available);
+				for (Window *tool : row) {
+					const int needed = tool == w && row.back() == terrain && w->width + terrain->width <= available ? w->width + terrain->width : tool->width;
 					if (row_height > 0 && (rtl ? x < needed : x + needed > available)) {
 						x = rtl ? available : 0;
 						y += row_height;
@@ -2796,7 +2813,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_signal_builder_widge
 
 /** Signal selection window description */
 static WindowDesc _signal_builder_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_signal", 0, 0,
 	WindowClass::BuildSignal, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_signal_builder_widgets,
@@ -2960,7 +2977,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_build_depot_widgets 
 
 /** Window definition for the build rail depot window. */
 static WindowDesc _build_depot_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_depot_rail", 0, 0,
 	WindowClass::BuildDepot, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_build_depot_widgets

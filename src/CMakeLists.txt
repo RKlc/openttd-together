@@ -750,6 +750,8 @@ add_files(
     window.cpp
     window_func.h
     window_gui.h
+    window_place.cpp
+    window_place.h
     window_type.h
     window_type_trait.h
     worker_thread.cpp

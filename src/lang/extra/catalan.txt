@@ -127,6 +127,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Continua
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Torna't a unir a l'últim servidor on vas jugar
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Finestres clares amb cantonades arrodonides
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fons clars, línies fines i lletres fosques. Desactiva-ho per a l'aspecte tradicional
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Obre les finestres on es van deixar: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :El mapa, les eines, les llistes i totes les altres finestres que només existeixen una vegada s'obren on les vau deixar. Les ordres i els detalls d'un vehicle s'obren a sota de la seva finestra i poden estar oberts alhora. Si es desactiva, totes les finestres s'obren al lloc habitual i s'obliden els llocs recordats
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subàrtic
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical

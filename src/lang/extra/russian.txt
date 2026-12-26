@@ -2308,6 +2308,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Прод
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Снова присоединиться к последнему серверу
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Светлые окна со скруглёнными углами
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Светлый фон, тонкие линии и тёмные буквы. Отключите, чтобы вернуть традиционный вид
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Открывать окна там, где они были оставлены: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Карта, инструменты, списки и все другие окна, которые существуют в единственном числе, открываются там, где вы их оставили. Маршрут и детали транспорта открываются под его окном и могут быть открыты одновременно. Если отключить, все окна открываются на обычных местах, а запомненные места забываются
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Умеренный
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Субарктический
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Субтропический

@@ -121,6 +121,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Jätka v
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Liitu uuesti serveriga, kus viimati mängisid
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Heledad aknad ümarate nurkadega
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Hele taust, peened jooned ja tumedad tähed. Lülita välja, et taastada tavapärane välimus
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ava aknad seal, kuhu need jäid: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kaart, tööriistad, loendid ja kõik muud aknad, mida on ainult üks, avanevad seal, kuhu sa need jätsid. Sõiduki korraldused ja täpsustused avanevad selle akna all ning võivad olla korraga avatud. Kui see on välja lülitatud, avanevad kõik aknad oma tavalistes kohtades ja meelde jäetud kohad unustatakse
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Parasvööde
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Lähisarktiline
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Lähistroopiline

@@ -131,6 +131,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Reprendr
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Rejoindre à nouveau le dernier serveur utilisé
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Fenêtres claires aux coins arrondis
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fonds clairs, lignes fines et lettres sombres. Désactiver pour retrouver l’apparence traditionnelle
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ouvrir les fenêtres là où elles ont été laissées{NBSP}: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :La carte, les outils, les listes et toutes les autres fenêtres qui n'existent qu'une fois s'ouvrent là où vous les avez laissées. Les ordres et les détails d'un véhicule s'ouvrent sous sa fenêtre et peuvent être ouverts en même temps. Si l'option est désactivée, toutes les fenêtres s'ouvrent à leur place habituelle et les emplacements retenus sont oubliés
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempéré
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Arctique
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Tropical

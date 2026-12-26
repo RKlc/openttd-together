@@ -205,7 +205,7 @@ static constexpr std::initializer_list<NWidgetPart> _network_debug_widgets = {
 };
 
 static WindowDesc _network_debug_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "network_debug", 0, 0,
 	WindowClass::Network, WindowClass::None,
 	WindowDefaultFlag::Network, _network_debug_widgets
 );
@@ -1411,7 +1411,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_network_start_server
 
 /** Description of the NetworkStartServerWindow. */
 static WindowDesc _network_start_server_window_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "start_server", 0, 0,
 	WindowClass::Network, WindowClass::None,
 	WindowDefaultFlag::Network,
 	_nested_network_start_server_window_widgets

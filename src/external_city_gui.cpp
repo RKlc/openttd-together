@@ -181,7 +181,7 @@ static constexpr NWidgetPart _external_city_widgets[] = {
   EndContainer(),
  EndContainer(),
 };
-static WindowDesc _external_city_desc(__FILE__, __LINE__, WindowPosition::Center, nullptr, 420, 350,
+static WindowDesc _external_city_desc(__FILE__, __LINE__, WindowPosition::Center, "external_city", 420, 350,
  WindowClass::ExternalCity, WindowClass::None, WindowDefaultFlag::Construction, _external_city_widgets);
 static constexpr StringID edge_names[] = { STR_EXTERNAL_EDGE_NE, STR_EXTERNAL_EDGE_SE, STR_EXTERNAL_EDGE_SW, STR_EXTERNAL_EDGE_NW };
 

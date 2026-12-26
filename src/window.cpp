@@ -47,6 +47,7 @@
 #include "timer/timer_window.h"
 #include "roadveh_transport.h"
 #include "script/api/script_event_types.hpp"
+#include "window_place.h"
 
 #include "widgets/osk_widget.h"
 
@@ -58,6 +59,7 @@
 #include "safeguards.h"
 
 static Point _drag_delta; ///< delta between mouse cursor and upper left corner of dragged window
+static Point _drag_origin; ///< Upper left corner of the dragged window before it was dragged.
 static Window *_mouseover_last_w = nullptr; ///< Window of the last OnMouseOver event.
 static Window *_last_scroll_window = nullptr; ///< Window of the last scroll event.
 
@@ -131,7 +133,6 @@ WindowDesc::WindowDesc(const char * const file, const int line, WindowPosition d
 	nwid_parts(nwid_parts),
 	hotkeys(hotkeys),
 	ini_parent(ini_parent),
-	prefs({ false, 0, 0 }),
 	default_width_trad(def_width_trad),
 	default_height_trad(def_height_trad)
 {
@@ -170,6 +171,49 @@ int16_t WindowDesc::GetDefaultHeight() const
 {
 	const WindowDescPreferences &prefs = this->GetPreferences();
 	return prefs.pref_height != 0 ? prefs.pref_height : ScaleGUITrad(this->default_height_trad);
+}
+
+/** Forget where the user left the window, and how it was zoomed. */
+void WindowDescPreferences::ForgetPlace()
+{
+	this->pref_placed = false;
+	this->pref_left = 0;
+	this->pref_top = 0;
+	this->pref_zoom = NO_ZOOM;
+}
+
+/**
+ * Remember a point of the world that is played now.
+ * @param pos The point.
+ */
+void WorldPosition::Set(const Point &pos)
+{
+	const Window *main_window = FindWindowById(WindowClass::MainWindow, 0);
+	this->world = main_window != nullptr && _settings_client.gui.keep_window_places ? main_window->GetWindowToken() : WindowToken(0);
+	this->pos = pos;
+}
+
+/**
+ * Get the remembered point.
+ * @return The point, or nothing if there is none in this world.
+ */
+std::optional<Point> WorldPosition::Get() const
+{
+	const Window *main_window = FindWindowById(WindowClass::MainWindow, 0);
+	if (main_window == nullptr || this->world != main_window->GetWindowToken()) return std::nullopt;
+	return this->pos;
+}
+
+/**
+ * Forget for all windows where the user left them.
+ */
+void WindowDesc::ForgetPlaces()
+{
+	for (WindowDesc *wd : *_window_descs) {
+		wd->prefs.ForgetPlace();
+		wd->last_seen = {};
+	}
+	for (Window *w : Window::Iterate()) w->flags.Reset(WindowFlag::Placed);
 }
 
 /**
@@ -761,6 +805,7 @@ void Window::HandleButtonClick(WidgetID widget)
 }
 
 static void StartWindowDrag(Window *w);
+static void EnsureVisibleCaption(Window *w, int nx, int ny);
 static void StartWindowSizing(Window *w, bool to_left);
 
 /**
@@ -1191,6 +1236,9 @@ void Window::ReInit(int rx, int ry, bool reposition)
 	}
 
 	ResizeWindow(this, dx, dy, true, false);
+	if (!this->flags.Test(WindowFlag::Placed) && (this->window_desc.parent_cls == WindowClass::BuildToolbar || this->window_desc.parent_cls == WindowClass::ScenarioGenerateLandscape)) {
+		this->flags.Set(WindowFlag::Settling); // It may stand above its toolbar, and must not grow over it.
+	}
 	/* ResizeWindow() does this->SetDirty() already, no need to do it again here. */
 }
 
@@ -2038,12 +2086,63 @@ Point AlignInitialConstructionToolbar(int window_width)
 }
 
 /**
+ * Get what a window covers of the screen.
+ * @param w The window.
+ * @return The rectangle.
+ */
+static Rect GetWindowRect(const Window *w)
+{
+	return {w->left, w->top, w->left + w->width - 1, w->top + w->height - 1};
+}
+
+/**
+ * Find the place of a window that opens where the window that it belongs to leaves room for it.
+ * @param desc The window that opens.
+ * @param size Its size.
+ * @param window_number Its number.
+ * @return Its upper left corner, or nothing if it opens like any other window.
+ */
+static std::optional<Point> GetPlaceAtParent(const WindowDesc &desc, const Dimension &size, int window_number)
+{
+	if (!_settings_client.gui.keep_window_places || desc.parent_cls == WindowClass::None) return std::nullopt;
+	const Window *parent = FindWindowById(desc.parent_cls, window_number);
+	if (parent == nullptr) return std::nullopt;
+
+	const bool rtl = _current_text_dir == TD_RTL;
+	const Rect area{0, GetMainViewTop(), _screen.width - 1, GetMainViewBottom() - 1};
+	switch (desc.parent_cls) {
+		case WindowClass::VehicleView: {
+			/* The window of the vehicle and all others that were opened from it stay in sight. */
+			std::vector<Rect> others;
+			for (const Window *w : Window::IterateFromBack()) {
+				if (w->window_desc.parent_cls == desc.parent_cls && w->window_number == window_number && w->window_class != desc.cls) others.push_back(GetWindowRect(w));
+			}
+			return FindPlaceAtParent(GetWindowRect(parent), others, size, area, rtl);
+		}
+
+		case WindowClass::BuildToolbar:
+		case WindowClass::ScenarioGenerateLandscape: {
+			/* A toolbar that was left at the lower edge of the screen has its windows above it, but for those that open at the mouse pointer. */
+			if (!IsSingleWindow(desc.cls)) return std::nullopt;
+			const int top = parent->top - static_cast<int>(size.height);
+			if (!parent->flags.Test(WindowFlag::Placed) || parent->top + parent->height + static_cast<int>(size.height) - 1 <= area.bottom || top < area.top) return std::nullopt;
+			const int left = rtl ? parent->left + parent->width - static_cast<int>(size.width) : parent->left;
+			return Point{std::max(0, std::min(left, _screen.width - static_cast<int>(size.width))), top};
+		}
+
+		default:
+			return std::nullopt;
+	}
+}
+
+/**
  * Compute the position of the top-left corner of a new window that is opened.
  *
  * By default position a child window at an offset of 10/10 of its parent.
  * With the exception of WindowClass::BuildToolbar (build railway/roads/ship docks/airports)
  * and WindowClass::ScenarioGenerateLandscape (landscaping). Whose child window has an offset of 0/toolbar-height of
  * its parent. So it's exactly under the parent toolbar and no buttons will be covered.
+ * What belongs to a vehicle opens beside its window. @see GetPlaceAtParent
  * However if it falls too extremely outside window positions, reposition
  * it to an automatic place.
  *
@@ -2061,6 +2160,8 @@ static Point LocalGetWindowPlacement(const WindowDesc &desc, int16_t sm_width, i
 
 	int16_t default_width  = std::max(desc.GetDefaultWidth(),  sm_width);
 	int16_t default_height = std::max(desc.GetDefaultHeight(), sm_height);
+
+	if (const std::optional<Point> place = GetPlaceAtParent(desc, Dimension(default_width, default_height), window_number); place.has_value()) return *place;
 
 	if (desc.parent_cls != WindowClass::None && (w = FindWindowById(desc.parent_cls, window_number)) != nullptr) {
 		bool rtl = _current_text_dir == TD_RTL;
@@ -2120,6 +2221,70 @@ static Point LocalGetWindowPlacement(const WindowDesc &desc, int16_t sm_width, i
 }
 
 /**
+ * Does the window open the way the user left it the last time?
+ * @return Whether it does: there is only one of its kind, and it is not open yet. A second one opens as if nothing was remembered.
+ */
+bool Window::OpensAsLeft() const
+{
+	if (!_settings_client.gui.keep_window_places || !IsSingleWindow(this->window_desc.cls)) return false;
+
+	for (const Window *w : Window::Iterate()) {
+		if (w != this && &w->window_desc.GetPreferences() == &this->window_desc.GetPreferences()) return false;
+	}
+	return true;
+}
+
+/**
+ * Move the window to where the user left it, or if it is not completely on the screen there, as near as possible.
+ * @param place Where its upper left corner was.
+ */
+void Window::MoveToPlace(const Point &place)
+{
+	auto covered = [](WindowClass bar) -> std::optional<Rect> {
+		const Window *w = FindWindowById(bar, 0);
+		if (w == nullptr) return std::nullopt;
+		return GetWindowRect(w);
+	};
+	const Rect screen{0, 0, _screen.width - 1, _screen.height - 1};
+	const Point pt = MoveOntoScreen(place, Dimension(this->width, this->height), screen, covered(WindowClass::MainToolbar), covered(WindowClass::Statusbar));
+
+	this->flags.Set(WindowFlag::Placed);
+	this->flags.Reset(WindowFlag::Centred);
+	this->MoveTo(pt);
+}
+
+/**
+ * Move the window.
+ * @param pt The new place of its upper left corner.
+ */
+void Window::MoveTo(const Point &pt)
+{
+	this->SetDirtyAsBlocks();
+	if (this->viewport != nullptr) {
+		this->viewport->left += pt.x - this->left;
+		this->viewport->top += pt.y - this->top;
+	}
+	this->left = pt.x;
+	this->top = pt.y;
+	EnsureVisibleCaption(this, this->left, this->top);
+	this->SetDirty();
+}
+
+/**
+ * Look at the place of the window again. Many windows find their size only after they got a place, some of them when they are painted for the first time.
+ */
+void Window::Settle()
+{
+	if (!this->flags.Test(WindowFlag::WhiteBorder)) this->flags.Reset(WindowFlag::Settling); // It is open for some moments already.
+	if (this->flags.Test(WindowFlag::Placed)) {
+		const WindowDescPreferences &prefs = this->window_desc.GetPreferences();
+		this->MoveToPlace({prefs.pref_left, prefs.pref_top});
+	} else if (const std::optional<Point> place = GetPlaceAtParent(this->window_desc, Dimension(this->width, this->height), this->window_number); place.has_value()) {
+		this->MoveTo(*place);
+	}
+}
+
+/**
  * Perform the first part of the initialization of a nested widget tree.
  * Construct a nested widget tree in #nested_root, and optionally fill the #widget_lookup array to provide quick access to the uninitialized widgets.
  * This is mainly useful for setting very basic properties.
@@ -2141,9 +2306,14 @@ void Window::FinishInitNested(WindowNumber window_number)
 	this->nested_root->AdjustPaddingForZoom();
 	this->InitializeData(window_number);
 	this->ApplyDefaults();
-	Point pt = this->OnInitialPosition(this->nested_root->smallest_x, this->nested_root->smallest_y, window_number);
+	const WindowDescPreferences &prefs = this->window_desc.GetPreferences();
+	const bool placed = prefs.pref_placed && this->OpensAsLeft();
+	/* It gets its size first. Near an edge of the screen it would become smaller, but it shall move. */
+	Point pt = placed ? Point{0, GetMainViewTop()} : this->OnInitialPosition(this->nested_root->smallest_x, this->nested_root->smallest_y, window_number);
 	this->InitializePositionSize(pt.x, pt.y, this->nested_root->smallest_x, this->nested_root->smallest_y);
 	this->FindWindowPlacementAndResize(this->window_desc.GetDefaultWidth(), this->window_desc.GetDefaultHeight(), true);
+	if (placed) this->MoveToPlace({prefs.pref_left, prefs.pref_top});
+	if (placed || this->window_desc.parent_cls != WindowClass::None) this->flags.Set(WindowFlag::Settling);
 	this->ProcessScheduledResize();
 }
 
@@ -2509,6 +2679,24 @@ int GetMainViewBottom()
 static bool _dragging_window; ///< A window is being dragged or resized.
 
 /**
+ * Remember where the user drags a window, so that it opens there again.
+ * @param w The window.
+ */
+static void RememberWindowPlace(Window *w)
+{
+	static constexpr int TREMBLE = 4; ///< So far (at 1x zoom) the mouse may move with a click on the title bar that shall only bring the window to the front.
+
+	if (!_settings_client.gui.keep_window_places || !IsSingleWindow(w->window_desc.cls)) return;
+	if (!w->flags.Test(WindowFlag::Placed) && std::max(abs(w->left - _drag_origin.x), abs(w->top - _drag_origin.y)) <= ScaleGUITrad(TREMBLE)) return;
+
+	w->flags.Set(WindowFlag::Placed);
+	WindowDescPreferences &prefs = w->window_desc.GetPreferences();
+	prefs.pref_placed = true;
+	prefs.pref_left = w->left;
+	prefs.pref_top = w->top;
+}
+
+/**
  * Handle dragging/resizing of a window.
  * @return State of handling the event.
  */
@@ -2614,6 +2802,7 @@ static EventState HandleWindowDragging()
 			}
 
 			EnsureVisibleCaption(w, nx, ny);
+			RememberWindowPlace(w);
 
 			w->SetDirty();
 			return EventState::Handled;
@@ -2695,6 +2884,7 @@ static void StartWindowDrag(Window *w)
 
 	_drag_delta.x = w->left - _cursor.pos.x;
 	_drag_delta.y = w->top  - _cursor.pos.y;
+	_drag_origin = {w->left, w->top};
 
 	ReorderWindowToFront(w);
 }
@@ -3594,6 +3784,7 @@ void UpdateWindows()
 		w->ProcessScheduledResize();
 		w->ProcessScheduledInvalidations();
 		w->ProcessHighlightedInvalidations();
+		if (w->flags.Test(WindowFlag::Settling)) w->Settle();
 	}
 
 	static GUITimer window_timer = GUITimer(1);

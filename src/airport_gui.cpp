@@ -1205,7 +1205,7 @@ static constexpr NWidgetPart _nested_build_airport_widgets[] = {
 };
 
 static WindowDesc _build_airport_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_station_airport", 0, 0,
 	WindowClass::BuildStation, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_build_airport_widgets
@@ -1283,7 +1283,7 @@ static const NWidgetPart _nested_build_hangar_widgets[] = {
 };
 
 static WindowDesc _build_hangar_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_depot_air", 0, 0,
 	WindowClass::BuildDepot, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_build_hangar_widgets
@@ -1382,7 +1382,7 @@ static const NWidgetPart _nested_select_track_gfx_desc[] = {
 };
 
 static WindowDesc _select_track_gfx_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "select_track_gfx", 0, 0,
 	WindowClass::SelectTrackGfx, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_select_track_gfx_desc
@@ -1468,7 +1468,7 @@ static const NWidgetPart _nested_build_heliport_widgets[] = {
 };
 
 static WindowDesc _build_heliport_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_heliport", 0, 0,
 	WindowClass::BuildHeliport, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_build_heliport_widgets

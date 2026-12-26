@@ -124,6 +124,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Continua
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Entrar novamente no último servidor em que você jogou
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Janelas claras com cantos arredondados
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fundos claros, linhas finas e letras escuras. Desative para a aparência tradicional
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Abrir as janelas onde foram deixadas: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :O mapa, as ferramentas, as listas e todas as outras janelas que existem apenas uma vez abrem onde você as deixou. As ordens e os detalhes de um veículo abrem abaixo da janela dele e podem ficar abertos ao mesmo tempo. Se desativado, todas as janelas abrem nos lugares de costume e os lugares memorizados são esquecidos
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperado
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subártico
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical

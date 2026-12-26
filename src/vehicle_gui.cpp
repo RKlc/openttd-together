@@ -4228,8 +4228,10 @@ static WindowDesc _nontrain_vehicle_details_desc(__FILE__, __LINE__,
  */
 static void ShowVehicleDetailsWindow(const Vehicle *v)
 {
-	CloseWindowById(WindowClass::VehicleOrders, v->index, false);
-	CloseWindowById(WindowClass::VehicleTimetable, v->index, false);
+	if (!_settings_client.gui.keep_window_places) { // Otherwise there is a place for both.
+		CloseWindowById(WindowClass::VehicleOrders, v->index, false);
+		CloseWindowById(WindowClass::VehicleTimetable, v->index, false);
+	}
 	AllocateWindowDescFront<VehicleDetailsWindow>((v->type == VehicleType::Train) ? _train_vehicle_details_desc : _nontrain_vehicle_details_desc, v->index);
 }
 

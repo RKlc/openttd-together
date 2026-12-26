@@ -2011,7 +2011,7 @@ public:
 
 /** Company manager face selection window description */
 static WindowDesc _select_company_manager_face_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "company_manager_face", 0, 0,
 	WindowClass::CompanyManagerFace, WindowClass::None,
 	WindowDefaultFlag::Construction,
 	_nested_select_company_manager_face_widgets

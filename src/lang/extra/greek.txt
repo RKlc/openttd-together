@@ -121,6 +121,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Συνέ
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Επανασύνδεση στον τελευταίο διακομιστή
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ανοιχτόχρωμα παράθυρα με στρογγυλεμένες γωνίες
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Ανοιχτό φόντο, λεπτές γραμμές και σκούρα γράμματα. Απενεργοποιήστε το για την παραδοσιακή εμφάνιση
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Άνοιγμα παραθύρων εκεί που αφέθηκαν: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Ο χάρτης, τα εργαλεία, οι λίστες και όλα τα άλλα παράθυρα που υπάρχουν μόνο μία φορά ανοίγουν εκεί που τα αφήσατε. Οι εντολές και οι λεπτομέρειες ενός οχήματος ανοίγουν κάτω από το παράθυρό του και μπορούν να είναι ανοιχτές ταυτόχρονα. Αν απενεργοποιηθεί, όλα τα παράθυρα ανοίγουν στις συνηθισμένες θέσεις τους και οι θέσεις που θυμάται το παιχνίδι ξεχνιούνται
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Εύκρατο
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Πολικό
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Υποτροπικό

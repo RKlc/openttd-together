@@ -188,9 +188,27 @@ Point AlignInitialConstructionToolbar(int window_width);
 struct HotkeyList;
 
 struct WindowDescPreferences {
-	bool pref_sticky;              ///< Preferred stickyness.
-	int16_t pref_width;            ///< User-preferred width of the window. Zero if unset.
-	int16_t pref_height;           ///< User-preferred height of the window. Zero if unset.
+	bool pref_sticky = false;      ///< Preferred stickyness.
+	int16_t pref_width = 0;        ///< User-preferred width of the window. Zero if unset.
+	int16_t pref_height = 0;       ///< User-preferred height of the window. Zero if unset.
+	bool pref_placed = false;      ///< Whether the user moved the window, so that it opens there again. @see IsSingleWindow
+	int16_t pref_left = 0;         ///< Where the user left its left edge.
+	int16_t pref_top = 0;          ///< Where the user left its top edge.
+	int8_t pref_zoom = NO_ZOOM;    ///< How far the user zoomed what the window shows of the world.
+
+	static constexpr int8_t NO_ZOOM = -1; ///< The user did not zoom, or the window shows nothing of the world.
+
+	void ForgetPlace();
+};
+
+/** A point of the world, remembered as long as this world is played. */
+class WorldPosition {
+	WindowToken world{0}; ///< The main window at that time: every world has its own. 0 if nothing is remembered.
+	Point pos{};          ///< The point.
+
+public:
+	void Set(const Point &pos);
+	std::optional<Point> Get() const;
 };
 
 /**
@@ -216,6 +234,7 @@ struct WindowDesc {
 	WindowDesc *ini_parent;        ///< Other window desc to use for WindowDescPreferences.
 
 	WindowDescPreferences prefs;   ///< Preferences for this window
+	WorldPosition last_seen{};     ///< What was in the middle of the window when it was closed, for a map or a viewport.
 
 	const WindowDescPreferences &GetPreferences() const;
 	WindowDescPreferences &GetPreferences() { return const_cast<WindowDescPreferences &>(const_cast<const WindowDesc*>(this)->GetPreferences()); }
@@ -225,6 +244,7 @@ struct WindowDesc {
 
 	static void LoadFromConfig();
 	static void SaveToConfig();
+	static void ForgetPlaces();
 
 private:
 	int16_t default_width_trad;      ///< Preferred initial width of the window (pixels at 1x zoom).
@@ -260,6 +280,8 @@ enum class WindowFlag : uint8_t {
 	WhiteBorder,      ///< Window white border counter bit mask.
 	Highlighted,      ///< Window has a widget that has a highlight.
 	Centred,          ///< Window is centered and shall stay centered after ReInit.
+	Placed,           ///< The user moved the window to where it stands, now or when it was open the last time.
+	Settling,         ///< The place of the window has to be looked at again when its size is final, because it just opened for example.
 
 	Dirty,            ///< Whole window is dirty, and requires repainting.
 	WidgetsDirty,     ///< One or more widgets are dirty, and require repainting.
@@ -338,6 +360,8 @@ private:
 protected:
 	void InitializeData(WindowNumber window_number);
 	void InitializePositionSize(int x, int y, int min_width, int min_height);
+	void MoveTo(const Point &pt);
+	void MoveToPlace(const Point &place);
 	virtual void FindWindowPlacementAndResize(int def_width, int def_height, bool allow_resize);
 
 	std::vector<int> scheduled_invalidation_data{}; ///< Data of scheduled OnInvalidateData() calls.
@@ -409,6 +433,9 @@ public:
 	void FinishInitNested(WindowNumber window_number = 0);
 
 	void ChangeWindowClass(WindowClass cls);
+
+	bool OpensAsLeft() const;
+	void Settle();
 
 	WindowToken GetWindowToken() const { return this->window_token; }
 

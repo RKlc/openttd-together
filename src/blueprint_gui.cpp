@@ -497,7 +497,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_blueprint_info_widge
 };
 
 static WindowDesc _blueprint_info_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "blueprint_info", 0, 0,
 	WindowClass::BlueprintInfo, WindowClass::None,
 	{},
 	_nested_blueprint_info_widgets
@@ -1327,7 +1327,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_blueprint_text_widge
 };
 
 static WindowDesc _blueprint_text_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "blueprint_text", 0, 0,
 	WindowClass::BlueprintText, WindowClass::BlueprintToolbar,
 	{},
 	_nested_blueprint_text_widgets
@@ -1545,7 +1545,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_blueprint_file_widge
 };
 
 static WindowDesc _blueprint_file_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "blueprint_file", 0, 0,
 	WindowClass::BlueprintFile, WindowClass::BlueprintToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_blueprint_file_widgets

@@ -118,6 +118,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Tęsti p
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Vėl prisijungti prie paskutinio serverio
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Šviesūs langai užapvalintais kampais
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Šviesus fonas, plonos linijos ir tamsios raidės. Išjunkite, kad grąžintumėte tradicinę išvaizdą
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Atverti langus ten, kur jie palikti: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Žemėlapis, įrankiai, sąrašai ir visi kiti langai, kurių yra tik po vieną, atsiveria ten, kur juos palikote. Transporto priemonės užduotys ir išsami informacija atsiveria po jos langu ir gali būti atvertos vienu metu. Išjungus visi langai atsiveria įprastose vietose, o įsimintos vietos pamirštamos
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Normalus
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktinis
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropinis

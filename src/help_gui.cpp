@@ -204,7 +204,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_helpwin_widgets = {
 
 /** Window definition for the help window. */
 static WindowDesc _helpwin_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "help", 0, 0,
 	WindowClass::Help, WindowClass::None,
 	{},
 	_nested_helpwin_widgets

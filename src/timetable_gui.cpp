@@ -1496,7 +1496,7 @@ static WindowDesc _timetable_desc(__FILE__, __LINE__,
  */
 void ShowTimetableWindow(const Vehicle *v)
 {
-	CloseWindowById(WindowClass::VehicleDetails, v->index, false);
+	if (!_settings_client.gui.keep_window_places) CloseWindowById(WindowClass::VehicleDetails, v->index, false); // Otherwise there is a place for both.
 	CloseWindowById(WindowClass::VehicleOrders, v->index, false);
 	AllocateWindowDescFront<TimetableWindow>(_timetable_desc, v->index);
 }

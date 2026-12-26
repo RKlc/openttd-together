@@ -103,6 +103,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Nadaljuj
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ponovno se pridruži zadnjemu strežniku
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetla okna z zaobljenimi vogali
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlo ozadje, tanke črte in temne črke. Izklopi za tradicionalni videz
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Odpiraj okna tam, kjer so ostala: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Zemljevid, orodja, seznami in vsa druga okna, ki obstajajo samo enkrat, se odprejo tam, kjer ste jih pustili. Ukazi in podrobnosti vozila se odprejo pod njegovim oknom in so lahko odprti hkrati. Če je izklopljeno, se vsa okna odpirajo na običajnih mestih, zapomnjena mesta pa se pozabijo
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Zmerno
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktično
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropsko

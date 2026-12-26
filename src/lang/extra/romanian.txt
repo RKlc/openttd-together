@@ -122,6 +122,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Continu�
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Intră din nou pe serverul pe care ai jucat ultima dată
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ferestre luminoase cu colțuri rotunjite
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fundal deschis, linii subțiri și litere închise la culoare. Dezactivează pentru aspectul tradițional
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Deschide ferestrele acolo unde au fost lăsate: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Harta, uneltele, listele și toate celelalte ferestre care există o singură dată se deschid acolo unde le-ați lăsat. Comenzile și detaliile unui vehicul se deschid sub fereastra lui și pot fi deschise în același timp. Dacă este dezactivat, toate ferestrele se deschid la locurile obișnuite, iar locurile memorate sunt uitate
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Sub-arctic
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Sub-tropical

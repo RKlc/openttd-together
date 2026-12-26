@@ -590,10 +590,12 @@ Window *ShowTerraformToolbar(Window *link)
 	if (link == nullptr) return AllocateWindowDescFront<TerraformToolbarWindow>(_terraform_desc, 0);
 
 	Window *w = AllocateWindowDescFront<TerraformToolbarWindow>(_terraform_desc, 0);
-	/* Put the linked toolbar to the left / right of the main toolbar. */
-	link->left = w->left + (_current_text_dir == TD_RTL ? w->width : -link->width);
-	link->top  = w->top;
-	link->SetDirty();
+	if (!link->flags.Test(WindowFlag::Placed)) {
+		/* Put the linked toolbar to the left / right of the main toolbar. */
+		link->left = w->left + (_current_text_dir == TD_RTL ? w->width : -link->width);
+		link->top  = w->top;
+		link->SetDirty();
+	}
 
 	return w;
 }

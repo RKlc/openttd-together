@@ -122,6 +122,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Fortsät
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Gå med igen på servern där du spelade senast
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ljusa fönster med runda hörn
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Ljus bakgrund, tunna linjer och mörka bokstäver. Stäng av för det traditionella utseendet
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Öppna fönster där de lämnades: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartan, verktygen, listorna och alla andra fönster som bara finns en gång öppnas där du lämnade dem. Ett fordons order och detaljer öppnas under dess fönster och kan vara öppna samtidigt. Om det är avstängt öppnas alla fönster på sina vanliga platser, och de sparade platserna glöms
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempererat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktiskt
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropiskt

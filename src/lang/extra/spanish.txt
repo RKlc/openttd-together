@@ -125,6 +125,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Continua
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Volver a unirse al último servidor en el que jugaste
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ventanas claras con esquinas redondeadas
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fondos claros, líneas finas y letras oscuras. Desactivar para el aspecto tradicional
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Abrir las ventanas donde se dejaron: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :El mapa, las herramientas, las listas y todas las demás ventanas que existen una sola vez se abren donde las dejaste. Las órdenes y los detalles de un vehículo se abren debajo de su ventana y pueden estar abiertos a la vez. Si se desactiva, todas las ventanas se abren en su lugar habitual y se olvidan los lugares recordados
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Templado
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subártico
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical

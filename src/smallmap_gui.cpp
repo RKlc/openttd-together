@@ -717,7 +717,9 @@ void SmallMapWindow::SetZoomLevel(ZoomLevelChange change, const Point *zoom_pt)
 	switch (change) {
 		case ZoomLevelChange::Init:
 			cur_index = - 1; // Definitely different from new_index.
-			new_index = Clamp((int)_gui_zoom, MIN_ZOOM_INDEX, MAX_ZOOM_INDEX);
+			new_index = (int)_gui_zoom;
+			if (const int8_t zoom = this->window_desc.GetPreferences().pref_zoom; zoom != WindowDescPreferences::NO_ZOOM && this->OpensAsLeft()) new_index = zoom;
+			new_index = Clamp(new_index, MIN_ZOOM_INDEX, MAX_ZOOM_INDEX);
 			tile.x = tile.y = 0;
 			break;
 
@@ -730,6 +732,7 @@ void SmallMapWindow::SetZoomLevel(ZoomLevelChange change, const Point *zoom_pt)
 
 			tile = this->PixelToTile(zoom_pt->x, zoom_pt->y);
 			new_index = Clamp(cur_index + ((change == ZoomLevelChange::ZoomIn) ? -1 : 1), MIN_ZOOM_INDEX, MAX_ZOOM_INDEX);
+			if (_settings_client.gui.keep_window_places) this->window_desc.GetPreferences().pref_zoom = new_index;
 			break;
 
 		default: NOT_REACHED();
@@ -1174,13 +1177,20 @@ SmallMapWindow::SmallMapWindow(WindowDesc &desc, int window_number) : Window(des
 	this->FinishInitNested(window_number);
 
 	this->SetZoomLevel(ZoomLevelChange::Init, nullptr);
-	this->SmallMapCenterOnCurrentPos();
+	if (const std::optional<Point> centre = this->window_desc.last_seen.Get(); centre.has_value() && this->OpensAsLeft()) {
+		this->SmallMapCenterOn(*centre);
+	} else {
+		this->SmallMapCenterOnCurrentPos();
+	}
 	this->SetOverlayCargoMask();
 	this->refresh.SetInterval(this->GetRefreshPeriod());
 }
 
 /* virtual */ void SmallMapWindow::Close([[maybe_unused]] int data)
 {
+	const Point centre = this->GetMapCentre();
+	this->window_desc.last_seen.Set(this->PixelToTile(centre.x, centre.y));
+
 	this->BreakIndustryChainLink();
 	this->Window::Close();
 }
@@ -1761,17 +1771,34 @@ uint SmallMapWindow::PausedAdjustRefreshTimeDelta(uint delta_ms) const
 }
 
 /**
+ * Get the middle of the small map.
+ * @return The point, in pixels of the widget with the map.
+ */
+Point SmallMapWindow::GetMapCentre() const
+{
+	const NWidgetBase *wid = this->GetWidget<NWidgetBase>(WID_SM_MAP);
+	return {std::max(0, (int)wid->current_x / 2 - 2), (int)wid->current_y / 2};
+}
+
+/**
  * Center the small map on the current center of the viewport.
  */
 void SmallMapWindow::SmallMapCenterOnCurrentPos()
 {
 	const Viewport *vp = GetMainWindow()->viewport;
-	Point viewport_center = InverseRemapCoords2(vp->virtual_left + vp->virtual_width / 2, vp->virtual_top + vp->virtual_height / 2);
+	this->SmallMapCenterOn(InverseRemapCoords2(vp->virtual_left + vp->virtual_width / 2, vp->virtual_top + vp->virtual_height / 2));
+}
 
-	const NWidgetBase *wid = this->GetWidget<NWidgetBase>(WID_SM_MAP);
-	auto pt = this->TileToPixel(viewport_center.x, viewport_center.y);
-	this->scroll_x += std::max(0, (int)wid->current_x / 2 - 2) - pt.x;
-	this->scroll_y +=  wid->current_y / 2 - pt.y;
+/**
+ * Center the small map on a point of the world.
+ * @param pos The point, in the units of the world.
+ */
+void SmallMapWindow::SmallMapCenterOn(const Point &pos)
+{
+	const Point centre = this->GetMapCentre();
+	auto pt = this->TileToPixel(pos.x, pos.y);
+	this->scroll_x += centre.x - pt.x;
+	this->scroll_y += centre.y - pt.y;
 	this->SetDirty();
 }
 

@@ -585,7 +585,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_build_dock_station_w
 
 /** Window definition for the dock building window. */
 static WindowDesc _build_dock_station_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_station_water", 0, 0,
 	WindowClass::BuildStation, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_build_dock_station_widgets
@@ -682,7 +682,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_build_docks_depot_wi
 
 /** Window definition for the ship depot window. */
 static WindowDesc _build_docks_depot_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, nullptr, 0, 0,
+	WindowPosition::Automatic, "build_depot_water", 0, 0,
 	WindowClass::BuildDepot, WindowClass::BuildToolbar,
 	WindowDefaultFlag::Construction,
 	_nested_build_docks_depot_widgets

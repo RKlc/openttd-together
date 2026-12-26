@@ -1716,6 +1716,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Das letz
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Dem Server wieder beitreten, auf dem zuletzt gespielt wurde
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Helle Fenster mit runden Ecken
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Heller Hintergrund, dünne Linien und dunkle Schrift. Ausschalten für das bisherige Aussehen
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Fenster dort öffnen, wo sie zuletzt waren: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Die Karte, die Werkzeuge, die Listen und alle anderen Fenster, die es nur einmal gibt, öffnen sich dort, wo sie zuletzt waren. Die Aufträge und die Details eines Fahrzeugs öffnen sich unter seinem Fenster, und beide können gleichzeitig offen sein. Ausgeschaltet öffnen sich alle Fenster an ihren üblichen Plätzen, und die gemerkten Plätze werden vergessen
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Gemäßigt
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisch
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisch

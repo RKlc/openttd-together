@@ -85,7 +85,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_ai_config_widgets = 
 
 /** Window definition for the configure AI window. */
 static WindowDesc _ai_config_desc(__FILE__, __LINE__,
-	WindowPosition::Center, nullptr, 0, 0,
+	WindowPosition::Center, "settings_ai_config", 0, 0,
 	WindowClass::GameOptions, WindowClass::None,
 	{},
 	_nested_ai_config_widgets

@@ -121,6 +121,8 @@ STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Прод
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Знову приєднатися до останнього сервера
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Світлі вікна із заокругленими кутами
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Світле тло, тонкі лінії та темні літери. Вимкніть, щоб повернути традиційний вигляд
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Відкривати вікна там, де їх залишено: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Карта, інструменти, списки та всі інші вікна, які існують лише в одному екземплярі, відкриваються там, де ви їх залишили. Завдання та деталі транспорту відкриваються під його вікном і можуть бути відкриті одночасно. Якщо вимкнути, усі вікна відкриваються на звичайних місцях, а запам'ятані місця забуваються
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Помірний
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Субарктичний
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Субтропічний
