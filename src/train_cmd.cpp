@@ -6483,6 +6483,7 @@ static bool CheckTrainStayInDepot(Train *v)
 			TileIndex tile = AddTileIndexDiffCWrap(behind_depot_tile, tile_diff);
 			if (tile == INVALID_TILE) break;
 			if (!IsRailDepotTile(tile)) break;
+			if (!IsInfraTileUsageAllowed(VehicleType::Train, v->owner, tile)) break;
 			DiagDirection dir = GetRailDepotDirection(tile);
 			if (dir != depot_dir && dir != behind_depot_dir) break;
 			if (!v->compatible_railtypes.Test(GetRailType(tile))) break;
