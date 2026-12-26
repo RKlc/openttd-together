@@ -156,7 +156,7 @@ public:
 				if (HasLightLook()) {
 					const int sign = GetWarningSignSize() + WidgetDimensions::scaled.hsep_wide;
 					size.width = std::max<uint>(size.width, ScaleGUITrad(180) + sign);
-					size.height = std::max<uint>(size.height, this->LayOutMessage({0, 0, static_cast<int>(size.width) - 1 - sign, INT16_MAX}, false));
+					size.height = std::max<uint>({size.height, static_cast<uint>(GetWarningSignSize()), static_cast<uint>(this->LayOutMessage({0, 0, static_cast<int>(size.width) - 1 - sign, INT16_MAX}, false))});
 					break;
 				}
 				this->height_summary = GetStringHeight(this->summary_msg.GetDecodedString(), size.width);
