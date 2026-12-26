@@ -6021,7 +6021,7 @@ static void DrawTile_Station(TileInfo *ti, DrawTileProcParams params)
 
 			if ((stopspec == nullptr || stop_draw_mode.Test(RoadStopDrawMode::Road)) && road_rti->UsesOverlay()) {
 				SpriteID ground = GetCustomRoadSprite(road_rti, ti->tile, RoadSpriteType::Roadstop);
-				DrawGroundSprite(ground + view, PAL_NONE);
+				if (ground != 0) DrawGroundSprite(ground + view, PAL_NONE); // The set may have no such picture for this road.
 			}
 		}
 
@@ -6082,7 +6082,7 @@ void StationPickerDrawSprite(int x, int y, StationType st, RailType railtype, Ro
 			/* Bay stop */
 			if (RoadTypeIsRoad(roadtype) && roadtype_info->UsesOverlay()) {
 				SpriteID ground = GetCustomRoadSprite(roadtype_info, INVALID_TILE, RoadSpriteType::Roadstop);
-				DrawSprite(ground + image, PAL_NONE, x, y);
+				if (ground != 0) DrawSprite(ground + image, PAL_NONE, x, y);
 			}
 		}
 	}

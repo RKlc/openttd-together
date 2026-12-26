@@ -399,7 +399,7 @@ void DrawRoadStopTile(int x, int y, RoadType roadtype, const RoadStopSpec *spec,
 		/* Bay stop */
 		if (draw_mode.Test(RoadStopDrawMode::Road) && rti->UsesOverlay()) {
 			SpriteID ground = GetCustomRoadSprite(rti, INVALID_TILE, RoadSpriteType::Roadstop);
-			DrawSprite(ground + view, PAL_NONE, x, y);
+			if (ground != 0) DrawSprite(ground + view, PAL_NONE, x, y);
 		}
 	}
 
