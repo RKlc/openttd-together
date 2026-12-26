@@ -175,11 +175,6 @@ STR_ZONING_3x3_GRID                                             :Mriežka mestsk
 STR_ZONING_ONE_WAY_ROAD                                         :Jednosmerné cesty
 STR_ZONING_OFF                                                  :Zóny sú vypnuté
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Zobrazí mapu s týmito zónami. Kláves N prejde na ďalšie tlačidlo a každé si pamätá, čo si vyberiete v oboch poliach
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Celá budova
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Postaví depo aj s druhou polovicou budovy na políčku za ním
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Len depo
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Postaví len depo na jednom políčku, napríklad ak majú stáť dve depá chrbtom k sebe
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Druhá polovica depa sa tu nedá postaviť...
 STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_ROADS                :Stavba ciest
 STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_ALLOW_LEVEL_CROSSINGS      :Stavba úrovňových priecestí
 STR_LOCAL_AUTHORITY_SETTING_OVERRIDE_TUNNELS                    :Stavba tunelov

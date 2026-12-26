@@ -155,8 +155,3 @@ STR_ZONING_3x3_GRID                                             :Mreža gradskih
 STR_ZONING_ONE_WAY_ROAD                                         :Jednosmjerne ceste
 STR_ZONING_OFF                                                  :Zone su isključene
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikazuje kartu s ovim zonama. Tipka N prelazi na sljedeći gumb, a svaki pamti što odaberete u oba polja
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Cijela zgrada
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Izgradi spremište zajedno s drugom polovicom zgrade, na polju iza njega
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Samo spremište
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Izgradi samo spremište, na jednom polju, na primjer za dva spremišta leđa o leđa
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Ovdje nije moguće izgraditi drugu polovicu spremišta...

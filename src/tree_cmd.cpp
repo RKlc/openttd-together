@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "clear_map.h"
+#include "depot_plan.h"
 #include "landscape.h"
 #include "landscape_cmd.h"
 #include "tree_map.h"
@@ -1027,8 +1028,8 @@ static void DrawTile_Trees(TileInfo *ti, DrawTileProcParams params)
 		}
 	}
 
-	/* Do not draw trees when the invisible trees setting is set */
-	if (IsInvisibilitySet(TransparencyOption::Trees)) return;
+	/* Do not draw trees when the invisible trees setting is set, or where a depot would take their place */
+	if (IsInvisibilitySet(TransparencyOption::Trees) || IsRailDepotPlannedAt(ti->tile)) return;
 
 	DrawTreeTileOverlayFlags flags{};
 	if ((GetTreeGround(ti->tile) == TreeGround::SnowOrDesert || GetTreeGround(ti->tile) == TreeGround::RoughSnow) &&

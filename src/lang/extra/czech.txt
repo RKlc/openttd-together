@@ -1695,11 +1695,6 @@ STR_ZONING_3x3_GRID                                             :městská silni
 STR_ZONING_ONE_WAY_ROAD                                         :jednosměrné silnice
 STR_ZONING_OFF                                                  :Zóny jsou vypnuté
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Zobrazí mapu s těmito zónami. Klávesa N přejde na další tlačítko a každé si pamatuje, co vyberete v obou polích
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Celá budova
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Postaví depo i s druhou polovinou budovy na políčku za ním
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Jen depo
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Postaví jen depo na jednom políčku, například když mají dvě depa stát zády k sobě
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Druhou polovinu depa zde nelze postavit...
 
 STR_STATION_RATING_TOOLTIP_RATING_DETAILS                       :Detaily hodnocení ({STRING})
 STR_STATION_RATING_TOOLTIP_TOTAL_RATING                         :Celkové hodnocení dle cíle: {LTBLUE}{NUM}%

@@ -8,6 +8,7 @@ add_test_files(
     command.cpp
     blueprint.cpp
     default_fonts.cpp
+    depot_plan.cpp
     enum_over_optimisation.cpp
     flatset_type.cpp
     format_target.cpp

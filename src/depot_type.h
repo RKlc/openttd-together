@@ -18,6 +18,16 @@ struct Depot;
 
 static const uint MAX_LENGTH_DEPOT_NAME_CHARS = 128; ///< The maximum length of a depot name in characters including '\0'
 
+/** The building of a train depot. These numbers are in saved games, in orders and in copied blueprints. */
+enum class DepotDesign : uint8_t {
+	Track,    ///< The one that the graphics sets have for the track.
+	Original, ///< The brick building of the original game.
+	Shed,     ///< The old shed.
+	Hall,     ///< The large hall.
+	Grey,     ///< The small grey building.
+	End,      ///< End marker.
+};
+
 /** Minimal height for a bridge above any depot tile. */
 static constexpr uint8_t MINIMAL_DEPOT_BRIDGE_HEIGHT = 3;
 

@@ -172,8 +172,3 @@ STR_ZONING_3x3_GRID                                             :3x3-raster van 
 STR_ZONING_ONE_WAY_ROAD                                         :Eenrichtingswegen
 STR_ZONING_OFF                                                  :Zones staan uit
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Toont de kaart met deze zones. De toets N gaat naar de volgende knop, en elke knop onthoudt wat je in de twee lijsten kiest
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Heel gebouw
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Bouw de remise samen met de tweede helft van het gebouw, op de tegel erachter
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Alleen remise
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Bouw alleen de remise, op één tegel, bijvoorbeeld om er twee rug aan rug te zetten
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Kan de tweede helft van de remise hier niet bouwen...

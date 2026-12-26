@@ -931,8 +931,8 @@ static void RecomputePasteBlocked(TileIndex origin)
 		const int16_t level = _paste_preview_data.underground_level;
 		const bool buried = level != INT16_MIN && GetTileMaxZ(tile) > level;
 		const bool ok = buried ?
-				PreviewTest<Commands::BuildBuriedRailDepot>(tile, level, depot.railtype, depot.dir) :
-				PreviewTest<CMD_BUILD_TRAIN_DEPOT>(tile, depot.railtype, depot.dir);
+				PreviewTest<Commands::BuildBuriedRailDepot>(tile, level, depot.railtype, depot.dir, depot.design) :
+				PreviewTest<CMD_BUILD_TRAIN_DEPOT>(tile, depot.railtype, depot.dir, depot.design, BuildRailDepotFlags::None);
 		if (!ok) block(depot.offset.x, depot.offset.y);
 	}
 	for (const BlueprintTunnelBridge &tb : bp.tunnel_bridges) {

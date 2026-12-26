@@ -2712,9 +2712,9 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 	return cost;
 }
 
-CommandCost CmdBuildBuriedRailDepot(DoCommandFlags flags, TileIndex tile, int16_t level, RailType type, DiagDirection dir)
+CommandCost CmdBuildBuriedRailDepot(DoCommandFlags flags, TileIndex tile, int16_t level, RailType type, DiagDirection dir, DepotDesign design)
 {
-	if (!IsValidTile(tile) || !IsValidDiagDirection(dir) || level == INT16_MIN || level >= GetTileMaxZ(tile) ||
+	if (!IsValidTile(tile) || !IsValidDiagDirection(dir) || design >= DepotDesign::End || level == INT16_MIN || level >= GetTileMaxZ(tile) ||
 			!ValParamRailType(type) || !Depot::CanAllocateItem()) return CMD_ERROR;
 	const Track piece = DiagDirToDiagTrack(dir);
 	const uint32_t label = FlattenNewGRFLabel(GetRailTypeInfo(type)->label);
@@ -2756,6 +2756,7 @@ CommandCost CmdBuildBuriedRailDepot(DoCommandFlags flags, TileIndex tile, int16_
 	if (portal != INVALID_TILE) OpenLaidTunnelForSignals(flags, portal);
 	Depot *d = Depot::Create(tile);
 	d->buried_level = level;
+	d->design = design;
 	auto &rail = _buried_tracks.try_emplace({level, tile}, new_track).first->second;
 	rail.depot = d->index.base();
 	rail.depot_facing = dir;

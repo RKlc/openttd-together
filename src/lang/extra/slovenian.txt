@@ -148,8 +148,3 @@ STR_ZONING_3x3_GRID                                             :Mreža mestnih 
 STR_ZONING_ONE_WAY_ROAD                                         :Enosmerne ceste
 STR_ZONING_OFF                                                  :Območja so izklopljena
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikaže zemljevid s temi območji. Tipka N preide na naslednji gumb in vsak si zapomni, kaj izberete v obeh poljih
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Cela stavba
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Zgradi garažo skupaj z drugo polovico stavbe na polju za njo
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Samo garaža
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Zgradi samo garažo na enem polju, na primer za dve garaži s hrbtoma skupaj
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Tukaj ni mogoče zgraditi druge polovice garaže...

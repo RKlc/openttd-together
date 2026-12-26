@@ -16,6 +16,7 @@
 #include "blueprint_cmd.h"
 #include "bridge_map.h"
 #include "buried_rail_depot.h"
+#include "depot_base.h"
 #include "command_func.h"
 #include "company_func.h"
 #include "core/backup_type.hpp"
@@ -135,7 +136,7 @@ static void CopyRailSignal(Blueprint &blueprint, TileIndex tile, TileIndexDiffC 
 static void CopyRailTile(Blueprint &blueprint, TileIndex tile, TileIndexDiffC offset)
 {
 	if (IsRailDepot(tile)) {
-		blueprint.rail_depots.push_back({offset, GetRailDepotDirection(tile), GetRailType(tile)});
+		blueprint.rail_depots.push_back({offset, GetRailDepotDirection(tile), GetRailType(tile), Depot::GetByTile(tile)->design});
 		return;
 	}
 
@@ -607,7 +608,7 @@ static void CopyBuriedRailTile(Blueprint &blueprint, TileIndex tile, TileIndexDi
 		/* A buried depot is stored like a surface rail depot; the target slice
 		 * decides on paste whether it lands underground. */
 		if (rail.depot_facing >= DiagDirection::End) return;
-		blueprint.rail_depots.push_back({offset, rail.depot_facing, railtype});
+		blueprint.rail_depots.push_back({offset, rail.depot_facing, railtype, Depot::Get(DepotID{rail.depot})->design});
 		return;
 	}
 
@@ -1056,7 +1057,7 @@ Blueprint TransformBlueprint(const Blueprint &blueprint, uint8_t rotation, bool 
 	}
 
 	for (const BlueprintRailDepot &depot : blueprint.rail_depots) {
-		result.rail_depots.push_back({tile_offset(depot.offset), TransformBlueprintDiagDir(depot.dir, rotation, reflected), depot.railtype});
+		result.rail_depots.push_back({tile_offset(depot.offset), TransformBlueprintDiagDir(depot.dir, rotation, reflected), depot.railtype, depot.design});
 	}
 
 	for (BlueprintTunnelBridge tb : blueprint.tunnel_bridges) {
@@ -1724,11 +1725,13 @@ void RecordBlueprintUndoObject(TileIndex tile)
  * @param tile Tile of the depot.
  * @param dir Direction it exits to.
  * @param railtype Rail type it was built with.
+ * @param replaced Track that it took the place of.
+ * @param replaced_type Rail type of this track.
  */
-void RecordBlueprintUndoRailDepot(TileIndex tile, DiagDirection dir, RailType railtype)
+void RecordBlueprintUndoRailDepot(TileIndex tile, DiagDirection dir, RailType railtype, TrackBits replaced, RailType replaced_type)
 {
 	if (!_undo_group_open) return;
-	_undo_group.rail_depots.push_back({UndoGroupPos(tile), dir, railtype});
+	_undo_group.rail_depots.push_back({UndoGroupPos(tile), dir, railtype, DepotDesign::Track, replaced, replaced_type});
 }
 
 /**
@@ -2992,9 +2995,9 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		if (!tile_valid(depot.offset)) continue;
 		TileIndex tile = target_tile(depot.offset);
 		if (buried_target(tile)) {
-			BlueprintDoCommand<Commands::BuildBuriedRailDepot>(state, flags, tile, data.underground_level, depot.railtype, depot.dir);
+			BlueprintDoCommand<Commands::BuildBuriedRailDepot>(state, flags, tile, data.underground_level, depot.railtype, depot.dir, depot.design);
 		} else {
-			BlueprintDoCommand<CMD_BUILD_TRAIN_DEPOT>(state, flags, tile, depot.railtype, depot.dir);
+			BlueprintDoCommand<CMD_BUILD_TRAIN_DEPOT>(state, flags, tile, depot.railtype, depot.dir, depot.design, BuildRailDepotFlags::None);
 		}
 	}
 	for (const BlueprintRoad &road : bp.roads) {
@@ -3661,7 +3664,10 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 			continue;
 		}
 		if (!IsRailDepotTile(tile) || !IsTileOwner(tile, _current_company)) continue;
-		BlueprintDoCommand<CMD_LANDSCAPE_CLEAR>(state, flags, tile);
+		if (!BlueprintDoCommand<CMD_LANDSCAPE_CLEAR>(state, flags, tile)) continue;
+		for (Track track : SetTrackBitIterator(depot.replaced)) {
+			BlueprintDoCommand<CMD_BUILD_SINGLE_RAIL>(state, flags, tile, depot.replaced_type, track, BuildRailTrackFlags{});
+		}
 	}
 
 	/* Signals before the track they sit on. */

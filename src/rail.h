@@ -10,6 +10,7 @@
 #ifndef RAIL_H
 #define RAIL_H
 
+#include "depot_type.h"
 #include "engine_type.h"
 #include "rail_type.h"
 #include "track_type.h"
@@ -24,6 +25,8 @@
 #include "newgrf_badge_type.h"
 #include "debug_dbg_assert.h"
 #include <vector>
+
+struct TileInfo;
 
 /** Railtype flag bit numbers. */
 enum class RailTypeFlag : uint8_t {
@@ -547,7 +550,8 @@ void MarkSingleSignalDirty(TileIndex tile, Trackdir td);
 void MarkSingleSignalDirtyAtZ(TileIndex tile, Trackdir td, bool opposite_side, uint z);
 void GetSignalXYZByTrackdir(TileIndex tile, Trackdir td, bool opposite_side, uint &x, uint &y, uint &z);
 
-void DrawTrainDepotSprite(int x, int y, DiagDirection dir, RailType railtype);
+void DrawTrainDepotSprite(int x, int y, DiagDirection dir, RailType railtype, DepotDesign design);
+void DrawPlannedTrainDepot(const TileInfo *ti, const TileInfo &building, DiagDirection dir, RailType railtype, DepotDesign design, bool through);
 int TicksToLeaveDepot(const Train *v);
 
 Foundation GetRailFoundation(Slope tileh, TrackBits bits);

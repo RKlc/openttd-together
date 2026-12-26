@@ -167,8 +167,3 @@ STR_ZONING_3x3_GRID                                             :Pilsētas ceļu
 STR_ZONING_ONE_WAY_ROAD                                         :Vienvirziena ceļi
 STR_ZONING_OFF                                                  :Zonas ir izslēgtas
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Rāda karti ar šīm zonām. Taustiņš N pāriet uz nākamo pogu, un katra atceras, ko izvēlaties abos laukos
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Visa ēka
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Būvēt depo kopā ar ēkas otro pusi uz lauciņa aiz tā
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Tikai depo
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Būvēt tikai depo uz viena lauciņa, piemēram, lai novietotu divus ar aizmugurēm kopā
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Šeit nevar būvēt depo otro pusi...

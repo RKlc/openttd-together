@@ -34,6 +34,7 @@ static const SaveLoad _depot_desc[] = {
 	 SLE_VAR(Depot, buried_level, VarTypes::I16),
 	 SLE_VAR(Depot, is_external_connection, VarTypes::BOOL),
 	 SLE_VAR(Depot, external_city, VarTypes::U16),
+	 SLE_VAR(Depot, design, VarTypes::U8),
 };
 
 struct DEPTChunkHandler : ChunkHandler {
@@ -57,6 +58,7 @@ struct DEPTChunkHandler : ChunkHandler {
 
 		while ((index = SlIterateArray()) != -1) {
 			Depot *depot = Depot::CreateAtIndex(DepotID(index));
+			depot->design = DepotDesign::End; // Stays when the game was saved without it, see SetDepotDesignsOfOldGame().
 			SlObject(depot, slt);
 
 			/* Set the town 'pointer' so we can restore it later. */

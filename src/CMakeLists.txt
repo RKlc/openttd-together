@@ -191,9 +191,13 @@ add_files(
     depot_base.h
     depot_bridge.h
     depot_cmd.cpp
+    depot_design.cpp
+    depot_design.h
     depot_func.h
     depot_gui.cpp
     depot_map.h
+    depot_plan.cpp
+    depot_plan.h
     depot_type.h
     direction_func.h
     direction_type.h
@@ -743,8 +747,6 @@ add_files(
     waypoint_gui.cpp
     widget.cpp
     widget_type.h
-    whole_depot.cpp
-    whole_depot.h
     window.cpp
     window_func.h
     window_gui.h

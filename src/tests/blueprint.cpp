@@ -936,7 +936,7 @@ TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - buried rail depots copy, p
 	const TileIndex source = TileXY(10, 10);
 	const TileIndex target = TileXY(20, 20);
 	const DiagDirection dir = DiagDirection::NE;
-	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, level, RAILTYPE_RAIL, dir).Succeeded());
+	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, level, RAILTYPE_RAIL, dir, DepotDesign::Track).Succeeded());
 	REQUIRE(GetBuriedRailDepot(source, level) != nullptr);
 
 	Blueprint bp;
@@ -974,7 +974,7 @@ TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - buried rail depot paste ke
 	const TileIndex source = TileXY(10, 10);
 	const TileIndex target = TileXY(20, 20);
 	const DiagDirection dir = DiagDirection::SW;
-	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, level, RAILTYPE_RAIL, dir).Succeeded());
+	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, level, RAILTYPE_RAIL, dir, DepotDesign::Track).Succeeded());
 	REQUIRE(CmdBuriedTrack(DoCommandFlag::Execute, target, target, RAILTYPE_RAIL, DiagDirToDiagTrack(dir), level, false).Succeeded());
 
 	Blueprint bp;
@@ -997,8 +997,8 @@ TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - buried rail depots at diff
 	const TileIndex source = TileXY(10, 10);
 	const TileIndex target = TileXY(20, 20);
 	constexpr int16_t lower = -4;
-	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, level, RAILTYPE_RAIL, DiagDirection::NE).Succeeded());
-	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, lower, RAILTYPE_RAIL, DiagDirection::SW).Succeeded());
+	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, level, RAILTYPE_RAIL, DiagDirection::NE, DepotDesign::Track).Succeeded());
+	REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, source, lower, RAILTYPE_RAIL, DiagDirection::SW, DepotDesign::Track).Succeeded());
 	REQUIRE(Depot::GetNumItems() == 2);
 
 	_rail_slice_level = level;

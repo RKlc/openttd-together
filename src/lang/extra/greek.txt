@@ -166,8 +166,3 @@ STR_ZONING_3x3_GRID                                             :Πλέγμα δ
 STR_ZONING_ONE_WAY_ROAD                                         :Μονόδρομοι
 STR_ZONING_OFF                                                  :Οι ζώνες είναι απενεργοποιημένες
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Δείχνει τον χάρτη με αυτές τις ζώνες. Το πλήκτρο N πηγαίνει στο επόμενο κουμπί, και το καθένα θυμάται τι επιλέγετε στα δύο πεδία
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Ολόκληρο κτίριο
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Κατασκευή του αμαξοστασίου μαζί με το δεύτερο μισό του κτιρίου, στο τετραγωνίδιο πίσω του
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Μόνο αμαξοστάσιο
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Κατασκευή μόνο του αμαξοστασίου, σε ένα τετραγωνίδιο, για παράδειγμα για να μπουν δύο πλάτη με πλάτη
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Δεν μπορεί να κατασκευαστεί το δεύτερο μισό του αμαξοστασίου εδώ...

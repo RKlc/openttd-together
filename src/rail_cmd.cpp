@@ -16,6 +16,8 @@
 #include "viewport_func.h"
 #include "command_func.h"
 #include "depot_base.h"
+#include "depot_design.h"
+#include "depot_plan.h"
 #include "depot_bridge.h"
 #include "pathfinder/yapf/yapf_cache.h"
 #include "newgrf_debug.h"
@@ -58,7 +60,6 @@
 #include "object_base.h"
 #include "tile_cmd.h"
 #include "tile_track_func.h"
-#include "whole_depot.h"
 
 #include "table/strings.h"
 #include "table/railtypes.h"
@@ -1783,18 +1784,17 @@ CommandCost CmdRemoveRailroadTrack(DoCommandFlags flags, TileIndex end_tile, Til
 }
 
 /**
- * Build a train depot
+ * Build a single train depot. One that stands there already, on the same kind of track, is turned round and gets the new building.
  * @param flags operation to perform
  * @param tile position of the train depot
  * @param railtype rail type
  * @param dir entrance direction
+ * @param design its building
+ * @param replace_track whether it may take the place of track that the company has there
  * @return the cost of this operation or an error
  */
-CommandCost CmdBuildTrainDepot(DoCommandFlags flags, TileIndex tile, RailType railtype, DiagDirection dir)
+static CommandCost BuildSingleTrainDepot(DoCommandFlags flags, TileIndex tile, RailType railtype, DiagDirection dir, DepotDesign design, bool replace_track)
 {
-	/* check railtype and valid direction for depot (0 through 3), 4 in total */
-	if (!ValParamRailType(railtype) || !IsValidDiagDirection(dir)) return CMD_ERROR;
-
 	Slope tileh = GetTileSlope(tile);
 
 	CommandCost cost(ExpensesType::Construction);
@@ -1820,7 +1820,20 @@ CommandCost CmdBuildTrainDepot(DoCommandFlags flags, TileIndex tile, RailType ra
 		if (ret.Failed()) return ret;
 
 		DiagDirection old_dir = GetRailDepotDirection(tile);
-		if (dir == old_dir) return CommandCost();
+		if (dir == old_dir) {
+			Depot *depot = Depot::GetByTile(tile);
+			if (design == depot->design || depot->is_external_connection) return CommandCost();
+
+			/* Only the building is another one. That does not concern the trains inside. */
+			if (flags.Test(DoCommandFlag::Execute)) {
+				depot->design = design;
+				MarkTileDirtyByTile(tile);
+				MarkDepotsBehindDirty(tile);
+			}
+			cost.AddCost(_price[Price::ClearDepotTrain]);
+			cost.AddCost(_price[Price::BuildDepotTrain]);
+			return cost;
+		}
 
 		ret = EnsureNoVehicleOnGround(tile);
 		if (ret.Failed()) return ret;
@@ -1837,9 +1850,24 @@ CommandCost CmdBuildTrainDepot(DoCommandFlags flags, TileIndex tile, RailType ra
 		cost.AddCost(_price[Price::ClearDepotTrain]);
 	}
 
+	TrackBits replaced = TRACK_BIT_NONE;
+	RailType replaced_type = INVALID_RAILTYPE;
+	if (replace_track && IsPlainRailTile(tile)) {
+		CommandCost ret = CheckTileOwnership(tile);
+		if (ret.Failed()) return ret;
+		replaced = GetTrackBits(tile);
+		replaced_type = GetRailTypeByTrack(tile, FindFirstTrack(replaced));
+	}
+
 	if (!rotate_existing_depot) {
-		cost.AddCost(Command<Commands::LandscapeClear>::Do(flags, tile));
+		/* Track gives way only to an order that asks for it. */
+		DoCommandFlags clear_flags = flags;
+		if (replaced != TRACK_BIT_NONE) clear_flags.Reset(DoCommandFlag::Auto);
+		cost.AddCost(Command<Commands::LandscapeClear>::Do(clear_flags, tile));
 		if (cost.Failed()) return cost;
+
+		/* What the track led to beyond the other edges of the tile is a block of its own now. Its signals are updated while the tile is empty: the depot looks to one side only. */
+		if (replaced != TRACK_BIT_NONE && flags.Test(DoCommandFlag::Execute)) UpdateSignalsInBuffer();
 	}
 
 	if (IsBridgeAbove(tile)) {
@@ -1873,11 +1901,12 @@ CommandCost CmdBuildTrainDepot(DoCommandFlags flags, TileIndex tile, RailType ra
 
 			/* Only a depot that was actually built is undoable; rotating one that
 			 * was already there must not make it removable. */
-			RecordBlueprintUndoRailDepot(tile, dir, railtype);
+			RecordBlueprintUndoRailDepot(tile, dir, railtype, replaced, replaced_type);
 		}
+		Depot::GetByTile(tile)->design = design;
 
 		MarkTileDirtyByTile(tile);
-		MarkDepotHalvesBehindDirty(tile);
+		MarkDepotsBehindDirty(tile);
 		AddSideToSignalBuffer(tile, DiagDirection::Invalid, _current_company);
 		YapfNotifyTrackLayoutChange(tile, DiagDirToDiagTrack(dir));
 
@@ -1886,6 +1915,65 @@ CommandCost CmdBuildTrainDepot(DoCommandFlags flags, TileIndex tile, RailType ra
 
 	cost.AddCost(_price[Price::BuildDepotTrain]);
 	cost.AddCost(RailBuildCost(railtype));
+	return cost;
+}
+
+/**
+ * Check that the current company may clear two tiles in one order. How much it clears at once is limited, and a trial of one of them does not count the other one:
+ * the second would then be refused after the first has gone.
+ * @param flags The flags of the order.
+ * @return Nothing, or the error.
+ */
+static CommandCost CheckMayClearTwice(DoCommandFlags flags)
+{
+	const Company *c = flags.Test(DoCommandFlag::Bankrupt) ? nullptr : Company::GetIfValid(_current_company);
+	if (c != nullptr && GB(c->clear_limit, 16, 16) < 2) return CommandCost(STR_ERROR_CLEARING_LIMIT_REACHED);
+	return CommandCost();
+}
+
+/**
+ * Build a train depot
+ * @param flags operation to perform
+ * @param tile position of the train depot
+ * @param railtype rail type
+ * @param dir entrance direction
+ * @param design its building
+ * @param depot_flags what the order does besides
+ * @return the cost of this operation or an error
+ */
+CommandCost CmdBuildTrainDepot(DoCommandFlags flags, TileIndex tile, RailType railtype, DiagDirection dir, DepotDesign design, BuildRailDepotFlags depot_flags)
+{
+	/* check railtype and valid direction for depot (0 through 3), 4 in total */
+	if (!ValParamRailType(railtype) || !IsValidDiagDirection(dir)) return CMD_ERROR;
+	if (design >= DepotDesign::End || (depot_flags & ~BuildRailDepotFlags::All) != BuildRailDepotFlags::None) return CMD_ERROR;
+
+	const bool replace_track = HasFlag(depot_flags, BuildRailDepotFlags::ReplaceTrack);
+	if (!HasFlag(depot_flags, BuildRailDepotFlags::Through)) return BuildSingleTrainDepot(flags, tile, railtype, dir, design, replace_track);
+
+	const TileIndex behind = GetTileBehindDepot(tile, dir);
+	if (behind == INVALID_TILE || !IsValidTile(behind)) return CommandCost(STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP);
+	if (GetTileMaxZ(behind) != GetTileMaxZ(tile)) return CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
+	if (!Depot::CanAllocateItem(2)) return CMD_ERROR;
+
+	if (replace_track && IsPlainRailTile(tile) && IsPlainRailTile(behind)) {
+		CommandCost ret = CheckMayClearTwice(flags);
+		if (ret.Failed()) return ret;
+	}
+
+	/* Both are tried before one is built, so that none of them is left alone. */
+	CommandCost cost(ExpensesType::Construction);
+	for (const bool execute : {false, true}) {
+		if (execute && !flags.Test(DoCommandFlag::Execute)) break;
+		DoCommandFlags step_flags = flags;
+		if (!execute) step_flags.Reset(DoCommandFlag::Execute);
+
+		CommandCost front = BuildSingleTrainDepot(step_flags, tile, railtype, dir, design, replace_track);
+		if (front.Failed()) return front;
+		CommandCost back = BuildSingleTrainDepot(step_flags, behind, railtype, ReverseDiagDir(dir), design, replace_track);
+		if (back.Failed()) return back;
+
+		cost = CommandCost(ExpensesType::Construction, front.GetCost() + back.GetCost());
+	}
 	return cost;
 }
 
@@ -1920,14 +2008,16 @@ CommandCost CmdBuildExternalRailConnection(DoCommandFlags flags, TileIndex tile,
 	/* Only this explicitly confirmed conversion permits native clearing of the
 	 * verified endpoint. Ordinary build/depot commands retain their Auto rules. */
 	const auto native_flags = DoCommandFlags{flags}.Reset(DoCommandFlag::Auto);
-	CommandCost preview = CmdBuildTrainDepot(DoCommandFlags{native_flags}.Reset(DoCommandFlag::Execute), tile, railtype, entrance);
+	CommandCost limit = CheckMayClearTwice(native_flags); // Here, and again when the depot is built.
+	if (limit.Failed()) return limit;
+	CommandCost preview = CmdBuildTrainDepot(DoCommandFlags{native_flags}.Reset(DoCommandFlag::Execute), tile, railtype, entrance, DepotDesign::Track, BuildRailDepotFlags::None);
 	if (preview.Failed() || !flags.Test(DoCommandFlag::Execute)) return preview;
 	CommandCost cleared = Command<Commands::LandscapeClear>::Do(native_flags, tile);
 	if (cleared.Failed()) return cleared;
 	/* Rail removal queued directional signal updates for the old track. Drain
 	 * them while the tile is clear, before its type changes to a one-entry depot. */
 	UpdateSignalsInBuffer();
-	CommandCost built = CmdBuildTrainDepot(native_flags, tile, railtype, entrance);
+	CommandCost built = CmdBuildTrainDepot(native_flags, tile, railtype, entrance, DepotDesign::Track, BuildRailDepotFlags::None);
 	built.AddCost(cleared.GetCost());
 	if (built.Succeeded()) Depot::GetByTile(tile)->is_external_connection = true;
 	return built;
@@ -3415,7 +3505,7 @@ static CommandCost ConvertRailArea(DoCommandFlags flags, TileIndex tile, TileInd
 							/* notify YAPF about the track layout change */
 							YapfNotifyTrackLayoutChange(tile, GetRailDepotTrack(tile));
 
-							MarkDepotHalvesBehindDirty(tile);
+							MarkDepotsBehindDirty(tile);
 
 							/* Update build vehicle window related to this depot */
 							InvalidateWindowData(WindowClass::VehicleDepot, tile.base());
@@ -3747,7 +3837,7 @@ static CommandCost ConvertRailStretch(DoCommandFlags flags, TileIndex end_tile, 
 							/* notify YAPF about the track layout change */
 							YapfNotifyTrackLayoutChange(tile, GetRailDepotTrack(tile));
 
-							MarkDepotHalvesBehindDirty(tile);
+							MarkDepotsBehindDirty(tile);
 
 							/* Update build vehicle window related to this depot */
 							InvalidateWindowData(WindowClass::VehicleDepot, tile.base());
@@ -3930,7 +4020,7 @@ static CommandCost RemoveTrainDepot(TileIndex tile, DoCommandFlags flags)
 
 		delete Depot::GetByTile(tile);
 		DoClearSquare(tile);
-		MarkDepotHalvesBehindDirty(tile);
+		MarkDepotsBehindDirty(tile);
 		AddSideToSignalBuffer(tile, dir, owner);
 		YapfNotifyTrackLayoutChange(tile, DiagDirToDiagTrack(dir));
 		if (v != nullptr) ReReserveTrainPath(v);
@@ -4922,12 +5012,12 @@ static void DrawTile_Rail(TileInfo *ti, DrawTileProcParams params)
 		/* draw depot */
 		const DrawTileSprites *dts;
 		const bool external = Depot::GetByTile(ti->tile)->is_external_connection;
-		const bool invisible = external || IsInvisibilitySet(TransparencyOption::Buildings);
+		const bool whole_track = external || IsTransparencySet(TransparencyOption::Buildings); // A solid building hides it, except at a gate that faces the viewer.
 
 		if (ti->tileh != SLOPE_FLAT) DrawFoundation(ti, Foundation::Leveled);
 
-		if (invisible) {
-			/* Draw rail instead of depot */
+		if (whole_track) {
+			/* Draw rail below the depot, or instead of it */
 			dts = &_depot_invisible_gfx_table[GetRailDepotDirection(ti->tile)];
 		} else {
 			dts = &_depot_gfx_table[GetRailDepotDirection(ti->tile)];
@@ -4957,13 +5047,13 @@ static void DrawTile_Rail(TileInfo *ti, DrawTileProcParams params)
 
 			switch (GetRailDepotDirection(ti->tile)) {
 				case DiagDirection::NE:
-					if (!invisible) break;
+					if (!whole_track) break;
 					[[fallthrough]];
 				case DiagDirection::SW:
 					DrawGroundSprite(ground + RTO_X, PAL_NONE);
 					break;
 				case DiagDirection::NW:
-					if (!invisible) break;
+					if (!whole_track) break;
 					[[fallthrough]];
 				case DiagDirection::SE:
 					DrawGroundSprite(ground + RTO_Y, PAL_NONE);
@@ -4977,13 +5067,13 @@ static void DrawTile_Rail(TileInfo *ti, DrawTileProcParams params)
 
 				switch (GetRailDepotDirection(ti->tile)) {
 					case DiagDirection::NE:
-						if (!invisible) break;
+						if (!whole_track) break;
 						[[fallthrough]];
 					case DiagDirection::SW:
 						DrawGroundSprite(overlay + RTO_X, PALETTE_CRASH);
 						break;
 					case DiagDirection::NW:
-						if (!invisible) break;
+						if (!whole_track) break;
 						[[fallthrough]];
 					case DiagDirection::SE:
 						DrawGroundSprite(overlay + RTO_Y, PALETTE_CRASH);
@@ -4997,13 +5087,13 @@ static void DrawTile_Rail(TileInfo *ti, DrawTileProcParams params)
 			if (_game_mode != GameMode::Menu && _settings_client.gui.show_track_reservation && HasDepotReservation(ti->tile)) {
 				switch (GetRailDepotDirection(ti->tile)) {
 					case DiagDirection::NE:
-						if (!invisible) break;
+						if (!whole_track) break;
 						[[fallthrough]];
 					case DiagDirection::SW:
 						DrawGroundSprite(rti->base_sprites.single_x, PALETTE_CRASH);
 						break;
 					case DiagDirection::NW:
-						if (!invisible) break;
+						if (!whole_track) break;
 						[[fallthrough]];
 					case DiagDirection::SE:
 						DrawGroundSprite(rti->base_sprites.single_y, PALETTE_CRASH);
@@ -5015,11 +5105,8 @@ static void DrawTile_Rail(TileInfo *ti, DrawTileProcParams params)
 		}
 		if (HasRailCatenaryDrawn(GetRailType(ti->tile))) DrawRailCatenary(ti);
 
-		if (!external) {
-			int depot_sprite = GetCustomRailSprite(rti, ti->tile, RailSpriteType::Depot);
-			int relocation = depot_sprite != 0 ? depot_sprite - SPR_RAIL_DEPOT_SE_1 : rti->GetRailtypeSpriteOffset();
-			DrawRailTileSeq(ti, dts, TransparencyOption::Buildings, relocation, 0, pal);
-		}
+		/* The building that would take its place is drawn under the mouse, see DrawRailDepotPlan(). */
+		if (!external && !IsRailDepotPlannedAt(ti->tile)) DrawRailTileSeq(ti, dts, TransparencyOption::Buildings, GetRailDepotPictures(ti->tile), 0, pal);
 	}
 	DrawBridgeMiddle(ti);
 }
@@ -5030,15 +5117,15 @@ static void DrawTile_Rail(TileInfo *ti, DrawTileProcParams params)
  * @param y Y position.
  * @param dir Direction of depot.
  * @param railtype Railtype of depot.
+ * @param design Building of the depot.
  */
-void DrawTrainDepotSprite(int x, int y, DiagDirection dir, RailType railtype)
+void DrawTrainDepotSprite(int x, int y, DiagDirection dir, RailType railtype, DepotDesign design)
 {
 	const DrawTileSprites *dts = &_depot_gfx_table[dir];
 	const RailTypeInfo *rti = GetRailTypeInfo(railtype);
 	SpriteID image = rti->UsesOverlay() ? SPR_FLAT_GRASS_TILE : dts->ground.sprite;
-	uint32_t offset = rti->GetRailtypeSpriteOffset();
 
-	if (image != SPR_FLAT_GRASS_TILE) image += offset;
+	if (image != SPR_FLAT_GRASS_TILE) image += rti->GetRailtypeSpriteOffset();
 	PaletteID palette = GetCompanyPalette(_local_company);
 
 	DrawSprite(image, PAL_NONE, x, y);
@@ -5052,10 +5139,32 @@ void DrawTrainDepotSprite(int x, int y, DiagDirection dir, RailType railtype)
 			default: break;
 		}
 	}
-	int depot_sprite = GetCustomRailSprite(rti, INVALID_TILE, RailSpriteType::Depot);
-	if (depot_sprite != 0) offset = depot_sprite - SPR_RAIL_DEPOT_SE_1;
 
-	DrawRailTileSeqInGUI(x, y, dts, offset, 0, palette);
+	DrawRailTileSeqInGUI(x, y, dts, GetPlannedRailDepotPictures(railtype, design), 0, palette);
+}
+
+/**
+ * Draw the depot that a click would build, on its tile.
+ * @param ti The tile.
+ * @param building The tile at the height at which the building stands.
+ * @param dir The way that its gate faces.
+ * @param railtype Its track.
+ * @param design Its building.
+ * @param through Whether it is one of two that are built back to back.
+ */
+void DrawPlannedTrainDepot(const TileInfo *ti, const TileInfo &building, DiagDirection dir, RailType railtype, DepotDesign design, bool through)
+{
+	const DrawTileSprites &dts = _depot_gfx_table[dir];
+	const RailTypeInfo *rti = GetRailTypeInfo(railtype);
+
+	/* The track that is seen through the gate. */
+	if (dts.ground.sprite != SPR_FLAT_GRASS_TILE && ti->tileh == SLOPE_FLAT) {
+		const SpriteID track = rti->UsesOverlay() ? GetCustomRailSprite(rti, ti->tile, RailSpriteType::Ground) + (DiagDirToAxis(dir) == Axis::X ? RTO_X : RTO_Y) : dts.ground.sprite + rti->GetRailtypeSpriteOffset();
+		DrawSelectionSprite(track, PAL_NONE, ti, 0, FoundationPart::Normal);
+	}
+
+	const TileIndex tile = building.z == GetTileMaxPixelZ(ti->tile) ? ti->tile : INVALID_TILE; // What stands behind one below ground is not looked at.
+	DrawRailTileSeq(&building, &dts, TransparencyOption::Buildings, GetPlannedRailDepotPictures(railtype, design, tile, dir, through), 0, GetCompanyPalette(_local_company));
 }
 
 /** @copydoc GetSlopePixelZProc */
@@ -5793,11 +5902,8 @@ void DrawBuriedTrack(TileInfo *ti, const BuriedTrack &track, TrackBits pieces)
 		 * the surface above the workshop. */
 		if (track.depot_facing >= DiagDirection::End) return;
 		const auto dir = track.depot_facing;
-		const bool invisible = IsInvisibilitySet(TransparencyOption::Buildings);
-		const auto &layout = invisible ? _depot_invisible_gfx_table[dir] : _depot_gfx_table[dir];
-		const int sprite = GetCustomRailSprite(rti, INVALID_TILE, RailSpriteType::Depot);
-		const int relocation = sprite != 0 ? sprite - SPR_RAIL_DEPOT_SE_1 : rti->GetRailtypeSpriteOffset();
-		DrawRailTileSeq(ti, &layout, TransparencyOption::Buildings, relocation, 0, GetCompanyPalette(static_cast<Owner>(track.owner)));
+		const auto &layout = IsTransparencySet(TransparencyOption::Buildings) ? _depot_invisible_gfx_table[dir] : _depot_gfx_table[dir];
+		DrawRailTileSeq(ti, &layout, TransparencyOption::Buildings, GetBuriedRailDepotPictures(track, rt), 0, GetCompanyPalette(static_cast<Owner>(track.owner)));
 		/* On the open side use the regular underground track and PBS overlay. */
 		if (layout.ground.sprite == SPR_FLAT_GRASS_TILE) return;
 		depot = true;

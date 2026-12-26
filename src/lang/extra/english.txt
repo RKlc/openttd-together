@@ -2279,12 +2279,6 @@ STR_ZONING_ONE_WAY_ROAD                                         :One way roads
 STR_ZONING_OFF                                                  :Zoning is off
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Look at the map with this zoning. The key N goes to the next button, and each of them remembers what you choose in the two boxes
 
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Whole building
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Build the depot together with the second half of its building, on the tile behind it
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Depot alone
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Build only the depot, on a single tile, for example to put two of them back to back
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Can't build the second half of the depot here...
-
 STR_STATION_RATING_TOOLTIP_RATING_DETAILS                       :{STRING} Rating Details
 STR_STATION_RATING_TOOLTIP_TOTAL_RATING                         :Total target rating: {LTBLUE}{NUM}%
 

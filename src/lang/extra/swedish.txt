@@ -167,8 +167,3 @@ STR_ZONING_3x3_GRID                                             :3x3-rutnät av 
 STR_ZONING_ONE_WAY_ROAD                                         :Enkelriktade vägar
 STR_ZONING_OFF                                                  :Zoner är avstängda
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Visar kartan med dessa zoner. Tangenten N går till nästa knapp, och var och en minns vad du väljer i de två fälten
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Hel byggnad
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Bygg depån tillsammans med byggnadens andra halva på rutan bakom
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Endast depå
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Bygg endast depån på en enda ruta, till exempel för att ställa två rygg mot rygg
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Kan inte bygga den andra halvan av depån här...

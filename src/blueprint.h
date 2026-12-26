@@ -17,6 +17,7 @@
 
 #include "airport.h"
 #include "bridge.h"
+#include "depot_type.h"
 #include "direction_type.h"
 #include "map_type.h"
 #include "rail_type.h"
@@ -157,6 +158,9 @@ struct BlueprintRailDepot {
 	TileIndexDiffC offset; ///< Tile offset relative to the blueprint origin.
 	DiagDirection dir;     ///< Direction the depot exits to.
 	RailType railtype;     ///< Rail type of the depot.
+	DepotDesign design = DepotDesign::Track;  ///< Building of the depot.
+	TrackBits replaced = TRACK_BIT_NONE;      ///< Undo only: the track that the depot took the place of.
+	RailType replaced_type = INVALID_RAILTYPE; ///< Undo only: the type of this track.
 };
 
 /** A bridge or tunnel; both ends lie within the copied area. */
@@ -446,7 +450,7 @@ void RecordBlueprintUndoRailTrack(TileIndex tile, Track track, RailType railtype
 void RecordBlueprintUndoPortal(TileIndex tile, int16_t level);
 void RecordBlueprintUndoSignal(TileIndex tile, Track track);
 void RecordBlueprintUndoObject(TileIndex tile);
-void RecordBlueprintUndoRailDepot(TileIndex tile, DiagDirection dir, RailType railtype);
+void RecordBlueprintUndoRailDepot(TileIndex tile, DiagDirection dir, RailType railtype, TrackBits replaced = TRACK_BIT_NONE, RailType replaced_type = INVALID_RAILTYPE);
 void RecordBlueprintUndoRoad(TileIndex tile, RoadBits bits, RoadType roadtype);
 void RecordBlueprintUndoRoadDepot(TileIndex tile, DiagDirection dir, RoadType roadtype);
 void RecordBlueprintUndoTunnelBridge(TileIndex tile, TileIndex other_end, bool is_bridge, TransportType transport);

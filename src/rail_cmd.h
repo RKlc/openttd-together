@@ -11,6 +11,7 @@
 #define RAIL_CMD_H
 
 #include "command_type.h"
+#include "depot_type.h"
 #include "track_type.h"
 #include "direction_type.h"
 #include "rail_type.h"
@@ -23,6 +24,15 @@ enum class BuildRailTrackFlags : uint8_t {
 	NoDualRailType        = (1U << 2), ///< Disable dual rail types.
 };
 DECLARE_ENUM_AS_BIT_SET(BuildRailTrackFlags)
+
+/** What an order to build a train depot does besides. */
+enum class BuildRailDepotFlags : uint8_t {
+	None                  = 0,         ///< No flag set.
+	ReplaceTrack          = (1U << 0), ///< Take away the track that the company has there.
+	Through               = (1U << 1), ///< Build a second depot on the tile behind, back to back, so that trains can drive through both.
+	All                   = ReplaceTrack | Through, ///< All flags.
+};
+DECLARE_ENUM_AS_BIT_SET(BuildRailDepotFlags)
 
 enum class BuildSignalFlags : uint8_t {
 	None                   = 0,         ///< No flag set.
@@ -64,7 +74,7 @@ CommandCost ValidateAutoDrag(Trackdir *trackdir, TileIndex start, TileIndex end)
 DEF_CMD_TUPLE(Commands::RemoveRailLong,     CmdRemoveRailroadTrack,                     CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<TileIndex, Track>)
 DEF_CMD_TUPLE(Commands::BuildRail,          CmdBuildSingleRail,          CMD_NO_WATER | CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<RailType, Track, BuildRailTrackFlags>)
 DEF_CMD_TUPLE(Commands::RemoveRail,         CmdRemoveSingleRail,                        CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<Track>)
-DEF_CMD_TUPLE(Commands::BuildRailDepot,     CmdBuildTrainDepot,          CMD_NO_WATER | CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<RailType, DiagDirection>)
+DEF_CMD_TUPLE(Commands::BuildRailDepot,     CmdBuildTrainDepot,          CMD_NO_WATER | CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<RailType, DiagDirection, DepotDesign, BuildRailDepotFlags>)
 DEF_CMD_TUPLE(Commands::BuildExternalRailConnection, CmdBuildExternalRailConnection, CMD_NO_WATER | CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<RailType, DiagDirection>)
 DEF_CMD_TUPLE(Commands::BuildSignal,        CmdBuildSingleSignal,                       CMD_AUTO, CommandType::LandscapeConstruction, BuildSingleSignalCmdData)
 DEF_CMD_TUPLE(Commands::RemoveSignal,       CmdRemoveSingleSignal,                      CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<Track, RemoveSignalFlags>)

@@ -195,7 +195,13 @@ void TestSendAnyCommand()
 			case 1: case 2: { const TileIndex r = rnd(2) == 0 ? own_rail() : t; if (r != INVALID_TILE) sent = Command<Commands::BuildRailLong>::Post(along(r, axis, 3 + rnd(16)), r, rt, axis == Axis::X ? TRACK_X : TRACK_Y, BuildRailTrackFlags::None, false); break; }
 			case 3: case 4: { const TileIndex r = own_rail(); if (r != INVALID_TILE) sent = Command<Commands::BuildRail>::Post(near(r, 1), rt, static_cast<Track>(rnd(6)), BuildRailTrackFlags::None); break; }
 			case 5: sent = Command<Commands::BuildRailStation>::Post(t, rt, axis, 1 + rnd(3), 2 + rnd(6), StationClassID{}, 0, StationID::Invalid(), true); break;
-			case 6: { const TileIndex r = own_rail(); if (r != INVALID_TILE) sent = Command<Commands::BuildRailDepot>::Post(near(r, 1), rt, dir); break; }
+			case 6: { // What a click on a track, or beside one, builds: a depot at its side or at its end, two back to back in its middle.
+				const TileIndex r = own_rail();
+				if (r == INVALID_TILE) break;
+				const RailDepotPlan p = PlanRailDepot(rnd(2) == 0 ? r : near(r, 1), {static_cast<int>(rnd(16)), static_cast<int>(rnd(16))}, {rt, dir, static_cast<DepotDesign>(rnd(to_underlying(DepotDesign::End))), rnd(4) == 0});
+				sent = Command<Commands::BuildRailDepot>::Post(p.tile, p.railtype, p.dir, p.design, p.flags);
+				break;
+			}
 			case 7: case 8: { const TileIndex r = own_rail(); if (r != INVALID_TILE) { TrackBits b = GetTrackBits(r); const Track track = RemoveFirstTrack(&b); sent = Command<Commands::BuildSignalLong>::Post(r, track == TRACK_X ? along(r, Axis::X, 1 + rnd(20)) : track == TRACK_Y ? along(r, Axis::Y, 1 + rnd(20)) : r, track, static_cast<SignalType>(rnd(6)), static_cast<SignalVariant>(rnd(2)), 0, false, SignalDragFlags::Autofill, 2 + rnd(5)); } break; }
 			case 9: { const TileIndex r = own_rail(); if (r != INVALID_TILE) sent = Command<Commands::ConvertRail>::Post(near(r, 4), r, rt, false); break; }
 			case 10: case 11: sent = Command<Commands::BuildBridge>::Post(along(t, axis, 2 + rnd(9)), t, TransportType::Rail, static_cast<BridgeType>(rnd(MAX_BRIDGES)), to_underlying(rt), BuildBridgeFlags::None); break;
@@ -255,7 +261,7 @@ void TestSendAnyCommand()
 	}
 }
 '''
-sub("src/misc.cpp", '#include "safeguards.h"\n', "".join('#include "%s"\n' % h for h in "autoreplace_base.h signs_base.h external_city.h tunnel_base.h cargopacket.h linkgraph/linkgraph.h tracerestrict.h story_base.h roadstop_base.h order_backup.h group.h subsidy_base.h league_base.h industry.h tbtr_template_vehicle.h economy_base.h company_base.h plans_base.h town.h goal_base.h order_base.h object_base.h depot_base.h station_base.h waypoint_base.h train.h roadveh.h ship.h aircraft.h effectvehicle_base.h disaster_vehicle.h debug.h".split()) + "".join('#include "%s"\n' % h for h in "rail_cmd.h road_cmd.h station_cmd.h tunnelbridge_cmd.h terraform_cmd.h landscape_cmd.h tree_cmd.h town_cmd.h vehicle_cmd.h train_cmd.h order_cmd.h timetable_cmd.h autoreplace_cmd.h group_cmd.h tbtr_template_vehicle_cmd.h water_cmd.h waypoint_cmd.h blueprint_cmd.h airport_cmd.h underground_rail.h bridge.h engine_base.h engine_func.h rail.h rail_map.h road_func.h road_map.h road.h depot_map.h station_map.h tunnelbridge_map.h newgrf_station.h newgrf_roadstop.h core/backup_type.hpp".split()).replace("%", "%") + '''#include <map>
+sub("src/misc.cpp", '#include "safeguards.h"\n', "".join('#include "%s"\n' % h for h in "depot_plan.h autoreplace_base.h signs_base.h external_city.h tunnel_base.h cargopacket.h linkgraph/linkgraph.h tracerestrict.h story_base.h roadstop_base.h order_backup.h group.h subsidy_base.h league_base.h industry.h tbtr_template_vehicle.h economy_base.h company_base.h plans_base.h town.h goal_base.h order_base.h object_base.h depot_base.h station_base.h waypoint_base.h train.h roadveh.h ship.h aircraft.h effectvehicle_base.h disaster_vehicle.h debug.h".split()) + "".join('#include "%s"\n' % h for h in "rail_cmd.h road_cmd.h station_cmd.h tunnelbridge_cmd.h terraform_cmd.h landscape_cmd.h tree_cmd.h town_cmd.h vehicle_cmd.h train_cmd.h order_cmd.h timetable_cmd.h autoreplace_cmd.h group_cmd.h tbtr_template_vehicle_cmd.h water_cmd.h waypoint_cmd.h blueprint_cmd.h airport_cmd.h underground_rail.h bridge.h engine_base.h engine_func.h rail.h rail_map.h road_func.h road_map.h road.h depot_map.h station_map.h tunnelbridge_map.h newgrf_station.h newgrf_roadstop.h core/backup_type.hpp".split()).replace("%", "%") + '''#include <map>
 #include "safeguards.h"
 
 template <typename T> static void TestFreshType(const char *name, int byte)

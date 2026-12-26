@@ -123,9 +123,14 @@ enum BuildRailDepotWidgets : WidgetID {
 	WID_BRAD_DEPOT_SE, ///< Build a depot with the entrance in the south east.
 	WID_BRAD_DEPOT_SW, ///< Build a depot with the entrance in the south west.
 	WID_BRAD_DEPOT_NW, ///< Build a depot with the entrance in the north west.
-	WID_BRAD_WHOLE_SEL, ///< Holds the choice between the whole building and the depot alone, for tracks that have one.
-	WID_BRAD_WHOLE, ///< Build the depot together with the second half of its building.
-	WID_BRAD_ALONE, ///< Build the depot alone.
+	WID_BRAD_DESIGN_TRACK, ///< The building that a graphics set has for the track. This and the following ones are in the order of #DepotDesign.
+	WID_BRAD_DESIGN_ORIGINAL, ///< The building of the original game.
+	WID_BRAD_DESIGN_SHED, ///< The old shed.
+	WID_BRAD_DESIGN_HALL, ///< The large hall.
+	WID_BRAD_DESIGN_GREY, ///< The small grey building.
+	WID_BRAD_DESIGN_LAST = WID_BRAD_DESIGN_GREY, ///< The last building.
+	WID_BRAD_DESIGN_SEL, ///< Holds the buildings. Without our pictures there is no choice.
+	WID_BRAD_DESIGN_TRACK_SEL, ///< Holds the building of the track, if it is none of ours.
 };
 
 /** Widgets of the #BuildRailWaypointWindow class. */

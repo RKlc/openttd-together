@@ -12,6 +12,7 @@
 
 #include "command_type.h"
 #include "cargo_type.h"
+#include "depot_type.h"
 #include "direction_type.h"
 #include "station_type.h"
 #include "tilearea_type.h"
@@ -47,7 +48,7 @@ CommandCost FindAdjacentUndergroundStation(TileArea area, int level, CompanyID c
 
 DEF_CMD_TUPLE(Commands::ClearBuriedArea, CmdClearBuriedArea, {}, CommandType::LandscapeConstruction, CmdDataT<TileIndex, int16_t, bool>)
 DEF_CMD_TUPLE(Commands::RemoveBuriedFacility, CmdRemoveBuriedFacility, CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<int16_t, bool, TileIndex, bool, Track>)
-DEF_CMD_TUPLE(Commands::BuildBuriedRailDepot, CmdBuildBuriedRailDepot, CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<int16_t, RailType, DiagDirection>)
+DEF_CMD_TUPLE(Commands::BuildBuriedRailDepot, CmdBuildBuriedRailDepot, CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<int16_t, RailType, DiagDirection, DepotDesign>)
 DEF_CMD_TUPLE(Commands::RemoveBuriedRailDepot, CmdRemoveBuriedRailDepot, CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<int16_t, bool>)
 DEF_CMD_TUPLE(Commands::BuriedFacility, CmdBuriedFacility, CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<TileIndex, int16_t, Axis, StationClassID, uint16_t, RailType, StationID, bool, Track>)
 DEF_CMD_TUPLE   (Commands::BridgePlatform, CmdBridgePlatform, CMD_AUTO, CommandType::LandscapeConstruction, CmdDataT<uint8_t, bool, StationID, bool, StationClassID, uint16_t, uint8_t>)

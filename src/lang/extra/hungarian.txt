@@ -170,8 +170,3 @@ STR_ZONING_3x3_GRID                                             :3x3-as városi 
 STR_ZONING_ONE_WAY_ROAD                                         :Egyirányú utak
 STR_ZONING_OFF                                                  :A zónák ki vannak kapcsolva
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Ezekkel a zónákkal mutatja a térképet. Az N billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Teljes épület
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}A járműtelepet az épület másik felével együtt építi meg, a mögötte lévő mezőn
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Csak a járműtelep
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Csak a járműtelepet építi meg egyetlen mezőn, például ha kettőt szeretnél egymásnak háttal állítani
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Ide nem építheted meg a járműtelep másik felét...

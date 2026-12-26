@@ -8685,11 +8685,11 @@ TEST_CASE_METHOD(AutomaticYieldFixture, "Native workshop identities are layer sp
 		const auto bits = static_cast<uint8_t>(TrackToTrackBits(DiagDirToDiagTrack(dir)));
 		_buried_tracks.emplace(std::pair{level, tile}, BuriedTrack{tile, level, label, bits, _current_company.base()});
 		const auto before = Depot::GetNumItems();
-		const auto preview = CmdBuildBuriedRailDepot({}, tile, level, RAILTYPE_RAIL, dir);
+		const auto preview = CmdBuildBuriedRailDepot({}, tile, level, RAILTYPE_RAIL, dir, DepotDesign::Track);
 		REQUIRE(preview.Succeeded());
 		CHECK(Depot::GetNumItems() == before);
 		CHECK_FALSE(ResolveRailDepotIdentity(tile, level).has_value());
-		const auto built = CmdBuildBuriedRailDepot(DoCommandFlag::Execute, tile, level, RAILTYPE_RAIL, dir);
+		const auto built = CmdBuildBuriedRailDepot(DoCommandFlag::Execute, tile, level, RAILTYPE_RAIL, dir, DepotDesign::Track);
 		REQUIRE(built.Succeeded());
 		CHECK(built.GetCost() == preview.GetCost());
 		const auto *d = FindBuriedRailDepot(tile, level);
@@ -8713,8 +8713,8 @@ TEST_CASE_METHOD(AutomaticYieldFixture, "Native workshop identities are layer sp
 	}
 	CHECK(Depot::GetNumItems() == 5);
 	CHECK(ValidateBuriedRailDepots());
-	CHECK(CmdBuildBuriedRailDepot({}, tile, INT16_MIN, RAILTYPE_RAIL, DiagDirection::SW).Failed());
-	CHECK(CmdBuildBuriedRailDepot({}, tile, -2, RAILTYPE_RAIL, DiagDirection::Invalid).Failed());
+	CHECK(CmdBuildBuriedRailDepot({}, tile, INT16_MIN, RAILTYPE_RAIL, DiagDirection::SW, DepotDesign::Track).Failed());
+	CHECK(CmdBuildBuriedRailDepot({}, tile, -2, RAILTYPE_RAIL, DiagDirection::Invalid, DepotDesign::Track).Failed());
 	const auto removed = FindBuriedRailDepot(tile, -2)->index;
 	const auto adjacent = FindBuriedRailDepot(tile, -1)->index;
 	/* A vehicle window sends a temporary order. Neither a stale layer nor

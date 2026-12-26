@@ -11,6 +11,7 @@
 #define DEPOT_BASE_H
 
 #include "depot_map.h"
+#include "depot_type.h"
 #include "external_city_type.h"
 #include "vehicle_type.h"
 #include "core/pool_type.hpp"
@@ -32,6 +33,7 @@ struct Depot : DepotPool::PoolItem<&_depot_pool> {
 	CalTime::Date build_date{}; ///< Date of construction
 	int16_t buried_level = INT16_MIN; ///< Surface unless explicitly attached to a buried workshop.
 	bool IsBuried() const { return this->buried_level != INT16_MIN; }
+	DepotDesign design = DepotDesign::Track; ///< The building of a train depot.
 	bool is_external_connection = false; ///< External portal: draw its rail, without a depot building.
 	ExternalCityID external_city = ExternalCityID::Invalid(); ///< Legacy v3 load input; runtime destinations are resolved from boundary regions.
 

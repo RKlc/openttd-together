@@ -15,6 +15,7 @@
 #include "../void_map.h"
 #include "../signs_base.h"
 #include "../depot_base.h"
+#include "../depot_design.h"
 #include "../buried_rail_depot.h"
 #include "../external_city.h"
 #include "../tunnel_base.h"
@@ -5189,6 +5190,7 @@ bool AfterLoadGame()
 	InitializeRoadGUI(); // "
 	if (SlXvIsFeaturePresent(XSLFI_EXTERNAL_CONNECTIONS, 3, 3)) MigrateExternalCityBoundaries();
 	for (Depot *portal : Depot::Iterate()) portal->external_city = ExternalCityID::Invalid();
+	SetDepotDesignsOfOldGame();
 	if (!ValidateExternalBoundaries()) SlErrorCorrupt("Invalid external city boundary regions");
 	if (!ValidateBuriedRailDepots() || !ValidateBuriedRoadDepots()) SlErrorCorrupt("Invalid buried depot");
 	/* Older builds used the company-deletion sentinel for unowned cities.

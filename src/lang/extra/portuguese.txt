@@ -172,8 +172,3 @@ STR_ZONING_3x3_GRID                                             :Grelha de estra
 STR_ZONING_ONE_WAY_ROAD                                         :Estradas de sentido único
 STR_ZONING_OFF                                                  :As zonas estão desligadas
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra o mapa com estas zonas. A tecla N passa ao botão seguinte, e cada um recorda o que escolhe nas duas listas
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Edifício inteiro
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Construir o depósito com a segunda metade do seu edifício, no quadrado atrás dele
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Só o depósito
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Construir só o depósito, num único quadrado, por exemplo para colocar dois de costas um para o outro
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Não é possível construir aqui a segunda metade do depósito...

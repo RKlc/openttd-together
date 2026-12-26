@@ -163,8 +163,3 @@ STR_ZONING_3x3_GRID                                             :Miesto kelių t
 STR_ZONING_ONE_WAY_ROAD                                         :Vienos krypties keliai
 STR_ZONING_OFF                                                  :Zonos išjungtos
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Rodo žemėlapį su šiomis zonomis. Klavišas N pereina prie kito mygtuko, ir kiekvienas atsimena, ką pasirenkate abiejuose laukuose
-STR_BUILD_DEPOT_WHOLE_BUILDING                                  :{BLACK}Visas pastatas
-STR_BUILD_DEPOT_WHOLE_BUILDING_TOOLTIP                          :{BLACK}Statyti depą kartu su antrąja pastato puse ant langelio už jo
-STR_BUILD_DEPOT_ALONE                                           :{BLACK}Tik depas
-STR_BUILD_DEPOT_ALONE_TOOLTIP                                   :{BLACK}Statyti tik depą viename langelyje, pavyzdžiui, kad du stovėtų nugaromis vienas į kitą
-STR_ERROR_CAN_T_BUILD_SECOND_DEPOT_HALF                         :Čia negalima statyti antrosios depo pusės...

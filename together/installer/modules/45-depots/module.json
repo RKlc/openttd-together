@@ -1,9 +1,23 @@
 {
  "name": "Train depots",
- "version": "1.0, ours",
- "what": "the closed end of the large hall for trains, for a gate that faces away from you",
- "licence": "Put together out of the pictures of CZTR Rails 2.2.4 by the CZTR Team, which is under Creative Commons BY-SA 3.0, and so is this file.",
+ "version": "2.0, ours",
+ "what": "four buildings for train depots, each complete on one square and as a long one with a gate at each end",
+ "licence": "The depot of the original game is out of OpenGFX2 High Def, under the GNU General Public License, version 2. The other three are put together out of the pictures of CZTR Rails 2.2.4 by the CZTR Team, which is under Creative Commons BY-SA 3.0, and so are these two files.",
  "files": [
+  {
+   "id": "depots-original",
+   "name": "Train depot of the original game",
+   "file": "OpenGFX2_depots.grf",
+   "to": "baseset",
+   "what": "the brick depot of the original game, alone and as a long building"
+  },
+  {
+   "id": "depots-cztr",
+   "name": "Train depots of the CZTR tracks",
+   "file": "CZTR_Rails_depots.grf",
+   "to": "baseset",
+   "what": "the old shed, the large hall and the grey depot, complete on one square"
+  },
   {
    "id": "hall-end",
    "name": "End of the hall for trains",
