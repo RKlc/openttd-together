@@ -6,7 +6,7 @@
  */
 
 /**
- * @file loading_screen.cpp What a player sees from the start of the program until the main menu is there: the sign, a word and a bar on black, and the pointer with the hourglass.
+ * @file loading_screen.cpp What a player sees from the start of the program until the main menu, or the game that it was started with, is there: the sign, a word and a bar on black, and the pointer with the hourglass.
  *
  * It is not a window. While the world behind the main menu is loaded there are no windows, or they show a world that is only half there. So as long as the loading screen
  * is shown, it is the only thing that is drawn, and mouse and keys reach nothing.

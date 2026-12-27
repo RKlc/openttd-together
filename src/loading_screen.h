@@ -5,7 +5,7 @@
  * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
  */
 
-/** @file loading_screen.h What a player sees from the start of the program until the main menu is there. */
+/** @file loading_screen.h What a player sees from the start of the program until the main menu, or the game that it was started with, is there. */
 
 #ifndef LOADING_SCREEN_H
 #define LOADING_SCREEN_H
@@ -15,7 +15,7 @@ enum class LoadingWork : uint8_t {
 	Search, ///< The graphics sets are searched.
 	Read,   ///< The files of those that are needed are read for the first time. After the computer was switched on, this takes nearly all of the time.
 	Apply,  ///< They are read once more and put to work.
-	World,  ///< The world behind the main menu is loaded.
+	World,  ///< The world behind the main menu is loaded, or that of the game.
 	End,    ///< End marker.
 };
 

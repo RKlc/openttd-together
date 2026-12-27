@@ -1392,9 +1392,6 @@ void SwitchToMode(SwitchMode new_mode)
 			"a new game on a heightmap", "a heightmap in the editor", "the same heightmap again", "a game of somebody else"};
 	SessionLog(fmt::format("the program goes to: {}", to_underlying(new_mode) < std::size(names) ? names[to_underlying(new_mode)] : "?"));
 
-	/* The world behind the main menu is not needed any more, and what comes now shows by itself how far it is. */
-	if (new_mode != SwitchMode::Menu) EndLoadingScreen();
-
 	/* If we are saving something, the network stays in its current state */
 	if (new_mode != SwitchMode::SaveGame) {
 		/* If the network is active, make it not-active */
@@ -1582,6 +1579,10 @@ void SwitchToMode(SwitchMode new_mode)
 
 		default: NOT_REACHED();
 	}
+
+	/* If the program was started with a saved game, a player has seen until now how far that is. */
+	SetLoadingProgress(LoadingWork::World, 1, 1);
+	EndLoadingScreen();
 
 	SmallMapWindow::RebuildColourIndexIfNecessary();
 }

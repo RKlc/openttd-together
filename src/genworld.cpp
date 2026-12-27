@@ -16,6 +16,7 @@
 #include "genworld.h"
 #include "external_city.h"
 #include "gfxinit.h"
+#include "loading_screen.h"
 #include "window_func.h"
 #include "network/network.h"
 #include "heightmap.h"
@@ -375,6 +376,7 @@ void GenerateWorld(GenWorldMode mode, uint size_x, uint size_y, bool reset_setti
 	CloseAllNonVitalWindows();
 	HideVitalWindows();
 
+	if (_game_mode != GameMode::Menu) EndLoadingScreen(); // The program was started straight into a new world, which shows by itself how far it is.
 	ShowGenerateWorldProgress();
 
 	/* Centre the view on the map */
