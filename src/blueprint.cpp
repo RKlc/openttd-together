@@ -3399,6 +3399,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
  */
 static void UndoRemoveRoadBits(BlueprintCommandState &state, DoCommandFlags flags, TileIndex tile, RoadBits bits, RoadType roadtype)
 {
+	bits &= GetAnyRoadBits(tile, GetRoadTramType(roadtype)); // What has been demolished since is not there any more.
 	for (Axis axis : {Axis::X, Axis::Y}) {
 		bool has_north = (bits & (axis == Axis::X ? ROAD_NE : ROAD_NW)) != ROAD_NONE;
 		bool has_south = (bits & (axis == Axis::X ? ROAD_SW : ROAD_SE)) != ROAD_NONE;
