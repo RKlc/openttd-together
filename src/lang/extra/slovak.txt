@@ -92,14 +92,8 @@ STR_CONFIG_SETTING_RUNNING_COSTS_IN_DEPOT_HELPTEXT              :Náklady na úd
 STR_CONFIG_SETTING_RUNNING_COSTS_WHEN_STOPPED                   :Náklady na stojace vozidlá: {STRING}
 STR_CONFIG_SETTING_RUNNING_COSTS_WHEN_STOPPED_HELPTEXT          :Náklady na údržbu a prevádzku vozidiel, ktoré stoja mimo depa
 
-STR_CONFIG_SETTING_MONEY_CHEAT_MULTIPLAYER                      :Cheat na peniaze aj pre hráčov v sieti: {STRING}
-STR_CONFIG_SETTING_MONEY_CHEAT_MULTIPLAYER_HELPTEXT             :Ak je zapnuté, cheat na peniaze môžu použiť aj hráči, ktorí nie sú správcami. V hre jedného hráča a pre správcu servera je dostupný vždy.
 
-STR_CONFIG_SETTING_RENAME_TOWNS_MULTIPLAYER                     :Hráči v sieti môžu premenovať mestá: {STRING}
-STR_CONFIG_SETTING_RENAME_TOWNS_MULTIPLAYER_HELPTEXT            :Ak je zapnuté, mestá môžu premenovať aj hráči, ktorí nie sú správcami ani divákmi. V hre jedného hráča a správcovi servera je to dostupné vždy.
 
-STR_CONFIG_SETTING_OVERRIDE_TOWN_SETTINGS_MULTIPLAYER           :Hráči v sieti môžu meniť pravidlá miest: {STRING}
-STR_CONFIG_SETTING_OVERRIDE_TOWN_SETTINGS_MULTIPLAYER_HELPTEXT  :Ak je zapnuté, pravidlá jednotlivých miest môžu meniť aj hráči, ktorí nie sú správcami ani divákmi. V hre jedného hráča a správcovi servera je to dostupné vždy.
 
 STR_CONFIG_SETTING_CATCHMENT_INCREASE                           :Väčšie pokrytie staníc: {STRING}
 STR_CONFIG_SETTING_CATCHMENT_INCREASE_HELPTEXT                  :O koľko políčok sa zväčší polomer pokrytia staníc
@@ -113,43 +107,24 @@ STR_CONFIG_SETTING_STATION_RATING_SIZE_CARGO_AMOUNT_HELPTEXT    :Ak je zapnuté,
 STR_CONFIG_SETTING_CARGO_DELIVERY_MODE                          :Rozdeľovanie dodaného nákladu: {STRING}
 STR_CONFIG_SETTING_CARGO_DELIVERY_MODE_HELPTEXT                 :Ako sa náklad dodaný na stanicu delí medzi podniky v jej pokrytí.{}Pôvodný spôsob dá všetko najbližšiemu podniku (meria sa od nápisu stanice).{}Rovnomerný rozdelí náklad všetkým podnikom v pokrytí, ktoré ho prijímajú.
 
-STR_CONFIG_SETTING_TRAIN_BRAKING_MODEL                          :Brzdenie vlakov: {STRING}
-STR_CONFIG_SETTING_TRAIN_BRAKING_MODEL_HELPTEXT                 :Model brzdenia vlakov. Pri pôvodnom vlaky zastavia okamžite. Pri realistickom majú brzdnú dráhu, podľa nej si rezervujú trať a hneď zastaviť nevedia.{}{}Realistický model výrazne mení návestidlá a plánovanie koľají, preto nie je pre začiatočníkov. Vstupné a obojsmerné návestidlá nie sú povolené a všetko sa riadi rezerváciou trasy.
 
-STR_CONFIG_SETTING_REALISTIC_BRAKING_ASPECT_LIMITED             :Realistické brzdenie obmedzené znakom návestidla: {STRING}
-STR_CONFIG_SETTING_REALISTIC_BRAKING_ASPECT_LIMITED_HELPTEXT    :Pri realistickom brzdení sa výhľad vlakov obmedzí na znak návestidla (nedá sa rezervovať neobmedzený počet návestidiel).{}Potrebuje NewGRF s viacznakovými návestidlami.{}{}Odborné nastavenie, ktoré hru zrejme sťaží a vyžaduje premyslieť typy a umiestnenie návestidiel.
 
-STR_CONFIG_SETTING_LIMIT_TRAIN_ACCELERATION                     :Obmedziť zrýchlenie vlakov: {STRING}
-STR_CONFIG_SETTING_LIMIT_TRAIN_ACCELERATION_HELPTEXT            :Pri realistickom brzdení obmedzí aj najväčšie zrýchlenie vlakov, aby cestujúcim nevylial nápoje príliš rýchly rozjazd.
 
-STR_CONFIG_SETTING_TRAIN_ACC_BRAKING_PERCENT                    :Mierka zrýchlenia a brzdenia vlakov: {STRING}
-STR_CONFIG_SETTING_TRAIN_ACC_BRAKING_PERCENT_HELPTEXT           :O koľko percent sa upraví zrýchlenie a brzdenie vlakov.{}{}Najväčšia rýchlosť sa nemení.
 
-STR_CONFIG_SETTING_TRACK_EDIT_IGNORE_REALISTIC_BRAKING          :Úpravy tratí neberú ohľad na realistické brzdenie: {STRING}
-STR_CONFIG_SETTING_TRACK_EDIT_IGNORE_REALISTIC_BRAKING_HELPTEXT :Ak je zapnuté, neplatia obmedzenia na úpravu a odstraňovanie rezervácií idúcich vlakov. Brzdenie potom môže vyzerať nerealisticky.
 
-STR_CONFIG_SETTING_THROUGH_LOAD_SPEED_LIMIT                     :Najväčšia rýchlosť pri priebežnom nakladaní: {STRING}
-STR_CONFIG_SETTING_THROUGH_LOAD_SPEED_LIMIT_HELPTEXT            :Najväčšia dovolená rýchlosť vlaku pri priebežnom nakladaní na stanici
 
-STR_CONFIG_SETTING_RAIL_DEPOT_SPEED_LIMIT                       :Najväčšia rýchlosť v depe: {STRING}
-STR_CONFIG_SETTING_RAIL_DEPOT_SPEED_LIMIT_HELPTEXT              :Najväčšia dovolená rýchlosť vlaku pri vchádzaní do depa a odchode z neho
 
 STR_CONFIG_SETTING_NON_LEADING_ENGINES_KEEP_NAME                :Nevedúce lokomotívy si nechajú vlastné názvy: {STRING}
 STR_CONFIG_SETTING_NON_LEADING_ENGINES_KEEP_NAME_HELPTEXT       :Či si lokomotíva s vlastným názvom názov nechá, keď sa presunie na iné ako prvé miesto v súprave
 
 STR_CONFIG_SETTING_BACK_ONE_WAY_PBS_SAFE_WAITING                :Hľadať trasu až po rub jednosmerných návestidiel: {STRING}
-STR_CONFIG_SETTING_BACK_ONE_WAY_PBS_SAFE_WAITING_HELPTEXT       :Ak je zapnuté, vlak môže hľadať trasu až po zadnú stranu jednosmerného trasového návestidla.
 
 STR_CONFIG_SETTING_INFLATION_FIXED_DATES                        :Inflácia od 1920 do 2090: {STRING}
 STR_CONFIG_SETTING_INFLATION_FIXED_DATES_HELPTEXT               :Ak je zapnuté, inflácia platí vždy od 1920 do 2090 bez ohľadu na začiatok hry (model od OpenTTD 1.11).{}Ak je vypnuté, platí 170 rokov od začiatku hry (model do OpenTTD 1.10).
 
 STR_CONFIG_SETTING_IMPROVED_BREAKDOWNS                          :Vylepšené poruchy: {STRING}
 
-STR_CONFIG_SETTING_MAX_RELIABILITY_FLOOR                        :Spodná hranica najvyššej spoľahlivosti: {STRING}
-STR_CONFIG_SETTING_MAX_RELIABILITY_FLOOR_HELPTEXT               :Pri uvedení vozidla sa mu náhodne určí najvyššia spoľahlivosť medzi touto hodnotou a 100 %.{}{}Vysoká hodnota: všetky vozidlá budú spoľahlivé.{}Nízka hodnota: väčšia úloha náhody (na vlastné riziko).{}{}Najvyššiu spoľahlivosť vozidlo dosiahne až po úvodnom období a na konci životnosti opäť klesá.{}{}V rozohranej hre môže byť na prejavenie zmeny potrebný príkaz resetengines.{}{}Pôvodne sa hodnota volila medzi 75 % a 100 %.
 
-STR_CONFIG_SETTING_RELIABILITY_SPEED                            :Rýchlosť poklesu spoľahlivosti: {STRING}
-STR_CONFIG_SETTING_RELIABILITY_SPEED_HELPTEXT                   :Ako rýchlo klesá spoľahlivosť vozidla.{}Vyššia hodnota = rýchlejší pokles.
 
 STR_CONFIG_SETTING_SHIP_COLLISION_AVOIDANCE                     :Lode sa vyhýbajú zrážkam: {STRING}
 STR_CONFIG_SETTING_SHIP_COLLISION_AVOIDANCE_HELPTEXT            :Ak je zapnuté, lode sa snažia neprechádzať cez seba. Najlepšie to funguje so zakázanými 90° zákrutami.
@@ -185,15 +160,9 @@ STR_CONFIG_SETTING_WARN_NO_DEPOT_ORDER                          :Upozorniť na v
 STR_CONFIG_SETTING_WARN_NO_DEPOT_ORDER_HELPTEXT                 :Ak je zapnutá aj kontrola príkazov, príde správa, keď vlak, cestné vozidlo alebo loď nemá v rozpise depo
 STR_CONFIG_SETTING_WARN_NO_DEPOT_ORDER_IF_BREAKDOWNS_ON         :Ak sú zapnuté poruchy
 
-STR_CONFIG_SETTING_NO_EXPIRE_VEHICLES_AFTER                     :Vozidlá nezanikajú po roku: {STRING}
-STR_CONFIG_SETTING_NO_EXPIRE_VEHICLES_AFTER_HELPTEXT            :Vozidlá, ktoré by po tomto roku zanikli, zostanú dostupné navždy.{}Po dosiahnutí tohto roku sa zastaví aj pokles spoľahlivosti
 
-STR_CONFIG_SETTING_NO_EXPIRE_VEHICLES_AFTER_ZERO                :Vypnuté
 
-STR_CONFIG_SETTING_NO_INTRODUCE_VEHICLES_AFTER                  :Žiadne nové vozidlá po roku: {STRING}
-STR_CONFIG_SETTING_NO_INTRODUCE_VEHICLES_AFTER_HELPTEXT         :Vozidlá, ktoré by prišli v tomto roku alebo neskôr, sa nikdy neobjavia
 
-STR_CONFIG_SETTING_NO_INTRODUCE_VEHICLES_AFTER_ZERO             :Vypnuté
 
 STR_CONFIG_SETTING_SHOW_WAGON_INTRO_YEAR                        :Rok uvedenia vagónov v okne nákupu: {STRING}
 STR_CONFIG_SETTING_SHOW_WAGON_INTRO_YEAR_HELPTEXT               :Pridá do okna nákupu riadok s rokom uvedenia vagónov.
@@ -204,8 +173,6 @@ STR_CONFIG_SETTING_SHOW_TRAIN_LENGTH_IN_DETAILS_HELPTEXT        :Zobrazí dĺžk
 STR_CONFIG_SETTING_SHOW_VEHICLE_GROUP_IN_DETAILS                :Skupina vozidla v detailoch: {STRING}
 STR_CONFIG_SETTING_SHOW_VEHICLE_GROUP_IN_DETAILS_HELPTEXT       :Zobrazí názov skupiny v okne detailov vozidla
 
-STR_CONFIG_SETTING_SHOW_TRAIN_WEIGHT_RATIOS_IN_DETAILS          :Pomery hmotnosti vlaku v detailoch: {STRING}
-STR_CONFIG_SETTING_SHOW_TRAIN_WEIGHT_RATIOS_IN_DETAILS_HELPTEXT :Zobrazí pomery k hmotnosti vlaku v okne detailov vozidla
 
 STR_CONFIG_SETTING_SHOW_RESTRICTED_SIG_RECOLOUR                 :Návestidlá s obmedzením na modrom stožiari: {STRING}
 STR_CONFIG_SETTING_SHOW_RESTRICTED_SIG_RECOLOUR_HELPTEXT        :Elektrické návestidlá s obmedzením trasy majú pri predvolenej grafike modrý stožiar, aby sa dali ľahko rozoznať. Grafiky z NewGRF sa to netýka.
@@ -218,17 +185,9 @@ STR_CONFIG_SETTING_SHOW_ALL_SIG_RESTRICTED_RECOLOUR             :Len pre návest
 STR_CONFIG_SETTING_SHOW_NOENTRYSIG_FEATURES                     :Funkcia zákazového návestidla: {STRING}
 STR_CONFIG_SETTING_SHOW_NOENTRYSIG_FEATURES_HELPTEXT            :Ak je vypnuté, tlačidlá na stavbu a nastavenie zákazových návestidiel sa nezobrazujú, ostatní hráči ich však môžu používať.
 
-STR_CONFIG_SETTING_SHOW_ADV_LOADING_MODE_FEATURES               :Pokročilé spôsoby nakladania: {STRING}
-STR_CONFIG_SETTING_SHOW_ADV_LOADING_MODE_FEATURES_HELPTEXT      :Zobrazí pokročilé spôsoby nakladania (priebežné nakladanie/vykládka, smer cestných vozidiel). Ak je vypnuté, niektoré sa nezobrazujú, ostatní hráči ich však môžu používať.
 
-STR_CONFIG_SETTING_DISABLE_TOP_VEH_LIST_MASS_ACTIONS            :Vypnúť hromadné tlačidlá v hlavných zoznamoch vozidiel: {STRING}
-STR_CONFIG_SETTING_DISABLE_TOP_VEH_LIST_MASS_ACTIONS_HELPTEXT   :Vypne tlačidlá depo/servis a štart/stop v zoznamoch všetkých a nezaradených vozidiel, aby omylné stlačenie nenarobilo škodu.
 
-STR_CONFIG_SETTING_SHOW_DEPOT_SELL_GUI                          :Funkcia „do depa a predať“: {STRING}
-STR_CONFIG_SETTING_SHOW_DEPOT_SELL_GUI_HELPTEXT                 :Poslať vozidlo do depa/hangára a po príchode predať. Ak je zapnuté, Ctrl+klik na tlačidlo do depa v okne vozidla mení režim príkazu na depo.
 
-STR_CONFIG_SETTING_OPEN_VEHICLE_GUI_CLONE_SHARE                 :Otvoriť okno nového vozidla pri klonovaní so zdieľaním: {STRING}
-STR_CONFIG_SETTING_OPEN_VEHICLE_GUI_CLONE_SHARE_HELPTEXT        :Ak je zapnuté, po naklonovaní vozidla so zdieľanými príkazmi z okna depa sa otvorí okno nového vozidla.
 
 STR_CONFIG_SETTING_VEHICLE_NAMES                                :Názvy vozidiel: {STRING}
 STR_CONFIG_SETTING_VEHICLE_NAMES_HELPTEXT                       :Spôsob pomenovania vozidiel. Netýka sa vozidiel s vlastným názvom.
@@ -294,11 +253,7 @@ STR_CONFIG_SETTING_SHOW_TOWN_GROWTH_STATUS_HELPTEXT             :Zoznam miest uk
 STR_CONFIG_SHOW_VEHICLE_RUNNING_COSTS_CALENDAR_YEAR             :Prevádzkové náklady za kalendárny rok/obdobie: {STRING}
 STR_CONFIG_SHOW_VEHICLE_RUNNING_COSTS_CALENDAR_YEAR_HELPTEXT    :Pri spomalenej ekonomike ukazuje prevádzkové náklady za kalendárny rok (alebo obdobie pri skutočnom čase) namiesto pôvodného roka.
 
-STR_CONFIG_SETTING_ADV_SIG_BRIDGE_TUN_MODES                     :Pokročilé režimy návestidiel na mostoch a v tuneloch: {STRING}
-STR_CONFIG_SETTING_ADV_SIG_BRIDGE_TUN_MODES_HELPTEXT            :Povolí pokročilé režimy návestidiel na mostoch a v tuneloch. Ak je vypnuté, mosty a tunely sa do nich nedajú prepnúť; iní hráči si to však môžu zapnúť.
 
-STR_CONFIG_SETTING_SORT_TRACK_TYPES_BY_SPEED                    :Zoradiť typy tratí podľa rýchlosti: {STRING}
-STR_CONFIG_SETTING_SORT_TRACK_TYPES_BY_SPEED_HELPTEXT           :Zoradí typy tratí podľa kompatibility a rýchlosti namiesto predvoleného poradia.
 
 STR_CONFIG_SETTING_SHOW_RAIL_ROAD_COST_DROPDOWN                 :Ceny typov tratí a ciest v ponukách: {STRING}
 STR_CONFIG_SETTING_SHOW_RAIL_ROAD_COST_DROPDOWN_HELPTEXT        :V ponukách stavby ukáže cenu typu trate a cesty za políčko.
@@ -306,8 +261,6 @@ STR_CONFIG_SETTING_SHOW_RAIL_ROAD_COST_DROPDOWN_HELPTEXT        :V ponukách sta
 STR_CONFIG_SETTING_ALWAYS_SHOW_BRIDGE_MIDDLE_SIGNALS            :Návestidlá uprostred mosta vždy viditeľné: {STRING}
 STR_CONFIG_SETTING_ALWAYS_SHOW_BRIDGE_MIDDLE_SIGNALS_HELPTEXT   :Ak je zapnuté, návestidlá uprostred mosta vidno aj pri priehľadnom alebo neviditeľnom moste.
 
-STR_CONFIG_SETTING_MAX_SIGNAL_EVALUATIONS                       :Najviac zmien programovateľných vstupných návestidiel naraz: {STRING}
-STR_CONFIG_SETTING_MAX_SIGNAL_EVALUATIONS_HELPTEXT              :Koľko zmien programovateľných vstupných návestidiel je dovolených naraz
 
 STR_CONFIG_SETTING_RAINFORESTLINE_HEIGHT                        :Výška hranice dažďového pralesa: {STRING}
 STR_CONFIG_SETTING_RAINFORESTLINE_HEIGHT_HELPTEXT               :Od akej výšky začína v subtrópoch dažďový prales. Ovplyvňuje aj vznik priemyslu a podmienky rastu miest
@@ -317,11 +270,7 @@ STR_CONFIG_SETTING_CLIMATE_THRESHOLD_MODE_HELPTEXT              :Či sa snežná
 STR_CONFIG_SETTING_CLIMATE_THRESHOLD_COVERAGE                   :Pokrytie
 STR_CONFIG_SETTING_CLIMATE_THRESHOLD_MANUAL                     :Ručne
 
-STR_CONFIG_SETTING_RIVER_MIN_LENGTH                             :Najmenšia dĺžka rieky: {STRING}
-STR_CONFIG_SETTING_RIVER_MIN_LENGTH_HELPTEXT                    :Najmenšia dĺžka riek. Ovplyvňuje aj vznik jazier.
 
-STR_CONFIG_SETTING_RIVER_ROUTE_RANDOM                           :Kľukatosť riek: {STRING}
-STR_CONFIG_SETTING_RIVER_ROUTE_RANDOM_HELPTEXT                  :Ako náhodná môže byť trasa rieky.
 
 STR_CONFIG_SETTING_RIVER_TROPICS_WIDTH                          :Šírka tropického pásu okolo riek: {STRING}
 STR_CONFIG_SETTING_RIVER_TROPICS_WIDTH_HELPTEXT                 :Šírka tropickej zóny okolo riek v subtrópoch.{}Ide o celkovú šírku na oboch brehoch.
@@ -337,16 +286,9 @@ STR_CONFIG_SETTING_COAST_TROPICS_WIDTH_MEDIUM                   :Stredná
 STR_CONFIG_SETTING_COAST_TROPICS_WIDTH_LARGE                    :Veľká
 STR_CONFIG_SETTING_COAST_TROPICS_WIDTH_EXTRALARGE               :Obrovská
 
-STR_CONFIG_SETTING_LAKE_SIZE                                    :Veľkosť jazier: {STRING}
-STR_CONFIG_SETTING_LAKE_SIZE_HELPTEXT                           :Veľkosť jazier, ktoré vznikajú pri riekach.
 
-STR_CONFIG_SETTING_LAKE_SIZE_ZERO                               :Bez jazier
 
-STR_CONFIG_SETTING_LAKES_ALLOWED_IN_DESERTS                     :Jazerá a rieky aj v subtropickej púšti: {STRING}
-STR_CONFIG_SETTING_LAKES_ALLOWED_IN_DESERTS_HELPTEXT            :Či môžu jazerá a rieky vznikať v púšti.
 
-STR_CONFIG_SETTING_WETLANDS_PERCENTAGE                          :Podiel mokradí: {STRING}
-STR_CONFIG_SETTING_WETLANDS_PERCENTAGE_HELPTEXT                 :Koľko percent jazier vznikne ako mokrade.
 
 STR_CONFIG_SETTING_ROCKS_AMOUNT                                 :Veľkosť skalnatých plôch: {STRING}
 STR_CONFIG_SETTING_ROCKS_AMOUNT_HELPTEXT                        :Veľkosť skalnatých plôch. Vysoké hodnoty môžu pokryť veľkú časť mapy.
@@ -354,8 +296,6 @@ STR_CONFIG_SETTING_ROCKS_AMOUNT_HELPTEXT                        :Veľkosť skaln
 STR_CONFIG_SETTING_HEIGHT_ROCKS                                 :Skalnaté plochy rastú s výškou: {STRING}
 STR_CONFIG_SETTING_HEIGHT_ROCKS_HELPTEXT                        :Ako veľmi sa skalnaté plochy zväčšujú s výškou. Pripočítava sa k ich veľkosti; najlepšie to funguje pri nízkej veľkosti plôch.
 
-STR_CONFIG_SETTING_NONSTOP_ORDER_ONLY                           :Len príkazy nonstop: {STRING}
-STR_CONFIG_SETTING_NONSTOP_ORDER_ONLY_HELPTEXT                  :Pre vlaky a cestné vozidlá sa dajú vytvoriť len príkazy nonstop
 
 STR_CONFIG_SETTING_SHOW_VEHICLE_ROUTE_MODE                      :Trasa vybraného vozidla na mape: {STRING}
 STR_CONFIG_SETTING_SHOW_VEHICLE_ROUTE_MODE_HELPTEXT             :Keď je okno vozidla aktívne, na mape sa ukážu značky a/alebo čiary medzi miestami z jeho príkazov.{}Režim „len zastávky“ ukazuje iba stanice, kde vozidlo stojí (bez prejazdov, smerových bodov a dep).
@@ -369,8 +309,6 @@ STR_CONFIG_SETTING_SHOW_VEHICLE_ROUTE_STEPS_HELPTEXT            :Keď je okno vo
 STR_CONFIG_SETTING_SHOW_VEHICLE_LIST_COMPANY_COLOUR             :Cudzie vozidlá v zoznamoch označiť farbou spoločnosti: {STRING}
 STR_CONFIG_SETTING_SHOW_VEHICLE_LIST_COMPANY_COLOUR_HELPTEXT    :Vozidlá inej spoločnosti než je majiteľ zoznamu majú farebný štvorček vo farbe svojej spoločnosti.
 
-STR_CONFIG_SETTING_ENABLE_SINGLE_VEH_SHARED_ORDER_GUI           :Okno zdieľaných príkazov aj pre jedno vozidlo: {STRING}
-STR_CONFIG_SETTING_ENABLE_SINGLE_VEH_SHARED_ORDER_GUI_HELPTEXT  :Okno skupiny so zdieľanými príkazmi sa dá použiť aj pre jedno vozidlo bez zdieľania.
 
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_SLOPES                     :Zobraziť svahy: {STRING}
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_SLOPES_HELPTEXT            :Či v režime mapy tieňovať svahy.
@@ -406,26 +344,13 @@ STR_CONFIG_SETTING_VIEWPORT_MAP_ACTION_DBLCLICK_NEW_EXTRA       :Otvoriť ďalš
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE              :Čiary trasy vozidla: {STRING}
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE_HELPTEXT     :Keď je okno vozidla aktívne, medzi miestami z jeho príkazov sa kreslia čiary. (Vetvy podmienených príkazov sú žlté).
 
-STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH                 :Štýl čiar trasy vozidla: {STRING}
-STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_HELPTEXT        :Ako kresliť čiary medzi miestami z príkazov vozidla.
-STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_VALUE           :prerušované po {COMMA} pixel{P i och och}
-STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_DISABLED        :plné čiary
 
-STR_CONFIG_SETTING_VIEWPORT_PLANS_DRAW_ROUTE_DASH               :Štýl čiar náčrtov: {STRING}
-STR_CONFIG_SETTING_VIEWPORT_PLANS_DRAW_ROUTE_DASH_HELPTEXT      :Ako kresliť čiary náčrtov na mape.
 
-STR_CONFIG_SETTING_VIEWPORT_PLANS_SELECTED_MODE                 :Vybrané čiary náčrtu kresliť: {STRING}
-STR_CONFIG_SETTING_VIEWPORT_PLANS_SELECTED_MODE_HELPTEXT        :Ako kresliť práve vybrané čiary náčrtu.
-STR_CONFIG_SETTING_VIEWPORT_PLANS_SELECTED_RED_LINE             :červenou čiarou
 STR_CONFIG_SETTING_VIEWPORT_PLANS_SELECTED_RED_HIGHLIGHT        :červeným zvýraznením
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Automatické ukladanie: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Vyberte interval pre automatické ukladanie hry
-STR_CONFIG_SETTING_AUTOSAVE_REALTIME                            :Interval ukladania v skutočnom čase: {STRING}
-STR_CONFIG_SETTING_AUTOSAVE_REALTIME_HELPTEXT                   :Ak je zapnuté, interval automatického ukladania beží podľa skutočných hodín (počas pauzy sa neukladá, kým v hre niečo nezmeníte).{}Ak je vypnuté, beží podľa herného času.
 
-STR_CONFIG_SETTING_AUTOSAVE_ON_NETWORK_DISCONNECT               :Uložiť hru pri odpojení zo siete: {STRING}
-STR_CONFIG_SETTING_AUTOSAVE_ON_NETWORK_DISCONNECT_HELPTEXT      :Hráči v sieti automaticky uložia hru, keď sa odpoja od servera
 
 STR_CONFIG_SETTING_SAVEGAME_OVERWRITE_CONFIRM                   :Upozorniť pred prepísaním uloženej hry: {STRING}
 STR_CONFIG_SETTING_SAVEGAME_OVERWRITE_CONFIRM_HELPTEXT          :Ak by uloženie hry alebo výškovej mapy prepísalo súbor, vyžiada potvrdenie.
@@ -440,10 +365,6 @@ STR_CONFIG_SETTING_AUTO_TIMETABLE_BY_DEFAULT_HELPTEXT           :Či majú mať 
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION_BY_DEFAULT              :Rozostupy podľa cestovného poriadku predvolene: {STRING}
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION_BY_DEFAULT_HELPTEXT     :Či majú mať nové vozidlá zapnuté udržiavanie rozostupov
 
-STR_CONFIG_SETTING_TIMETABLE_LEFTOVER_TIME                      :Zvyšok času v cestovnom poriadku: {STRING}
-STR_CONFIG_SETTING_TIMETABLE_LEFTOVER_TIME_HELPTEXT             :Pri prepočte tikov na dni/minúty ukázať aj zvyšné tiky alebo sekundy
-STR_CONFIG_SETTING_TIMETABLE_LEFTOVER_TIME_TICKS                :Tiky
-STR_CONFIG_SETTING_TIMETABLE_LEFTOVER_TIME_SECONDS              :Sekundy
 
 STR_CONFIG_SETTING_OVERRIDE_TIME_SETTINGS                       :Vlastné nastavenie času namiesto uloženej hry: {STRING}
 STR_CONFIG_SETTING_OVERRIDE_TIME_SETTINGS_HELPTEXT              :Časy v cestovnom poriadku zobrazovať podľa miestneho nastavenia namiesto nastavenia uloženej hry.
@@ -470,14 +391,8 @@ STR_CONFIG_SETTING_TIMETABLE_START_TEXT_ENTRY_HELPTEXT          :Či sa začiato
 
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION                         :Rozostupy vozidiel podľa cestovného poriadku: {STRING}
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION_HELPTEXT                :Či pri automatickom cestovnom poriadku udržiavať rozostupy vozidiel
-STR_CONFIG_SETTING_TIMETABLE_SEPARATION_RATE                    :Miera vyrovnávania rozostupov: {STRING}
-STR_CONFIG_SETTING_TIMETABLE_SEPARATION_RATE_HELPTEXT           :Akú časť zmeny rozostupov uplatniť v každom kroku
 
-STR_CONFIG_SETTING_TIMETABLE_AUTOFILL_ROUNDING_TICKS            :Zaokrúhliť automaticky vyplnené časy na násobky tikov: {STRING}
-STR_CONFIG_SETTING_TIMETABLE_AUTOFILL_ROUNDING_TICKS_HELPTEXT   :Časy upravované automatikou sa nezaokrúhľujú. Nezmenený deň má 74 tikov.{}Predvolene sa pri minútach berie počet tikov za minútu, inak 74 tikov.
-STR_CONFIG_SETTING_TIMETABLE_AUTOFILL_ROUNDING_TICKS_VALUE      :{COMMA}{NBSP}tik{P "" y ov}
 
-STR_CONFIG_SETTING_TIMETABLE_AUTOFILL_ROUNDING_TICKS_DEFAULT    :Predvolené
 
 STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION          :Predvolená dĺžka nového výpravného rozpisu: {STRING}
 STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION_HELPTEXT :Predvolená dĺžka nových výpravných rozpisov. Štandardne 24 hodín (1440 minút). (Pri dňoch 1 rok).
@@ -510,20 +425,8 @@ STR_CONFIG_SETTING_SHARING_PAYMENT_IN_DEBT                      :Zadlžené spol
 STR_CONFIG_SETTING_SHARING_USED_BY_VEHICLES                     :Nastavenie sa nedá zmeniť, vozidlá používajú zdieľanú infraštruktúru.
 STR_CONFIG_SETTING_SHARING_ORDERS_TO_OTHERS                     :Nastavenie sa nedá zmeniť, vozidlá majú príkazy do cudzích cieľov.
 
-STR_CONFIG_SETTING_TRAIN_SPEED_ADAPTATION                       :Prispôsobovanie rýchlosti vlakov: {STRING}
-STR_CONFIG_SETTING_TRAIN_SPEED_ADAPTATION_HELPTEXT              :Ak je zapnuté, rýchlejšie vlaky pri návestidlách prispôsobujú rýchlosť pomalším vlakom pred nimi.{}Nehodí sa pre každý spôsob návestenia; pre jednotlivé vlaky sa dá vypnúť a zapnúť obmedzeniami trasy.
 
-STR_CONFIG_SETTING_RV_TRANSPORT_CARRIER_PARTS                   :časti dopravcu, ktoré smú viezť vozidlá: {STRING}
-STR_CONFIG_SETTING_RV_TRANSPORT_CARRIER_PARTS_HELPTEXT          :Ktoré časti vlaku, lode alebo lietadla smú brať vozidlá.{}Časť musí mať miesto aj pre hmotnosť vozidla.{}„Každá časť s kapacitou“ povoľuje všetko vrátane osobných vozňov a cisterien.{}„Len časti s nadrozmerným nákladom“ je pre vozne na vozidlá a paluby trajektov, ktoré NewGRF označí ako nadrozmerné; základná hra taký náklad nemá, takže potom nevezie nič.{}„Sypký, nadrozmerný náklad alebo vozidlá“ (predvolené) povoľuje sypký náklad (otvorené a výsypné vozne: uhlie, ruda, obilie, ...), nadrozmerný náklad alebo náklad „Vozidlá“ trajektov a autovozov; osobné, poštové, cisternové a kryté vozne vozidlo nevezmú.{}Vykládky sa to netýka: vozidlo, ktoré už je na palube, neuviazne.
-STR_CONFIG_SETTING_RV_TRANSPORT_CARRIER_PARTS_ANY               :každá časť s kapacitou
-STR_CONFIG_SETTING_RV_TRANSPORT_CARRIER_PARTS_OVERSIZED         :len s nadrozmerným nákladom
-STR_CONFIG_SETTING_RV_TRANSPORT_CARRIER_PARTS_BULK_OVERSIZED_VEHI:sypký, nadrozmerný náklad alebo vozidlá
 STR_CONFIG_SETTING_ROAD_VEHICLE_TRANSPORT                       :Preprava vozidiel
-STR_CONFIG_SETTING_RV_TRANSPORT_UNLOAD_WARN_DAYS                :upozorniť, keď prepravované vozidlo nevyložia: {STRING}
-STR_CONFIG_SETTING_RV_TRANSPORT_UNLOAD_WARN_DAYS_HELPTEXT       :Správa, keď je vozidlo toľkoto dní na palube a nikde ho nevyložili.{}Vozidlo vystúpi len na stanici zo svojho rozpisu; ak sa tam dopravca nedostane (alebo stanica zanikla), zostáva na palube a upozornenie na to poukáže.{}Upozorní raz za jazdu.{}0 upozornenie vypne.
-STR_CONFIG_SETTING_RV_TRANSPORT_UNLOAD_WARN_DAYS_VALUE          :{NUM} {P deň dni dní}
-STR_CONFIG_SETTING_RV_TRANSPORT_ENABLED                         :Preprava vozidiel
-STR_CONFIG_SETTING_RV_TRANSPORT_ENABLED_HELPTEXT                :Povoliť nakladanie vozidiel na vlaky, lode a lietadlá.{}Vypnutie príkazy nemení: nič nové sa nenakladá, čakajúce vozidlá prestanú čakať a pokračujú vlastným rozpisom a naložené sa stále dajú vyložiť v cieli.{}Toto je hlavný vypínač; ktoré časti smú vozidlá brať, je zvláštne nastavenie.
 
 STR_CONFIG_SETTING_SLOW_ROAD_VEHICLES_IN_CURVES                 :Cestné vozidlá spomaľujú v zákrutách: {STRING}
 STR_CONFIG_SETTING_SLOW_ROAD_VEHICLES_IN_CURVES_HELPTEXT        :Ak je zapnuté, cestné vozidlá v zákrutách spomalia. (Len pri realistickom zrýchlení)
@@ -1347,7 +1250,6 @@ STR_ORDER_PARSE_ERROR                                           :[Chyba] Tento p
 
 STR_CONFIG_SETTING_BETTER_TOWN_PLACEMENT                        :Lepšie umiestnenie miest
 STR_CONFIG_SETTING_BETTER_TOWN_PLACEMENT_HELPTEXT               :Pri zakladaní mesta uprednostniť miesta pri mori, jazerách, riekach alebo v údolí.
-STR_CONFIG_SETTING_BETTER_TOWN_PLACEMENT_RADIUS                 :Okruh hľadania lepšieho miesta: {STRING}
 
 STR_INTRO_CONTINUE                                              :{BLACK}Pokračovať
 STR_INTRO_CONTINUE_HOST                                         :{BLACK}Pokračovať spolu
@@ -2448,8 +2350,6 @@ STR_CONFIG_SETTING_TOWN_MAX_ROAD_SLOPE_ZERO                     :Bez obmedzenia
 STR_CONFIG_SETTING_ALLOW_TOWN_BRIDGES                           :Mestá smú stavať mosty: {STRING}
 STR_CONFIG_SETTING_ALLOW_TOWN_BRIDGES_HELPTEXT                  :Ak je zapnuté, mestá smú stavať mosty
 
-STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH                    :Mestá smú predvolene rásť: {STRING}
-STR_CONFIG_SETTING_DEFAULT_ALLOW_TOWN_GROWTH_HELPTEXT           :Predvolený stav pravidla rastu pre jednotlivé mestá
 
 STR_CONFIG_SETTING_ALLOW_TOWN_ROADS_BRANCH_NON_BUILD            :Mestá smú odbočovať z ciest s domami, ktoré samy stavať nevedia: {STRING}
 STR_CONFIG_SETTING_ALLOW_TOWN_ROADS_BRANCH_NON_BUILD_HELPTEXT   :Mestá smú vytvárať križovatky na typoch ciest, ktoré dovoľujú domy, ale mestá ich stavať nevedia.{}Domy sa potom menej ťahajú popri cestách hráčov a tie menej brzdia rast miest.
@@ -2491,8 +2391,6 @@ STR_CONFIG_SETTING_TREES_AROUND_SNOWLINE                        :Upravené strom
 STR_CONFIG_SETTING_TREES_AROUND_SNOWLINE_HELPTEXT               :Upraví stromy okolo snežnej čiary. Nad ňou rednú, tesne pod ňou sa miešajú subarktické a mierne, nižšie rastú len mierne.
 STR_CONFIG_SETTING_TREES_AROUND_SNOWLINE_RANGE                  :Pásmo subarktických stromov: {STRING}
 STR_CONFIG_SETTING_TREES_AROUND_SNOWLINE_RANGE_HELPTEXT         :Približné pásmo subarktických stromov okolo snežnej čiary
-STR_CONFIG_SETTING_TREES_AROUND_SNOWLINE_DYNAMIC_RANGE          :Šírka sezónnej snežnej čiary pre stromy: {STRING}
-STR_CONFIG_SETTING_TREES_AROUND_SNOWLINE_DYNAMIC_RANGE_HELPTEXT :Pri sezónnej snežnej čiare: koľko percent jej rozptylu použiť pre stromy. 0 % berie dolnú (zimnú) čiaru, 100 % celý rozsah medzi letnou a zimnou.
 
 STR_CONFIG_SETTING_BUILD_PUBLIC_ROADS                           :Verejné cesty medzi mestami: {STRING}
 STR_CONFIG_SETTING_BUILD_PUBLIC_ROADS_HELPTEXT                  :Vytvorí verejné cesty spájajúce mestá. Na veľkých mapách to chvíľu trvá. „Bez zákrut“ sa vyhýba zákrutám a spojenia sú ako mriežka.
@@ -2509,31 +2407,7 @@ STR_CONFIG_SETTING_TREE_GROWTH_EXTREMELY_SLOW                   :Extrémne pomal
 STR_CONFIG_SETTING_TREE_GROWTH_STATIC                           :Žiadna
 
 STR_CONFIG_SETTING_TOWN_ZONES                                   :{ORANGE}Vlastné mestské zóny
-STR_CONFIG_SETTING_TOWN_ZONE_CALC_MODE                          :Vlastný výpočet mestských zón: {STRING}
-STR_CONFIG_SETTING_TOWN_ZONE_CALC_MODE_HELPTEXT                 :Ručné nastavenie veľkosti mestských zón. Predvolené hodnoty sa blížia bežnej tvorbe miest. Niektorým zónam stačia malé zmeny, okraju mesta (zóna 0) pomôžu väčšie hodnoty.
-STR_CONFIG_SETTING_TOWN_ZONE_0_MULT                             :Násobič okraja obce: {STRING}
-STR_CONFIG_SETTING_TOWN_ZONE_0_MULT_HELPTEXT                    :Násobič veľkosti okraja obce (zóna 0, krajné cesty bez chodníka). Pomôžu mu veľké hodnoty.
-STR_CONFIG_SETTING_TOWN_ZONE_1_MULT                             :Násobič periférie obce: {STRING}
-STR_CONFIG_SETTING_TOWN_ZONE_1_MULT_HELPTEXT                    :Násobič veľkosti periférie obce (zóna 1, vonkajšia zóna s chodníkmi). Najlepšie s malými zmenami.
-STR_CONFIG_SETTING_TOWN_ZONE_2_MULT                             :Násobič vonkajšieho predmestia obce: {STRING}
-STR_CONFIG_SETTING_TOWN_ZONE_2_MULT_HELPTEXT                    :Násobič veľkosti vonkajšieho predmestia obce (zóna 2, vonkajšia zóna s chodníkmi). Najlepšie s malými zmenami.
-STR_CONFIG_SETTING_TOWN_ZONE_3_MULT                             :Násobič vnútorného predmestia obce: {STRING}
-STR_CONFIG_SETTING_TOWN_ZONE_3_MULT_HELPTEXT                    :Násobič veľkosti vnútorného predmestia obce (zóna 3, cesty so stromami). Najlepšie s malými zmenami.
-STR_CONFIG_SETTING_TOWN_ZONE_4_MULT                             :Násobič centra obce: {STRING}
-STR_CONFIG_SETTING_TOWN_ZONE_4_MULT_HELPTEXT                    :Násobič veľkosti centra obce (zóna 4, cesty s lampami). Najlepšie s malými zmenami.
-STR_CONFIG_SETTING_CITY_ZONE_0_MULT                             :Násobič okraja veľkomesta: {STRING}
-STR_CONFIG_SETTING_CITY_ZONE_0_MULT_HELPTEXT                    :Násobič veľkosti okraja veľkomesta (zóna 0, krajné cesty bez chodníka). Pomôžu mu veľké hodnoty.
-STR_CONFIG_SETTING_CITY_ZONE_1_MULT                             :Násobič periférie veľkomesta: {STRING}
-STR_CONFIG_SETTING_CITY_ZONE_1_MULT_HELPTEXT                    :Násobič veľkosti periférie veľkomesta (zóna 1, vonkajšia zóna s chodníkmi). Najlepšie s malými zmenami.
-STR_CONFIG_SETTING_CITY_ZONE_2_MULT                             :Násobič vonkajšieho predmestia veľkomesta: {STRING}
-STR_CONFIG_SETTING_CITY_ZONE_2_MULT_HELPTEXT                    :Násobič veľkosti vonkajšieho predmestia veľkomesta (zóna 2, vonkajšia zóna s chodníkmi). Najlepšie s malými zmenami.
-STR_CONFIG_SETTING_CITY_ZONE_3_MULT                             :Násobič vnútorného predmestia veľkomesta: {STRING}
-STR_CONFIG_SETTING_CITY_ZONE_3_MULT_HELPTEXT                    :Násobič veľkosti vnútorného predmestia veľkomesta (zóna 3, cesty so stromami). Najlepšie s malými zmenami.
-STR_CONFIG_SETTING_CITY_ZONE_4_MULT                             :Násobič centra veľkomesta: {STRING}
-STR_CONFIG_SETTING_CITY_ZONE_4_MULT_HELPTEXT                    :Násobič veľkosti centra veľkomesta (zóna 4, cesty s lampami). Najlepšie s malými zmenami.
 
-STR_CONFIG_SETTING_TOWN_GROWTH_CARGO_TRANSPORTED                :Rast mesta závisí od prepraveného nákladu: {STRING}
-STR_CONFIG_SETTING_TOWN_GROWTH_CARGO_TRANSPORTED_HELPTEXT       :Aká časť rýchlosti rastu mesta závisí od podielu prepraveného nákladu za posledný mesiac.{}Táto časť sa násobí podielom prepravených cestujúcich a pošty. Rast môže iba spomaliť, nie zrýchliť.
 
 STR_CONFIG_SETTING_RANDOM_ROAD_RECONSTRUCTION                   :Pravdepodobnosť náhodnej prestavby mestských ciest: {STRING}
 STR_CONFIG_SETTING_RANDOM_ROAD_RECONSTRUCTION_HELPTEXT          :Pravdepodobnosť, že sa mestské cesty náhodne prestavajú (0 = vypnuté, 1000 = max.)
@@ -2596,8 +2470,6 @@ STR_CONFIG_SETTING_NO_EXPIRE_OBJECTS_AFTER_ZERO                 :Vypnuté
 STR_CONFIG_SETTING_IGNORE_OBJECT_INTRO_DATES                    :Nehľadieť na rok uvedenia objektov: {STRING}
 STR_CONFIG_SETTING_IGNORE_OBJECT_INTRO_DATES_HELPTEXT           :Či hráči smú stavať objekty pred rokom ich uvedenia.{}Netýka sa objektov z tvorby mapy.
 
-STR_CONFIG_SETTING_ALLOW_CONVERT_TOWN_ROAD_NO_HOUSES            :Povoliť zmenu mestských ciest na typy bez domov: {STRING}
-STR_CONFIG_SETTING_ALLOW_CONVERT_TOWN_ROAD_NO_HOUSES_HELPTEXT   :Či hráči smú zmeniť cesty mesta na typ, pri ktorom domy nemôžu stáť.{}Predvolene vypnuté, lebo mestá by nemohli stavať domy a zmenšovali by sa.
 
 STR_CONFIG_SETTING_PURCHASED_LAND_CLEAR_GROUND                  :Kúpený pozemok s obyčajným povrchom: {STRING}
 STR_CONFIG_SETTING_PURCHASED_LAND_CLEAR_GROUND_HELPTEXT         :Ak je zapnuté, kúpený pozemok vyzerá ako voľný terén: hlina až tráva, pobrežie, sneh, púšť a pod.
@@ -2605,8 +2477,6 @@ STR_CONFIG_SETTING_PURCHASED_LAND_CLEAR_GROUND_HELPTEXT         :Ak je zapnuté,
 STR_CONFIG_SETTING_SPAWN_PRIMARY_INDUSTRY_ONLY                  :Vytvárať len prvotný priemysel: {STRING}
 STR_CONFIG_SETTING_SPAWN_PRIMARY_INDUSTRY_ONLY_HELPTEXT         :Ak je zapnuté, pri tvorbe mapy a počas hry vzniká len prvotný priemysel.
 
-STR_CONFIG_SETTING_INDUSTRY_EVENT_RATE                          :Častosť udalostí v priemysle: {STRING}
-STR_CONFIG_SETTING_INDUSTRY_EVENT_RATE_HELPTEXT                 :Mierka počtu udalostí v priemysle za obdobie (skutočný čas) alebo za mesiac/rok (kalendár): zmeny produkcie, otváranie a zatváranie.
 
 STR_PURCHASE_LAND_PERMITTED_NO                                  :Nie
 STR_PURCHASE_LAND_PERMITTED_SINGLE                              :Áno, po 1 políčku
@@ -2623,14 +2493,8 @@ STR_CONFIG_SETTING_ADJACENT_CROSSINGS_HELPTEXT                  :Keď je niektor
 STR_CONFIG_SETTING_SAFER_CROSSINGS                              :Bezpečnejšie priecestia: {STRING}
 STR_CONFIG_SETTING_SAFER_CROSSINGS_HELPTEXT                     :Úpravy priecestí pre väčšiu bezpečnosť cestných vozidiel
 
-STR_CONFIG_SETTING_PAY_FOR_REPAIR_VEHICLE                       :Platiť za opravy vozidiel: {STRING}
-STR_CONFIG_SETTING_PAY_FOR_REPAIR_VEHICLE_HELPTEXT              :Platí sa za opravu pokazených vozidiel
 
-STR_CONFIG_SETTING_REPAIR_COST                                  :Cena opravy vozidla: 1/{STRING} ceny vozidla
-STR_CONFIG_SETTING_REPAIR_COST_HELPTEXT                         :Cena opravy pokazeného vozidla ako zlomok jeho aktuálnej nákupnej ceny. Ak je vozidlo po životnosti, cena je dvojnásobná.
 
-STR_CONFIG_OCCUPANCY_SMOOTHNESS                                 :Vyhladzovanie merania obsadenosti v príkazoch: {STRING}
-STR_CONFIG_OCCUPANCY_SMOOTHNESS_HELPTEXT                        :0 % berie poslednú hodnotu, 100 % ju nemení
 
 STR_CONFIG_SETTING_ADVANCE_ORDER_ON_CLONE                       :Posunúť príkaz po klonovaní/kopírovaní/zdieľaní: {STRING}
 STR_CONFIG_SETTING_ADVANCE_ORDER_ON_CLONE_HELPTEXT              :Po klonovaní vozidla alebo kopírovaní/zdieľaní príkazov.{}Vlaky, cestné vozidlá a lode: ak je vozidlo v depe, ktoré je v zozname príkazov, preskočí na príkaz za ním.{}Lietadlá: ak je v hangári a letisko je v zozname, preskočí na príkaz za tým letiskom.
@@ -2641,11 +2505,7 @@ STR_CONFIG_SETTING_COPY_CLONE_ADD_TO_GROUP_HELPTEXT             :Či sa klonovan
 STR_CONFIG_SETTING_REMAIN_IF_NEXT_ORDER_SAME_STATION            :Zostať v stanici, ak je ďalší príkaz na tú istú: {STRING}
 STR_CONFIG_SETTING_REMAIN_IF_NEXT_ORDER_SAME_STATION_HELPTEXT   :Ak je ďalší príkaz vozidla na stanicu, z ktorej by práve odišlo, namiesto odchodu začne znova nakladať/vykladať.
 
-STR_CONFIG_SETTING_DRAG_SIGNALS_SKIP_STATIONS                   :Pri ťahaní návestidiel pokračovať za stanice/smerové body: {STRING}
-STR_CONFIG_SETTING_DRAG_SIGNALS_SKIP_STATIONS_HELPTEXT          :Správanie pri Ctrl+ťahaní návestidiel. Vypnuté: kladenie sa zastaví pri stanici alebo smerovom bode. Zapnuté: pokračuje aj za nimi
 
-STR_CONFIG_SETTING_DRAG_SIGNALS_STOP_RESTRICTED_SIGNAL          :Pri ťahaní odstraňovať návestidlá len po to s obmedzením: {STRING}
-STR_CONFIG_SETTING_DRAG_SIGNALS_STOP_RESTRICTED_SIGNAL_HELPTEXT :Ak je zapnuté, Ctrl+ťahaním sa návestidlá odstraňujú len po prvé návestidlo s obmedzením trasy
 
 STR_CONFIG_SETTING_NETWORK_CHANGE_NOT_ALLOWED                   :{WHITE}Nastavenie sa nedá zmeniť...
 STR_CONFIG_SETTING_NETWORK_CHANGE_NOT_ALLOWED_NEWGRF            :{WHITE}... nastavenie sleduje NewGRF

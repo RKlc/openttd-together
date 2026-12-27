@@ -1736,10 +1736,6 @@ STR_CONFIG_SETTING_NEVER_EXPIRE_AIRPORTS                        :Letiská nikdy 
 STR_CONFIG_SETTING_NEVER_EXPIRE_AIRPORTS_HELPTEXT               :Povoluje zachovať vsetky typy letísk navzdy.
 STR_CONFIG_SETTING_ALLOW_CUSTOMIZED_AIRPORTS                    :Povoliť stavbu vlastných letísk: {STRING}
 STR_CONFIG_SETTING_ALLOW_CUSTOMIZED_AIRPORTS_HELPTEXT           :Každý hráč si môže postaviť vlastné letisko.
-STR_CONFIG_SETTING_AIR_ROTATION_STEP_TICKS                      :Zdržanie otáčania lietadla pri rolovaní: {STRING}
-STR_CONFIG_SETTING_AIR_ROTATION_STEP_TICKS_HELPTEXT             :Koľko tikov lietadlo čaká medzi otočeniami o 45 stupňov pri rolovaní. Menej = plynulejšie, viac = rozvážnejšie
-STR_CONFIG_SETTING_AIR_PUSHBACK                                 :Vytláčanie lietadiel zo stojísk: {STRING}
-STR_CONFIG_SETTING_AIR_PUSHBACK_HELPTEXT                        :Lietadlá vycúvajú zo stojiska a otočia sa na rolovacej dráhe namiesto otáčania na mieste
 
 STR_CONFIG_SETTING_WARN_LOST_VEHICLE                            :Varovať ak je vozidlo stratené: {STRING}
 STR_CONFIG_SETTING_WARN_LOST_VEHICLE_HELPTEXT                   :Prepne správy o "stratení vozidla" ktoré nevie nájsť cestu do cieľovej zastávky.
@@ -1780,10 +1776,7 @@ STR_CONFIG_SETTING_TOWN_CARGO_SCALE_HELPTEXT                    :Zvýšenie prod
 STR_CONFIG_SETTING_INDUSTRY_CARGO_SCALE                         :Škála produkcie tovaru priemyslom: {STRING}
 STR_CONFIG_SETTING_INDUSTRY_CARGO_SCALE_HELPTEXT                :Škála produkcie tovaru priemyslom o toľkoto percent
 STR_CONFIG_SETTING_CARGO_SCALE_VALUE                            :{NUM}%
-STR_CONFIG_SETTING_CARGO_AGING_RATE                             :Rýchlosť starnutia nákladu: {STRING}
-STR_CONFIG_SETTING_CARGO_AGING_RATE_HELPTEXT                    :Ako rýchlo klesá cena naloženého nákladu s časom
 
-STR_CONFIG_SETTING_CARGO_AGING_RATE_ZERO                        :Bez straty
 
 ###setting-zero-is-special
 
@@ -2143,8 +2136,6 @@ STR_CONFIG_SETTING_STATION_LENGTH_LOADING_PENALTY_HELPTEXT      :Keď je táto m
 
 STR_CONFIG_SETTING_WAGONSPEEDLIMITS                             :Obmedzenie rýchlosti pre vagóny: {STRING}
 STR_CONFIG_SETTING_WAGONSPEEDLIMITS_HELPTEXT                    :Ak je zapnuté, použijú sa tiež rýchlostné obmedzenia pre vagóny na obmedzenie celkovej rýchlosti vlakov.
-STR_CONFIG_SETTING_AIRCRAFT_RANGE                               :Obmedziť dolet lietadiel: {STRING}
-STR_CONFIG_SETTING_AIRCRAFT_RANGE_HELPTEXT                      :Ak je zapnuté, NewGRF môžu obmedziť dolet lietadiel
 
 
 STR_CONFIG_SETTING_DISABLE_ELRAILS                              :Zakázať elektrifikovanú železnicu: {STRING}
