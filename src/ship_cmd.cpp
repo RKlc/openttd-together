@@ -156,7 +156,7 @@ void Ship::GetImage(Direction direction, EngineImageType image_type, VehicleSpri
 
 	if (IsCustomVehicleSpriteNum(spritenum)) {
 		GetCustomVehicleSprite(this, direction, image_type, result);
-		if (result->IsValid()) return;
+		if (result->IsValid() || GetCustomVehicleSpriteOfOtherLoad(this, direction, image_type, result)) return;
 
 		spritenum = this->GetEngine()->original_image_index;
 	}

@@ -3332,6 +3332,8 @@ void Train::GetImage(Direction direction, EngineImageType image_type, VehicleSpr
 			return;
 		}
 
+		if (GetCustomVehicleSpriteOfOtherLoad(this, direction, image_type, result)) return;
+
 		spritenum = this->GetEngine()->original_image_index;
 	}
 

@@ -739,6 +739,7 @@ static uint32_t VehicleGetVariable(Vehicle *v, const VehicleScopeResolver *objec
 			 * ww - cargo unit weight in 1/16 tons, same as cargo prop. 0F.
 			 * cccc - the cargo class value of the cargo transported by the vehicle.
 			 */
+			if (object->told_load.has_value()) return *object->told_load;
 			const CargoSpec *cs = CargoSpec::Get(v->cargo_type);
 
 			/* Note:
@@ -1361,10 +1362,25 @@ VehicleResolverObject::VehicleResolverObject(EngineID engine_type, const Vehicle
 	}
 }
 
-static void GetCustomEngineSprite(EngineID engine, const Vehicle *v, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result)
+/** A load as a graphics set knows it. */
+struct SetLoad {
+	CargoType cargo = INVALID_CARGO; ///< The load, or INVALID_CARGO if this game does not have it.
+	uint8_t number = UINT8_MAX;      ///< Its number in the table of the set.
+};
+
+static void GetCustomEngineSprite(EngineID engine, const Vehicle *v, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result, const SetLoad *load = nullptr)
 {
 	VehicleResolverObject object(engine, v, VehicleResolverObject::WagonOverride::Cached, false, CBID_NO_CALLBACK);
 	object.self_scope.resolving_sprite = true;
+	if (load != nullptr) {
+		const bool exists = IsValidCargoType(load->cargo);
+		const CargoSpec *cs = CargoSpec::Get(exists ? load->cargo : v->cargo_type);
+		object.self_scope.told_load = object.parent_scope.told_load = (cs->classes.base() << 16) | (cs->weight << 8) | load->number;
+		if (exists) {
+			const SpriteGroup *group = v->IsGroundVehicle() ? GetWagonOverrideSpriteSet(engine, load->cargo, v->GetGroundVehicleCache()->first_engine) : nullptr;
+			object.root_spritegroup = group != nullptr ? group : Engine::Get(engine)->grf_prop.GetFirstSpriteGroupOf({load->cargo, CargoGRFFileProps::SG_DEFAULT});
+		}
+	}
 	result->Clear();
 
 	bool sprite_stack = EngInfo(engine)->misc_flags.Test(EngineMiscFlag::SpriteStack);
@@ -1385,6 +1401,77 @@ static void GetCustomEngineSprite(EngineID engine, const Vehicle *v, Direction d
 void GetCustomVehicleSprite(const Vehicle *v, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result)
 {
 	GetCustomEngineSprite(v->engine_type, v, direction, image_type, result);
+}
+
+/** Which other load gives a picture to a vehicle that has none with its own: by engine, load, direction and place. Without a value there is none at all. */
+static robin_hood::unordered_flat_map<uint64_t, std::optional<SetLoad>> _sprites_of_other_loads;
+
+/** The graphics sets are about to change. */
+void ResetVehicleSpritesOfOtherLoads()
+{
+	_sprites_of_other_loads.clear();
+}
+
+/**
+ * All loads but the one of a vehicle, in the order in which their pictures suit it: first those that it can carry, the most similar one first. Then the others,
+ * and at last those that only the graphics set knows.
+ * @param v The vehicle.
+ * @return The loads.
+ */
+static std::vector<SetLoad> GetOtherLoads(const Vehicle *v)
+{
+	const Engine *e = v->GetEngine();
+	const GRFFile *grf = e->GetGRF();
+	const CargoClasses classes = CargoSpec::Get(v->cargo_type)->classes;
+	const CargoType usual = e->GetDefaultCargoType();
+
+	std::vector<std::pair<std::tuple<bool, int, bool, uint8_t>, SetLoad>> sorted;
+	for (const CargoSpec *cs : CargoSpec::Iterate()) {
+		const CargoType cargo = cs->Index();
+		if (cargo == v->cargo_type || cargo >= NUM_CARGO) continue;
+		const int alike = 2 * static_cast<int>((cs->classes & classes).Count()) - static_cast<int>(cs->classes.Count());
+		sorted.push_back({{!e->info.refit_mask.Test(cargo), -alike, cargo != usual, to_underlying(cargo)}, {cargo, grf->cargo_map[cargo]}});
+	}
+	std::ranges::sort(sorted, {}, [](const auto &item) { return item.first; });
+
+	std::vector<SetLoad> loads;
+	for (const auto &item : sorted) loads.push_back(item.second);
+	for (size_t i = 0; i < std::min<size_t>(grf->cargo_list.size(), UINT8_MAX); i++) {
+		if (!IsValidCargoType(GetCargoTypeByLabel(grf->cargo_list[i]))) loads.push_back({INVALID_CARGO, static_cast<uint8_t>(i)});
+	}
+	return loads;
+}
+
+/**
+ * A graphics set may have no picture of a vehicle with a load that it does not know, such as one of a newer set of industries. The vehicle of the original game
+ * that would be drawn then has nothing in common with it: the wagon of a tram becomes a bus. So the vehicle is drawn as it looks with another load.
+ * @param v The vehicle, for which GetCustomVehicleSprite() has found nothing.
+ * @param direction The direction in which it is seen.
+ * @param image_type Where it is drawn.
+ * @param[out] result The picture.
+ * @return Whether there is one.
+ */
+bool GetCustomVehicleSpriteOfOtherLoad(const Vehicle *v, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result)
+{
+	if (v->GetEngine()->GetGRF() == nullptr || !IsValidCargoType(v->cargo_type)) return false;
+
+	const uint64_t key = static_cast<uint64_t>(v->engine_type.base()) | static_cast<uint64_t>(to_underlying(v->cargo_type)) << 16 | static_cast<uint64_t>(to_underlying(image_type)) << 24 |
+			static_cast<uint64_t>(to_underlying(direction)) << 32 | static_cast<uint64_t>(v->cargo.StoredCount() != 0 ? 1 : 0) << 40;
+	auto known = _sprites_of_other_loads.find(key);
+	if (known != _sprites_of_other_loads.end()) {
+		if (!known->second.has_value()) return false;
+		GetCustomEngineSprite(v->engine_type, v, direction, image_type, result, &*known->second);
+		if (result->IsValid()) return true;
+	}
+
+	for (const SetLoad &load : GetOtherLoads(v)) {
+		GetCustomEngineSprite(v->engine_type, v, direction, image_type, result, &load);
+		if (!result->IsValid()) continue;
+		_sprites_of_other_loads[key] = load;
+		return true;
+	}
+	if (known == _sprites_of_other_loads.end()) _sprites_of_other_loads[key] = std::nullopt;
+	return false;
 }
 
 void GetCustomVehicleIcon(EngineID engine, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result)

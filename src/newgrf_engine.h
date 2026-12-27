@@ -24,6 +24,7 @@ struct VehicleScopeResolver : public ScopeResolver {
 	EngineID self_type;      ///< Type of the vehicle.
 	bool rotor_in_gui;       ///< Helicopter rotor is drawn in GUI.
 	bool resolving_sprite = false; ///< Resolve the cab artwork in the physical unit's original order.
+	std::optional<uint32_t> told_load; ///< What variable 47 says in place of the load of the vehicle, see GetCustomVehicleSpriteOfOtherLoad().
 
 	/**
 	 * Scope resolver of a single vehicle.
@@ -82,6 +83,8 @@ const SpriteGroup *GetWagonOverrideSpriteSet(EngineID engine, CargoType cargo, E
 void SetCustomEngineSprites(EngineID engine, CargoType cargo, const struct SpriteGroup *group);
 
 void GetCustomVehicleSprite(const Vehicle *v, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result);
+bool GetCustomVehicleSpriteOfOtherLoad(const Vehicle *v, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result);
+void ResetVehicleSpritesOfOtherLoads();
 void GetCustomVehicleIcon(EngineID engine, Direction direction, EngineImageType image_type, VehicleSpriteSeq *result);
 
 void GetCustomRotorSprite(const struct Aircraft *v, EngineImageType image_type, VehicleSpriteSeq *result);

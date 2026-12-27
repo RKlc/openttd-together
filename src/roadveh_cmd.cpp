@@ -219,7 +219,7 @@ void RoadVehicle::GetImage(Direction direction, EngineImageType image_type, Vehi
 	if (IsCustomVehicleSpriteNum(spritenum)) {
 		if (spritenum == CUSTOM_VEHICLE_SPRITENUM_REVERSED) direction = ReverseDir(direction);
 		GetCustomVehicleSprite(this, direction, image_type, result);
-		if (result->IsValid()) return;
+		if (result->IsValid() || GetCustomVehicleSpriteOfOtherLoad(this, direction, image_type, result)) return;
 
 		spritenum = this->GetEngine()->original_image_index;
 	}

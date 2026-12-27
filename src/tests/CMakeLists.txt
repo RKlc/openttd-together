@@ -47,6 +47,7 @@ add_test_files(
     underground_road_mouth.cpp
     underground_undo.cpp
     utf8.cpp
+    vehicle_pictures.cpp
     widget_rows.cpp
     window_place.cpp
 )

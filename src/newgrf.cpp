@@ -577,6 +577,7 @@ void ResetNewGRFData()
 
 	/* Copy/reset original engine info data */
 	SetupEngines();
+	ResetVehicleSpritesOfOtherLoads();
 
 	/* Copy/reset original bridge info data */
 	ResetBridges();
