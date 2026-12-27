@@ -2022,6 +2022,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Světlá okna s
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Světlé pozadí, tenké čáry a tmavé písmo. Vypnutím se vrátí původní vzhled
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otevírat okna tam, kde zůstala: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, nástroje, seznamy a všechna ostatní okna, která existují jen jednou, se otevřou tam, kde jste je nechali. Příkazy a detaily vozidla se otevřou pod jeho oknem a mohou být otevřené zároveň. Po vypnutí se všechna okna otevírají na svých obvyklých místech a zapamatovaná místa se zapomenou
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Co říkají okna pro nákup vozidel: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Základní ukazuje, co o vozidle ví sama hra. Normální ukazuje i krátké údaje, které přidává grafická sada, například výrobce. Úplné ukazuje i její dlouhé texty.
+STR_PURCHASE_VIEW_BASIC                                         :Základní
+STR_PURCHASE_VIEW_NORMAL                                        :Normální
+STR_PURCHASE_VIEW_FULL                                          :Úplné
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Pohon:
+STR_ENGINE_DRIVE_STEAM                                          :Parní
+STR_ENGINE_DRIVE_DIESEL                                         :Dieselový
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrický
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Zobrazení: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Vyber, kolik se o vozidle řekne
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtr
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtr: {COMMA} z {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Zobrazit jen některá vozidla: podle pohonu, nákladu nebo libovolného čísla
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Zobrazit jen některá vozidla: podle nákladu nebo libovolného čísla
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtr: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Pohon
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Zobrazit vozidla tohoto druhu. Lze vybrat více druhů
+STR_PURCHASE_FILTER_CARGO                                       :Náklad
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Zobrazit jen vozidla pro tento náklad
+STR_PURCHASE_FILTER_CAPACITY                                    :Kapacita
+STR_PURCHASE_FILTER_SPEED                                       :Rychlost
+STR_PURCHASE_FILTER_POWER                                       :Výkon
+STR_PURCHASE_FILTER_COST                                        :Cena
+STR_PURCHASE_FILTER_RUNNING_COST                                :Provozní náklady
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Tažná síla
+STR_PURCHASE_FILTER_WEIGHT                                      :Hmotnost
+STR_PURCHASE_FILTER_DESIGNED                                    :Vyvinuto
+STR_PURCHASE_FILTER_LIFE                                        :Životnost
+STR_PURCHASE_FILTER_RELIABILITY                                 :Spolehlivost
+STR_PURCHASE_FILTER_RANGE                                       :Dosah
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :za rok
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :za období
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :let
+STR_PURCHASE_FILTER_UNIT_TILES                                  :polí
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Nejmenší zobrazená hodnota. Klikni a napiš číslo
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Posunutím konců se zobrazí jen to, co je mezi nimi
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Největší zobrazená hodnota. Klikni a napiš číslo
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: nejméně
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: nejvýše
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} z {COMMA}{BLACK} zobrazeno
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Vymazat
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Znovu zobrazit všechna vozidla
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Schovat tato: {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Zobrazit tato: {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Schovat ze seznamů vozidel vše, co filtr našel, tak jako to tlačítko Schovat dělá pro jedno z nich. Je-li vše schované, znovu to zobrazit
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Zavřít toto okno. Filtr zůstane zapnutý
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Tato vozidla nelze schovat...
+STR_BLUEPRINT_UNDONE                                            :Vráceno: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Vráceno: {NUM} {P krok kroky kroků}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Už není co vrátit. Co bylo zbořeno, se nevrátí.
+STR_LOADING_SCREEN                                              :Načítání ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Silnice pod zemí je tu jiného typu
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Silniční tunel nebyl vložen...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... svahy pro jeho konce neleží ve stejných výškách jako v kopii
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tento typ silnice není pro tunely dostupný
+STR_CONFIG_SETTING_RECORD_GAME                                  :Zaznamenávat hru pro hledání chyb: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Uloží hru a pak zapisuje každý krok všech hráčů, aby šlo chybu najít přehráním stejné hry. Zapnout lze kdykoli; v síťové hře nejlépe u hostitele. Znatelně nezpomaluje, jen na začátku chvíli trvá uložení. Poslední dva záznamy se uchovávají a SEND-LOG je zabalí. Chat, hesla ani adresy v nich nejsou
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mírné pásmo
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktické
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropické

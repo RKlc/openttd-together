@@ -123,6 +123,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lyse vinduer me
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lys bakgrunn, tynne linjer og mørke bokstaver. Slå av for det tradisjonelle utseendet
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Åpne vinduer der de ble forlatt: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartet, verktøyene, listene og alle andre vinduer som bare finnes én gang, åpnes der du forlot dem. Ordrene og detaljene til et kjøretøy åpnes under vinduet til kjøretøyet og kan være åpne samtidig. Når dette er slått av, åpnes alle vinduer på sine vanlige plasser, og de lagrede plassene glemmes
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Hva vinduene for kjøp av kjøretøy forteller: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grunnleggende viser det spillet selv vet om et kjøretøy. Normal viser også de korte opplysningene som et grafikksett legger til, for eksempel produsenten. Alt viser også de lange tekstene.
+STR_PURCHASE_VIEW_BASIC                                         :Grunnleggende
+STR_PURCHASE_VIEW_NORMAL                                        :Normal
+STR_PURCHASE_VIEW_FULL                                          :Alt
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Drivkraft:
+STR_ENGINE_DRIVE_STEAM                                          :Damp
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisk
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Visning: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Velg hvor mye som fortelles om et kjøretøy
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} av {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Vis bare noen av kjøretøyene: etter drivkraft, last eller et hvilket som helst tall
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Vis bare noen av kjøretøyene: etter last eller et hvilket som helst tall
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Drivkraft
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Vis kjøretøy av denne typen. Flere typer kan velges
+STR_PURCHASE_FILTER_CARGO                                       :Last
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Vis bare kjøretøy for denne lasten
+STR_PURCHASE_FILTER_CAPACITY                                    :Kapasitet
+STR_PURCHASE_FILTER_SPEED                                       :Hastighet
+STR_PURCHASE_FILTER_POWER                                       :Kraft
+STR_PURCHASE_FILTER_COST                                        :Kostnad
+STR_PURCHASE_FILTER_RUNNING_COST                                :Driftskostnader
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Trekkraft
+STR_PURCHASE_FILTER_WEIGHT                                      :Vekt
+STR_PURCHASE_FILTER_DESIGNED                                    :Designet
+STR_PURCHASE_FILTER_LIFE                                        :Levetid
+STR_PURCHASE_FILTER_RELIABILITY                                 :Pålitelighet
+STR_PURCHASE_FILTER_RANGE                                       :Rekkevidde
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :i året
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :per periode
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :år
+STR_PURCHASE_FILTER_UNIT_TILES                                  :ruter
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Det minste som vises. Klikk for å skrive et tall
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Flytt endene for å vise bare det som ligger mellom dem
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Det meste som vises. Klikk for å skrive et tall
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: minst
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: høyst
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} av {COMMA}{BLACK} vises
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Tøm
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Vis alle kjøretøy igjen
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Skjul disse {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Vis disse {COMMA} igjen
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Skjul alt filteret har funnet fra listene over kjøretøy, slik knappen Skjul gjør for ett av dem. Er alt skjult, vises det igjen
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Lukk dette vinduet. Filteret blir stående på
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Kan ikke skjule disse kjøretøyene...
+STR_BLUEPRINT_UNDONE                                            :Angret: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Angret: {NUM} trinn
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Ingenting mer å angre. Det som er revet, kommer ikke tilbake.
+STR_LOADING_SCREEN                                              :Laster ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Veien under bakken er av en annen type her
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Veitunnelen ble ikke limt inn...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... skråningene til endene ligger ikke i samme høyder som i kopien
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... denne veitypen er ikke tilgjengelig for tunneler
+STR_CONFIG_SETTING_RECORD_GAME                                  :Ta opp spillet for å finne feil: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Lagrer spillet og skriver deretter ned hvert trekk fra alle spillere, slik at en feil kan finnes ved å spille det samme spillet om igjen. Slå det på når som helst; i et nettverksspill helst hos verten. Det går ikke merkbart ut over hastigheten, bare et øyeblikk til lagring i starten. De to siste opptakene beholdes, og SEND-LOG pakker dem. Chat, passord og adresser er ikke med i dem
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperert
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisk
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisk

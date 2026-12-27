@@ -4,8 +4,8 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.4-f5a623" alt="Version 5.4"></a>
-<img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.5-f5a623" alt="Version 5.5"></a>
+<img src="https://img.shields.io/badge/Windows%2010%20or%20newer-64%20bit-2d6cdf" alt="Windows 10 or newer, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
 
@@ -18,12 +18,13 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
 - **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, and the names of towns and stations on glass.
+- **A window that helps you to choose a vehicle.** It tells as much as you want to know, it has a filter for every number, and a small mark says steam, diesel or electric.
 - **Any depot on any track.** Four buildings for trains, among them the brick depot of the original game. One click beside a track, at its end or in its middle, and the game lays the curves and turns the gate.
 - **Windows stay where you put them,** also after a restart, and the orders and details of a train open under its window.
 - **Continue** in the main menu goes on with the last game, alone or together, and in your own company.
 - **Look through the buildings** with one key, and choose what is solid, see-through or invisible.
 - **Zoning** with another one: what your stations reach, which houses and industries nobody serves, and what the towns think of you.
-- **A log for every session,** and a recording of the whole game for those who switch it on. If something goes wrong, one double click packs everything into one zip that can be sent, and the same game can be played again to find the fault.
+- **A log for every session,** and a recording of the whole game for those who switch it on. If something goes wrong, one double click packs everything into one zip that can be sent, also while the game goes on, and the same game can be played again to find the fault.
 - **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
 - **Updates only add.** A newer package finds the game you have, wherever it lies, and keeps your saved games.
 
@@ -33,7 +34,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-5.4-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-5.5-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
 3. Start the game with *OpenTTD Together* on the desktop, or with `START.cmd` in its folder. Everybody who plays along must see the same code at the end of the installation.
 
@@ -41,7 +42,7 @@ The program is not signed, so *Smart App Control* of Windows 11 blocks it while 
 
 ## What is different from the PX patch
 
-Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with its reason in the message.
+Every change is one commit on top of the unchanged release `pxp-2612.1-p5`, with its reason in the message.
 
 | | |
 |---|---|
@@ -49,9 +50,10 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with
 | **Saved games** | A game saved while a helicopter flies to its pad loads again. |
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
-| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. Windows open where they were left, and the orders and details of a vehicle under its window. |
-| **Trains** | Four buildings for train depots go on every kind of track, beside it, at its end or in its middle, and the depot of the original game is one of them. Below ground trains turn round at the end of a line. A train gives back all of the track that it has booked, also behind a tunnel, and turns off to the next depot ahead of it. A tunnel is converted to another kind of track as a whole. |
-| **Map** | Stations on the motorways of a road set have no stray pictures on them. Two railway bridges of the CZTR set have all their pictures and no longer hide the trains, and no railing stands in the lane of the suspension bridges. Stations near an industry have proper names. |
+| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. Windows open where they were left, and the orders and details of a vehicle under its window. The windows for buying have three views and a filter. A bar shows how far the start is, and undo says what it takes back. |
+| **Trains** | Four buildings for train depots go on every kind of track, beside it, at its end or in its middle, and the depot of the original game is one of them. Below ground trains turn round at the end of a line. A train gives back all of the track that it has booked, also behind a tunnel, and turns off to the next depot ahead of it. A tunnel is converted to another kind of track as a whole, and a platform with wires over one half only serves electric trains too. |
+| **Road tunnels** | They are joined to a road that is dragged up to them, their mouths can be built again, and a copied area holds them. |
+| **Map** | Stations on the motorways of a road set have no stray pictures on them. Two railway bridges of the CZTR set have all their pictures and no longer hide the trains, and the suspension bridges have both their sides on roads and tramways. Stations near an industry have proper names. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 
@@ -82,7 +84,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 765 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 843 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 

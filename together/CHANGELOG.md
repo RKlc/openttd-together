@@ -2,6 +2,24 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.5 — 27 December 2026
+
+- **Buying a vehicle is clear at a glance.** The button *View* says how much the window tells about a vehicle: *Basic* what counts for the game, *Normal* also the short facts of its graphics set, such as the manufacturer, *Full* also the long text that its authors wrote. The list of vehicles gets the space that becomes free.
+- **A filter for everything.** *Filter* opens beside the list: steam, diesel or electric, the cargo, and for capacity, speed, power, cost and every other number two ends to drag or to type. The list follows at once and says how many of all are shown. What the filter has found can be hidden with one click.
+- **Steam, diesel or electric** stands as a small mark at the name of every engine that is for sale.
+- **Names begin right after the pictures** in all lists where vehicles are bought or replaced, and *Replace vehicles* opens as wide as its longest names need.
+- **The game says that it loads.** From the start until the main menu you see the sign, a word and a bar that goes with the work. Before, the screen was black, or showed pieces of windows.
+- **The main menu stays where it is.** It could be dragged away by its title, and pieces of the sign were left behind.
+- **Undo says what it takes back,** in a small label at the mouse, and also when nothing is left. If the place is not in the picture, the view goes there. A level crossing goes as a whole, and what you demolished in between is no longer in the way.
+- **Road tunnels can be finished, repaired and copied.** A road dragged up to the mouth of a tunnel is joined to it. A mouth that was demolished can be built again. A copied area brings its tunnels along, with ramps, stops and depots, and if one cannot be built, the game says why. A road depot below the ground is joined to the road beside it.
+- **The two suspension bridges have both their sides again,** with towers and cables also in front of the vehicles, for roads and tramways.
+- **A platform with wires over one half only** serves every train. An electric one stops before the wires end; before, it turned round there and left again without stopping. A steam or diesel train uses all of it, from either end. And it is booked as one platform, so that no second train is let into the other half.
+- **A sign without a text does not stay.** Closing the window of a new sign takes the sign away again.
+- **Everybody can join a network game with roads below the ground.** When a bus stop there had been removed, the game refused those who wanted to join. And where such a road ended under a slope, somebody who had joined was thrown out at one of the next orders.
+- **Slovak:** about 2,500 texts more, so that a player in a normal game meets hardly any English. And in every language the options now say in which category a setting stands.
+- **The log can be packed while you play.** `SEND-LOG.cmd` takes a second, and the game goes on.
+- **The PX patch of 26 December** is inside: the vehicles on a tile stand in the same order on every computer of a network game, and payments at stations on several levels go by the real tiles.
+
 ## 5.4 — 27 December 2026
 
 - **Track no longer stays booked for good.** Without signals a train books its whole way up to the next station. When you turned such a train round, everything behind the next tunnel stayed dark, and no train could use it any more. Now a train gives back all of its way, also when it is turned while it waits, is sold or has crashed. And if a piece of track is ever left booked without a train, it becomes free by itself within seconds. That heals the worlds you have saved too: nothing has to be torn down.

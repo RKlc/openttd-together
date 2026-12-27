@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Walks the way by hand of the page , step by step, into /opt/px/pair/hand.
-# tar is bsdtar, the one Windows 11 has. The two loops run in the command line of Wine, to see that they catch every file.
+# tar is bsdtar, the one Windows 10 and 11 have. The two loops run in the command line of Wine, to see that they catch every file.
 set -euo pipefail
 P=/opt/px; H=$P/pair/hand; S=$P/pair/sets; Z=openttd-pxp-2612.1-p4-windows-win64
 command -v bsdtar >/dev/null || sudo DEBIAN_FRONTEND=noninteractive apt-get -qq -y install --no-install-recommends libarchive-tools >/dev/null

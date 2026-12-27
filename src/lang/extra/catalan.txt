@@ -129,6 +129,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Finestres clare
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fons clars, línies fines i lletres fosques. Desactiva-ho per a l'aspecte tradicional
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Obre les finestres on es van deixar: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :El mapa, les eines, les llistes i totes les altres finestres que només existeixen una vegada s'obren on les vau deixar. Les ordres i els detalls d'un vehicle s'obren a sota de la seva finestra i poden estar oberts alhora. Si es desactiva, totes les finestres s'obren al lloc habitual i s'obliden els llocs recordats
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Què diuen les finestres de compra de vehicles: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Bàsic mostra allò que el joc mateix sap d'un vehicle. Normal mostra també les dades breus que afegeix un conjunt gràfic, com ara el fabricant. Complet mostra també els seus textos llargs.
+STR_PURCHASE_VIEW_BASIC                                         :Bàsic
+STR_PURCHASE_VIEW_NORMAL                                        :Normal
+STR_PURCHASE_VIEW_FULL                                          :Complet
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Tracció:
+STR_ENGINE_DRIVE_STEAM                                          :Vapor
+STR_ENGINE_DRIVE_DIESEL                                         :Dièsel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elèctrica
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Vista: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Trieu quant s'explica d'un vehicle
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtre
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtre: {COMMA} de {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Mostra només alguns vehicles: per tracció, per càrrega o per qualsevol nombre
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Mostra només alguns vehicles: per càrrega o per qualsevol nombre
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtre: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Tracció
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Mostra els vehicles d'aquest tipus. Se'n poden triar diversos
+STR_PURCHASE_FILTER_CARGO                                       :Càrrega
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Mostra només vehicles per a aquesta càrrega
+STR_PURCHASE_FILTER_CAPACITY                                    :Capacitat
+STR_PURCHASE_FILTER_SPEED                                       :Velocitat
+STR_PURCHASE_FILTER_POWER                                       :Potència
+STR_PURCHASE_FILTER_COST                                        :Cost
+STR_PURCHASE_FILTER_RUNNING_COST                                :Cost d'utilització
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Esforç de tracció
+STR_PURCHASE_FILTER_WEIGHT                                      :Pes
+STR_PURCHASE_FILTER_DESIGNED                                    :Dissenyat
+STR_PURCHASE_FILTER_LIFE                                        :Vida
+STR_PURCHASE_FILTER_RELIABILITY                                 :Fiabilitat
+STR_PURCHASE_FILTER_RANGE                                       :Abast
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :l'any
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :per període
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :anys
+STR_PURCHASE_FILTER_UNIT_TILES                                  :cel·les
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}El mínim que es mostra. Cliqueu per escriure un nombre
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Moveu els extrems per mostrar només el que queda entre ells
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}El màxim que es mostra. Cliqueu per escriure un nombre
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: com a mínim
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: com a màxim
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} de {COMMA}{BLACK} a la vista
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Esborra
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Torna a mostrar tots els vehicles
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Oculta aquests {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Mostra aquests {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Oculta de les llistes de vehicles tot el que ha trobat el filtre, com fa el botó Oculta amb un de sol. Si tot és ocult, torna a mostrar-ho
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Tanca aquesta finestra. El filtre continua actiu
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}No es poden ocultar aquests vehicles...
+STR_BLUEPRINT_UNDONE                                            :Desfet: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Desfet: {NUM} {P pas passos}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :No queda res per desfer. El que s'ha enderrocat no torna.
+STR_LOADING_SCREEN                                              :Carregant ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterrània aquí és d'un altre tipus
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}No s'ha enganxat el túnel de carretera...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... els pendents per als seus extrems no són a les mateixes alçades que a la còpia
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... aquest tipus de carretera no està disponible per a túnels
+STR_CONFIG_SETTING_RECORD_GAME                                  :Enregistra la partida per trobar errors: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Desa la partida i després anota cada pas de tots els jugadors, perquè es pugui trobar un error tornant a jugar la mateixa partida. Activeu-ho quan vulgueu; en una partida en xarxa, millor a l'amfitrió. No treu velocitat apreciable, només un moment per desar al principi. Es conserven els dos últims enregistraments i SEND-LOG els empaqueta. No inclouen el xat, les contrasenyes ni les adreces
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subàrtic
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical

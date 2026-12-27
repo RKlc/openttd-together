@@ -2,7 +2,7 @@
 #   send-log.ps1 [-To <folder for the zip>] [-Quiet]        -Quiet: no window with the finished file and no key to press at the end
 # It only reads. What it never takes along: private.cfg and secrets.cfg, which hold addresses, passwords and keys, and a crash*.dmp, which is a copy of the memory. The names of players and companies can be in a crash report and in a
 # saved game. The name of the Windows account is taken out of every text.
-# Works in Windows PowerShell 5.1, which every Windows 11 has, and in PowerShell 7.
+# Works in Windows PowerShell 5.1, which every Windows 10 and 11 has, and in PowerShell 7.
 param([string]$To = '', [switch]$Quiet)
 $ErrorActionPreference = 'Stop'
 try {

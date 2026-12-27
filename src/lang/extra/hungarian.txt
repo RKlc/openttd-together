@@ -127,6 +127,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Világos ablako
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Világos háttér, vékony vonalak és sötét betűk. Kapcsold ki a hagyományos megjelenéshez
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ablakok megnyitása ott, ahol legutóbb voltak: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :A térkép, az eszközök, a listák és minden más ablak, amelyből csak egy van, ott nyílik meg, ahol hagytad. Egy jármű utasításai és adatai az ablaka alatt nyílnak meg, és egyszerre is nyitva lehetnek. Kikapcsolva minden ablak a szokásos helyén nyílik meg, és a megjegyzett helyek törlődnek
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mit írnak a járművásárlás ablakai: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Az Alap azt mutatja, amit maga a játék tud egy járműről. A Normál mutatja a grafikai készlet által hozzáadott rövid adatokat is, például a gyártót. A Teljes a hosszú szövegeit is mutatja.
+STR_PURCHASE_VIEW_BASIC                                         :Alap
+STR_PURCHASE_VIEW_NORMAL                                        :Normál
+STR_PURCHASE_VIEW_FULL                                          :Teljes
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Hajtás:
+STR_ENGINE_DRIVE_STEAM                                          :Gőz
+STR_ENGINE_DRIVE_DIESEL                                         :Dízel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Villamos
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Nézet: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Válaszd ki, mennyit írjon egy járműről
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Szűrő
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Szűrő: {COMMA}/{COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Csak néhány jármű mutatása hajtás, rakomány vagy bármely szám szerint
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Csak néhány jármű mutatása rakomány vagy bármely szám szerint
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Szűrő: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Hajtás
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Az ilyen járművek mutatása. Több fajta is választható
+STR_PURCHASE_FILTER_CARGO                                       :Rakomány
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Csak az ezt a rakományt szállító járművek mutatása
+STR_PURCHASE_FILTER_CAPACITY                                    :Kapacitás
+STR_PURCHASE_FILTER_SPEED                                       :Sebesség
+STR_PURCHASE_FILTER_POWER                                       :Teljesítmény
+STR_PURCHASE_FILTER_COST                                        :Ár
+STR_PURCHASE_FILTER_RUNNING_COST                                :Üzemeltetés
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Vonóerő
+STR_PURCHASE_FILTER_WEIGHT                                      :Súly
+STR_PURCHASE_FILTER_DESIGNED                                    :Kifejlesztve
+STR_PURCHASE_FILTER_LIFE                                        :Élettartam
+STR_PURCHASE_FILTER_RELIABILITY                                 :Megbízhatóság
+STR_PURCHASE_FILTER_RANGE                                       :Hatótávolság
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :évente
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :időszakonként
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :év
+STR_PURCHASE_FILTER_UNIT_TILES                                  :mező
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}A legkisebb megjelenített érték. Kattints, hogy számot írj be
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Mozgasd a végeket, hogy csak a köztük levők látsszanak
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}A legnagyobb megjelenített érték. Kattints, hogy számot írj be
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: legalább
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: legfeljebb
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA}/{COMMA}{BLACK} látható
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Törlés
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Újra minden jármű mutatása
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Elrejtés: {COMMA} db
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Megjelenítés: {COMMA} db
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Elrejti a járműlistákból mindazt, amit a szűrő talált, ahogy az Elrejtés gomb teszi egy járművel. Ha mind rejtett, újra megjeleníti
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Ablak bezárása. A szűrő bekapcsolva marad
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Ezeket a járműveket nem lehet elrejteni...
+STR_BLUEPRINT_UNDONE                                            :Visszavonva: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Visszavonva: {NUM} lépés
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Nincs több visszavonható. Amit leromboltak, nem tér vissza.
+STR_LOADING_SCREEN                                              :Betöltés ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A föld alatti út itt más típusú
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}A közúti alagút nem lett beillesztve...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... a végeihez szükséges lejtők nincsenek ugyanolyan magasan, mint a másolatban
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ez az úttípus nem érhető el alagutakhoz
+STR_CONFIG_SETTING_RECORD_GAME                                  :Játék rögzítése a hibakereséshez: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Elmenti a játékot, majd feljegyzi az összes játékos minden lépését, hogy a hibát ugyanannak a játéknak az újrajátszásával meg lehessen találni. Bármikor bekapcsolható; hálózati játékban a legjobb a gazdánál. Nem lassítja észrevehetően a játékot, csak az elején kell egy pillanat a mentéshez. Az utolsó két felvétel megmarad, és a SEND-LOG becsomagolja őket. A csevegés, a jelszavak és a címek nincsenek bennük
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mérsékelt égövi
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Szubarktikus
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Szubtrópusi

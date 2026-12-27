@@ -124,6 +124,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ferestre lumino
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fundal deschis, linii subțiri și litere închise la culoare. Dezactivează pentru aspectul tradițional
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Deschide ferestrele acolo unde au fost lăsate: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Harta, uneltele, listele și toate celelalte ferestre care există o singură dată se deschid acolo unde le-ați lăsat. Comenzile și detaliile unui vehicul se deschid sub fereastra lui și pot fi deschise în același timp. Dacă este dezactivat, toate ferestrele se deschid la locurile obișnuite, iar locurile memorate sunt uitate
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ce spun ferestrele de cumpărare a vehiculelor: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :De bază arată ce știe jocul însuși despre un vehicul. Normal arată și datele scurte adăugate de un set grafic, cum ar fi producătorul. Complet arată și textele lui lungi.
+STR_PURCHASE_VIEW_BASIC                                         :De bază
+STR_PURCHASE_VIEW_NORMAL                                        :Normal
+STR_PURCHASE_VIEW_FULL                                          :Complet
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Tracțiune:
+STR_ENGINE_DRIVE_STEAM                                          :Abur
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Electrică
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Vizualizare: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Alegeți cât de mult se spune despre un vehicul
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtru
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtru: {COMMA} din {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Afișează doar unele vehicule: după tracțiune, marfă sau orice număr
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Afișează doar unele vehicule: după marfă sau orice număr
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtru: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Tracțiune
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Afișează vehiculele de acest fel. Se pot alege mai multe feluri
+STR_PURCHASE_FILTER_CARGO                                       :Marfă
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Afișează doar vehiculele pentru această marfă
+STR_PURCHASE_FILTER_CAPACITY                                    :Capacitate
+STR_PURCHASE_FILTER_SPEED                                       :Viteză
+STR_PURCHASE_FILTER_POWER                                       :Putere
+STR_PURCHASE_FILTER_COST                                        :Cost
+STR_PURCHASE_FILTER_RUNNING_COST                                :Cost de funcționare
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Efort tractor
+STR_PURCHASE_FILTER_WEIGHT                                      :Greutate
+STR_PURCHASE_FILTER_DESIGNED                                    :An apariție
+STR_PURCHASE_FILTER_LIFE                                        :Durata de viață
+STR_PURCHASE_FILTER_RELIABILITY                                 :Eficiență
+STR_PURCHASE_FILTER_RANGE                                       :Rază acțiune
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :pe an
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :pe perioadă
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :ani
+STR_PURCHASE_FILTER_UNIT_TILES                                  :pătrățele
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Minimul afișat. Clic pentru a scrie un număr
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Mutați capetele pentru a afișa doar ce se află între ele
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Maximul afișat. Clic pentru a scrie un număr
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: cel puțin
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: cel mult
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} din {COMMA}{BLACK} afișate
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Șterge
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Afișează din nou toate vehiculele
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Ascunde aceste {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Afișează aceste {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Ascunde din listele de vehicule tot ce a găsit filtrul, cum face butonul Ascunde pentru unul singur. Dacă toate sunt ascunse, le afișează din nou
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Închide această fereastră. Filtrul rămâne activ
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Aceste vehicule nu pot fi ascunse...
+STR_BLUEPRINT_UNDONE                                            :Anulat: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Anulat: {NUM} {P pas pași "de pași"}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Nu mai e nimic de anulat. Ce a fost demolat nu revine.
+STR_LOADING_SCREEN                                              :Se încarcă ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Drumul de sub pământ este aici de alt tip
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelul rutier nu a fost lipit...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... pantele pentru capetele lui nu sunt la aceleași înălțimi ca în copie
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... acest tip de drum nu este disponibil pentru tuneluri
+STR_CONFIG_SETTING_RECORD_GAME                                  :Înregistrează jocul pentru găsirea erorilor: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salvează jocul și apoi notează fiecare pas al tuturor jucătorilor, astfel încât o eroare să poată fi găsită jucând din nou același joc. Activați oricând; într-un joc în rețea, de preferat la gazdă. Nu scade viteza în mod sesizabil, cere doar o clipă pentru salvare la început. Se păstrează ultimele două înregistrări, iar SEND-LOG le împachetează. Ele nu conțin chatul, parolele și adresele
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Sub-arctic
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Sub-tropical

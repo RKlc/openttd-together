@@ -120,6 +120,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Šviesūs langa
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Šviesus fonas, plonos linijos ir tamsios raidės. Išjunkite, kad grąžintumėte tradicinę išvaizdą
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Atverti langus ten, kur jie palikti: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Žemėlapis, įrankiai, sąrašai ir visi kiti langai, kurių yra tik po vieną, atsiveria ten, kur juos palikote. Transporto priemonės užduotys ir išsami informacija atsiveria po jos langu ir gali būti atvertos vienu metu. Išjungus visi langai atsiveria įprastose vietose, o įsimintos vietos pamirštamos
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ką pasakoja transporto priemonių pirkimo langai: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Pagrindinis rodo tai, ką apie transporto priemonę žino pats žaidimas. Įprastas rodo ir trumpus grafikos rinkinio pridėtus duomenis, pvz., gamintoją. Visas rodo ir ilgus jos tekstus.
+STR_PURCHASE_VIEW_BASIC                                         :Pagrindinis
+STR_PURCHASE_VIEW_NORMAL                                        :Įprastas
+STR_PURCHASE_VIEW_FULL                                          :Visas
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Trauka:
+STR_ENGINE_DRIVE_STEAM                                          :Garinė
+STR_ENGINE_DRIVE_DIESEL                                         :Dyzelinė
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrinė
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Rodinys: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Pasirinkite, kiek pasakoti apie transporto priemonę
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtras
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtras: {COMMA} iš {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Rodyti tik dalį transporto priemonių: pagal trauką, krovinį ar bet kurį skaičių
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Rodyti tik dalį transporto priemonių: pagal krovinį ar bet kurį skaičių
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtras: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Trauka
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Rodyti šios rūšies transporto priemones. Galima pasirinkti kelias rūšis
+STR_PURCHASE_FILTER_CARGO                                       :Krovinys
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Rodyti tik šio krovinio transporto priemones
+STR_PURCHASE_FILTER_CAPACITY                                    :Talpa
+STR_PURCHASE_FILTER_SPEED                                       :Greitis
+STR_PURCHASE_FILTER_POWER                                       :Galia
+STR_PURCHASE_FILTER_COST                                        :Kaina
+STR_PURCHASE_FILTER_RUNNING_COST                                :Veikimo išlaidos
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Traukos jėga
+STR_PURCHASE_FILTER_WEIGHT                                      :Svoris
+STR_PURCHASE_FILTER_DESIGNED                                    :Sukurtas
+STR_PURCHASE_FILTER_LIFE                                        :Tarnavimo laikas
+STR_PURCHASE_FILTER_RELIABILITY                                 :Patikimumas
+STR_PURCHASE_FILTER_RANGE                                       :Nuotolis
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :per metus
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :per laikotarpį
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :metai
+STR_PURCHASE_FILTER_UNIT_TILES                                  :langeliai
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Mažiausia rodoma reikšmė. Spustelėkite ir įveskite skaičių
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Stumkite galus, kad būtų rodoma tik tai, kas tarp jų
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Didžiausia rodoma reikšmė. Spustelėkite ir įveskite skaičių
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: bent
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: daugiausia
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} iš {COMMA}{BLACK} rodoma
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Išvalyti
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Vėl rodyti visas transporto priemones
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Slėpti šias: {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Rodyti šias: {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Slėpti transporto priemonių sąrašuose viską, ką rado filtras, kaip mygtukas Slėpti tai daro su viena iš jų. Jei viskas paslėpta, vėl parodyti
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Užverti šį langą. Filtras lieka įjungtas
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Negalima paslėpti šių transporto priemonių...
+STR_BLUEPRINT_UNDONE                                            :Atšaukta: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Atšaukta: {NUM} žingsn{P is iai ių}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Nebėra ką atšaukti. Tai, kas nugriauta, negrįžta.
+STR_LOADING_SCREEN                                              :Įkeliama ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Kelias po žeme čia yra kito tipo
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Kelio tunelis nebuvo įklijuotas...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... šlaitai jo galams nėra tokiame pat aukštyje kaip kopijoje
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... šio tipo kelias tuneliams netinka
+STR_CONFIG_SETTING_RECORD_GAME                                  :Įrašyti žaidimą klaidoms rasti: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Išsaugo žaidimą ir tada užrašo kiekvieną visų žaidėjų ėjimą, kad klaidą būtų galima rasti žaidžiant tą patį žaidimą iš naujo. Įjunkite bet kada; tinklo žaidime geriausia pas serverio šeimininką. Pastebimai nelėtina, tik pradžioje reikia akimirkos išsaugoti. Saugomi du paskutiniai įrašai, o SEND-LOG juos supakuoja. Pokalbių, slaptažodžių ir adresų juose nėra
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Normalus
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktinis
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropinis

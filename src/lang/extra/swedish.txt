@@ -124,6 +124,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ljusa fönster 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Ljus bakgrund, tunna linjer och mörka bokstäver. Stäng av för det traditionella utseendet
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Öppna fönster där de lämnades: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartan, verktygen, listorna och alla andra fönster som bara finns en gång öppnas där du lämnade dem. Ett fordons order och detaljer öppnas under dess fönster och kan vara öppna samtidigt. Om det är avstängt öppnas alla fönster på sina vanliga platser, och de sparade platserna glöms
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Vad fönstren för fordonsköp berättar: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grundläggande visar det som spelet självt vet om ett fordon. Normal visar även de korta uppgifter som en grafikuppsättning lägger till, till exempel tillverkaren. Allt visar även dess långa texter.
+STR_PURCHASE_VIEW_BASIC                                         :Grundläggande
+STR_PURCHASE_VIEW_NORMAL                                        :Normal
+STR_PURCHASE_VIEW_FULL                                          :Allt
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Drivkraft:
+STR_ENGINE_DRIVE_STEAM                                          :Ånga
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisk
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Visning: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Välj hur mycket som berättas om ett fordon
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} av {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Visa bara vissa fordon: efter drivkraft, last eller valfritt tal
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Visa bara vissa fordon: efter last eller valfritt tal
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Drivkraft
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Visa fordon av det här slaget. Flera slag kan väljas
+STR_PURCHASE_FILTER_CARGO                                       :Last
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Visa bara fordon för den här lasten
+STR_PURCHASE_FILTER_CAPACITY                                    :Kapacitet
+STR_PURCHASE_FILTER_SPEED                                       :Hastighet
+STR_PURCHASE_FILTER_POWER                                       :Effekt
+STR_PURCHASE_FILTER_COST                                        :Kostnad
+STR_PURCHASE_FILTER_RUNNING_COST                                :Driftkostnad
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Dragkraft
+STR_PURCHASE_FILTER_WEIGHT                                      :Vikt
+STR_PURCHASE_FILTER_DESIGNED                                    :Designår
+STR_PURCHASE_FILTER_LIFE                                        :Livslängd
+STR_PURCHASE_FILTER_RELIABILITY                                 :Tillförlitlighet
+STR_PURCHASE_FILTER_RANGE                                       :Räckvidd
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :per år
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :per period
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :år
+STR_PURCHASE_FILTER_UNIT_TILES                                  :rutor
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Det minsta som visas. Klicka för att skriva ett tal
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Flytta ändarna för att bara visa det som ligger mellan dem
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Det största som visas. Klicka för att skriva ett tal
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: minst
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: högst
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} av {COMMA}{BLACK} visas
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Rensa
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Visa alla fordon igen
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Dölj dessa {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Visa dessa {COMMA} igen
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Dölj allt som filtret har hittat från fordonslistorna, så som knappen Dölj gör för ett av dem. Är allt dolt visas det igen
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Stäng det här fönstret. Filtret förblir på
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Kan inte dölja de här fordonen...
+STR_BLUEPRINT_UNDONE                                            :Ångrat: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Ångrat: {NUM} steg
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Inget mer att ångra. Det som rivits kommer inte tillbaka.
+STR_LOADING_SCREEN                                              :Laddar ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vägen under marken är av en annan typ här
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Vägtunneln klistrades inte in...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sluttningarna för dess ändar ligger inte på samma höjder som i kopian
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... den här vägtypen finns inte för tunnlar
+STR_CONFIG_SETTING_RECORD_GAME                                  :Spela in spelet för att hitta fel: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Sparar spelet och skriver sedan ner varje steg från alla spelare, så att ett fel kan hittas genom att samma spel spelas om. Slå på det när som helst; i ett nätverksspel helst hos värden. Det kostar ingen märkbar hastighet, bara en stund för att spara i början. De två senaste inspelningarna behålls, och SEND-LOG packar dem. Chatt, lösenord och adresser finns inte med i dem
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempererat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktiskt
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropiskt
