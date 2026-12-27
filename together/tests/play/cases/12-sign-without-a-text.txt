@@ -1,0 +1,27 @@
+# A new sign whose window is closed without a text goes again, for everybody. One with a text stays.
+start --players 2 --save meadow.sav
+press "Landscaping"
+press "Place sign"
+click 40 40
+expect window "Edit sign"
+key Escape
+expect no window "Edit sign"
+press "Landscaping"
+press "Place sign"
+click 42 40
+expect window "Edit sign"
+type "Here"
+press "OK"
+expect no window "Edit sign"
+look signs
+# The list of signs counts them, and it is the same for both
+player 2: press "Open map"
+player 2: choose "Sign list"
+player 2: expect window "Sign List - 1 Sign" within 4
+player 2: expect text "Here"
+press "Open map"
+choose "Sign list"
+expect window "Sign List - 1 Sign"
+expect text "Here"
+expect no error
+expect everybody in sync
