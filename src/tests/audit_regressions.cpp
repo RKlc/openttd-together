@@ -365,6 +365,30 @@ TEST_CASE_METHOD(AuditRegressionFixture, "CmdLevelUnderground blocks reserved ra
 	RemoveBuriedSignalProgram(_buried_tracks.at({level - 1, t}), TRACK_X);
 }
 
+TEST_CASE_METHOD(AuditRegressionFixture, "A station that loses a stop on a bridge is the same as after loading", "[audit][station]")
+{
+	BuildFlatRoadBridge(TileXY(20, 20), TileXY(26, 20));
+	const TileIndex first = TileXY(22, 20);
+	REQUIRE(CmdBridgeRoadStop(DoCommandFlag::Execute, first, 3, false, RoadStopType::Bus,
+			NEW_STATION, false, ROADSTOP_CLASS_DFLT, 0).Succeeded());
+	Station *st = Station::Get(GetBridgeRoadStop(first).st->index);
+	REQUIRE(CmdBridgeRoadStop(DoCommandFlag::Execute, first, 1, true, RoadStopType::Bus,
+			StationID::Invalid(), false, ROADSTOP_CLASS_DFLT, 0).Succeeded());
+
+	/* Without bounds the stops that are left would have no catchment. */
+	CHECK(st->rect.left == 23);
+	CHECK(st->rect.right == 24);
+	CHECK(st->rect.top == 20);
+	CHECK(st->rect.bottom == 20);
+
+	/* A player who joins a network game loads it, and is refused when anything here differs. */
+	const DerivedStateDigest running = ComputeDerivedStateDigest();
+	st->rect.MakeEmpty();
+	AfterLoadStations();
+	Station::RecomputeCatchmentForAll();
+	CHECK(running.DifferenceSummary(ComputeDerivedStateDigest()) == "none");
+}
+
 TEST_CASE_METHOD(AuditRegressionFixture, "Company takeover and bankruptcy handle buried roads, buried rail stations, and bridge road stops", "[audit][company]")
 {
 	const CompanyID comp_a = _current_company;

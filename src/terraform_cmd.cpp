@@ -415,6 +415,35 @@ CommandCost CmdLevelLand(DoCommandFlags flags, TileIndex tile, TileIndex start_t
 	return had_success ? cost : last_error;
 }
 
+static CommandCost ApplyUndergroundTerraform(DoCommandFlags flags, const TerraformerState &ts, const CommandCost &total, bool take_along);
+
+/**
+ * Bring single corners of a cut plane to the given heights, as the tools for raising and lowering below the ground do.
+ * @param flags Type of operation.
+ * @param level The cut plane.
+ * @param corners The wanted height of each corner.
+ * @param[out] changes Every corner that moves with it.
+ * @return The cost, zero when all of them have their height already, or an error.
+ */
+CommandCost ShapeUndergroundCorners(DoCommandFlags flags, int16_t level, const std::map<TileIndex, int16_t> &corners, std::vector<UndergroundCornerChange> &changes)
+{
+	changes.clear();
+	TerraformerState ts;
+	ts.underground_level = level;
+	CommandCost total(ExpensesType::Construction);
+	for (const auto &[tile, height] : corners) {
+		if (TerraformGetHeightOfTile(&ts, tile) == height) continue;
+		auto cost = TerraformTileHeight(&ts, tile, height);
+		if (cost.Failed()) return cost;
+		total.AddCost(cost.GetCost());
+	}
+	if (ts.tile_to_new_height.empty()) return total;
+	for (const auto &[tile, height] : ts.tile_to_new_height) {
+		changes.push_back({tile, static_cast<int16_t>(GetUndergroundCorner(level, tile)), static_cast<int16_t>(height)});
+	}
+	return ApplyUndergroundTerraform(flags, ts, total, false);
+}
+
 /** Use the same corner propagation and area selection as surface terraforming. */
 CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex start, bool diagonal, LevelMode mode, int16_t level)
 {
@@ -431,6 +460,13 @@ CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex s
 		total.AddCost(cost.GetCost());
 	}
 	if (ts.tile_to_new_height.empty()) return CommandCost(STR_ERROR_ALREADY_LEVELLED);
+	return ApplyUndergroundTerraform(flags, ts, total, true);
+}
+
+/** Check what lies at the changed corners of a cut plane. Own tracks and roads are taken along, or they are in the way. */
+static CommandCost ApplyUndergroundTerraform(DoCommandFlags flags, const TerraformerState &ts, const CommandCost &total, bool take_along)
+{
+	const int level = *ts.underground_level;
 	Company *company = Company::GetIfValid(_current_company);
 	if (company != nullptr && GB(company->terraform_limit, 16, 16) < ts.tile_to_new_height.size()) return CommandCost(STR_ERROR_TERRAFORM_LIMIT_REACHED);
 	std::vector<std::pair<BuriedTrack, BuriedTrack>> moves;
@@ -457,7 +493,7 @@ CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex s
 		if (old == _buried_tracks.end() && old_road == _buried_roads.end()) continue;
 		if (old_road != _buried_roads.end()) {
 			/* The road follows the new terrain shape exactly as a buried track does. */
-			if (old_road->second.owner != _current_company.base()) return CMD_ERROR;
+			if (auto owner = CheckOwnership(static_cast<Owner>(old_road->second.owner)); owner.Failed()) return owner;
 			if (old_road->second.HasFacility()) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_STOP_FIRST);
 			const int16_t road_low = old_road->second.level;
 			const int16_t road_high = old_road->second.uphill != DiagDirection::Invalid ? road_low + 1 : road_low;
@@ -479,7 +515,7 @@ CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex s
 			redundant_grades.push_back(old->first);
 			continue;
 		}
-		if (from.owner != _current_company.base()) return CMD_ERROR;
+		if (auto owner = CheckOwnership(static_cast<Owner>(from.owner)); owner.Failed()) return owner;
 		if (from.HasFacility()) return CommandCost(STR_ERROR_MUST_REMOVE_RAILWAY_STATION_FIRST);
 		const int16_t rail_low = from.level;
 		const int16_t rail_high = from.uphill != DiagDirection::Invalid ? rail_low + 1 : rail_low;
@@ -500,6 +536,7 @@ CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex s
 				(to.bits && to.bits != TrackToTrackBits(DiagDirToDiagTrack(to.uphill))))) return CommandCost(STR_UNDERGROUND_GRADE_ERROR);
 		moves.emplace_back(from, to);
 	}
+	if (!take_along && (!moves.empty() || !road_moves.empty())) return CommandCost(STR_ERROR_UNDERGROUND_NO_CLEARANCE);
 	if (flags.Test(DoCommandFlag::Execute)) {
 		if (company != nullptr) company->terraform_limit -= uint32_t(ts.tile_to_new_height.size()) << 16;
 		for (const auto &[tile,height] : ts.tile_to_new_height) {

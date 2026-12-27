@@ -44,6 +44,7 @@ add_test_files(
     train_decouple.cpp
     underground_conversion.cpp
     underground_reservations.cpp
+    underground_road_mouth.cpp
     underground_undo.cpp
     utf8.cpp
     widget_rows.cpp

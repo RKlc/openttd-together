@@ -1534,6 +1534,19 @@ static bool HasUndergroundPortalBridgeClearance(TileIndex tile, DiagDirection up
 	return (GetBridgeTilePillarFlags(tile, bridge) & track_ends) == 0;
 }
 
+/** Whether the mouth of a railway or of a road can stand on this tile, and if not, what is in the way. What is laid below the tile is not looked at. */
+CommandCost CheckUndergroundMouthSite(TileIndex tile)
+{
+	if (_unfinished_portals.contains(tile) || _unfinished_road_portals.contains(tile)) return CommandCost(STR_ERROR_OBJECT_IN_THE_WAY);
+	if (IsTileType(tile, TileType::TunnelBridge)) return CommandCost(IsTunnel(tile) ? STR_ERROR_MUST_DEMOLISH_TUNNEL_FIRST : STR_ERROR_MUST_DEMOLISH_BRIDGE_FIRST);
+	const DiagDirection uphill = GetInclinedSlopeDirection(GetTileSlope(tile));
+	if (uphill == DiagDirection::Invalid) return CommandCost(STR_ERROR_UNDERGROUND_PORTALS);
+	if (HasTileWaterGround(tile)) return CommandCost(STR_ERROR_CAN_T_BUILD_ON_WATER);
+	if (!HasUndergroundPortalBridgeClearance(tile, uphill)) return CommandCost(STR_ERROR_MUST_DEMOLISH_BRIDGE_FIRST);
+	if (IsTunnelInWay(tile, GetTileZ(tile), ITIWF_IGNORE_BURIED_TRACK | ITIWF_IGNORE_BURIED_ROAD)) return CommandCost(STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY);
+	return CommandCost();
+}
+
 /** An isolated entrance occupies its slope, but offers no train path until rails reach another entrance. */
 CommandCost CmdUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t type, int16_t level)
 {
@@ -1575,9 +1588,8 @@ CommandCost CmdUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t t
 		return cost;
 	}
 	if (FindBuriedRoadTile(GetTileZ(tile), tile) != _buried_roads.end()) return CommandCost(STR_ERROR_UNDERGROUND_NO_CROSSING);
-	const auto uphill = GetInclinedSlopeDirection(GetTileSlope(tile));
-	if (uphill == DiagDirection::Invalid || HasTileWaterGround(tile) || !HasUndergroundPortalBridgeClearance(tile, uphill) ||
-			_unfinished_portals.contains(tile) || IsTileType(tile, TileType::TunnelBridge) || IsTunnelInWay(tile, GetTileZ(tile))) return CommandCost(STR_ERROR_UNDERGROUND_PORTALS);
+	if (auto site = CheckUndergroundMouthSite(tile); site.Failed()) return site;
+	if (FindBuriedTile(GetTileZ(tile), tile) != _buried_tracks.end()) return CommandCost(STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY);
 	auto clear = Command<Commands::LandscapeClear>::Do(flags, tile);
 	if (clear.Failed()) return clear;
 	if (flags.Test(DoCommandFlag::Execute)) {

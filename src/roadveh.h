@@ -225,6 +225,8 @@ struct RoadVehicle final : public GroundVehicle<RoadVehicle, VehicleType::Road> 
 
 	void SetRoadVehicleOvertaking(uint8_t overtaking);
 
+	RoadType GetRunningRoadType() const;
+
 	inline RoadVehPathCache &GetOrCreatePathCache()
 	{
 		if (!this->cached_path) this->cached_path.reset(new RoadVehPathCache());
@@ -375,9 +377,9 @@ protected: // These functions should not be called outside acceleration code.
 	 * Gets the maximum speed allowed by the track for this vehicle.
 	 * @return Since roads don't limit road vehicle speed, it returns always zero.
 	 */
-	inline uint16_t GetMaxTrackSpeed() const
+	uint16_t GetMaxTrackSpeed() const
 	{
-		return GetRoadTypeInfo(GetRoadType(this->tile, GetRoadTramType(this->roadtype)))->max_speed;
+		return GetRoadTypeInfo(this->GetRunningRoadType())->max_speed;
 	}
 
 	/**

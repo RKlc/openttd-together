@@ -43,6 +43,8 @@
 #include "table/strings.h"
 #include "table/sprites.h"
 #include "underground_rail.h"
+#include "game_recording.h"
+#include "network/network.h"
 #include "vehicle_base.h"
 #include "viewport_func.h"
 #include "vehicle_func.h"
@@ -97,16 +99,27 @@ void NotifyBuriedRoadLayoutChange()
 	MarkWholeScreenDirty();
 }
 
+/** Half a road on the tile of a mouth would not reach the mouth. */
+static RoadBits CompleteRoadBitsAtMouth(TileIndex tile, int level, RoadBits bits)
+{
+	if (!_unfinished_road_portals.contains(tile) || int(GetTileZ(tile)) != level) return bits;
+	const RoadBits through = AxisToRoadBits(DiagDirToAxis(GetRoadPortalDirection(tile)));
+	return bits.Any(through) ? bits | through : bits;
+}
+
 /** Rebuild the station back-references a loaded savegame cannot carry. */
 void RebuildBuriedRoadFacilities()
 {
-	for (auto &[key, road] : _buried_roads) {
-		/* A grade or a mouth record with a single piece is half a road: nothing can
-		 * drive on it (_road_trackbits maps it to no track at all). Older saves hold
-		 * such halves, laid by the portal tool on an existing grade. Complete them. */
-		const DiagDirection along = road.uphill != DiagDirection::Invalid ? road.uphill : GetRoadPortalDirection(road.tile);
-		if (std::has_single_bit(road.bits) && along != DiagDirection::Invalid) {
-			road.bits |= DiagDirToRoadBits(ReverseDiagDir(along)).base();
+	/* A grade or a mouth record with a single piece is half a road: nothing can
+	 * drive on it (_road_trackbits maps it to no track at all). Older saves hold
+	 * such halves, laid by the portal tool on an existing grade. Complete them.
+	 * Not for a player who joins a network game, and not for a recording: in the
+	 * running game a half that was built or left over stays a half. */
+	if ((!_networking || _network_server) && !IsGamePlaybackWorld()) {
+		for (auto &[key, road] : _buried_roads) {
+			const RoadBits bits = static_cast<RoadBits>(road.bits);
+			if (!bits.Any()) continue; // A slope without a road.
+			road.bits = (road.uphill == DiagDirection::Invalid ? CompleteRoadBitsAtMouth(road.tile, road.level, bits) : bits | AxisToRoadBits(DiagDirToAxis(road.uphill))).base();
 		}
 	}
 	for (BaseStation *st : BaseStation::Iterate()) st->buried_road_levels.clear();
@@ -510,16 +523,6 @@ void DrawRoadPortalMouth(TileInfo *ti, DiagDirection dir, [[maybe_unused]] uint8
 	AddSortableSpriteToDraw(image + 1, PAL_NONE, *ti, roof_bounds[to_underlying(dir)]);
 }
 
-/** A bridge too low over the mouth, or with supports across its opening, blocks the road. */
-static bool HasRoadPortalBridgeClearance(TileIndex tile, DiagDirection uphill)
-{
-	if (!IsBridgeAbove(tile)) return true;
-	const auto bridge = GetBridgeAboveInfo(tile);
-	if (bridge.height <= GetTileMaxZ(tile)) return false;
-	const auto road_ends = DiagDirToAxis(uphill) == Axis::X ? BPPF_EDGE_NE | BPPF_EDGE_SW : BPPF_EDGE_NW | BPPF_EDGE_SE;
-	return (GetBridgeTilePillarFlags(tile, bridge) & road_ends) == 0;
-}
-
 /** Test each vehicle part against the road record, not just the selected cut plane of a ramp. */
 static CommandCost EnsureNoVehicleOnBuriedRoad(const BuriedRoad &road)
 {
@@ -708,11 +711,12 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 		const int z = road == nullptr ? ground : road->level;
 		const DiagDirection uphill = road == nullptr ? GetInclinedSlopeDirection(slope) : road->uphill;
 		const RoadBits old = road == nullptr ? ROAD_NONE : static_cast<RoadBits>(road->bits);
-		const RoadBits updated = remove ? old & ~bits : old | bits;
+		RoadBits updated = remove ? old & ~bits : old | bits;
 		const auto old_one_way = road == nullptr ? DRD_NONE : road->one_way;
 		auto updated_one_way = old_one_way;
 
 		if (!remove) {
+			if (uphill == DiagDirection::Invalid) updated = CompleteRoadBitsAtMouth(tile, z, updated);
 			if (slope != SLOPE_FLAT && uphill == DiagDirection::Invalid) return CommandCost(STR_UNDERGROUND_GRADE_ERROR);
 			if (uphill != DiagDirection::Invalid && !AxisToRoadBits(DiagDirToAxis(uphill)).All(updated)) {
 				return CommandCost(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION);
@@ -837,7 +841,10 @@ std::optional<CommandCost> ConvertUndergroundRoadType(DoCommandFlags flags, Tile
 		if (surface) mouth->second = static_cast<uint8_t>(to_type);
 		if (piece != nullptr) piece->roadtype = static_cast<uint8_t>(to_type);
 		MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE, 0, surface ? floor : piece->level);
-		for (RoadVehicle *v : affected) v->CargoChanged();
+		for (RoadVehicle *v : affected) {
+			RoadVehUpdateCache(v);
+			v->CargoChanged();
+		}
 	}
 	/* A mouth and its metadata are one road, not two separately billable pieces. */
 	return CommandCost(ExpensesType::Construction, (surface ? 2 : CountBits(piece->bits)) * RoadConvertCost(from_type, to_type));
@@ -949,12 +956,66 @@ CommandCost CmdBuildLongBuriedRoad(DoCommandFlags flags, TileIndex end, TileInde
 	return had_success ? cost : last_error;
 }
 
+/** Demolishing a mouth leaves the road that was laid up to it, on the tile of the mouth itself. A new mouth is joined to this road. */
+static CommandCost CheckRoadBelowMouth(TileIndex tile, RoadType rt)
+{
+	const int floor = GetTileZ(tile);
+	if (FindBuriedTile(floor, tile) != _buried_tracks.end()) return CommandCost(STR_ERROR_UNDERGROUND_NO_CROSSING);
+	const auto left = FindBuriedRoadTile(floor, tile);
+	if (left == _buried_roads.end()) return CommandCost();
+	const BuriedRoad &road = left->second;
+	if (auto owner = CheckOwnership(static_cast<Owner>(road.owner)); owner.Failed()) return owner;
+	if (road.level != floor || road.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY);
+	const RoadType left_type = static_cast<RoadType>(road.roadtype);
+	if (!HasPowerOnRoad(rt, left_type) && !HasPowerOnRoad(left_type, rt)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
+	return CommandCost();
+}
+
+/** A road of this company that ends in the middle of the tile before a new mouth is led on to it. Nobody else's road is touched. */
+static CommandCost LeadRoadToMouth(DoCommandFlags flags, TileIndex mouth, RoadType rt)
+{
+	const DiagDirection inward = GetRoadPortalDirection(mouth);
+	const TileIndexDiffC outward = TileIndexDiffCByDiagDir(ReverseDiagDir(inward));
+	auto is_own_road = [&](TileIndex tile) {
+		return IsValidTile(tile) && IsNormalRoadTile(tile) && GetRoadTypeRoad(tile) != INVALID_ROADTYPE && GetRoadOwner(tile, RoadTramType::Road) == _current_company;
+	};
+	const TileIndex front = TileAddWrap(mouth, outward.x, outward.y);
+	if (!is_own_road(front) || GetRoadBits(front, RoadTramType::Road) != DiagDirToRoadBits(ReverseDiagDir(inward))) return CommandCost();
+	const RoadType road = GetRoadTypeRoad(front);
+	if (!HasPowerOnRoad(rt, road) && !HasPowerOnRoad(road, rt)) return CommandCost();
+	/* Half a tile cannot be one-way. When it is completed it goes on as the road behind it. */
+	const TileIndex behind = TileAddWrap(front, outward.x, outward.y);
+	const DisallowedRoadDirections one_way = is_own_road(behind) && GetRoadBits(behind, RoadTramType::Road) == AxisToRoadBits(DiagDirToAxis(inward)) ?
+			GetDisallowedRoadDirections(behind) : DRD_NONE;
+	auto ret = Command<Commands::BuildRoad>::Do(flags, front, DiagDirToRoadBits(inward), road, one_way, TownID::Invalid(), BuildRoadFlags{});
+	return ret.Succeeded() ? ret : CommandCost();
+}
+
+/** Open a mouth on a slope of the surface. */
+static CommandCost OpenRoadMouth(DoCommandFlags flags, TileIndex tile, RoadType rt, bool lead_road)
+{
+	if (auto site = CheckUndergroundMouthSite(tile); site.Failed()) return site;
+	if (auto below = CheckRoadBelowMouth(tile, rt); below.Failed()) return below;
+	auto cost = Command<Commands::LandscapeClear>::Do(flags, tile);
+	if (cost.Failed()) return cost;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		BuildObject(OBJECT_OWNED_LAND, tile, _current_company);
+		_unfinished_road_portals.emplace(tile, static_cast<uint8_t>(rt));
+		RecordBlueprintUndoPortal(tile, INT16_MIN);
+		MarkTileDirtyByTile(tile);
+		NotifyBuriedRoadLayoutChange();
+	}
+	cost.AddCost(_price[Price::BuildTunnel] + RoadBuildCost(rt));
+	if (lead_road) cost.AddCost(LeadRoadToMouth(flags, tile, rt).GetCost());
+	return cost;
+}
+
 /** Open a mouth on the surface, or turn an existing buried tile into one. */
 CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t type, int16_t level)
 {
 	const RoadType rt = static_cast<RoadType>(type);
-	if (!Company::IsValidID(_current_company) || !ValParamRoadType(rt) || RoadTypeIsTram(rt) || !IsValidTile(tile) ||
-			!Object::CanAllocateItem()) return CMD_ERROR;
+	if (!Company::IsValidID(_current_company) || !ValParamRoadType(rt) || !IsValidTile(tile) || !Object::CanAllocateItem()) return CMD_ERROR;
+	if (RoadTypeIsTram(rt)) return CommandCost(STR_BLUEPRINT_ERROR_ROAD_TYPE);
 	if (level != INT16_MIN && (level < -16 || level > _settings_game.construction.map_height_limit)) return CMD_ERROR;
 
 	if (level != INT16_MIN && int(GetTileZ(tile)) > level) {
@@ -992,22 +1053,170 @@ CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8
 		return cost;
 	}
 
-	/* The mouth must be an inclined, clear slope, clear of tunnels and bridges, and must not replace a rail portal. */
-	const DiagDirection uphill = GetRoadPortalDirection(tile);
-	if (uphill == DiagDirection::Invalid || HasTileWaterGround(tile) || _unfinished_road_portals.contains(tile) ||
-			_unfinished_portals.contains(tile) || IsTileType(tile, TileType::TunnelBridge) ||
-			IsTunnelInWay(tile, GetTileZ(tile)) || !HasRoadPortalBridgeClearance(tile, uphill)) return CommandCost(STR_ERROR_UNDERGROUND_PORTALS);
-	auto clear = Command<Commands::LandscapeClear>::Do(flags, tile);
-	if (clear.Failed()) return clear;
-	if (flags.Test(DoCommandFlag::Execute)) {
-		BuildObject(OBJECT_OWNED_LAND, tile, _current_company);
-		_unfinished_road_portals.emplace(tile, static_cast<uint8_t>(rt));
-		RecordBlueprintUndoPortal(tile, INT16_MIN);
-		MarkTileDirtyByTile(tile);
-		NotifyBuriedRoadLayoutChange();
+	return OpenRoadMouth(flags, tile, rt, true);
+}
+
+void RoadTunnelTrial::AddMouth(const RoadTunnelPlan::Mouth &mouth)
+{
+	if (_unfinished_road_portals.emplace(mouth.tile, static_cast<uint8_t>(mouth.roadtype)).second) this->mouths.push_back(mouth.tile);
+}
+
+void RoadTunnelTrial::AddPiece(const RoadTunnelPlan::Piece &piece)
+{
+	const BuriedRoadMap::key_type key{piece.level, piece.tile};
+	auto it = _buried_roads.find(key);
+	if (it == _buried_roads.end()) {
+		this->roads.emplace_back(key, std::nullopt);
+		it = _buried_roads.emplace(key, BuriedRoad{piece.tile, piece.level, 0, static_cast<uint8_t>(_current_company.base()),
+				static_cast<uint8_t>(piece.roadtype), piece.uphill}).first;
+	} else {
+		this->roads.emplace_back(key, it->second);
 	}
-	clear.AddCost(_price[Price::BuildTunnel] + RoadBuildCost(rt));
-	return clear;
+	BuriedRoad &road = it->second;
+	const RoadBits bits = static_cast<RoadBits>(road.bits) | piece.bits;
+	road.bits = (piece.uphill == DiagDirection::Invalid ? CompleteRoadBitsAtMouth(piece.tile, piece.level, bits) : bits).base();
+	if (piece.one_way.Any()) road.one_way = piece.one_way;
+}
+
+void RoadTunnelTrial::SetCorner(int16_t level, TileIndex tile, int16_t height)
+{
+	const std::pair<int, TileIndex> key{level, tile};
+	const auto it = _underground_corners.find(key);
+	this->corners.emplace_back(key, it == _underground_corners.end() ? std::nullopt : std::optional{it->second});
+	if (height == level) {
+		_underground_corners.erase(key);
+	} else {
+		_underground_corners[key] = height;
+	}
+}
+
+/** Take everything out again, the last first: a record can have been changed twice. */
+void RoadTunnelTrial::Withdraw()
+{
+	for (auto it = this->roads.rbegin(); it != this->roads.rend(); ++it) {
+		if (it->second.has_value()) {
+			_buried_roads.at(it->first) = *it->second;
+		} else {
+			_buried_roads.erase(it->first);
+		}
+	}
+	for (auto it = this->corners.rbegin(); it != this->corners.rend(); ++it) {
+		if (it->second.has_value()) {
+			_underground_corners[it->first] = *it->second;
+		} else {
+			_underground_corners.erase(it->first);
+		}
+	}
+	for (TileIndex tile : this->mouths) _unfinished_road_portals.erase(tile);
+	this->roads.clear();
+	this->corners.clear();
+	this->mouths.clear();
+}
+
+/**
+ * Build a road below the ground with all its mouths and ramps, or nothing of it.
+ * @param flags Type of operation.
+ * @param plan What is to be built.
+ * @param trial For a test: gets what would be built. Without it the end of the road could not be tested, for lack of its beginning.
+ * @return The cost, or the reason why it cannot be built. A test finds every reason, so that nothing is left half-built.
+ */
+CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, RoadTunnelTrial *trial)
+{
+	assert(flags.Test(DoCommandFlag::Execute) == (trial == nullptr));
+	if (!Company::IsValidID(_current_company)) return CMD_ERROR;
+	if (!Object::CanAllocateItem(plan.mouths.size())) return CommandCost(STR_ERROR_TOO_MANY_OBJECTS);
+	for (const auto &piece : plan.pieces) {
+		if (piece.level < -16 || piece.level > _settings_game.construction.map_height_limit) return CommandCost(STR_ERROR_SITE_UNSUITABLE_FOR_TUNNEL);
+		if (!ValParamRoadType(piece.roadtype) || RoadTypeIsTram(piece.roadtype)) return CommandCost(STR_BLUEPRINT_ERROR_ROAD_TYPE);
+	}
+	CommandCost total(ExpensesType::Construction);
+
+	for (const auto &mouth : plan.mouths) {
+		if (!ValParamRoadType(mouth.roadtype) || RoadTypeIsTram(mouth.roadtype)) return CommandCost(STR_BLUEPRINT_ERROR_ROAD_TYPE);
+		const DiagDirection uphill = GetRoadPortalDirection(mouth.tile);
+		if (uphill == DiagDirection::Invalid) return CommandCost(STR_ERROR_UNDERGROUND_PORTALS);
+		if (uphill != mouth.uphill) return CommandCost(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION);
+		if (GetTileZ(mouth.tile) != mouth.level) return CommandCost(STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS);
+		const auto existing = _unfinished_road_portals.find(mouth.tile);
+		/* A mouth of ours that stands there already will do. One that is only on trial has no object yet. */
+		if (existing != _unfinished_road_portals.end() && existing->second == static_cast<uint8_t>(mouth.roadtype) &&
+				(!IsTileType(mouth.tile, TileType::Object) || IsTileOwner(mouth.tile, _current_company))) continue;
+		/* What stands on the slope is not torn down for it. */
+		auto ret = OpenRoadMouth(DoCommandFlags{flags}.Set(DoCommandFlag::Auto), mouth.tile, mouth.roadtype, mouth.lead_road);
+		if (ret.Failed()) return ret;
+		total.AddCost(ret.GetCost());
+		if (trial != nullptr) trial->AddMouth(mouth);
+	}
+
+	/* The ramps first: their corners cannot be moved any more when the road lies there. */
+	std::map<int16_t, std::map<TileIndex, int16_t>> cuts;
+	for (const auto &piece : plan.pieces) {
+		const bool ramp = piece.uphill != DiagDirection::Invalid;
+		if ((!ramp && !piece.cut_above) || _buried_roads.contains({piece.level, piece.tile})) continue;
+		const Slope slope = ramp ? InclinedSlope(piece.uphill) : SLOPE_FLAT;
+		auto &corners = cuts[piece.level + (piece.cut_above ? 1 : 0)];
+		corners[piece.tile] = piece.level + ((slope & SLOPE_N) != 0);
+		corners[TileAddXY(piece.tile, 1, 0)] = piece.level + ((slope & SLOPE_W) != 0);
+		corners[TileAddXY(piece.tile, 0, 1)] = piece.level + ((slope & SLOPE_E) != 0);
+		corners[TileAddXY(piece.tile, 1, 1)] = piece.level + ((slope & SLOPE_S) != 0);
+	}
+	size_t moved = 0;
+	for (const auto &[level, corners] : cuts) {
+		std::vector<UndergroundCornerChange> changes;
+		auto ret = ShapeUndergroundCorners(flags, level, corners, changes);
+		if (ret.Failed()) return ret;
+		total.AddCost(ret.GetCost());
+		moved += changes.size();
+		for (const auto &change : changes) {
+			if (trial != nullptr) {
+				trial->SetCorner(level, change.tile, change.after);
+			} else {
+				RecordBlueprintUndoUndergroundCorner(change.tile, level, change.before, change.after);
+			}
+		}
+	}
+	/* Each plane is tested against the whole limit, so look at all of them together too. */
+	if (trial != nullptr && moved > GB(Company::Get(_current_company)->terraform_limit, 16, 16)) return CommandCost(STR_ERROR_TERRAFORM_LIMIT_REACHED);
+
+	for (const auto &piece : plan.pieces) {
+		const auto existing = _buried_roads.find({piece.level, piece.tile});
+		const bool there = existing != _buried_roads.end();
+		const int16_t cut = piece.level + (piece.cut_above && !there && piece.uphill != DiagDirection::Invalid ? 1 : 0);
+		if (there) {
+			if (auto owner = CheckOwnership(static_cast<Owner>(existing->second.owner)); owner.Failed()) return owner;
+			if (existing->second.uphill != piece.uphill) return CommandCost(STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY);
+			if (existing->second.roadtype != static_cast<uint8_t>(piece.roadtype)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
+		} else if (FindBuriedRoadTile(piece.level, piece.tile) != _buried_roads.end()) {
+			/* A ramp comes up to this level here. */
+			return CommandCost(STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY);
+		} else {
+			const Slope slope = piece.uphill == DiagDirection::Invalid ? SLOPE_FLAT : InclinedSlope(piece.uphill);
+			if (GetUndergroundGround(cut, piece.tile) != std::pair<Slope, int>{slope, piece.level}) return CommandCost(STR_ERROR_UNDERGROUND_NO_CLEARANCE);
+		}
+		/* A two-way piece leaves the directions of a road alone that is there already. */
+		const auto one_way = there ? existing->second.one_way : DRD_NONE;
+		const auto toggle = piece.one_way.Any() ? one_way ^ piece.one_way : DRD_NONE;
+		auto ret = CmdBuriedRoad(flags, piece.tile, piece.tile, static_cast<uint8_t>(piece.roadtype), piece.bits.base(), cut, false, toggle);
+		if (ret.Failed()) {
+			if (ret.GetErrorMessage() == STR_ERROR_ALREADY_BUILT) continue;
+			return ret;
+		}
+		total.AddCost(ret.GetCost());
+		if (trial != nullptr) trial->AddPiece(piece);
+	}
+	return total;
+}
+
+/** What a road below the ground costs in land that does not have its shape yet. */
+Money EstimateRoadTunnel(const RoadTunnelPlan &plan)
+{
+	Money cost = 0;
+	for (const auto &mouth : plan.mouths) cost += _price[Price::BuildTunnel] + RoadBuildCost(mouth.roadtype);
+	for (const auto &piece : plan.pieces) {
+		cost += _price[Price::BuildTunnel] + RoadBuildCost(piece.roadtype);
+		if (piece.uphill != DiagDirection::Invalid) cost += 2 * _price[Price::Terraform];
+	}
+	return cost;
 }
 
 /** Forget the stop record of a buried tile; the road underneath stays. */
@@ -1019,16 +1228,17 @@ static void ClearBuriedRoadStop(BuriedRoad &road)
 	road.bay_dir = DiagDirection::Invalid;
 }
 
-/** Whether anything of this station is still buried on the cut plane. */
-static bool StationHasBuriedFacilityAt(const BaseStation *st, int level)
+/** Take a level below the ground from a station that has no stop there any more, and none of its platforms either. The same as loading finds. */
+static void ForgetBuriedRoadLevel(BaseStation *st, int16_t level)
 {
-	for (auto it = _buried_tracks.lower_bound(std::make_pair(level, TileIndex{})); it != _buried_tracks.end() && it->first.first == level; ++it) {
-		if (it->second.facility == st->index.base()) return true;
-	}
 	for (auto it = _buried_roads.lower_bound(std::make_pair(level, TileIndex{})); it != _buried_roads.end() && it->first.first == level; ++it) {
-		if (it->second.facility == st->index.base()) return true;
+		if (it->second.facility == st->index.base()) return;
 	}
-	return false;
+	st->buried_road_levels.erase(level);
+	for (auto it = _buried_tracks.lower_bound(std::make_pair(level, TileIndex{})); it != _buried_tracks.end() && it->first.first == level; ++it) {
+		if (it->second.facility == st->index.base()) return;
+	}
+	st->buried_levels.erase(level);
 }
 
 /** The tiles of the stop being dragged: a drive-through stop follows its road axis, a bay stop is one tile. */
@@ -1091,11 +1301,7 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 			if (rs->IsDriveThroughStop()) rs->ClearDriveThrough();
 			delete rs;
 			ClearBuriedRoadStop(road->second);
-			if (!StationHasBuriedFacilityAt(st, z)) {
-				st->buried_road_levels.erase(z);
-				st->buried_levels.erase(z);
-			}
-			st->buried_level = st->buried_levels.empty() ? INT16_MIN : *st->buried_levels.begin();
+			ForgetBuriedRoadLevel(st, z);
 			ZoningMarkDirtyStationCoverageArea(st);
 			st->AfterStationTileSetChange(false, is_truck ? StationType::Truck : StationType::Bus);
 			UpdateStationAcceptance(st, false);
@@ -1432,13 +1638,7 @@ void ChangeOwnerOfBuriedRoads(Owner old_owner, Owner new_owner)
 	for (const auto &[id, levels] : affected) {
 		Station *st = Station::GetIfValid(id);
 		if (st == nullptr) continue;
-		for (int16_t z : levels) {
-			if (!StationHasBuriedFacilityAt(st, z)) {
-				st->buried_road_levels.erase(z);
-				st->buried_levels.erase(z);
-			}
-		}
-		st->buried_level = st->buried_levels.empty() ? INT16_MIN : *st->buried_levels.begin();
+		for (int16_t z : levels) ForgetBuriedRoadLevel(st, z);
 		ZoningMarkDirtyStationCoverageArea(st);
 		st->AfterStationTileSetChange(false, StationType::Truck);
 		UpdateStationAcceptance(st, false);

@@ -14,6 +14,7 @@
 #include "track_type.h"
 #include "command_type_fwd_declare.h"
 #include "slope_func.h"
+#include "economy_type.h"
 
 struct RoadVehicle;
 struct Station;
@@ -136,6 +137,53 @@ std::optional<CommandCost> ConvertUndergroundRoadType(DoCommandFlags flags, Tile
 
 /** Open a surface mouth, or mark an existing buried tile as a mouth. */
 CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t type, int16_t level);
+
+/** A road below the ground with all its mouths, at the place where it is to be built. */
+struct RoadTunnelPlan {
+	struct Mouth {
+		TileIndex tile;
+		int16_t level;
+		DiagDirection uphill;
+		RoadType roadtype;
+		bool lead_road; ///< Lead a road that ends before the mouth on to it.
+	};
+	struct Piece {
+		TileIndex tile;
+		int16_t level;                    ///< Level of the road, of the lower end for a ramp.
+		RoadBits bits;
+		RoadType roadtype;
+		DiagDirection uphill;             ///< Direction of a ramp, invalid for a level road.
+		bool cut_above;                   ///< The plane above is dug down to this road; for a ramp instead of its own plane being raised.
+		DisallowedRoadDirections one_way;
+	};
+	std::vector<Mouth> mouths;
+	std::vector<Piece> pieces;
+};
+
+/**
+ * Puts a road below the ground into the records for as long as this lives, so that the tests of other commands find it there.
+ * Nothing is told of it: no vehicle moves meanwhile, and at the end every record is as it was.
+ */
+class RoadTunnelTrial {
+public:
+	RoadTunnelTrial() = default;
+	RoadTunnelTrial(const RoadTunnelTrial &) = delete;
+	RoadTunnelTrial &operator=(const RoadTunnelTrial &) = delete;
+	~RoadTunnelTrial() { this->Withdraw(); }
+
+	void AddMouth(const RoadTunnelPlan::Mouth &mouth);
+	void AddPiece(const RoadTunnelPlan::Piece &piece);
+	void SetCorner(int16_t level, TileIndex tile, int16_t height);
+	void Withdraw();
+private:
+	std::vector<TileIndex> mouths;
+	std::vector<std::pair<BuriedRoadMap::key_type, std::optional<BuriedRoad>>> roads;
+	std::vector<std::pair<std::pair<int, TileIndex>, std::optional<int16_t>>> corners;
+};
+
+CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, RoadTunnelTrial *trial);
+Money EstimateRoadTunnel(const RoadTunnelPlan &plan);
+
 CommandCost CmdBuriedRoadStation(DoCommandFlags flags, TileIndex end, TileIndex start, int16_t level,
 		uint8_t kind, uint8_t type, uint8_t stop_type, uint8_t direction, bool remove,
 		RoadStopClassID spec_class, uint16_t spec_index, StationID join = StationID::Invalid());

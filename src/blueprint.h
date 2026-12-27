@@ -266,6 +266,50 @@ struct BlueprintAirportTile {
 
 void NormalizeLegacyBlueprintAirportTile(BlueprintAirportTile &tile);
 
+/** The mouth of a road that runs below the ground. The levels of one tunnel only count relative to each other. */
+struct BlueprintTunnelMouth {
+	TileIndexDiffC offset; ///< Tile offset relative to the blueprint origin.
+	int16_t level;         ///< Level of the road in the mouth.
+	DiagDirection uphill;  ///< Direction of the slope, into the ground.
+	RoadType roadtype;     ///< Road type of the mouth.
+	uint16_t tunnel;       ///< Which of the tunnels of this blueprint it belongs to.
+};
+
+/** One tile of road below the ground that is reached from a mouth. */
+struct BlueprintTunnelRoad {
+	TileIndexDiffC offset; ///< Tile offset relative to the blueprint origin.
+	int16_t level;         ///< Level of the road, of the lower end for a ramp.
+	RoadBits bits;         ///< Road pieces on the tile (only newly added bits in undo records).
+	RoadType roadtype;     ///< Road type of the pieces.
+	DiagDirection uphill = DiagDirection::Invalid; ///< Direction of a ramp, invalid for a level road.
+	bool cut_above = false; ///< The plane above is dug down to this road; for a ramp instead of its own plane being raised.
+	DisallowedRoadDirections one_way{}; ///< Disallowed directions, or the result of a change recorded for undo.
+	std::optional<DisallowedRoadDirections> previous_one_way{}; ///< Undo only: the state before a direction change.
+	uint16_t tunnel = 0;   ///< Which of the tunnels of this blueprint it belongs to.
+};
+
+/** A road stop in a tunnel. */
+struct BlueprintTunnelStop {
+	BlueprintRoadStop stop;
+	int16_t level;
+	uint16_t tunnel;
+};
+
+/** A road depot in a tunnel. */
+struct BlueprintTunnelDepot {
+	BlueprintRoadDepot depot;
+	int16_t level;
+	uint16_t tunnel;
+};
+
+/** Undo only: a corner of a plane below the ground that was moved for a ramp. */
+struct BlueprintTunnelCorner {
+	TileIndexDiffC offset;
+	int16_t level;  ///< The plane.
+	int16_t before; ///< Height before the action.
+	int16_t after;  ///< Height that the action gave it.
+};
+
 /** An airport (anchored at its northern tile). */
 struct BlueprintAirport {
 	TileIndexDiffC offset; ///< Tile offset of the northern airport tile.
@@ -302,6 +346,18 @@ struct Blueprint {
 	std::vector<BlueprintBuoy> buoys;
 	std::vector<BlueprintAirport> airports;
 	std::vector<BlueprintObject> objects;
+	std::vector<BlueprintTunnelMouth> tunnel_mouths;
+	std::vector<BlueprintTunnelRoad> tunnel_roads;
+	std::vector<BlueprintTunnelStop> tunnel_stops;
+	std::vector<BlueprintTunnelDepot> tunnel_depots;
+	std::vector<BlueprintTunnelCorner> tunnel_corners;
+
+	/** Is there a road below the ground that is reached from the surface? */
+	bool HasTunnels() const
+	{
+		return !this->tunnel_mouths.empty() || !this->tunnel_roads.empty() || !this->tunnel_stops.empty() ||
+				!this->tunnel_depots.empty() || !this->tunnel_corners.empty();
+	}
 
 	/** Heights of the tile corners of the copied area, (width + 1) x (height + 1) values, index = y * (width + 1) + x. */
 	std::vector<uint8_t> corner_heights;
@@ -347,6 +403,7 @@ struct BlueprintStationRect {
 struct BlueprintPortalUndo {
 	TileIndexDiffC offset; ///< Tile offset relative to the undo record origin.
 	int16_t level;         ///< Portal slice, or INT16_MIN for an unfinished surface portal.
+	bool road = false;     ///< The mouth of a road, not of a railway. Known to the player who built it only, never sent.
 };
 
 /**
@@ -424,6 +481,9 @@ struct BlueprintUndoRecord {
 
 Blueprint &GetBlueprint(uint slot);
 bool BlueprintBridgeStationOffsetsValid(const Blueprint &blueprint);
+bool BlueprintTunnelsValid(const Blueprint &blueprint);
+std::vector<uint16_t> GetUnbuildableBlueprintTunnels(TileIndex origin, const BlueprintPasteData &data);
+class CommandCost TakeBlueprintTunnelError();
 uint CopyAreaToBlueprint(TileArea area, Blueprint &blueprint);
 void ClearBlueprintUndoStack();
 const BlueprintUndoRecord *GetBlueprintUndoRecord();
@@ -469,6 +529,7 @@ void RecordBlueprintUndoBuriedRailStation(TileIndex tile, int16_t level, bool is
 void RecordBlueprintUndoBuriedRoad(TileIndex tile, int16_t level, RoadType roadtype, RoadBits added, DisallowedRoadDirections old_one_way, DisallowedRoadDirections one_way);
 void RecordBlueprintUndoBuriedRoadStop(TileIndex tile, int16_t level, RoadStopType type, bool drive_through, DiagDirection dir, RoadType roadtype, StationID station);
 void RecordBlueprintUndoTerraform(TileIndex corner, uint8_t height_before);
+void RecordBlueprintUndoUndergroundCorner(TileIndex corner, int16_t level, int16_t before, int16_t after);
 std::vector<BlueprintStationRect> GroupStationTiles(const Blueprint &blueprint);
 std::optional<uint8_t> ResolveBlueprintSignalStyle(const BlueprintSpecRef &spec);
 const struct ObjectSpec *ResolveBlueprintObject(const BlueprintSpecRef &spec);

@@ -238,6 +238,27 @@ void CcRoadDepot(const CommandCost &result, TileIndex tile, RoadType rt, DiagDir
 }
 
 /**
+ * The same below ground: a depot beside a road is joined to it.
+ * @param result Whether the depot was built.
+ * @param tile Where it is.
+ * @param level The level it is on.
+ * @param rt The kind of its road.
+ * @param dir Where its door is.
+ */
+void CcBuriedRoadDepot(const CommandCost &result, TileIndex tile, int16_t level, RoadType rt, DiagDirection dir)
+{
+	if (result.Failed()) return;
+
+	if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, tile);
+
+	const TileIndex front = TileAddByDiagDir(tile, dir);
+	if (!IsValidTile(front)) return;
+	const auto it = _buried_roads.find({level, front});
+	if (it == _buried_roads.end() || it->second.bits == 0 || it->second.HasFacility() || it->second.portal_mouth || it->second.uphill != DiagDirection::Invalid) return;
+	Command<Commands::BuriedRoad>::Post(front, front, static_cast<uint8_t>(rt), DiagDirToRoadBits(ReverseDiagDir(dir)).base(), level, false, DisallowedRoadDirections{});
+}
+
+/**
  * Command callback for building road stops.
  * @param result Result of the build road stop command.
  * @param tile Start tile.
@@ -865,7 +886,7 @@ struct BuildRoadToolbarWindow : Window {
 
 			case WID_ROT_DEPOT:
 				if (_underground_rail_view && GetTileMaxZ(tile) > _rail_slice_level) {
-					Command<Commands::BuildBuriedRoadDepot>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_depot, CommandCallback::PlaySound_CONSTRUCTION_OTHER,
+					Command<Commands::BuildBuriedRoadDepot>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_depot, CommandCallback::BuriedRoadDepot,
 							tile, int16_t(_rail_slice_level), _cur_roadtype, _road_depot_orientation);
 				} else {
 					Command<Commands::BuildRoadDepot>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_depot, CommandCallback::RoadDepot,
@@ -894,7 +915,7 @@ struct BuildRoadToolbarWindow : Window {
 					Command<Commands::BuildTunnel>::Post(STR_ERROR_CAN_T_BUILD_TUNNEL_HERE, CommandCallback::BuildRoadTunnel,
 							tile, TransportType::Road, _cur_roadtype);
 				} else {
-					Command<Commands::RoadUndergroundPortal>::Post(STR_ERROR_UNDERGROUND_PORTALS, CommandCallback::BuildRoadUndergroundPortal,
+					Command<Commands::RoadUndergroundPortal>::Post(STR_ERROR_CAN_T_BUILD_TUNNEL_HERE, CommandCallback::BuildRoadUndergroundPortal,
 							tile, static_cast<uint8_t>(_cur_roadtype), static_cast<int16_t>(_underground_rail_view ? _rail_slice_level : INT16_MIN));
 				}
 				break;
@@ -992,11 +1013,18 @@ struct BuildRoadToolbarWindow : Window {
 				case DDSP_PLACE_ROAD_Y_DIR:
 				case DDSP_PLACE_AUTOROAD: {
 					/* A drag that ends on a road portal means "connect the surface road to
-					 * the mouth". The mouth keeps its own tile; the road stops in front of it. */
+					 * the mouth". The mouth keeps its own tile; the road stops in front of it.
+					 * If the mouth lies straight ahead the command knows this itself, and joins them. */
+					TileIndex build_end = end_tile;
 					if (start_tile != end_tile && _unfinished_road_portals.contains(end_tile) &&
 							!_unfinished_road_portals.contains(start_tile) && (!_underground_rail_view || GetTileMaxZ(start_tile) <= _rail_slice_level)) {
 						const DiagDirection back = DiagdirBetweenTiles(end_tile, start_tile);
-						if (back != DiagDirection::Invalid) end_tile = TileAddByDiagDir(end_tile, back);
+						if (back != DiagDirection::Invalid) {
+							const RoadType mouth_type = static_cast<RoadType>(_unfinished_road_portals.at(end_tile));
+							const bool joins = GetRoadPortalDirection(end_tile) == ReverseDiagDir(back) && (HasPowerOnRoad(_cur_roadtype, mouth_type) || HasPowerOnRoad(mouth_type, _cur_roadtype));
+							if (!joins) build_end = TileAddByDiagDir(end_tile, back);
+							end_tile = TileAddByDiagDir(end_tile, back);
+						}
 					}
 					if (_underground_rail_view) {
 						const int terrain = this->ClassifyUndergroundRoadArea(start_tile, end_tile);
@@ -1023,7 +1051,7 @@ struct BuildRoadToolbarWindow : Window {
 								end_tile, start_tile, _cur_roadtype, _place_road_dir, start_half, _place_road_end_half);
 					} else {
 						Command<Commands::BuildRoadLong>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_build_road, CommandCallback::ExternalRoadLong,
-								end_tile, start_tile, _cur_roadtype, _place_road_dir, _one_way_button_clicked ? DisallowedRoadDirection::Northbound : DisallowedRoadDirections{}, start_half, _place_road_end_half, false);
+								build_end, start_tile, _cur_roadtype, _place_road_dir, _one_way_button_clicked ? DisallowedRoadDirection::Northbound : DisallowedRoadDirections{}, start_half, _place_road_end_half, false);
 					}
 					break;
 				}

@@ -1,0 +1,112 @@
+# A road through a hill: roads dragged up to both mouths are joined to them, a mouth that was demolished goes back to its place, and a copy brings the tunnel along. A bus drives through all of it, both ways.
+start --players 1 --save meadow.sav
+press "Build road"
+choose "2. class road - city (55"
+press "Build road tunnel"
+click 7 30
+expect no error
+click 16 30
+press "Build road section using the Autoroad"
+drag 7 30 16 30
+press "Surface"
+# From one side up to the tile before the mouth, from the other side onto the mouth itself
+press "Build road section using the Autoroad"
+drag 3 30 6 30
+drag 21 30 16 30
+look joined
+# One mouth away, and back again
+press "Demolish buildings"
+click 7 30
+press "Build road tunnel"
+click 7 30
+expect no error
+press "Surface"
+look mouth-again
+# A stop outside at each end, and one in the hill
+press "Build bus station"
+press "Select bus station orientation" 3rd
+click 3 30
+click 21 30
+press "Click ground or a portal"
+click 7 30
+press "Build bus station"
+press "Select bus station orientation" 3rd
+click 11 30
+look stop-below
+press "Surface"
+press "Build road vehicle depot"
+press "Select road vehicle depot orientation" 1st
+click 5 31
+expect stations 3
+expect no error
+close "2. class road"
+click 5 31
+press "New Vehicles"
+row "Praga RND - Urban"
+press "Buy Vehicle"
+close "Road Vehicle Depot"
+press "Show vehicle's orders" in "Road Vehicle #1"
+click 3 30
+click 21 30
+expect bus 1 orders 2
+close "Orders"
+press "Current vehicle action" in "Road Vehicle #1"
+expect bus 1 moving within 10
+speed 10
+expect bus 1 at tile 13 30 within 60
+expect bus 1 at station 2 within 60
+expect bus 1 at tile 9 30 within 60
+expect bus 1 at station 1 within 60
+expect no error
+speed 1
+# The whole of it once more, in the middle of a meadow: the land gets its shape with it
+press "Show blueprint toolbar"
+press "Select an area of your own infrastructure"
+drag 3 30 21 31
+press "What gets pasted"
+choose "Terraform: the whole area"
+press "Paste the contents"
+goto 34 45
+click 34 45
+wait 1
+expect no error
+expect stations 6
+look pasted
+# Where there is no hill and the land stays as it is, there is no tunnel, and the game says so
+press "What gets pasted"
+choose "Terraform: none"
+click 34 52
+expect error "tunnel was not pasted"
+look without-hill
+press "Show the undo toolbar"
+press "Take back what you built last"
+wait 1
+look taken-back
+expect stations 6
+close "Blueprint"
+# A bus through the pasted tunnel, with a halt in it
+click 27 45
+press "New Vehicles"
+row "Praga RND - Urban"
+press "Buy Vehicle"
+close "Road Vehicle Depot"
+press "Show vehicle's orders" in "Road Vehicle #2"
+click 25 44
+press "Click ground or a portal"
+click 29 44
+press "Insert a new order"
+click 33 44
+expect bus 2 orders 2
+press "Surface"
+press "Insert a new order"
+click 43 44
+expect bus 2 orders 3
+close "Orders"
+press "Current vehicle action" in "Road Vehicle #2"
+speed 10
+expect bus 2 at station 4 within 60
+expect bus 2 at station 6 within 60
+expect bus 2 at station 5 within 60
+expect bus 2 at station 4 within 60
+expect bus 2 at station 5 within 60
+expect no error
