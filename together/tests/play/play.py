@@ -328,6 +328,11 @@ class Player:
             q = " ".join(w[1:]).lower(); every(lambda: self.news() is None or any(l.startswith(w[0] + "\t") and q in l.lower() for l in open(self.dir + "/said", encoding="utf-8")), "nobody said \"%s\"" % q)
         elif w[0] == "window": every(lambda: self.windows(self.ui(), " ".join(w[1:])), lambda: "no window \"%s\"; open are: %s" % (" ".join(w[1:]), ", ".join('"%s"' % (x["title"] or x["class"]) for x in self.windows(self.last))))
         elif w[:2] == ["no", "window"]: every(lambda: not self.windows(self.ui(), " ".join(w[2:])), "the window \"%s\" is open" % " ".join(w[2:]))
+        elif w[0] == "label":      # the small one at the pointer, which goes again after a moment
+            q = " ".join(w[1:]).lower(); got = [""]
+            def test():
+                got[0] = got[0] or " ".join(t[4] for x in self.json("ui")["windows"] if x["class"] == "ToolTips" for t in x["texts"]); return q in got[0].lower()
+            every(test, lambda: "the label at the pointer says \"%s\", not \"%s\"" % (got[0], " ".join(w[1:])))
         elif w[0] == "text": every(lambda: self.text(" ".join(w[1:])), "nowhere can be read \"%s\"" % " ".join(w[1:]))
         elif w[0] == "button":
             how = w.pop() if w[-1] in ("disabled", "enabled", "pressed", "released", "missing") else "there"; q = " ".join(w[1:]); got = [None]

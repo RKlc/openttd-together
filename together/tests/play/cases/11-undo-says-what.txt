@@ -1,0 +1,33 @@
+# Undo says at the mouse what it takes back, goes to the place when it is out of sight, and says when nothing is left.
+start --players 1 --save meadow.sav
+press "Build road"
+choose "2. class road - city (55"
+press "Build road section using the Autoroad mode"
+drag 40 40 44 40
+close "2. class road"
+expect no error
+# Z works while the bar of the undo is open
+press "Show the undo toolbar"
+away
+key z
+expect label "Undone: 5 pieces of road" within 2
+look undone-here
+wait 2.5
+key z
+expect label "Nothing left to undo" within 2
+expect no error
+# The place is far away: the view goes there
+wait 2.5
+press "Build road"
+choose "2. class road - city (55"
+press "Build road section using the Autoroad mode"
+drag 40 40 41 40
+close "2. class road"
+goto 90 90
+wait 1
+away
+key z
+expect label "Undone: 2 pieces of road" within 2
+wait 1
+look undone-far-away
+expect no error
