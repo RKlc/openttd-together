@@ -6,6 +6,7 @@ The world behind the main menu is a saved game of its own, [`media/baseset/opnti
 |---|---|
 | `scene/` | a game script that builds everything on an empty map: city, streets, trams, two railway rings, two airports, harbour, trucks, farms, and the signs that move the view |
 | `make-scene.sh` | runs it and leaves the finished world: `make-scene.sh <out folder> <seed>`, two minutes |
+| `new-checksum.py` | after a change of a set: the world names each set by its checksum, and without the right one the program takes the start screen of OpenTTD |
 
 The city begins small. High houses only come where many people live already, so the script lets it grow for two years and builds its middle anew, a quarter of the blocks at a time.
 
