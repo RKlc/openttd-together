@@ -4,5 +4,7 @@ player 2: press "Open list of company's trains"
 player 2: choose "Ben Transport"
 player 2: expect window "Ben Transport - "
 player 2: press "Available Trains"
-player 2: row "354.7"
+player 2: press "Enter one or more keywords" 1st in "Available Trains"
+player 2: type "354.7"
+player 2: row "354.7 (" in "Available Trains"
 player 2: expect button "Rename" disabled

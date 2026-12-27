@@ -42,7 +42,9 @@ press "New Vehicles"
 expect button "View: Basic" enabled in "Concrete"
 press "View: Basic" in "Concrete"
 choose "Normal"
-row "354.7" in "Concrete"
+press "Enter one or more keywords" 1st in "Concrete"
+type "354.7"
+row "354.7 (" in "Concrete"
 press "Buy Locomotive"
 expect vehicles 1
 expect no error
