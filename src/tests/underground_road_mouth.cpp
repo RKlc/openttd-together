@@ -701,6 +701,20 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "A station that loses a stop below the g
 	CHECK(running.DifferenceSummary(ComputeDerivedStateDigest()) == "none");
 }
 
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "A ramp of a pasted tunnel does not bend the track that lies beside it", "[blueprint][underground][road-mouth]")
+{
+	const TileIndex track = TileXY(30, 30);
+	constexpr int16_t level = -3;
+	REQUIRE(CmdBuriedTrack(DoCommandFlag::Execute, track, track, RAILTYPE_RAIL, TRACK_X, level, false).Succeeded());
+	const std::map<TileIndex, int16_t> corners{{track, level + 1}, {TileAddXY(track, 0, 1), level + 1}};
+	std::vector<UndergroundCornerChange> changes;
+	/* Already the test has to say so, or the tunnel would stop half-way. */
+	CHECK(ShapeUndergroundCorners({}, level, corners, changes).GetErrorMessage() == STR_ERROR_UNDERGROUND_NO_CLEARANCE);
+
+	REQUIRE(CmdBuriedTrack(DoCommandFlag::Execute, track, track, RAILTYPE_RAIL, TRACK_X, level, true).Succeeded());
+	CHECK(ShapeUndergroundCorners({}, level, corners, changes).Succeeded());
+}
+
 TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - land that is shaped for the copy gets the tunnel too", "[blueprint][underground][road-mouth]")
 {
 	BuildLine();

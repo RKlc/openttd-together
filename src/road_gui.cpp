@@ -999,7 +999,9 @@ struct BuildRoadToolbarWindow : Window {
 							!_unfinished_road_portals.contains(start_tile) && (!_underground_rail_view || GetTileMaxZ(start_tile) <= _rail_slice_level)) {
 						const DiagDirection back = DiagdirBetweenTiles(end_tile, start_tile);
 						if (back != DiagDirection::Invalid) {
-							if (GetRoadPortalDirection(end_tile) != ReverseDiagDir(back)) build_end = TileAddByDiagDir(end_tile, back);
+							const RoadType mouth_type = static_cast<RoadType>(_unfinished_road_portals.at(end_tile));
+							const bool joins = GetRoadPortalDirection(end_tile) == ReverseDiagDir(back) && (HasPowerOnRoad(_cur_roadtype, mouth_type) || HasPowerOnRoad(mouth_type, _cur_roadtype));
+							if (!joins) build_end = TileAddByDiagDir(end_tile, back);
 							end_tile = TileAddByDiagDir(end_tile, back);
 						}
 					}

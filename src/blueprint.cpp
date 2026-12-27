@@ -3053,7 +3053,7 @@ static CommandCost TestBlueprintTunnel(DoCommandFlags flags, TileIndex origin, c
 	auto ret = BuildRoadTunnel(flags, target.plan, &trial);
 	if (ret.Succeeded()) return ret;
 	trial.Withdraw();
-	if (!land_follows) return ret;
+	if (!land_follows || data.blueprint.corner_heights.empty()) return ret;
 	const StringID reason = ret.GetErrorMessage();
 	if (reason != STR_ERROR_UNDERGROUND_PORTALS && reason != STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION &&
 			reason != STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS && reason != STR_ERROR_UNDERGROUND_COVER) return ret;

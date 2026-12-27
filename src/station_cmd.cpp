@@ -1929,9 +1929,9 @@ CommandCost CmdBridgeRoadStop(DoCommandFlags flags, TileIndex tile, uint8_t leng
 				st->bridge_road_stop_tiles.insert(pos, part);
 				st->bridge_road_stop_styles.insert(st->bridge_road_stop_styles.begin() + index, static_cast<uint16_t>(specindex));
 				(truck ? st->truck_station : st->bus_station).Add(part);
+				st->rect.BeforeAddTile(part, StationRect::ADD_FORCE); // Only what is its own, as after loading.
 			}
 			st->AddFacility(truck ? StationFacility::TruckStop : StationFacility::BusStop, tile);
-			st->rect.BeforeAddRect(tile, area.w, area.h, StationRect::ADD_FORCE);
 			Company::Get(st->owner)->infrastructure.station += changed;
 			st->IndexBridgeRoadStop(true);
 			st->UpdateVirtCoord();
