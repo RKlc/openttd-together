@@ -13,7 +13,8 @@ UPDATE: ONE OF OUR PACKAGES IS ALREADY ON THIS COMPUTER
   You do not need REMOVE-OLD.cmd for an update.
 
 FIRST INSTALLATION
-  1. Windows Security, "App & browser control", "Smart App Control settings": Off. Otherwise Windows blocks the game.
+  1. Only on Windows 11: Windows Security, "App & browser control", "Smart App Control settings": Off. Otherwise Windows blocks
+     the game. Windows 10 has no such setting.
   2. Right-click the zip, Properties, tick "Unblock", OK. Then "Extract All...".
   3. Only if an older OpenTTD was ever on this computer: start REMOVE-OLD.cmd, once. It searches first, shows what it found and
      asks. It takes away every older OpenTTD, JGR's Patchpack and PX patch, also a broken one. Old saved games are moved into a
@@ -24,9 +25,9 @@ FIRST INSTALLATION
      with START.cmd in the folder of the game.
   To remove everything, delete the folder of the game and the icon.
 
-IF THE GAME CRASHES
+IF THE GAME CRASHES, OR SOMETHING LOOKS WRONG
   Double-click SEND-LOG.cmd in the folder of the game. It puts the logs, the crash report and the newest saved games into one zip
-  on your desktop. Send that file to whoever gave you the game, and write what you did last. Passwords, addresses and invite
+  on your desktop. It takes a second, and the game may go on meanwhile: do it as soon as you see something odd. Send that file to whoever gave you the game, and write what you did last. Passwords, addresses and invite
   codes are not in it; the names of players and companies can be.
   Your world is not lost: "Continue" in the main menu takes the newest saved game. The world at the moment of the crash lies in
   the folder of the game, in a file that begins with "crash": Load Game, (Parent directory).
@@ -40,7 +41,7 @@ WHAT IS IN HERE
   files\sources.csv, files.csv   where every part comes from, and the SHA-256 of every file
 
 WHAT IT IS, AND WHOSE WORK
-  OpenTTD Together is an unofficial edition of OpenTTD. It is the PX patch, release pxp-2612.1-p4, with repairs, light windows, a
+  OpenTTD Together is an unofficial edition of OpenTTD. It is the PX patch, release pxp-2612.1-p5, with repairs, light windows, a
   new ribbon, new menus, icons and letters, a sign, airport pictures and this installer.
   PX patch           by pulsexlb                          https://github.com/pulsexlb/OpenTTD-patches
   which builds on

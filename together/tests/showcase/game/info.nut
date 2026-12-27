@@ -1,5 +1,5 @@
 class Showcase extends GSInfo {
-	function GetAuthor()      { return "open-ttd"; }
+	function GetAuthor()      { return "OpenTTD Together"; }
 	function GetName()        { return "Showcase"; }
 	function GetShortName()   { return "SHOW"; }
 	function GetDescription() { return "Builds everything a graphics setup draws, side by side, and logs where it stands."; }

@@ -9,7 +9,7 @@
 #   sources.csv   where every package comes from, its size and its SHA-256
 #   files.csv     every file of the finished installation, its size and its SHA-256
 #
-# Written for Windows PowerShell 5.1, which every Windows 11 has. Plain ASCII, so that no version reads it wrongly.
+# Written for Windows PowerShell 5.1, which every Windows 10 and 11 has. Plain ASCII, so that no version reads it wrongly.
 param(
     [string]$Folder = '',    # where the game goes; without it the installer asks
     [switch]$CheckOnly,      # says what is right and what is not, and changes nothing

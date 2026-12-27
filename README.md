@@ -5,7 +5,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 <p align="center">
 <a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.4-f5a623" alt="Version 5.4"></a>
-<img src="https://img.shields.io/badge/Windows%2011-64%20bit-2d6cdf" alt="Windows 11, 64 bit">
+<img src="https://img.shields.io/badge/Windows%2010%20or%20newer-64%20bit-2d6cdf" alt="Windows 10 or newer, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
 
@@ -23,7 +23,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **Continue** in the main menu goes on with the last game, alone or together, and in your own company.
 - **Look through the buildings** with one key, and choose what is solid, see-through or invisible.
 - **Zoning** with another one: what your stations reach, which houses and industries nobody serves, and what the towns think of you.
-- **A log for every session,** and a recording of the whole game for those who switch it on. If something goes wrong, one double click packs everything into one zip that can be sent, and the same game can be played again to find the fault.
+- **A log for every session,** and a recording of the whole game for those who switch it on. If something goes wrong, one double click packs everything into one zip that can be sent, also while the game goes on, and the same game can be played again to find the fault.
 - **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
 - **Updates only add.** A newer package finds the game you have, wherever it lies, and keeps your saved games.
 
@@ -41,7 +41,7 @@ The program is not signed, so *Smart App Control* of Windows 11 blocks it while 
 
 ## What is different from the PX patch
 
-Every change is one commit on top of the unchanged release `pxp-2612.1-p4`, with its reason in the message.
+Every change is one commit on top of the unchanged release `pxp-2612.1-p5`, with its reason in the message.
 
 | | |
 |---|---|
@@ -82,7 +82,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 765 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows 11 took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 765 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 

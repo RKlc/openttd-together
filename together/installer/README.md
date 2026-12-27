@@ -4,7 +4,7 @@ One package puts the same game on every computer. [`READ-ME.txt`](READ-ME.txt) i
 
 | | |
 |---|---|
-| `INSTALL.cmd`, `install.ps1` | installs, updates, repairs and moves the game. Written for Windows PowerShell 5.1, which every Windows 11 has |
+| `INSTALL.cmd`, `install.ps1` | installs, updates, repairs and moves the game. Written for Windows PowerShell 5.1, which every Windows 10 and 11 has |
 | `REMOVE-OLD.cmd`, `remove-old.ps1` | finds every older OpenTTD, also a broken one, and removes it; saved games are moved, never deleted |
 | `openttd.cfg` | the settings of the first start |
 | `modules/` | the parts of the game, one folder each, with a `module.json` |

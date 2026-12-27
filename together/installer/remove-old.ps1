@@ -12,7 +12,7 @@
 # Why no old uninstaller is started: read in the sources of all of them (0.3.4 to 16.0), they do nothing more than remove their own
 # files, one entry in the registry and their shortcuts, and a broken one does not even do that.
 #
-# Written for Windows PowerShell 5.1, which every Windows 11 has. Plain ASCII, so that no version reads it wrongly.
+# Written for Windows PowerShell 5.1, which every Windows 10 and 11 has. Plain ASCII, so that no version reads it wrongly.
 param(
     [string]$New = 'C:\Games\OpenTTD-PX',   # the new game; it stays
     [switch]$ListOnly,                       # shows what is there and changes nothing

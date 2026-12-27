@@ -1,5 +1,5 @@
 class Idle extends AIInfo {
-	function GetAuthor()      { return "open-ttd"; }
+	function GetAuthor()      { return "OpenTTD Together"; }
 	function GetName()        { return "Idle"; }
 	function GetShortName()   { return "IDLE"; }
 	function GetDescription() { return "Does nothing: its company is lent to the showcase."; }
