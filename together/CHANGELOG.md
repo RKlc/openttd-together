@@ -6,12 +6,12 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 
 - **Buying a vehicle is clear at a glance.** The button *View* says how much the window tells about a vehicle: *Basic* what counts for the game, *Normal* also the short facts of its graphics set, such as the manufacturer, *Full* also the long text that its authors wrote. The list of vehicles gets the space that becomes free.
 - **A filter for everything.** *Filter* opens beside the list: steam, diesel or electric, the cargo, and for capacity, speed, power, cost and every other number two ends to drag or to type. The list follows at once and says how many of all are shown. What the filter has found can be hidden with one click.
-- **Steam, diesel or electric** stands as a small mark at the name of every engine.
+- **Steam, diesel or electric** stands as a small mark at the name of every engine that is for sale.
 - **Names begin right after the pictures** in all lists where vehicles are bought or replaced, and *Replace vehicles* opens as wide as its longest names need.
 - **The game says that it loads.** From the start until the main menu you see the sign, a word and a bar that goes with the work. Before, the screen was black, or showed pieces of windows.
 - **The main menu stays where it is.** It could be dragged away by its title, and pieces of the sign were left behind.
-- **Undo says what it takes back,** in a small label at the mouse, and also when nothing is left. If the place is not in the picture, the view goes there.
-- **Road tunnels can be finished, repaired and copied.** A road dragged up to the mouth of a tunnel is joined to it. A mouth that was demolished can be built again. A copied area brings its tunnels along, with ramps, stops and depots, and if one cannot be built, the game says why.
+- **Undo says what it takes back,** in a small label at the mouse, and also when nothing is left. If the place is not in the picture, the view goes there. A level crossing goes as a whole, and what you demolished in between is no longer in the way.
+- **Road tunnels can be finished, repaired and copied.** A road dragged up to the mouth of a tunnel is joined to it. A mouth that was demolished can be built again. A copied area brings its tunnels along, with ramps, stops and depots, and if one cannot be built, the game says why. A road depot below the ground is joined to the road beside it.
 - **The two suspension bridges have both their sides again,** with towers and cables also in front of the vehicles, for roads and tramways.
 - **A platform with wires over one half only** serves every train. An electric one stops before the wires end; before, it turned round there and left again without stopping. A steam or diesel train uses all of it, from either end. And it is booked as one platform, so that no second train is let into the other half.
 - **A sign without a text does not stay.** Closing the window of a new sign takes the sign away again.
