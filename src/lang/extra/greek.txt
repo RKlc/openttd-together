@@ -128,7 +128,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Το Βασικ
 STR_PURCHASE_VIEW_BASIC                                         :Βασικό
 STR_PURCHASE_VIEW_NORMAL                                        :Κανονικό
 STR_PURCHASE_VIEW_FULL                                          :Πλήρες
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Κίνηση:
 STR_ENGINE_DRIVE_STEAM                                          :Ατμός
 STR_ENGINE_DRIVE_DIESEL                                         :Ντίζελ
 STR_ENGINE_DRIVE_ELECTRIC                                       :Ηλεκτρισμός

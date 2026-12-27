@@ -137,7 +137,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Podstawowy poka
 STR_PURCHASE_VIEW_BASIC                                         :Podstawowy
 STR_PURCHASE_VIEW_NORMAL                                        :Zwykły
 STR_PURCHASE_VIEW_FULL                                          :Pełny
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Napęd:
 STR_ENGINE_DRIVE_STEAM                                          :Parowy
 STR_ENGINE_DRIVE_DIESEL                                         :Spalinowy
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektryczny

@@ -128,7 +128,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grunnleggende v
 STR_PURCHASE_VIEW_BASIC                                         :Grunnleggende
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Alt
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Drivkraft:
 STR_ENGINE_DRIVE_STEAM                                          :Damp
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisk

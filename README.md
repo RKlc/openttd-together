@@ -18,7 +18,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
 - **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, and the names of towns and stations on glass.
-- **A window that helps you to choose a vehicle.** It tells as much as you want to know, it has a filter for every number, and a small mark says steam, diesel or electric.
+- **A window that helps you to choose a vehicle.** It tells as much as you want to know, and it has a filter for every number.
 - **Any depot on any track.** Four buildings for trains, among them the brick depot of the original game. One click beside a track, at its end or in its middle, and the game lays the curves and turns the gate.
 - **Windows stay where you put them,** also after a restart, and the orders and details of a train open under its window.
 - **Continue** in the main menu goes on with the last game, alone or together, and in your own company.

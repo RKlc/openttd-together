@@ -119,14 +119,26 @@ def lens(b):                                         # the beetle of the origina
     n = b.n; u = n / 14; [b.line([(7 * u, y * u), ((7 + s * 5.4) * u, (y + e) * u)], max(1, 1.0 * u), INK) for s in (-1, 1) for y, e in ((5.4, -1.8), (7.6, 0), (9.8, 1.8))]; b.lay(lambda d: d.ellipse((3.8 * u * K, 3.8 * u * K, 10.2 * u * K, 12.6 * u * K), fill=255), INK); b.ball(7 * u, 3.4 * u, 1.9 * u, INK)
 def unread(b): u = b.n / 14; b.rect(1.6 * u, 1.2 * u, 12.4 * u, 12.8 * u, RIM); b.rect(1.6 * u + b.rim, 1.2 * u + b.rim, 12.4 * u - b.rim, 12.8 * u - b.rim, WHITE); b.rect(round(3.2 * u), round(2.8 * u), round(10.8 * u), round(2.8 * u) + max(1, round(1.8 * u)), RED); h = max(1, round(.9 * u)); [b.rect(round(3.2 * u), round(y * u), round(10.8 * u), round(y * u) + h, RIM) for y in (6.2, 8.2, 10.2)]      # a newspaper
 def home(b): n = b.n; u = n / 14; h = n / 2; b.poly([(h, .9 * u), (13.4 * u, 7.4 * u), (.6 * u, 7.4 * u)], RIM); b.rect(2.4 * u, 6.4 * u, 11.6 * u, 12.8 * u, RIM); b.poly([(h, 2.4 * u), (11.2 * u, 6.7 * u), (2.8 * u, 6.7 * u)], RED); b.rect(2.4 * u + b.rim, 7.4 * u, 11.6 * u - b.rim, 12.8 * u - b.rim, WHITE); b.rect(5.7 * u, 8.6 * u, 8.3 * u, 12.8 * u - b.rim, BLUE)
-def drive(b, kind):                                  # what drives an engine: a puffing locomotive, a drop of fuel, a flash
-    n = b.n; u = n / 17; c = n / 2; r = lambda v: round(v * u); b.ball(c, c, c, {"steam": (52, 56, 62), "diesel": (38, 104, 184), "electric": (206, 36, 28)}[kind])
+SMOKE, STEAM = (198, 205, 214), (52, 56, 62)
+def steam(b):                                        # an old locomotive from the side: the chimney wide at its top, a dome, the cab with its roof, the wheels with their rod, and the smoke trailing back over it
+    n = b.n; u = n / 17; c = n / 2; b.ball(c, c, c, STEAM); q = lambda v: round(v * u) if n < 40 else v * u; h = lambda v: round(v * u * 2) / 2 if n < 40 else v * u      # edges on whole pixels, as long as one sees them
+    R = lambda x0, y0, x1, y1, col=PAPER, r=0: b.rect(q(x0), q(y0), max(q(x1), q(x0) + 1), max(q(y1), q(y0) + 1), col, r * u); O = lambda x, y, s, col: b.ball(x * u, y * u, s * u, col)
+    if n < 19:                                       # only what still tells the train
+        for x, y, s in ((6.9, 4.1, 1.0), (9.2, 3.3, 1.45), (11.6, 3.2, 1.2)): O(x, y, s, SMOKE)
+        for x0, y0, x1, y1 in ((3.6, 5.0, 7.0, 6.1), (4.6, 6.0, 6.1, 8.6), (3.6, 8.4, 11, 11.2), (9.8, 5.8, 14.4, 7.1), (10.8, 7.0, 13.4, 11.2), (2.6, 10.9, 14.4, 12.2)): R(x0, y0, x1, y1)
+        for x in (4.6, 8.5, 12.4): b.rect(q(x - .6) - (n > 15), q(12.1), q(x - .6) + max(2, round(1.9 * u)), q(12.1) + max(1, round(1.7 * u)), PAPER, .5 * u)
+        return
+    for x, y, s in ((6.7, 4.4, 1.15), (8.9, 3.4, 1.6), (11.6, 3.0, 1.85)): O(x, y, s, SMOKE)
+    R(3.7, 5.9, 7.0, 7.0); R(4.5, 6.9, 6.2, 9.0); R(3.2, 8.6, 11, 11.8, r=.9); O(8.4, 8.7, .95, PAPER); R(9.8, 5.9, 14.7, 7.0); R(10.5, 6.9, 14.0, 12.2); R(11.5, 8.0, 13.0, 9.7, STEAM)
+    R(2.8, 11.2, 14.4, 12.3); b.poly([(x * u, y * u) for x, y in ((2.8, 12), (4.2, 12), (3.4, 14.2), (1.9, 14.2))], PAPER); g = max(.8, .45 * u) if n < 40 else .5 * u
+    for x, y, s in ((11.7, 12.9, 1.8), (7.7, 12.9, 1.8), (4.7, 13.4, 1.2)): b.ball(h(x), h(y), s * u + g, STEAM); b.ball(h(x), h(y), s * u, PAPER)
+    if n >= 24: b.rect(h(7.7) - .4 * u, h(12.9) - max(.5, .35 * u), h(11.7) + .4 * u, h(12.9) + max(.5, .35 * u), STEAM)
+def drive(b, kind):                                  # what drives an engine: an old locomotive, a drop of fuel, a flash
+    n = b.n; u = n / 17; c = n / 2
+    if kind == "steam": return steam(b)
+    b.ball(c, c, c, {"diesel": (38, 104, 184), "electric": (206, 36, 28)}[kind])
     if kind == "electric": b.poly([(x * u, y * u) for x, y in ((10.2, 1.9), (4.1, 9.5), (7.6, 9.5), (6.4, 15.1), (12.9, 7.3), (9.2, 7.3))], (255, 226, 70))
-    elif kind == "diesel": a = math.radians(28); q = 3.9 * u; y = 10.2 * u; b.ball(c, y, q, PAPER); b.poly([(c - q * math.cos(a), y - q * math.sin(a)), (c + q * math.cos(a), y - q * math.sin(a)), (c, 2.3 * u)], PAPER)
-    else:
-        for x0, y0, x1, y1 in ((3.6, 8.2, 10.4, 12), (9.6, 5.4, 13.4, 12), (4.6, 6.4, 6.4, 9)): b.rect(r(x0), r(y0), r(x1), r(y1), PAPER)
-        for x, y, q in ((5.9, 3.9, 1.45), (8.3, 3.2, 1.05), (6.0, 12.4, 1.75), (10.9, 12.4, 1.75)): b.ball(x * u, y * u, q * u, PAPER)
-        if n >= 15: b.rect(r(10.7), r(6.5), r(12.4), r(8.3), (52, 56, 62))
+    else: a = math.radians(28); q = 3.9 * u; y = 10.2 * u; b.ball(c, y, q, PAPER); b.poly([(c - q * math.cos(a), y - q * math.sin(a)), (c + q * math.cos(a), y - q * math.sin(a)), (c, 2.3 * u)], PAPER)
 MARKS = {"close": close, "shade": shade, "unshade": unshade, "defsize": defsize, "pin-off": lambda b: pin(b, False), "pin-on": lambda b: pin(b, True), "lens": lens, "location": location, "rename": rename, "bigger": bigger, "menu": menu, "resize-left": lambda b: resize(b, True), "resize-right": resize,
          "arrow-up": lambda b: tri(b, "up"), "arrow-down": lambda b: tri(b, "down"), "arrow-left": lambda b: tri(b, "left"), "arrow-right": lambda b: tri(b, "right"),
          "running": running, "stopped": stopped, "profit-none": dots, "profit-negative": loss, "profit-some": some, "profit-lot": lot, "warning": warning, "lock-mark": lock,

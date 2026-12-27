@@ -129,7 +129,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grundläggande 
 STR_PURCHASE_VIEW_BASIC                                         :Grundläggande
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Allt
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Drivkraft:
 STR_ENGINE_DRIVE_STEAM                                          :Ånga
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisk

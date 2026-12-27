@@ -2027,7 +2027,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Základní ukaz
 STR_PURCHASE_VIEW_BASIC                                         :Základní
 STR_PURCHASE_VIEW_NORMAL                                        :Normální
 STR_PURCHASE_VIEW_FULL                                          :Úplné
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Pohon:
 STR_ENGINE_DRIVE_STEAM                                          :Parní
 STR_ENGINE_DRIVE_DIESEL                                         :Dieselový
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrický

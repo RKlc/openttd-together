@@ -129,7 +129,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Pamata rāda to
 STR_PURCHASE_VIEW_BASIC                                         :Pamata
 STR_PURCHASE_VIEW_NORMAL                                        :Parastais
 STR_PURCHASE_VIEW_FULL                                          :Pilnais
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Vilce:
 STR_ENGINE_DRIVE_STEAM                                          :Tvaika
 STR_ENGINE_DRIVE_DIESEL                                         :Dīzeļa
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektriskā

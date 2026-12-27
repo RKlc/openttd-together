@@ -128,7 +128,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Põhiline näit
 STR_PURCHASE_VIEW_BASIC                                         :Põhiline
 STR_PURCHASE_VIEW_NORMAL                                        :Tavaline
 STR_PURCHASE_VIEW_FULL                                          :Kõik
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Veojõu liik:
 STR_ENGINE_DRIVE_STEAM                                          :Aur
 STR_ENGINE_DRIVE_DIESEL                                         :Diisel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elekter

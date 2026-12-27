@@ -47,7 +47,7 @@ enum BuildVehicleWidgets : WidgetID {
 	WID_BV_CAPTION_WAGON,                   ///< Caption of wagon half of the window.
 	WID_BV_SORT_ASCENDING_DESCENDING_WAGON, ///< Sort direction.
 	WID_BV_SORT_DROPDOWN_WAGON,             ///< Criteria of sorting dropdown.
-	WID_BV_VEHICLE_FILTER_WAGON,            ///< Button that opens the filter.
+	WID_BV_CARGO_FILTER_DROPDOWN_WAGON,     ///< Cargo filter dropdown.
 	WID_BV_SHOW_HIDDEN_WAGONS,              ///< Toggle whether to display the hidden wagons.
 	WID_BV_LIST_WAGON,                      ///< List of vehicles.
 	WID_BV_SCROLLBAR_WAGON,                 ///< Scrollbar of list.

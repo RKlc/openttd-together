@@ -1689,7 +1689,6 @@ STR_BUY_VEHICLE_TRAIN_RENAME_LOCOMOTIVE_TOOLTIP                 :{BLACK}Rename l
 STR_BUY_VEHICLE_TRAIN_RENAME_WAGON_TOOLTIP                      :{BLACK}Rename wagon
 STR_BUY_VEHICLE_TRAIN_TOGGLE_DUAL_PANE_TOOLTIP                  :{BLACK}Toggle separate locomotives and wagons
 
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Engine:
 STR_ENGINE_DRIVE_STEAM                                          :Steam
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Electric

@@ -129,7 +129,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :De bază arată
 STR_PURCHASE_VIEW_BASIC                                         :De bază
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Complet
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Tracțiune:
 STR_ENGINE_DRIVE_STEAM                                          :Abur
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Electrică

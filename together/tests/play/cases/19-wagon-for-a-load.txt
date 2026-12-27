@@ -1,0 +1,19 @@
+# A wagon is chosen by its load, and is bought ready for it. The locomotives keep their filter.
+start --save meadow.sav
+press "Build railway"
+choose "Concrete ( - ) - MECH/SSSR"
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+close "Concrete"
+click 85 68
+press "New Vehicles"
+expect button "Filter" enabled in "Concrete"
+press "All cargo types" in "Concrete"
+choose "Coal"
+expect button "Coal" enabled in "Concrete"
+look coal
+press "Enter one or more keywords" 2nd in "Concrete"
+type "Sm"
+look wagons
+expect no error

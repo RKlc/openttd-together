@@ -138,7 +138,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basique montre 
 STR_PURCHASE_VIEW_BASIC                                         :Basique
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Complet
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Traction{NBSP}:
 STR_ENGINE_DRIVE_STEAM                                          :Vapeur
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Électrique

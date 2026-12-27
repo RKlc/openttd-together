@@ -623,7 +623,6 @@ STR_PURCHASE_VIEW_BASIC                                         :Základné
 STR_PURCHASE_VIEW_NORMAL                                        :Bežné
 STR_PURCHASE_VIEW_FULL                                          :Úplné
 
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Pohon:
 STR_ENGINE_DRIVE_STEAM                                          :Parný
 STR_ENGINE_DRIVE_DIESEL                                         :Dieselový
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrický

@@ -128,7 +128,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Основне 
 STR_PURCHASE_VIEW_BASIC                                         :Основне
 STR_PURCHASE_VIEW_NORMAL                                        :Звичайне
 STR_PURCHASE_VIEW_FULL                                          :Повне
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Тяга:
 STR_ENGINE_DRIVE_STEAM                                          :Парова
 STR_ENGINE_DRIVE_DIESEL                                         :Дизельна
 STR_ENGINE_DRIVE_ELECTRIC                                       :Електрична

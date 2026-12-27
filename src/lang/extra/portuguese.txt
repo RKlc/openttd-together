@@ -134,7 +134,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Básico mostra 
 STR_PURCHASE_VIEW_BASIC                                         :Básico
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Completo
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Tração:
 STR_ENGINE_DRIVE_STEAM                                          :Vapor
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elétrica

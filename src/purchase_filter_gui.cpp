@@ -111,7 +111,7 @@ struct PurchaseFilterWindow final : Window {
 	{
 		this->parent = parent;
 		this->CreateNestedTree();
-		this->GetWidget<NWidgetStacked>(WID_PF_DRIVE_SEL)->SetDisplayedPlane(this->Type() == VehicleType::Train && list != PurchaseList::Wagons ? 0 : SZSP_NONE);
+		this->GetWidget<NWidgetStacked>(WID_PF_DRIVE_SEL)->SetDisplayedPlane(this->Type() == VehicleType::Train ? 0 : SZSP_NONE);
 		for (EngineValue value : EnumRange(EngineValue::End)) {
 			/* With most sets every aircraft flies as far as it likes. */
 			const bool shown = HasEngineValue(value, this->Type(), list) && (value != EngineValue::Range || this->Column().GetLimits(value).has_value());
@@ -137,8 +137,7 @@ struct PurchaseFilterWindow final : Window {
 		if (const std::optional<Point> pt = FindPlaceAtParent(place, {}, Dimension(sm_width, sm_height), area, _current_text_dir == TD_RTL); pt.has_value()) return *pt;
 
 		/* No room beside it. At least the list that it is for stays in sight. */
-		const bool to_the_right = (this->list == PurchaseList::Wagons) == (_current_text_dir == TD_RTL);
-		return {to_the_right ? std::max(0, area.right + 1 - sm_width) : 0, std::max(area.top, area.bottom + 1 - sm_height)};
+		return {_current_text_dir == TD_RTL ? 0 : std::max(0, area.right + 1 - sm_width), std::max(area.top, area.bottom + 1 - sm_height)};
 	}
 
 	/**
@@ -221,11 +220,7 @@ struct PurchaseFilterWindow final : Window {
 		const PurchaseFilterColumn &column = this->Column();
 		switch (widget) {
 			case WID_PF_CAPTION:
-				switch (this->list) {
-					case PurchaseList::Engines: return GetString(STR_PURCHASE_FILTER_CAPTION, STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES);
-					case PurchaseList::Wagons: return GetString(STR_PURCHASE_FILTER_CAPTION, STR_BUY_VEHICLE_TRAIN_WAGONS);
-					default: return GetString(STR_PURCHASE_FILTER_CAPTION, STR_VEHICLE_TYPE_TRAINS + to_underlying(this->Type()));
-				}
+				return GetString(STR_PURCHASE_FILTER_CAPTION, this->list == PurchaseList::Engines ? STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES : STR_VEHICLE_TYPE_TRAINS + to_underlying(this->Type()));
 
 			case WID_PF_CARGO:
 				return this->owner_window.GetFilterCargoName(column.filter.cargo);
@@ -527,11 +522,10 @@ struct PurchaseFilterWindow final : Window {
  */
 void TogglePurchaseFilterWindow(Window *parent, PurchaseFilterOwner &owner, PurchaseList list)
 {
-	const WindowNumber number = list == PurchaseList::Wagons ? 1 : 0;
-	const Window *w = FindWindowById(WindowClass::PurchaseFilter, number);
+	const Window *w = FindWindowById(WindowClass::PurchaseFilter, 0);
 	const bool was_open = w != nullptr && w->parent == parent;
 	CloseWindowByClass(WindowClass::PurchaseFilter); // One at a time, because they all open at the same place.
-	if (!was_open) new PurchaseFilterWindow(_purchase_filter_desc, number, parent, owner, list);
+	if (!was_open) new PurchaseFilterWindow(_purchase_filter_desc, 0, parent, owner, list);
 }
 
 /**
@@ -540,7 +534,5 @@ void TogglePurchaseFilterWindow(Window *parent, PurchaseFilterOwner &owner, Purc
  */
 void UpdatePurchaseFilterWindows(const Window *parent)
 {
-	for (WindowNumber number : {0, 1}) {
-		if (Window *w = FindWindowById(WindowClass::PurchaseFilter, number); w != nullptr && w->parent == parent) w->SetDirty();
-	}
+	if (Window *w = FindWindowById(WindowClass::PurchaseFilter, 0); w != nullptr && w->parent == parent) w->SetDirty();
 }

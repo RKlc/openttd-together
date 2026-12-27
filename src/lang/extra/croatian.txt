@@ -117,7 +117,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Osnovno prikazu
 STR_PURCHASE_VIEW_BASIC                                         :Osnovno
 STR_PURCHASE_VIEW_NORMAL                                        :Uobičajeno
 STR_PURCHASE_VIEW_FULL                                          :Potpuno
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Pogon:
 STR_ENGINE_DRIVE_STEAM                                          :Parni
 STR_ENGINE_DRIVE_DIESEL                                         :Dizelski
 STR_ENGINE_DRIVE_ELECTRIC                                       :Električni

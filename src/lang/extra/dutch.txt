@@ -134,7 +134,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basis toont wat
 STR_PURCHASE_VIEW_BASIC                                         :Basis
 STR_PURCHASE_VIEW_NORMAL                                        :Normaal
 STR_PURCHASE_VIEW_FULL                                          :Volledig
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Aandrijving:
 STR_ENGINE_DRIVE_STEAM                                          :Stoom
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisch

@@ -131,7 +131,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Perustaso näyt
 STR_PURCHASE_VIEW_BASIC                                         :Perustaso
 STR_PURCHASE_VIEW_NORMAL                                        :Tavallinen
 STR_PURCHASE_VIEW_FULL                                          :Kaikki
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Käyttövoima:
 STR_ENGINE_DRIVE_STEAM                                          :Höyry
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Sähkö

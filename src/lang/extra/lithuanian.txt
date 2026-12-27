@@ -125,7 +125,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Pagrindinis rod
 STR_PURCHASE_VIEW_BASIC                                         :Pagrindinis
 STR_PURCHASE_VIEW_NORMAL                                        :Įprastas
 STR_PURCHASE_VIEW_FULL                                          :Visas
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Trauka:
 STR_ENGINE_DRIVE_STEAM                                          :Garinė
 STR_ENGINE_DRIVE_DIESEL                                         :Dyzelinė
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrinė

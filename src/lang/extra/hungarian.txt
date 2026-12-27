@@ -132,7 +132,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Az Alap azt mut
 STR_PURCHASE_VIEW_BASIC                                         :Alap
 STR_PURCHASE_VIEW_NORMAL                                        :Normál
 STR_PURCHASE_VIEW_FULL                                          :Teljes
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Hajtás:
 STR_ENGINE_DRIVE_STEAM                                          :Gőz
 STR_ENGINE_DRIVE_DIESEL                                         :Dízel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Villamos

@@ -118,7 +118,6 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Основно 
 STR_PURCHASE_VIEW_BASIC                                         :Основно
 STR_PURCHASE_VIEW_NORMAL                                        :Нормално
 STR_PURCHASE_VIEW_FULL                                          :Пълно
-STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Задвижване:
 STR_ENGINE_DRIVE_STEAM                                          :Парно
 STR_ENGINE_DRIVE_DIESEL                                         :Дизелово
 STR_ENGINE_DRIVE_ELECTRIC                                       :Електрическо
