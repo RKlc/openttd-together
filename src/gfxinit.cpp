@@ -241,6 +241,11 @@ static void LoadSpriteTables()
 		);
 	}
 
+	/* Keep the near sides and the pillars of the original bridges. A NewGRF with a new railway bridge replaces those of the other bridges as well. */
+	for (uint i = 0; i < DUP_BRIDGE_PARTS_SPRITE_COUNT; i++) {
+		DupSprite(SPR_ORIGINAL_BRIDGE_PARTS_BASE + i, SPR_DUP_BRIDGE_PARTS_BASE + i);
+	}
+
 	LoadGrfFile("innerhighlight.grf", SPR_ZONING_INNER_HIGHLIGHT_BASE, false);
 
 	/* Load route step graphics */
