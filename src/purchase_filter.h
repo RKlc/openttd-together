@@ -55,6 +55,13 @@ struct ValueRange {
 	bool operator==(const ValueRange &) const = default;
 };
 
+/** Which list a filter is for. */
+enum class PurchaseList : uint8_t {
+	All,     ///< All vehicles of a type.
+	Engines, ///< The engines, beside the wagons.
+	Wagons,  ///< The wagons.
+};
+
 /** What a list of vehicles for sale shows. */
 struct PurchaseFilter {
 	CargoType cargo = CargoFilterCriteria::CF_ANY; ///< What they are for.
@@ -67,14 +74,8 @@ struct PurchaseFilter {
 
 	bool IsActive() const;
 	bool Matches(const Engine *e, const GUIEngineListSortCache &capacities) const;
-	void Refresh(VehicleType type);
-};
-
-/** Which list a filter is for. */
-enum class PurchaseList : uint8_t {
-	All,     ///< All vehicles of a type.
-	Engines, ///< The engines, beside the wagons.
-	Wagons,  ///< The wagons.
+	bool HasOtherUnits(VehicleType type) const;
+	bool Refresh(VehicleType type, PurchaseList list);
 };
 
 /** A list of vehicles for sale, and what its filter does. */

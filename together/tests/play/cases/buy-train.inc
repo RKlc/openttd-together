@@ -1,7 +1,11 @@
 # In the open window of a depot: an engine and three coaches. The window of the train stays open.
 press "New Vehicles"
+press "Enter one or more keywords" 1st in "Concrete"
+type "354.7"
 row "354.7" in "Concrete"
 press "Buy Locomotive"
+press "Enter one or more keywords" 2nd in "Concrete"
+type "Be ("
 row "Be (" in "Concrete"
 press "Buy Wagon"
 press "Buy Wagon"

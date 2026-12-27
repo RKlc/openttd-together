@@ -265,7 +265,7 @@ struct PurchaseFilterWindow final : Window {
 				return;
 
 			case WID_PF_HIDE:
-				for (StringID str : {STR_PURCHASE_FILTER_HIDE, STR_PURCHASE_FILTER_SHOW_AGAIN}) size.width = std::max(size.width, GetStringBoundingBox(GetString(str, GetParamMaxDigits(3))).width + padding.width);
+				for (StringID str : {STR_PURCHASE_FILTER_HIDE, STR_PURCHASE_FILTER_SHOW_AGAIN}) size.width = std::max(size.width, GetStringBoundingBox(GetString(str, GetParamMaxDigits(4))).width + padding.width);
 				return;
 
 			default: break;
@@ -390,10 +390,14 @@ struct PurchaseFilterWindow final : Window {
 		std::vector<EngineID> engines = this->GetVisible();
 		data.hide = !engines.empty();
 		if (!data.hide) {
-			/* A vehicle is hidden with the one that it is a variant of, so that one has to be shown as well. */
+			/* A vehicle is also hidden through the variant that stands for it, or for a group above it, in the list: see Engine::IsVariantHidden(). */
+			auto show = [&](const Engine *e) {
+				if (e->IsHidden(_local_company) && std::ranges::find(engines, e->index) == engines.end()) engines.push_back(e->index);
+			};
 			for (EngineID engine : this->Column().found) {
-				for (; engine != EngineID::Invalid(); engine = Engine::Get(engine)->info.variant_id) {
-					if (Engine::Get(engine)->IsHidden(_local_company) && std::ranges::find(engines, engine) == engines.end()) engines.push_back(engine);
+				for (const Engine *e = Engine::GetIfValid(engine); e != nullptr; e = Engine::GetIfValid(e->info.variant_id)) {
+					show(e);
+					show(e->GetDisplayVariant());
 				}
 			}
 		}

@@ -93,17 +93,44 @@ bool PurchaseFilter::Matches(const Engine *e, const GUIEngineListSortCache &capa
 }
 
 /**
- * Take out of the filter what does not mean the same any more: a cargo that is not there, and all ranges if the units have changed since.
+ * Get the units and the currency of the player as one number.
  * @param type The type of the vehicles.
+ * @return The number. It is never 0.
  */
-void PurchaseFilter::Refresh(VehicleType type)
+static uint32_t GetUnits(VehicleType type)
+{
+	const LocaleSettings &locale = GetGameSettings().locale;
+	return 1U << 31 | to_underlying(locale.currency) << 16 | GetVelocityUnitCode(type) << 12 | locale.units_power << 8 | locale.units_weight << 4 | locale.units_force;
+}
+
+/**
+ * Has the player changed the units or the currency since the filter was made?
+ * @param type The type of the vehicles.
+ * @return Whether it is so. The list has to be made anew then.
+ */
+bool PurchaseFilter::HasOtherUnits(VehicleType type) const
+{
+	return this->units != 0 && this->units != GetUnits(type);
+}
+
+/**
+ * Take out of the filter what does not mean the same any more: a cargo that is not there, a number that these vehicles do not have with the current settings, and all numbers if the units have
+ * changed since.
+ * @param type The type of the vehicles.
+ * @param list Which list it is.
+ * @return Whether the units have changed.
+ */
+bool PurchaseFilter::Refresh(VehicleType type, PurchaseList list)
 {
 	if (this->cargo < NUM_CARGO && !_standard_cargo_mask.Test(this->cargo)) this->cargo = CargoFilterCriteria::CF_ANY;
 
-	const LocaleSettings &locale = GetGameSettings().locale;
-	const uint32_t units = 1U << 31 | to_underlying(locale.currency) << 16 | GetVelocityUnitCode(type) << 12 | locale.units_power << 8 | locale.units_weight << 4 | locale.units_force;
-	if (this->units != units && this->units != 0) this->ranges = {};
-	this->units = units;
+	const bool other_units = this->HasOtherUnits(type);
+	if (other_units) this->ranges = {};
+	this->units = GetUnits(type);
+	for (EngineValue value : EnumRange(EngineValue::End)) {
+		if (!HasEngineValue(value, type, list)) (*this)[value] = {};
+	}
+	return other_units;
 }
 
 /** Get ready for the list to be made anew. */

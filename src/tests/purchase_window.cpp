@@ -17,6 +17,7 @@
 #include "../engine_base.h"
 #include "../engine_cmd.h"
 #include "../purchase_filter.h"
+#include "../settings_type.h"
 #include "../slider_func.h"
 
 #include "../table/control_codes.h"
@@ -188,6 +189,32 @@ TEST_CASE("Slider for a range - its handles")
 	CHECK(GetRangeSliderHandle(r, 300, {0.5, 0.5}) == RangeSliderHandle::To);
 	CHECK(GetRangeSliderHandle(r, 399, {1, 1}) == RangeSliderHandle::From);
 	CHECK(GetRangeSliderHandle(r, 100, {0, 0}) == RangeSliderHandle::To);
+}
+
+TEST_CASE("Purchase window - a filter when the units or the settings change")
+{
+	AutoRestoreBackup weight{GetGameSettings().locale.units_weight, uint8_t{1}};
+	AutoRestoreBackup model{_settings_game.vehicle.roadveh_acceleration_model, AccelerationModel::Realistic};
+
+	PurchaseFilter filter;
+	CHECK_FALSE(filter.HasOtherUnits(VehicleType::Road));
+	CHECK_FALSE(filter.Refresh(VehicleType::Road, PurchaseList::All));
+	filter[EngineValue::Power] = {100, 500};
+	filter[EngineValue::Cost] = {1000, {}};
+	CHECK_FALSE(filter.Refresh(VehicleType::Road, PurchaseList::All));
+	CHECK(filter[EngineValue::Power].IsActive());
+
+	/* A number that the vehicles do not have any more has no row in the window, so nobody could take its limits away. */
+	_settings_game.vehicle.roadveh_acceleration_model = AccelerationModel::Original;
+	CHECK_FALSE(filter.Refresh(VehicleType::Road, PurchaseList::All));
+	CHECK_FALSE(filter[EngineValue::Power].IsActive());
+	CHECK(filter[EngineValue::Cost].IsActive());
+
+	GetGameSettings().locale.units_weight = 2;
+	CHECK(filter.HasOtherUnits(VehicleType::Road));
+	CHECK(filter.Refresh(VehicleType::Road, PurchaseList::All));
+	CHECK_FALSE(filter.IsActive());
+	CHECK_FALSE(filter.HasOtherUnits(VehicleType::Road));
 }
 
 TEST_CASE("Purchase window - filters are forgotten with the world")

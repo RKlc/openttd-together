@@ -1316,7 +1316,7 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 		const std::optional<EngineDrive> drive = GetEngineDrive(e);
 		return drive.has_value() ? GetSharpMark(GetEngineDriveMark(*drive), GetCharacterHeight(FontSize::Normal)) : SpriteID{0};
 	};
-	show_drives = show_drives && std::ranges::any_of(eng_list, [&](const GUIEngineListItem &item) { return get_mark(Engine::Get(item.engine_id)) != 0; });
+	show_drives = show_drives && GetSharpMark(GetEngineDriveMark(EngineDrive::Steam), GetCharacterHeight(FontSize::Normal)) != 0 && std::ranges::any_of(eng_list, [&](const GUIEngineListItem &item) { return get_mark(Engine::Get(item.engine_id)) != 0; });
 
 	const int offset = (rtl ? -circle_width : circle_width) / 2;
 	const int level_width = rtl ? -WidgetDimensions::scaled.hsep_indent : WidgetDimensions::scaled.hsep_indent;
@@ -1606,7 +1606,7 @@ struct BuildVehicleWindowBase : Window, PurchaseFilterOwner {
 	void StartList(PurchaseFilterColumn &column) const
 	{
 		column.Clear();
-		column.filter.Refresh(this->vehicle_type);
+		if (column.filter.Refresh(this->vehicle_type, column.list)) column.ForgetLimits();
 		column.capacities.UpdateCargoFilter(this, column.filter.cargo);
 	}
 
@@ -1765,7 +1765,6 @@ struct BuildVehicleWindowBase : Window, PurchaseFilterOwner {
 	bool ShareRoom(WidgetID list, WidgetID panel, int needed)
 	{
 		const int row = GetEngineListHeight(this->vehicle_type);
-		const int details = this->GetWidget<NWidgetBase>(panel)->current_y;
 		const int others = this->nested_root->smallest_y - this->GetWidget<NWidgetBase>(list)->smallest_y - this->GetWidget<NWidgetBase>(panel)->smallest_y;
 		const Rect area{0, GetMainViewTop(), _screen.width - 1, GetMainViewBottom() - 1};
 
@@ -1775,7 +1774,8 @@ struct BuildVehicleWindowBase : Window, PurchaseFilterOwner {
 		const int rows = std::max(LEAST_ROWS, (new_height - others - needed) / row);
 		const int new_details = std::max(new_height - others - rows * row, GetCharacterHeight(FontSize::Normal));
 		new_height = others + rows * row + new_details;
-		if (new_height == this->height && new_details == details) return false;
+		/* A panel can be a little higher than what was asked for, if the list beside it has one more row of buttons. So its own height says nothing. */
+		if (new_height == this->height && new_details == this->details_height) return false;
 
 		/* The buttons at the lower edge must not leave the screen. Afterwards the window goes back. */
 		if (new_height > this->chosen_height) {
@@ -2108,6 +2108,8 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 
 		NWidgetCore *widget = this->GetWidget<NWidgetCore>(WID_BV_LIST);
 		widget->SetToolTip(STR_BUY_VEHICLE_TRAIN_LIST_TOOLTIP + to_underlying(type));
+
+		if (type == VehicleType::Train) this->GetWidget<NWidgetCore>(WID_BV_VEHICLE_FILTER)->SetToolTip(STR_PURCHASE_FILTER_TOOLTIP);
 
 		widget = this->GetWidget<NWidgetCore>(WID_BV_SHOW_HIDE);
 		widget->SetToolTip(STR_BUY_VEHICLE_TRAIN_HIDE_SHOW_TOGGLE_TOOLTIP + to_underlying(type));
@@ -2736,6 +2738,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 
 	void OnPaint() override
 	{
+		if (this->column.filter.HasOtherUnits(this->vehicle_type)) this->OnInvalidateData(0, true);
 		this->GenerateBuildList();
 		this->vscroll->SetCount(this->eng_list.size());
 		if (!this->IsShaded() && this->ShareRoomWithDetails()) return;
@@ -3788,6 +3791,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 	void OnPaint() override
 	{
+		if (this->loco.column.filter.HasOtherUnits(this->vehicle_type) || this->wagon.column.filter.HasOtherUnits(this->vehicle_type)) this->OnInvalidateData(0, true);
 		this->GenerateBuildList();
 		this->SetBuyLocomotiveText();
 		this->SetBuyWagonText();

@@ -300,6 +300,12 @@ public:
 		this->GenerateLists();
 		this->FinishInitNested(vehicletype);
 
+		/* When the lists were made, they did not know yet how many rows they show. */
+		if (auto it = std::ranges::find(this->engines[1], this->sel_engine[1], &GUIEngineListItem::engine_id); it != this->engines[1].end()) {
+			this->vscroll[1]->SetPosition(0);
+			this->vscroll[1]->ScrollTowards(static_cast<Scrollbar::size_type>(std::distance(this->engines[1].begin(), it)));
+		}
+
 		this->owner = _local_company;
 	}
 
