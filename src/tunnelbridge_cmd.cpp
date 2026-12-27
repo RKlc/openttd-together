@@ -2830,6 +2830,12 @@ bool WaitForBuriedWaypointRoute(const Train *train)
 		const auto tr = FindBuriedTile(pc.entry_level, pc.tile);
 		return tr != _buried_tracks.end() && tr->second.facility == target.station.base();
 	})) return false;
+	/* Stuck trains are re-examined from the 20-tick PBS retry; its phase may
+	 * never hit this 16-tick modulo, so allow the retry tick through. */
+	const bool stuck_retry = train->flags.Test(VehicleRailFlag::Stuck) && train->wait_counter != 0 &&
+			_settings_game.pf.path_backoff_interval != 0 &&
+			train->wait_counter % _settings_game.pf.path_backoff_interval == 0;
+	if ((train->tick_counter & 15) != 0 && !stuck_retry) return true;
 	const auto pivot = std::next(head) == end ? head : std::next(head);
 	std::vector<UndergroundRouteStep> route;
 	FindBuriedFacilityRoute(train, front->tile, target, &*pivot, route);
@@ -2837,12 +2843,6 @@ bool WaitForBuriedWaypointRoute(const Train *train)
 	 * without surfacing, do not hold the train at the waypoint platform: let
 	 * it continue to the portal and replan on the surface. */
 	if (route.empty()) return false;
-	/* Stuck trains are re-examined from the 20-tick PBS retry; its phase may
-	 * never hit this 16-tick modulo, so allow the retry tick through. */
-	const bool stuck_retry = train->flags.Test(VehicleRailFlag::Stuck) && train->wait_counter != 0 &&
-			_settings_game.pf.path_backoff_interval != 0 &&
-			train->wait_counter % _settings_game.pf.path_backoff_interval == 0;
-	if ((train->tick_counter & 15) != 0 && !stuck_retry) return true;
 	return !_underground_reservations.RedirectAhead(train->index, pivot - path.route.begin(), route);
 }
 
