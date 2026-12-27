@@ -298,6 +298,15 @@ void TestSendAnyCommand()
 				sent = Command<Commands::UndoBlueprintPaste>::Post(record.origin, undo);
 				break;
 			}
+			case 57: { // A platform below the ground, mostly on a track that lies there, or one taken away.
+				if (_buried_tracks.empty()) break;
+				const BuriedTrack &r = std::next(_buried_tracks.begin(), rnd(static_cast<uint>(_buried_tracks.size())))->second;
+				const Axis along_track = (r.bits & TRACK_BIT_Y.base()) != 0 ? Axis::Y : Axis::X;
+				const TileIndex last = along(r.tile, along_track, rnd(4));
+				if (rnd(4) == 0) sent = Command<Commands::RemoveBuriedFacility>::Post(r.tile, r.level, false, last, rnd(2) == 0, INVALID_TRACK);
+				else sent = Command<Commands::BuriedFacility>::Post(r.tile, last, r.level, along_track, STAT_CLASS_DFLT, 0, rt, StationID::Invalid(), false, INVALID_TRACK);
+				break;
+			}
 			//@HIDE
 		}
 	}
@@ -315,7 +324,7 @@ void TestSendAnyCommand()
 '''
 # The order to hide many vehicles at once is younger than the rest of the random player.
 hide = "SetVehiclesVisibility" in open(root + "/src/engine_cmd.h", encoding="utf-8").read()
-PLAY_ALL = PLAY_ALL.replace("PX_PLAY_LAST", "58" if hide else "57").replace("			//@HIDE\n", '''			case 57: { // Hide many vehicles of one kind at once, or show them again.
+PLAY_ALL = PLAY_ALL.replace("PX_PLAY_LAST", "59" if hide else "58").replace("			//@HIDE\n", '''			case 58: { // Hide many vehicles of one kind at once, or show them again.
 				SetVehiclesVisibilityCmdData many;
 				many.hide = rnd(3) != 0;
 				for (const Engine *e : Engine::IterateType(static_cast<VehicleType>(rnd(4)))) if (rnd(3) == 0) many.engines.push_back(e->index);
