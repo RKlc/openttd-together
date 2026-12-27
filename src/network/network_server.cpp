@@ -1502,9 +1502,15 @@ NetworkRecvStatus ServerNetworkGameSocketHandler::ReceiveClientCommand(Packet &p
 
 	Commands cmd = cp.command_container.cmd;
 
+	/* A player sends such an order only by a button that should have been switched off. It is not carried out, but nobody is thrown out of the game for it. */
 	if (GetCommandFlags(cmd).Any({CommandFlag::Server, CommandFlag::ServerNS}) && ci->client_id != ClientID::Server && !this->settings_authed) {
-		IConsolePrint(CC_ERROR, "WARNING: server only command {} from client {} (IP: {}), kicking...", cmd, ci->client_id, this->GetClientIP());
-		return this->SendError(NetworkErrorCode::Kicked);
+		if (++this->refused_orders > 100) {
+			IConsolePrint(CC_ERROR, "WARNING: server only command {} from client {} (IP: {}), again and again, kicking...", cmd, ci->client_id, this->GetClientIP());
+			return this->SendError(NetworkErrorCode::Kicked);
+		}
+		IConsolePrint(CC_ERROR, "WARNING: server only command {} from client {} (IP: {}), refused", cmd, ci->client_id, this->GetClientIP());
+		NetworkServerSendChat(NetworkAction::ServerMessage, NetworkChatDestinationType::Client, to_underlying(ci->client_id), "Only the host of the game can do that.", ClientID::Server);
+		return NetworkRecvStatus::Okay;
 	}
 
 	if (!GetCommandFlags(cmd).Test(CommandFlag::Spectator) && !Company::IsValidID(cp.company) && ci->client_id != ClientID::Server && !this->settings_authed) {

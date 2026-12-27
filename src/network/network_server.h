@@ -28,6 +28,7 @@ class ServerNetworkGameSocketHandler : public NetworkClientSocketPool::PoolItem<
 	NetworkGameKeys intl_keys;
 	uint64_t min_key_message_id = 0;
 	uint8_t *rcon_reply_key = nullptr;
+	uint8_t refused_orders = 0; ///< How often this client has asked for something that only the host may do.
 
 protected:
 	std::unique_ptr<class NetworkAuthenticationServerHandler> authentication_handler = nullptr; ///< The handler for the authentication.

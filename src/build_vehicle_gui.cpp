@@ -2401,7 +2401,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 
 	void OnQueryTextFinished(std::optional<std::string> str) override
 	{
-		if (!str.has_value()) return;
+		if (!str.has_value() || IsNonAdminNetworkClient()) return;
 
 		Command<Commands::RenameEngine>::Post(STR_ERROR_CAN_T_RENAME_TRAIN_TYPE + to_underlying(this->vehicle_type), this->rename_engine, *str);
 	}
@@ -3434,13 +3434,16 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		this->SetWidgetDisabledState(WID_BV_SHOW_HIDE_LOCO, this->loco.sel_engine == EngineID::Invalid());
 		this->SetWidgetDisabledState(WID_BV_SHOW_HIDE_WAGON, this->wagon.sel_engine == EngineID::Invalid());
 
-		/* disable renaming engines in network games if you are not the server */
-		this->SetWidgetDisabledState(WID_BV_RENAME_LOCO, (this->loco.sel_engine == EngineID::Invalid()) || (_networking && !_network_server));
+		/* A new name is that of the model, for every player. In a network game only the host may give one. */
+		this->SetWidgetDisabledState(WID_BV_RENAME_LOCO, this->loco.sel_engine == EngineID::Invalid() || IsNonAdminNetworkClient());
 		this->SetWidgetDisabledState(WID_BV_BUILD_LOCO, this->loco.sel_engine == EngineID::Invalid());
-
-		/* disable renaming engines in network games if you are not the server */
-		this->SetWidgetDisabledState(WID_BV_RENAME_WAGON, (this->wagon.sel_engine == EngineID::Invalid()) || (_networking && !_network_server));
+		this->SetWidgetDisabledState(WID_BV_RENAME_WAGON, this->wagon.sel_engine == EngineID::Invalid() || IsNonAdminNetworkClient());
 		this->SetWidgetDisabledState(WID_BV_BUILD_WAGON, this->wagon.sel_engine == EngineID::Invalid());
+
+		/* The buttons that both lists share work for the list that was used last. */
+		const EngineID selected = this->wagon_selected ? this->wagon.sel_engine : this->loco.sel_engine;
+		this->SetWidgetDisabledState(WID_BV_COMB_RENAME, selected == EngineID::Invalid() || IsNonAdminNetworkClient());
+		this->SetWidgetsDisabledState(selected == EngineID::Invalid(), WID_BV_COMB_BUILD, WID_BV_COMB_SHOW_HIDE);
 
 		this->DrawWidgets();
 
@@ -3452,7 +3455,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 	void OnQueryTextFinished(std::optional<std::string> str) override
 	{
-		if (!str.has_value()) return;
+		if (!str.has_value() || IsNonAdminNetworkClient()) return;
 
 		if (this->loco.rename_engine != EngineID::Invalid()) {
 			Command<Commands::RenameEngine>::Post(STR_ERROR_CAN_T_RENAME_TRAIN_TYPE + to_underlying(this->vehicle_type), this->loco.rename_engine, *str);
