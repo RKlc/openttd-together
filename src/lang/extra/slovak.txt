@@ -1,6 +1,6 @@
-STR_CONFIG_SETTING_TREE_PLACER_PERFECT                          :Dokonalé
+STR_CONFIG_SETTING_TREE_PLACER_PERFECT                          :Dokonalý
 
-STR_CONFIG_SETTING_TREE_PLACER_HELPTEXT_EXTRA                   :{STRING}, „Dokonalé“ lepšie rozmiestňuje a zoskupuje
+STR_CONFIG_SETTING_TREE_PLACER_HELPTEXT_EXTRA                   :{STRING}, „Dokonalý“ lepšie rozmiestňuje a zoskupuje
 
 STR_FINANCES_SECTION_INFRASTRUCTURE_COSTS                       :{GOLD}Zdieľanie infraštruktúry
 STR_FINANCES_SECTION_INFRASTRUCTURE_INCOME                      :{GOLD}Zdieľanie infraštruktúry
@@ -37,7 +37,7 @@ STR_MEASURE_DIST_HEIGHTDIFF                                     :{BLACK}Vzdialen
 STR_SORT_BY_PROFIT_LIFETIME                                     :Celkový zisk
 STR_SORT_BY_AVG_ORDER_OCCUPANCY                                 :Priemerná obsadenosť v príkazoch
 STR_SORT_BY_MAX_SPEED_LOADED                                    :Max. rýchlosť (plne naložené)
-STR_SORT_BY_VEHICLES_CALLING                                    :Počet vozidiel
+STR_SORT_BY_VEHICLES_CALLING                                    :Počet zastavujúcich vozidiel
 STR_SORT_BY_CARGO_CAPACITY_VS_RUNNING_COST                      :Kapacita/prevádzkové náklady
 STR_SORT_BY_VEHICLE_COUNT                                       :Počet vozidiel
 STR_SORT_BY_TIMETABLE_TYPE                                      :Typ cestovného poriadku
@@ -59,7 +59,7 @@ STR_GRAPH_CARGO_TOOLTIP_TIME_MODE                               :{BLACK}Na osi x
 STR_GRAPH_CARGO_TOOLTIP_SPEED_MODE                              :{BLACK}Na osi x zobraziť priemernú rýchlosť prepravy
 
 STR_GRAPH_DELIVERED_CARGO_BY_COMPANY_MODE                       :{TINY_FONT}{BLACK}Spoločnosti
-STR_GRAPH_DELIVERED_CARGO_BY_CARGO_MODE                         :{TINY_FONT}{BLACK}Náklady
+STR_GRAPH_DELIVERED_CARGO_BY_CARGO_MODE                         :{TINY_FONT}{BLACK}Druhy nákladu
 STR_GRAPH_DELIVERED_CARGO_BY_COMPANY_MODE_TOOLTIP               :{BLACK}Jedna čiara za každú vybranú spoločnosť
 STR_GRAPH_DELIVERED_CARGO_BY_CARGO_MODE_TOOLTIP                 :{BLACK}Jedna čiara za každý vybraný náklad
 
@@ -68,7 +68,7 @@ STR_GRAPH_LAST_N_LABEL                                          :{TINY_FONT}{BLA
 
 STR_SMALLMAP_SCREENSHOT                                         :{BLACK}Snímka
 
-STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} nemá v rozpise príkaz na depo
+STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} nemá v príkazoch depo
 STR_NEWS_TRAIN_OVERSHOT_STATION                                 :{WHITE}{VEHICLE} nezastavil v {STRING} pre vysokú rýchlosť
 
 STR_NEWS_ROAD_REBUILDING_PERIODS                                :{BIG_FONT}{BLACK}Dopravný chaos v meste {TOWN}!{}{}Prestavba ciest, ktorú platí {STRING}, prináša motoristom pol obdobia utrpenia!
@@ -79,8 +79,8 @@ STR_GAME_OPTIONS_AUTOSAVE_MINUTES_QUERY_CAPT                    :{WHITE}Interval
 
 STR_CONFIG_SETTING_ADVISED_LEAVE_DEFAULT                        :Odporúčame ponechať predvolenú hodnotu
 
-STR_CONFIG_SETTING_TRAIN_BRAKING_REALISTIC                      :Realistické {PUSH_COLOUR}{RED}(odborné){POP_COLOUR}
-STR_CONFIG_SETTING_TRAIN_BRAKING_ASPECT_LIMITED_ON              :Zapnuté {PUSH_COLOUR}{RED}(odborné, ťažké){POP_COLOUR}
+STR_CONFIG_SETTING_TRAIN_BRAKING_REALISTIC                      :Realistické {PUSH_COLOUR}{RED}(pre expertov){POP_COLOUR}
+STR_CONFIG_SETTING_TRAIN_BRAKING_ASPECT_LIMITED_ON              :Zapnuté {PUSH_COLOUR}{RED}(pre expertov, ťažké){POP_COLOUR}
 
 STR_CONFIG_SETTING_REALISTIC_BRAKING_SIGNALS_NOT_ALLOWED        :{WHITE}Realistické brzdenie sa nedá zapnúť. Na mape je aspoň jedno vstupné alebo obojsmerné návestidlo.
 
@@ -99,7 +99,7 @@ STR_CONFIG_SETTING_CATCHMENT_INCREASE                           :Väčšie pokry
 STR_CONFIG_SETTING_CATCHMENT_INCREASE_HELPTEXT                  :O koľko políčok sa zväčší polomer pokrytia staníc
 
 STR_CONFIG_SETTING_STATION_RATING_CARGO_CLASS_WAIT_TIME         :Trpezlivosť s čakaním podľa druhu nákladu: {STRING}
-STR_CONFIG_SETTING_STATION_RATING_CARGO_CLASS_WAIT_TIME_HELPTEXT:Ak je zapnuté, vplyv času od posledného naloženia na hodnotenie stanice závisí od druhu nákladu. Cestujúci, pošta, cennosti, chladený a expresný náklad znášajú čakanie rôzne horšie. Sypké a tekuté náklady ho znášajú lepšie.
+STR_CONFIG_SETTING_STATION_RATING_CARGO_CLASS_WAIT_TIME_HELPTEXT:Ak je zapnuté, vplyv času od posledného naloženia na hodnotenie stanice závisí od druhu nákladu. Cestujúci, pošta, cennosti, chladený a expresný náklad znášajú čakanie horšie, každý v inej miere. Sypké a tekuté náklady ho znášajú lepšie.
 
 STR_CONFIG_SETTING_STATION_RATING_SIZE_CARGO_AMOUNT             :Kapacita a trpezlivosť podľa veľkosti stanice: {STRING}
 STR_CONFIG_SETTING_STATION_RATING_SIZE_CARGO_AMOUNT_HELPTEXT    :Ak je zapnuté, kapacita stanice pre čakajúci náklad a jeho vplyv na hodnotenie závisia od veľkosti stanice. Väčšie stanice pojmú viac nákladu a lepšie ho znášajú.
@@ -117,7 +117,7 @@ STR_CONFIG_SETTING_CARGO_DELIVERY_MODE_HELPTEXT                 :Ako sa náklad 
 STR_CONFIG_SETTING_NON_LEADING_ENGINES_KEEP_NAME                :Nevedúce lokomotívy si nechajú vlastné názvy: {STRING}
 STR_CONFIG_SETTING_NON_LEADING_ENGINES_KEEP_NAME_HELPTEXT       :Či si lokomotíva s vlastným názvom názov nechá, keď sa presunie na iné ako prvé miesto v súprave
 
-STR_CONFIG_SETTING_BACK_ONE_WAY_PBS_SAFE_WAITING                :Hľadať trasu až po rub jednosmerných návestidiel: {STRING}
+STR_CONFIG_SETTING_BACK_ONE_WAY_PBS_SAFE_WAITING                :Hľadať trasu až po zadnú stranu jednosmerných trasových návestidiel: {STRING}
 
 STR_CONFIG_SETTING_INFLATION_FIXED_DATES                        :Inflácia od 1920 do 2090: {STRING}
 STR_CONFIG_SETTING_INFLATION_FIXED_DATES_HELPTEXT               :Ak je zapnuté, inflácia platí vždy od 1920 do 2090 bez ohľadu na začiatok hry (model od OpenTTD 1.11).{}Ak je vypnuté, platí 170 rokov od začiatku hry (model do OpenTTD 1.10).
@@ -150,14 +150,14 @@ STR_CONFIG_SETTING_DRIVE_THROUGH_TRAIN_DEPOT_HELPTEXT           :Napodobní prie
 STR_CONFIG_SETTING_TRAIN_SERVICE_AT_STATION                     :Servis vlakov na staniciach: {STRING}
 STR_CONFIG_SETTING_TRAIN_SERVICE_AT_STATION_HELPTEXT            :Ak je zapnuté, vlaky dostanú servis na každej stanici, kde zastavia, a nemusia do depa.
 
-STR_CONFIG_SETTING_TRAIN_NO_DEPOT_TEMPORARY_STOP                :Žiadne krátke státie v depe: {STRING}
+STR_CONFIG_SETTING_TRAIN_NO_DEPOT_TEMPORARY_STOP                :Vlaky z depa samy neodchádzajú: {STRING}
 STR_CONFIG_SETTING_TRAIN_NO_DEPOT_TEMPORARY_STOP_HELPTEXT       :Ak je zapnuté, vlak, ktorý vojde do depa, v ňom zostane a sám neodíde. Hľadanie trasy cez depá neprechádza, ak vlak nemá príkaz do konkrétneho depa.
 
 STR_CONFIG_SETTING_WARN_RESTRICTION_WAIT_VEHICLE                :Upozorniť, keď vlak stojí pre obmedzenie trasy: {STRING}
 STR_CONFIG_SETTING_WARN_RESTRICTION_WAIT_VEHICLE_HELPTEXT       :Správy o vlakoch, ktoré dlho čakajú pri trasovom návestidle pre obmedzenie trasy.
 
 STR_CONFIG_SETTING_WARN_NO_DEPOT_ORDER                          :Upozorniť na vozidlo bez príkazu na depo: {STRING}
-STR_CONFIG_SETTING_WARN_NO_DEPOT_ORDER_HELPTEXT                 :Ak je zapnutá aj kontrola príkazov, príde správa, keď vlak, cestné vozidlo alebo loď nemá v rozpise depo
+STR_CONFIG_SETTING_WARN_NO_DEPOT_ORDER_HELPTEXT                 :Ak je zapnutá aj kontrola príkazov, príde správa, keď vlak, cestné vozidlo alebo loď nemá v príkazoch depo
 STR_CONFIG_SETTING_WARN_NO_DEPOT_ORDER_IF_BREAKDOWNS_ON         :Ak sú zapnuté poruchy
 
 
@@ -394,8 +394,8 @@ STR_CONFIG_SETTING_TIMETABLE_SEPARATION_HELPTEXT                :Či pri automat
 
 
 
-STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION          :Predvolená dĺžka nového výpravného rozpisu: {STRING}
-STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION_HELPTEXT :Predvolená dĺžka nových výpravných rozpisov. Štandardne 24 hodín (1440 minút). (Pri dňoch 1 rok).
+STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION          :Predvolené trvanie nového výpravného rozpisu: {STRING}
+STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION_HELPTEXT :Predvolené trvanie nových výpravných rozpisov. Štandardne 24 hodín (1440 minút). (Pri dňoch 1 rok).
 STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION_VALUE    :{COMMA}{NBSP}minút{P a y ""}
 
 STR_CONFIG_SETTING_SCHEDULED_DISPATCH_DEFAULT_DURATION_DEFAULT  :Predvolená
@@ -416,9 +416,9 @@ STR_CONFIG_SETTING_SHARING_FEE_ROAD                             :Poplatok za zas
 STR_CONFIG_SETTING_SHARING_FEE_WATER                            :Prístavný poplatok pre lode: {STRING} za deň
 STR_CONFIG_SETTING_SHARING_FEE_AIR                              :Terminálový poplatok pre lietadlá: {STRING} za deň
 STR_CONFIG_SETTING_SHARING_FEE_RV                               :Poplatok za prepravu vozidla: {STRING}
-STR_CONFIG_SETTING_SHARING_FEE_RV_HELPTEXT                      :Platí ho spoločnosť vozidla pri vyložení, podľa priamej vzdialenosti od stanice naloženia. Poplatok je za 1000 ton celého dopravcu na vzdialenosť ôsmich políčok.
+STR_CONFIG_SETTING_SHARING_FEE_RV_HELPTEXT                      :Platí ho spoločnosť vozidla pri vyložení, podľa priamej vzdialenosti od stanice naloženia. Poplatok je za 1000 ton celého prepravujúceho vozidla na vzdialenosť ôsmich políčok.
 STR_CONFIG_SETTING_SHARING_FEE_RV_VALUE                         :{CURRENCY_SHORT} za 1000 ton a 8 políčok
-STR_CONFIG_SETTING_SHARING_FEE_HELPTEXT                         :Poplatok sa platí za každý neupravený ekonomický deň (t. j. každých 74 tikov).
+STR_CONFIG_SETTING_SHARING_FEE_HELPTEXT                         :Poplatok sa platí za každý nespomalený deň ekonomiky (t. j. každých 74 tikov).
 STR_CONFIG_SETTING_SHARING_RV                                   :Preprava vozidiel medzi spoločnosťami: {STRING}
 STR_CONFIG_SETTING_SHARING_RV_HELPTEXT                          :Ak je zapnuté, vozidlá sa dajú naložiť na vlaky, lode a lietadlá inej spoločnosti a tie ich smú brať. Poplatok za prepravu platí spoločnosť vozidla.
 STR_CONFIG_SETTING_SHARING_PAYMENT_IN_DEBT                      :Zadlžené spoločnosti môžu platiť poplatky za zdieľanie: {STRING}
@@ -594,7 +594,7 @@ STR_QUERY_RENAME_TRAIN_TYPE_LOCOMOTIVE_CAPTION                  :{WHITE}Premenov
 STR_QUERY_RENAME_TRAIN_TYPE_WAGON_CAPTION                       :{WHITE}Premenovať typ vagóna
 
 STR_VEHICLE_VIEW_SEND_TO_DEPOT_TOOLTIP_SHIFT                    :{STRING}. Shift+klik vyberie, do ktorého
-STR_VEHICLE_VIEW_SEND_TO_DEPOT_MENU                             :{BLACK}Zrušiť poslanie do depa/hangára. Ctrl+klik ponuka. Shift+klik výber depa/hangára
+STR_VEHICLE_VIEW_SEND_TO_DEPOT_MENU                             :{BLACK}Zrušiť poslanie do depa/hangáru. Ctrl+klik ponuka. Shift+klik výber depa/hangáru
 
 STR_VEHICLE_VIEW_ROUTE_OVERLAY_TOOLTIP                          :{BLACK}Zmeniť zobrazenie trasy
 STR_VEHICLE_VIEW_ALWAYS_SHOW_ROUTE_OVERLAY                      :Trasu zobrazovať stále
@@ -625,14 +625,14 @@ STR_BREAKDOWN_TYPE_LOW_SPEED                                    :Obmedzené na {
 STR_BREAKDOWN_TYPE_LOW_POWER                                    :Výkon {COMMA}%
 STR_BREAKDOWN_TYPE_HIT_RV                                       :Zrážka s cestným vozidlom
 STR_BREAKDOWN_TYPE_BRAKES_OVERHEATED                            :Prehriate brzdy
-STR_BREAKDOWN_TYPE_DEPOT                                        :Letí do hangára {STATION} na opravu
+STR_BREAKDOWN_TYPE_DEPOT                                        :Letí do hangáru {STATION} na opravu
 STR_BREAKDOWN_TYPE_LANDING                                      :Letí do {STATION} na núdzové pristátie
 
 STR_ERROR_TRAIN_TOO_HEAVY                                       :{WHITE}{VEHICLE} je priťažký
 
 STR_VEHICLE_STATUS_HEADING_FOR_DEPOT_SELL_VEL                   :{CREAM}Ide na {PUSH_COLOUR}{RED}predaj{POP_COLOUR} do {DEPOT}, {VELOCITY}
 
-STR_VEHICLE_LOAD_THROUGH_ABORTED_INSUFFICIENT_TRACK             :{WHITE}{VEHICLE}: priebežné nakladanie prerušené, v {STATION} nestačí trať
+STR_VEHICLE_LOAD_THROUGH_ABORTED_INSUFFICIENT_TRACK             :{WHITE}{VEHICLE}: priebežné nakladanie prerušené, v {STATION} je krátka koľaj
 STR_VEHICLE_LOAD_THROUGH_ABORTED_DEPOT                          :{WHITE}{VEHICLE}: priebežné nakladanie prerušené, v {STATION} je depo
 STR_VEHICLE_LOAD_THROUGH_NOT_ALLOWED_PASSENGERS                 :{WHITE}{VEHICLE}: cestujúcich nemožno nakladať priebežne
 
@@ -691,13 +691,13 @@ STR_VEHICLE_DETAILS_TRAIN_PERFORMANCE_TOOLTIP                   :{BLACK}Zobrazi�
 STR_VEHICLE_DETAIL_TAB_CARRIED                                  :{BLACK}Vezie
 STR_VEHICLE_DETAILS_TRAIN_CARRIED_TOOLTIP                       :{BLACK}Zobraziť vozidlá, ktoré vlak vezie. Klik na riadok otvorí okno vozidla
 
-STR_ORDER_DROP_CARGO_TYPE_LOAD                                  :Naložiť bežný náklad podľa druhu
-STR_ORDER_DROP_CARGO_TYPE_UNLOAD                                :Vyložiť bežný náklad podľa druhu
+STR_ORDER_DROP_CARGO_TYPE_LOAD                                  :Nalož podľa druhu nákladu
+STR_ORDER_DROP_CARGO_TYPE_UNLOAD                                :Vylož podľa druhu nákladu
 
 STR_ORDER_REVERSE                                               :{BLACK}Otočiť
 STR_ORDER_REVERSE_TOOLTIP                                       :{BLACK}Zmeniť otáčanie pri označenom príkaze.
 
-STR_ORDER_DROP_SELL_DEPOT                                       :Predať vozidlo
+STR_ORDER_DROP_SELL_DEPOT                                       :Predaj vozidlo
 
 STR_ORDER_CONDITIONAL_CARGO_WAITING                             :Čakajúci náklad
 STR_ORDER_CONDITIONAL_ACCEPTANCE_DROPDOWN                       :Prijímaný náklad
@@ -801,14 +801,14 @@ STR_ORDER_IMPORT_ORDER_LIST_INSERT_REVERSED                     :Importovať pr�
 STR_ORDER_INSERT_FROM_VEHICLE                                   :Vložiť príkazy vozidla
 
 STR_ORDER_TRY_ACQUIRE_SLOT_BUTTON                               :Obsadiť slot
-STR_ORDER_EXECUTE_SCHEDULE_BUTTON                               :Vykonať rozpis
-STR_ORDER_EXECUTE_SCHEDULE                                      :Vykonať rozpis: {STRING}
-STR_ORDER_EXECUTE_SCHEDULE_UNDEFINED                            :Vykonať rozpis: {STRING}
-STR_ORDER_EXECUTE_SCHEDULE_TOOLTIP                              :{BLACK}Zoznam príkazov, ktorý sa vykoná po dosiahnutí tohto príkazu. So Shift aj verejné rozpisy iných spoločností
-STR_ORDERS_END_OF_EXECUTE_SCHEDULE                              :- - {STRING} dokončený - -
+STR_ORDER_EXECUTE_SCHEDULE_BUTTON                               :Vykonaj zoznam príkazov
+STR_ORDER_EXECUTE_SCHEDULE                                      :Vykonaj zoznam príkazov: {STRING}
+STR_ORDER_EXECUTE_SCHEDULE_UNDEFINED                            :Vykonaj zoznam príkazov: {STRING}
+STR_ORDER_EXECUTE_SCHEDULE_TOOLTIP                              :{BLACK}Zoznam príkazov, ktorý sa vykoná po dosiahnutí tohto príkazu. So Shift aj verejné zoznamy iných spoločností
+STR_ORDERS_END_OF_EXECUTE_SCHEDULE                              :- - Koniec zoznamu {STRING} - -
 STR_ORDERS_EXIT_EXECUTE_BUTTON                                  :{BLACK}Ukončiť vykonávanie
-STR_ORDERS_EXIT_EXECUTE_TOOLTIP                                 :{BLACK}Ukončiť vykonávaný rozpis a vrátiť sa k vlastným príkazom vozidla
-STR_ERROR_CAN_T_EXIT_EXECUTE_SCHEDULE                           :{WHITE}Vykonávanie rozpisu sa nedá ukončiť...
+STR_ORDERS_EXIT_EXECUTE_TOOLTIP                                 :{BLACK}Ukončiť vykonávaný zoznam príkazov a vrátiť sa k vlastným príkazom vozidla
+STR_ERROR_CAN_T_EXIT_EXECUTE_SCHEDULE                           :{WHITE}Vykonávanie zoznamu príkazov sa nedá ukončiť...
 STR_ORDER_RELEASE_SLOT_BUTTON                                   :Uvoľniť slot
 STR_ORDER_RELEASE_SLOT_GROUP_BUTTON                             :Uvoľniť skupinu slotov
 STR_ORDER_CHANGE_COUNTER_BUTTON                                 :Zmeniť počítadlo
@@ -838,24 +838,24 @@ STR_ORDERS_VEH_WITH_SHARED_ORDERS_LIST_TOOLTIP_EXTRA            :{STRING}{}{BLAC
 
 STR_ORDER_GO_TO_WAYPOINT_REVERSE                                :Choď cez {WAYPOINT} a otoč sa
 STR_ORDER_GO_NON_STOP_TO_WAYPOINT_REVERSE                       :Choď nonstop cez {WAYPOINT} a otoč sa
-STR_ORDER_SELL_ORDER                                            :{SPACE}(Predať vozidlo)
-STR_ORDER_CARGO_TYPE_LOAD                                       :{SPACE}(Naložiť bežný náklad podľa druhu)
-STR_ORDER_UNLOAD_CARGO_TYPE_LOAD                                :{SPACE}(Vyložiť všetok bežný náklad a naložiť bežný podľa druhu)
-STR_ORDER_TRANSFER_CARGO_TYPE_LOAD                              :{SPACE}(Preložiť bežný náklad a naložiť bežný podľa druhu)
-STR_ORDER_NO_UNLOAD_CARGO_TYPE_LOAD                             :{SPACE}(Bežný náklad nevykladať a naložiť bežný podľa druhu)
-STR_ORDER_CARGO_TYPE_UNLOAD                                     :{SPACE}(Vyložiť bežný náklad podľa druhu)
-STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD                           :{SPACE}(Vyložiť bežný náklad podľa druhu a čakať na plné naloženie)
-STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD_ANY                       :{SPACE}(Vyložiť bežný náklad podľa druhu a čakať na plné naloženie čohokoľvek)
-STR_ORDER_CARGO_TYPE_UNLOAD_NO_LOAD                             :{SPACE}(Vyložiť bežný náklad podľa druhu)
-STR_ORDER_CARGO_TYPE_UNLOAD_CARGO_TYPE_LOAD                     :{SPACE}(Vyložiť bežný náklad podľa druhu a naložiť podľa druhu)
-STR_ORDER_CARGO_TYPE_LOAD_REFIT                                 :{SPACE}(Naložiť bežný náklad podľa druhu s prestavbou na {STRING})
-STR_ORDER_UNLOAD_CARGO_TYPE_LOAD_REFIT                          :{SPACE}(Vyložiť všetok bežný náklad a naložiť podľa druhu s prestavbou na {STRING})
-STR_ORDER_TRANSFER_CARGO_TYPE_LOAD_REFIT                        :{SPACE}(Preložiť bežný náklad a naložiť podľa druhu s prestavbou na {STRING})
-STR_ORDER_NO_UNLOAD_CARGO_TYPE_LOAD_REFIT                       :{SPACE}(Bežný náklad nevykladať a naložiť podľa druhu s prestavbou na {STRING})
-STR_ORDER_CARGO_TYPE_UNLOAD_REFIT                               :{SPACE}(Vyložiť bežný náklad podľa druhu a vziať náklad s prestavbou na {STRING})
-STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD_REFIT                     :{SPACE}(Vyložiť bežný náklad podľa druhu a čakať na plné naloženie s prestavbou na {STRING})
-STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD_ANY_REFIT                 :{SPACE}(Vyložiť bežný náklad podľa druhu a čakať na plné naloženie čohokoľvek s prestavbou na {STRING})
-STR_ORDER_CARGO_TYPE_UNLOAD_CARGO_TYPE_LOAD_REFIT               :{SPACE}(Vyložiť bežný náklad podľa druhu a naložiť podľa druhu s prestavbou na {STRING})
+STR_ORDER_SELL_ORDER                                            :{SPACE}(Predaj vozidlo)
+STR_ORDER_CARGO_TYPE_LOAD                                       :{SPACE}(Nalož podľa druhu nákladu)
+STR_ORDER_UNLOAD_CARGO_TYPE_LOAD                                :{SPACE}(Vylož všetko a nalož podľa druhu)
+STR_ORDER_TRANSFER_CARGO_TYPE_LOAD                              :{SPACE}(Prelož a nalož podľa druhu)
+STR_ORDER_NO_UNLOAD_CARGO_TYPE_LOAD                             :{SPACE}(Nevykladaj a nalož podľa druhu)
+STR_ORDER_CARGO_TYPE_UNLOAD                                     :{SPACE}(Vylož podľa druhu nákladu)
+STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD                           :{SPACE}(Vylož podľa druhu a čakaj na plné naloženie)
+STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD_ANY                       :{SPACE}(Vylož podľa druhu a čakaj na plné naloženie čohokoľvek)
+STR_ORDER_CARGO_TYPE_UNLOAD_NO_LOAD                             :{SPACE}(Vylož podľa druhu a nechaj prázdne)
+STR_ORDER_CARGO_TYPE_UNLOAD_CARGO_TYPE_LOAD                     :{SPACE}(Vylož aj nalož podľa druhu nákladu)
+STR_ORDER_CARGO_TYPE_LOAD_REFIT                                 :{SPACE}(Nalož podľa druhu nákladu s prestavbou na {STRING})
+STR_ORDER_UNLOAD_CARGO_TYPE_LOAD_REFIT                          :{SPACE}(Vylož všetko a nalož podľa druhu s prestavbou na {STRING})
+STR_ORDER_TRANSFER_CARGO_TYPE_LOAD_REFIT                        :{SPACE}(Prelož a nalož podľa druhu s prestavbou na {STRING})
+STR_ORDER_NO_UNLOAD_CARGO_TYPE_LOAD_REFIT                       :{SPACE}(Nevykladaj a nalož podľa druhu s prestavbou na {STRING})
+STR_ORDER_CARGO_TYPE_UNLOAD_REFIT                               :{SPACE}(Vylož podľa druhu a zober náklad s prestavbou na {STRING})
+STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD_REFIT                     :{SPACE}(Vylož podľa druhu a čakaj na plné naloženie s prestavbou na {STRING})
+STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD_ANY_REFIT                 :{SPACE}(Vylož podľa druhu a čakaj na plné naloženie čohokoľvek s prestavbou na {STRING})
+STR_ORDER_CARGO_TYPE_UNLOAD_CARGO_TYPE_LOAD_REFIT               :{SPACE}(Vylož aj nalož podľa druhu nákladu s prestavbou na {STRING})
 
 STR_ORDER_RV_DIR_ANY                                            :[ľubovoľný smer]
 STR_ORDER_RV_DIR_NE                                             :[smer severovýchod]
@@ -865,8 +865,8 @@ STR_ORDER_RV_DIR_NW                                             :[smer severozá
 
 STR_ORDER_CONDITIONAL_UNDEFINED_STATION                         :{PUSH_COLOUR}{RED}neurčená stanica{POP_COLOUR}
 
-STR_ORDER_CONDITIONAL_FREE_PLATFORMS_DISPLAY                    :Skok na príkaz {COMMA}, ak {STRING} {STRING} {COMMA} voľn{P é é ých} nástupíšť
-STR_ORDER_CONDITIONAL_PERCENT_DISPLAY                           :Skok na príkaz {COMMA} v {COMMA} percentách prípadov
+STR_ORDER_CONDITIONAL_FREE_PLATFORMS_DISPLAY                    :Skok na príkaz {COMMA}, ak {STRING} {STRING} {COMMA} {P "voľné nástupište" "voľné nástupištia" "voľných nástupíšť"}
+STR_ORDER_CONDITIONAL_PERCENT_DISPLAY                           :Skok na príkaz {COMMA} v {COMMA} % prípadov
 STR_ORDER_CONDITIONAL_CARGO_ACCEPTANCE                          :Skok na príkaz {COMMA}, ak {STRING} {STRING} {STRING}
 STR_ORDER_CONDITIONAL_CARGO_WAITING_DISPLAY                     :Skok na príkaz {COMMA}, ak {STRING} {STRING} {STRING}
 STR_ORDER_CONDITIONAL_SLOT                                      :Skok na príkaz {COMMA}, ak {TRSLOT} {STRING}
@@ -874,7 +874,7 @@ STR_ORDER_CONDITIONAL_INVALID_SLOT                              :Skok na príkaz
 STR_ORDER_CONDITIONAL_IN_SLOT                                   :Skok na príkaz {COMMA}, ak {STRING} slote: {TRSLOT}
 STR_ORDER_CONDITIONAL_IN_INVALID_SLOT                           :Skok na príkaz {COMMA}, ak {STRING} {PUSH_COLOUR}{RED}{STRING} {POP_COLOUR}
 STR_ORDER_CONDITIONAL_IN_SLOT_GROUP                             :Skok na príkaz {COMMA}, ak {STRING} niektorom slote skupiny: {STRING}
-STR_ORDER_CONDITIONAL_LOAD_PERCENTAGE_DISPLAY                   :Skok na príkaz {COMMA}, ak Percento naplnenia pre {STRING} {STRING} {COMMA}
+STR_ORDER_CONDITIONAL_LOAD_PERCENTAGE_DISPLAY                   :Skok na príkaz {COMMA}, ak percento naplnenia ({STRING}) {STRING} {COMMA}
 STR_ORDER_CONDITIONAL_CARGO_WAITING_AMOUNT_DISPLAY              :Skok na príkaz {COMMA}, ak {STRING} v {STRING} {STRING} {CARGO_SHORT}
 STR_ORDER_CONDITIONAL_CARGO_WAITING_AMOUNT_VIA_DISPLAY          :Skok na príkaz {COMMA}, ak {STRING} v {STRING} cez {STRING} {STRING} {CARGO_SHORT}
 STR_ORDER_CONDITIONAL_CARGO_WAITING_GENERAL_DISPLAY             :Skok na príkaz {COMMA}, ak {STRING} v {STRING} {STRING} {STRING}
@@ -884,7 +884,7 @@ STR_ORDER_CONDITIONAL_INVALID_COUNTER                           :Skok na príkaz
 STR_ORDER_CONDITIONAL_TIME_HHMM                                 :Skok na príkaz {COMMA}, ak {STRING} {STRING} {TIME_HHMM}
 STR_ORDER_CONDITIONAL_TIMETABLE                                 :Skok na príkaz {COMMA}, ak {STRING} {STRING} {TT_TICKS}
 STR_ORDER_CONDITIONAL_DISPATCH_SLOT_DISPLAY                     :Skok na príkaz {COMMA}, ak {STRING} {STRING} {STRING}
-STR_ORDER_CONDITIONAL_DECOUPLE_PART_DISPLAY                     :Skok na príkaz {COMMA}, ak Odpojená časť {STRING} {STRING}
+STR_ORDER_CONDITIONAL_DECOUPLE_PART_DISPLAY                     :Skok na príkaz {COMMA}, ak odpojená časť {STRING} {STRING}
 STR_ORDER_CONDITIONAL_DECOUPLE_PART_NONE                        :Žiadna
 STR_ORDER_CONDITIONAL_DECOUPLE_PART_FIRST                       :Prvá časť
 STR_ORDER_CONDITIONAL_DECOUPLE_PART_SECOND                      :Druhá časť
@@ -892,17 +892,17 @@ STR_ORDER_CONDITIONAL_DECOUPLE_PART_SECOND                      :Druhá časť
 STR_ORDER_CONDITIONAL_CARGO_WAITING_PERCENT_CAPACITY            :{COMMA} % kapacity pre {STRING}
 STR_ORDER_CONDITIONAL_CARGO_WAITING_PERCENT_CAPACITY_REFIT      :{COMMA} % kapacity po prestavbe na {STRING}
 
-STR_ORDER_TRY_ACQUIRE_SLOT                                      :Obsadiť slot: {STRING}
-STR_ORDER_RELEASE_SLOT                                          :Uvoľniť slot: {STRING}
-STR_ORDER_RELEASE_SLOT_GROUP                                    :Uvoľniť všetky sloty skupiny: {STRING}
+STR_ORDER_TRY_ACQUIRE_SLOT                                      :Obsaď slot: {STRING}
+STR_ORDER_RELEASE_SLOT                                          :Uvoľni slot: {STRING}
+STR_ORDER_RELEASE_SLOT_GROUP                                    :Uvoľni všetky sloty skupiny: {STRING}
 
 STR_TIMETABLE_MINUTES                                           :{COMMA}{NBSP}minút{P a y ""}
-STR_TIMETABLE_HOURS                                             :{COMMA}{NBSP}hodin{P a y ""}
-STR_TIMETABLE_HOURS_MINUTES                                     :{COMMA}{NBSP}hodin{P a y ""} a {COMMA}{NBSP}minút{P a y ""}
+STR_TIMETABLE_HOURS                                             :{COMMA}{NBSP}{P hodina hodiny hodín}
+STR_TIMETABLE_HOURS_MINUTES                                     :{COMMA}{NBSP}{P hodina hodiny hodín} a {COMMA}{NBSP}minút{P a y ""}
 STR_TIMETABLE_MINUTES_SUFFIX                                    : ({STRING})
 
 STR_TIMETABLE_LEFTOVER_TICKS                                    : + {COMMA} tik{P "" y ov}
-STR_TIMETABLE_LEFTOVER_SECONDS                                  : {COMMA} sekund{P a y ""}
+STR_TIMETABLE_LEFTOVER_SECONDS                                  : {COMMA} {P sekunda sekundy sekúnd}
 
 STR_TIMETABLE_AUTOMATE                                          :{BLACK}Automaticky
 STR_TIMETABLE_AUTOMATE_TOOLTIP                                  :{BLACK}Spravovať cestovný poriadok automaticky, hodnoty sa upravujú po každej ceste
@@ -947,7 +947,7 @@ STR_TIMETABLE_WARNING_NO_SCHEDULED_DISPATCH_ORDER_ASSIGNED      :{BLACK}Výpravn
 STR_TIMETABLE_WARNING_SCHEDULED_DISPATCH_ORDER_NO_WAIT_TIME     :{BLACK}Príkaz s výpravným rozpisom by mal mať čas státia
 STR_TIMETABLE_WARNING_SCHEDULE_ID                               :{BLACK}Rozpis {NUM}: {STRING}
 STR_TIMETABLE_FILL_TIMETABLE_SUGGESTION                         :{BLACK}Zapnite „Automaticky“ a časy státia a jazdy sa vyplnia a budú upravovať samy.
-STR_TIMETABLE_FILL_TIMETABLE_SUGGESTION_2                       :{BLACK}(Alebo zapnite „Automatické vyplnenie“, či vyplňte polia ručne.)
+STR_TIMETABLE_FILL_TIMETABLE_SUGGESTION_2                       :{BLACK}(Alebo zapnite „Automaticky vyplniť“, či vyplňte polia ručne.)
 
 STR_TIMETABLE_WARNINGS_OMITTED                                  :{BLACK}Ďalších {NUM} upozornení vynechaných...
 
@@ -967,7 +967,7 @@ STR_CARGO_TYPE_ORDERS_LOAD_TITLE                                :{GOLD}Nakladani
 STR_CARGO_TYPE_ORDERS_UNLOAD_TITLE                              :{GOLD}Vykladanie podľa druhu nákladu:
 STR_CARGO_TYPE_ORDERS_CLOSE_BUTTON                              :{BLACK}Zavrieť
 
-STR_CARGO_TYPE_ORDERS_DROP_FULL_LOAD                            :Plne naložiť
+STR_CARGO_TYPE_ORDERS_DROP_FULL_LOAD                            :Plne nalož
 STR_CARGO_TYPE_LOAD_ORDERS_DROP_TOOLTIP                         :{BLACK}Zmeniť nakladanie tohto druhu nákladu
 STR_CARGO_TYPE_UNLOAD_ORDERS_DROP_TOOLTIP                       :{BLACK}Zmeniť vykladanie tohto druhu nákladu
 STR_CARGO_TYPE_ORDERS_SET_TO_ALL_LABEL                          :{BLACK}Všetkým nastaviť:
@@ -992,13 +992,13 @@ STR_PLANS_HIDE_ALL                                              :{BLACK}Skryť v
 STR_PLANS_HIDE_ALL_TOOLTIP                                      :{BLACK}Skryť všetky náčrty a ich čiary
 STR_PLANS_SHOW_ALL                                              :{BLACK}Ukázať všetky
 STR_PLANS_SHOW_ALL_TOOLTIP                                      :{BLACK}Zobraziť všetky náčrty a ich čiary
-STR_PLANS_VISIBILITY_PRIVATE                                    :{BLACK}Skryť iným
+STR_PLANS_VISIBILITY_PRIVATE                                    :{BLACK}Skryť pred inými
 STR_PLANS_VISIBILITY_PUBLIC                                     :{BLACK}Zverejniť
 STR_PLANS_VISIBILITY_TOOLTIP                                    :{BLACK}Prepnúť viditeľnosť náčrtu. Verejný náčrt vidia aj iné spoločnosti, ale čiary pridáva len majiteľ.
 STR_PLANS_COLOUR                                                :{BLACK}Farba
 STR_PLANS_COLOUR_TOOLTIP                                        :{BLACK}Nastaviť farbu náčrtu
-STR_PLANS_DELETE                                                :{BLACK}Zmazať
-STR_PLANS_DELETE_TOOLTIP                                        :{BLACK}Zmazať vybraný náčrt
+STR_PLANS_DELETE                                                :{BLACK}Vymazať
+STR_PLANS_DELETE_TOOLTIP                                        :{BLACK}Vymazať vybraný náčrt
 STR_PLANS_TAKE_OWNERSHIP                                        :{BLACK}Prevziať
 STR_PLANS_TAKE_OWNERSHIP_TOOLTIP                                :{BLACK}Prevziať vybraný náčrt bez majiteľa
 STR_PLANS_LIST_ITEM_PLAN_PRIVATE                                :[Súkromný]:{SPACE}
@@ -1017,42 +1017,42 @@ STR_ORDER_LIST_CAPTION                                          :{WHITE}Zoznamy 
 STR_ORDER_LIST_NEW                                              :{BLACK}Nový
 STR_ORDER_LIST_NEW_TOOLTIP                                      :{BLACK}Vytvoriť nový zoznam príkazov
 STR_ORDER_LIST_NEW_GROUP                                        :{BLACK}Nová skupina
-STR_ORDER_LIST_NEW_GROUP_TOOLTIP                                :{BLACK}Vytvoriť skupinu rozpisov vo vybranej skupine. Skupiny môžu obsahovať rozpisy aj podskupiny.
-STR_ORDER_LIST_ALL_SCHEDULES                                    :Všetky rozpisy
-STR_ORDER_LIST_ALL_SCHEDULES_TOOLTIP                            :{BLACK}Potiahnutím sem vyberiete rozpis alebo skupinu z jej skupiny
+STR_ORDER_LIST_NEW_GROUP_TOOLTIP                                :{BLACK}Vytvoriť skupinu zoznamov vo vybranej skupine. Skupiny môžu obsahovať zoznamy aj podskupiny.
+STR_ORDER_LIST_ALL_SCHEDULES                                    :Všetky zoznamy
+STR_ORDER_LIST_ALL_SCHEDULES_TOOLTIP                            :{BLACK}Potiahnutím sem vyberiete zoznam alebo skupinu z jej skupiny
 STR_ORDER_WAIT_COUPLE_STATION_TOOLTIP                           :{BLACK}Vyberte na mape stanicu, kde má vlak čakať. Ďalším klikom zrušíte a vlak čaká, kde je.
 STR_ORDER_WAIT_COUPLE_AT                                        : v {STATION}
-STR_WAIT_COUPLE_DIAGNOSTIC_TOOLTIP                              :{BLACK}Ukázať, či si čakajúci vlak rezervoval prichádzajúci vlak
+STR_WAIT_COUPLE_DIAGNOSTIC_TOOLTIP                              :{BLACK}Ukázať, či je tento čakajúci vlak rezervovaný prichádzajúcim vlakom
 STR_WAIT_COUPLE_DIAGNOSTIC_CAPTION                              :{WHITE}Diagnostika čakania na spojenie
 STR_WAIT_COUPLE_DIAGNOSTIC_NONE                                 :Žiadny vlak si ho nerezervoval
 STR_WAIT_COUPLE_DIAGNOSTIC_CLAIMED                              :Rezervoval si ho {VEHICLE}
 STR_ORDER_COUPLE_CHECK_SELECT                                   :{BLACK}Miesto kontroly: {STRING}...
-STR_ORDER_COUPLE_CHECK_LABEL                                    :{BLACK}Skoré miesto kontroly
+STR_ORDER_COUPLE_CHECK_LABEL                                    :{BLACK}Miesto skoršej kontroly
 
 STR_ORDER_COUPLE_CHECK_NONE                                     :{BLACK}Kontrolovať až pri ceste na spojenie
 STR_ORDER_COUPLE_CHECK_MENU                                     :{BLACK}Partnera hľadať v: {STRING}
-STR_ORDER_COUPLE_CHECK_AT                                       :; najprv skontrolovať v {STRING}
+STR_ORDER_COUPLE_CHECK_AT                                       :; najprv skontroluj v {STRING}
 STR_ORDER_COUPLE_CHECK_MISSING                                  :; miesto kontroly už neexistuje
 STR_ORDER_COUPLE_SERVICE_NUMBER_LABEL                           :{BLACK}Číslo spoja
 STR_ORDER_COUPLE_SERVICE_NUMBER_ANY                             :Hocijaké
 
-STR_ORDER_COUPLE_SERVICE_NUMBER_QUERY                           :{WHITE}Zadajte číslo spoja vlaku, s ktorým sa spojiť
+STR_ORDER_COUPLE_SERVICE_NUMBER_QUERY                           :{WHITE}Zadajte číslo spoja vlaku, s ktorým sa má spojiť
 STR_ORDER_COUPLE_SERVICE_NUMBER_TOOLTIP                         :{BLACK}Spojiť len s čakajúcim vlakom s týmto číslom spoja. Tlačidlo Predvolené ho zruší
 STR_ORDER_COUPLE_SERVICE_NUMBER_SUFFIX                          :; číslo spoja {STRING}
 STR_COUPLE_DIAGNOSTIC_SERVICE_NUMBER                            :Nesedí číslo spoja
 STR_ORDER_LIST_EDIT                                             :{BLACK}Upraviť
-STR_ORDER_LIST_DELETE                                           :{BLACK}Zmazať
-STR_ORDER_LIST_DELETE_TOOLTIP                                   :{BLACK}Zmazať vybraný zoznam príkazov
+STR_ORDER_LIST_DELETE                                           :{BLACK}Vymazať
+STR_ORDER_LIST_DELETE_TOOLTIP                                   :{BLACK}Vymazať vybraný zoznam príkazov
 STR_ORDER_LIST_PUBLIC                                           :{BLACK}Verejný
 STR_ORDER_LIST_PUBLIC_TOOLTIP                                   :{BLACK}Prepnúť viditeľnosť zoznamu príkazov. Verejný vidia aj ostatné spoločnosti.
 STR_ORDER_LIST_MAKE_PUBLIC                                      :{BLACK}Zverejniť
-STR_ORDER_LIST_MAKE_PRIVATE                                     :{BLACK}Skryť iným
-STR_ORDER_LIST_LIST_TOOLTIP                                     :{BLACK}Tlačidlo Upraviť otvorí zoznam v okne príkazov. Rozpis alebo skupinu presuniete potiahnutím na skupinu.
+STR_ORDER_LIST_MAKE_PRIVATE                                     :{BLACK}Skryť pred inými
+STR_ORDER_LIST_LIST_TOOLTIP                                     :{BLACK}Tlačidlo Upraviť otvorí zoznam v okne príkazov. Zoznam alebo skupinu presuniete potiahnutím na skupinu.
 STR_ORDER_LIST_QUERY_RENAME                                     :{WHITE}Premenovať zoznam príkazov
 STR_ORDER_LIST_DEFAULT_NAME                                     :Zoznam príkazov {NUM}
 STR_SORT_BY_ORDER_LIST_ID                                       :Číslo zoznamu
 STR_ERROR_CAN_T_RENAME_ORDER_LIST                               :{WHITE}Zoznam príkazov sa nedá premenovať...
-STR_ERROR_CAN_T_DELETE_ORDER_LIST                               :{WHITE}Zoznam príkazov sa nedá zmazať...
+STR_ERROR_CAN_T_DELETE_ORDER_LIST                               :{WHITE}Zoznam príkazov sa nedá vymazať...
 STR_ERROR_ORDER_LIST_IN_USE                                     :{WHITE}Používajú ho iné vozidlá
 STR_ERROR_ORDER_LIST_IN_USE_BY_OTHER_COMPANY                    :{WHITE}Stále ho používajú vozidlá iných spoločností
 STR_ORDER_LIST_ORDERS_CAPTION                                   :{WHITE}{STRING} (Príkazy)
@@ -1070,7 +1070,7 @@ STR_ORDER_LIST_TIMETABLE_TRAVEL_UNFIX                           :{BLACK}Odomknú
 STR_ORDER_LIST_TIMETABLE_WAIT_QUERY                             :{WHITE}Čas státia vybraného príkazu
 STR_ORDER_LIST_TIMETABLE_TRAVEL_QUERY                           :{WHITE}Čas jazdy vybraného príkazu
 
-STR_WARNING_LOADGAME_REMOVED_UNCORRECTABLE_VEHICLES             :{WHITE}Pri nahrávaní odstránených {NUM} neopraviteľne chybných vozidiel
+STR_WARNING_LOADGAME_REMOVED_UNCORRECTABLE_VEHICLES             :{WHITE}Pri nahrávaní boli odstránené neopraviteľne chybné vozidlá: {NUM}
 
 STR_GAME_SAVELOAD_FROM_VERSION                                  : z verzie {PUSH_COLOUR}{ORANGE}{STRING}{POP_COLOUR}{}
 
@@ -1093,7 +1093,7 @@ STR_ERROR_UNSUITABLE_SIGNAL_TYPE                                :{WHITE}... nevh
 STR_ERROR_RESTRICTED_SIGNAL                                     :{WHITE}... návestidlo má obmedzenie trasy
 
 STR_ERROR_BRIDGE_PILLARS_OBSTRUCT_STATION                       :{WHITE}Piliere mosta prekážajú stanici
-STR_ERROR_BRIDGE_PILLARS_OBSTRUCT_LOCKS                         :{WHITE}Piliere mosta prekážajú komorám
+STR_ERROR_BRIDGE_PILLARS_OBSTRUCT_LOCKS                         :{WHITE}Piliere mosta prekážajú stavidlám
 STR_ERROR_BRIDGE_PILLARS_OBSTRUCT_TRAIN_DEPOT                   :{WHITE}Piliere mosta prekážajú depu
 STR_ERROR_BRIDGE_PILLARS_OBSTRUCT_ROADVEH_DEPOT                 :{WHITE}Piliere mosta prekážajú garáži
 STR_ERROR_BRIDGE_PILLARS_OBSTRUCT_SHIP_DEPOT                    :{WHITE}Piliere mosta prekážajú lodenici
@@ -1104,8 +1104,8 @@ STR_ERROR_NO_DRILLING_ABOVE_CHUNNEL                             :{WHITE}Nad podv
 STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY_FOR_CHUNNEL                 :{WHITE}Na prechod popod druhý tunel treba tri políčka.
 STR_ERROR_CHUNNEL_ONLY_OVER_SEA                                 :{WHITE}Podvodné tunely môžu ísť len popod more...
 STR_ERROR_PURCHASE_LAND_LIMIT_REACHED                           :{WHITE}... dosiahnutý limit nákupu pozemkov
-STR_ERROR_CANT_PURCHASE_OTHER_COMPANY_DEPOT                     :{WHITE}Depo patrí inej spoločnosti a stavať v ňom vozidlá nie je povolené.
-STR_ERROR_DEPOT_HAS_WRONG_RAIL_TYPE                             :{WHITE}V depe sa nedajú stavať vlaky tohto typu trate.
+STR_ERROR_CANT_PURCHASE_OTHER_COMPANY_DEPOT                     :{WHITE}Depo patrí inej spoločnosti a kupovať v ňom vozidlá nie je povolené.
+STR_ERROR_DEPOT_HAS_WRONG_RAIL_TYPE                             :{WHITE}V tomto depe sa nedajú kupovať vlaky pre tento typ trate.
 
 STR_ERROR_CANNOT_MODIFY_TRACK_TRAIN_APPROACHING                 :{WHITE}Blíži sa idúci vlak...
 
@@ -1127,7 +1127,7 @@ STR_TRADITIONAL_SHIP_NAME                                       :{G=z}Loď {COMM
 STR_TRADITIONAL_AIRCRAFT_NAME                                   :{G=s}Lietadlo {COMMA}
 STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP_VIA_STATION                :{GRAY}CZ
 STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP_WAYPOINT                   :{GRAY}SB
-STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP_IMPLICIT                   :{GRAY}AU
+STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP_IMPLICIT                   :{GRAY}PR
 STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP_DEPOT                      :{RED}DE
 
 # Scheduled Dispatch
@@ -1158,10 +1158,10 @@ STR_GAME_OPTIONS_GUI_SCALE_MAIN_TOOLBAR_TOOLTIP                 :{BLACK}Zväčš
 STR_GAME_OPTIONS_GUI_TRADITIONAL_INTRO_MENU                     :Klasické okno hlavnej ponuky
 STR_GAME_OPTIONS_GUI_TRADITIONAL_INTRO_MENU_TOOLTIP             :{BLACK}Použiť klasické okno hlavnej ponuky
 
-STR_CONFIG_SETTING_INTERFACE_TOOLTIPS                           :{ORANGE}Bubliny
+STR_CONFIG_SETTING_INTERFACE_TOOLTIPS                           :{ORANGE}Bublinová nápoveda
 
 STR_CONFIG_SETTING_INSTANT_TILE_TOOLTIP                         :Bubliny nad políčkami bez pravého kliknutia: {STRING}
-STR_CONFIG_SETTING_INSTANT_TILE_TOOLTIP_HELPTEXT                :Bubliny nad priemyslom a pod. bez pravého kliknutia, keď sú bubliny nastavené na pravé kliknutie.
+STR_CONFIG_SETTING_INSTANT_TILE_TOOLTIP_HELPTEXT                :Bubliny nad priemyslom a pod. bez pravého kliknutia, aj keď je „Ukázať nápovedu“ nastavené na pravé kliknutie.
 
 STR_CONFIG_SETTING_TOWN_NAME_TOOLTIP_MODE                       :Bubliny s názvom mesta: {STRING}
 STR_CONFIG_SETTING_TOWN_NAME_TOOLTIP_MODE_HELPTEXT              :Bubliny nad cestami a domami, ktoré patria mestám.
@@ -1211,12 +1211,12 @@ STR_CONFIG_SETTING_CITY_IN_LABEL                                :Veľkomesto v n
 STR_CONFIG_SETTING_CITY_IN_LABEL_HELPTEXT                       :Pri názve mesta na mape ukázať, či je veľkomesto
 
 STR_CONFIG_SETTING_CYCLE_SIGNAL_PBS                             :Iba trasové návestidlá
-STR_CONFIG_SETTING_RESTRICT_PATCH                               :Neštandardné nastavenia, ktoré pôvodná OpenTTD nemá
+STR_CONFIG_SETTING_RESTRICT_PATCH                               :Neštandardné nastavenia, ktoré v pôvodnom OpenTTD nie sú
 
 STR_VIEWPORT_TOWN_COLOUR_CITY                                   :{1:COLOUR}{0:TOWN} (veľkomesto)
 STR_VIEWPORT_TOWN_COLOUR_CITY_POP                               :{WHITE}{TOWN} {COLOUR}(veľkomesto, {COMMA})
 
-STR_ABOUT_MENU_SHOW_PICKER_TOOL                                 :Kvapkadlo
+STR_ABOUT_MENU_SHOW_PICKER_TOOL                                 :Pipeta
 STR_ABOUT_MENU_SHOW_TOGGLE_MODIFIER_KEYS                        :Okno modifikačných kláves
 
 STR_ERROR_CAN_T_CHANGE_SPEED_RESTRICTION                        :{WHITE}Obmedzenie rýchlosti vozidla sa nedá zmeniť...
@@ -1262,7 +1262,7 @@ STR_BURIED_MAINTENANCE_DEPOT                                    :Podzemné servi
 
 STR_PASSENGER_LEG_FARE_TOOLTIP                                  :{BLACK}{STATION} - {STATION}{}{BLACK}Odhad cestovného na cestujúceho: {CURRENCY_LONG}{}{BLACK}Podľa vzdialenosti pri bežnom tempe. Skutočný príjem sa zúčtuje po doručení. Kto zostane v tom istom vozidle pri zmene lokomotívy či čísla spoja, neplatí navyše.
 STR_CONFIG_SETTING_PASSENGER_ROUTE_FARES                        :Cena lístkov podľa vybranej trasy: {STRING}
-STR_CONFIG_SETTING_PASSENGER_ROUTE_FARES_HELP                   :Pri priebežných cenách nové lístky vychádzajú z rezervovaných zastávok a smerových bodov. Úseky so zmeranou dĺžkou ju použijú. Prestup cenu nemení.
+STR_CONFIG_SETTING_PASSENGER_ROUTE_FARES_HELP                   :Ak je cestovné zamknuté po konečný cieľ, nové lístky vychádzajú z rezervovaných zastávok a smerových bodov. Úseky so zmeranou dĺžkou použijú tú. Prestup cenu nemení.
 STR_PASSENGER_ROUTE_FARE_TOOLTIP                                :{BLACK}{STATION} - {STATION}{}{BLACK}Odhad pri referenčnej rýchlosti: {CURRENCY_LONG}. Zamknutú cenu a vzdialenosť uvidíte po rozbalení cieľa.
 STR_PASSENGER_TICKET_DISTANCE                                   : · Vzdialenosť lístka: {COMMA} políčok
 STR_CONFIG_SETTING_PASSENGER_THROUGH_FARES                      :Zamknúť cestovné po konečný cieľ: {STRING}
@@ -1313,21 +1313,21 @@ STR_FARE_CLASS                                                  :Trieda
 STR_FARE_TAB_DISTANCE                                           :Vzdialenosť
 STR_FARE_TAB_SPEED                                              :Rýchlosť
 STR_FARE_TAB_COMFORT                                            :Pohodlie
-STR_FARE_RESET_GAME                                             :Predvolené hry
-STR_FARE_RESET_COMPANY                                          :Tarifa spoločnosti
-STR_FARE_SEAT_VALUE                                             :Sedadlo: {STRING}
+STR_FARE_RESET_GAME                                             :Podľa hry
+STR_FARE_RESET_COMPANY                                          :Podľa spoločnosti
+STR_FARE_SEAT_VALUE                                             :Trieda: {STRING}
 STR_FARE_SEAT_ECONOMY                                           :Ekonomická
 STR_FARE_SEAT_STANDARD                                          :Štandardná
 STR_FARE_SEAT_COMFORT                                           :Prémiová
-STR_FARE_NATIVE                                                 :Cestovné hry, kým ho neupravíte
+STR_FARE_NATIVE                                                 :Pôvodné cestovné hry, kým ho neupravíte
 STR_FARE_CHART_HELP                                             :Upravte posúvačom, alebo kliknite na hodnotu a zadajte ju.
 STR_FARE_TRAIN_CAPTION                                          :{VEHICLE} – cestovné
 STR_FARE_OWN_TRAIN                                              :Vlastné pre vozidlo
 STR_FARE_FROM_COMPANY                                           :Nastavenie spoločnosti
 STR_FARE_OWN_COMPANY                                            :Sadzba spoločnosti
-STR_FARE_FROM_GAME                                              :Predvolené hry
+STR_FARE_FROM_GAME                                              :Predvolené z hry
 
-STR_FARE_PLAN_BUTTON                                            :Tarifa rozpisu
+STR_FARE_PLAN_BUTTON                                            :Tarifa zoznamu
 STR_FARE_TEMPLATE_SAVE                                          :Uložiť ako šablónu
 STR_FARE_NAMED_TEMPLATE                                         :Šablóna tarify: {STRING}
 STR_FARE_DEFAULT_CHOICE                                         :Predvolená tarifa
@@ -1342,14 +1342,14 @@ STR_FARE_LEVEL_REMOVE                                           :Odstrániť
 STR_FARE_LEVEL_RATE                                             :Násobič cestovného: {NUM}%
 STR_FARE_LEVEL_NAME                                             :Názov úrovne pohodlia
 STR_FARE_LEVEL_PERCENT                                          :Násobič cestovného (0–500 %)
-STR_FARE_REFERENCED_PLAN                                        :Tarifa cieľového rozpisu
+STR_FARE_REFERENCED_PLAN                                        :Tarifa cieľového zoznamu
 STR_FARE_TEMPLATE_APPLY                                         :Použiť šablónu
-STR_FARE_TEMPLATE_HELP                                          :Uložiť alebo použiť nastavenie vzdialenosti a pohodlia. Rozpis si nechá rýchlosti.
+STR_FARE_TEMPLATE_HELP                                          :Uložiť alebo použiť nastavenie vzdialenosti a pohodlia. Zoznam príkazov si nechá nastavenie rýchlosti.
 STR_FARE_TEMPLATE_NAME                                          :Názov šablóny (rovnaký názov ju prepíše)
 STR_FARE_PLAN_CAPTION                                           :{STRING} – cestovné
-STR_FARE_OWN_PLAN                                               :Vlastné pre rozpis
-STR_FARE_FROM_PLAN                                              :Nastavenie rozpisu
-STR_FARE_RESET_PLAN                                             :Tarifa rozpisu
+STR_FARE_OWN_PLAN                                               :Vlastné pre zoznam
+STR_FARE_FROM_PLAN                                              :Nastavenie zoznamu
+STR_FARE_RESET_PLAN                                             :Podľa zoznamu
 STR_FARE_RATE_PRECISION                                         :Zadajte cenu najviac na dve desatinné miesta
 STR_FARE_ERROR                                                  :Cestovné sa nedá zmeniť
 STR_PASSENGER_LOCKED_FARE                                       : · Zamknuté cestovné: {CURRENCY_LONG} na cestujúceho
@@ -1375,12 +1375,12 @@ STR_TQ_FAILED                                                   :Hľadanie spoje
 STR_TQ_START                                                    :Vyberte nástupnú a cieľovú stanicu a hľadajte
 STR_TQ_STAMP                                                    :Výsledky k {STRING}
 STR_TQ_SOLD                                                     :Vypredané
-STR_TQ_ROOM                                                     :{COMMA} miest
-STR_TQ_ROOM_ESTIMATE                                            :~ {COMMA} miest (odhad)
+STR_TQ_ROOM                                                     :{COMMA} {P miesto miesta miest}
+STR_TQ_ROOM_ESTIMATE                                            :~ {COMMA} {P miesto miesta miest} (odhad)
 STR_TQ_BUS                                                      :Autobus bez lístka
 STR_TQ_UNSURE                                                   :Prípoj nepotvrdený
 STR_TQ_TOPOLOGY_ONLY                                            :Trasa existuje; časy odchodu a prípoja nepotvrdené
-STR_TQ_LINK_GRAPH                                               :Trasa osobnej siete
+STR_TQ_LINK_GRAPH                                               :Trasa v sieti osobnej dopravy
 STR_TQ_TIME                                                     :Čas neznámy
 STR_TQ_DURATION                                                 :{NUM} min
 
@@ -1426,7 +1426,7 @@ STR_UNDERGROUND_CLEAR_MIXED                                     :Povrch a podzem
 STR_UNDERGROUND_MIXED_ROAD                                      :Cestu na povrchu a pod zemou klaďte zvlášť, s portálom na prechode.
 STR_UNDERGROUND_MIXED_TRACK                                     :Trať na povrchu a pod zemou klaďte zvlášť, s portálom na prechode.
 STR_UNDERGROUND_BRIDGE_HEIGHT                                   :Oba konce mosta musia byť na odkrytej zemi vo vybranej úrovni alebo nižšie.
-STR_UNDERGROUND_GRADE_PREVIEW                                   :{BLACK}Podzemné stúpanie: {NUM} m -> {NUM} m
+STR_UNDERGROUND_GRADE_PREVIEW                                   :{BLACK}Podzemný sklon: {NUM} m -> {NUM} m
 STR_UNDERGROUND_MODE                                            :Stavba pod zemou
 STR_UNDERGROUND_TRACK_TYPE                                      :Typ trate
 STR_UNDERGROUND_REVERSE_STRADDLING_PORTAL                       :Pred otočením počkajte, kým celý vlak opustí portál
@@ -1461,7 +1461,7 @@ STR_CONFIG_SETTING_VEHICLE_INTRO_RANDOMISATION_HELPTEXT         :Ak je zapnuté,
 STR_CONFIG_SETTING_TRUNCATE_CARGO                               :Stanice môžu zahadzovať náklad: {STRING}
 STR_CONFIG_SETTING_TRUNCATE_CARGO_HELPTEXT                      :Ak je zapnuté, stanice zahadzujú náklad, keď ho čaká priveľa alebo majú nízke hodnotenie. Vypnite, ak má všetok náklad ostať.
 
-STR_CONFIG_SETTING_NEWS_CARGO_FLOW                              :Preplnený náklad na stanici: {STRING}
+STR_CONFIG_SETTING_NEWS_CARGO_FLOW                              :Hromadenie nákladu na stanici: {STRING}
 STR_CONFIG_SETTING_NEWS_CARGO_FLOW_HELPTEXT                     :Upozorní na stanice, kde sa hromadí náklad.{}Posudzuje sa tvar grafu histórie nákladu, nie pevná hranica.
 
 STR_STATION_CARGO_OVERFLOW                                      :{WHITE}V stanici {1:STATION} sa hromadí {0:CARGO_LIST}
@@ -1500,16 +1500,16 @@ STR_ORDER_COUPLE_SPEED_MANUAL                                   :{BLACK}Ručne
 STR_TIMETABLE_DISPATCH_SERVICE_NUMBER                           :Číslo spoja: z výpravného rozpisu
 STR_TIMETABLE_SET_SERVICE_NUMBER                                :Číslo spoja: nastaviť odtiaľto…
 STR_TIMETABLE_FIXED_SERVICE_NUMBER                              :Číslo spoja: {STRING}
-STR_TIMETABLE_SERVICE_NUMBER_TOOLTIP                            :{BLACK}Nastaviť číslo odchodu z vybranej stanice, vziať ho z výpravného rozpisu, alebo ponechať. Platí len jeden zdroj. Tabule ukazujú číslo odchodu. Odpojené lokomotívy nededia číslo vozňov. Zdieľané príkazy majú tieto nastavenia spoločné.
+STR_TIMETABLE_SERVICE_NUMBER_TOOLTIP                            :{BLACK}Nastaviť číslo spoja pre odchod z vybranej stanice, vziať ho z výpravného rozpisu, alebo ponechať doterajšie. Platí len jeden zdroj. Tabule ukazujú číslo odchádzajúceho spoja. Odpojené lokomotívy číslo vagónov nepreberajú. Zdieľané príkazy majú tieto nastavenia spoločné.
 
-STR_ORDER_SERVICE_SELECT_STOP                                   :Vyberte zastávku na stanici a nastavte jej číslo spoja
+STR_ORDER_SERVICE_SELECT_STOP                                   :Vyberte zastavenie v stanici, pre ktoré chcete nastaviť číslo spoja pri odchode
 STR_ORDER_SERVICE_UNCHANGED                                     :Číslo spoja: tu sa nemení
 STR_ORDER_SERVICE_SUFFIX                                        : [Odchod: {STRING}]
 STR_ORDER_SERVICE_DISPATCH_SUFFIX                               : [Číslo z výpravného rozpisu]
 
 STR_ORDER_WAYPOINT_STOP_BUTTON                                  :{BLACK}Zastaviť
 STR_ORDER_WAYPOINT_STOP_TOOLTIP                                 :{BLACK}Zastaviť tu ako na stanici. Zastaviť a Otočiť sa navzájom vylučujú.
-STR_ORDER_WAYPOINT_STOP_SUFFIX                                  : (zastaviť)
+STR_ORDER_WAYPOINT_STOP_SUFFIX                                  : (zastav)
 STR_ORDER_COUPLE_ANY_STATION                                    :Hociktorá stanica
 
 STR_ORDER_WAIT_COUPLE_MORE_BUTTON                               :{BLACK}Viac možností
@@ -1524,8 +1524,8 @@ STR_WAIT_COUPLE_SPLIT_PARTNER_MISMATCH                          :Tento čakajúc
 STR_WAIT_COUPLE_POWER_ANY                                       :Hocijaký
 STR_WAIT_COUPLE_POWER_GREATER                                   :Viac ako
 STR_WAIT_COUPLE_POWER_LESS                                      :Menej ako
-STR_WAIT_COUPLE_POWER_EQUAL                                     :Rovný
-STR_WAIT_COUPLE_POWER_VALUE                                     :{COMMA} k
+STR_WAIT_COUPLE_POWER_EQUAL                                     :Presne
+STR_WAIT_COUPLE_POWER_VALUE                                     :{COMMA} hp
 STR_WAIT_COUPLE_POWER_QUERY                                     :Zadajte výkon v koňských silách (0–65 535)
 STR_WAIT_COUPLE_POWER_MISMATCH                                  :Prichádzajúci vlak nespĺňa požiadavku na výkon
 STR_WAIT_COUPLE_TRACTION_BUTTON                                 :Typ lokomotívy
@@ -1562,12 +1562,12 @@ STR_WAIT_COUPLE_SLOT_SUFFIX                                     : (obsadiť a po
 STR_CONFIG_EXTERNAL_CONNECTIONS                                 :Vonkajšie spojenia (prototyp): {STRING}
 STR_CONFIG_EXTERNAL_CONNECTIONS_HELP                            :Vozidlá môžu jazdiť mimo mapy s nakladaním, státím, automatickou prestavbou a nastavením návratu. Vypnutie nezruší prebiehajúce cesty. Prestavba sa riadi pravidlami vozidla na stanici. Odpájanie mimo mapy nie je možné. Nové hry vytvoria na každom okraji mapy jedno mesto. Uložené hry sa nemenia.
 STR_CONFIG_EXTERNAL_TRIP_MINUTES                                :Predvolená spiatočná cesta mimo mapy: {STRING}
-STR_CONFIG_EXTERNAL_TRIP_MINUTES_HELP                           :Celková cesta mimo mapy v minútach cestovného poriadku. Čas státia zadaný v príkaze na bránu má prednosť. Zmena neprepočíta prebiehajúce cesty.
+STR_CONFIG_EXTERNAL_TRIP_MINUTES_HELP                           :Celková cesta mimo mapy v minútach cestovného poriadku. Čas státia zadaný v príkaze na vjazd má prednosť. Zmena neprepočíta prebiehajúce cesty.
 STR_EXTERNAL_TRIP_ACTION                                        :Spiatočná cesta mimo mapy
 STR_EXTERNAL_TRIP_ORDER_SUFFIX                                  : (spiatočná cesta mimo mapy)
 STR_EXTERNAL_TRIP_STATUS                                        :Mimo mapy; návrat o {NUM} min
 STR_EXTERNAL_TRIP_LOCKED                                        :Vozidlo je mimo mapy. Pred zmenou alebo rozdelením súpravy počkajte na návrat.
-STR_EXTERNAL_TRIP_INVALID_PORTAL                                :Zapnite spojenia mimo mapy a vyberte platný vjazd na okraji vhodný pre toto vozidlo.
+STR_EXTERNAL_TRIP_INVALID_PORTAL                                :Zapnite vonkajšie spojenia a vyberte platný vjazd na okraji mapy vhodný pre toto vozidlo.
 STR_EXTERNAL_TRIP_NO_REFIT                                      :Toto vozidlo vo vonkajšom meste požadovanú prestavbu nezvládne.
 STR_EXTERNAL_RAIL_QUERY_TITLE                                   :Otvoriť medzimestské železničné spojenie
 STR_EXTERNAL_RAIL_QUERY_TEXT                                    :{YELLOW}Trať dosiahla hranicu regiónu.{}Cieľ: {STRING}{}Otvoriť tu železničné spojenie?{}{}Potom v príkazoch nastavte medzimestské cesty a vyberte vjazd pre vracajúce sa vlaky.{}Pri „Nie“ zostane obyčajná trať.
@@ -1659,7 +1659,7 @@ STR_EXTERNAL_ENTRANCE_JOURNEY                                   :Jedna cesta: {N
 STR_EXTERNAL_LIST_SAME_PORT                                     :Návrat tým istým vjazdom ({NUM}, {NUM})
 STR_EXTERNAL_LIST_PORT_PAIR                                     :Odchod cez ({NUM}, {NUM}) -> Návrat cez ({NUM}, {NUM})
 STR_EXTERNAL_ECONOMY_DETAILS                                    :Podrobnosti
-STR_EXTERNAL_ECONOMY_SELECT                                     :Priemysel: {STRING}
+STR_EXTERNAL_ECONOMY_SELECT                                     :Podnik: {STRING}
 STR_EXTERNAL_ECONOMY_REQUIRES                                   :Potrebuje:
 STR_EXTERNAL_ECONOMY_PRODUCTS                                   :Vyrába:
 STR_CONFIG_EXTERNAL_DISTANCE                                    :Predvolená vzdialenosť mimo mapy: {STRING}
@@ -1692,7 +1692,7 @@ STR_EXTERNAL_CARGO_UNLOAD_CAPTION                               :{WHITE}Vonkajš
 
 STR_EXTERNAL_PRODUCTION_ABSTRACT                                :Zjednodušený trh NewGRF: pevná mesačná ponuka; zvláštne výrobné pravidlá sa nesimulujú
 STR_EXTERNAL_PRODUCTION_RECIPE                                  :Používa výrobné pravidlá priemyslu a spoločné zásoby mesta
-STR_EXTERNAL_PRODUCTION_AXIS_COKE                               :Koksárenská pec AXIS: výroba sa riadi aktívnym NewGRF
+STR_EXTERNAL_PRODUCTION_AXIS_COKE                               :Koksáreň AXIS: výroba sa riadi aktívnym NewGRF
 STR_EXTERNAL_PRODUCTION_FULL                                    :Spoločný sklad na odvoz je plný
 STR_EXTERNAL_PRODUCTION_READY                                   :Suroviny na sklade
 STR_EXTERNAL_PRODUCTION_RAW                                     :Vyrába v cykle priemyslu
@@ -1744,7 +1744,7 @@ STR_ORDER_STOP_REFIT_FIXED                                      :{BLACK}Autopres
 STR_ORDER_STOP_REFIT_OFF_OPTION                                 :{BLACK}Neprestavovať
 STR_ORDER_STOP_REFIT_HELP                                       :{BLACK}Automatická prestavba na tejto zastávke: vypnutá, na dostupný náklad, alebo na určitý náklad. Berú sa len druhy, ktoré dovolí NewGRF vozidla a pravidlá nakladania príkazu.
 
-STR_EXTERNAL_PRODUCTION_AXIS_COKE_TWO                           :Koksárenská pec AXIS: výroba sa riadi aktívnym NewGRF
+STR_EXTERNAL_PRODUCTION_AXIS_COKE_TWO                           :Koksáreň AXIS: výroba sa riadi aktívnym NewGRF
 STR_EXTERNAL_PRODUCTION_AXIS_BLAST                              :Vysoká pec AXIS: vyrába pri dodaní; nedávne dodávky rudy, koksu a vápenca zvyšujú výťažok; ostatné pravidlá GRF sa nesimulujú
 STR_EXTERNAL_PRODUCTION_RECENT                                  :Nedávna dodávka: ešte {NUM} cyklov
 STR_EXTERNAL_PRODUCTION_PENDING                                 :Hotový tovar čakajúci na miesto na trhu: {CARGO_LONG}
@@ -1783,7 +1783,7 @@ STR_BUILD_BRIDGE_PLATFORM_TIP                                   :{BLACK}Ťahajte
 STR_ERROR_BRIDGE_ROAD_STOP_TOO_SHORT                            :{WHITE}Na moste nie je medzi rampami miesto na zastávku
 STR_ERROR_BRIDGE_ROAD_STOP_WRONG_TYPE                           :{WHITE}Na tomto moste už stojí iný druh zastávky
 STR_BUILD_BRIDGE_ROAD_STOP                                      :{BLACK}Zastávka na moste
-STR_BUILD_BRIDGE_ROAD_STOP_TIP                                  :{BLACK}Ak je vybrané, autobusové zastávky a vykládky sa stavajú na mostovke cestného mosta, nie na zemi pod ním. Ťahajte po mostovke; zastávky na moste sú priechodné a nepoužívajú grafiku z NewGRF
+STR_BUILD_BRIDGE_ROAD_STOP_TIP                                  :{BLACK}Ak je vybrané, autobusové zastávky a vykládky sa stavajú na mostovke cestného mosta, nie na zemi pod ním. Ťahajte po mostovke; zastávky na moste sú priebežné a nepoužívajú grafiku z NewGRF
 
 STR_PASSENGER_SERVICE_GROUP                                     :Stav lístka / odchádzajúci spoj
 STR_PASSENGER_SERVICE_NO_DESTINATION                            :{YELLOW}{CARGO_SHORT} · bez cieľa
@@ -1811,7 +1811,7 @@ STR_PASSENGER_LIST_DEPARTURE                                    :{BLACK} · Odch
 STR_PASSENGER_SERVICE_ALIGHT_PENDING                            :{YELLOW}{CARGO_SHORT} · zastávka výstupu neurčená
 STR_PASSENGER_SERVICE_ALIGHT                                    :{YELLOW}{CARGO_SHORT} vystúpi v {STATION}
 STR_PASSENGER_SERVICE_DESTINATION                               :{WHITE}{CARGO_SHORT} · Cieľ: {STATION}
-STR_PASSENGER_JOURNEY_HINT                                      :  (o ceste)
+STR_PASSENGER_JOURNEY_HINT                                      :  (podrobnosti cesty)
 STR_PASSENGER_JOURNEY_UNKNOWN                                   :Čas príchodu zatiaľ neznámy
 STR_PASSENGER_JOURNEY_DIRECT                                    :{VEHICLE} do {STATION}. Príchod asi o {NUM} min. {STRING}
 STR_PASSENGER_JOURNEY_CHANGE                                    :{VEHICLE}, prestup v {STATION}. Príchod do cieľa asi o {NUM} min. {STRING}
@@ -1866,7 +1866,7 @@ STR_DEPARTURES_SHOW_ROAD_VEHICLES_TOOLTIP                       :{BLACK}Zobrazi�
 STR_DEPARTURES_SHOW_SHIPS_TOOLTIP                               :{BLACK}Zobraziť lode s cestovným poriadkom
 STR_DEPARTURES_SHOW_AIRCRAFT_TOOLTIP                            :{BLACK}Zobraziť lietadlá s cestovným poriadkom
 STR_DEPARTURES_SHOW_TYPE_TOOLTIP_CTRL_SUFFIX                    :{BLACK}{STRING}. Ctrl+klik zobrazí len tieto.
-STR_DEPARTURES_EMPTY                                            :{ORANGE}Teraz žiadne vozidlo nemá cestovný poriadok.
+STR_DEPARTURES_EMPTY                                            :{ORANGE}Momentálne nie sú naplánované žiadne spoje.
 STR_DEPARTURES_NONE_SELECTED                                    :{ORANGE}Nie sú vyžiadané žiadne údaje.
 
 STR_DEPARTURES_TERMINUS_VIA_STATION                             :{ORANGE}{STRING}{STRING} cez {STRING}
@@ -1891,9 +1891,9 @@ STR_DEPARTURES_DUPLICATE_TOOLTIP                                :{BLACK}Otvoriť
 STR_DEPARTURES_ON_TIME                                          :{GREEN}Načas
 STR_DEPARTURES_ARRIVED                                          :{GREEN}Prišiel
 STR_DEPARTURES_DELAYED                                          :{YELLOW}Mešká
-STR_DEPARTURES_EXPECTED                                         :{YELLOW}Oč. {STRING}
+STR_DEPARTURES_EXPECTED                                         :{YELLOW}Asi {STRING}
 STR_DEPARTURES_CANCELLED                                        :{RED}Zrušený
-STR_DEPARTURES_SCHEDULED                                        :{GREEN}Podľa plánu
+STR_DEPARTURES_SCHEDULED                                        :{GREEN}Plánovaný
 
 STR_CONFIG_SETTING_DEPARTUREBOARDS                              :{ORANGE}Tabule odchodov
 STR_CONFIG_MAX_DEPARTURES                                       :Najviac {STRING} záznamov na tabuli odchodov každej stanice
@@ -1924,16 +1924,16 @@ STR_CONFIG_DEPARTURE_SMART_TERMINUS                             :Neukazovať cie
 STR_CONFIG_DEPARTURE_SMART_TERMINUS_HELPTEXT                    :Či ukazovať konečné, kam sa dá dostať skôr iným, neskôr odchádzajúcim vozidlom
 STR_CONFIG_DEPARTURE_CONDITIONALS                               :Nepredvídateľné podmienené skoky pri odchodoch: {STRING}
 STR_CONFIG_DEPARTURE_CONDITIONALS_HELPTEXT                      :Ako riešiť nepredvídateľné podmienené príkazy pri výpočte tabule odchodov
-STR_CONFIG_DEPARTURE_CONDITIONALS_1                             :vzdať
-STR_CONFIG_DEPARTURE_CONDITIONALS_2                             :predpokladať skok
-STR_CONFIG_DEPARTURE_CONDITIONALS_3                             :predpokladať bez skoku
+STR_CONFIG_DEPARTURE_CONDITIONALS_1                             :nepočítať ďalej
+STR_CONFIG_DEPARTURE_CONDITIONALS_2                             :predpokladať, že sa skočí
+STR_CONFIG_DEPARTURE_CONDITIONALS_3                             :predpokladať, že sa neskočí
 STR_CONFIG_DEPARTURE_MERGE_IDENTICAL                            :Zlúčiť rovnaké záznamy: {STRING}
 STR_CONFIG_DEPARTURE_MERGE_IDENTICAL_HELPTEXT                   :Či rovnaké záznamy na tabuli odchodov zlúčiť do jedného
 
 STR_WAYPOINT_VIEW_HIDE_VIEWPORT_LABEL                           :{BLACK}Skryť názov tohto smerového bodu
 
-STR_FINANCES_BORROW_TOOLTIP_EXTRA                               :{BLACK}{STRING}. Shift+klik zadá požičanú sumu
-STR_FINANCES_REPAY_TOOLTIP_EXTRA                                :{BLACK}{STRING}. Shift+klik zadá splatenú sumu
+STR_FINANCES_BORROW_TOOLTIP_EXTRA                               :{BLACK}{STRING}. Shift+klik: zadať, koľko si požičať
+STR_FINANCES_REPAY_TOOLTIP_EXTRA                                :{BLACK}{STRING}. Shift+klik: zadať, koľko splatiť
 STR_FINANCES_BORROW_QUERY_CAPT                                  :{WHITE}Zadajte, koľko si požičať
 STR_FINANCES_REPAY_QUERY_CAPT                                   :{WHITE}Zadajte, koľko splatiť
 
@@ -1969,7 +1969,7 @@ STR_VEHICLE_LIST_VALUE                                          :{STRING}, Hodno
 STR_VEHICLE_LIST_LENGTH                                         :{STRING}, Dĺžka: {DECIMAL} políč{P ko ka ok}
 STR_VEHICLE_LIST_TIME_TO_LIVE                                   :{STRING}, Životnosť: ešte {COMMA} rok{P "" y ov}
 STR_VEHICLE_LIST_TIME_TO_LIVE_RED                               :{STRING}, Životnosť: ešte {RED}{COMMA} {BLACK}rok{P "" y ov}
-STR_VEHICLE_LIST_TIME_TO_LIVE_OVERDUE                           :{STRING}, Životnosť: po nej {RED}{COMMA} {BLACK}rok{P "" y ov}
+STR_VEHICLE_LIST_TIME_TO_LIVE_OVERDUE                           :{STRING}, Životnosť: prekročená o {RED}{COMMA} {BLACK}rok{P "" y ov}
 STR_VEHICLE_LIST_TIMETABLE_DELAY_LATE                           :{STRING}, Cestovný poriadok: meškanie {RED}{STRING}
 STR_VEHICLE_LIST_TIMETABLE_DELAY_EARLY                          :{STRING}, Cestovný poriadok: náskok {STRING}
 STR_VEHICLE_LIST_TIMETABLE_DELAY_ON_TIME                        :{STRING}, Cestovný poriadok: načas
@@ -1981,14 +1981,14 @@ STR_VEHICLE_LIST_CANCEL_DEPOT_SERVICE                           :Zrušiť servis
 STR_VEHICLE_LIST_SEND_TRAIN_TO_DEPOT_SELL                       :Poslať do depa a predať
 STR_VEHICLE_LIST_SEND_ROAD_VEHICLE_TO_DEPOT_SELL                :Poslať do garáže a predať
 STR_VEHICLE_LIST_SEND_SHIP_TO_DEPOT_SELL                        :Poslať do lodenice a predať
-STR_VEHICLE_LIST_SEND_AIRCRAFT_TO_HANGAR_SELL                   :Poslať do hangára a predať
+STR_VEHICLE_LIST_SEND_AIRCRAFT_TO_HANGAR_SELL                   :Poslať do hangáru a predať
 
 STR_VEHICLE_LIST_CHANGE_ORDER_STATION                           :Presunúť príkaz na inú stanicu
 STR_VEHICLE_LIST_CHANGE_ORDER_WAYPOINT                          :Presunúť príkaz na iný smerový bod
 STR_VEHICLE_LIST_CHANGE_ORDER_TRAIN_DEPOT                       :Presunúť príkaz do iného depa
 STR_VEHICLE_LIST_CHANGE_ORDER_ROAD_VEHICLE_DEPOT                :Presunúť príkaz do inej garáže
 STR_VEHICLE_LIST_CHANGE_ORDER_SHIP_DEPOT                        :Presunúť príkaz do inej lodenice
-STR_VEHICLE_LIST_CHANGE_ORDER_AIRCRAFT_HANGAR                   :Presunúť príkaz do iného hangára
+STR_VEHICLE_LIST_CHANGE_ORDER_AIRCRAFT_HANGAR                   :Presunúť príkaz do iného hangáru
 
 STR_GROUP_EXPAND_ALL                                            :{BLACK}Rozbaliť všetko
 STR_GROUP_COLLAPSE_ALL                                          :{BLACK}Zbaliť všetko
@@ -2079,13 +2079,13 @@ STR_TMPL_AVAILABLE_TEMPLATES                                    :{BLACK}Dostupn�
 STR_TMPL_DEFINE_TEMPLATE                                        :{BLACK}Nová
 STR_TMPL_EDIT_TEMPLATE                                          :{BLACK}Upraviť
 STR_TMPL_CREATE_CLONE_VEH                                       :{BLACK}Klonovať
-STR_TMPL_DELETE_TEMPLATE                                        :{BLACK}Zmazať
+STR_TMPL_DELETE_TEMPLATE                                        :{BLACK}Vymazať
 STR_TMPL_RENAME_TEMPLATE                                        :{BLACK}Premenovať šablónu
 STR_TMPL_RPL_ALL_TMPL                                           :{BLACK}Nahradiť všetky šablóny
 STR_TMPL_NEW_VEHICLE                                            :{BLACK}Nové vozidlo
 STR_TMPL_CONFIRM                                                :{BLACK}OK
 STR_TMPL_CANCEL                                                 :{BLACK}Zrušiť
-STR_TMPL_NEW                                                    :{BLACK}Nové vozidlo šablóny
+STR_TMPL_NEW                                                    :{BLACK}Nová šablóna vlaku
 STR_TMPL_REFIT                                                  :{BLACK}Prestavba
 STR_TMPL_GROUP_INFO                                             :{BLACK}O skupine: {ORANGE}
 STR_TMPL_TEMPLATE_INFO                                          :{BLACK}O šablóne: {ORANGE}
@@ -2097,15 +2097,15 @@ STR_TMPL_TEMPLATE_OVR_VALUE                                     :{BLACK}Cena kú
 STR_TMPL_TEMPLATE_OVR_VALUE_LTBLUE                              :{BLACK}Cena kúpy: {LTBLUE}{CURRENCY_LONG}
 STR_TMPL_TEMPLATE_OVR_RUNNING_COST                              :{BLACK}Odhad prevádzkových nákladov: {LTBLUE}{CURRENCY_LONG}
 
-STR_TMPL_WARNING_FREE_WAGON                                     :{RED}Voľné vagóny: nedá sa prevádzkovať!
-STR_TMPL_WARNING_VEH_UNAVAILABLE                                :{RED}Vlak sa nedá postaviť: vozidlo nie je dostupné!
-STR_TMPL_WARNING_VEH_NO_COMPATIBLE_RAIL_TYPE                    :{RED}Vlak sa nedá postaviť: súprava nesedí so žiadnym typom trate
+STR_TMPL_WARNING_FREE_WAGON                                     :{RED}Voľné vagóny: nepojazdné!
+STR_TMPL_WARNING_VEH_UNAVAILABLE                                :{RED}Vlak sa nedá zostaviť: vozidlo nie je dostupné!
+STR_TMPL_WARNING_VEH_NO_COMPATIBLE_RAIL_TYPE                    :{RED}Vlak sa nedá zostaviť: súprava sa nehodí na žiadny typ trate
 STR_TMPL_GROUP_USES_TEMPLATE                                    :{BLACK}Používaná šablóna: {STRING}
 
 STR_TMP_TEMPLATE_IN_USE                                         :Šablóna sa používa
 STR_TMP_TEMPLATE_FROM_PARENT_GROUP                              :Šablóna z nadradenej skupiny
 
-STR_TMPL_CREATEGUI_TITLE                                        :{WHITE}Vytvoriť/upraviť vozidlo šablóny
+STR_TMPL_CREATEGUI_TITLE                                        :{WHITE}Vytvoriť/upraviť šablónu vlaku
 STR_TMPL_MAINGUI_DEFINEDGROUPS                                  :{BLACK}Skupiny spoločnosti
 STR_TMPL_TMPLRPL_EX_DIFF_RAILTYPE                               :Šablóna je pre iný typ trate
 
@@ -2141,7 +2141,7 @@ STR_TMPL_SECTION_WHEN                                           :{BLACK}Kedy
 
 STR_TMPL_NUM_TRAINS_NEED_RPL                                    :Vlaky na výmenu: {COLOUR}{COMMA}
 
-STR_TMPL_RPLALLGUI_TITLE                                        :{WHITE}Nahradiť všetky vozidlá šablón
+STR_TMPL_RPLALLGUI_TITLE                                        :{WHITE}Nahradiť vozidlá vo všetkých šablónach
 STR_TMPL_RPLALLGUI_INSET_TOP                                    :{BLACK}Vyberte typ vozidla a náhradu
 STR_TMPL_RPLALLGUI_INSET_TOP_1                                  :{BLACK}Lokomotívy v šablónach
 STR_TMPL_RPLALLGUI_INSET_TOP_2                                  :{BLACK}Dostupné lokomotívy
@@ -2153,13 +2153,13 @@ STR_TMPL_RPLALLGUI_USE_TIP                                      :{BLACK}Vyberte 
 
 STR_TMPL_CANT_CREATE                                            :{WHITE}Šablóna ani virtuálne vozidlo sa nedá vytvoriť...
 STR_TMPL_CANT_RENAME                                            :{WHITE}Šablóna sa nedá premenovať...
-STR_TMPL_ERROR_NOT_RUNNABLE                                     :{WHITE}... šablóna sa nedá prevádzkovať
+STR_TMPL_ERROR_NOT_RUNNABLE                                     :{WHITE}... šablóna je nepojazdná
 
 STR_SCHDISPATCH_CAPTION                                         :{WHITE}{VEHICLE} (Výpravný rozpis)
 STR_SCHDISPATCH_ENABLED                                         :{BLACK}Zapnúť
 STR_SCHDISPATCH_ENABLED_TOOLTIP                                 :{BLACK}Zapnúť výpravný rozpis pre tento príkaz.
-STR_SCHDISPATCH_ADD                                             :{BLACK}Pridať odchod
-STR_SCHDISPATCH_ADD_MULTIPLE_SLOTS                              :{BLACK}Pridať odchody
+STR_SCHDISPATCH_ADD                                             :{BLACK}Pridať termín
+STR_SCHDISPATCH_ADD_MULTIPLE_SLOTS                              :{BLACK}Pridať termíny
 STR_SCHDISPATCH_ADD_TOOLTIP                                     :{BLACK}Pridať do rozpisu nový termín odchodu.
 STR_SCHDISPATCH_ADD_TOOLTIP_EXTRA                               :{BLACK}{STRING} Ctrl+klik pridá viac termínov naraz.
 STR_SCHDISPATCH_ADD_CAPTION                                     :Termín odchodu
@@ -2220,8 +2220,8 @@ STR_SCHDISPATCH_RENAME_DEPARTURE_TAG_TOOLTIP                    :{BLACK}Premenov
 STR_SCHDISPATCH_RENAME_DEPARTURE_TAG_CAPTION                    :{BLACK}Pomenovať značku termínu
 STR_ERROR_CAN_T_RENAME_DEPARTURE_TAG                            :{WHITE}Značka sa nedá pomenovať...
 STR_SCHDISPATCH_CREATE_DEPARTURE_ROUTE                          :Vytvoriť linku
-STR_SCHDISPATCH_EDIT_DEPARTURE_ROUTE                            :Premenovať/zmazať linky...
-STR_SCHDISPATCH_EDIT_DEPARTURE_ROUTE_TOOLTIP                    :{BLACK}Vytvoriť, premenovať, zmazať linky termínov (pre podmienené príkazy)
+STR_SCHDISPATCH_EDIT_DEPARTURE_ROUTE                            :Premenovať/vymazať linky...
+STR_SCHDISPATCH_EDIT_DEPARTURE_ROUTE_TOOLTIP                    :{BLACK}Vytvoriť, premenovať, vymazať linky termínov (pre podmienené príkazy)
 STR_SCHDISPATCH_RENAME_DEPARTURE_ROUTE_CAPTION                  :{BLACK}Pomenovať linku termínu
 STR_ERROR_CAN_T_RENAME_DEPARTURE_ROUTE                          :{WHITE}Linka sa nedá pomenovať...
 STR_SCHDISPATCH_ROUTE_DEPARTURE_TOOLTIP                         :{BLACK}Nastaviť linku vybraného termínu (pre podmienené príkazy).
@@ -2265,9 +2265,9 @@ STR_SCHDISPATCH_SUMMARY_VEHICLE_DEPARTURE_PAST                  :{BLACK}Toto voz
 STR_SCHDISPATCH_SUMMARY_VEHICLE_DEPARTURE_FUTURE                :{BLACK}Toto vozidlo ešte neodišlo, odíde o {TT_TIME}{STRING}.
 
 STR_SCHDISPATCH_SUMMARY_L1                                      :{BLACK}Rozpis potrebuje odhadom aspoň {COMMA} vozid{P lo lá iel}.
-STR_SCHDISPATCH_SUMMARY_L2                                      :{BLACK}Rozpis sa opakuje každých {STRING}.
+STR_SCHDISPATCH_SUMMARY_L2                                      :{BLACK}Opakovanie rozpisu: {STRING}.
 STR_SCHDISPATCH_SUMMARY_L3                                      :{BLACK}Rozpis sa začal o {TT_TIME} a končí o {TT_TIME}.
-STR_SCHDISPATCH_SUMMARY_L4                                      :{BLACK}Meškanie nad {STRING} termín preskočí.
+STR_SCHDISPATCH_SUMMARY_L4                                      :{BLACK}Najväčšie meškanie, kým sa termín nepreskočí: {STRING}.
 STR_SCHDISPATCH_SUMMARY_NOT_ENABLED                             :{BLACK}Rozpis nie je aktívny.
 STR_SCHDISPATCH_SUMMARY_REUSE_SLOTS_ENABLED                     :{BLACK}Všetky termíny sa môžu použiť viackrát.
 STR_SCHDISPATCH_SUMMARY_NEXT_AVAILABLE_DEPARTURE                :{BLACK}Najbližší voľný odchod o {TT_TIME}.
@@ -2288,8 +2288,8 @@ STR_SCHDISPATCH_ADD_DEPARTURE_SLOTS_END                         :{BLACK}Do
 STR_SCHDISPATCH_QUERY_CLEAR_SCHEDULE_CAPTION                    :{WHITE}Vymazať termíny odchodov
 STR_SCHDISPATCH_QUERY_CLEAR_SCHEDULE_TEXT                       :{WHITE}Naozaj vymazať z rozpisu všetky termíny ({NUM})?
 
-STR_SCHDISPATCH_QUERY_REMOVE_SCHEDULE_CAPTION                   :{WHITE}Zmazať rozpis
-STR_SCHDISPATCH_QUERY_REMOVE_SCHEDULE_TEXT                      :{WHITE}Naozaj zmazať tento rozpis (termínov: {NUM})?
+STR_SCHDISPATCH_QUERY_REMOVE_SCHEDULE_CAPTION                   :{WHITE}Vymazať rozpis
+STR_SCHDISPATCH_QUERY_REMOVE_SCHEDULE_TEXT                      :{WHITE}Naozaj vymazať tento rozpis (termínov: {NUM})?
 
 STR_ERROR_SCHDISPATCH_TRIED_TO_ADD_TOO_MANY_SLOTS               :{WHITE}Pokus pridať priveľa termínov naraz
 STR_ERROR_SCHDISPATCH_ADJUSTMENT_TOO_LARGE                      :{WHITE}Posun termínov je priveľký
@@ -2474,8 +2474,8 @@ STR_CONFIG_SETTING_IGNORE_OBJECT_INTRO_DATES_HELPTEXT           :Či hráči sm�
 STR_CONFIG_SETTING_PURCHASED_LAND_CLEAR_GROUND                  :Kúpený pozemok s obyčajným povrchom: {STRING}
 STR_CONFIG_SETTING_PURCHASED_LAND_CLEAR_GROUND_HELPTEXT         :Ak je zapnuté, kúpený pozemok vyzerá ako voľný terén: hlina až tráva, pobrežie, sneh, púšť a pod.
 
-STR_CONFIG_SETTING_SPAWN_PRIMARY_INDUSTRY_ONLY                  :Vytvárať len prvotný priemysel: {STRING}
-STR_CONFIG_SETTING_SPAWN_PRIMARY_INDUSTRY_ONLY_HELPTEXT         :Ak je zapnuté, pri tvorbe mapy a počas hry vzniká len prvotný priemysel.
+STR_CONFIG_SETTING_SPAWN_PRIMARY_INDUSTRY_ONLY                  :Vytvárať len primárny priemysel: {STRING}
+STR_CONFIG_SETTING_SPAWN_PRIMARY_INDUSTRY_ONLY_HELPTEXT         :Ak je zapnuté, pri tvorbe mapy a počas hry vzniká len primárny priemysel.
 
 
 STR_PURCHASE_LAND_PERMITTED_NO                                  :Nie
