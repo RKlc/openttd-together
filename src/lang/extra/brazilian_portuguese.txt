@@ -126,6 +126,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Janelas claras 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fundos claros, linhas finas e letras escuras. Desative para a aparência tradicional
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Abrir as janelas onde foram deixadas: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :O mapa, as ferramentas, as listas e todas as outras janelas que existem apenas uma vez abrem onde você as deixou. As ordens e os detalhes de um veículo abrem abaixo da janela dele e podem ficar abertos ao mesmo tempo. Se desativado, todas as janelas abrem nos lugares de costume e os lugares memorizados são esquecidos
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :O que as janelas de compra de veículos informam: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Básico mostra o que o próprio jogo sabe sobre um veículo. Normal mostra também os dados curtos que um conjunto gráfico acrescenta, como o fabricante. Completo mostra também os textos longos dele.
+STR_PURCHASE_VIEW_BASIC                                         :Básico
+STR_PURCHASE_VIEW_NORMAL                                        :Normal
+STR_PURCHASE_VIEW_FULL                                          :Completo
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Tração:
+STR_ENGINE_DRIVE_STEAM                                          :Vapor
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elétrica
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Exibição: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Escolha quanto é informado sobre um veículo
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtro
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtro: {COMMA} de {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Mostrar só alguns veículos: pela tração, pela carga ou por qualquer número
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Mostrar só alguns veículos: pela carga ou por qualquer número
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtro: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Tração
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Mostrar veículos deste tipo. É possível escolher vários tipos
+STR_PURCHASE_FILTER_CARGO                                       :Carga
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Mostrar só veículos para esta carga
+STR_PURCHASE_FILTER_CAPACITY                                    :Capacidade
+STR_PURCHASE_FILTER_SPEED                                       :Velocidade
+STR_PURCHASE_FILTER_POWER                                       :Potência
+STR_PURCHASE_FILTER_COST                                        :Custo
+STR_PURCHASE_FILTER_RUNNING_COST                                :Custo operacional
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Força de tração
+STR_PURCHASE_FILTER_WEIGHT                                      :Peso
+STR_PURCHASE_FILTER_DESIGNED                                    :Desenvolvido
+STR_PURCHASE_FILTER_LIFE                                        :Vida útil
+STR_PURCHASE_FILTER_RELIABILITY                                 :Confiabilidade
+STR_PURCHASE_FILTER_RANGE                                       :Autonomia
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :por ano
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :por período
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :anos
+STR_PURCHASE_FILTER_UNIT_TILES                                  :mosaicos
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}O mínimo mostrado. Clique para digitar um número
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Mova as pontas para mostrar só o que fica entre elas
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}O máximo mostrado. Clique para digitar um número
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: no mínimo
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: no máximo
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} de {COMMA}{BLACK} mostrados
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Limpar
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Mostrar todos os veículos novamente
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Ocultar estes {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Mostrar estes {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Ocultar das listas de veículos tudo o que o filtro encontrou, como o botão Ocultar faz com um deles. Se tudo estiver oculto, mostrar novamente
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Fechar esta janela. O filtro continua ativo
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Não é possível ocultar estes veículos...
+STR_BLUEPRINT_UNDONE                                            :Desfeito: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Desfeito: {NUM} passo{P "" s}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Nada mais para desfazer. O que foi demolido não volta.
+STR_LOADING_SCREEN                                              :Carregando ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A estrada abaixo do solo aqui é de outro tipo
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}O túnel rodoviário não foi colado...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... as encostas para as pontas dele não estão nas mesmas alturas que na cópia
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... este tipo de estrada não está disponível para túneis
+STR_CONFIG_SETTING_RECORD_GAME                                  :Gravar o jogo para achar falhas: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salva o jogo e depois anota cada passo de todos os jogadores, para que uma falha possa ser achada jogando a mesma partida de novo. Ligue a qualquer momento; em jogo em rede, de preferência no anfitrião. Não afeta a velocidade de forma perceptível, só há um instante para salvar no início. As duas últimas gravações são mantidas, e o SEND-LOG as empacota. Conversas, senhas e endereços não ficam nelas
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperado
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subártico
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropical

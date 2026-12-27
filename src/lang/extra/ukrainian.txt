@@ -123,6 +123,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Світлі в
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Світле тло, тонкі лінії та темні літери. Вимкніть, щоб повернути традиційний вигляд
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Відкривати вікна там, де їх залишено: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Карта, інструменти, списки та всі інші вікна, які існують лише в одному екземплярі, відкриваються там, де ви їх залишили. Завдання та деталі транспорту відкриваються під його вікном і можуть бути відкриті одночасно. Якщо вимкнути, усі вікна відкриваються на звичайних місцях, а запам'ятані місця забуваються
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Що повідомляють вікна купівлі транспорту: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Основне показує те, що знає про транспорт сама гра. Звичайне показує також короткі відомості з графічного набору, наприклад виробника. Повне показує і його довгі тексти.
+STR_PURCHASE_VIEW_BASIC                                         :Основне
+STR_PURCHASE_VIEW_NORMAL                                        :Звичайне
+STR_PURCHASE_VIEW_FULL                                          :Повне
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Тяга:
+STR_ENGINE_DRIVE_STEAM                                          :Парова
+STR_ENGINE_DRIVE_DIESEL                                         :Дизельна
+STR_ENGINE_DRIVE_ELECTRIC                                       :Електрична
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Вигляд: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Виберіть, скільки повідомляти про транспорт
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Фільтр
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Фільтр: {COMMA} з {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Показати лише частину транспорту: за тягою, вантажем або будь-яким числом
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Показати лише частину транспорту: за вантажем або будь-яким числом
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Фільтр: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Тяга
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Показувати транспорт цього виду. Можна вибрати кілька видів
+STR_PURCHASE_FILTER_CARGO                                       :Вантаж
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Показувати лише транспорт для цього вантажу
+STR_PURCHASE_FILTER_CAPACITY                                    :Місткість
+STR_PURCHASE_FILTER_SPEED                                       :Швидкість
+STR_PURCHASE_FILTER_POWER                                       :Потужність
+STR_PURCHASE_FILTER_COST                                        :Ціна
+STR_PURCHASE_FILTER_RUNNING_COST                                :Вартість експлуатації
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Тягове зусилля
+STR_PURCHASE_FILTER_WEIGHT                                      :Вага
+STR_PURCHASE_FILTER_DESIGNED                                    :Рік випуску
+STR_PURCHASE_FILTER_LIFE                                        :Вік
+STR_PURCHASE_FILTER_RELIABILITY                                 :Надійність
+STR_PURCHASE_FILTER_RANGE                                       :Дальність
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :на рік
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :за період
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :років
+STR_PURCHASE_FILTER_UNIT_TILES                                  :клітинок
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Найменше з показаного. Натисніть, щоб ввести число
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Рухайте кінці, щоб показувати лише те, що між ними
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Найбільше з показаного. Натисніть, щоб ввести число
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: щонайменше
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: щонайбільше
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} з {COMMA}{BLACK} показано
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Очистити
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Знову показати весь транспорт
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Сховати ці: {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Показати ці: {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Сховати зі списків транспорту все, що знайшов фільтр, як це робить кнопка «Сховати» для однієї моделі. Якщо все вже сховано, знову показати
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Закрити це вікно. Фільтр залишиться увімкненим
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Неможливо сховати цей транспорт...
+STR_BLUEPRINT_UNDONE                                            :Скасовано: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Скасовано: {NUM} {P крок кроки кроків}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Більше нічого скасовувати. Знесене не повертається.
+STR_LOADING_SCREEN                                              :Завантаження ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Дорога під землею тут іншого типу
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Автомобільний тунель не вставлено...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... схили для його кінців лежать не на тих самих висотах, що в копії
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... цей тип дороги недоступний для тунелів
+STR_CONFIG_SETTING_RECORD_GAME                                  :Записувати гру для пошуку помилок: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Зберігає гру, а потім записує кожен хід усіх гравців, щоб помилку можна було знайти, зігравши ту саму гру знову. Увімкнути можна будь-коли; у мережевій грі найкраще в організатора. Швидкість помітно не знижується, потрібна лише мить на збереження на початку. Зберігаються два останні записи, і SEND-LOG їх пакує. Чату, паролів та адрес у них немає
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Помірний
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Субарктичний
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Субтропічний

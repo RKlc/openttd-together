@@ -124,6 +124,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Gaiši logi ar 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Gaišs fons, tievas līnijas un tumši burti. Izslēdziet, lai atgrieztu tradicionālo izskatu
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Atvērt logus tur, kur tie atstāti: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Karte, rīki, saraksti un visi citi logi, kas pastāv tikai vienā eksemplārā, atveras tur, kur tos atstājāt. Transportlīdzekļa rīkojumi un sīkāka informācija atveras zem tā loga, un abi var būt atvērti vienlaikus. Ja izslēgts, visi logi atveras savās parastajās vietās un iegaumētās vietas tiek aizmirstas
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ko stāsta transportlīdzekļu pirkšanas logi: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Pamata rāda to, ko par transportlīdzekli zina pati spēle. Parastais rāda arī īsās ziņas, ko pievieno grafikas komplekts, piemēram, ražotāju. Pilnais rāda arī tā garos tekstus.
+STR_PURCHASE_VIEW_BASIC                                         :Pamata
+STR_PURCHASE_VIEW_NORMAL                                        :Parastais
+STR_PURCHASE_VIEW_FULL                                          :Pilnais
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Vilce:
+STR_ENGINE_DRIVE_STEAM                                          :Tvaika
+STR_ENGINE_DRIVE_DIESEL                                         :Dīzeļa
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elektriskā
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Skats: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Izvēlieties, cik daudz stāstīt par transportlīdzekli
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtrs
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtrs: {COMMA} no {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Rādīt tikai daļu transportlīdzekļu: pēc vilces, kravas vai jebkura skaitļa
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Rādīt tikai daļu transportlīdzekļu: pēc kravas vai jebkura skaitļa
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtrs: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Vilce
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Rādīt šāda veida transportlīdzekļus. Var izvēlēties vairākus veidus
+STR_PURCHASE_FILTER_CARGO                                       :Krava
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Rādīt tikai šīs kravas transportlīdzekļus
+STR_PURCHASE_FILTER_CAPACITY                                    :Ietilpība
+STR_PURCHASE_FILTER_SPEED                                       :Ātrums
+STR_PURCHASE_FILTER_POWER                                       :Jauda
+STR_PURCHASE_FILTER_COST                                        :Cena
+STR_PURCHASE_FILTER_RUNNING_COST                                :Darbības izmaksas
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Vilces spēks
+STR_PURCHASE_FILTER_WEIGHT                                      :Svars
+STR_PURCHASE_FILTER_DESIGNED                                    :Projektēts
+STR_PURCHASE_FILTER_LIFE                                        :Kalpošanas laiks
+STR_PURCHASE_FILTER_RELIABILITY                                 :Uzticamība
+STR_PURCHASE_FILTER_RANGE                                       :Apgabals
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :gadā
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :periodā
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :gadi
+STR_PURCHASE_FILTER_UNIT_TILES                                  :lauciņi
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Mazākais, ko rāda. Klikšķiniet, lai ierakstītu skaitli
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Bīdiet galus, lai rādītu tikai to, kas ir starp tiem
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Lielākais, ko rāda. Klikšķiniet, lai ierakstītu skaitli
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: vismaz
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: ne vairāk kā
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} no {COMMA}{BLACK} tiek rādīti
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Notīrīt
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Atkal rādīt visus transportlīdzekļus
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Paslēpt šos: {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Rādīt šos: {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Paslēpt transportlīdzekļu sarakstos visu, ko atradis filtrs, kā to ar vienu dara poga Paslēpt. Ja viss jau paslēpts, rādīt to atkal
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Aizvērt šo logu. Filtrs paliek ieslēgts
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Šos transportlīdzekļus nevar paslēpt...
+STR_BLUEPRINT_UNDONE                                            :Atsaukts: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Atsaukts: {NUM} {P solis soļi soļu}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Vairs nav ko atsaukt. Nojauktais neatgriežas.
+STR_LOADING_SCREEN                                              :Ielāde ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Pazemes ceļš šeit ir cita veida
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Autoceļa tunelis netika ielīmēts...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... nogāzes tā galiem nav tajos pašos augstumos kā kopijā
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... šī veida ceļš nav pieejams tuneļiem
+STR_CONFIG_SETTING_RECORD_GAME                                  :Ierakstīt spēli kļūdu meklēšanai: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Saglabā spēli un pēc tam pieraksta katru visu spēlētāju gājienu, lai kļūdu varētu atrast, izspēlējot to pašu spēli vēlreiz. Ieslēdziet jebkurā brīdī; tīkla spēlē vislabāk pie uzturētāja. Ātrumu manāmi nesamazina, vajag tikai mirkli saglabāšanai sākumā. Tiek paturēti divi pēdējie ieraksti, un SEND-LOG tos sapako. Tērzēšanas, paroļu un adrešu tajos nav
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mērens klimats
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktisks klimats
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropu klimats

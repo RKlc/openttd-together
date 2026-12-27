@@ -105,6 +105,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetla okna z z
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlo ozadje, tanke črte in temne črke. Izklopi za tradicionalni videz
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Odpiraj okna tam, kjer so ostala: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Zemljevid, orodja, seznami in vsa druga okna, ki obstajajo samo enkrat, se odprejo tam, kjer ste jih pustili. Ukazi in podrobnosti vozila se odprejo pod njegovim oknom in so lahko odprti hkrati. Če je izklopljeno, se vsa okna odpirajo na običajnih mestih, zapomnjena mesta pa se pozabijo
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Kaj povedo okna za nakup vozil: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Osnovno prikaže, kar o vozilu ve igra sama. Običajno prikaže tudi kratke podatke, ki jih doda grafični komplet, na primer proizvajalca. Vse prikaže tudi njegova dolga besedila.
+STR_PURCHASE_VIEW_BASIC                                         :Osnovno
+STR_PURCHASE_VIEW_NORMAL                                        :Običajno
+STR_PURCHASE_VIEW_FULL                                          :Vse
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Pogon:
+STR_ENGINE_DRIVE_STEAM                                          :Parni
+STR_ENGINE_DRIVE_DIESEL                                         :Dizelski
+STR_ENGINE_DRIVE_ELECTRIC                                       :Električni
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Pogled: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Izberite, koliko naj se pove o vozilu
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} od {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Pokaži le nekatera vozila: po pogonu, tovoru ali poljubnem številu
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Pokaži le nekatera vozila: po tovoru ali poljubnem številu
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Pogon
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Pokaži vozila te vrste. Izbrati je mogoče več vrst
+STR_PURCHASE_FILTER_CARGO                                       :Tovor
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Pokaži samo vozila za ta tovor
+STR_PURCHASE_FILTER_CAPACITY                                    :Zmogljivost
+STR_PURCHASE_FILTER_SPEED                                       :Hitrost
+STR_PURCHASE_FILTER_POWER                                       :Moč
+STR_PURCHASE_FILTER_COST                                        :Cena
+STR_PURCHASE_FILTER_RUNNING_COST                                :Cena delovanja
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Vlečna moč
+STR_PURCHASE_FILTER_WEIGHT                                      :Teža
+STR_PURCHASE_FILTER_DESIGNED                                    :Zasnova
+STR_PURCHASE_FILTER_LIFE                                        :Življ. doba
+STR_PURCHASE_FILTER_RELIABILITY                                 :Zanesljivost
+STR_PURCHASE_FILTER_RANGE                                       :Domet
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :na leto
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :na obdobje
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :let
+STR_PURCHASE_FILTER_UNIT_TILES                                  :polj
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Najmanjša prikazana vrednost. Kliknite in vpišite število
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Premaknite konca, da bo prikazano le, kar je med njima
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Največja prikazana vrednost. Kliknite in vpišite število
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: najmanj
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: največ
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} od {COMMA}{BLACK} prikazanih
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Počisti
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Znova pokaži vsa vozila
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Skrij te: {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Prikaži te: {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Skrije s seznamov vozil vse, kar je našel filter, tako kot gumb Skrij to stori za eno od njih. Če je vse skrito, to znova prikaže
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Zapri to okno. Filter ostane vključen
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Teh vozil ni mogoče skriti...
+STR_BLUEPRINT_UNDONE                                            :Razveljavljeno: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Razveljavljeno: {NUM} korak{P "" a i ov}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Nič več ni mogoče razveljaviti. Porušeno se ne vrne.
+STR_LOADING_SCREEN                                              :Nalaganje ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Cesta pod zemljo je tukaj druge vrste
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Cestni predor ni bil prilepljen...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... pobočja za njegova konca niso na enakih višinah kot v kopiji
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ta vrsta ceste ni na voljo za predore
+STR_CONFIG_SETTING_RECORD_GAME                                  :Snemaj igro za iskanje napak: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Shrani igro in nato zapisuje vsako potezo vseh igralcev, da je napako mogoče najti s ponovnim igranjem iste igre. Vključite kadar koli; v omrežni igri najbolje pri gostitelju. Opazno ne upočasni, le na začetku je potreben trenutek za shranjevanje. Ohranita se zadnja dva posnetka in SEND-LOG ju zapakira. Klepeta, gesel in naslovov v njiju ni
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Zmerno
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktično
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropsko

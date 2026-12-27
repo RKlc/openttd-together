@@ -129,6 +129,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lichte vensters
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lichte achtergronden, dunne lijnen en donkere letters. Zet uit voor het traditionele uiterlijk
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Vensters openen waar ze zijn achtergelaten: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :De kaart, de gereedschappen, de lijsten en alle andere vensters die maar één keer bestaan, openen waar je ze hebt achtergelaten. De orders en de details van een voertuig openen onder het venster ervan en kunnen tegelijk open zijn. Als dit uit staat, openen alle vensters op hun gebruikelijke plaats en worden de onthouden plaatsen vergeten
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Wat vensters voor voertuigaankoop vertellen: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basis toont wat het spel zelf over een voertuig weet. Normaal toont ook de korte gegevens die een grafische set toevoegt, zoals de fabrikant. Volledig toont ook de lange teksten ervan.
+STR_PURCHASE_VIEW_BASIC                                         :Basis
+STR_PURCHASE_VIEW_NORMAL                                        :Normaal
+STR_PURCHASE_VIEW_FULL                                          :Volledig
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Aandrijving:
+STR_ENGINE_DRIVE_STEAM                                          :Stoom
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisch
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Weergave: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Kies hoeveel er over een voertuig wordt verteld
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} van {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Slechts enkele voertuigen tonen: op aandrijving, vracht of een willekeurig getal
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Slechts enkele voertuigen tonen: op vracht of een willekeurig getal
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Aandrijving
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Voertuigen van deze soort tonen. Meerdere soorten zijn mogelijk
+STR_PURCHASE_FILTER_CARGO                                       :Vracht
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Alleen voertuigen voor deze vracht tonen
+STR_PURCHASE_FILTER_CAPACITY                                    :Capaciteit
+STR_PURCHASE_FILTER_SPEED                                       :Snelheid
+STR_PURCHASE_FILTER_POWER                                       :Vermogen
+STR_PURCHASE_FILTER_COST                                        :Kosten
+STR_PURCHASE_FILTER_RUNNING_COST                                :Lopende kosten
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Trekkracht
+STR_PURCHASE_FILTER_WEIGHT                                      :Gewicht
+STR_PURCHASE_FILTER_DESIGNED                                    :Ontworpen
+STR_PURCHASE_FILTER_LIFE                                        :Levensduur
+STR_PURCHASE_FILTER_RELIABILITY                                 :Betrouwbaarheid
+STR_PURCHASE_FILTER_RANGE                                       :Bereik
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :per jaar
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :per periode
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :jaar
+STR_PURCHASE_FILTER_UNIT_TILES                                  :tegels
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Het minste dat wordt getoond. Klik om een getal te typen
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Versleep de uiteinden om alleen te tonen wat ertussen ligt
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Het meeste dat wordt getoond. Klik om een getal te typen
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: minstens
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: hoogstens
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} van {COMMA}{BLACK} getoond
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Wissen
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Weer alle voertuigen tonen
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Deze {COMMA} verbergen
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Deze {COMMA} weergeven
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Alles wat het filter heeft gevonden uit de voertuiglijsten verbergen, zoals de knop Verbergen dat voor één voertuig doet. Is alles verborgen, dan wordt het weer getoond
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Dit venster sluiten. Het filter blijft aan
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Kan deze voertuigen niet verbergen...
+STR_BLUEPRINT_UNDONE                                            :Ongedaan gemaakt: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Ongedaan gemaakt: {NUM} stap{P "" pen}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Niets meer om ongedaan te maken. Wat gesloopt is, komt niet terug.
+STR_LOADING_SCREEN                                              :Laden ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}De weg onder de grond is hier van een ander type
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}De wegtunnel is niet geplakt...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... de hellingen voor de uiteinden liggen niet op dezelfde hoogten als in de kopie
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... dit type weg is niet beschikbaar voor tunnels
+STR_CONFIG_SETTING_RECORD_GAME                                  :Het spel opnemen om fouten te vinden: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Slaat het spel op en noteert daarna elke stap van alle spelers, zodat een fout kan worden gevonden door hetzelfde spel opnieuw te spelen. Op elk moment in te schakelen; in een netwerkspel het best bij de host. Het kost geen merkbare snelheid, alleen even tijd om op te slaan aan het begin. De laatste twee opnamen worden bewaard en SEND-LOG pakt ze in. Chat, wachtwoorden en adressen staan er niet in
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Gematigd
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarctisch
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtropisch

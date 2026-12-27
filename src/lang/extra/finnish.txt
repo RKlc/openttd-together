@@ -126,6 +126,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Vaaleat ikkunat
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Vaalea tausta, ohuet viivat ja tummat kirjaimet. Poista käytöstä, jos haluat perinteisen ulkoasun
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Avaa ikkunat sinne, mihin ne jätettiin: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartta, työkalut, luettelot ja kaikki muut ikkunat, joita on vain yksi, avautuvat sinne, mihin jätit ne. Kulkuneuvon käskyt ja yksityiskohdat avautuvat sen ikkunan alle, ja ne voivat olla auki yhtä aikaa. Kun asetus on pois päältä, kaikki ikkunat avautuvat tavallisille paikoilleen ja muistetut paikat unohdetaan
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mitä ajoneuvojen ostoikkunat kertovat: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Perustaso näyttää, mitä peli itse tietää ajoneuvosta. Tavallinen näyttää myös grafiikkapaketin lisäämät lyhyet tiedot, kuten valmistajan. Kaikki näyttää myös sen pitkät tekstit.
+STR_PURCHASE_VIEW_BASIC                                         :Perustaso
+STR_PURCHASE_VIEW_NORMAL                                        :Tavallinen
+STR_PURCHASE_VIEW_FULL                                          :Kaikki
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Käyttövoima:
+STR_ENGINE_DRIVE_STEAM                                          :Höyry
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Sähkö
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Näkymä: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Valitse, kuinka paljon ajoneuvosta kerrotaan
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Suodatin
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Suodatin: {COMMA}/{COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Näytä vain osa ajoneuvoista käyttövoiman, rahdin tai minkä tahansa luvun mukaan
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Näytä vain osa ajoneuvoista rahdin tai minkä tahansa luvun mukaan
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Suodatin: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Käyttövoima
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Näytä tämänlaiset ajoneuvot. Useita lajeja voi valita
+STR_PURCHASE_FILTER_CARGO                                       :Rahti
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Näytä vain tämän rahdin ajoneuvot
+STR_PURCHASE_FILTER_CAPACITY                                    :Kapasiteetti
+STR_PURCHASE_FILTER_SPEED                                       :Nopeus
+STR_PURCHASE_FILTER_POWER                                       :Teho
+STR_PURCHASE_FILTER_COST                                        :Hinta
+STR_PURCHASE_FILTER_RUNNING_COST                                :Käyttökustannukset
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Vetovoima
+STR_PURCHASE_FILTER_WEIGHT                                      :Paino
+STR_PURCHASE_FILTER_DESIGNED                                    :Suunniteltu
+STR_PURCHASE_FILTER_LIFE                                        :Elinikä
+STR_PURCHASE_FILTER_RELIABILITY                                 :Luotettavuus
+STR_PURCHASE_FILTER_RANGE                                       :Toimintasäde
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :vuodessa
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :jaksossa
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :vuotta
+STR_PURCHASE_FILTER_UNIT_TILES                                  :ruutua
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Pienin näytettävä. Kirjoita luku napsauttamalla
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Siirrä päitä, niin näytetään vain niiden välissä olevat
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Suurin näytettävä. Kirjoita luku napsauttamalla
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: vähintään
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: enintään
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA}/{COMMA}{BLACK} näytetään
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Tyhjennä
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Näytä taas kaikki ajoneuvot
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Piilota nämä {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Näytä nämä {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Piilota ajoneuvoluetteloista kaikki, mitä suodatin löysi, kuten Piilota-painike tekee yhdelle. Jos kaikki on jo piilotettu, ne näytetään taas
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Sulje tämä ikkuna. Suodatin jää päälle
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Näitä ajoneuvoja ei voi piilottaa…
+STR_BLUEPRINT_UNDONE                                            :Kumottu: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Kumottu: {NUM} askel{P "" ta}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Ei enää kumottavaa. Purettu ei palaa.
+STR_LOADING_SCREEN                                              :Ladataan ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maanalainen tie on tässä toista tyyppiä
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tietunnelia ei liitetty…
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sen päiden rinteet eivät ole samoilla korkeuksilla kuin kopiossa
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tätä tietyyppiä ei ole saatavilla tunneleihin
+STR_CONFIG_SETTING_RECORD_GAME                                  :Tallenna pelin kulku vikojen etsintään: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Tallentaa pelin ja kirjaa sitten ylös kaikkien pelaajien jokaisen siirron, jotta vika löytyy pelaamalla sama peli uudelleen. Voit ottaa käyttöön milloin vain; verkkopelissä mieluiten isännällä. Se ei hidasta peliä huomattavasti, vain alussa kuluu hetki tallentamiseen. Kaksi viimeisintä tallennetta säilytetään, ja SEND-LOG pakkaa ne. Keskustelut, salasanat ja osoitteet eivät ole niissä mukana
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Lauhkea
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Pohjoinen
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Subtrooppinen

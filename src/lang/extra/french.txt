@@ -133,6 +133,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Fenêtres clair
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fonds clairs, lignes fines et lettres sombres. Désactiver pour retrouver l’apparence traditionnelle
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ouvrir les fenêtres là où elles ont été laissées{NBSP}: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :La carte, les outils, les listes et toutes les autres fenêtres qui n'existent qu'une fois s'ouvrent là où vous les avez laissées. Les ordres et les détails d'un véhicule s'ouvrent sous sa fenêtre et peuvent être ouverts en même temps. Si l'option est désactivée, toutes les fenêtres s'ouvrent à leur place habituelle et les emplacements retenus sont oubliés
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ce que disent les fenêtres d'achat de véhicules{NBSP}: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basique montre ce que le jeu lui-même sait d'un véhicule. Normal montre aussi les brèves indications qu'ajoute un jeu graphique, comme le fabricant. Complet montre aussi ses longs textes.
+STR_PURCHASE_VIEW_BASIC                                         :Basique
+STR_PURCHASE_VIEW_NORMAL                                        :Normal
+STR_PURCHASE_VIEW_FULL                                          :Complet
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Traction{NBSP}:
+STR_ENGINE_DRIVE_STEAM                                          :Vapeur
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Électrique
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Affichage{NBSP}: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Choisir la quantité d'informations sur un véhicule
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtre
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtre{NBSP}: {COMMA} sur {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}N'afficher que certains véhicules, selon la traction, la cargaison ou un nombre quelconque
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}N'afficher que certains véhicules, selon la cargaison ou un nombre quelconque
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtre{NBSP}: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Traction
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Afficher les véhicules de ce type. Plusieurs types peuvent être choisis
+STR_PURCHASE_FILTER_CARGO                                       :Cargaison
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}N'afficher que les véhicules pour cette cargaison
+STR_PURCHASE_FILTER_CAPACITY                                    :Capacité
+STR_PURCHASE_FILTER_SPEED                                       :Vitesse
+STR_PURCHASE_FILTER_POWER                                       :Puissance
+STR_PURCHASE_FILTER_COST                                        :Prix
+STR_PURCHASE_FILTER_RUNNING_COST                                :Coût d'entretien
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Effort de traction
+STR_PURCHASE_FILTER_WEIGHT                                      :Masse
+STR_PURCHASE_FILTER_DESIGNED                                    :Conçu en
+STR_PURCHASE_FILTER_LIFE                                        :Durée de vie
+STR_PURCHASE_FILTER_RELIABILITY                                 :Fiabilité
+STR_PURCHASE_FILTER_RANGE                                       :Rayon d'action
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :par an
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :par période
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :ans
+STR_PURCHASE_FILTER_UNIT_TILES                                  :cases
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Le minimum affiché. Cliquer pour saisir un nombre
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Déplacer les extrémités pour n'afficher que ce qui est entre elles
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Le maximum affiché. Cliquer pour saisir un nombre
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}{NBSP}: au moins
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}{NBSP}: au plus
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} sur {COMMA}{BLACK} affichés
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Effacer
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Afficher de nouveau tous les véhicules
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Cacher ces {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Afficher ces {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Cacher des listes de véhicules tout ce que le filtre a trouvé, comme le bouton Cacher le fait pour un seul. Si tout est caché, l'afficher de nouveau
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Fermer cette fenêtre. Le filtre reste actif
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Impossible de cacher ces véhicules...
+STR_BLUEPRINT_UNDONE                                            :Annulé{NBSP}: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Annulé{NBSP}: {NUM} étape{P "" s}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Plus rien à annuler. Ce qui a été démoli ne revient pas.
+STR_LOADING_SCREEN                                              :Chargement ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La route souterraine est ici d'un autre type
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Le tunnel routier n'a pas été collé...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... les pentes pour ses extrémités ne sont pas aux mêmes hauteurs que dans la copie
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ce type de route n'est pas disponible pour les tunnels
+STR_CONFIG_SETTING_RECORD_GAME                                  :Enregistrer la partie pour trouver les erreurs{NBSP}: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Sauvegarde la partie puis note chaque action de tous les joueurs, pour qu'une erreur puisse être trouvée en rejouant la même partie. Activable à tout moment{NBSP}; en réseau, de préférence chez l'hôte. La vitesse n'en souffre pas sensiblement, il faut seulement un instant pour sauvegarder au début. Les deux derniers enregistrements sont conservés, et SEND-LOG les emballe. La discussion, les mots de passe et les adresses n'y figurent pas
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempéré
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Arctique
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Tropical

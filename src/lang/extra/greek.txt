@@ -123,6 +123,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ανοιχτό�
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Ανοιχτό φόντο, λεπτές γραμμές και σκούρα γράμματα. Απενεργοποιήστε το για την παραδοσιακή εμφάνιση
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Άνοιγμα παραθύρων εκεί που αφέθηκαν: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Ο χάρτης, τα εργαλεία, οι λίστες και όλα τα άλλα παράθυρα που υπάρχουν μόνο μία φορά ανοίγουν εκεί που τα αφήσατε. Οι εντολές και οι λεπτομέρειες ενός οχήματος ανοίγουν κάτω από το παράθυρό του και μπορούν να είναι ανοιχτές ταυτόχρονα. Αν απενεργοποιηθεί, όλα τα παράθυρα ανοίγουν στις συνηθισμένες θέσεις τους και οι θέσεις που θυμάται το παιχνίδι ξεχνιούνται
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Τι λένε τα παράθυρα αγοράς οχημάτων: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Το Βασικό δείχνει όσα ξέρει το ίδιο το παιχνίδι για ένα όχημα. Το Κανονικό δείχνει και τα σύντομα στοιχεία που προσθέτει ένα σετ γραφικών, όπως τον κατασκευαστή. Το Πλήρες δείχνει και τα μεγάλα κείμενά του.
+STR_PURCHASE_VIEW_BASIC                                         :Βασικό
+STR_PURCHASE_VIEW_NORMAL                                        :Κανονικό
+STR_PURCHASE_VIEW_FULL                                          :Πλήρες
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Κίνηση:
+STR_ENGINE_DRIVE_STEAM                                          :Ατμός
+STR_ENGINE_DRIVE_DIESEL                                         :Ντίζελ
+STR_ENGINE_DRIVE_ELECTRIC                                       :Ηλεκτρισμός
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Προβολή: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Επιλέξτε πόσα θα λέγονται για ένα όχημα
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Φίλτρο
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Φίλτρο: {COMMA} από {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Εμφάνιση μόνο ορισμένων οχημάτων: κατά κίνηση, φορτίο ή οποιονδήποτε αριθμό
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Εμφάνιση μόνο ορισμένων οχημάτων: κατά φορτίο ή οποιονδήποτε αριθμό
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Φίλτρο: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Κίνηση
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Εμφάνιση οχημάτων αυτού του είδους. Μπορούν να επιλεγούν πολλά είδη
+STR_PURCHASE_FILTER_CARGO                                       :Φορτίο
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Εμφάνιση μόνο οχημάτων για αυτό το φορτίο
+STR_PURCHASE_FILTER_CAPACITY                                    :Χωρητικότητα
+STR_PURCHASE_FILTER_SPEED                                       :Ταχύτητα
+STR_PURCHASE_FILTER_POWER                                       :Δύναμη κινητήρα
+STR_PURCHASE_FILTER_COST                                        :Κόστος
+STR_PURCHASE_FILTER_RUNNING_COST                                :Τρέχον κόστος
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Δύναμη έλξης
+STR_PURCHASE_FILTER_WEIGHT                                      :Βάρος
+STR_PURCHASE_FILTER_DESIGNED                                    :Έτος σχεδίασης
+STR_PURCHASE_FILTER_LIFE                                        :Χρόνος ζωής
+STR_PURCHASE_FILTER_RELIABILITY                                 :Αξιοπιστία
+STR_PURCHASE_FILTER_RANGE                                       :Εύρος
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :το έτος
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :ανά περίοδο
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :χρόνια
+STR_PURCHASE_FILTER_UNIT_TILES                                  :τετραγωνίδια
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Το ελάχιστο που εμφανίζεται. Κάντε κλικ για να γράψετε αριθμό
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Μετακινήστε τα άκρα για να φαίνεται μόνο ό,τι είναι ανάμεσα
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Το μέγιστο που εμφανίζεται. Κάντε κλικ για να γράψετε αριθμό
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: τουλάχιστον
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: το πολύ
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} από {COMMA}{BLACK} εμφανίζονται
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Καθαρισμός
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Εμφάνιση ξανά όλων των οχημάτων
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Απόκρυψη αυτών: {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Εμφάνιση αυτών: {COMMA}
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Απόκρυψη από τις λίστες οχημάτων όλων όσα βρήκε το φίλτρο, όπως κάνει το κουμπί Απόκρυψη για ένα από αυτά. Αν είναι όλα κρυμμένα, εμφανίζονται ξανά
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Κλείσιμο του παραθύρου. Το φίλτρο μένει ενεργό
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Δεν μπορούν να αποκρυφτούν αυτά τα οχήματα...
+STR_BLUEPRINT_UNDONE                                            :Αναίρεση: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Αναίρεση: {NUM} βήμα{P "" τα}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Δεν υπάρχει τίποτα άλλο για αναίρεση. Ό,τι κατεδαφίστηκε δεν επιστρέφει.
+STR_LOADING_SCREEN                                              :Φόρτωση ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Ο υπόγειος δρόμος εδώ είναι άλλου τύπου
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Η οδική σήραγγα δεν επικολλήθηκε...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... οι πλαγιές για τα άκρα της δεν βρίσκονται στα ίδια ύψη όπως στο αντίγραφο
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... αυτός ο τύπος δρόμου δεν διατίθεται για σήραγγες
+STR_CONFIG_SETTING_RECORD_GAME                                  :Καταγραφή του παιχνιδιού για εύρεση σφαλμάτων: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Αποθηκεύει το παιχνίδι και μετά σημειώνει κάθε κίνηση όλων των παικτών, ώστε ένα σφάλμα να βρεθεί παίζοντας ξανά το ίδιο παιχνίδι. Ενεργοποιήστε το οποτεδήποτε· σε παιχνίδι δικτύου καλύτερα στον οικοδεσπότη. Δεν κοστίζει αισθητή ταχύτητα, μόνο μια στιγμή για αποθήκευση στην αρχή. Κρατούνται οι δύο τελευταίες καταγραφές και το SEND-LOG τις πακετάρει. Η συνομιλία, οι κωδικοί και οι διευθύνσεις δεν περιέχονται σε αυτές
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Εύκρατο
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Πολικό
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Υποτροπικό

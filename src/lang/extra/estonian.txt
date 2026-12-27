@@ -123,6 +123,64 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Heledad aknad �
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Hele taust, peened jooned ja tumedad tähed. Lülita välja, et taastada tavapärane välimus
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ava aknad seal, kuhu need jäid: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kaart, tööriistad, loendid ja kõik muud aknad, mida on ainult üks, avanevad seal, kuhu sa need jätsid. Sõiduki korraldused ja täpsustused avanevad selle akna all ning võivad olla korraga avatud. Kui see on välja lülitatud, avanevad kõik aknad oma tavalistes kohtades ja meelde jäetud kohad unustatakse
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mida räägivad sõidukite ostmise aknad: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Põhiline näitab, mida mäng ise sõiduki kohta teab. Tavaline näitab ka graafikakomplekti lisatud lühiandmeid, näiteks tootjat. Kõik näitab ka selle pikki tekste.
+STR_PURCHASE_VIEW_BASIC                                         :Põhiline
+STR_PURCHASE_VIEW_NORMAL                                        :Tavaline
+STR_PURCHASE_VIEW_FULL                                          :Kõik
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Veojõu liik:
+STR_ENGINE_DRIVE_STEAM                                          :Aur
+STR_ENGINE_DRIVE_DIESEL                                         :Diisel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elekter
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Vaade: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Vali, kui palju sõiduki kohta räägitakse
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA}/{COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Näita ainult osa sõidukeid: veojõu liigi, kauba või mõne arvu järgi
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Näita ainult osa sõidukeid: kauba või mõne arvu järgi
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Veojõu liik
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Näita seda liiki sõidukeid. Valida saab mitu liiki
+STR_PURCHASE_FILTER_CARGO                                       :Kaup
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Näita ainult selle kauba sõidukeid
+STR_PURCHASE_FILTER_CAPACITY                                    :Kandevõime
+STR_PURCHASE_FILTER_SPEED                                       :Kiirus
+STR_PURCHASE_FILTER_POWER                                       :Võimsus
+STR_PURCHASE_FILTER_COST                                        :Hind
+STR_PURCHASE_FILTER_RUNNING_COST                                :Jooksvad kulud
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Veojõud
+STR_PURCHASE_FILTER_WEIGHT                                      :Tühimass
+STR_PURCHASE_FILTER_DESIGNED                                    :Kujundatud
+STR_PURCHASE_FILTER_LIFE                                        :Vanus
+STR_PURCHASE_FILTER_RELIABILITY                                 :Tehnoseisund
+STR_PURCHASE_FILTER_RANGE                                       :Tegevusradius
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :aastas
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :ajavahemikus
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :aastat
+STR_PURCHASE_FILTER_UNIT_TILES                                  :ruutu
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Väikseim näidatav. Klõpsa, et arv sisestada
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Liiguta otsi, et näidata ainult nende vahele jäävat
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Suurim näidatav. Klõpsa, et arv sisestada
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: vähemalt
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: kõige rohkem
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA}/{COMMA}{BLACK} on näha
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Tühjenda
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Näita jälle kõiki sõidukeid
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Peida need {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Näita neid {COMMA} jälle
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Peida sõidukite loenditest kõik, mis filter leidis, nagu nupp Peida teeb ühega neist. Kui kõik on peidetud, näidatakse neid jälle
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Sulge see aken. Filter jääb sisse
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Neid sõidukeid ei saa peita...
+STR_BLUEPRINT_UNDONE                                            :Tagasi võetud: {STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Tagasi võetud: {NUM} samm{P "" u}
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Pole enam midagi tagasi võtta. Lammutatu ei tule tagasi.
+STR_LOADING_SCREEN                                              :Laadimine ...
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maa-alune tee on siin teist tüüpi
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Autotunnelit ei kleebitud...
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... selle otste nõlvad ei ole samadel kõrgustel kui koopias
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... seda tüüpi teed ei saa tunnelites kasutada
+STR_CONFIG_SETTING_RECORD_GAME                                  :Salvesta mängu käik vigade leidmiseks: {STRING}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salvestab mängu ja kirjutab seejärel üles kõigi mängijate iga sammu, et viga saaks leida sama mängu uuesti mängides. Lülita sisse millal tahes; võrgumängus parim võõrustaja juures. See ei aeglusta märgatavalt, ainult alguses kulub hetk salvestamiseks. Kaks viimast salvestist jäetakse alles ja SEND-LOG pakib need kokku. Vestlust, salasõnu ja aadresse neis pole
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Parasvööde
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Lähisarktiline
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Lähistroopiline
