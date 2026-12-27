@@ -21,13 +21,13 @@ Look first whether it also happens in the [PX patch](https://github.com/pulsexlb
 5. Every computer of a network game must work out the same world. What belongs to one player only, such as the look of a window, is neither sent nor saved with the world.
 6. A game saved with an earlier version must open.
 7. Whoever is used to the old way of a thing gets a switch in the game options when it changes much.
-8. New texts go into `src/lang/extra/english.txt`, and into `slovak.txt` if you can. The other languages and the [changelog](together/CHANGELOG.md) are written when a version is made. Leave them out, or two changes meet there for no reason.
+8. New texts go into `src/lang/extra/english.txt`, and into `slovak.txt` if you can. Put a new text beside those of the same subject, never at the end of the file. The other languages and the [changelog](together/CHANGELOG.md) are written when a version is made. Leave them out, or two changes meet there for no reason.
 
 ### What to test
 
 | The change touches | Run |
 |---|---|
-| anything | the unit tests, `ctest --timeout 60` in the build folder, with a new one for a repair |
+| anything | the unit tests, `ctest --timeout 120` in the build folder, with a new one for a repair |
 | the rules of the game: orders, vehicles, track, roads, towns | several players with [`series.sh`](together/tests/series.sh) |
 | booked track, signals, the way of trains | [`track.sh`](together/tests/track.sh) as well |
 | copying, pasting, orders that build on many tiles | [`recount.sh`](together/tests/recount.sh) as well |

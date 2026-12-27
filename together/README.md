@@ -33,7 +33,7 @@ Used on Debian 13 with four cores and 16 GB of memory. The scripts install what 
 ```bash
 bash /opt/px/setup/build-windows.sh            # the same source for Windows, with MinGW
 python3 /opt/px/package/in/fetch.py            # 2.2 GB: the files that the installer will fetch, compared with the list
-python3 /opt/px/package/in/make.py 5.2 /opt/px/package/in
+python3 /opt/px/package/in/make.py 5.4 /opt/px/package/in
 ```
 
 `make.py` lays the finished installation out by itself in `/opt/px/package/reference`, writes the list of all files with their SHA-256, and packs the zip. The installer has to come to the same files on its own way. That is what its tests compare:
@@ -98,6 +98,9 @@ What has cost the most time so far.
 - `show.py` and `saves.py` empty the run folder of the same name first.
 - Do not run `lay-out.sh` while a test runs: bash reads a script as it goes.
 - A key goes to the window under the pointer when no window manager runs. Keys typed before the world is drawn act as shortcuts: wait for the picture.
+- What the console answers goes only into the log that `script <file>` opens. A world that is loaded closes the console.
+- With original braking the window of signals hides block signals until *Toggle showing advanced signal types* is pressed. `dump_tile <x> <y>` shows on which sides a signal stands.
+- Use case 05 can miss the first arrival of a train on a busy computer, and then fails without a fault of the game.
 - Each Windows program in a test needs a Wine installation of its own. Two in one share the size of a window.
 - PowerShell for Windows ends at once under Wine, and says nothing, unless it has a terminal: `script -qec`. In a script for it all variables share one space of names: a new `$note` overwrote another one, and moving the game failed.
 
