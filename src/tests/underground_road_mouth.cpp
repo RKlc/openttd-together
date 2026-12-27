@@ -306,6 +306,23 @@ TEST_CASE_METHOD(RoadMouthFixture, "A mouth takes up the road that ends before i
 	}
 }
 
+TEST_CASE_METHOD(RoadMouthFixture, "Half a road at a mouth is completed when a saved game is opened, but not for a player who joins", "[underground][road-mouth]")
+{
+	const TileIndex mouth = TileXY(10, 10);
+	BuildTunnel(mouth, Axis::X);
+	const RoadBits half = DiagDirToRoadBits(GetRoadPortalDirection(mouth));
+	_buried_roads.at({0, mouth}).bits = half.base();
+	/* Far below the mouth another road ends. The slope of the land above has nothing to do with it. */
+	_buried_roads.emplace(std::pair<int, TileIndex>{-3, mouth}, BuriedRoad{mouth, -3, half.base(), static_cast<uint8_t>(ours.base()), to_underlying(ROADTYPE_ROAD), DiagDirection::Invalid});
+
+	const bool joins = GENERATE(true, false);
+	AutoRestoreBackup networking{_networking, joins};
+	AutoRestoreBackup server{_network_server, false};
+	RebuildBuriedRoadFacilities();
+	CHECK(_buried_roads.at({0, mouth}).bits == (joins ? half : ROAD_X).base());
+	CHECK(_buried_roads.at({-3, mouth}).bits == half.base());
+}
+
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")
 {
 	const TileIndex first = TileXY(10, 10);
@@ -657,10 +674,21 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "A station that loses a stop below the g
 	};
 	REQUIRE(stop(Along(4), NEW_STATION, false));
 	Station *st = Station::Get(StationID{_buried_roads.at({0, Along(4)}).facility});
-	REQUIRE(stop(Along(5), st->index, false));
-	REQUIRE(stop(Along(4), StationID::Invalid(), true));
-	REQUIRE(st->buried_levels.size() == 1);
-	CHECK(st->buried_level == INT16_MIN); // Only a platform sets it.
+	SECTION("Another stop is left") {
+		REQUIRE(stop(Along(5), st->index, false));
+		REQUIRE(stop(Along(4), StationID::Invalid(), true));
+		CHECK(st->buried_level == INT16_MIN); // Only a platform sets it.
+		CHECK(st->buried_road_levels.size() == 1);
+	}
+	SECTION("A platform on the same level is left") {
+		const TileIndex platform = TileAddXY(Along(4), 0, 1);
+		REQUIRE(Command<Commands::BuriedFacility>::Do(DoCommandFlag::Execute, platform, platform, 0, Axis::X, STAT_CLASS_DFLT, 0, RAILTYPE_RAIL,
+				st->index, false, INVALID_TRACK).Succeeded());
+		REQUIRE(stop(Along(4), StationID::Invalid(), true));
+		CHECK(st->buried_level == 0);
+		CHECK(st->buried_road_levels.empty());
+	}
+	CHECK(st->buried_levels.size() == 1);
 
 	/* A player who joins a network game loads it, and is refused when anything here differs. */
 	const DerivedStateDigest running = ComputeDerivedStateDigest();
