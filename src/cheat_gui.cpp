@@ -39,6 +39,7 @@
 #include "settings_type.h"
 #include "settings_internal.h"
 #include "misc_cmd.h"
+#include "game_recording.h"
 
 #include "widgets/cheat_widget.h"
 
@@ -581,6 +582,7 @@ struct CheatWindow : Window {
 			if (!_networking) *ce->been_used = true;
 			this->clicked_cheat = cheat;
 			ce->proc(0, 0);
+			RecordGameCheat(cheat, 0);
 			this->SetTimeout();
 			this->SetDirty();
 			return;
@@ -659,6 +661,7 @@ struct CheatWindow : Window {
 				if (btn != CHT_MONEY) Command<Commands::CheatSetting>::Post(cheat, static_cast<uint32_t>(value));
 			} else {
 				WriteValue(ce->variable, ce->type, static_cast<int64_t>(value));
+				RecordGameCheat(cheat, value);
 			}
 		}
 
@@ -838,10 +841,27 @@ struct CheatWindow : Window {
 		*ce->been_used = true;
 		value = ce->proc(value, value - oldvalue);
 
-		if (value != oldvalue) WriteValue(ce->variable, ce->type, (int64_t)value);
+		if (value != oldvalue) {
+			WriteValue(ce->variable, ce->type, (int64_t)value);
+			RecordGameCheat(clicked_cheat, value);
+		}
 		this->SetDirty();
 	}
 };
+
+/**
+ * Do again what a cheat did that changed the world without a command.
+ * @param number The line of the window.
+ * @param value The new value.
+ */
+void PlayRecordedCheat(uint32_t number, int64_t value)
+{
+	if (number >= std::size(_cheats_ui) || number == CHT_MONEY) return;
+	const CheatEntry &ce = _cheats_ui[number];
+	*ce.been_used = true;
+	if (ce.proc != nullptr) value = ce.proc(static_cast<int32_t>(value), 0);
+	if (ce.type != ActionCheat) WriteValue(ce.variable, ce.type, value);
+}
 
 /** Window description of the cheats GUI. */
 static WindowDesc _cheats_desc(__FILE__, __LINE__,

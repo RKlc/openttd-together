@@ -19,6 +19,7 @@
 #include "network/network_type.h"
 #include "network/network.h"
 #include "genworld.h"
+#include "game_recording.h"
 #include "strings_func.h"
 #include "texteff.hpp"
 #include "town.h"
@@ -437,6 +438,8 @@ bool DoCommandPImplementation(Commands cmd, TileIndex tile, const CommandPayload
 		intl_flags |= DCIF_TYPE_CHECKED;
 	}
 
+	if (!(intl_flags & DCIF_NETWORK_COMMAND) && IsCommandRefusedByPlayback()) return false;
+
 	/* Cost estimation is generally only done when the
 	 * local user presses shift while doing something.
 	 * However, in case of incoming network commands,
@@ -705,6 +708,7 @@ CommandCost DoCommandPInternal(Commands cmd, TileIndex tile, const CommandPayloa
 		return CommandCost();
 	}
 	log_desync_cmd("cmd");
+	if (!_generating_world) RecordGameCommand(cmd, tile, payload, _current_company);
 
 	/* Actually try and execute the command. If no cost-type is given
 	 * use the construction one */

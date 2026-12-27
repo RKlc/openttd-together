@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "tracerestrict_overtaking.h"
 #include "session_log.h"
+#include "game_recording.h"
 #include "language.h"
 
 #include "blitter/factory.hpp"
@@ -1089,6 +1090,7 @@ int openttd_main(std::span<char * const> arguments)
 	SessionLog(fmt::format("video {}, blitter {}, sound {}, music {}, screen {} x {}, full screen {}, interface {} %, language {}, light windows {}", VideoDriver::GetInstance()->GetName(), BlitterFactory::GetCurrentBlitter()->GetName(),
 			SoundDriver::GetInstance()->GetName(), MusicDriver::GetInstance()->GetName(), _cur_resolution.width, _cur_resolution.height, _fullscreen, _gui_scale, _current_language->isocode, _settings_client.gui.light_windows));
 	VideoDriver::GetInstance()->MainLoop();
+	EndGameRecording();
 	DebugPort::Stop();
 
 	_general_worker_pool.Stop();
@@ -1593,7 +1595,10 @@ void WriteVehicleInfo(format_target &buffer, const Vehicle *u, const Vehicle *v,
  */
 void StateGameLoop()
 {
-	if (!_networking || _network_server) {
+	if (!HasModalProgress()) GameRecordingBeginStep();
+
+	/* What is played back has these pauses in it. */
+	if ((!_networking || _network_server) && !IsGamePlaybackActive()) {
 		StateGameLoop_LinkGraphPauseControl();
 	}
 
@@ -1609,11 +1614,16 @@ void StateGameLoop()
 
 		if (!HasModalProgress()) UpdateLandscapingLimits();
 #ifndef DEBUG_DUMP_COMMANDS
-		if (_game_mode == GameMode::Normal) Game::GameLoop();
+		if (_game_mode == GameMode::Normal) {
+			GameRecordingAt(RecordingPoint::Script);
+			Game::GameLoop();
+		}
 #endif
+		if (!HasModalProgress()) GameRecordingEndStep();
 		return;
 	}
 
+	GameRecordingAt(RecordingPoint::World);
 	if (_game_mode == GameMode::Normal) AutoYieldGameTick();
 
 	PerformanceMeasurer framerate(PerformanceElement::GameLoop);
@@ -1693,8 +1703,10 @@ void StateGameLoop()
 #ifndef DEBUG_DUMP_COMMANDS
 		{
 			PerformanceMeasurer script_framerate(PerformanceElement::AllScripts);
+			GameRecordingAt(RecordingPoint::Script);
 			AI::GameLoop();
 			Game::GameLoop();
+			GameRecordingAt(RecordingPoint::World);
 		}
 #endif
 			/* Requests made by production and scripts this tick are sold now, so no
@@ -1702,6 +1714,7 @@ void StateGameLoop()
 			SellRequestedPassengerTickets();
 			UpdateLandscapingLimits();
 
+		GameRecordingAt(RecordingPoint::Window);
 		CallWindowGameTickEvent();
 		NewsLoop();
 
@@ -1747,6 +1760,7 @@ void StateGameLoop()
 		_pause_mode = PauseMode::Normal;
 		SetWindowDirty(WindowClass::MainToolbar, 0);
 	}
+	GameRecordingEndStep();
 
 	dbg_assert(IsLocalCompany());
 }
@@ -1769,6 +1783,8 @@ FiosNumberedSaveName &GetLongTermAutoSaveFiosNumberedSaveName()
  */
 static void DoAutosave()
 {
+	if (IsGamePlaybackWorld()) return; // It would take the place of a game that somebody plays.
+
 	FiosNumberedSaveName *lt_counter = nullptr;
 	if (_settings_client.gui.max_num_autosaves > 0) {
 		lt_counter = &GetLongTermAutoSaveFiosNumberedSaveName();
@@ -1886,6 +1902,8 @@ void GameLoop()
 		if (_exit_game) return;
 	}
 
+	StartRequestedGamePlayback();
+
 	IncreaseSpriteLRU();
 
 	/* Check for UDP stuff */
@@ -1894,7 +1912,9 @@ void GameLoop()
 	DebugSendRemoteMessages();
 	if (DebugPort::Enabled()) DebugPort::BeginTrainSample(_state_ticks.base(), _frame_counter);
 
-	if (_networking && !HasModalProgress()) {
+	if (IsGamePlaybackActive()) {
+		if (!HasModalProgress()) RunGamePlayback();
+	} else if (_networking && !HasModalProgress()) {
 		/* Multiplayer */
 		NetworkGameLoop();
 	} else {

@@ -31,6 +31,7 @@
 #include "fontcache.h"
 #include "screenshot.h"
 #include "genworld.h"
+#include "game_recording.h"
 #include "string_func.h"
 #include "strings_func.h"
 #include "viewport_func.h"
@@ -2241,6 +2242,19 @@ static bool ConExit(std::span<std::string_view> argv)
 	if (_game_mode == GameMode::Normal && _settings_client.gui.autosave_on_exit) DoExitSave();
 
 	_exit_game = true;
+	return true;
+}
+
+/** Play back a recording of a game, for finding faults. @copydoc IConsoleCmdProc */
+static bool ConPlayback(std::span<std::string_view> argv)
+{
+	if (argv.size() < 2 || argv.size() > 4) {
+		IConsolePrint(CC_HELP, "Play back a recording of a game. Usage: 'playback <folder> [<year> [<month>] | <hour>:<minute>]'. It stands still there, or at the end.");
+		IConsolePrint(CC_HELP, "  Then 'playback on', or 'playback slow' at the usual speed, goes on, with the same choice of an end. 'playback end' makes a usual game of it.");
+		IConsolePrint(CC_HELP, "  The folder has start.sav and steps.log in it, such as 'recording' and 'recording-1' beside the settings. The time is that of the player's clock.");
+		return true;
+	}
+	ControlGamePlayback(argv.subspan(1));
 	return true;
 }
 
@@ -5331,6 +5345,7 @@ void IConsoleStdLibRegister()
 	IConsole::CmdRegister("schedule",                ConSchedule);
 	IConsole::CmdRegister("exit",                    ConExit);
 	IConsole::CmdRegister("crash_on_purpose",        ConCrashOnPurpose);
+	IConsole::CmdRegister("playback",                ConPlayback);
 	IConsole::CmdRegister("part",                    ConPart);
 	IConsole::CmdRegister("help",                    ConHelp);
 	IConsole::CmdRegister("info_cmd",                ConInfoCmd);

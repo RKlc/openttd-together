@@ -8,6 +8,7 @@
 /** @file game_core.cpp Implementation of Game. */
 
 #include "../stdafx.h"
+#include "../game_recording.h"
 #include "../core/backup_type.hpp"
 #include "../company_base.h"
 #include "../company_func.h"
@@ -30,7 +31,7 @@
 
 /* static */ void Game::GameLoop()
 {
-	if (_networking && !_network_server) {
+	if ((_networking && !_network_server) || IsGamePlaybackWorld()) {
 		PerformanceMeasurer::SetInactive(PerformanceElement::GameScript);
 		return;
 	}
@@ -75,7 +76,7 @@
 	if (_game_mode == GameMode::Menu) return;
 
 	/* Clients shouldn't start GameScripts */
-	if (_networking && !_network_server) return;
+	if ((_networking && !_network_server) || IsGamePlaybackWorld()) return;
 
 	GameConfig *config = GameConfig::GetConfig(GameConfig::ScriptSettingSource::ForceCurrentGame);
 	GameInfo *info = config->GetInfo();
@@ -132,7 +133,7 @@
 	ScriptObjectRef counter(event);
 
 	/* Clients should ignore events */
-	if (_networking && !_network_server) {
+	if ((_networking && !_network_server) || IsGamePlaybackWorld()) {
 		return;
 	}
 

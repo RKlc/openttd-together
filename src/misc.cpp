@@ -8,6 +8,7 @@
 /** @file misc.cpp Misc functions that shouldn't be here. */
 
 #include "stdafx.h"
+#include "game_recording.h"
 #include "pbs_air.h"
 #include "blueprint.h"
 #include "passenger_journey.h"
@@ -116,6 +117,8 @@ void GenerateSavegameId()
 
 void InitializeGame(uint size_x, uint size_y, bool reset_date, bool reset_settings)
 {
+	EndGameRecording();
+
 	/* Make sure there isn't any window that can influence anything
 	 * related to the new game we're about to start/load. */
 	UnInitWindowSystem();

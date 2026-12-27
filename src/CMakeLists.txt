@@ -517,6 +517,8 @@ add_files(
     scope_info.h
     screenshot_type.h
     screenshot_pcx.cpp
+    game_recording.cpp
+    game_recording.h
     session_log.cpp
     session_log.h
     session_stats.h

@@ -731,6 +731,7 @@ SettingsContainer &GetSettingsTree()
 				save->Add(new SettingEntry("gui.autosave_realtime"));
 				save->Add(new SettingEntry("gui.autosave_on_network_disconnect"));
 				save->Add(new SettingEntry("gui.savegame_overwrite_confirm"));
+				save->Add(new SettingEntry("gui.record_game"));
 			}
 
 			SettingsPage *viewports = interface->Add(new SettingsPage(STR_CONFIG_SETTING_INTERFACE_VIEWPORTS));

@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "core/string_consumer.hpp"
 #include "session_log.h"
+#include "game_recording.h"
 #include "console_func.h"
 #include "core/math_func.hpp"
 #include "debug.h"
@@ -389,7 +390,7 @@ void DumpDesyncMsgLog(format_target &buffer)
 
 void LogDesyncMsg(std::string msg)
 {
-	if (_networking && !_network_server) {
+	if (_networking && !_network_server && !IsGamePlaybackWorld()) { // A recording has no host that could be told.
 		NetworkClientSendDesyncMsg(msg);
 	}
 	_desync_msg_log.LogMsg(DesyncMsgLogEntry(std::move(msg)));

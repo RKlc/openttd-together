@@ -8,6 +8,7 @@
 /** @file afterload.cpp Code updating data after game load. */
 
 #include "../stdafx.h"
+#include "../game_recording.h"
 #include "../pbs_air.h"
 #include "../cargopacket.h"
 #include "../order_base.h"
@@ -5321,6 +5322,7 @@ void ReloadNewGRFData()
 {
 	RegisterGameEvents(GEF_RELOAD_NEWGRF);
 	AppendSpecialEventsLogEntry("NewGRF reload");
+	RestartGameRecording();
 
 	RailTypeLabel rail_type_label_map[RAILTYPE_END];
 	for (RailType rt : EnumRange(RAILTYPE_END)) {

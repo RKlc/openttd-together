@@ -3324,6 +3324,8 @@ STR_CONFIG_SETTING_DISTRIBUTION_PAX_HELPTEXT                    :"Symmetric" mea
 ##override off
 
 ##after STR_CONFIG_SETTING_SOFT_LIMIT_DISABLED
+STR_CONFIG_SETTING_RECORD_GAME                                  :Record the game for finding faults: {STRING2}
+STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Saves the game and then writes down every step of all players, so that a fault can be found by playing the same game again. Switch it on at any time; in a network game best at the host. It takes no noticeable speed, but a moment for saving at the start. The last two recordings are kept, and SEND-LOG packs them. Chat, passwords and addresses are not in them
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Open windows where they were left: {STRING2}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :The map, the tools, the lists and all other windows that exist only once open where you left them. The orders and the details of a vehicle open below its window, and both can be open at the same time. Turned off, all windows open in their usual places, and those that you chose are forgotten
 ##end-after

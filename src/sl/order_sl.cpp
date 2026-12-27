@@ -710,7 +710,7 @@ void Save_BKOR()
 	/* We only save this when we're a network server
 	 * as we want this information on our clients. For
 	 * normal games this information isn't needed. */
-	if (!_networking || !_network_server) return;
+	if (!IsNetworkServerSave() && (!_networking || !_network_server)) return;
 
 	for (OrderBackup *ob : OrderBackup::Iterate()) {
 		SlSetArrayIndex(ob->index);

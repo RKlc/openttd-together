@@ -8,6 +8,7 @@
 /** @file ai_core.cpp Implementation of AI. */
 
 #include "../stdafx.h"
+#include "../game_recording.h"
 #include "../core/backup_type.hpp"
 #include "../core/bitmath_func.hpp"
 #include "../company_base.h"
@@ -40,7 +41,7 @@
 	assert(Company::IsValidID(company));
 
 	/* Clients shouldn't start AIs */
-	if (_networking && !_network_server) return;
+	if ((_networking && !_network_server) || IsGamePlaybackWorld()) return;
 
 	AutoRestoreBackup cur_company(_current_company, company);
 	Company *c = Company::Get(company);
@@ -84,6 +85,7 @@ static constexpr PerformanceElement GetAIPerformanceElement(CompanyID company)
 /* static */ void AI::GameLoop()
 {
 	/* If we are in networking, only servers run this function, and that only if it is allowed */
+	if (IsGamePlaybackWorld()) return; // No script was started for a world from a recording.
 	if (_networking && (!_network_server || !_settings_game.ai.ai_in_multiplayer)) return;
 
 	/* The speed with which AIs go, is limited by the 'competitor_speed' */
@@ -115,7 +117,7 @@ static constexpr PerformanceElement GetAIPerformanceElement(CompanyID company)
 
 /* static */ void AI::Stop(CompanyID company)
 {
-	if (_networking && !_network_server) return;
+	if ((_networking && !_network_server) || IsGamePlaybackWorld()) return;
 	PerformanceMeasurer::SetInactive(GetAIPerformanceElement(company));
 
 	AutoRestoreBackup cur_company(_current_company, company);
@@ -233,7 +235,7 @@ static constexpr PerformanceElement GetAIPerformanceElement(CompanyID company)
 	ScriptObjectRef counter(event);
 
 	/* Clients should ignore events */
-	if (_networking && !_network_server) {
+	if ((_networking && !_network_server) || IsGamePlaybackWorld()) {
 		return;
 	}
 
@@ -252,7 +254,7 @@ static constexpr PerformanceElement GetAIPerformanceElement(CompanyID company)
 	ScriptObjectRef counter(event);
 
 	/* Clients should ignore events */
-	if (_networking && !_network_server) {
+	if ((_networking && !_network_server) || IsGamePlaybackWorld()) {
 		return;
 	}
 

@@ -35,6 +35,19 @@ try {
         }
     }
 
+    # the recordings of the game, if the player has switched them on: the newest one, and the one before it, for after a crash the game has often been started once more
+    foreach ($name in 'recording', 'recording-second', 'recording-1') {
+        foreach ($file in @('start.sav', 'steps.log')) {
+            $path = Join-Path (Join-Path $game $name) $file; if (-not (Test-Path -LiteralPath $path)) { continue }
+            try {
+                [void](New-Item -ItemType Directory -Force -Path (Join-Path $box $name))
+                $in = New-Object IO.FileStream ($path, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+                $out = [IO.File]::Create((Join-Path (Join-Path $box $name) $file)); $in.CopyTo($out); $out.Close(); $in.Close(); $taken++
+                $about_ = Get-Item -LiteralPath $path; Write-Host ('   {0,-46} {1,9:N0} KB   {2:yyyy-MM-dd HH:mm}' -f ($name + '\' + $file), ($about_.Length / 1KB), $about_.LastWriteTime)
+            } catch { Write-Host ('   ' + $name + '\' + $file + ' could not be read: ' + $_.Exception.Message) }
+        }
+    }
+
     # what kind of computer it is
     $about = New-Object Collections.Generic.List[string]
     $about.Add('OpenTTD Together, log of ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')); $about.Add('PowerShell ' + $PSVersionTable.PSVersion)
