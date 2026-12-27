@@ -510,16 +510,6 @@ void DrawRoadPortalMouth(TileInfo *ti, DiagDirection dir, [[maybe_unused]] uint8
 	AddSortableSpriteToDraw(image + 1, PAL_NONE, *ti, roof_bounds[to_underlying(dir)]);
 }
 
-/** A bridge too low over the mouth, or with supports across its opening, blocks the road. */
-static bool HasRoadPortalBridgeClearance(TileIndex tile, DiagDirection uphill)
-{
-	if (!IsBridgeAbove(tile)) return true;
-	const auto bridge = GetBridgeAboveInfo(tile);
-	if (bridge.height <= GetTileMaxZ(tile)) return false;
-	const auto road_ends = DiagDirToAxis(uphill) == Axis::X ? BPPF_EDGE_NE | BPPF_EDGE_SW : BPPF_EDGE_NW | BPPF_EDGE_SE;
-	return (GetBridgeTilePillarFlags(tile, bridge) & road_ends) == 0;
-}
-
 /** Test each vehicle part against the road record, not just the selected cut plane of a ramp. */
 static CommandCost EnsureNoVehicleOnBuriedRoad(const BuriedRoad &road)
 {
@@ -949,6 +939,39 @@ CommandCost CmdBuildLongBuriedRoad(DoCommandFlags flags, TileIndex end, TileInde
 	return had_success ? cost : last_error;
 }
 
+/** Demolishing a mouth leaves the road that was laid up to it, on the tile of the mouth itself. A new mouth is joined to this road. */
+static CommandCost CheckRoadBelowMouth(TileIndex tile, RoadType rt)
+{
+	const int floor = GetTileZ(tile);
+	if (FindBuriedTile(floor, tile) != _buried_tracks.end()) return CommandCost(STR_ERROR_UNDERGROUND_NO_CROSSING);
+	const auto left = FindBuriedRoadTile(floor, tile);
+	if (left == _buried_roads.end()) return CommandCost();
+	const BuriedRoad &road = left->second;
+	if (auto owner = CheckOwnership(static_cast<Owner>(road.owner)); owner.Failed()) return owner;
+	if (road.level != floor || road.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY);
+	const RoadType left_type = static_cast<RoadType>(road.roadtype);
+	if (!HasPowerOnRoad(rt, left_type) && !HasPowerOnRoad(left_type, rt)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
+	return CommandCost();
+}
+
+/** Open a mouth on a slope of the surface. */
+static CommandCost OpenRoadMouth(DoCommandFlags flags, TileIndex tile, RoadType rt)
+{
+	if (auto site = CheckUndergroundMouthSite(tile); site.Failed()) return site;
+	if (auto below = CheckRoadBelowMouth(tile, rt); below.Failed()) return below;
+	auto cost = Command<Commands::LandscapeClear>::Do(flags, tile);
+	if (cost.Failed()) return cost;
+	if (flags.Test(DoCommandFlag::Execute)) {
+		BuildObject(OBJECT_OWNED_LAND, tile, _current_company);
+		_unfinished_road_portals.emplace(tile, static_cast<uint8_t>(rt));
+		RecordBlueprintUndoPortal(tile, INT16_MIN);
+		MarkTileDirtyByTile(tile);
+		NotifyBuriedRoadLayoutChange();
+	}
+	cost.AddCost(_price[Price::BuildTunnel] + RoadBuildCost(rt));
+	return cost;
+}
+
 /** Open a mouth on the surface, or turn an existing buried tile into one. */
 CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t type, int16_t level)
 {
@@ -992,22 +1015,7 @@ CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8
 		return cost;
 	}
 
-	/* The mouth must be an inclined, clear slope, clear of tunnels and bridges, and must not replace a rail portal. */
-	const DiagDirection uphill = GetRoadPortalDirection(tile);
-	if (uphill == DiagDirection::Invalid || HasTileWaterGround(tile) || _unfinished_road_portals.contains(tile) ||
-			_unfinished_portals.contains(tile) || IsTileType(tile, TileType::TunnelBridge) ||
-			IsTunnelInWay(tile, GetTileZ(tile)) || !HasRoadPortalBridgeClearance(tile, uphill)) return CommandCost(STR_ERROR_UNDERGROUND_PORTALS);
-	auto clear = Command<Commands::LandscapeClear>::Do(flags, tile);
-	if (clear.Failed()) return clear;
-	if (flags.Test(DoCommandFlag::Execute)) {
-		BuildObject(OBJECT_OWNED_LAND, tile, _current_company);
-		_unfinished_road_portals.emplace(tile, static_cast<uint8_t>(rt));
-		RecordBlueprintUndoPortal(tile, INT16_MIN);
-		MarkTileDirtyByTile(tile);
-		NotifyBuriedRoadLayoutChange();
-	}
-	clear.AddCost(_price[Price::BuildTunnel] + RoadBuildCost(rt));
-	return clear;
+	return OpenRoadMouth(flags, tile, rt);
 }
 
 /** Forget the stop record of a buried tile; the road underneath stays. */

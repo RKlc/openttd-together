@@ -11,6 +11,7 @@
 #include "rail_type.h"
 #include "track_type.h"
 #include "tunnel_base.h"
+#include "command_type_fwd_declare.h"
 
 /** Both portals face along the longer axis. Bends share the same midpoint in either direction. */
 struct UndergroundAlignment {
@@ -192,6 +193,7 @@ TileIndex FindLaidTunnelAt(TileIndex tile, int level);
 void NotifyBuriedTrackLayoutChange();
 void ChangeOwnerOfBuriedRail(Owner old_owner, Owner new_owner);
 void MigrateLegacyRailTunnels(bool during_load = true);
+class CommandCost CheckUndergroundMouthSite(TileIndex tile);
 void RemoveUnfinishedPortal(TileIndex tile);
 struct TileInfo;
 void DrawUnfinishedPortal(TileInfo *ti, uint32_t label);

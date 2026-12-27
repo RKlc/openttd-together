@@ -894,7 +894,7 @@ struct BuildRoadToolbarWindow : Window {
 					Command<Commands::BuildTunnel>::Post(STR_ERROR_CAN_T_BUILD_TUNNEL_HERE, CommandCallback::BuildRoadTunnel,
 							tile, TransportType::Road, _cur_roadtype);
 				} else {
-					Command<Commands::RoadUndergroundPortal>::Post(STR_ERROR_UNDERGROUND_PORTALS, CommandCallback::BuildRoadUndergroundPortal,
+					Command<Commands::RoadUndergroundPortal>::Post(STR_ERROR_CAN_T_BUILD_TUNNEL_HERE, CommandCallback::BuildRoadUndergroundPortal,
 							tile, static_cast<uint8_t>(_cur_roadtype), static_cast<int16_t>(_underground_rail_view ? _rail_slice_level : INT16_MIN));
 				}
 				break;
