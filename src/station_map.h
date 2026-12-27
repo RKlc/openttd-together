@@ -625,10 +625,23 @@ inline void SetDiagonalRailStationTracks(TileIndex t, TrackBits tracks, TrackBit
 }
 
 /**
+ * Do two kinds of track belong to one platform?
+ * It is enough that one of them knows the other: a train of that one stands on both. A graphics set may have such a pair,
+ * and then the platform has to be the same one from either end. Otherwise only a part of it is booked, or none of it is freed.
+ * @param a The kind of track of one piece.
+ * @param b The kind of track of the other piece.
+ * @return Whether they do.
+ */
+inline bool AreRailTypesOfOnePlatform(RailType a, RailType b)
+{
+	return IsCompatibleRail(a, b) || IsCompatibleRail(b, a);
+}
+
+/**
  * Check if a tile is a valid continuation to a railstation tile.
  * The tile \a test_tile is a valid continuation to \a station_tile, if all of the following are true:
  * \li \a test_tile is a rail station tile
- * \li the railtype of \a test_tile is compatible with the railtype of \a station_tile
+ * \li the railtype of one of them is compatible with the railtype of the other (@see AreRailTypesOfOnePlatform)
  * \li the tracks on \a test_tile and \a station_tile are in the same direction
  * \li both tiles belong to the same station
  * \li \a test_tile is not blocked (@see IsStationTileBlocked)
@@ -642,7 +655,7 @@ inline bool IsCompatibleTrainStationTile(TileIndex test_tile, TileIndex station_
 	dbg_assert_tile(IsRailStationTile(station_tile), station_tile);
 	return IsRailStationTile(test_tile) && !IsDiagonalRailStationTile(test_tile) &&
 			!IsDiagonalRailStationTile(station_tile) && !IsStationTileBlocked(test_tile) &&
-			IsCompatibleRail(GetRailType(test_tile), GetRailType(station_tile)) &&
+			AreRailTypesOfOnePlatform(GetRailType(test_tile), GetRailType(station_tile)) &&
 			GetRailStationAxis(test_tile) == GetRailStationAxis(station_tile) &&
 			GetStationIndex(test_tile) == GetStationIndex(station_tile);
 }
@@ -672,7 +685,7 @@ struct RailPlatformPosition {
 	{
 		return this->IsPlatform() && IsRailStationTile(this->tile) && origin.IsPlatform() &&
 				GetStationIndex(this->tile) == GetStationIndex(origin.tile) &&
-				IsCompatibleRail(GetTileRailTypeByTrack(this->tile, this->GetTrack()), GetTileRailTypeByTrack(origin.tile, origin.GetTrack()));
+				AreRailTypesOfOnePlatform(GetTileRailTypeByTrack(this->tile, this->GetTrack()), GetTileRailTypeByTrack(origin.tile, origin.GetTrack()));
 	}
 
 	uint CountAhead() const
