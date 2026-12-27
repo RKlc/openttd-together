@@ -2371,6 +2371,18 @@ static void FormatString(StringBuilder builder, std::string_view str_arg, String
 							string_id = _extra_station_names[st->extra_name_index].str;
 						}
 
+						if (string_id != st->string_id) {
+							/* The text of a graphics set takes the name of the town. Some of these texts have room for a second name, and the number of the
+							 * station would be taken for that: any text of the game, or "(undefined string)". If nothing more than the town is left, it is no name. */
+							const std::string set_text = GetString(string_id, STR_TOWN_NAME, st->town->index, STR_EMPTY);
+							const std::string_view given = StrTrimView(set_text, " ");
+							if (!given.empty() && given != GetString(STR_TOWN_NAME, st->town->index)) {
+								builder += given;
+								break;
+							}
+							string_id = st->string_id;
+						}
+
 						auto tmp_params = MakeParameters(STR_TOWN_NAME, st->town->index, st->index);
 						GetStringWithArgs(builder, string_id, tmp_params);
 					}
