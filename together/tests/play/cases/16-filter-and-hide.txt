@@ -12,15 +12,6 @@ press "New Vehicles"
 press "Show only some of the vehicles" 1st in "Concrete"
 expect window "Filter: Locomotives and Power Cars"
 expect button "Clear" disabled in "Filter: Locomotives"
-# A number that is typed takes the place of the old one, it does not follow it
-press "The least that is shown" 1st in "Filter: Locomotives"
-expect window "Speed: at least"
-type "137"
-press "OK" in "Speed: at least"
-expect text "137" within 2
-expect button "Filter: 0 of" missing in "Concrete"
-press "Clear" in "Filter: Locomotives"
-expect button "Clear" disabled in "Filter: Locomotives" within 2
 press "Electric" in "Filter: Locomotives"
 expect text "110 (ČSD/ČD)" within 2
 look electric
@@ -39,6 +30,15 @@ player 2: expect button "Hide these" enabled in "Filter: Locomotives" within 4
 expect button "Hide these" enabled in "Filter: Locomotives" within 4
 press "Clear" in "Filter: Locomotives"
 expect button "Clear" disabled in "Filter: Locomotives"
+# A number that is typed takes the place of the old one, it does not follow it
+press "The least that is shown" 1st in "Filter: Locomotives"
+expect window "Speed: at least"
+type "137"
+press "OK" in "Speed: at least"
+expect text "137" within 2
+expect button "Filter: 0 of" missing in "Concrete"
+press "Clear" in "Filter: Locomotives"
+expect button "Clear" disabled in "Filter: Locomotives" within 2
 press "OK" in "Filter: Locomotives"
 expect no window "Filter: Locomotives"
 # How much is told: three words, and the choice stays for the next window

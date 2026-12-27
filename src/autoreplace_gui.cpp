@@ -546,6 +546,12 @@ public:
 			if (needed_height != this->details_height) { // Details window are not high enough, enlarge them.
 				this->details_height = needed_height;
 				this->ReInit();
+				/* The buttons at the lower edge must not leave the screen. */
+				if (const int new_top = std::max(GetMainViewTop(), GetMainViewBottom() - this->height); new_top < this->top) {
+					this->SetDirtyAsBlocks();
+					this->top = new_top;
+					this->SetDirtyAsBlocks();
+				}
 				return;
 			}
 		}
