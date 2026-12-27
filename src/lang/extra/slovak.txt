@@ -843,7 +843,7 @@ STR_ORDER_CARGO_TYPE_LOAD                                       :{SPACE}(Nalož 
 STR_ORDER_UNLOAD_CARGO_TYPE_LOAD                                :{SPACE}(Vylož všetko a nalož podľa druhu)
 STR_ORDER_TRANSFER_CARGO_TYPE_LOAD                              :{SPACE}(Prelož a nalož podľa druhu)
 STR_ORDER_NO_UNLOAD_CARGO_TYPE_LOAD                             :{SPACE}(Nevykladaj a nalož podľa druhu)
-STR_ORDER_CARGO_TYPE_UNLOAD                                     :{SPACE}(Vylož podľa druhu nákladu)
+STR_ORDER_CARGO_TYPE_UNLOAD                                     :{SPACE}(Vylož podľa druhu a zober náklad)
 STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD                           :{SPACE}(Vylož podľa druhu a čakaj na plné naloženie)
 STR_ORDER_CARGO_TYPE_UNLOAD_FULL_LOAD_ANY                       :{SPACE}(Vylož podľa druhu a čakaj na plné naloženie čohokoľvek)
 STR_ORDER_CARGO_TYPE_UNLOAD_NO_LOAD                             :{SPACE}(Vylož podľa druhu a nechaj prázdne)
