@@ -1451,7 +1451,7 @@ STR_CONFIG_SETTING_RESET_ALL                                    :Resetovať vše
 STR_CONFIG_SETTING_NO_EXPLANATION_AVAILABLE_HELPTEXT            :(nie je dostupné vysvetlenie)
 STR_CONFIG_SETTING_VALUE                                        :{PUSH_COLOUR}{ORANGE}{STRING}{POP_COLOUR}
 STR_CONFIG_SETTING_DEFAULT_VALUE                                :{LTBLUE}Predvolená hodnota: {ORANGE}{STRING}
-STR_CONFIG_SETTING_TYPE                                         :{LTBLUE}Nastavenie typu: {ORANGE}{STRING}
+STR_CONFIG_SETTING_TYPE                                         :{LTBLUE}Typ nastavenia: {ORANGE}{STRING}
 STR_CONFIG_SETTING_TYPE_CLIENT                                  :Nastavenie klienta (neukladané v uložených hrách; ovplyvní všetky hry)
 STR_CONFIG_SETTING_TYPE_GAME_MENU                               :Nastavenie hry (ukladané v uložených hrách; ovplyvní iba nové hry)
 STR_CONFIG_SETTING_TYPE_GAME_INGAME                             :Nastavenie hry (ukladané v uložených hrách; ovplyvní iba aktuálnu hru)
@@ -1479,9 +1479,9 @@ STR_CONFIG_SETTING_TYPE_DROPDOWN_COMPANY_INGAME                 :Nastavenia spol
 
 STR_CONFIG_SETTINGS_NONE                                        :{WHITE}- Žiadne -
 ###length 3
-STR_CONFIG_SETTING_CATEGORY_HIDES                               :Zobrazenie všetkých výsledkov vyhľadávania nastavením{}{SILVER}kategórie {BLACK}na {WHITE}{STRING}
-STR_CONFIG_SETTING_TYPE_HIDES                                   :Zobrazenie všetkých výsledkov vyhľadávania nastavením{}{SILVER}typu {BLACK}na {WHITE}Všetky typy nastavenia
-STR_CONFIG_SETTING_CATEGORY_AND_TYPE_HIDES                      :Zobrazenie všetkých výsledkov vyhľadávania nastavením{}{SILVER}kategórie {BLACK}na {WHITE}{STRING} {BLACK}a {SILVER}typu {BLACK}na {WHITE}Všetky typy nastavenia
+STR_CONFIG_SETTING_CATEGORY_HIDES                               :Všetky výsledky uvidíte, keď nastavíte{}{SILVER}Kategória {BLACK}na {WHITE}{STRING}
+STR_CONFIG_SETTING_TYPE_HIDES                                   :Všetky výsledky uvidíte, keď nastavíte{}{SILVER}Typ {BLACK}na {WHITE}Všetky typy nastavení
+STR_CONFIG_SETTING_CATEGORY_AND_TYPE_HIDES                      :Všetky výsledky uvidíte, keď nastavíte{}{SILVER}Kategória {BLACK}na {WHITE}{STRING} {BLACK}a {SILVER}Typ {BLACK}na {WHITE}Všetky typy nastavení
 
 ###length 3
 STR_CONFIG_SETTING_OFF                                          :Nie

@@ -770,6 +770,11 @@ struct GameOptionsWindow : Window {
 					DrawString(tr, str);
 					tr.top += GetCharacterHeight(FontSize::Normal);
 
+					/* The lowest category of the drop-down above that shows this setting. */
+					const RestrictionMode category = (sd->cat & SC_BASIC_LIST) != 0 ? RM_BASIC : (sd->cat & SC_ADVANCED_LIST) != 0 ? RM_ADVANCED : RM_ALL;
+					DrawString(tr, GetString(STR_CONFIG_SETTING_IN_CATEGORY, STR_CONFIG_SETTING_RESTRICT_CATEGORY, _game_settings_restrict_dropdown[category]));
+					tr.top += GetCharacterHeight(FontSize::Normal);
+
 					if (sd->guiproc != nullptr) {
 						SettingOnGuiCtrlData data;
 						data.type = SOGCT_GUI_WARNING_TEXT;
@@ -937,7 +942,7 @@ struct GameOptionsWindow : Window {
 				for (const auto &setting_type : setting_types) {
 					size.width = std::max(size.width, GetStringBoundingBox(GetString(STR_CONFIG_SETTING_TYPE, setting_type)).width + padding.width);
 				}
-				size.height = 2 * GetCharacterHeight(FontSize::Normal);
+				size.height = 3 * GetCharacterHeight(FontSize::Normal);
 				break;
 			}
 

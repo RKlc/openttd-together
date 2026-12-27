@@ -2667,6 +2667,7 @@ STR_CONFIG_SETTING_CITY_IN_LABEL_HELPTEXT                       :Display if a to
 STR_CONFIG_SETTING_CYCLE_SIGNAL_PBS                             :Path signals only
 
 STR_CONFIG_SETTING_RESTRICT_PATCH                               :Non-standard settings which are not in vanilla OpenTTD
+STR_CONFIG_SETTING_IN_CATEGORY                                  :{LTBLUE}{STRING} {ORANGE}{STRING}
 
 ###length 6
 STR_VIEWPORT_TOWN_COLOUR                                        :{1:COLOUR}{0:TOWN}
