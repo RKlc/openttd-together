@@ -1,0 +1,35 @@
+# Undo in a network game, by the player who has joined: three steps from the history are one label, and Z twice in a row takes back two steps.
+start --players 2 --save meadow.sav
+player 2: press "Build road"
+player 2: choose "2. class road - city (55"
+player 2: press "Build road section using the Autoroad mode"
+player 2: drag 40 40 44 40
+player 2: drag 40 44 43 44
+player 2: drag 40 48 42 48
+player 2: close "2. class road"
+player 2: expect no error
+player 2: press "Show the undo toolbar"
+player 2: press "Show the undo history"
+player 2: row "5 pieces of road" in "Undo history"
+player 2: row "4 pieces of road" in "Undo history" ctrl
+player 2: row "3 pieces of road" in "Undo history" ctrl
+player 2: look three-chosen
+player 2: press "Undo selected"
+player 2: expect label "Undone: 3 steps" within 4
+player 2: look three-undone
+player 2: expect no error
+expect everybody in sync
+player 2: press "Build road"
+player 2: choose "2. class road - city (55"
+player 2: press "Build road section using the Autoroad mode"
+player 2: drag 40 40 44 40
+player 2: drag 40 44 43 44
+player 2: close "2. class road"
+player 2: wait 3
+player 2: away
+player 2: key z
+player 2: key z
+player 2: expect label "Undone" within 4
+player 2: wait 1
+player 2: look twice
+expect everybody in sync
