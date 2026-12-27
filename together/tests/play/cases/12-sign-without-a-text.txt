@@ -14,6 +14,26 @@ type "Here"
 press "OK"
 expect no window "Edit sign"
 look signs
+# While its window is open the new sign can be taken away in another way: with Ctrl, or by the other player. Then the window goes
+press "Landscaping"
+press "Place sign"
+click 44 40
+expect window "Edit sign"
+click 44 40 ctrl
+expect no window "Edit sign" within 3
+expect no error
+press "Landscaping"
+press "Place sign"
+click 46 40
+expect window "Edit sign"
+player 2: goto 46 40
+player 2: click 46 40
+player 2: expect window "Edit sign" within 3
+player 2: press "Delete"
+player 2: expect no error
+expect no window "Edit sign" within 5
+expect no error
+expect everybody in sync
 # The list of signs counts them, and it is the same for both
 player 2: press "Open map"
 player 2: choose "Sign list"
@@ -24,4 +44,13 @@ choose "Sign list"
 expect window "Sign List - 1 Sign"
 expect text "Here"
 expect no error
+expect everybody in sync
+# A spectator may not take it away, and hears no complaint
+player 2: press "Landscaping"
+player 2: press "Place sign"
+player 2: click 48 40
+player 2: expect window "Edit sign"
+player 2: con join 255
+player 2: expect no window "Edit sign" within 5
+player 2: expect no error
 expect everybody in sync

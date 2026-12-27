@@ -446,7 +446,10 @@ struct SignWindow : Window, SignList {
 		const SignID sign = std::exchange(this->new_sign, SignID::Invalid()); // When the sign goes, it closes this window, if it still shows it.
 		if (sign == SignID::Invalid() || !Sign::IsValidID(sign)) return;
 		if (_switch_mode != SwitchMode::None || _exit_game) return; // The whole world goes.
-		RenameSign(sign, {}, Colours::Invalid);
+		if (_game_mode != GameMode::Editor && !Company::IsValidID(_local_company)) return; // A spectator may not take it away.
+
+		/* Another command can have closed this window, for example the end of the company. This one waits for it. */
+		EnqueueDoCommandP<Commands::RenameSign>({}, CmdPayload<Commands::RenameSign>::Make(sign, std::string{}, Colours::Invalid), (StringID)0);
 	}
 
 	void UpdateSignEditWindow(const Sign *si)
@@ -694,5 +697,7 @@ void DeleteRenameSignWindow(SignID sign)
 {
 	SignWindow *w = dynamic_cast<SignWindow *>(FindWindowById(WindowClass::QueryString, QueryStringWindowNumber::Sign));
 
-	if (w != nullptr && w->cur_sign == sign) w->Close();
+	if (w == nullptr) return;
+	if (w->new_sign == sign) w->new_sign = SignID::Invalid(); // It is being taken away already.
+	if (w->cur_sign == sign) w->Close();
 }
