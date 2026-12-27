@@ -41,7 +41,7 @@ class Player:
             m = re.match(r"\[(.+)\]\s*$", l)
             if m: cur = secs.setdefault(m.group(1), [])
             elif cur is not None and l.strip() and l.split("=")[0].strip() not in want.get([k for k in secs if secs[k] is cur][0], {}): cur.append(l)
-        secs.pop("newgrf-static", None); out = []
+        secs["newgrf-static"] = ["Airport_Parts.grf = "]; out = []      # as in the package: without it a turned airport has the coarse pictures of the original game
         for k, kv in want.items(): secs.setdefault(k, []).extend("%s = %s" % i for i in kv.items())      # a section must not come twice, the game would only read the last
         for k, lines in secs.items(): out += ["[%s]" % k, *lines]
         open(self.dir + "/openttd.cfg", "w").write("\n".join(out) + "\n")

@@ -8,6 +8,7 @@ start) alive && { echo "it runs already"; exit 0; }; W=${SIZE:-1920x1080}; H=${W
 	[ -f "$run/xpid" ] && kill "$(cat "$run/xpid")" 2>/dev/null; rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save" "$run/scripts"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; ln -sf $P/parts/Airport_Parts.grf "$run/newgrf/" 2>/dev/null
 	cp "${SAVE:-$prog/baseset/opntitle_together.dat}" "$run/save/world.sav"
 	sed -e '/^gui_scale *=/d' -e '/^language *=/d' -e "s/^\[misc\].*/&\ngui_scale = ${ZOOMGUI:--1}\nlanguage = ${LNG:-english}.lng/" -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
+	printf '\n[newgrf-static]\nAirport_Parts.grf = \n' >> "$run/openttd.cfg"      # as in the package: without it a turned airport has the coarse pictures of the original game
 	setsid nohup Xvfb :$S -screen 0 ${W}x${H}x24 +extension GLX -nolisten tcp > /dev/null 2>&1 & echo $! > "$run/xpid"; sleep 1
 	args=(-g "$run/save/world.sav"); [ "${MENU:-0}" = 1 ] && args=()
 	(cd "$run"; SDL_AUDIODRIVER=dummy setsid nohup "$prog/openttd" -c "$run/openttd.cfg" -x "${args[@]}" -r ${W}x${H} -v ${DRIVER:-sdl} -s null -m null -d misc=0,grf=0 > "$run/log" 2>&1 & echo $! > "$run/pid"); sleep ${WAIT:-3}
