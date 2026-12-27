@@ -28,6 +28,7 @@
 #include "rail_gui.h"
 #include "road_gui.h"
 #include "group_cmd.h"
+#include "purchase_info_gui.h"
 #include "dropdown_type.h"
 #include "dropdown_func.h"
 #include "3rdparty/cpp-btree/btree_set.h"
@@ -82,14 +83,12 @@ static const StringID _start_replace_dropdown[] = {
 /**
  * Window for the autoreplacing of vehicles.
  */
-class ReplaceVehicleWindow : public Window {
+class ReplaceVehicleWindow : public PurchaseInfoWindow {
 	std::array<EngineID, 2> sel_engine{};            ///< Selected engine left and right.
 	std::array<GUIEngineList, 2> engines{};          ///< Left and right list of engines.
 	bool replace_engines = true;                     ///< If \c true, engines are replaced, if \c false, wagons are replaced (only for trains).
 	bool reset_sel_engine = true;                    ///< Also reset #sel_engine while updating left and/or right and no valid engine selected.
 	GroupID sel_group = GroupID::Invalid();          ///< Group selected to replace.
-	int details_height = 0;                          ///< Minimal needed height of the details panels, in text lines (found so far).
-	VehicleType vehicle_type = VehicleType::Invalid; ///< Type of vehicle in this window.
 	uint8_t sort_criteria = 0;                       ///< Criteria of sorting vehicles.
 	bool descending_sort_order = false;              ///< Order of sorting vehicles.
 	bool show_hidden_engines = false;                ///< Whether to show the hidden engines.
@@ -271,14 +270,33 @@ class ReplaceVehicleWindow : public Window {
 		this->SetDirty();
 	}
 
+	/**
+	 * Give the lists all the room that the texts about the chosen vehicles do not need.
+	 * @return \c true if anything has changed.
+	 */
+	bool ShareRoomWithDetails()
+	{
+		int needed = 0;
+		std::array<bool, 2> in_sight{};
+		for (int side = 0; side < 2; side++) {
+			if (this->sel_engine[side] == EngineID::Invalid()) continue;
+			TestedEngineDetails te{};
+			te.FillDefaultCapacities(Engine::Get(this->sel_engine[side]));
+			in_sight[side] = IsInSight(this->engines[side], *this->vscroll[side], this->sel_engine[side]);
+			needed = std::max(needed, this->GetNeededHeight(side == 0 ? WID_RV_LEFT_DETAILS : WID_RV_RIGHT_DETAILS, this->sel_engine[side], te));
+		}
+		if (needed == 0 || !this->ShareRoom(needed)) return false;
+		for (int side = 0; side < 2; side++) KeepInSight(this->engines[side], *this->vscroll[side], this->sel_engine[side], in_sight[side]);
+		return true;
+	}
+
 public:
-	ReplaceVehicleWindow(WindowDesc &desc, VehicleType vehicletype, GroupID id_g) : Window(desc)
+	ReplaceVehicleWindow(WindowDesc &desc, VehicleType vehicletype, GroupID id_g) : PurchaseInfoWindow(desc, vehicletype, vehicletype <= VehicleType::Road ? 8 : 4)
 	{
 		this->invalidation_policy = WindowInvalidationPolicy::NoQueue;
-		this->vehicle_type = vehicletype;
 		this->engines[0].ForceRebuild();
 		this->engines[1].ForceRebuild();
-		this->details_height = ((vehicletype == VehicleType::Train) ? 10 : 9);
+		this->details_height = (vehicletype == VehicleType::Train ? 10 : 9) * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical();
 		this->sel_engine[0] = EngineID::Invalid();
 		this->sel_engine[1] = EngineID::Invalid();
 		this->show_hidden_engines = _engine_sort_show_hidden_engines[vehicletype];
@@ -307,11 +325,13 @@ public:
 		}
 
 		this->owner = _local_company;
+		this->FinishOpening();
 	}
 
 	void OnInit() override
 	{
 		this->badge_classes = GUIBadgeClasses(GetGrfSpecFeature(this->vehicle_type));
+		this->StartReinit();
 	}
 
 	/**
@@ -354,12 +374,16 @@ public:
 			case WID_RV_LEFT_MATRIX:
 			case WID_RV_RIGHT_MATRIX:
 				fill.height = resize.height = GetEngineListHeight((VehicleType)this->window_number);
-				size.height = (this->vehicle_type <= VehicleType::Road ? 8 : 4) * resize.height;
+				size.height = this->least_rows * resize.height;
 				break;
 
 			case WID_RV_LEFT_DETAILS:
 			case WID_RV_RIGHT_DETAILS:
-				size.height = GetCharacterHeight(FontSize::Normal) * this->details_height + padding.height;
+				size.height = this->details_height;
+				break;
+
+			case WID_RV_VIEW:
+				size = maxdim(size, GetViewButtonSize(padding));
 				break;
 
 			case WID_RV_TRAIN_WAGONREMOVE_TOGGLE: {
@@ -445,6 +469,9 @@ public:
 			case WID_RV_SORT_DROPDOWN:
 				return GetString(GetEngineSortNames(this->vehicle_type)[this->sort_criteria]);
 
+			case WID_RV_VIEW:
+				return GetViewButtonText();
+
 			case WID_RV_TRAIN_WAGONREMOVE_TOGGLE:
 				if (const Group *g = Group::GetIfValid(this->sel_group); g != nullptr) {
 					bool remove_wagon = g->flags.Test(GroupFlag::ReplaceWagonRemoval);
@@ -511,6 +538,7 @@ public:
 	void OnPaint() override
 	{
 		if (this->engines[0].NeedRebuild() || this->engines[1].NeedRebuild()) this->GenerateLists();
+		if (!this->IsShaded() && this->ShareRoomWithDetails()) return;
 
 		Company *c = Company::Get(_local_company);
 
@@ -527,33 +555,13 @@ public:
 
 		this->DrawWidgets();
 
-		if (!this->IsShaded()) {
-			int needed_height = this->details_height;
-			/* Draw details panels. */
-			for (int side = 0; side < 2; side++) {
-				if (this->sel_engine[side] != EngineID::Invalid()) {
-					/* Use default engine details without refitting */
-					const Engine *e = Engine::Get(this->sel_engine[side]);
-					TestedEngineDetails ted{};
-					ted.FillDefaultCapacities(e);
-
-					const Rect r = this->GetWidget<NWidgetBase>(side == 0 ? WID_RV_LEFT_DETAILS : WID_RV_RIGHT_DETAILS)->GetCurrentRect()
-							.Shrink(WidgetDimensions::scaled.frametext, WidgetDimensions::scaled.framerect);
-					int text_end = DrawVehiclePurchaseInfo(r.left, r.right, r.top, this->sel_engine[side], ted);
-					needed_height = std::max(needed_height, (text_end - r.top) / GetCharacterHeight(FontSize::Normal));
-				}
-			}
-			if (needed_height != this->details_height) { // Details window are not high enough, enlarge them.
-				this->details_height = needed_height;
-				this->ReInit();
-				/* The buttons at the lower edge must not leave the screen. */
-				if (const int new_top = std::max(GetMainViewTop(), GetMainViewBottom() - this->height); new_top < this->top) {
-					this->SetDirtyAsBlocks();
-					this->top = new_top;
-					this->SetDirtyAsBlocks();
-				}
-				return;
-			}
+		if (this->IsShaded()) return;
+		for (int side = 0; side < 2; side++) {
+			if (this->sel_engine[side] == EngineID::Invalid()) continue;
+			/* Use default engine details without refitting */
+			TestedEngineDetails te{};
+			te.FillDefaultCapacities(Engine::Get(this->sel_engine[side]));
+			this->DrawDetails(side == 0 ? WID_RV_LEFT_DETAILS : WID_RV_RIGHT_DETAILS, this->sel_engine[side], te);
 		}
 	}
 
@@ -577,6 +585,10 @@ public:
 
 			case WID_RV_SORT_DROPDOWN:
 				DisplayVehicleSortDropDown(this, static_cast<VehicleType>(this->window_number), this->sort_criteria, WID_RV_SORT_DROPDOWN);
+				break;
+
+			case WID_RV_VIEW:
+				this->ShowViewMenu(widget);
 				break;
 
 			case WID_RV_TRAIN_ENGINEWAGON_DROPDOWN: {
@@ -688,6 +700,10 @@ public:
 				}
 				break;
 
+			case WID_RV_VIEW:
+				ChooseView(index);
+				break;
+
 			case WID_RV_RAIL_TYPE_DROPDOWN: {
 				RailType temp = (RailType)index;
 				if (temp == this->sel_railtype) return; // we didn't select a new one. No need to change anything
@@ -734,6 +750,7 @@ public:
 	{
 		this->vscroll[0]->SetCapacityFromWidget(this, WID_RV_LEFT_MATRIX);
 		this->vscroll[1]->SetCapacityFromWidget(this, WID_RV_RIGHT_MATRIX);
+		this->FinishResize();
 	}
 
 	/**
@@ -783,7 +800,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_replace_rail_vehicle
 			EndContainer(),
 			NWidget(NWID_HORIZONTAL),
 				NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_SHOW_HIDDEN_ENGINES), SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN, STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), SetFill(1, 1), EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 1), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 			EndContainer(),
 		EndContainer(),
 	EndContainer(),
@@ -844,7 +861,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_replace_road_vehicle
 			EndContainer(),
 			NWidget(NWID_HORIZONTAL),
 				NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_SHOW_HIDDEN_ENGINES), SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN, STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), SetFill(1, 1), EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 1), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 			EndContainer(),
 		EndContainer(),
 	EndContainer(),
@@ -899,7 +916,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_replace_vehicle_widg
 			EndContainer(),
 			NWidget(NWID_HORIZONTAL),
 				NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_SHOW_HIDDEN_ENGINES), SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN, STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP),
-				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), SetFill(1, 1), EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 1), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 			EndContainer(),
 		EndContainer(),
 	EndContainer(),

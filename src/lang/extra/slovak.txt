@@ -617,7 +617,7 @@ STR_VEHICLE_STATUS_TRAIN_WAITING_TIMETABLE                      :{ORANGE}Čaká 
 STR_VEHICLE_STATUS_TRAIN_REVERSING                              :{ORANGE}Cúva, {VELOCITY}
 STR_VEHICLE_STATUS_TRAIN_MOVING_DEPOT                           :{ORANGE}Posun v depe
 
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Čo ukazujú okná na nákup vozidiel: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Čo ukazujú okná na nákup a výmenu vozidiel: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Základné ukáže, čo o vozidle vie samotná hra. Bežné ukáže aj krátke údaje, ktoré pridáva grafická sada, napríklad výrobcu. Úplné ukáže aj jej dlhé texty.
 STR_PURCHASE_VIEW_BASIC                                         :Základné
 STR_PURCHASE_VIEW_NORMAL                                        :Bežné

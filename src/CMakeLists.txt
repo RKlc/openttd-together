@@ -474,6 +474,8 @@ add_files(
     purchase_filter_gui.cpp
     purchase_info.cpp
     purchase_info.h
+    purchase_info_gui.cpp
+    purchase_info_gui.h
     querystring_gui.h
     rail.cpp
     rail.h

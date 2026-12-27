@@ -333,7 +333,7 @@ STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_HELPTEXT     :When enabled, t
 STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_DUAL_BUTTONS :Show separate button sets in train purchase window: {STRING2}
 STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_DUAL_BUTTONS_HELPTEXT:When enabled, the locomotive and wagon lists in the train purchase window each have their own set of buttons.
 
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :What windows for buying vehicles tell: {STRING2}
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :What windows for buying and replacing vehicles tell: {STRING2}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basic shows what the game itself knows about a vehicle. Normal also shows the short facts that a graphics set adds, such as the manufacturer. Full also shows its long texts.
 STR_PURCHASE_VIEW_BASIC                                         :Basic
 STR_PURCHASE_VIEW_NORMAL                                        :Normal

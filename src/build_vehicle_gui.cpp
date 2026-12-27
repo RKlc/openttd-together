@@ -28,6 +28,7 @@
 #include "strings_func.h"
 #include "light_look.h"
 #include "purchase_filter.h"
+#include "purchase_info_gui.h"
 #include "toolbar_icons.h"
 #include "window_func.h"
 #include "date_func.h"
@@ -1004,13 +1005,13 @@ static std::optional<std::string> GetNewGRFAdditionalText(EngineID engine)
  * @param y      Top border of text bounding box
  * @param bottom Bottom border of the room for the text
  * @param engine Engine to query the additional purchase information for
- * @param view How much of the text is told, or nothing for the text as it is
+ * @param view How much of the text is told
  * @return       Bottom border of text bounding box
  */
-static uint ShowAdditionalText(int left, int right, int y, int bottom, EngineID engine, std::optional<PurchaseView> view)
+static uint ShowAdditionalText(int left, int right, int y, int bottom, EngineID engine, PurchaseView view)
 {
 	auto text = GetNewGRFAdditionalText(engine);
-	if (text && view.has_value()) text = *view == PurchaseView::Normal ? GetShortFacts(*text) : std::string{TrimEmptyLines(*text)};
+	if (text) text = view == PurchaseView::Normal ? GetShortFacts(*text) : std::string{TrimEmptyLines(*text)};
 	if (!text || text->empty()) return y;
 	return DrawStringMultiLine(left, right, y, bottom, *text, TextColour::Black);
 }
@@ -1039,11 +1040,11 @@ void TestedEngineDetails::FillDefaultCapacities(const Engine *e)
  * @param left,right,y location where to draw the info
  * @param engine_number the engine of which to draw the info of
  * @param te Extra information about refits and capacities.
- * @param view How much is told in a window in which vehicles are bought. Without it everything is.
+ * @param view How much is told.
  * @param bottom Where the room for the text ends.
  * @return y after drawing all the text
  */
-int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te, std::optional<PurchaseView> view, int bottom)
+int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te, PurchaseView view, int bottom)
 {
 	const Engine *e = Engine::Get(engine_number);
 	CalTime::YearMonthDay ymd = CalTime::ConvertDateToYMD(e->intro_date);
@@ -1492,24 +1493,12 @@ enum BuildVehicleHotkeys : int32_t {
 	BVHK_FOCUS_FILTER_BOX, ///< Focus the edit box for editing the filter string
 };
 
-/** The names of the settings for how much is told about a vehicle. */
-static constexpr StringID _purchase_views[] = {STR_PURCHASE_VIEW_BASIC, STR_PURCHASE_VIEW_NORMAL, STR_PURCHASE_VIEW_FULL};
-static_assert(std::size(_purchase_views) == to_underlying(PurchaseView::End));
-
-struct BuildVehicleWindowBase : Window, PurchaseFilterOwner {
-	static constexpr int LEAST_ROWS = 6; ///< So many vehicles are always seen in a list, however long the text below it is.
-
-	VehicleType vehicle_type = VehicleType::Invalid;   ///< Type of vehicles shown in the window.
+struct BuildVehicleWindowBase : PurchaseInfoWindow, PurchaseFilterOwner {
 	TileIndex tile = INVALID_TILE;            ///< Original tile.
 	bool virtual_train_mode = false;          ///< Are we building a virtual train?
 	Train **virtual_train_out = nullptr;      ///< Virtual train ptr
 	bool listview_mode = false;               ///< If set, only display the available vehicles and do not show a 'build' button.
 
-	int details_height = 0;                   ///< Height of the details panels.
-	int chosen_height = 0;                    ///< The height that the player gave the window. It is only higher while a text needs it.
-	int chosen_scale = 0;                     ///< The size of the interface at that time.
-	std::optional<std::pair<int, int>> moved; ///< Where the upper edge was before the window had to move up to grow, and where it went.
-	bool reinitialising = false;              ///< The size of the window changes, but not by the player.
 	EngineID clicked_engine = EngineID::Invalid(); ///< The vehicle that was clicked last. A double click is meant for it, even if another one has come below the mouse.
 
 	DepotID workshop = DepotID::Invalid();
@@ -1527,9 +1516,8 @@ struct BuildVehicleWindowBase : Window, PurchaseFilterOwner {
 		if (this->workshop != DepotID::Invalid() && this->Workshop() == nullptr) this->Close();
 	}
 
-	BuildVehicleWindowBase(WindowDesc &desc, TileIndex tile, VehicleType type, Train **virtual_train_out, const Depot *depot) : Window(desc)
+	BuildVehicleWindowBase(WindowDesc &desc, TileIndex tile, VehicleType type, Train **virtual_train_out, const Depot *depot) : PurchaseInfoWindow(desc, type, 6)
 	{
-		this->vehicle_type = type;
 		this->tile = tile;
 		this->window_number = tile == INVALID_TILE ? (uint)type : tile.base();
 		if (depot != nullptr) {
@@ -1610,179 +1598,6 @@ struct BuildVehicleWindowBase : Window, PurchaseFilterOwner {
 	{
 		Dimension size = GetStringBoundingBox(GetString(STR_PURCHASE_FILTER_BUTTON_ACTIVE, GetParamMaxDigits(3), GetParamMaxDigits(3)));
 		return {size.width + padding.width, size.height + padding.height};
-	}
-
-	/**
-	 * Get the size of the button for how much is told.
-	 * @param padding The padding of the button.
-	 * @return The size.
-	 */
-	static Dimension GetViewButtonSize(const Dimension &padding)
-	{
-		Dimension size{};
-		for (StringID view : _purchase_views) size = maxdim(size, GetStringBoundingBox(GetString(STR_PURCHASE_VIEW_BUTTON, view)));
-		return {size.width + padding.width, size.height + padding.height};
-	}
-
-	/** Get the text of that button. */
-	static std::string GetViewButtonText()
-	{
-		return GetString(STR_PURCHASE_VIEW_BUTTON, _purchase_views[_settings_client.gui.purchase_view]);
-	}
-
-	/**
-	 * Let the player choose how much is told.
-	 * @param widget The button.
-	 */
-	void ShowViewMenu(WidgetID widget)
-	{
-		ShowDropDownMenu(this, _purchase_views, _settings_client.gui.purchase_view, widget, 0, 0);
-	}
-
-	/**
-	 * Tell more or less, in all windows in which vehicles are bought.
-	 * @param view How much.
-	 */
-	static void ChooseView(int view)
-	{
-		_settings_client.gui.purchase_view = static_cast<uint8_t>(view);
-		SetWindowClassesDirty(WindowClass::BuildVehicle);
-		SetWindowClassesDirty(WindowClass::BuildVirtualTrain);
-		SetWindowDirty(WindowClass::GameOptions, GameOptionsWindowNumber::GameOptions);
-	}
-
-	/** To be called by OnInit(), which begins every change of the size that the player did not make. */
-	void StartReinit()
-	{
-		this->reinitialising = true;
-		if (this->chosen_scale != 0 && this->chosen_scale != _gui_scale) {
-			this->chosen_height = this->chosen_height * _gui_scale / this->chosen_scale;
-			this->details_height = this->details_height * _gui_scale / this->chosen_scale;
-			this->moved.reset();
-		}
-		this->chosen_scale = _gui_scale;
-	}
-
-	/** To be called by OnResize(): what the player makes of the window counts from now on. */
-	void FinishResize()
-	{
-		if (!this->reinitialising && !this->IsShaded()) {
-			this->chosen_height = this->height;
-			this->moved.reset();
-		}
-		this->reinitialising = false;
-	}
-
-	/**
-	 * Measure how much room the text about a vehicle needs.
-	 * @param panel The panel for it.
-	 * @param engine The vehicle.
-	 * @param te Extra information about refits and capacities.
-	 * @return The height in pixels, with the frame around the text.
-	 */
-	int GetNeededHeight(WidgetID panel, EngineID engine, TestedEngineDetails &te) const
-	{
-		/* It is written to where nobody sees it. */
-		DrawPixelInfo nowhere = *_cur_dpi;
-		nowhere.left = nowhere.top = INT16_MIN;
-		nowhere.width = nowhere.height = 0;
-		AutoRestoreBackup dpi_backup(_cur_dpi, &nowhere);
-
-		const Rect r = this->GetWidget<NWidgetBase>(panel)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
-		return DrawVehiclePurchaseInfo(r.left, r.right, 0, engine, te, static_cast<PurchaseView>(_settings_client.gui.purchase_view)) + WidgetDimensions::scaled.framerect.Vertical();
-	}
-
-	/**
-	 * Write about a vehicle in its panel.
-	 * @param panel The panel.
-	 * @param engine The vehicle.
-	 * @param te Extra information about refits and capacities.
-	 */
-	void DrawDetails(WidgetID panel, EngineID engine, TestedEngineDetails &te) const
-	{
-		if (engine == EngineID::Invalid()) return;
-
-		const Rect r = this->GetWidget<NWidgetBase>(panel)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
-		DrawPixelInfo dpi;
-		if (!FillDrawPixelInfo(&dpi, r)) return;
-		dpi.left += r.left;
-		dpi.top += r.top;
-		AutoRestoreBackup dpi_backup(_cur_dpi, &dpi);
-		DrawVehiclePurchaseInfo(r.left, r.right, r.top, engine, te, static_cast<PurchaseView>(_settings_client.gui.purchase_view), r.bottom);
-	}
-
-	/**
-	 * Share the room between a list and the text below it: the list gets all that the text does not need. The window keeps the height that the player gave it, unless a text needs more. Then
-	 * it grows for as long as that text is shown.
-	 * @param list The list.
-	 * @param panel The panel with the text.
-	 * @param needed The height that the text needs.
-	 * @return \c true if anything has changed. The window has to be painted again then.
-	 */
-	bool ShareRoom(WidgetID list, WidgetID panel, int needed)
-	{
-		const int row = GetEngineListHeight(this->vehicle_type);
-		const int others = this->nested_root->smallest_y - this->GetWidget<NWidgetBase>(list)->smallest_y - this->GetWidget<NWidgetBase>(panel)->smallest_y;
-		const Rect area{0, GetMainViewTop(), _screen.width - 1, GetMainViewBottom() - 1};
-
-		int new_height = this->chosen_height;
-		const int least = others + LEAST_ROWS * row + needed;
-		if (least > new_height) new_height = std::max(new_height, std::min(least, area.Height()));
-		const int rows = std::max(LEAST_ROWS, (new_height - others - needed) / row);
-		const int new_details = std::max(new_height - others - rows * row, GetCharacterHeight(FontSize::Normal));
-		new_height = others + rows * row + new_details;
-		/* A panel can be a little higher than what was asked for, if the list beside it has one more row of buttons. So its own height says nothing. */
-		if (new_height == this->height && new_details == this->details_height) return false;
-
-		/* The buttons at the lower edge must not leave the screen. Afterwards the window goes back. */
-		if (new_height > this->chosen_height) {
-			const int new_top = std::max(area.top, area.bottom + 1 - new_height);
-			if (new_top < this->top) {
-				this->SetDirtyAsBlocks();
-				this->moved = {this->moved.has_value() && this->moved->second == this->top ? this->moved->first : this->top, new_top};
-				this->top = new_top;
-			}
-		} else if (this->moved.has_value()) {
-			if (this->moved->second == this->top) {
-				this->SetDirtyAsBlocks();
-				this->top = this->moved->first;
-			}
-			this->moved.reset();
-		}
-
-		this->details_height = new_details;
-		this->ReInit(0, new_height - this->height);
-		if (const int rest = new_height - this->height; rest != 0 && this->resize.step_height != 0) { // A window that is partly outside of the screen would get smaller.
-			this->reinitialising = true;
-			ResizeWindow(this, 0, rest - rest % static_cast<int>(this->resize.step_height), false, false);
-		}
-		return true;
-	}
-
-	/**
-	 * Keep the chosen vehicle in sight when its list gets shorter.
-	 * @param list The list.
-	 * @param sb Its scrollbar.
-	 * @param engine The chosen vehicle.
-	 * @param was_visible Whether it was in sight.
-	 */
-	static void KeepInSight(const GUIEngineList &list, Scrollbar &sb, EngineID engine, bool was_visible)
-	{
-		if (!was_visible) return;
-		if (auto it = std::ranges::find(list, engine, &GUIEngineListItem::engine_id); it != list.end()) sb.ScrollTowards(static_cast<Scrollbar::size_type>(std::distance(list.begin(), it)));
-	}
-
-	/**
-	 * Is a vehicle in sight?
-	 * @param list The list.
-	 * @param sb Its scrollbar.
-	 * @param engine The vehicle.
-	 * @return Whether it is.
-	 */
-	static bool IsInSight(const GUIEngineList &list, const Scrollbar &sb, EngineID engine)
-	{
-		auto it = std::ranges::find(list, engine, &GUIEngineListItem::engine_id);
-		return it != list.end() && sb.IsVisible(static_cast<Scrollbar::size_type>(std::distance(list.begin(), it)));
 	}
 
 	/**
@@ -2096,8 +1911,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		/* Select the first unshaded engine in the list as default when opening the window */
 		this->SelectEngine(GetFirstEngine(this->eng_list));
 
-		this->reinitialising = false;
-		this->FinishResize();
+		this->FinishOpening();
 	}
 
 	PurchaseFilterColumn &GetFilterColumn(PurchaseList) override { return this->column; }
@@ -2118,7 +1932,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 	{
 		if (this->sel_engine == EngineID::Invalid()) return false;
 		const bool in_sight = IsInSight(this->eng_list, *this->vscroll, this->sel_engine);
-		if (!this->ShareRoom(WID_BV_LIST, WID_BV_PANEL, this->GetNeededHeight(WID_BV_PANEL, this->sel_engine, this->te))) return false;
+		if (!this->ShareRoom(this->GetNeededHeight(WID_BV_PANEL, this->sel_engine, this->te))) return false;
 		KeepInSight(this->eng_list, *this->vscroll, this->sel_engine, in_sight);
 		return true;
 	}
@@ -2619,7 +2433,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		switch (widget) {
 			case WID_BV_LIST:
 				fill.height = resize.height = GetEngineListHeight(this->vehicle_type);
-				size.height = LEAST_ROWS * resize.height;
+				size.height = this->least_rows * resize.height;
 				size.width = std::max(size.width, this->badge_classes.GetTotalColumnsWidth() + GetVehicleImageCellSize(this->vehicle_type, EngineImageType::Purchase).extend_left + GetVehicleImageCellSize(this->vehicle_type, EngineImageType::Purchase).extend_right + 165) + padding.width;
 				break;
 
@@ -3047,8 +2861,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		this->SetBuyWagonText();
 		this->SelectColumn(false);
 
-		this->reinitialising = false;
-		this->FinishResize();
+		this->FinishOpening();
 	}
 
 	PanelState &GetPanel(PurchaseList list) { return list == PurchaseList::Wagons ? this->wagon : this->loco; }
@@ -3076,7 +2889,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			if (state->sel_engine == EngineID::Invalid()) continue;
 			needed = std::max(needed, this->GetNeededHeight(state == &this->wagon ? WID_BV_PANEL_WAGON : WID_BV_PANEL_LOCO, state->sel_engine, state->te));
 		}
-		if (needed == 0 || !this->ShareRoom(WID_BV_LIST_LOCO, WID_BV_PANEL_LOCO, needed)) return false;
+		if (needed == 0 || !this->ShareRoom(needed)) return false;
 		for (PanelState *state : {&this->loco, &this->wagon}) KeepInSight(state->eng_list, *state->vscroll, state->sel_engine, in_sight[state == &this->wagon]);
 		return true;
 	}
@@ -3597,7 +3410,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		switch (widget) {
 			case WID_BV_LIST_LOCO: {
 				resize.height = GetEngineListHeight(this->vehicle_type);
-				size.height = LEAST_ROWS * resize.height;
+				size.height = this->least_rows * resize.height;
 				break;
 			}
 
@@ -3629,7 +3442,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 			case WID_BV_LIST_WAGON: {
 				resize.height = GetEngineListHeight(this->vehicle_type);
-				size.height = LEAST_ROWS * resize.height;
+				size.height = this->least_rows * resize.height;
 				break;
 			}
 

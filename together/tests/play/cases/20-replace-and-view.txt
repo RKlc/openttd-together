@@ -1,0 +1,34 @@
+# Replace vehicles tells as much as the player wants to know, and the window for buying follows.
+start --save meadow.sav
+press "Build railway"
+choose "Concrete ( - ) - MECH/SSSR"
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+close "Concrete"
+click 85 68
+press "New Vehicles"
+press "Enter one or more keywords" 1st in "Concrete"
+type "354.7"
+row "354.7 (" in "Concrete"
+press "Buy Locomotive"
+expect vehicles 1
+close "Concrete"
+press "Open list of company's trains"
+choose "(Company 1)"
+press "Manage list" in "Trains"
+choose "Replace vehicles"
+expect window "Replace Train"
+press "View: Normal" in "Replace Train"
+choose "Basic"
+expect button "View: Basic" enabled in "Replace Train"
+look basic
+press "View: Basic" in "Replace Train"
+choose "Full"
+expect button "View: Full" enabled in "Replace Train"
+look full
+close "Replace Train"
+click 85 68
+press "New Vehicles"
+expect button "View: Full" enabled in "Concrete"
+expect no error

@@ -26,6 +26,7 @@ enum ReplaceVehicleWidgets : WidgetID {
 	WID_RV_RIGHT_SCROLLBAR,          ///< The scrollbar for the matrix on the right.
 	WID_RV_LEFT_DETAILS,             ///< Details of the entry on the left.
 	WID_RV_RIGHT_DETAILS,            ///< Details of the entry on the right.
+	WID_RV_VIEW,                     ///< Choose how much is told about a vehicle.
 
 	/* Button row. */
 	WID_RV_START_REPLACE,            ///< Start Replacing button.

@@ -57,7 +57,7 @@ struct TestedEngineDetails {
 	void FillDefaultCapacities(const Engine *e);
 };
 
-int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te, std::optional<PurchaseView> view = std::nullopt, int bottom = INT32_MAX);
+int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te, PurchaseView view, int bottom = INT32_MAX);
 
 void DrawTrainImage(const Train *v, const Rect &r, VehicleID selection, EngineImageType image_type, int skip, VehicleID drag_dest = VehicleID::Invalid());
 void DrawRoadVehImage(const Vehicle *v, const Rect &r, VehicleID selection, EngineImageType image_type, int skip = 0);
