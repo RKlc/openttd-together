@@ -1212,7 +1212,8 @@ bool AfterLoadGame()
 		}
 	}
 
-	if (_networking && gcf_res != GRFListCompatibility::AllGood) {
+	/* Only a guest needs exactly the sets of the host. The host may open a world of an earlier version, whose sets have been replaced by newer ones: guests get it as it is after loading. */
+	if (_networking && !_network_server && gcf_res != GRFListCompatibility::AllGood) {
 		SetSaveLoadError(STR_NETWORK_ERROR_CLIENT_NEWGRF_MISMATCH);
 		/* Restore the signals */
 		ResetSignalHandlers();
