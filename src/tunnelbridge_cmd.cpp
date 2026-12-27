@@ -2512,7 +2512,9 @@ static UndergroundConnections SearchUnderground(TileIndex entrance, TileIndex de
 				if (link_portal->second != label || prev_rail->second.label != link_portal->second ||
 						after_rail->second.label != link_portal->second ||
 						prev_rail->second.owner != after_rail->second.owner) result.has_junction = true;
-				const uint64_t link_cost = node.cost + 2 * YAPF_TILE_LENGTH;
+				/* The exit portal's signal program still applies when the rail
+				 * continues directly into an adjacent entrance. */
+				const uint64_t link_cost = node.cost + exit_penalty + 2 * YAPF_TILE_LENGTH;
 				const auto [best_link, fresh_link] = best_cost.try_emplace(successor, link_cost);
 				const bool better_link = fresh_link || link_cost < best_link->second;
 				if (better_link) {

@@ -3085,6 +3085,30 @@ Train::MaxSpeedInfo Train::GetCurrentMaxSpeedInfoInternal(bool update_state) con
 }
 
 /**
+ * Whether a consist has any part imposing the depot or bridge speed reduction.
+ * Must stay in sync with GetMissingTrainConsistFlags() in cachecheck.cpp and
+ * the scan in GetCurrentMaxSpeedInfoInternal().
+ */
+bool Train::ConsistNeedsSpeedReduction() const
+{
+	for (const Train *u = this->First(); u != nullptr; u = u->Next()) {
+		/* External connections use depot track bits without imposing a depot speed limit. */
+		if (u->track == TRACK_BIT_DEPOT) {
+			if (u->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) || !Depot::IsExternalConnection(u->tile)) return true;
+			continue;
+		}
+		if ((u->track & TRACK_BIT_WORMHOLE) && !u->vehstatus.Test(VehState::Hidden)) return true;
+	}
+	return false;
+}
+
+void Train::RefreshConsistSpeedReductionFlag()
+{
+	Train *primary = this->Primary();
+	if (primary != nullptr) primary->flags.Set(VehicleRailFlag::ConsistSpeedReduction, this->ConsistNeedsSpeedReduction());
+}
+
+/**
  * Calculates the maximum speed of the vehicle under its current conditions.
  * @return Maximum speed of the vehicle.
  */
@@ -4350,6 +4374,11 @@ void BindTrainPrimary(Train *head, Train *primary)
 	}
 	if (primary->IsEngine()) primary->SetFrontEngine();
 	else if (wagon_identity) primary->SetFrontWagon();
+	/* Conservative catch-all for primary rebinding: any vehicle in the chain
+	 * in a depot or on a bridge (or an already-flagged primary) requires the
+	 * speed reduction until the next authoritative refresh. */
+	primary->flags.Set(VehicleRailFlag::ConsistSpeedReduction,
+			primary->flags.Test(VehicleRailFlag::ConsistSpeedReduction) || head->ConsistNeedsSpeedReduction());
 }
 
 static void MaterialiseTrainPrimary(Train *head)
@@ -4375,6 +4404,11 @@ void MoveTrainIdentity(Train *old_primary, Train *new_primary)
 	new_primary->profit_lifetime = lifetime;
 	new_primary->speed_restriction = old_primary->speed_restriction;
 	new_primary->flags.Set(VehicleRailFlag::SpeedAdaptationExempt, old_primary->flags.Test(VehicleRailFlag::SpeedAdaptationExempt));
+	/* Conservative: never clear a speed-reduction flag while transferring identity. */
+	new_primary->flags.Set(VehicleRailFlag::ConsistSpeedReduction,
+			old_primary->flags.Test(VehicleRailFlag::ConsistSpeedReduction) ||
+			new_primary->flags.Test(VehicleRailFlag::ConsistSpeedReduction) ||
+			new_primary->ConsistNeedsSpeedReduction());
 	for (VehicleFlag flag : {VehicleFlag::TimetableStarted, VehicleFlag::AutofillTimetable,
 			VehicleFlag::AutofillPreserveWaitTime, VehicleFlag::ServiceIntervalIsCustom,
 			VehicleFlag::ServiceIntervalIsPercent, VehicleFlag::ReplacementPending}) {
@@ -4647,7 +4681,7 @@ static void NormaliseTrainHead(Train *head, ConsistChangeFlags allowed_changes)
 	PassengerSeatInventory::InvalidateVehicle(head->Primary()->index);
 	for (VehicleID id : previous_ids) PassengerSeatInventory::InvalidateVehicle(id);
 	UpdateTrainGroupID(head->Primary());
-	head->flags.Set(VehicleRailFlag::ConsistSpeedReduction);
+	head->RefreshConsistSpeedReductionFlag();
 
 	/* Identity operations (refit button, windows, unit number) belong to the
 	 * primary vehicle, which may sit mid-chain when it is not the chain head. */
@@ -9272,8 +9306,9 @@ TryPathReserveResultFlags TryPathReserveWithResultFlags(Train *consist, bool mar
 		 * (the bits carry no owner, and the part itself stands on the chain's
 		 * near end), so test what actually matters: whether a foreign consist
 		 * occupies the chain. */
-		Train *foreign = FindForeignTrainOnReservation(consist);
-		if (foreign != nullptr && !IsCouplePartnerOf(consist, foreign)) {
+		Train *foreign = FindForeignTrainOnReservation(consist,
+				[&](const Train *u) { return IsCouplePartnerOf(consist, u); });
+		if (foreign != nullptr) {
 			if (mark_as_stuck) MarkTrainAsStuck(consist);
 			return TPRRF_NONE;
 		}
@@ -9880,6 +9915,7 @@ struct TrialConsistGuard {
 		TrackBits track;
 		bool driving_backwards;
 		bool flipped;
+		bool consist_speed_reduction;
 	};
 
 	std::vector<TrialCache> caches;
@@ -9897,7 +9933,8 @@ struct TrialConsistGuard {
 			this->caches.push_back({t, t->grf_cache, t->tcache.user_def_data, t->vcache.cached_veh_flags,
 					t->HasUnitMain() ? t->GetUnitMain() : nullptr, t->Primary(), t->subtype, t->direction,
 					t->tile, t->x_pos, t->y_pos, t->z_pos, t->track,
-					t->vehicle_flags.Test(VehicleFlag::DrivingBackwards), t->flags.Test(VehicleRailFlag::Flipped)});
+					t->vehicle_flags.Test(VehicleFlag::DrivingBackwards), t->flags.Test(VehicleRailFlag::Flipped),
+					t->flags.Test(VehicleRailFlag::ConsistSpeedReduction)});
 		}
 	}
 
@@ -9920,6 +9957,7 @@ struct TrialConsistGuard {
 				cache.vehicle->vehicle_flags.Set(VehicleFlag::DrivingBackwards, cache.driving_backwards);
 			}
 			cache.vehicle->flags.Set(VehicleRailFlag::Flipped, cache.flipped);
+			cache.vehicle->flags.Set(VehicleRailFlag::ConsistSpeedReduction, cache.consist_speed_reduction);
 		}
 		if (this->seeds.random.state[0] != _random.state[0] || this->seeds.random.state[1] != _random.state[1]) {
 			Debug(desync, 0, "Trial consist surgery shifted the random seed; restoring it");
@@ -12447,6 +12485,15 @@ static int CoupleJointOffset(uint8_t front_len, uint8_t back_len, bool front_dri
 	return (front_len + rounding) / 2 + (back_len + 1 - rounding) / 2;
 }
 
+/** Get the physical tile for cargo payment; buried and bridge trains keep tile as an anchor. */
+TileIndex Train::GetCargoTile() const
+{
+	if (IsTrainOnBuriedRail(this) || (this->track & TRACK_BIT_WORMHOLE) != 0) {
+		return TileVirtXY(this->x_pos, this->y_pos);
+	}
+	return this->tile;
+}
+
 /**
  * Get the location of the next station to visit.
  * @param station Next station to visit.
@@ -13321,18 +13368,23 @@ static bool CheckTrainCollision(Train *moving_front)
 
 	uint num_victims = 0;
 
-	/* find colliding vehicles */
+	/* Collect candidates first so processing order does not depend on tile hash
+	 * or pool enumeration order: sort by consist primary, then vehicle index. */
+	std::vector<Train *> candidates;
 	if (moving_front->track == TRACK_BIT_WORMHOLE) {
-		for (Train *u : VehiclesOnTile<VehicleType::Train>(moving_front->tile)) {
-			num_victims += CheckTrainCollision(u, moving_front);
-		}
-		for (Train *u : VehiclesOnTile<VehicleType::Train>(GetOtherTunnelBridgeEnd(moving_front->tile))) {
-			num_victims += CheckTrainCollision(u, moving_front);
-		}
+		for (Train *u : VehiclesOnTile<VehicleType::Train>(moving_front->tile)) candidates.push_back(u);
+		for (Train *u : VehiclesOnTile<VehicleType::Train>(GetOtherTunnelBridgeEnd(moving_front->tile))) candidates.push_back(u);
 	} else {
-		for (Train *u : VehiclesNearTileXY<VehicleType::Train>(moving_front->x_pos, moving_front->y_pos, 7)) {
-			num_victims += CheckTrainCollision(u, moving_front);
-		}
+		for (Train *u : VehiclesNearTileXY<VehicleType::Train>(moving_front->x_pos, moving_front->y_pos, 7)) candidates.push_back(u);
+	}
+	std::sort(candidates.begin(), candidates.end(), [](const Train *a, const Train *b) {
+		const VehicleID ap = a->Primary() != nullptr ? a->Primary()->index : VehicleID::Invalid();
+		const VehicleID bp = b->Primary() != nullptr ? b->Primary()->index : VehicleID::Invalid();
+		if (ap != bp) return ap < bp;
+		return a->index < b->index;
+	});
+	for (Train *u : candidates) {
+		num_victims += CheckTrainCollision(u, moving_front);
 	}
 
 	/* any dead -> no crash */
