@@ -67,7 +67,7 @@ struct PurchaseFilter {
 	CargoType cargo = CargoFilterCriteria::CF_ANY; ///< What they are for.
 	EngineDrives drives{};                         ///< What drives them, or none if that does not matter.
 	std::array<ValueRange, to_underlying(EngineValue::End)> ranges{}; ///< What their numbers have to lie between.
-	uint32_t units = 0;                            ///< The units that the ranges were made in.
+	uint64_t units = 0;                            ///< The units that the ranges were made in.
 
 	ValueRange &operator[](EngineValue value) { return this->ranges[to_underlying(value)]; }
 	const ValueRange &operator[](EngineValue value) const { return this->ranges[to_underlying(value)]; }

@@ -93,14 +93,14 @@ bool PurchaseFilter::Matches(const Engine *e, const GUIEngineListSortCache &capa
 }
 
 /**
- * Get the units and the currency of the player as one number.
+ * Get the units and the currency of the player as one number, with the rate of the currency: that of the player's own can be changed.
  * @param type The type of the vehicles.
  * @return The number. It is never 0.
  */
-static uint32_t GetUnits(VehicleType type)
+static uint64_t GetUnits(VehicleType type)
 {
 	const LocaleSettings &locale = GetGameSettings().locale;
-	return 1U << 31 | to_underlying(locale.currency) << 16 | GetVelocityUnitCode(type) << 12 | locale.units_power << 8 | locale.units_weight << 4 | locale.units_force;
+	return uint64_t{GetCurrency().rate} << 32 | 1U << 31 | to_underlying(locale.currency) << 16 | GetVelocityUnitCode(type) << 12 | locale.units_power << 8 | locale.units_weight << 4 | locale.units_force;
 }
 
 /**

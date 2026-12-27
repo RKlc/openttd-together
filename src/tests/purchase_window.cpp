@@ -14,6 +14,7 @@
 #include "../company_func.h"
 #include "../core/backup_type.hpp"
 #include "../core/serialisation.hpp"
+#include "../currency_func.h"
 #include "../engine_base.h"
 #include "../engine_cmd.h"
 #include "../purchase_filter.h"
@@ -215,6 +216,16 @@ TEST_CASE("Purchase window - a filter when the units or the settings change")
 	CHECK(filter.Refresh(VehicleType::Road, PurchaseList::All));
 	CHECK_FALSE(filter.IsActive());
 	CHECK_FALSE(filter.HasOtherUnits(VehicleType::Road));
+
+	/* The player's own currency stays the same one when it gets another rate. */
+	AutoRestoreBackup currency{GetGameSettings().locale.currency, Currency::Custom};
+	AutoRestoreBackup rate{GetCustomCurrency().rate, uint16_t{2}};
+	CHECK(filter.Refresh(VehicleType::Road, PurchaseList::All));
+	filter[EngineValue::Cost] = {1000, {}};
+	GetCustomCurrency().rate = 3;
+	CHECK(filter.HasOtherUnits(VehicleType::Road));
+	CHECK(filter.Refresh(VehicleType::Road, PurchaseList::All));
+	CHECK_FALSE(filter.IsActive());
 }
 
 TEST_CASE("Purchase window - filters are forgotten with the world")
