@@ -841,7 +841,10 @@ std::optional<CommandCost> ConvertUndergroundRoadType(DoCommandFlags flags, Tile
 		if (surface) mouth->second = static_cast<uint8_t>(to_type);
 		if (piece != nullptr) piece->roadtype = static_cast<uint8_t>(to_type);
 		MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE, 0, surface ? floor : piece->level);
-		for (RoadVehicle *v : affected) v->CargoChanged();
+		for (RoadVehicle *v : affected) {
+			RoadVehUpdateCache(v);
+			v->CargoChanged();
+		}
 	}
 	/* A mouth and its metadata are one road, not two separately billable pieces. */
 	return CommandCost(ExpensesType::Construction, (surface ? 2 : CountBits(piece->bits)) * RoadConvertCost(from_type, to_type));

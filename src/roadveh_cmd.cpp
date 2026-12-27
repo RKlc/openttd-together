@@ -2291,7 +2291,7 @@ again:
 			v->frame = start_frame;
 			v->buried_level = tile_level;
 			if (old_type != GetRoadTypeAtLevel(tile, tile_level, rtt)) {
-				if (tile_level == INT16_MIN && v->IsFrontEngine()) {
+				if (v->IsFrontEngine()) {
 					RoadVehUpdateCache(v);
 				}
 				v->First()->CargoChanged();

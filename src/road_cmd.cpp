@@ -3529,6 +3529,7 @@ static CommandCost ConvertRoadArea(DoCommandFlags flags, TileIndex tile, TileInd
 		else NotifyRoadLayoutChanged();
 		/* Roadtype changed, update road vehicles as when entering different track. */
 		for (RoadVehicle *v : affected_rvs) {
+			RoadVehUpdateCache(v);
 			v->CargoChanged();
 		}
 	}
