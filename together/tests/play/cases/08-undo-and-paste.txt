@@ -18,7 +18,8 @@ wait 1
 look pasted
 expect stations 2
 press "Show the undo toolbar"
-press "Undo blueprint paste"
+press "Take back what you built last"
+expect label "Undone:" within 2
 wait 1
 look undone
 expect stations 1
