@@ -1212,6 +1212,7 @@ CommandCost CmdBuildRoad(DoCommandFlags flags, TileIndex tile, RoadBits pieces, 
 					UpdateSignalsInBuffer();
 				}
 				MarkTileDirtyByTile(tile);
+				RecordBlueprintUndoRoad(tile, GetCrossingRoadBits(tile), rt);
 			}
 			return CommandCost(ExpensesType::Construction, 2 * RoadBuildCost(rt));
 		}

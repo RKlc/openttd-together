@@ -638,6 +638,12 @@ void UndoLastBlueprintPaste()
 {
 	const BlueprintUndoRecord *record = GetBlueprintUndoRecord();
 	_started_undos = {};
+	/* What has been demolished since would stand in the way of everything that was built before it. */
+	while (record != nullptr && IsBlueprintUndoRecordGone(*record)) {
+		DropBlueprintUndoRecord(*record);
+		InvalidateBlueprintUndoToolbars();
+		record = GetBlueprintUndoRecord();
+	}
 	if (record == nullptr || !PostBlueprintUndo(*record)) ShowNothingToUndo();
 }
 
@@ -2824,7 +2830,13 @@ struct BlueprintUndoListWindow : Window {
 				this->RefreshHighlight();
 				_started_undos = {.waiting = 1}; // This one is for the loop: in a game for one the commands are carried out at once.
 				bool any = false;
-				for (const BlueprintUndoRecord &record : chosen) any |= PostBlueprintUndo(record);
+				for (const BlueprintUndoRecord &record : chosen) {
+					if (IsBlueprintUndoRecordGone(record)) {
+						DropBlueprintUndoRecord(record);
+					} else {
+						any |= PostBlueprintUndo(record);
+					}
+				}
 				if (any) {
 					FinishStartedUndo();
 				} else {

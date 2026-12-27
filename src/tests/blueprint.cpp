@@ -33,7 +33,10 @@
 #include "../newgrf_roadstop.h"
 #include "../newgrf_station.h"
 #include "../rail_platform_geometry.h"
+#include "../rail_cmd.h"
 #include "../road.h"
+#include "../road_cmd.h"
+#include "../road_map.h"
 #include "../roadstop_base.h"
 #include "../signal_func.h"
 #include "../station_cmd.h"
@@ -2318,4 +2321,91 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a track is not pasted into
 	AfterLoadCompanyStats();
 	CHECK(own == company->infrastructure);
 	for (TileIndex t : {tile, next}) DoClearSquare(t);
+}
+
+/* == Undo == */
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - a level crossing is taken back as a whole, whichever of the two came first", "[blueprint][undo]")
+{
+	const TileIndex middle = TileXY(20, 20);
+	const auto road = [] {
+		REQUIRE(Command<Commands::BuildRoadLong>::Do(DoCommandFlag::Execute, TileXY(22, 20), TileXY(18, 20), ROADTYPE_ROAD, Axis::X, DisallowedRoadDirections{}, false, true, false).Succeeded());
+	};
+	const auto track = [] {
+		REQUIRE(Command<Commands::BuildRailLong>::Do(DoCommandFlag::Execute, TileXY(20, 22), TileXY(20, 18), RAILTYPE_RAIL, TRACK_Y, BuildRailTrackFlags{}, false).Succeeded());
+	};
+	const auto undo = [&] {
+		const BlueprintUndoRecord *record = GetBlueprintUndoRecord();
+		REQUIRE(record != nullptr);
+		Undo(*record);
+		DropBlueprintUndoRecord(*record);
+	};
+	const auto is_clear = [](TileIndex north) { return std::ranges::all_of(TileArea(north, 5, 5), [](TileIndex t) { return IsTileType(t, TileType::Clear); }); };
+
+	SECTION("The road first") {
+		road();
+		track();
+		REQUIRE(IsLevelCrossingTile(middle));
+		undo();
+		CHECK(IsNormalRoadTile(middle));
+		undo();
+	}
+	SECTION("The track first") {
+		track();
+		road();
+		REQUIRE(IsLevelCrossingTile(middle));
+		undo();
+		CHECK(IsPlainRailTile(middle));
+		undo();
+	}
+	SECTION("Pasted") {
+		road();
+		track();
+		BlueprintPasteData paste;
+		CopyAreaToBlueprint(TileArea(TileXY(18, 18), 5, 5), paste.blueprint);
+		const TileIndex copy = TileXY(40, 40);
+		REQUIRE(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, copy, paste).Succeeded());
+		REQUIRE(IsLevelCrossingTile(TileAddXY(copy, 2, 2)));
+		undo();
+		CHECK(is_clear(copy));
+		undo();
+		undo();
+	}
+	CHECK(GetBlueprintUndoRecord() == nullptr);
+	CHECK(is_clear(TileXY(18, 18)));
+	CHECK(company->infrastructure.rail[RAILTYPE_RAIL] == 0);
+	CHECK(company->infrastructure.road[ROADTYPE_ROAD] == 0);
+}
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - what was demolished since is not in the way, and what is in the way is named", "[blueprint][undo]")
+{
+	const auto road = [](uint y, bool remove) {
+		if (remove) {
+			REQUIRE(Command<Commands::RemoveRoadLong>::Do(DoCommandFlag::Execute, TileXY(22, y), TileXY(18, y), ROADTYPE_ROAD, Axis::X, false, true).Succeeded());
+		} else {
+			REQUIRE(Command<Commands::BuildRoadLong>::Do(DoCommandFlag::Execute, TileXY(22, y), TileXY(18, y), ROADTYPE_ROAD, Axis::X, DisallowedRoadDirections{}, false, true, false).Succeeded());
+		}
+	};
+	road(20, false);
+	road(24, false);
+	CHECK_FALSE(IsBlueprintUndoRecordGone(*GetBlueprintUndoRecord()));
+	road(24, true);
+	REQUIRE(GetBlueprintUndoStack().size() == 2);
+	CHECK(IsBlueprintUndoRecordGone(*GetBlueprintUndoRecord()));
+	DropBlueprintUndoRecord(*GetBlueprintUndoRecord());
+	REQUIRE(GetBlueprintUndoStack().size() == 1);
+
+	/* The first road is still there, but belongs to somebody else now. */
+	const BlueprintUndoRecord &record = *GetBlueprintUndoRecord();
+	const CompanyID other = Company::Create()->index;
+	for (uint x = 18; x <= 22; x++) SetRoadOwner(TileXY(x, 20), RoadTramType::Road, other);
+	CHECK_FALSE(IsBlueprintUndoRecordGone(record));
+	BlueprintUndoData data;
+	data.built = record.built;
+	const CommandCost refused = Command<Commands::UndoBlueprintPaste>::Do(DoCommandFlag::Execute, record.origin, data);
+	CHECK(refused.Failed());
+	CHECK(refused.GetErrorMessage() == STR_ERROR_OWNED_BY);
+	for (uint x = 18; x <= 22; x++) SetRoadOwner(TileXY(x, 20), RoadTramType::Road, company->index);
+	Undo(record);
+	CHECK(IsTileType(TileXY(20, 20), TileType::Clear));
 }

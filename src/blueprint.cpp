@@ -2404,6 +2404,8 @@ struct BlueprintCommandState {
 	CommandCost total{ExpensesType::Construction}; ///< Accumulated cost of the parts handled so far.
 	bool out_of_money = false;                ///< Whether work stopped due to lack of money.
 	bool any_success = false;                 ///< Whether any part could be handled.
+	bool tried = false;                       ///< Whether there was any part to handle.
+	CommandCost first_error;                  ///< Why the first of the parts that could not be handled could not.
 };
 
 /** Get the #CommandCost from a command result that may carry additional return values. */
@@ -2426,14 +2428,19 @@ static const CommandCost &BlueprintCmdCost(const T &result)
 template <typename Build>
 static bool BlueprintDoPart(BlueprintCommandState &state, DoCommandFlags flags, Build build)
 {
+	state.tried = true;
 	if (state.out_of_money) return false;
+	const auto failed = [&state](const CommandCost &why) {
+		if (state.first_error.Succeeded()) state.first_error = why;
+		return false;
+	};
 
 	/* Each part is an order of its own. An object that the test of another part has only pretended to clear is still there: a track would
 	 * be laid into it, and disappear uncounted when yet another part clears the object. */
 	if (flags.Test(DoCommandFlag::Execute)) _cleared_object_areas.clear();
 	auto test_result = build(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute));
 	const CommandCost &test_cost = BlueprintCmdCost(test_result);
-	if (test_cost.Failed()) return false;
+	if (test_cost.Failed()) return failed(test_cost);
 
 	if (!flags.Test(DoCommandFlag::Execute)) {
 		state.total.AddCost(test_cost.GetCost());
@@ -2449,7 +2456,7 @@ static bool BlueprintDoPart(BlueprintCommandState &state, DoCommandFlags flags, 
 	_cleared_object_areas.clear();
 	auto result = build(flags);
 	const CommandCost &cost = BlueprintCmdCost(result);
-	if (cost.Failed()) return false;
+	if (cost.Failed()) return failed(cost);
 
 	state.money -= cost.GetCost();
 	state.total.AddCost(cost.GetCost());
@@ -3697,6 +3704,8 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 		} else {
 			if (IsDiagonalRailStationTile(tile)) {
 				if (!HasBit(GetRailStationTrackBits(tile), rt.track) || HasBit(GetRailStationPlatformBits(tile), rt.track)) continue;
+			} else if (IsLevelCrossingTile(tile)) {
+				if (GetCrossingRailTrack(tile) != rt.track) continue;
 			} else if (!IsPlainRailTile(tile) || !HasTrack(tile, rt.track)) continue;
 			if (!IsTileOwner(tile, _current_company)) continue;
 			BlueprintDoCommand<CMD_REMOVE_SINGLE_RAIL>(state, flags, tile, rt.track);
@@ -3758,6 +3767,35 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 		}
 	}
 
-	if (!state.any_success) return CMD_ERROR;
-	return state.total;
+	if (state.any_success) return state.total;
+	if (!state.tried) return CommandCost(STR_BLUEPRINT_UNDONE_NOTHING); // See IsBlueprintUndoRecordGone().
+	return state.first_error.Failed() ? state.first_error : CMD_ERROR;
+}
+
+/**
+ * Is nothing of a record of the local company there any more? What has been demolished does not come back, so such a record can never be undone.
+ * @param record The record.
+ * @return Whether it is so.
+ */
+bool IsBlueprintUndoRecordGone(const BlueprintUndoRecord &record)
+{
+	BlueprintUndoData data;
+	data.built = record.built;
+	data.restore_terrain = true;
+	data.underground_level = record.underground_level;
+	data.portals = record.portals;
+
+	AutoRestoreBackup cur_company(_current_company, _local_company);
+	const CommandCost ret = Command<Commands::UndoBlueprintPaste>::Do({}, record.origin, data);
+	return ret.Failed() && ret.GetErrorMessage() == STR_BLUEPRINT_UNDONE_NOTHING;
+}
+
+/**
+ * Take a record of the local company out of the history without undoing it.
+ * @param record The record itself or a copy of it.
+ */
+void DropBlueprintUndoRecord(const BlueprintUndoRecord &record)
+{
+	if (_local_company.base() >= MAX_COMPANIES) return;
+	std::erase_if(_blueprint_undo_stacks[_local_company.base()], [origin = record.origin, when = record.when](const BlueprintUndoRecord &r) { return r.origin == origin && r.when == when; });
 }
