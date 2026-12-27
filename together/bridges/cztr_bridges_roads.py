@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """CZTR Bridges with its two unfinished road bridges and its two unfinished railway bridges finished. Usage: cztr_bridges_roads.py <CZTR_Bridges.grf> <out.grf>
+Then airports/repack.py <out.grf> CZTR_Bridges_roads.grf, xz -9e, and the checksum it prints into installer/openttd.cfg, build/openttd.cfg and, with
+start-screen/new-checksum.py, into the world behind the main menu.
 
 CZTR Bridges 0.9.1 has railway pictures as placeholders for the road version of bridge 2 (concrete arch) and bridge 3
 (short concrete). This writes a copy in which both use the set's own finished concrete road bridge, bridge 9.
@@ -15,7 +17,7 @@ SRC_MD5 = "79215134bdded113f80df3455881ed14"           # of the data section, as
 NEW_ID, NAME = b"OT\x03\x01", "CZTR Bridges 0.9.1 + road bridges"
 DESC = ("CZTR Bridges by the CZTR Team, with the road version of the concrete arch and of the short concrete bridge drawn "
         "by the set's own second concrete bridge, and the railway version of Koridor 1 and 2 by its stone viaduct. "
-        "Changed for open-ttd, 2026-12-27. Licence CC BY-SA 3.0.")
+        "Changed for OpenTTD Together, 2026-12-27. Licence CC BY-SA 3.0.")
 SIG = b"\x00\x00GRF\x82\r\n\x1a\n"
 raw = open(sys.argv[1], "rb").read()
 assert raw[:10] == SIG, "not a version 2 GRF"
