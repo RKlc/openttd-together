@@ -18,10 +18,13 @@
 #include "company_type.h"
 #include "dropdown_func.h"
 #include <bitset>
+#include <optional>
 #include <vector>
 
 void ShowVehicleRefitWindow(const Vehicle *v, VehicleOrderID order, Window *parent, bool auto_refit = false, bool is_virtual_train = false);
 void ShowVehicleCargoTypesWindow(const Vehicle *v, VehicleOrderID order, Window *parent);
+
+enum class PurchaseView : uint8_t; // purchase_info.h
 
 /** The tabs in the train details window */
 enum TrainDetailsWindowTabs : uint8_t {
@@ -54,7 +57,7 @@ struct TestedEngineDetails {
 	void FillDefaultCapacities(const Engine *e);
 };
 
-int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te);
+int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te, std::optional<PurchaseView> view = std::nullopt, int bottom = INT32_MAX);
 
 void DrawTrainImage(const Train *v, const Rect &r, VehicleID selection, EngineImageType image_type, int skip, VehicleID drag_dest = VehicleID::Invalid());
 void DrawRoadVehImage(const Vehicle *v, const Rect &r, VehicleID selection, EngineImageType image_type, int skip = 0);

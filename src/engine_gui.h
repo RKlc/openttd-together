@@ -100,7 +100,7 @@ struct VehicleCellSize GetEngineListImageSize(VehicleType type, const GUIEngineL
 uint GetEngineListHeight(VehicleType type);
 uint GetEngineListWidth(VehicleType type, const GUIEngineList &eng_list, bool show_count, GroupID selected_group, const GUIBadgeClasses &badge_classes, StringID sort_criteria);
 void DisplayVehicleSortDropDown(Window *w, VehicleType vehicle_type, int selected, WidgetID button);
-void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_list, const class Scrollbar &sb, EngineID selected_id, bool show_count, GroupID selected_group, const GUIBadgeClasses &badge_classes, StringID sort_criteria);
+void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_list, const class Scrollbar &sb, EngineID selected_id, bool show_count, GroupID selected_group, const GUIBadgeClasses &badge_classes, StringID sort_criteria, bool show_drives = false);
 void GUIEngineListAddChildren(GUIEngineList &dst, const GUIEngineList &src, EngineID parent = EngineID::Invalid(), uint8_t indent = 0);
 
 #endif /* ENGINE_GUI_H */

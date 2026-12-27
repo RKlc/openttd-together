@@ -69,6 +69,15 @@ STR_UNIT_NAME_VELOCITY_METRIC                                   :km/h
 STR_UNIT_NAME_VELOCITY_SI                                       :m/s
 STR_UNIT_NAME_VELOCITY_GAMEUNITS                                :tiles/day
 STR_UNIT_NAME_VELOCITY_GAMEUNITS_WALLCLOCK                      :tiles/sec
+STR_UNIT_NAME_POWER_IMPERIAL                                    :hp
+STR_UNIT_NAME_POWER_METRIC                                      :hp
+STR_UNIT_NAME_POWER_SI                                          :kW
+STR_UNIT_NAME_WEIGHT_IMPERIAL                                   :t
+STR_UNIT_NAME_WEIGHT_METRIC                                     :t
+STR_UNIT_NAME_WEIGHT_SI                                         :kg
+STR_UNIT_NAME_FORCE_IMPERIAL                                    :lbf
+STR_UNIT_NAME_FORCE_METRIC                                      :kgf
+STR_UNIT_NAME_FORCE_SI                                          :kN
 
 STR_UNITS_SECONDS_SHORT                                         :{COMMA}{NBSP}s
 STR_UNITS_PRODUCTION_INTERVALS                                  :{NUM}{NBSP}production interval{P "" s}
@@ -323,6 +332,12 @@ STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_HELPTEXT     :When enabled, t
 
 STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_DUAL_BUTTONS :Show separate button sets in train purchase window: {STRING2}
 STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_DUAL_BUTTONS_HELPTEXT:When enabled, the locomotive and wagon lists in the train purchase window each have their own set of buttons.
+
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :What windows for buying vehicles tell: {STRING2}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basic shows what the game itself knows about a vehicle. Normal also shows the short facts that a graphics set adds, such as the manufacturer. Full also shows its long texts.
+STR_PURCHASE_VIEW_BASIC                                         :Basic
+STR_PURCHASE_VIEW_NORMAL                                        :Normal
+STR_PURCHASE_VIEW_FULL                                          :Full
 
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL                    :Allow hiding waypoint viewport labels: {STRING2}
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL_HELPTEXT           :When enabled, waypoints can have their viewport labels individually hidden.{}This is useful when waypoints are used decoratively or when minor waypoints do not require a label.
@@ -1673,6 +1688,53 @@ STR_BUY_VEHICLE_TRAIN_RENAME_WAGON_BUTTON                       :{BLACK}Rename W
 STR_BUY_VEHICLE_TRAIN_RENAME_LOCOMOTIVE_TOOLTIP                 :{BLACK}Rename locomotive or power car
 STR_BUY_VEHICLE_TRAIN_RENAME_WAGON_TOOLTIP                      :{BLACK}Rename wagon
 STR_BUY_VEHICLE_TRAIN_TOGGLE_DUAL_PANE_TOOLTIP                  :{BLACK}Toggle separate locomotives and wagons
+
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Engine:
+STR_ENGINE_DRIVE_STEAM                                          :Steam
+STR_ENGINE_DRIVE_DIESEL                                         :Diesel
+STR_ENGINE_DRIVE_ELECTRIC                                       :Electric
+
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}View: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Select how much is told about a vehicle
+
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} of {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Show only some of the vehicles, by what drives them, by their cargo or by any number
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Show only some of the vehicles, by their cargo or by any number
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Engine
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Show engines of this kind. Several kinds can be chosen
+STR_PURCHASE_FILTER_CARGO                                       :Cargo
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Show only vehicles for this cargo
+STR_PURCHASE_FILTER_CAPACITY                                    :Capacity
+STR_PURCHASE_FILTER_SPEED                                       :Speed
+STR_PURCHASE_FILTER_POWER                                       :Power
+STR_PURCHASE_FILTER_COST                                        :Cost
+STR_PURCHASE_FILTER_RUNNING_COST                                :Running cost
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Pulling force
+STR_PURCHASE_FILTER_WEIGHT                                      :Weight
+STR_PURCHASE_FILTER_DESIGNED                                    :Designed
+STR_PURCHASE_FILTER_LIFE                                        :Life
+STR_PURCHASE_FILTER_RELIABILITY                                 :Reliability
+STR_PURCHASE_FILTER_RANGE                                       :Range
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :a year
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :a period
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :years
+STR_PURCHASE_FILTER_UNIT_PERCENT                                :%
+STR_PURCHASE_FILTER_UNIT_TILES                                  :tiles
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}The least that is shown. Click to type a number
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Move the ends to show only what lies between them
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}The most that is shown. Click to type a number
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: at least
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: at most
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} of {COMMA}{BLACK} are shown
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Clear
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Show all vehicles again
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Hide these {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Show these {COMMA} again
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Hide everything that the filter has found from the lists of vehicles, as the button Hide does it for one of them. If all of it is hidden, show it again
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Close this window. The filter stays on
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Can't hide these vehicles...
 
 STR_QUERY_RENAME_TRAIN_TYPE_LOCOMOTIVE_CAPTION                  :{WHITE}Rename locomotive type
 STR_QUERY_RENAME_TRAIN_TYPE_WAGON_CAPTION                       :{WHITE}Rename wagon type

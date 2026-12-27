@@ -49,6 +49,7 @@
 #include "session_stats.h"
 #include "train.h"
 #include "weather.h"
+#include "purchase_filter.h"
 #include "core/format.hpp"
 #include "3rdparty/monocypher/monocypher.h"
 
@@ -134,6 +135,7 @@ void InitializeGame(uint size_x, uint size_y, bool reset_date, bool reset_settin
 	ResetDisasterVehicleTargeting();
 	ClearCommandLog();
 	ClearCommandQueue();
+	ForgetPurchaseFilters();
 	ClearSpecialEventsLog();
 	ClearDesyncMsgLog();
 

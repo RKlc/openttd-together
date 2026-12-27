@@ -3,6 +3,15 @@ STR_UNIT_NAME_VELOCITY_METRIC                                   :km/h
 STR_UNIT_NAME_VELOCITY_SI                                       :m/s
 STR_UNIT_NAME_VELOCITY_GAMEUNITS                                :políčka/deň
 STR_UNIT_NAME_VELOCITY_GAMEUNITS_WALLCLOCK                      :políčka/sekunda
+STR_UNIT_NAME_POWER_IMPERIAL                                    :hp
+STR_UNIT_NAME_POWER_METRIC                                      :hp
+STR_UNIT_NAME_POWER_SI                                          :kW
+STR_UNIT_NAME_WEIGHT_IMPERIAL                                   :t
+STR_UNIT_NAME_WEIGHT_METRIC                                     :t
+STR_UNIT_NAME_WEIGHT_SI                                         :kg
+STR_UNIT_NAME_FORCE_IMPERIAL                                    :lbf
+STR_UNIT_NAME_FORCE_METRIC                                      :kgf
+STR_UNIT_NAME_FORCE_SI                                          :kN
 
 STR_BUTTON_RENAME                                               :{BLACK}Premenovať
 
@@ -38,6 +47,59 @@ STR_MAPGEN_SNOW_LINE_QUERY_CAPT                                 :{WHITE}Zmeniť 
 # Town tooltip
 
 STR_PURCHASE_INFO_DESIGNED                                      :{BLACK}Vyrobené: {GOLD}{NUM}
+
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Čo ukazujú okná na nákup vozidiel: {STRING}
+STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Základné ukáže, čo o vozidle vie samotná hra. Bežné ukáže aj krátke údaje, ktoré pridáva grafická sada, napríklad výrobcu. Úplné ukáže aj jej dlhé texty.
+STR_PURCHASE_VIEW_BASIC                                         :Základné
+STR_PURCHASE_VIEW_NORMAL                                        :Bežné
+STR_PURCHASE_VIEW_FULL                                          :Úplné
+
+STR_PURCHASE_INFO_ENGINE                                        :{BLACK}Pohon:
+STR_ENGINE_DRIVE_STEAM                                          :Parný
+STR_ENGINE_DRIVE_DIESEL                                         :Dieselový
+STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrický
+
+STR_PURCHASE_VIEW_BUTTON                                        :{BLACK}Údaje: {STRING}
+STR_PURCHASE_VIEW_TOOLTIP                                       :{BLACK}Vybrať, koľko sa o vozidle ukáže
+
+STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
+STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} z {COMMA}
+STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Ukázať iba niektoré vozidlá podľa pohonu, nákladu alebo ktoréhokoľvek čísla
+STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Ukázať iba niektoré vozidlá podľa nákladu alebo ktoréhokoľvek čísla
+STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
+STR_PURCHASE_FILTER_ENGINE                                      :Pohon
+STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Ukázať vozidlá s týmto pohonom. Vybrať možno aj viac druhov
+STR_PURCHASE_FILTER_CARGO                                       :Náklad
+STR_PURCHASE_FILTER_CARGO_TOOLTIP                               :{BLACK}Ukázať iba vozidlá na tento náklad
+STR_PURCHASE_FILTER_CAPACITY                                    :Kapacita
+STR_PURCHASE_FILTER_SPEED                                       :Rýchlosť
+STR_PURCHASE_FILTER_POWER                                       :Výkon
+STR_PURCHASE_FILTER_COST                                        :Cena
+STR_PURCHASE_FILTER_RUNNING_COST                                :Cena prevádzky
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Ťažná sila
+STR_PURCHASE_FILTER_WEIGHT                                      :Hmotnosť
+STR_PURCHASE_FILTER_DESIGNED                                    :Vyrobené
+STR_PURCHASE_FILTER_LIFE                                        :Životnosť
+STR_PURCHASE_FILTER_RELIABILITY                                 :Spoľahlivosť
+STR_PURCHASE_FILTER_RANGE                                       :Dolet
+STR_PURCHASE_FILTER_UNIT_PER_YEAR                               :za rok
+STR_PURCHASE_FILTER_UNIT_PER_PERIOD                             :za obdobie
+STR_PURCHASE_FILTER_UNIT_YEARS                                  :rokov
+STR_PURCHASE_FILTER_UNIT_PERCENT                                :%
+STR_PURCHASE_FILTER_UNIT_TILES                                  :políčok
+STR_PURCHASE_FILTER_FROM_TOOLTIP                                :{BLACK}Najmenej, čo sa ukáže. Kliknutím sa zadá číslo
+STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Posunutím koncov sa ukáže iba to, čo leží medzi nimi
+STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}Najviac, čo sa ukáže. Kliknutím sa zadá číslo
+STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: najmenej
+STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: najviac
+STR_PURCHASE_FILTER_SHOWN                                       :{BLACK}Ukázané: {GOLD}{COMMA} z {COMMA}
+STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Zrušiť
+STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Ukázať znova všetky vozidlá
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Skryť tieto ({COMMA})
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Znova ukázať tieto ({COMMA})
+STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Skryť v zoznamoch vozidiel všetko, čo filter našiel, rovnako ako to tlačidlo Skryť robí s jedným vozidlom. Ak je už všetko skryté, znova to ukázať
+STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Zavrieť toto okno. Filter ostane zapnutý
+STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Tieto vozidlá sa nedajú skryť...
 
 STR_VEHICLE_STATUS_TRAIN_STOPPING_VEL_END                       :{RED}Zastavuje, {VELOCITY}
 STR_VEHICLE_STATUS_HEADING_FOR_STATION_VEL_END                  :{LTBLUE}Smeruje do {STATION}, {VELOCITY}
