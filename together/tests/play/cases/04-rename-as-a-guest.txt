@@ -1,0 +1,8 @@
+# A guest may not give a model of train another name, for that would change it for everybody. So the button has to be grey for him.
+start --players 2 --save meadow.sav
+player 2: press "Open list of company's trains"
+player 2: choose "Ben Transport"
+player 2: expect window "Ben Transport - "
+player 2: press "Available Trains"
+player 2: row "354.7"
+player 2: expect button "Rename" disabled

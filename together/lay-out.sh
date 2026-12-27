@@ -8,7 +8,7 @@ mkdir -p $P/setup/hooks $P/setup/showcase $P/package/in $P/ribbon $P/parts $P/do
 [ -e $P/src ] || ln -s "$(dirname "$H")" $P/src
 
 cp "$H"/build/* $P/setup/                                                  # how the program is built
-cp "$H"/tests/*.* $P/setup/; cp "$H"/tests/hooks/* $P/setup/hooks/; cp -r "$H"/tests/showcase/. $P/setup/showcase/
+cp "$H"/tests/*.* $P/setup/; cp "$H"/tests/hooks/* $P/setup/hooks/; cp -r "$H"/tests/showcase/. $P/setup/showcase/; mkdir -p $P/setup/play; cp -r "$H"/tests/play/. $P/setup/play/
 
 rm -rf $P/package/in/modules; cp -r "$H"/installer/* $P/package/in/        # the package
 mv $P/package/in/tests/* $P/package/in/; rmdir $P/package/in/tests

@@ -1,0 +1,28 @@
+# A player with mouse and keyboard
+
+`play.py` plays the game as a person does: it reads what is on the screen, moves the pointer, clicks, drags and types, alone or with up to four players on one computer, each with a screen, a folder and a program of their own (screens `:71` to `:74`). A use case is a text file with a goal. The program needs the hook [`debug-play.py`](../hooks/debug-play.py), which only looks and never acts.
+
+```bash
+bash /opt/px/setup/hooks.sh /opt/px/54-play debug-windows.py debug-track.py debug-play.py    # the test program. debug-track.py brings the command `held`; without it "expect track free" says that it is missing
+python3 play.py run cases/*.txt                       # the last line says NOTHING IS WRONG, or which cases failed; every fault with a picture of each player
+python3 play.py run --keep cases/01-first-line.txt    # the game stays open afterwards, to look around and go on by hand
+python3 play.py start --players 2 --save meadow.sav   # or a new world: --seed 7 --size 8 --years 1995; --same-company; --set section.key=value
+python3 play.py windows 1 [all | "<window>"]          # what is open, what can be pressed, with every tooltip: the words for a case
+python3 play.py do 1 press "Build railway", choose "Concrete ( - ) - MECH/SSSR"
+python3 play.py look 1; python3 play.py state 1; python3 play.py news 1; python3 play.py speed 10; python3 play.py stop
+python3 play.py con 1 land 1 1 126 126                # the map as letters, to find a place
+```
+
+**What a player does**
+
+| | |
+|---|---|
+| `press "<words>" [2nd] [after "<label>"] [in "<window>"]` | a button, by what is written on it or by its tooltip; `2nd` when several say the same, in the order of reading. A button that is pressed already goes out. With `ctrl`, `shift`, `right`, `double` |
+| `choose "<entry>"`, `row "<text>" [in "<window>"]` | an entry of a dropdown, a line of a list; it rolls the list with the wheel |
+| `click <x> <y>`, `drag <x1> <y1> <x2> <y2>` | tiles of the world. `84.2` is a point near the upper edge of tile 84, a curve of track needs that. The view moves when a window is in the way |
+| `key <name>`, `type "<text>"`, `chat "<text>"`, `goto <x> <y>`, `zoom in\|out [n]`, `wait <s>`, `close "<window>"`, `away` | `away` puts the pointer on the world, so that a key goes there |
+| `look [name]`, `con <command>`, `leave`, `join [company]` | a picture; a command of the console; ends the program of a player; brings it back |
+
+**What a case expects:** `expect ...` with `[within <seconds>]`: `no error`, `error "<text>"`, `window "<title>"`, `no window`, `text "<text>"`, `button "<words>" disabled|enabled|pressed|released|missing [in "<window>"]`, `chat`, `news`, `stations <n>`, `vehicles <n>`, `company <n>`, `money grows` (somebody has paid), `track free`, `everybody in sync`, `nobody crashed`, and `train <n>` (or `bus`, `ship`, `plane`) with `at station <number or name>`, `at tile <x> <y>`, `in depot`, `moving`, `stopped`, `earns`, `orders <n>`, `parts <n>`.
+
+**Writing a case.** The first line is its goal, the second `start ...`. `player 2:` before a line gives it to the second player. Between `together` and `one by one` all players work at the same time. `speed <n>` makes the clock faster for all. `include <file> <value>...` puts in the lines of another file, with `$1`, `$2` for the values. `cases/meadow.sav` is a small flat world with eight towns and five million to spend. Try a step with `do` and `windows` first, then write it down.

@@ -1,0 +1,25 @@
+# A station with its track is copied and pasted beside it, then the paste is taken back: the first station stays, the second one goes.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 2nd
+drag 84 60 85 64
+press "Autorail"
+drag 84 65 84 70
+drag 85 65 85 70
+close "Concrete"
+expect stations 1
+press "Show blueprint toolbar"
+press "Select an area of your own infrastructure"
+drag 84 60 85 70
+press "Paste the contents"
+click 92 70
+wait 1
+look pasted
+expect stations 2
+press "Show the undo toolbar"
+press "Undo blueprint paste"
+wait 1
+look undone
+expect stations 1
+expect no error

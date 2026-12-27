@@ -1,0 +1,63 @@
+# Four players in one company build one line together at the same time; one buys the train, another starts it, a third stops it on the way and turns it round.
+start --players 4 --save meadow.sav --same-company
+close "Online Players"
+player 2: close "Online Players"
+player 3: close "Online Players"
+player 4: close "Online Players"
+player 4: expect company 1
+together
+player 1: include rail.inc
+player 1: press "Build railway station"
+player 1: press "Select railway station orientation" 2nd
+player 1: drag 84 60 84 64
+player 2: include rail.inc
+player 2: press "Build railway station"
+player 2: press "Select railway station orientation" 2nd
+player 2: drag 84 84 84 88
+player 3: include rail.inc
+player 3: press "Autorail"
+player 3: drag 84 65 84 83
+player 4: include rail.inc
+player 4: press "Build train depot"
+player 4: press "Select railway depot orientation" 1st
+player 4: wait 4
+player 4: click 85 70
+one by one
+player 4: close "Concrete"
+player 2: close "Concrete"
+player 3: close "Concrete"
+player 1: close "Concrete"
+expect stations 2
+player 3: expect stations 2
+expect everybody in sync
+player 4: click 85 70
+player 4: include buy-train.inc
+player 4: press "Show train's orders" in "Train #1"
+player 4: click 84 62
+player 4: click 84 86
+player 4: close "Orders"
+# Player 2 finds the train in the depot and starts it
+player 2: click 85 70
+player 2: press "Click to start all" in "Train Depot"
+player 2: expect train 1 moving within 10
+speed 4
+player 3: expect train 1 at station 2 within 90
+speed 1
+# Player 3 opens it from the list of trains
+player 3: press "Open list of company's trains"
+player 3: choose "Anna Transport"
+player 3: row "(last year" in "1 Train"
+player 3: press "Current train action" in "Train #1"
+player 1: expect train 1 stopped within 20
+player 3: press "Reverse direction" in "Train #1"
+player 3: press "Current train action" in "Train #1"
+player 4: expect train 1 moving within 10
+speed 4
+player 1: expect train 1 at station 1 within 90
+expect track free
+expect everybody in sync
+expect nobody crashed
+player 1: expect no error
+player 2: expect no error
+player 3: expect no error
+player 4: expect no error

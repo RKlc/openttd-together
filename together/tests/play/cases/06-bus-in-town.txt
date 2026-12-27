@@ -1,0 +1,32 @@
+# Two bus stops in a town and one bus between them, bought in a depot at the road: it has to earn money.
+start --players 1 --save meadow.sav
+press "Build road"
+choose "2. class road - city (55"
+press "Build bus station"
+press "Select bus station orientation" 3rd
+click 77 32
+click 86 29
+press "Build road vehicle depot"
+press "Select road vehicle depot orientation" 1st
+click 76 33
+expect stations 2
+expect no error
+close "2. class road"
+click 76 33
+press "New Vehicles"
+row "Praga RND - Urban"
+press "Buy Vehicle"
+close "Road Vehicle Depot"
+press "Show vehicle's orders" in "Road Vehicle #1"
+click 77 32
+click 86 29
+expect bus 1 orders 2
+close "Orders"
+press "Current vehicle action" in "Road Vehicle #1"
+expect bus 1 moving within 10
+speed 10
+expect bus 1 at station 1 within 60
+expect bus 1 at station 2 within 60
+expect money grows within 60
+expect bus 1 at station 1 within 60
+expect no error

@@ -5,12 +5,15 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | | |
 |---|---|
 | **Several players** | |
+| `playback.sh`, `playback.md` | a recording that a player has sent: the same game played again without a screen, or in the window up to the moment in question; and how the recording itself is tried |
 | `net.py`, `series.sh`, `two.sh` | one world played over the network by several programs, each player giving random orders of every kind: do they stay in step? |
+| `track.sh` | a robot presses the buttons of trains at random on long lines without signals. Does track stay booked for nobody, does a train lack a part of its way, does one stand still for good? |
 | `recount.sh` | one world alone: after every order, the tracks and roads of every company are counted anew |
 | `fresh.sh`, `fresh.py` | which start values were forgotten: all new memory is filled with one byte |
 | `pair.sh`, `pair-game.sh`, `monkey.sh` | two Windows installations of the package under Wine: host, search, join, chat, build with mouse and keyboard for as long as wanted, leave, continue together, and play on |
 | `depot-robot.sh` | in both games of `pair-game.sh`, which `STAY=1` leaves open: a player who does nothing but place and turn train depots, whole and alone, with double clicks and over whatever stands there |
 | `coordinator.sh` | OpenTTD's service for invite codes on this computer, to try them without touching the real one |
+| [`play/`](play/README.md) | up to four players with a real mouse and keyboard and with a goal: they draw a line, buy a train, give it orders, build together, talk, leave and come back. Each use case is a text file, easy to write; the last line has to say "NOTHING IS WRONG" |
 | **Worlds and saved games** | |
 | `worlds.sh`, `new-maps.sh` | what a new world contains, and what the game complains about |
 | `saves.py` | saves every few days and loads every one of them again |
@@ -32,4 +35,4 @@ What the unit tests cannot show. They run in the work folder; [`../README.md`](.
 | `crash.sh` | a crash on purpose in the Windows installation, and all that follows: the window, the report, the zip, the line of the source, the saved world |
 | `read-crash.sh` | reads a crash report, or the zip of `SEND-LOG.cmd`: which line of the source was running, who called it, and what the player did last |
 | **Test programs** | |
-| `hooks.sh`, `hooks/` | builds a program with one of the test hooks in it, and takes the hook out of the source again. Such a program is never handed out. `debug-windows.py` opens any window from the console; [`all-windows.sh`](../icons/tests/all-windows.sh) photographs all of them with it, and lists every text that is hard to read. `debug-places.py` opens them all at one place, for `places.sh`. `debug-opengl.py` lets the game draw with a simulated graphics card, for `opengl.sh`. `debug-orders.py`, after `debug-windows.py`, gives a vehicle one order of every kind and measures the window with its orders: `orders-check all` looks at every button in every language, at every width and size, and the last line of the log has to say "0 faults". It also takes commands for the console from a file, which is safer than typing on a busy machine. |
+| `hooks.sh`, `hooks/` | builds a program with one of the test hooks in it, and takes the hook out of the source again. Such a program is never handed out. `debug-windows.py` opens any window from the console; [`all-windows.sh`](../icons/tests/all-windows.sh) photographs all of them with it, and lists every text that is hard to read. `debug-places.py` opens them all at one place, for `places.sh`. `debug-opengl.py` lets the game draw with a simulated graphics card, for `opengl.sh`. `debug-orders.py`, after `debug-windows.py`, gives a vehicle one order of every kind and measures the window with its orders: `orders-check all` looks at every button in every language, at every width and size, and the last line of the log has to say "0 faults". It also takes commands for the console from a file, which is safer than typing on a busy machine. `debug-track.py` is the robot for `track.sh`, and tells `play/` whether track is booked for nobody (`held`); `debug-play.py` lets `play/` see what a player sees. |

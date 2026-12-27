@@ -1,0 +1,55 @@
+# The same line as in 03, but the button is pressed only ten tiles before the depot; then from the other side, turned round twice on the way.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 2nd
+drag 84 36 84 40
+drag 84 84 84 88
+press "Autorail"
+drag 84 41 84 62
+drag 84 63 84 83
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 72
+close "Concrete"
+expect no error
+click 85 72
+include buy-train.inc
+press "Show train's orders" in "Train #1"
+click 84 38
+click 84 86
+expect train 1 orders 2
+close "Orders"
+press "Current train action" in "Train #1"
+speed 5
+expect train 1 at station 1 within 60
+expect train 1 at tile 84 60 within 60
+# The only depot is ten tiles ahead
+speed 1
+press "Send train to depot" in "Train #1"
+expect no error
+speed 5
+expect train 1 in depot within 60
+expect track free
+speed 1
+press "Current train action" in "Train #1"
+expect train 1 moving within 10
+speed 5
+expect train 1 at station 2 within 60
+expect train 1 at tile 84 80 within 60
+# The second time from the other side, and turned round twice before it is there
+speed 1
+press "Send train to depot" in "Train #1"
+wait 1
+press "Reverse direction" in "Train #1"
+wait 4
+press "Reverse direction" in "Train #1"
+speed 5
+expect train 1 in depot within 120
+speed 1
+press "Current train action" in "Train #1"
+expect train 1 moving within 10
+speed 5
+expect train 1 at station 1 within 90
+expect track free
+expect no error

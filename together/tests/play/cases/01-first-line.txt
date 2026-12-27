@@ -1,0 +1,42 @@
+# A first line with one train between two towns: it has to earn money.
+start --players 1 --save meadow.sav
+include rail.inc
+# Two stations of one platform, five tiles long, drawn with the mouse
+press "Build railway station"
+expect button "Drag & Drop" pressed
+press "Select railway station orientation" 2nd
+drag 84 36 84 40
+press "Select railway station orientation" 1st
+drag 54 95 50 95
+expect stations 2
+# The line: straight, diagonal, straight. The diagonal begins in the upper corner of its tile, there it meets the first part.
+press "Autorail"
+drag 84 41 84 68
+drag 84.2 69.2 58.2 95.2
+drag 58 95 55 95
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 45
+close "Concrete"
+expect no error
+click 85 45
+expect window "Train Depot"
+# An engine and three coaches
+include buy-train.inc
+# The orders, by clicking on the stations in the world
+press "Show train's orders" in "Train #1"
+# "Go To" is already pressed when a vehicle has no orders
+expect button "Go To" pressed
+click 84 38
+click 52 95
+expect train 1 orders 2
+close "Orders"
+press "Current train action" in "Train #1"
+expect train 1 moving within 5
+speed 10
+expect train 1 at station 1 within 60
+expect train 1 at station 2 within 120
+expect money grows within 60
+expect train 1 at station 1 within 120
+expect no error
+expect track free

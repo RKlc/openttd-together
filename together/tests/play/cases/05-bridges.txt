@@ -1,0 +1,50 @@
+# A line that crosses another one on a bridge: both trains drive, neither waits for the other.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 2nd
+drag 84 60 84 64
+drag 84 84 84 88
+press "Select railway station orientation" 1st
+drag 66 74 70 74
+drag 98 74 94 74
+press "Autorail"
+drag 84 65 84 83
+# The bridge goes over that line, from ramp to ramp
+press "Build railway bridge"
+drag 80 74 88 74
+row "Tubular" in "Select Rail Bridge"
+press "Autorail"
+drag 71 74 79 74
+drag 89 74 93 74
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+press "Select railway depot orientation" 2nd
+click 73 73
+look depots
+close "Concrete"
+expect no error
+click 85 68
+include buy-train.inc
+press "Show train's orders" in "Train #1"
+click 84 62
+click 84 86
+close "Orders"
+click 73 73
+include buy-train.inc
+press "Show train's orders" in "Train #2"
+click 68 74
+click 96 74
+close "Orders"
+press "Current train action" in "Train #1"
+press "Current train action" in "Train #2"
+speed 5
+expect train 1 at station 1 within 60
+expect train 2 at station 4 within 60
+expect train 1 at station 2 within 60
+expect train 2 at station 3 within 60
+expect train 2 at station 4 within 60
+expect track free
+expect no error
+look bridge

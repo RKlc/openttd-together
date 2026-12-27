@@ -1,0 +1,36 @@
+# Three players, each with a company of their own, build a line each at the same time. They talk, one leaves and comes back into the same company.
+start --players 3 --save meadow.sav
+player 2: close "Online Players"
+player 3: close "Online Players"
+close "Online Players"
+player 2: include borrow.inc 2
+player 3: include borrow.inc 3
+expect everybody in sync
+together
+player 1: include line.inc 84 85
+player 1: chat "I am done here"
+player 2: include line.inc 90 91
+player 3: include line.inc 78 79
+one by one
+expect everybody in sync
+player 1: chat "All three lines run"
+player 2: expect chat "All three lines run" within 10
+player 3: expect chat "All three lines run" within 10
+player 3: leave
+expect chat "left the game" within 20
+expect everybody in sync
+player 3: join 3
+player 3: expect company 3 within 20
+player 3: expect train 1 orders 2
+player 3: chat "Here I am again"
+player 2: expect chat "Here I am again" within 10
+speed 4
+player 1: expect train 1 at station 1 within 90
+player 2: expect train 1 at station 2 within 90
+player 3: expect train 1 at station 2 within 90
+expect everybody in sync
+expect nobody crashed
+expect track free
+player 1: expect no error
+player 2: expect no error
+player 3: expect no error

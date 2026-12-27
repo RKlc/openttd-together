@@ -2,6 +2,7 @@
 # Two Windows installations of the package play one game, the way the guide says: host, Search LAN, join, a company of one's own, a word in the chat; then a robot builds on both at once (monkey.sh).
 # After that both leave the game, the host last, come back with the first button of the main menu, Continue Together and Join Again, and play on. Runs after make.py.
 #   pair-game.sh <seconds> [seed] [seconds after coming back, default a fifth]
+#   RECORD=1 pair-game.sh ...      the host records the game; afterwards its recordings lie in /opt/px/pair/a/recording and recording-1 and can be played again (playback.md)
 # Pictures: /opt/px/shots/pair-{menu,list,joined,town,<minutes>,end,leave,again,back,last}-{a,b}.png; the world: /opt/px/pair/a/save/pair.sav. What went wrong is said with the word WRONG; the pictures are for eyes: the host's
 # console lists both players if they are still together. The places of the buttons are those of the window of 960 x 600 that the package's settings give on a screen of 1280 x 800, in the light look.
 set -uo pipefail
@@ -26,7 +27,7 @@ play() { # <seconds> <seed> <name>: both robots, and a look at both every five m
 rm -f $P/shots/pair-*
 for w in a b; do
 	WINEPREFIX=$P/pair/windows-$w wineserver -k 2>/dev/null; rm -rf "$P/pair/$w"; mkdir -p "$P/pair/$w"; cp -al $P/package/reference/. "$P/pair/$w/"; : > /tmp/pair-$w.out
-	rm -f "$P/pair/$w/openttd.cfg"; cp $P/package/PX-Together/files/openttd.cfg "$P/pair/$w/"; begin $w
+	rm -f "$P/pair/$w/openttd.cfg"; cp $P/package/PX-Together/files/openttd.cfg "$P/pair/$w/"; [ $w = a ] && [ -n "${RECORD:-}" ] && { grep -q '^\[gui\]' "$P/pair/$w/openttd.cfg" && sed -i 's/^\[gui\]\r*$/[gui]\r\nrecord_game = true\r/' "$P/pair/$w/openttd.cfg" || printf '\r\n[gui]\r\nrecord_game = true\r\n' >> "$P/pair/$w/openttd.cfg"; }; begin $w
 done
 for w in a b; do read -r x y <<< "$(button $w 6)"; pair do $w shot menu-$w.png click $x $y wait 2.5; done                                             # Multiplayer
 pair do a click 1025 143 type Host wait .4 click 994 686 wait 1.8 click 630 358 type Brothers wait .4 click 551 449 wait 2.5 shot world-a.png click 640 582 wait 20           # Start server, its name, New Game, Generate

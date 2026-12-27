@@ -1,0 +1,55 @@
+# Two trains share one track between two stations with two platforms each. Path signals at the platforms: each waits for the other, both arrive again and again.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 2nd
+drag 84 56 85 60
+drag 84 84 85 88
+press "Autorail"
+drag 84 61 84 83
+# One tile of track: a short stroke says in which direction
+drag 85 61.1 85 61.9
+click 85.2 62.2
+click 84.8 62.8
+click 84.8 82.2
+click 85.2 82.8
+drag 85 83.1 85 83.9
+press "Build signal on railway"
+press "Path Signal (electric)"
+click 84 61
+click 85 61
+# The second click turns a signal round: here the trains leave to the north
+click 84 83
+wait 0.5
+click 84 83
+click 85 83
+wait 0.5
+click 85 83
+press "Build train depot"
+press "Select railway depot orientation" 3rd
+click 83 70
+close "Concrete"
+expect no error
+click 83 70
+include buy-train.inc
+press "Show train's orders" in "Train #1"
+click 84 58
+click 84 86
+close "Orders"
+click 83 70
+include buy-train.inc
+press "Show train's orders" in "Train #2"
+click 84 86
+click 84 58
+close "Orders"
+press "Current train action" in "Train #1"
+press "Current train action" in "Train #2"
+speed 5
+expect train 1 at station 1 within 60
+expect train 2 at station 2 within 60
+expect train 1 at station 2 within 60
+expect train 2 at station 1 within 60
+expect train 1 at station 1 within 60
+expect train 2 at station 2 within 60
+expect track free
+expect no error
