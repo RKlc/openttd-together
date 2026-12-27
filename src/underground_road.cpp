@@ -118,6 +118,7 @@ void RebuildBuriedRoadFacilities()
 	if ((!_networking || _network_server) && !IsGamePlaybackWorld()) {
 		for (auto &[key, road] : _buried_roads) {
 			const RoadBits bits = static_cast<RoadBits>(road.bits);
+			if (!bits.Any()) continue; // A slope without a road.
 			road.bits = (road.uphill == DiagDirection::Invalid ? CompleteRoadBitsAtMouth(road.tile, road.level, bits) : bits | AxisToRoadBits(DiagDirToAxis(road.uphill))).base();
 		}
 	}

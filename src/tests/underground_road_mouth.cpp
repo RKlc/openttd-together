@@ -315,12 +315,20 @@ TEST_CASE_METHOD(RoadMouthFixture, "Half a road at a mouth is completed when a s
 	/* Far below the mouth another road ends. The slope of the land above has nothing to do with it. */
 	_buried_roads.emplace(std::pair<int, TileIndex>{-3, mouth}, BuriedRoad{mouth, -3, half.base(), static_cast<uint8_t>(ours.base()), to_underlying(ROADTYPE_ROAD), DiagDirection::Invalid});
 
+	/* On a ramp half a road is completed too, but a slope that has no road at all gets none. */
+	const TileIndex ramp = TileXY(20, 20), slope = TileXY(22, 20);
+	for (const auto &[tile, bits] : {std::pair{ramp, DiagDirToRoadBits(DiagDirection::NE)}, std::pair{slope, RoadBits{}}}) {
+		_buried_roads.emplace(std::pair<int, TileIndex>{-3, tile}, BuriedRoad{tile, -3, bits.base(), static_cast<uint8_t>(ours.base()), to_underlying(ROADTYPE_ROAD), DiagDirection::NE});
+	}
+
 	const bool joins = GENERATE(true, false);
 	AutoRestoreBackup networking{_networking, joins};
 	AutoRestoreBackup server{_network_server, false};
 	RebuildBuriedRoadFacilities();
 	CHECK(_buried_roads.at({0, mouth}).bits == (joins ? half : ROAD_X).base());
 	CHECK(_buried_roads.at({-3, mouth}).bits == half.base());
+	CHECK(_buried_roads.at({-3, ramp}).bits == (joins ? DiagDirToRoadBits(DiagDirection::NE) : ROAD_X).base());
+	CHECK(_buried_roads.at({-3, slope}).bits == 0);
 }
 
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")

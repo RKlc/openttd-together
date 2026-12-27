@@ -1792,9 +1792,9 @@ void RemoveBridgeRoadStop(Station *st, TileIndex tile)
 	for (const RoadStop *left = *primary; left != nullptr; left = left->next) area->Add(left->xy);
 	st->facilities.Reset(truck ? StationFacility::TruckStop : StationFacility::BusStop);
 	if (*primary != nullptr) st->facilities.Set(truck ? StationFacility::TruckStop : StationFacility::BusStop);
-	st->rect.AfterRemoveTile(st, tile);
 	if (Company *owner = Company::GetIfValid(st->owner)) owner->infrastructure.station--;
 	st->IndexBridgeRoadStop(true);
+	st->rect.AfterRemoveTile(st, tile); // It looks for the stops that are left, and finds them only now.
 	MarkTileDirtyByTile(tile, {}, height);
 	st->AfterStationTileSetChange(false, truck ? StationType::Truck : StationType::Bus);
 }
