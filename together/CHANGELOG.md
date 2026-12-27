@@ -2,6 +2,10 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.4
+
+- **Repaired:** the railway bridges *Koridor 1* and *Koridor 2* hid the trains: the deck lay in front of the wagons. And on level land the track ended one square before the bridge, with bare grass between. The CZTR Bridges set has only some pictures of its stone viaduct for these two, in the wrong places. Now they have all of them, each in its place, on land, slopes and over water, in every length and both directions. Bridges that stand already are right as soon as the world is loaded.
+
 ## 5.3 — 26 December 2026
 
 - **Any train depot on any track.** The window offers four buildings, on every kind of track: the brick depot of the original game, which is back in high resolution, the old shed, the large hall and the grey one. Each is complete on a single square. The depots that you have built already become complete too, and a depot keeps its building when you change the track under it.

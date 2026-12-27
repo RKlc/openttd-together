@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""CZTR Bridges with its two unfinished road bridges finished. Usage: cztr_bridges_roads.py <CZTR_Bridges.grf> <out.grf>
+"""CZTR Bridges with its two unfinished road bridges and its two unfinished railway bridges finished. Usage: cztr_bridges_roads.py <CZTR_Bridges.grf> <out.grf>
 
 CZTR Bridges 0.9.1 has railway pictures as placeholders for the road version of bridge 2 (concrete arch) and bridge 3
-(short concrete). This writes a copy in which both use the set's own finished concrete road bridge, bridge 9. No picture
-is changed or added: only the tables that say which picture goes where. The copy gets an id and a name of its own.
+(short concrete). This writes a copy in which both use the set's own finished concrete road bridge, bridge 9.
+The railway version of bridges 11 and 12 (Koridor 1 and 2) are placeholders too: some pictures of the stone viaduct,
+bridge 1, in the wrong places. The deck stood in front of the trains and hid them, and the ends on level land were a
+railing without a track. In the copy both use all pictures of bridge 1, each in its place.
+No picture is changed or added: only the tables that say which picture goes where. The copy gets an id and a name of
+its own.
 The set is by the CZTR Team, licence CC BY-SA 3.0; this copy is under the same licence.
 """
 import hashlib, struct, sys
 SRC_MD5 = "79215134bdded113f80df3455881ed14"           # of the data section, as the game computes it: version 0.9.1
 NEW_ID, NAME = b"OT\x03\x01", "CZTR Bridges 0.9.1 + road bridges"
 DESC = ("CZTR Bridges by the CZTR Team, with the road version of the concrete arch and of the short concrete bridge drawn "
-        "by the set's own second concrete bridge. Changed for open-ttd, 2026-12-22. Licence CC BY-SA 3.0.")
+        "by the set's own second concrete bridge, and the railway version of Koridor 1 and 2 by its stone viaduct. "
+        "Changed for open-ttd, 2026-12-27. Licence CC BY-SA 3.0.")
 SIG = b"\x00\x00GRF\x82\r\n\x1a\n"
 raw = open(sys.argv[1], "rb").read()
 assert raw[:10] == SIG, "not a version 2 GRF"
@@ -38,7 +43,10 @@ for t, b in S:
     elif b[0] == 0x0a: last6 = None
 RAIL, ROAD = range(0, 8), range(8, 16)
 SAVE = {2: (0x70, 0x48, 24), 3: (0x71, 0x60, 14)}      # bridge: where its first picture number is kept, params for all, how many
-out, reserve, done = [], None, False
+STONE, KORIDOR = (1, 0x72, 34), {11: 0x73, 12: 0x74}      # the same for the stone viaduct, whose first 34 pictures are the railway's, and for the two that take them
+KEEP = {**{b: k for b, (k, _, _) in SAVE.items()}, STONE[0]: STONE[1], **KORIDOR}
+OWN, OWN_COUNT = 0x00, 44                               # params for the pictures of the bridge itself: nothing after bridge 12 needs what they held
+out, reserve, done, koridor = [], None, False, False
 for t, b in S:
     if t == 0xff and b[:6] == b"\x0d\x00\x00\x00\xfe\xff":                  # "reserve pictures": the next bridge begins
         if reserve == 9 and not done:
@@ -60,9 +68,24 @@ for t, b in S:
     out.append((t, b))
     if t == 0xff and b[:6] == b"\x0d\x00\x00\x00\xfe\xff":
         reserve = reserve_id
-        if reserve in SAVE: out.append(pseudo(bytes([0x0d, SAVE[reserve][0], 0, 0, 0])))    # remember its first picture number
-assert done
-# 3. an id and a name of its own
+        if reserve in KEEP: out.append(pseudo(bytes([0x0d, KEEP[reserve], 0, 0, 0])))    # remember its first picture number
+    if t == 0xff and b[0] == 0x00 and b[1] == 6 and b[4] == 12 and b[5] == 0x0d and b[6] == 6:
+        # 3. the last table of the last bridge: write the tables of both Koridors anew, the railway half from the stone viaduct
+        first = 0x48
+        out += [pseudo(bytes([0x0d, first + k, 1, STONE[1], 0xff]) + struct.pack("<I", k)) for k in range(STONE[2])]
+        for br, keep in KORIDOR.items():
+            out += [pseudo(bytes([0x0d, OWN + k, 1, keep, 0xff]) + struct.pack("<I", k)) for k in range(OWN_COUNT)]
+            for tab in range(7):
+                own, ownp = tables[br, tab]; new, newp = tables[STONE[0], tab]
+                entry = bytearray(own); entry[0:32] = new[0:32]; patch = b""
+                for j in RAIL:
+                    if j in newp: assert newp[j] < STONE[2]; patch += bytes([first + newp[j], 2, 8 + 4 * j])
+                for j in ownp:
+                    if j not in RAIL: assert ownp[j] < OWN_COUNT; patch += bytes([OWN + ownp[j], 2, 8 + 4 * j])
+                out += [pseudo(b"\x06" + patch + b"\xff"), pseudo(bytes([0, 6, 1, 1, br, 0x0d, tab, 1]) + bytes(entry))]
+        koridor = True
+assert done and koridor
+# 4. an id and a name of its own
 def text(s): return b"\xc3\x9e" + s.encode() + b"\0"
 def info(b):
     """Rewrites NAME and DESC in the information block, keeps everything else."""
