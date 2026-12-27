@@ -13,6 +13,7 @@
 #include "newgrf.h"
 #include "network/network_func.h"
 #include "gfx_func.h"
+#include "loading_screen.h"
 #include "newgrf_text.h"
 #include "window_func.h"
 #include "progress.h"
@@ -694,6 +695,7 @@ void ScanNewGRFFiles(NewGRFScanCallback *callback)
 	SetModalProgress(true);
 	/* Only then can we really start, especially by marking the whole screen dirty. Get those other windows hidden!. */
 	MarkWholeScreenDirty();
+	SetLoadingProgress(LoadingWork::Search, 0, 1);
 
 	DoScanNewGRFFiles(callback);
 }

@@ -16,6 +16,7 @@
 #include "../fontcache.h"
 #include "../gfx_func.h"
 #include "../gfxinit.h"
+#include "../loading_screen.h"
 #include "../progress.h"
 #include "../rev.h"
 #include "../thread.h"
@@ -149,9 +150,12 @@ void VideoDriver::Tick()
 			/* Avoid next_draw_tick getting behind more and more if it cannot keep up. */
 			if (this->next_draw_tick < now - ALLOWED_DRIFT * this->GetDrawInterval()) this->next_draw_tick = now;
 
-			this->InputLoop();
+			/* While the loading screen is shown, there are no windows that could be drawn or clicked on, and the world is only half there. */
+			const bool loading = IsLoadingScreenShown();
 
-			const bool fast_forward_key_active = this->fast_forward_key_pressed && !_networking && _game_mode != GameMode::Menu &&
+			if (!loading) this->InputLoop();
+
+			const bool fast_forward_key_active = !loading && this->fast_forward_key_pressed && !_networking && _game_mode != GameMode::Menu &&
 					!FocusedWindowSuppressesTabToFastForward();
 
 			/* Check if the fast-forward button is still pressed. */
@@ -167,13 +171,15 @@ void VideoDriver::Tick()
 			 * new values when-ever we can. */
 			InteractiveRandom();
 
-			this->DrainCommandQueue();
+			if (!loading || _switch_mode == SwitchMode::None) this->DrainCommandQueue();
 
 			while (this->PollEvent()) {}
 			::InputLoop();
 
 			/* Prevent drawing when switching mode, as windows can be removed when they should still appear. */
-			if (_game_mode == GameMode::Bootstrap || _switch_mode == SwitchMode::None || HasModalProgress()) {
+			if (loading) {
+				DrawLoadingScreen();
+			} else if (_game_mode == GameMode::Bootstrap || _switch_mode == SwitchMode::None || HasModalProgress()) {
 				window_update = std::chrono::steady_clock::now();
 				::UpdateWindows();
 			}

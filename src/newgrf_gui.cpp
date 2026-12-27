@@ -13,6 +13,7 @@
 #include "newgrf.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "loading_screen.h"
 #include "window_func.h"
 #include "gamelog.h"
 #include "settings_type.h"
@@ -2325,6 +2326,12 @@ struct ScanProgressWindow : public Window {
  */
 void UpdateNewGRFScanStatus(uint num, std::string &&name)
 {
+	if (IsLoadingScreenShown()) {
+		if (num > _settings_client.gui.last_newgrf_count) _settings_client.gui.last_newgrf_count = num;
+		SetLoadingProgress(LoadingWork::Search, num, _settings_client.gui.last_newgrf_count);
+		return;
+	}
+
 	ScanProgressWindow *w = dynamic_cast<ScanProgressWindow *>(FindWindowByClass(WindowClass::ModalProgress));
 	if (w == nullptr) w = new ScanProgressWindow();
 	w->UpdateNewGRFScanStatus(num, std::move(name));

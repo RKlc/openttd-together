@@ -38,6 +38,7 @@
 #include "news_func.h"
 #include "fios.h"
 #include "load_check.h"
+#include "loading_screen.h"
 #include "aircraft.h"
 #include "roadveh.h"
 #include "train.h"
@@ -501,7 +502,7 @@ static void ShutdownGame()
 static const std::string INTRO_GAME_WITH_NEWGRFS = "opntitle_together.dat";
 
 bool _intro_game_may_use_newgrfs = false; ///< Whether the world that is being loaded for the main menu may use NewGRFs.
-bool _intro_game_is_coming = false;       ///< Whether there is no world behind the main menu yet, because the NewGRFs are still being looked for.
+static bool _intro_game_is_coming = false; ///< Whether there is no world behind the main menu yet, because the NewGRFs are still being looked for.
 
 /**
  * Load the world behind the main menu that uses NewGRFs.
@@ -542,7 +543,8 @@ static void LoadIntroGame(bool load_newgrfs = true, bool offer_last_game = true)
 	if (!_intro_game_is_coming && (LoadIntroGameWithNewGRFs() || SaveOrLoad("opntitle.dat", SaveLoadOperation::Load, DetailedFileType::GameFile, Subdirectory::Baseset) == SaveLoadResult::Ok)) {
 		SetLocalCompany(CompanyID::Begin());
 	} else {
-		GenerateWorld(GWM_EMPTY, 64, 64); // if failed loading, make empty world.
+		/* When the program starts, an empty world has just been made. To load the graphics once more for another one takes half a second. */
+		if (!_intro_game_is_coming) GenerateWorld(GWM_EMPTY, 64, 64); // if failed loading, make empty world.
 		SetLocalCompany(COMPANY_SPECTATOR);
 	}
 
@@ -556,6 +558,14 @@ static void LoadIntroGame(bool load_newgrfs = true, bool offer_last_game = true)
 	if (!_intro_game_is_coming && offer_last_game) OfferLastGame();
 
 	MusicLoop(); // ensure music is correct
+
+	/* Until the world behind the main menu is there, a player sees how far it is. */
+	if (_intro_game_is_coming) {
+		StartLoadingScreen();
+	} else {
+		SetLoadingProgress(LoadingWork::World, 1, 1);
+		EndLoadingScreen();
+	}
 }
 
 void MakeNewgameSettingsLive()
@@ -1132,6 +1142,11 @@ void InitSoundDriver()
 
 void HandleExitGameRequest()
 {
+	if (IsLoadingScreenShown()) { // There is no window yet for a question, and no game that could be saved.
+		_exit_game = true;
+		return;
+	}
+
 	if (_game_mode == GameMode::Menu || _game_mode == GameMode::Bootstrap) { // do not ask to quit on the main screen
 		_exit_game = true;
 	} else if (_settings_client.gui.autosave_on_exit) {
@@ -1569,6 +1584,10 @@ void SwitchToMode(SwitchMode new_mode)
 
 		default: NOT_REACHED();
 	}
+
+	/* If the program was started with a saved game, a player has seen until now how far that is. */
+	SetLoadingProgress(LoadingWork::World, 1, 1);
+	EndLoadingScreen();
 
 	SmallMapWindow::RebuildColourIndexIfNecessary();
 }

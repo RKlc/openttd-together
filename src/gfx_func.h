@@ -244,6 +244,13 @@ inline bool IsWholeScreenMarkedDirty()
 	return _whole_screen_dirty;
 }
 
+/** The whole screen has been drawn, and not by its windows. */
+inline void UnmarkWholeScreenDirty()
+{
+	extern bool _whole_screen_dirty;
+	_whole_screen_dirty = false;
+}
+
 void CheckBlitter();
 
 bool FillDrawPixelInfo(DrawPixelInfo *n, int left, int top, int width, int height);
