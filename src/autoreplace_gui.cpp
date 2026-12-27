@@ -283,6 +283,10 @@ public:
 		this->sel_engine[1] = EngineID::Invalid();
 		this->show_hidden_engines = _engine_sort_show_hidden_engines[vehicletype];
 
+		this->sort_criteria = _engine_sort_last_criteria[vehicletype];
+		this->descending_sort_order = _engine_sort_last_order[vehicletype];
+		this->sel_group = id_g;
+
 		this->CreateNestedTree();
 		this->vscroll[0] = this->GetScrollbar(WID_RV_LEFT_SCROLLBAR);
 		this->vscroll[1] = this->GetScrollbar(WID_RV_RIGHT_SCROLLBAR);
@@ -290,17 +294,44 @@ public:
 		NWidgetCore *widget = this->GetWidget<NWidgetCore>(WID_RV_SHOW_HIDDEN_ENGINES);
 		widget->SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN + to_underlying(vehicletype), STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP + to_underlying(vehicletype));
 		widget->SetLowered(this->show_hidden_engines);
+
+		/* The lists come first, for the window opens as wide as their names need. */
+		this->window_number = vehicletype;
+		this->GenerateLists();
 		this->FinishInitNested(vehicletype);
 
-		this->sort_criteria = _engine_sort_last_criteria[vehicletype];
-		this->descending_sort_order = _engine_sort_last_order[vehicletype];
 		this->owner = _local_company;
-		this->sel_group = id_g;
 	}
 
 	void OnInit() override
 	{
 		this->badge_classes = GUIBadgeClasses(GetGrfSpecFeature(this->vehicle_type));
+	}
+
+	/**
+	 * Get the size that the window opens with: wide enough for the whole names of the vehicles, but not wider than a third of the screen. It can be made narrower.
+	 * @return The size.
+	 */
+	Dimension GetDefaultSize() const override
+	{
+		Dimension size = this->Window::GetDefaultSize();
+		if (this->window_desc.GetPreferences().pref_width != 0) return size; // The player has stored a width.
+
+		const StringID sorted_by = GetEngineSortNames(this->vehicle_type)[this->sort_criteria];
+		uint width = 0;
+		for (uint side = 0; side < 2; side++) {
+			const uint smallest = this->GetWidget<NWidgetBase>(side == 0 ? WID_RV_LEFT_MATRIX : WID_RV_RIGHT_MATRIX)->smallest_x;
+			const uint needed = GetEngineListWidth(this->vehicle_type, this->engines[side], side == 0, this->sel_group, this->badge_classes, sorted_by);
+			width = std::max(width, needed - std::min(needed, smallest));
+		}
+		size.width = std::max<uint>(size.width, std::min<uint>(this->nested_root->smallest_x + 2 * width, _screen.width / 3));
+		return size;
+	}
+
+	Point OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number) override
+	{
+		const Dimension size = this->GetDefaultSize();
+		return this->Window::OnInitialPosition(std::max<int>(sm_width, size.width), std::max<int>(sm_height, size.height), window_number);
 	}
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override

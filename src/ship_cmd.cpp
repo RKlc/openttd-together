@@ -129,13 +129,14 @@ void DrawShipEngine(int left, int right, int preferred_x, int y, EngineID engine
  * @param[out] xoffs Number of pixels to shift the sprite to the right.
  * @param[out] yoffs Number of pixels to shift the sprite downwards.
  * @param image_type Context the sprite is used in.
+ * @param visible_only Whether empty space at the left and at the right of the sprite does not count.
  */
-void GetShipSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type)
+void GetShipSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type, bool visible_only)
 {
 	VehicleSpriteSeq seq;
 	GetShipIcon(engine, image_type, &seq);
 
-	Rect rect = ConvertRect<Rect16, Rect>(seq.GetBounds());
+	Rect rect = ConvertRect<Rect16, Rect>(visible_only ? seq.GetVisibleBounds() : seq.GetBounds());
 
 	width  = UnScaleGUI(rect.Width());
 	height = UnScaleGUI(rect.Height());

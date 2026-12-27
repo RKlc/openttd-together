@@ -3389,15 +3389,16 @@ void DrawTrainEngine(int left, int right, int preferred_x, int y, EngineID engin
  * @param[out] xoffs Number of pixels to shift the sprite to the right.
  * @param[out] yoffs Number of pixels to shift the sprite downwards.
  * @param image_type Context the sprite is used in.
+ * @param visible_only Whether empty space at the left and at the right of the sprite does not count.
  */
-void GetTrainSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type)
+void GetTrainSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type, bool visible_only)
 {
 	int y = 0;
 
 	VehicleSpriteSeq seq;
 	GetRailIcon(engine, false, y, image_type, &seq);
 
-	Rect rect = ConvertRect<Rect16, Rect>(seq.GetBounds());
+	Rect rect = ConvertRect<Rect16, Rect>(visible_only ? seq.GetVisibleBounds() : seq.GetBounds());
 
 	width  = UnScaleGUI(rect.Width());
 	height = UnScaleGUI(rect.Height());
@@ -3409,7 +3410,7 @@ void GetTrainSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, 
 		int vehicle_width = ScaleSpriteTrad(grf == nullptr ? TRAININFO_DEFAULT_VEHICLE_WIDTH : grf->traininfo_vehicle_width);
 
 		GetRailIcon(engine, true, y, image_type, &seq);
-		rect = ConvertRect<Rect16, Rect>(seq.GetBounds());
+		rect = ConvertRect<Rect16, Rect>(visible_only ? seq.GetVisibleBounds() : seq.GetBounds());
 
 		/* Calculate values relative to an imaginary center between the two sprites. */
 		width = vehicle_width + UnScaleGUI(rect.right) - xoffs;

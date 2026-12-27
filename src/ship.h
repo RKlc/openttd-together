@@ -18,7 +18,7 @@
 
 extern const TrackIndexArray<DiagDirectionIndexArray<DiagDirection>> _ship_search_directions;
 
-void GetShipSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type);
+void GetShipSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type, bool visible_only = false);
 WaterClass GetEffectiveWaterClass(TileIndex tile);
 
 typedef jgr::ring_buffer<Trackdir> ShipPathCache;

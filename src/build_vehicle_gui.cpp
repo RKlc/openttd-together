@@ -1123,6 +1123,113 @@ static void DrawEngineBadgeColumn(const Rect &r, int column_group, const GUIBadg
 }
 
 /**
+ * Get the value that a list of engines is sorted by, to be shown beside the name.
+ * @param e The engine.
+ * @param eng_list The list, which knows how much its engines can carry.
+ * @param sort_criteria What the list is sorted by.
+ * @return The value, or nothing if there is none to show.
+ */
+static std::string GetEngineSortDetail(const Engine *e, const GUIEngineList &eng_list, StringID sort_criteria)
+{
+	std::string sort_prop_detail;
+
+	switch (sort_criteria.base()) {
+		case STR_SORT_BY_ENGINE_ID.base():
+			/* No extra interesting info to show in this case */
+			break;
+		case STR_SORT_BY_COST.base():
+			sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_COST, e->GetCost());
+			break;
+		case STR_SORT_BY_MAX_SPEED.base():
+			if (int max_speed = e->GetDisplayMaxSpeed(); max_speed != 0) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_SPEED, PackVelocity(max_speed, e->type));
+			}
+			break;
+		case STR_SORT_BY_POWER.base():
+			if (int power = e->GetPower(); power != 0) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER, power);
+			}
+			break;
+		case STR_SORT_BY_TRACTIVE_EFFORT.base():
+			/* Allow trucks, and allow trains that are not wagons */
+			if (e->type == VehicleType::Road || (e->type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type != RailVehicleType::Wagon)) {
+				auto max_te = e->GetDisplayMaxTractiveEffort();
+				if (max_te != 0) {
+					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_MAX_TE, max_te);
+				}
+			}
+			break;
+		case STR_SORT_BY_INTRO_DATE.base(): {
+				CalTime::YearMonthDay ymd = CalTime::ConvertDateToYMD(e->intro_date);
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_INTRO_DATE, ymd.year);
+			}
+			break;
+		case STR_SORT_BY_NAME.base():
+			/* No extra interesting info to show in this case */
+			break;
+		case STR_SORT_BY_RUNNING_COST.base():
+			if (Money running_cost = e->GetDisplayRunningCost(); running_cost != 0) {
+				sort_prop_detail = GetString(GetPurchaseSortRunningCostString(), running_cost);
+			}
+			break;
+		case STR_SORT_BY_POWER_VS_RUNNING_COST.base():
+			/* NOTE: No point showing the actual values of power/running cost, because they are affected by cost factors, which make the math off */
+			if (Money rc = e->GetRunningCost(); rc != 0) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 100 * e->GetPower() / rc, /* digits for DECIMAL */ 2);
+			}
+			break;
+		case STR_SORT_BY_RELIABILITY.base():
+			if (auto isWagon = e->type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type == RailVehicleType::Wagon; !isWagon) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_RELIABILITY, ToPercent16(e->reliability));
+			}
+			break;
+		case STR_SORT_BY_CARGO_CAPACITY.base():
+		case STR_SORT_BY_CARGO_CAPACITY_VS_RUNNING_COST.base(): {
+				uint total_capacity = 0;
+				switch (e->type) {
+					case VehicleType::Train:
+						total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(e->index);
+						break;
+					case VehicleType::Road:
+					case VehicleType::Ship:
+						total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(e->index);
+						break;
+					case VehicleType::Aircraft: {
+							uint16_t mail_cap;
+							int aircraft_cap = e->GetDisplayDefaultCapacity(&mail_cap);
+							total_capacity = aircraft_cap + mail_cap;
+						}
+						break;
+					default:
+						NOT_REACHED();
+						break;
+				}
+				if (total_capacity != 0) {
+					if (sort_criteria == STR_SORT_BY_CARGO_CAPACITY) {
+						sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_CAPACITY, total_capacity);
+					} else {
+						Money rc = e->GetRunningCost();
+						if (rc != 0) {
+							sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 5000 * total_capacity / rc, /* digits for DECIMAL */ 2);
+						}
+					}
+				}
+			}
+			break;
+		case STR_SORT_BY_RANGE.base():
+			if (e->type == VehicleType::Aircraft) {
+				if (uint16_t range = e->GetRange(); range != 0) {
+					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_AIRCRAFT_RANGE, range);
+				}
+			}
+			break;
+		default:
+			break;
+	}
+	return sort_prop_detail;
+}
+
+/**
  * Engine drawing loop
  * @param type Type of vehicle (VEH_*)
  * @param r The Rect of the list
@@ -1143,8 +1250,9 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 
 	bool rtl = _current_text_dir == TD_RTL;
 	int step_size = GetEngineListHeight(type);
-	int sprite_left  = GetVehicleImageCellSize(type, EngineImageType::Purchase).extend_left;
-	int sprite_right = GetVehicleImageCellSize(type, EngineImageType::Purchase).extend_right;
+	const VehicleCellSize image_size = GetEngineListImageSize(type, eng_list);
+	int sprite_left  = image_size.extend_left;
+	int sprite_right = image_size.extend_right;
 	int sprite_width = sprite_left + sprite_right;
 	int circle_width = std::max(GetScaledSpriteSize(SPR_CIRCLE_FOLDED).width, GetScaledSpriteSize(SPR_CIRCLE_UNFOLDED).width);
 	PixelColour linecolour = GetColourGradient(Colours::Orange, Shade::Normal);
@@ -1262,101 +1370,7 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 		ExtendedTextColour tc = (item.engine_id == selected_id) ? TextColour::White : ((hidden | shaded) ? ExtendedTextColour{TextColour::Grey, {ExtendedTextColourFlag::Forced, ExtendedTextColourFlag::NoShade}} : TextColour::Black);
 
 		/* Draw the value of the currently selected sort property to the right (or left in RTL), if applicable */
-		std::string sort_prop_detail;
-
-		switch (sort_criteria.base()) {
-			case STR_SORT_BY_ENGINE_ID.base():
-				/* No extra interesting info to show in this case */
-				break;
-			case STR_SORT_BY_COST.base():
-				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_COST, e->GetCost());
-				break;
-			case STR_SORT_BY_MAX_SPEED.base():
-				if (int max_speed = e->GetDisplayMaxSpeed(); max_speed != 0) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_SPEED, PackVelocity(max_speed, Engine::Get(item.engine_id)->type));
-				}
-				break;
-			case STR_SORT_BY_POWER.base():
-				if (int power = e->GetPower(); power != 0) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER, power);
-				}
-				break;
-			case STR_SORT_BY_TRACTIVE_EFFORT.base():
-				/* Allow trucks, and allow trains that are not wagons */
-				if (type == VehicleType::Road || (type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type != RailVehicleType::Wagon)) {
-					auto max_te = e->GetDisplayMaxTractiveEffort();
-					if (max_te != 0) {
-						sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_MAX_TE, max_te);
-					}
-				}
-				break;
-			case STR_SORT_BY_INTRO_DATE.base(): {
-					CalTime::YearMonthDay ymd = CalTime::ConvertDateToYMD(e->intro_date);
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_INTRO_DATE, ymd.year);
-				}
-				break;
-			case STR_SORT_BY_NAME.base():
-				/* No extra interesting info to show in this case */
-				break;
-			case STR_SORT_BY_RUNNING_COST.base():
-				if (Money running_cost = e->GetDisplayRunningCost(); running_cost != 0) {
-					sort_prop_detail = GetString(GetPurchaseSortRunningCostString(), running_cost);
-				}
-				break;
-			case STR_SORT_BY_POWER_VS_RUNNING_COST.base():
-				/* NOTE: No point showing the actual values of power/running cost, because they are affected by cost factors, which make the math off */
-				if (Money rc = e->GetRunningCost(); rc != 0) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 100 * e->GetPower() / rc, /* digits for DECIMAL */ 2);
-				}
-				break;
-			case STR_SORT_BY_RELIABILITY.base():
-				if (auto isWagon = e->type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type == RailVehicleType::Wagon; !isWagon) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_RELIABILITY, ToPercent16(e->reliability));
-				}
-				break;
-			case STR_SORT_BY_CARGO_CAPACITY.base():
-			case STR_SORT_BY_CARGO_CAPACITY_VS_RUNNING_COST.base(): {
-					uint total_capacity = 0;
-					switch (type) {
-						case VehicleType::Train:
-							total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(item.engine_id);
-							break;
-						case VehicleType::Road:
-						case VehicleType::Ship:
-							total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(item.engine_id);
-							break;
-						case VehicleType::Aircraft: {
-								uint16_t mail_cap;
-								int aircraft_cap = e->GetDisplayDefaultCapacity(&mail_cap);
-								total_capacity = aircraft_cap + mail_cap;
-							}
-							break;
-						default:
-							NOT_REACHED();
-							break;
-					}
-					if (total_capacity != 0) {
-						if (sort_criteria == STR_SORT_BY_CARGO_CAPACITY) {
-							sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_CAPACITY, total_capacity);
-						} else {
-							Money rc = e->GetRunningCost();
-							if (rc != 0) {
-								sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 5000 * total_capacity / rc, /* digits for DECIMAL */ 2);
-							}
-						}
-					}
-				}
-				break;
-			case STR_SORT_BY_RANGE.base():
-				if (e->type == VehicleType::Aircraft) {
-					if (uint16_t range = e->GetRange(); range != 0) {
-						sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_AIRCRAFT_RANGE, range);
-					}
-				}
-				break;
-			default:
-				break;
-		}
+		const std::string sort_prop_detail = GetEngineSortDetail(e, eng_list, sort_criteria);
 
 		int sort_detail_width = 0;
 		if (!sort_prop_detail.empty()) {
@@ -1369,11 +1383,42 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 
 		/* If the count is visible then this is part of in-use autoreplace list. */
 		auto engine_name = PackEngineNameDParam(item.engine_id, show_count ? EngineNameContext::AutoreplaceVehicleInUse : EngineNameContext::PurchaseList, item.indent);
-		std::string name = GetString(str, engine_name);
+		const std::string full_name = GetString(str, engine_name);
+		const std::string_view name = StrTrimView(full_name, " "); // Many sets put a blank before some of their names, so they would not begin below each other.
 
 		/* The left/right bounds are adjusted to not overlap with the sort detail that is on the left/right depending on the RTL setting. */
 		DrawString(tr.left + (rtl ? sort_detail_width : 0), tr.right - (rtl ? 0 : sort_detail_width), textr.top + normal_text_y_offset, name, tc);
 	}
+}
+
+/**
+ * Get the width that a list of engines needs to show every name as a whole. It is laid out in #DrawEngineList.
+ * @param type Type of vehicle.
+ * @param eng_list What engines to draw.
+ * @param show_count Whether the amount of engines is shown.
+ * @param selected_group The group to count the engines of.
+ * @param badge_classes The badges associated with the drawn engines.
+ * @param sort_criteria The sort criteria used for the engines.
+ * @return The width in pixels.
+ */
+uint GetEngineListWidth(VehicleType type, const GUIEngineList &eng_list, bool show_count, GroupID selected_group, const GUIBadgeClasses &badge_classes, StringID sort_criteria)
+{
+	uint names = 0;
+	uint biggest_num_engines = 0;
+	for (const auto &item : eng_list) {
+		const Engine *e = Engine::Get(item.engine_id);
+		const auto name = PackEngineNameDParam(item.engine_id, show_count ? EngineNameContext::AutoreplaceVehicleInUse : EngineNameContext::PurchaseList, item.indent);
+		uint width = item.indent * WidgetDimensions::scaled.hsep_indent + GetStringBoundingBox(GetString(STR_ENGINE_NAME, name)).width;
+		if (const std::string detail = GetEngineSortDetail(e, eng_list, sort_criteria); !detail.empty()) width += WidgetDimensions::scaled.hsep_normal + GetStringBoundingBox(detail, FontSize::Small).width;
+		names = std::max(names, width);
+		if (show_count) biggest_num_engines = std::max(biggest_num_engines, GetGroupNumEngines(_local_company, selected_group, item.engine_id));
+	}
+
+	const VehicleCellSize image_size = GetEngineListImageSize(type, eng_list);
+	uint width = WidgetDimensions::scaled.matrix.Horizontal() + badge_classes.GetTotalColumnsWidth() + image_size.extend_left + image_size.extend_right + WidgetDimensions::scaled.hsep_wide + names;
+	width += std::max(GetScaledSpriteSize(SPR_CIRCLE_FOLDED).width, GetScaledSpriteSize(SPR_CIRCLE_UNFOLDED).width) + WidgetDimensions::scaled.hsep_normal;
+	if (show_count) width += GetSpriteSize(SPR_GROUP_REPLACE_ACTIVE).width + GetStringBoundingBox(GetString(STR_JUST_COMMA, biggest_num_engines), FontSize::Small).width + 2 * WidgetDimensions::scaled.hsep_normal;
+	return width;
 }
 
 /**

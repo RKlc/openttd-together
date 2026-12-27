@@ -121,7 +121,7 @@ inline bool TryPathReserve(Train *consist, bool mark_as_stuck = false, bool firs
 void DeleteVisibleTrain(Train *v);
 
 void CheckBreakdownFlags(Train *v);
-void GetTrainSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type);
+void GetTrainSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type, bool visible_only = false);
 bool TrainFitStation(const Train *v);
 StationID GetTrainCouplingStation(const Train *v);
 void TrainMoveToPosition(Train *v, int x, int y);

@@ -19,6 +19,7 @@
 #include "depot_base.h"
 #include "external_city.h"
 #include "depot_cmd.h"
+#include "engine_gui.h"
 #include "spritecache.h"
 #include "strings_func.h"
 #include "light_look.h"
@@ -195,6 +196,7 @@ static void TrainDepotMoveVehicle(const Vehicle *wagon, VehicleID sel, const Veh
 
 static VehicleTypeIndexArray<VehicleCellSize> _base_block_sizes_depot; ///< Cell size for vehicle images in the depot view.
 static VehicleTypeIndexArray<VehicleCellSize> _base_block_sizes_purchase; ///< Cell size for vehicle images in the purchase list.
+static TypedIndexContainer<std::vector<std::optional<VehicleCellSize>>, EngineID> _visible_image_sizes; ///< What can be seen of the image of each engine in the purchase list, as far as it was asked for.
 static uint _consistent_train_width;                                ///< Whether trains of all lengths are consistently scaled. Either TRAININFO_DEFAULT_VEHICLE_WIDTH, VEHICLEINFO_FULL_VEHICLE_WIDTH, or 0.
 
 /**
@@ -213,6 +215,54 @@ VehicleCellSize GetVehicleImageCellSize(VehicleType type, EngineImageType image_
 	}
 }
 
+/**
+ * Get the size of the picture of an engine, of whatever type it is.
+ * @param e The engine.
+ * @param[out] width The width of the picture.
+ * @param[out] height The height of the picture.
+ * @param[out] x_offs Number of pixels to shift the picture to the right.
+ * @param[out] y_offs Number of pixels to shift the picture downwards.
+ * @param image_type What the picture is used for.
+ * @param visible_only Whether empty space at the left and at the right of the picture does not count.
+ */
+static void GetEngineSpriteSize(const Engine *e, uint &width, uint &height, int &x_offs, int &y_offs, EngineImageType image_type, bool visible_only)
+{
+	switch (e->type) {
+		default: NOT_REACHED();
+		case VehicleType::Train: GetTrainSpriteSize(e->index, width, height, x_offs, y_offs, image_type, visible_only); break;
+		case VehicleType::Road: GetRoadVehSpriteSize(e->index, width, height, x_offs, y_offs, image_type, visible_only); break;
+		case VehicleType::Ship: GetShipSpriteSize(e->index, width, height, x_offs, y_offs, image_type, visible_only); break;
+		case VehicleType::Aircraft: GetAircraftSpriteSize(e->index, width, height, x_offs, y_offs, image_type, visible_only); break;
+	}
+}
+
+/**
+ * Get the room that the pictures in a list of engines need, so that the names can begin right after the longest one of that very list.
+ * @param type The vehicle type of the list.
+ * @param engines All engines of the list, also those that it has to be scrolled to.
+ * @return The room to the left and to the right of where the pictures are drawn. Empty space in the pictures does not count.
+ */
+VehicleCellSize GetEngineListImageSize(VehicleType type, const GUIEngineList &engines)
+{
+	const VehicleCellSize &most = _base_block_sizes_purchase[type];
+	VehicleCellSize size{most.height, 0, 0};
+	for (const auto &item : engines) {
+		if (item.engine_id >= _visible_image_sizes.size()) _visible_image_sizes.resize(item.engine_id.base() + 1);
+		std::optional<VehicleCellSize> &engine = _visible_image_sizes[item.engine_id];
+		if (!engine.has_value()) {
+			uint width, height;
+			int x_offs, y_offs;
+			GetEngineSpriteSize(Engine::Get(item.engine_id), width, height, x_offs, y_offs, EngineImageType::Purchase, true);
+			engine = VehicleCellSize{height, static_cast<uint>(std::max(-x_offs, 0)), static_cast<uint>(std::max(static_cast<int>(width) + x_offs, 0))};
+		}
+		size.extend_left = std::max(size.extend_left, engine->extend_left);
+		size.extend_right = std::max(size.extend_right, engine->extend_right);
+	}
+	size.extend_left = std::min(size.extend_left, most.extend_left);
+	size.extend_right = std::min(size.extend_right, most.extend_right);
+	return size;
+}
+
 static void InitBlocksizeForVehicles(VehicleType type, EngineImageType image_type)
 {
 	int max_extend_left  = 0;
@@ -222,17 +272,9 @@ static void InitBlocksizeForVehicles(VehicleType type, EngineImageType image_typ
 	for (const Engine *e : Engine::IterateType(type)) {
 		if (!e->IsEnabled()) continue;
 
-		EngineID eid = e->index;
 		uint x, y;
 		int x_offs, y_offs;
-
-		switch (type) {
-			default: NOT_REACHED();
-			case VehicleType::Train: GetTrainSpriteSize(eid, x, y, x_offs, y_offs, image_type); break;
-			case VehicleType::Road: GetRoadVehSpriteSize(eid, x, y, x_offs, y_offs, image_type); break;
-			case VehicleType::Ship: GetShipSpriteSize(eid, x, y, x_offs, y_offs, image_type); break;
-			case VehicleType::Aircraft: GetAircraftSpriteSize(eid, x, y, x_offs, y_offs, image_type); break;
-		}
+		GetEngineSpriteSize(e, x, y, x_offs, y_offs, image_type, false);
 		if (y > height) height = y;
 		if (-x_offs > max_extend_left) max_extend_left = -x_offs;
 		if ((int)x + x_offs > max_extend_right) max_extend_right = x + x_offs;
@@ -267,6 +309,8 @@ static void InitBlocksizeForVehicles(VehicleType type, EngineImageType image_typ
  */
 void InitDepotWindowBlockSizes()
 {
+	_visible_image_sizes.clear();
+
 	if (IsHeadless()) {
 		for (VehicleType vt : EnumRange(VehicleType::CompanyEnd)) {
 			_base_block_sizes_depot[vt] = {};

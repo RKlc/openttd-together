@@ -92,6 +92,7 @@ void DrawPixels(const Rect &r, std::span<const Colour> pixels);
 void DrawSmoothLine(std::span<const Point> points, Colour colour, int width, int dash);
 void DrawGoldenStar(const Rect &r);
 PicturePixels ReadPicture(SpriteID sprite);
+std::pair<int, int> GetVisibleColumns(SpriteID sprite);
 void DrawShape(SpriteID sprite, int x, int y, Colour colour);
 void DrawNameVehicle(uint number, int x, int y, Colour colour, Colour line);
 

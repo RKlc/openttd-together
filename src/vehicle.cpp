@@ -29,6 +29,7 @@
 #include "group_gui.h"
 #include "strings_func.h"
 #include "zoom_func.h"
+#include "light_look.h"
 #include "date_func.h"
 #include "vehicle_func.h"
 #include "autoreplace_cmd.h"
@@ -170,6 +171,29 @@ Rect16 VehicleSpriteSeq::GetBounds() const
 			if (bottom > bounds.bottom) bounds.bottom = bottom;
 		}
 	}
+	return bounds;
+}
+
+/**
+ * Get the bounds of what can be seen of the sprites. Many sets draw short vehicles into long pictures, so that a good part of them is empty.
+ * @return The bounds, without the empty space at the left and at the right. If there is nothing to see, they are those of the whole pictures.
+ */
+Rect16 VehicleSpriteSeq::GetVisibleBounds() const
+{
+	Rect16 bounds = this->GetBounds();
+	int left = bounds.right;
+	int right = bounds.left;
+	for (uint i = 0; i < this->count; ++i) {
+		const auto [first, last] = GetVisibleColumns(this->seq[i].sprite);
+		if (first > last) continue;
+		const int x_offs = GetSprite(this->seq[i].sprite, SpriteType::Normal, {})->x_offs;
+		left = std::min(left, x_offs + first * ZOOM_BASE);
+		right = std::max(right, x_offs + (last + 1) * ZOOM_BASE - 1);
+	}
+	if (left > right) return bounds;
+
+	bounds.left = std::max<int>(bounds.left, left);
+	bounds.right = std::min<int>(bounds.right, right);
 	return bounds;
 }
 
