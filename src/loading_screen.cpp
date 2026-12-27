@@ -23,6 +23,7 @@
 #include "light_look.h"
 #include "progress.h"
 #include "strings_func.h"
+#include "thread.h"
 #include "toolbar_icons.h"
 #include "video/video_driver.hpp"
 #include "window_func.h"
