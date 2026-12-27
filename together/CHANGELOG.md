@@ -11,10 +11,11 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **The game says that it loads.** From the start until the main menu you see the sign, a word and a bar that goes with the work. Before, the screen was black, or showed pieces of windows.
 - **The main menu stays where it is.** It could be dragged away by its title, and pieces of the sign were left behind.
 - **Undo says what it takes back,** in a small label at the mouse, and also when nothing is left. If the place is not in the picture, the view goes there.
-- **Road tunnels can be finished, repaired and copied.** A road dragged up to the mouth of a tunnel is joined to it. A mouth that was demolished can be built again. A copied area brings its tunnels along, and if one cannot be built, the game says why.
+- **Road tunnels can be finished, repaired and copied.** A road dragged up to the mouth of a tunnel is joined to it. A mouth that was demolished can be built again. A copied area brings its tunnels along, with ramps, stops and depots, and if one cannot be built, the game says why.
 - **The two suspension bridges have both their sides again,** with towers and cables also in front of the vehicles, for roads and tramways.
 - **A platform with wires over one half only** serves every train. An electric one stops before the wires end; before, it turned round there and left again without stopping. A steam or diesel train uses all of it, from either end. And it is booked as one platform, so that no second train is let into the other half.
 - **A sign without a text does not stay.** Closing the window of a new sign takes the sign away again.
+- **Everybody can join a network game with roads below the ground.** When a bus stop there had been removed, the game refused those who wanted to join. And where such a road ended under a slope, somebody who had joined was thrown out at one of the next orders.
 - **Slovak:** about 2,500 texts more, so that a player in a normal game meets hardly any English. And in every language the options now say in which category a setting stands.
 - **The log can be packed while you play.** `SEND-LOG.cmd` takes a second, and the game goes on.
 - **The PX patch of 26 December** is inside: the vehicles on a tile stand in the same order on every computer of a network game, and payments at stations on several levels go by the real tiles.
