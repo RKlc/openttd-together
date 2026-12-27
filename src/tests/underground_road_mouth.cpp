@@ -349,20 +349,28 @@ TEST_CASE_METHOD(RoadMouthFixture, "What cannot be built or demolished below the
 	CHECK(demolish(inside, inside).GetErrorMessage() == STR_ERROR_THERE_IS_NO_ROAD);
 }
 
-TEST_CASE_METHOD(RoadMouthFixture, "The road below the ground says how fast a vehicle may drive there", "[underground][road-mouth]")
+TEST_CASE_METHOD(RoadMouthFixture, "A vehicle below the ground drives on the road there, not on what lies above", "[underground][road-mouth]")
 {
 	const TileIndex first = TileXY(10, 10);
 	BuildTunnel(first, Axis::X);
 	const TileIndex inside = At(first, Axis::X, 2);
-	/* What lies above is of no matter: a tile without a road holds something else in the place of its kind. */
-	SB(_m[inside].m4, 0, 6, 63);
+	/* A road of another kind on the surface. */
+	MakeRoadNormal(inside, ROAD_X, ROADTYPE_TRAM, INVALID_ROADTYPE, TownID::Invalid(), ours, ours);
 	RoadVehicle *v = RoadVehicle::Create();
 	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); });
 	v->roadtype = ROADTYPE_ROAD;
 	v->tile = inside;
 	v->buried_level = 0;
-	AutoRestoreBackup speed(const_cast<RoadTypeInfo *>(GetRoadTypeInfo(ROADTYPE_ROAD))->max_speed, uint16_t{123});
-	CHECK(v->GetMaxTrackSpeed() == 123);
+	CHECK(v->GetRunningRoadType() == ROADTYPE_ROAD);
+	v->buried_level = INT16_MIN;
+	CHECK(v->GetRunningRoadType() == ROADTYPE_TRAM);
+
+	/* The mouth has a kind of road of its own, though its tile is none of road. */
+	REQUIRE(_unfinished_road_portals.at(first) == to_underlying(ROADTYPE_ROAD));
+	_unfinished_road_portals.at(first) = to_underlying(ROADTYPE_TRAM);
+	v->tile = first;
+	CHECK(v->GetRunningRoadType() == ROADTYPE_TRAM);
+	_unfinished_road_portals.at(first) = to_underlying(ROADTYPE_ROAD);
 }
 
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")

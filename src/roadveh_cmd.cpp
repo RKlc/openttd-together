@@ -635,19 +635,23 @@ int RoadVehicle::GetEffectiveMaxSpeed() const
  */
 static RoadType GetRoadTypeAtLevel(TileIndex tile, int16_t level, RoadTramType rtt)
 {
-	if (level == INT16_MIN) return GetRoadType(tile, rtt);
+	if (level == INT16_MIN) {
+		/* The mouth of a tunnel is no tile of road. */
+		if (const auto mouth = _unfinished_road_portals.find(tile); mouth != _unfinished_road_portals.end()) return static_cast<RoadType>(mouth->second);
+		return MayHaveRoad(tile) ? GetRoadType(tile, rtt) : INVALID_ROADTYPE;
+	}
 	const auto road = FindBuriedRoadTile(level, tile);
 	return road != _buried_roads.end() ? static_cast<RoadType>(road->second.roadtype) : INVALID_ROADTYPE;
 }
 
 /**
- * Gets the maximum speed allowed by the road for this vehicle.
- * @return Maximum speed allowed.
+ * Get the kind of road that this vehicle drives on, below the ground too.
+ * @return The kind of road.
  */
-uint16_t RoadVehicle::GetMaxTrackSpeed() const
+RoadType RoadVehicle::GetRunningRoadType() const
 {
 	const RoadType rt = GetRoadTypeAtLevel(this->tile, this->buried_level, GetRoadTramType(this->roadtype));
-	return GetRoadTypeInfo(rt != INVALID_ROADTYPE ? rt : this->roadtype)->max_speed;
+	return rt < ROADTYPE_END ? rt : this->roadtype;
 }
 
 /**
