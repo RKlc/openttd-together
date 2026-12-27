@@ -142,7 +142,7 @@ void CcPlaceSign(const CommandCost &result)
 
 	auto sign_id = result.GetResultData<SignID>();
 	if (sign_id.has_value()) {
-		ShowRenameSignWindow(Sign::Get(*sign_id));
+		ShowRenameSignWindow(Sign::Get(*sign_id), true);
 		ResetObjectToPlace();
 	}
 }
