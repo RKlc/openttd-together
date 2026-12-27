@@ -3333,17 +3333,17 @@ STR_LANDSCAPING_TOOLTIP_SHOW_BLUEPRINT_TOOLBAR                  :{BLACK}Show blu
 STR_BLUEPRINT_TOOLBAR                                           :{WHITE}Blueprint
 STR_BLUEPRINT_UNDO_TOOLBAR                                      :{WHITE}Undo
 STR_BLUEPRINT_UNDO_LIST_CAPTION                                 :{WHITE}Undo history
-STR_BLUEPRINT_UNDO_LIST_TRACK                                   :{COMMA} track
+STR_BLUEPRINT_UNDO_LIST_TRACK                                   :{COMMA} piece{P "" s} of track
 STR_BLUEPRINT_UNDO_LIST_SIGNAL                                  :{COMMA} signal{P "" s}
 STR_BLUEPRINT_UNDO_LIST_RAIL_DEPOT                              :{COMMA} train depot{P "" s}
 STR_BLUEPRINT_UNDO_LIST_STATION                                 :{COMMA} station{P "" s}
 STR_BLUEPRINT_UNDO_LIST_WAYPOINT                                :{COMMA} waypoint{P "" s}
-STR_BLUEPRINT_UNDO_LIST_ROAD                                    :{COMMA} road
+STR_BLUEPRINT_UNDO_LIST_ROAD                                    :{COMMA} piece{P "" s} of road
 STR_BLUEPRINT_UNDO_LIST_ROAD_DEPOT                              :{COMMA} road depot{P "" s}
 STR_BLUEPRINT_UNDO_LIST_ROAD_STOP                               :{COMMA} road stop{P "" s}
 STR_BLUEPRINT_UNDO_LIST_BRIDGE                                  :{COMMA} bridge{P "" s}
 STR_BLUEPRINT_UNDO_LIST_TUNNEL                                  :{COMMA} tunnel{P "" s}
-STR_BLUEPRINT_UNDO_LIST_CANAL                                   :{COMMA} canal
+STR_BLUEPRINT_UNDO_LIST_CANAL                                   :{COMMA} piece{P "" s} of canal
 STR_BLUEPRINT_UNDO_LIST_LOCK                                    :{COMMA} lock{P "" s}
 STR_BLUEPRINT_UNDO_LIST_SHIP_DEPOT                              :{COMMA} ship depot{P "" s}
 STR_BLUEPRINT_UNDO_LIST_DOCK                                    :{COMMA} dock{P "" s}
@@ -3454,7 +3454,6 @@ STR_BLUEPRINT_ERROR_MISSING_OBJECT                              :{WHITE}A NewGRF
 STR_BLUEPRINT_ERROR_OBJECT_ORIENTATION                          :{WHITE}A NewGRF object does not support the rotated footprint; reset the blueprint rotation or reflection
 STR_BLUEPRINT_UNDO_LIST_OBJECT                                  :{COMMA} object{P "" s}
 STR_BLUEPRINT_OPTIONS_MENU_OBJECTS                              :NewGRF objects (OBJ)
-STR_BLUEPRINT_ERROR_NOTHING_TO_UNDO                             :{WHITE}There is no recent paste left to undo
 STR_BLUEPRINT_ERROR_UNDO_TOO_LARGE                              :{WHITE}That paste is too large to undo in a multiplayer game
 STR_ERROR_CAN_T_PASTE_BLUEPRINT                                 :{WHITE}Can't paste blueprint here...
 STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE                            :{WHITE}Can't undo that paste...

@@ -6546,7 +6546,6 @@ STR_BLUEPRINT_TOOLTIP_UNDO_LIST                                 :{BLACK}显示�
 STR_BLUEPRINT_TOOLTIP_UNDO_OPTIONS                              :{BLACK}决定撤销会收回的内容：铁路、公路、水运和航空筛选，以及是否同时恢复地形。修改时菜单会保持打开
 STR_BLUEPRINT_TOOLTIP_UNDO_LIST_LIST                            :{BLACK}仍可撤销的内容，由新到旧。点击选择，按住 Ctrl 点击可添加或移除一项，按住 Shift 点击可选择一段范围
 STR_BLUEPRINT_TOOLTIP_UNDO_LIST_UNDO_SELECTED                   :{BLACK}撤销所有所选内容，最新的优先
-STR_BLUEPRINT_ERROR_NOTHING_TO_UNDO                             :{WHITE}没有可撤销的近期粘贴
 STR_BLUEPRINT_ERROR_UNDO_TOO_LARGE                              :{WHITE}该粘贴过大，无法在多人游戏中撤销
 STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE                            :{WHITE}无法撤销该粘贴...
 

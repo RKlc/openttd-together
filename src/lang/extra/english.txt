@@ -3128,6 +3128,12 @@ STR_PASSENGER_JOURNEY_FEWER                                     :Fewer changes f
 STR_PASSENGER_JOURNEY_TIE                                       :Similar arrival times
 ##end-after
 
+##after STR_BLUEPRINT_TOOLTIP_UNDO_LIST_UNDO_SELECTED
+STR_BLUEPRINT_UNDONE                                            :Undone: {RAW_STRING}
+STR_BLUEPRINT_UNDONE_SEVERAL                                    :Undone: {NUM} steps
+STR_BLUEPRINT_UNDONE_NOTHING                                    :Nothing left to undo. What was demolished does not come back.
+##end-after
+
 ##after STR_INTRO_MULTIPLAYER
 STR_INTRO_CONTINUE                                              :{BLACK}Continue
 STR_INTRO_CONTINUE_HOST                                         :{BLACK}Continue Together

@@ -569,18 +569,13 @@ static BlueprintUndoFilters GetBlueprintUndoFilters()
 	return {g.blueprint_undo_rail, g.blueprint_undo_road, g.blueprint_undo_water, g.blueprint_undo_air, _blueprint_undo_objects};
 }
 
-/** Is there a paste this company can still undo? */
-bool HasBlueprintUndoRecord()
-{
-	return GetBlueprintUndoRecord() != nullptr;
-}
+/** The undos that a player has started together. One label tells about all of them, as soon as the last one is through. */
+static struct {
+	uint waiting = 0;    ///< How many of them have not been carried out yet.
+	uint done = 0;       ///< How many of them have taken something back.
+	std::string undone;  ///< What the last one has taken back.
+} _started_undos;
 
-/**
- * Undo the most recent paste of the local company, if there is one left to undo.
- *
- * Shared by the blueprint toolbar and the construction toolbars, which all offer
- * the same button.
- */
 /**
  * Post an undo command for one record.
  *
@@ -621,16 +616,29 @@ static bool PostBlueprintUndo(const BlueprintUndoRecord record)
 	/* The record is consumed by #CcUndoBlueprintPaste once the undo has really
 	 * run, not here: in a network game the command still has to reach the server,
 	 * and an undo that fails for want of money should stay retryable. */
-	Command<Commands::UndoBlueprintPaste>::Post(STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE, CommandCallback::UndoBlueprintPaste, record.origin, data);
+	_started_undos.waiting++;
+	const bool posted = Command<Commands::UndoBlueprintPaste>::Post(STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE, CommandCallback::UndoBlueprintPaste, record.origin, data);
+	if (!posted && _networking) _started_undos.waiting--; // It was refused here already, so it never gets as far as the callback.
 	return true;
 }
 
+/** Say at the mouse that there is nothing that could be undone, and that this is so for demolished things too. */
+static void ShowNothingToUndo()
+{
+	GuiShowTooltips(GetMainWindow(), GetEncodedString(STR_BLUEPRINT_UNDONE_NOTHING), TooltipCloseCondition::Timed);
+}
+
+/**
+ * Undo the most recent paste of the local company, if there is one left to undo.
+ *
+ * Shared by the blueprint toolbar and the construction toolbars, which all offer
+ * the same button.
+ */
 void UndoLastBlueprintPaste()
 {
 	const BlueprintUndoRecord *record = GetBlueprintUndoRecord();
-	if (record == nullptr || !PostBlueprintUndo(*record)) {
-		ShowErrorMessage(GetEncodedString(STR_BLUEPRINT_ERROR_NOTHING_TO_UNDO), {}, WarningLevel::Info);
-	}
+	_started_undos = {};
+	if (record == nullptr || !PostBlueprintUndo(*record)) ShowNothingToUndo();
 }
 
 /**
@@ -706,6 +714,48 @@ static std::string DescribeBlueprintUndoRecord(const Blueprint &built, const Blu
 		text += GetString(STR_BLUEPRINT_UNDO_LIST_LAND);
 	}
 	return text;
+}
+
+/** One of the undos that were started together is through. After the last of them a label at the mouse says for two seconds what was undone. */
+static void FinishStartedUndo()
+{
+	if (_started_undos.waiting > 0) _started_undos.waiting--;
+	if (_started_undos.waiting > 0 || _started_undos.done == 0) return;
+
+	GuiShowTooltips(GetMainWindow(), _started_undos.done == 1 ? GetEncodedString(STR_BLUEPRINT_UNDONE, _started_undos.undone) : GetEncodedString(STR_BLUEPRINT_UNDONE_SEVERAL, _started_undos.done), TooltipCloseCondition::Timed);
+	_started_undos = {};
+}
+
+/**
+ * An undo has been carried out: remember what it was, and go there if the place is not in the picture.
+ * @param origin The place that the undo command was called with. Its record still has to be there.
+ */
+static void ShowUndonePlace(TileIndex origin)
+{
+	const std::vector<BlueprintUndoRecord> &stack = GetBlueprintUndoStack();
+	auto record = std::find_if(stack.rbegin(), stack.rend(), [origin](const BlueprintUndoRecord &record) { return record.origin == origin; });
+	if (record == stack.rend()) return;
+
+	const BlueprintUndoFilters filters = GetBlueprintUndoFilters();
+	Blueprint built = record->built;
+	if (!_settings_client.gui.blueprint_undo_terrain) built.corner_heights.clear();
+	_started_undos.undone = DescribeBlueprintUndoRecord(built, filters, record->portals);
+	_started_undos.done++;
+
+	std::vector<TileIndex> tiles;
+	CollectBlueprintUndoTiles(*record, filters, tiles);
+	const Window *w = GetMainWindow();
+	if (tiles.empty() || w == nullptr || w->viewport == nullptr) return;
+
+	const Viewport &vp = *w->viewport;
+	uint64_t x = 0, y = 0;
+	for (TileIndex tile : tiles) {
+		const Point pt = RemapCoords2(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2);
+		if (IsInsideBS(pt.x, vp.virtual_left, vp.virtual_width) && IsInsideBS(pt.y, vp.virtual_top, vp.virtual_height)) return;
+		x += TileX(tile);
+		y += TileY(tile);
+	}
+	ScrollMainWindowToTile(TileXY(static_cast<uint>(x / tiles.size()), static_cast<uint>(y / tiles.size())));
 }
 
 /** Cached paste preview overlays; rebuilt lazily when #_paste_preview_dirty. */
@@ -2456,12 +2506,6 @@ struct BlueprintUndoToolbarWindow : Window {
 		return pt;
 	}
 
-	void OnPaint() override
-	{
-		this->SetWidgetDisabledState(WID_BUT_UNDO, !HasBlueprintUndoRecord());
-		this->DrawWidgets();
-	}
-
 	/** Entries of the undo-options menu. */
 	enum UndoOptionsMenuItem : int {
 		UOMI_RAIL,    ///< Toggle: undo rail infrastructure.
@@ -2778,9 +2822,14 @@ struct BlueprintUndoListWindow : Window {
 
 				this->selected.clear();
 				this->RefreshHighlight();
+				_started_undos = {.waiting = 1}; // This one is for the loop: in a game for one the commands are carried out at once.
 				bool any = false;
 				for (const BlueprintUndoRecord &record : chosen) any |= PostBlueprintUndo(record);
-				if (!any) ShowErrorMessage(GetEncodedString(STR_BLUEPRINT_ERROR_NOTHING_TO_UNDO), {}, WarningLevel::Info);
+				if (any) {
+					FinishStartedUndo();
+				} else {
+					ShowNothingToUndo();
+				}
 				this->SetDirty();
 				return;
 			}
@@ -2854,11 +2903,13 @@ void CcPasteBlueprint(const CommandCost &result, TileIndex tile)
  */
 void CcUndoBlueprintPaste(const CommandCost &result, TileIndex tile)
 {
-	if (result.Failed()) return;
-
-	ConsumeBlueprintUndoRecord(tile, GetBlueprintUndoFilters());
-	CcPlaySound_CONSTRUCTION_OTHER(result, tile);
-	InvalidateBlueprintUndoToolbars();
+	if (result.Succeeded()) {
+		ShowUndonePlace(tile);
+		ConsumeBlueprintUndoRecord(tile, GetBlueprintUndoFilters());
+		CcPlaySound_CONSTRUCTION_OTHER(result, tile);
+		InvalidateBlueprintUndoToolbars();
+	}
+	FinishStartedUndo();
 }
 
 /**
