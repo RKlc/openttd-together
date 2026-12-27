@@ -15,10 +15,29 @@ Look first whether it also happens in the [PX patch](https://github.com/pulsexlb
 ## A change
 
 1. Open an issue before a larger change, so that nobody works in vain.
-2. Keep one matter to a commit, and write in its message why the change is needed.
-3. The style of the code is OpenTTD's: [CODINGSTYLE.md](CODINGSTYLE.md).
-4. Every computer of a network game must work out the same world. A change that touches the game's rules needs a test with several players: [together/tests/](together/tests).
-5. Run the unit tests: `ctest --timeout 60` in the build folder.
+2. Work on a branch of its own that starts from `main`, and send a pull request to `main`. `main` always builds. GitHub builds the program for Linux and runs the unit tests of every pull request, and the change is tried in the game before it is merged.
+3. Keep one matter to a commit, and write in its message why the change is needed. The title of the pull request becomes the line in the changelog, so write it for players.
+4. The style of the code is OpenTTD's: [CODINGSTYLE.md](CODINGSTYLE.md).
+5. Every computer of a network game must work out the same world. What belongs to one player only, such as the look of a window, is neither sent nor saved with the world.
+6. A game saved with an earlier version must open.
+7. Whoever is used to the old way of a thing gets a switch in the game options when it changes much.
+8. New texts go into `src/lang/extra/english.txt`, and into `slovak.txt` if you can. The other languages and the [changelog](together/CHANGELOG.md) are written when a version is made. Leave them out, or two changes meet there for no reason.
+
+### What to test
+
+| The change touches | Run |
+|---|---|
+| anything | the unit tests, `ctest --timeout 60` in the build folder, with a new one for a repair |
+| the rules of the game: orders, vehicles, track, roads, towns | several players with [`series.sh`](together/tests/series.sh) |
+| booked track, signals, the way of trains | [`track.sh`](together/tests/track.sh) as well |
+| copying, pasting, orders that build on many tiles | [`recount.sh`](together/tests/recount.sh) as well |
+| a saved game | [`saves.py`](together/tests/saves.py), [`continue.sh`](together/tests/continue.sh) |
+| windows | [`all-windows.sh`](together/icons/tests/all-windows.sh) and [`storm.sh`](together/tests/storm.sh); look at the pictures |
+| texts | [`lost-texts.sh`](together/tests/lost-texts.sh), [`letters.sh`](together/tests/letters.sh) |
+| how things are drawn | [`opengl.sh`](together/tests/opengl.sh) |
+| the installer | [`test-all.sh`](together/installer/tests/test-all.sh) |
+
+[together/tests/](together/tests/README.md) says what each one does and how it is started. Whoever cannot run one of them says so in the pull request.
 
 Changes made with the help of AI are fine here, as most of this edition was made that way. Say so in the pull request, and be sure that you understand what you send.
 

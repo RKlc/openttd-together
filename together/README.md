@@ -68,6 +68,43 @@ bash pack-all.sh                                                        # every 
 
 Each icon is modelled in Blender by a few lines of Python and drawn for every size from 16 to 100 pixels, so that the game never stretches one. [`icons/drawings/`](icons/drawings) holds the rendered drawings, so that one can be changed without drawing all.
 
+## Traps
+
+What has cost the most time so far.
+
+**In the program**
+
+- **Two classes of the same name in two files compile, and the program then calls the wrong one.** The compiler says nothing. A new class or struct gets a name that `grep` does not find in `src/`, or an unnamed namespace.
+- Writing to the console with `fmt::print` ends the program on Windows, where a program with a window has no console.
+- A command that fails inside another one may have changed what the outer one goes by, such as the list of objects that are cleared already. Each part of a command that tries several starts with a list of its own.
+- What holds for the vehicles of the original game may not hold for those of a graphics set. "Both ends are equally long" is never true for a train whose vehicles are made of several parts.
+- `gfx_type.h`, `table/sprites.h` and `window_gui.h` are included everywhere: a change in one of them compiles the whole program again. Before a whole compile, the changed files alone take less than a minute: `ninja <file>.cpp.o`, the names from `ninja -t targets all`.
+
+**Texts**
+
+- **A new text means new language files.** They carry a fingerprint of all texts, and the program refuses every other one. The package brings the files of its own program.
+- In a translation it says `{STRING}` where the English has `{RAW_STRING}`. Otherwise the text is left out without a word, and the game shows it in English. `tests/lost-texts.sh` finds such texts.
+- Windows cuts off whatever is higher than the font file says, Linux and Wine do not. Letters are checked on a real Windows.
+
+**Tests**
+
+- **A program with test hooks is never handed out.** `make.py` refuses one. While `hooks.sh` builds, the source holds the hook, so no other build may run.
+- The unit tests run each in a process of its own, as `ctest` does. All in one process do not pass.
+- Build first, then test: an old test program says "passed" for the new source.
+- The server, the players and the graphics sets of a network test come from the same source. A server that is half an hour older loses step with its players, and that is no fault of the game.
+- A test that measured nothing has to fail. Each script says how much it tried.
+- Small maps find faults of building much sooner: on 64 x 64 everything lies close together.
+- Rounds of the program are not time of play. While the paths of the cargo are worked out the game stands still. Count days.
+- `show.py` and `saves.py` empty the run folder of the same name first.
+- Do not run `lay-out.sh` while a test runs: bash reads a script as it goes.
+- A key goes to the window under the pointer when no window manager runs. Keys typed before the world is drawn act as shortcuts: wait for the picture.
+- Each Windows program in a test needs a Wine installation of its own. Two in one share the size of a window.
+- PowerShell for Windows ends at once under Wine, and says nothing, unless it has a terminal: `script -qec`. In a script for it all variables share one space of names: a new `$note` overwrote another one, and moving the game failed.
+
+**Pictures**
+
+- Before a picture is called missing, look through every graphics set of the package, objects too: `grfcodec -d` lists all of a set with their names.
+
 ## The next release of the PX patch
 
 The branch `px-patch` holds the releases as their author published them, each as one commit. To move to a newer one, add its files there as the next commit and merge the branch into `main`. Then run the unit tests, and the network tests in [`tests/`](tests): most faults of a new release show only when several players share a world.
