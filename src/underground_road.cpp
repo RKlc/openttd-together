@@ -1296,7 +1296,6 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 				st->buried_road_levels.erase(z);
 				st->buried_levels.erase(z);
 			}
-			st->buried_level = st->buried_levels.empty() ? INT16_MIN : *st->buried_levels.begin();
 			ZoningMarkDirtyStationCoverageArea(st);
 			st->AfterStationTileSetChange(false, is_truck ? StationType::Truck : StationType::Bus);
 			UpdateStationAcceptance(st, false);
@@ -1639,7 +1638,6 @@ void ChangeOwnerOfBuriedRoads(Owner old_owner, Owner new_owner)
 				st->buried_levels.erase(z);
 			}
 		}
-		st->buried_level = st->buried_levels.empty() ? INT16_MIN : *st->buried_levels.begin();
 		ZoningMarkDirtyStationCoverageArea(st);
 		st->AfterStationTileSetChange(false, StationType::Truck);
 		UpdateStationAcceptance(st, false);

@@ -28,6 +28,7 @@
 #include "../station_base.h"
 #include "../station_cmd.h"
 #include "../depot_base.h"
+#include "../derived_state_digest.h"
 #include "../newgrf_roadstop.h"
 #include "../newgrf_station.h"
 #include "../roadstop_base.h"
@@ -645,6 +646,31 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "A station below the ground has its boun
 	CHECK(st->rect.top == bounds.top);
 	CHECK(st->rect.bottom == bounds.bottom);
 	CHECK_FALSE(st->rect.IsEmpty());
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "A station that loses a stop below the ground is the same as after loading", "[underground][road-mouth]")
+{
+	BuildLine();
+	const auto stop = [](TileIndex tile, StationID station, bool remove) {
+		return Command<Commands::BuriedRoadStation>::Do(DoCommandFlag::Execute, tile, tile, 0, 1, to_underlying(ROADTYPE_ROAD), to_underlying(RoadStopType::Bus),
+				to_underlying(DiagDirection::SW), remove, ROADSTOP_CLASS_DFLT, 0, station).Succeeded();
+	};
+	REQUIRE(stop(Along(4), NEW_STATION, false));
+	Station *st = Station::Get(StationID{_buried_roads.at({0, Along(4)}).facility});
+	REQUIRE(stop(Along(5), st->index, false));
+	REQUIRE(stop(Along(4), StationID::Invalid(), true));
+	REQUIRE(st->buried_levels.size() == 1);
+	CHECK(st->buried_level == INT16_MIN); // Only a platform sets it.
+
+	/* A player who joins a network game loads it, and is refused when anything here differs. */
+	const DerivedStateDigest running = ComputeDerivedStateDigest();
+	st->rect.MakeEmpty();
+	st->bus_station.Clear();
+	st->buried_road_levels.clear();
+	AfterLoadStations();
+	RebuildBuriedRoadFacilities();
+	Station::RecomputeCatchmentForAll();
+	CHECK(running.DifferenceSummary(ComputeDerivedStateDigest()) == "none");
 }
 
 TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - land that is shaped for the copy gets the tunnel too", "[blueprint][underground][road-mouth]")
