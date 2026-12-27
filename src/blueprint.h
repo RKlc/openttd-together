@@ -430,6 +430,8 @@ const BlueprintUndoRecord *GetBlueprintUndoRecord();
 const std::vector<BlueprintUndoRecord> &GetBlueprintUndoStack();
 void CollectBlueprintUndoTiles(const BlueprintUndoRecord &record, const BlueprintUndoFilters &filters, std::vector<TileIndex> &tiles);
 void ConsumeBlueprintUndoRecord(TileIndex origin, const BlueprintUndoFilters &filters);
+bool IsBlueprintUndoRecordGone(const BlueprintUndoRecord &record);
+void DropBlueprintUndoRecord(const BlueprintUndoRecord &record);
 void FilterBlueprintUndoData(Blueprint &built, const BlueprintUndoFilters &filters);
 
 /**

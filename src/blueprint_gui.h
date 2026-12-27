@@ -41,7 +41,6 @@ const BlueprintPastePreview *GetBlueprintPastePreview(TileIndex origin);
 bool IsTileInBlueprintUndoHighlight(TileIndex tile);
 
 /* The undo button also sits on the construction toolbars, which reach it through these. */
-bool HasBlueprintUndoRecord();
 void UndoLastBlueprintPaste();
 
 #endif /* BLUEPRINT_GUI_H */

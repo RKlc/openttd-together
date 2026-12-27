@@ -23,6 +23,7 @@ def same(a, b): return a.lower().replace("&", "") == b.lower()
 def inside(r, x, y): return r[0] <= x <= r[2] and r[1] <= y <= r[3]
 def area(r): return (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
 
+LAST = {}      # by player and vehicle: the station that a case has asked for last. A train can have been at the next one already, while the case was busy with another train
 class Player:
     def __init__(self, n):
         self.n = n; self.dir = "%s/%d" % (BASE, n); self.env = dict(os.environ, DISPLAY=":%d" % (FIRST + n - 1)); self.pace = 1.0
@@ -328,6 +329,11 @@ class Player:
             q = " ".join(w[1:]).lower(); every(lambda: self.news() is None or any(l.startswith(w[0] + "\t") and q in l.lower() for l in open(self.dir + "/said", encoding="utf-8")), "nobody said \"%s\"" % q)
         elif w[0] == "window": every(lambda: self.windows(self.ui(), " ".join(w[1:])), lambda: "no window \"%s\"; open are: %s" % (" ".join(w[1:]), ", ".join('"%s"' % (x["title"] or x["class"]) for x in self.windows(self.last))))
         elif w[:2] == ["no", "window"]: every(lambda: not self.windows(self.ui(), " ".join(w[2:])), "the window \"%s\" is open" % " ".join(w[2:]))
+        elif w[0] == "label":      # the small one at the pointer, which goes again after a moment
+            q = " ".join(w[1:]).lower(); got = [""]
+            def test():
+                got[0] = got[0] or " ".join(t[4] for x in self.json("ui")["windows"] if x["class"] == "ToolTips" for t in x["texts"]); return q in got[0].lower()
+            every(test, lambda: "the label at the pointer says \"%s\", not \"%s\"" % (got[0], " ".join(w[1:])))
         elif w[0] == "text": every(lambda: self.text(" ".join(w[1:])), "nowhere can be read \"%s\"" % " ".join(w[1:]))
         elif w[0] == "button":
             how = w.pop() if w[-1] in ("disabled", "enabled", "pressed", "released", "missing") else "there"; q = " ".join(w[1:]); got = [None]
@@ -336,13 +342,14 @@ class Player:
                 return b is None if how == "missing" else b is not None and {"disabled": b["off"], "enabled": not b["off"], "pressed": b["on"], "released": not b["on"], "there": 1}[how]
             every(test, lambda: "the button \"%s\" is %s, not %s" % (q, "not there" if got[0] is None else "grey" if got[0]["off"] else "enabled" + (" and pressed" if got[0]["on"] else ""), how))
         elif w[0] in ("train", "bus", "truck", "road", "ship", "plane", "aircraft"):
-            n = int(w[1]); what = w[2:]; v = [None]; start = self.vehicle(w[0], n)
+            n = int(w[1]); what = w[2:]; v = [None]; start = self.vehicle(w[0], n); me = (self.n, start["id"])
             def test():
                 s = self.json("state"); v[0] = q = self.vehicle(w[0], n, s)
                 if q["crashed"]: raise Fault("%s has crashed" % q["name"])
                 if what[:2] == ["at", "station"]:
                     st = " ".join(what[2:]); st = s["stations"][int(st) - 1]["name"] if st.isdigit() else st
-                    return st.lower() in q["at"].lower() or (st.lower() in q["last"].lower() and q["last"] != start["last"])
+                    if st.lower() not in q["at"].lower() and (st.lower() not in q["last"].lower() or q["last"] == LAST.get(me)): return False
+                    LAST[me] = q["last"]; return True
                 if what[:2] == ["at", "tile"]: return max(abs(q["tile"][0] - int(what[2])), abs(q["tile"][1] - int(what[3]))) <= 1
                 if what == ["in", "depot"]: return q["depot"] and q["stopped"]      # all of it, not only the engine
                 if what == ["moving"]: return q["speed"] > 0
@@ -428,7 +435,7 @@ def read(file, who="", values=()):
         else: yield i, (who + line if who and line.strip() and not line.strip().startswith("#") else line)
 def run(file, keep):
     """One case. Every line is an action or an expectation; the first that fails ends it, with a picture."""
-    name = os.path.basename(file).rsplit(".", 1)[0]; lines = open(file, encoding="utf-8").read().splitlines(); print("=== %s: %s" % (name, lines[0].lstrip("# "))); t0 = time.time(); line = ""
+    LAST.clear(); name = os.path.basename(file).rsplit(".", 1)[0]; lines = open(file, encoding="utf-8").read().splitlines(); print("=== %s: %s" % (name, lines[0].lstrip("# "))); t0 = time.time(); line = ""
     def one(i, line):
         text = line.strip()
         if not text or text.startswith("#"): return
