@@ -3415,7 +3415,7 @@ STR_BLUEPRINT_TOOLTIP_EXPORT_IMPORT                             :{BLACK}Export o
 STR_BLUEPRINT_TOOLTIP_FILE_LIST                                 :{BLACK}Click a file to select it, or a folder to open it
 STR_BLUEPRINT_TOOLTIP_COPY                                      :{BLACK}Select an area of your own infrastructure to copy into the active blueprint slot
 STR_BLUEPRINT_TOOLTIP_PASTE                                     :{BLACK}Paste the contents of the active blueprint slot onto the map
-STR_BLUEPRINT_TOOLTIP_UNDO                                      :{BLACK}Undo blueprint paste: remove again what your last paste built, at the usual removal prices. This does not undo track, road or anything else you built by hand. Pastes are forgotten an hour later, and when the game is restarted
+STR_BLUEPRINT_TOOLTIP_UNDO                                      :{BLACK}Take back what you built last, by hand or by pasting it, at the usual removal prices. What was demolished does not come back. Actions are forgotten after an hour, and when the game is restarted
 STR_BLUEPRINT_TOOLTIP_UNDO_LIST                                 :{BLACK}Show the undo history
 STR_BLUEPRINT_TOOLTIP_UNDO_OPTIONS                              :{BLACK}What an undo takes back: the rail, road, water and air filters, and whether the land goes back as well. The menu stays open while you change them
 STR_BLUEPRINT_TOOLTIP_UNDO_LIST_LIST                            :{BLACK}What can still be undone, newest first. Click to select, Ctrl+click to add or remove one, Shift+click to select a range

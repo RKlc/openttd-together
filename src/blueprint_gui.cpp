@@ -2438,13 +2438,21 @@ struct BlueprintUndoToolbarWindow : Window {
 
 	Point OnInitialPosition(int16_t sm_width, [[maybe_unused]] int16_t sm_height, [[maybe_unused]] int window_number) override
 	{
-		/* Sit with the other construction toolbars, but next to the blueprint
-		 * toolbar rather than on top of it when both are open. */
-		Point pt = AlignInitialConstructionToolbar(sm_width);
-		const Window *w = FindWindowById(WindowClass::BlueprintToolbar, 0);
-		if (w != nullptr && w->top == pt.y) {
-			pt.x = w->left + (_current_text_dir == TD_RTL ? w->width : -sm_width);
+		/* Sit with the other construction toolbars, but next to those that are
+		 * open already rather than on top of them. */
+		const Point first = AlignInitialConstructionToolbar(sm_width);
+		Point pt = first;
+		for (bool moved = true; moved;) {
+			moved = false;
+			for (const Window *w : Window::Iterate()) {
+				if (w == this || w->top != pt.y || !w->window_desc.flags.Test(WindowDefaultFlag::Construction)) continue;
+				if (w->left >= pt.x + sm_width || w->left + w->width <= pt.x) continue;
+				pt.x = _current_text_dir == TD_RTL ? w->left + w->width : w->left - sm_width;
+				moved = true;
+			}
 		}
+		/* No room left beside them: below. */
+		if (pt.x < 0 || pt.x + sm_width > _screen.width) pt = {first.x, first.y + sm_height};
 		return pt;
 	}
 

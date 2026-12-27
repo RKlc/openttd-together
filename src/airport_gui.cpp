@@ -949,7 +949,8 @@ public:
 						GfxFillRect(row, PC_BLACK, FillRectMode::Checker);
 					}
 					if (static_cast<int>(as->index) == _selected_airport_index) DrawChosenLine(text.left, text.right, text.top);
-					DrawString(text, as->name, (static_cast<int>(as->index) == _selected_airport_index) ? TextColour::White : TextColour::Black);
+					/* On a light ground the shading alone is hardly seen. */
+					DrawString(text, as->name, (static_cast<int>(as->index) == _selected_airport_index) ? TextColour::White : _light_ground && !IsAirportAvailable(as) ? TextColour::Grey : TextColour::Black);
 					row = row.Translate(0, this->line_height);
 					text = text.Translate(0, this->line_height);
 				}

@@ -1897,9 +1897,9 @@ struct PaymentRatesGraphWindow : BaseCargoGraphWindow {
 
 			case WID_GRAPH_HEADER:
 				if (_cargo_payment_x_mode) {
-					return GetString(STR_GRAPH_STATION_CARGO_TITLE, STR_GRAPH_CARGO_PAYMENT_RATES_TITLE_AVG_SPEED);
+					return GetString(STR_GRAPH_CARGO_PAYMENT_RATES_TITLE_AVG_SPEED);
 				} else {
-					return GetString(STR_GRAPH_STATION_CARGO_TITLE, STR_GRAPH_CARGO_PAYMENT_RATES_TITLE);
+					return GetString(STR_GRAPH_CARGO_PAYMENT_RATES_TITLE);
 				}
 
 			case WID_CPR_DAYS:
