@@ -3609,6 +3609,7 @@ void HandleMouseEvents()
 {
 	/* The pointer moves, but there is nothing to click on yet. */
 	if (IsLoadingScreenShown()) {
+		if (_left_button_down) _left_button_clicked = true; // One that is still held when the windows come has not clicked on them.
 		_right_button_clicked = false;
 		_cursor.wheel = 0;
 		_cursor.h_wheel = 0.0f;

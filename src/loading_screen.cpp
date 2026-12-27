@@ -68,7 +68,7 @@ bool IsLoadingScreenShown()
 /** Show the loading screen instead of everything else. It is drawn as soon as the video driver has its turn. */
 void StartLoadingScreen()
 {
-	if (IsHeadless()) return;
+	if (IsHeadless() || !VideoDriver::GetInstance()->HasGUI()) return;
 
 	_loading_progress = 0;
 	_loading_files = {};
