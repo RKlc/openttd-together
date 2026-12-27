@@ -62,6 +62,7 @@ sub("src/console_cmds.cpp", '''static bool ConZoomToLevel(std::span<std::string_
 #include "core/random_func.hpp"
 #include <set>
 #include "framerate_type.h"
+#include "widgets/build_vehicle_widget.h"
 #include "table/strings.h"
 extern Window *ShowBuildAirToolbar();
 extern void ShowTraceRestrictSlotWindow(CompanyID company, VehicleType vehtype);
@@ -108,12 +109,16 @@ static bool OpenTestWindow(std::string_view wanted, uint number)
 	auto town = [&]() { if (Town::IsValidID(number)) return static_cast<TownID>(number); for (const Town *t : Town::Iterate()) return t->index; return TownID::Invalid(); };
 	auto industry = [&]() { if (Industry::IsValidID(number)) return static_cast<IndustryID>(number); for (const Industry *i : Industry::Iterate()) return i->index; return IndustryID::Invalid(); };
 	auto with = [&](VehicleType type, auto function) { if (const Vehicle *v = OpenTestVehicle(type, number); v != nullptr) function(v); else IConsolePrint(CC_ERROR, "no such vehicle"); };
-	auto depot = [&](VehicleType type) {
-		if (type == VehicleType::Aircraft) { for (const Station *st : Station::Iterate()) if (st->airport.hangar != nullptr) { ShowDepotWindow(st->airport.hangar->xy, type); return; } }
-		for (const Vehicle *v : Vehicle::Iterate()) if (v->type == type && v->IsPrimaryVehicle() && v->IsInDepot()) { ShowDepotWindow(v->tile, type); return; }
-		for (const Depot *d : Depot::Iterate()) if (IsDepotTile(d->xy) && GetDepotVehicleType(d->xy) == type) { ShowDepotWindow(d->xy, type); return; }
+	auto depot_tile = [&](VehicleType type) -> TileIndex {
+		if (type == VehicleType::Aircraft) { for (const Station *st : Station::Iterate()) if (st->airport.hangar != nullptr) return st->airport.hangar->xy; }
+		for (const Vehicle *v : Vehicle::Iterate()) if (v->type == type && v->IsPrimaryVehicle() && v->IsInDepot()) return v->tile;
+		for (const Depot *d : Depot::Iterate()) if (IsDepotTile(d->xy) && GetDepotVehicleType(d->xy) == type) return d->xy;
 		IConsolePrint(CC_ERROR, "no such depot");
+		return INVALID_TILE;
 	};
+	auto depot = [&](VehicleType type) { if (TileIndex tile = depot_tile(type); tile != INVALID_TILE) ShowDepotWindow(tile, type); };
+	auto buy = [&](VehicleType type) { if (TileIndex tile = depot_tile(type); tile != INVALID_TILE) ShowBuildVehicleWindow(tile, type); };
+	auto filter = [&](VehicleType type, WidgetID button) { ShowBuildVehicleWindow(INVALID_TILE, type); if (Window *w = FindWindowById(WindowClass::BuildVehicle, to_underlying(type)); w != nullptr) w->OnClick({}, button, 1); };
 	const std::pair<std::string_view, std::function<void()>> windows[] = {
 		{"company", [&]() { ShowCompany(company); }}, {"finances", [&]() { ShowCompanyFinances(company); }}, {"livery", [&]() { ShowCompanyLiveryWindow(company, GroupID::Invalid()); }},
 		{"stations", [&]() { ShowCompanyStations(company); }}, {"trains", [&]() { ShowVehicleListWindow(company, VehicleType::Train); }}, {"vehicles", [&]() { ShowVehicleListWindow(company, VehicleType::Road); }},
@@ -127,6 +132,9 @@ static bool OpenTestWindow(std::string_view wanted, uint number)
 		{"depot-train", [&]() { depot(VehicleType::Train); }}, {"depot-road", [&]() { depot(VehicleType::Road); }}, {"depot-ship", [&]() { depot(VehicleType::Ship); }}, {"depot-air", [&]() { depot(VehicleType::Aircraft); }},
 		{"buy-train", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Train); }}, {"buy-road", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Road); }},
 		{"buy-ship", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Ship); }}, {"buy-air", [&]() { ShowBuildVehicleWindow(INVALID_TILE, VehicleType::Aircraft); }},
+		{"filter-train", [&]() { filter(VehicleType::Train, WID_BV_VEHICLE_FILTER_LOCO); }}, {"filter-wagon", [&]() { filter(VehicleType::Train, WID_BV_VEHICLE_FILTER_WAGON); }}, {"filter-road", [&]() { filter(VehicleType::Road, WID_BV_VEHICLE_FILTER); }},
+		{"filter-ship", [&]() { filter(VehicleType::Ship, WID_BV_VEHICLE_FILTER); }}, {"filter-air", [&]() { filter(VehicleType::Aircraft, WID_BV_VEHICLE_FILTER); }},
+		{"depot-buy-train", [&]() { buy(VehicleType::Train); }}, {"depot-buy-road", [&]() { buy(VehicleType::Road); }}, {"depot-buy-ship", [&]() { buy(VehicleType::Ship); }}, {"depot-buy-air", [&]() { buy(VehicleType::Aircraft); }},
 		{"replace", [&]() { ShowReplaceGroupVehicleWindow(DEFAULT_GROUP, VehicleType::Train); }}, {"replace-road", [&]() { ShowReplaceGroupVehicleWindow(ALL_GROUP, VehicleType::Road); }}, {"replace-ship", [&]() { ShowReplaceGroupVehicleWindow(ALL_GROUP, VehicleType::Ship); }}, {"replace-air", [&]() { ShowReplaceGroupVehicleWindow(ALL_GROUP, VehicleType::Aircraft); }}, {"templates", [&]() { ShowTemplateReplaceWindow(); }}, {"slots", [&]() { ShowTraceRestrictSlotWindow(company, VehicleType::Train); }},
 		{"counters", [&]() { ShowTraceRestrictCounterWindow(company); }}, {"order-lists", [&]() { ShowOrderListManager(); }},
 		{"station", [&]() { if (Station::IsValidID(station())) ShowStationViewWindow(station()); }}, {"departures", [&]() { if (Station::IsValidID(station())) ShowDeparturesWindow(station()); }}, {"tickets", [&]() { ShowPassengerTicketQuery(station()); }}, {"station-cargo", [&]() { if (Station::IsValidID(station())) ShowStationCargo(station()); }},
