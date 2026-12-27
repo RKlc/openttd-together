@@ -2831,8 +2831,10 @@ struct BlueprintUndoListWindow : Window {
 				_started_undos = {.waiting = 1}; // This one is for the loop: in a game for one the commands are carried out at once.
 				bool any = false;
 				for (const BlueprintUndoRecord &record : chosen) {
-					if (IsBlueprintUndoRecordGone(record)) {
+					/* In a network game the undos before it are still on their way, and one of them can bring back what this one is about. */
+					if (!(_networking && any) && IsBlueprintUndoRecordGone(record)) {
 						DropBlueprintUndoRecord(record);
+						InvalidateBlueprintUndoToolbars();
 					} else {
 						any |= PostBlueprintUndo(record);
 					}

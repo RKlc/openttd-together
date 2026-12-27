@@ -38,6 +38,7 @@
 #include "../road_cmd.h"
 #include "../road_map.h"
 #include "../roadstop_base.h"
+#include "../roadveh.h"
 #include "../signal_func.h"
 #include "../station_cmd.h"
 #include "../town.h"
@@ -2325,6 +2326,8 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a track is not pasted into
 
 /* == Undo == */
 
+extern void UpdateVehicleTileHash(Vehicle *v, bool remove);
+
 TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - a level crossing is taken back as a whole, whichever of the two came first", "[blueprint][undo]")
 {
 	const TileIndex middle = TileXY(20, 20);
@@ -2380,6 +2383,37 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - a level crossing is taken back 
 	CHECK(is_clear(TileXY(18, 18)));
 	CHECK(company->infrastructure.rail[RAILTYPE_RAIL] == 0);
 	CHECK(company->infrastructure.road[ROADTYPE_ROAD] == 0);
+}
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - a track on a level crossing that could not be taken back stays in the history", "[blueprint][undo]")
+{
+	const TileIndex middle = TileXY(20, 20);
+	REQUIRE(Command<Commands::BuildRoadLong>::Do(DoCommandFlag::Execute, TileXY(22, 20), TileXY(18, 20), ROADTYPE_ROAD, Axis::X, DisallowedRoadDirections{}, false, true, false).Succeeded());
+	REQUIRE(Command<Commands::BuildRailLong>::Do(DoCommandFlag::Execute, TileXY(20, 22), TileXY(20, 18), RAILTYPE_RAIL, TRACK_Y, BuildRailTrackFlags{}, false).Succeeded());
+	REQUIRE(IsLevelCrossingTile(middle));
+
+	/* A bus stands on it. */
+	RoadVehicle *v = RoadVehicle::Create();
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); });
+	v->roadtype = ROADTYPE_ROAD;
+	v->tile = middle;
+	v->x_pos = TileX(middle) * TILE_SIZE + 8;
+	v->y_pos = TileY(middle) * TILE_SIZE + 8;
+	UpdateVehicleTileHash(v, false);
+
+	const BlueprintUndoRecord track = *GetBlueprintUndoRecord();
+	Undo(track);
+	CHECK(IsTileType(TileXY(20, 19), TileType::Clear));
+	REQUIRE(IsLevelCrossingTile(middle));
+	ConsumeBlueprintUndoRecord(track.origin, BlueprintUndoFilters{});
+	REQUIRE(GetBlueprintUndoStack().size() == 2);
+	CHECK(GetBlueprintUndoRecord()->built.rail_tracks.size() == 1);
+
+	UpdateVehicleTileHash(v, true);
+	Undo(*GetBlueprintUndoRecord());
+	CHECK(IsNormalRoadTile(middle));
+	ConsumeBlueprintUndoRecord(track.origin, BlueprintUndoFilters{});
+	CHECK(GetBlueprintUndoStack().size() == 1);
 }
 
 TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - what was demolished since is not in the way, and what is in the way is named", "[blueprint][undo]")

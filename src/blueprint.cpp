@@ -2234,6 +2234,7 @@ static void TrimBlueprintUndoRecord(BlueprintUndoRecord &record)
 					!HasBit(it->second.bits, v.track);
 		}
 		if (IsDiagonalRailStationTile(t)) return !(ours(t) && HasBit(GetRailStationTrackBits(t), v.track));
+		if (IsLevelCrossingTile(t)) return !(ours(t) && GetCrossingRailTrack(t) == v.track);
 		return !(IsPlainRailTile(t) && ours(t) && HasTrack(t, v.track));
 	});
 	std::erase_if(record.portals, [&](const BlueprintPortalUndo &v) {
