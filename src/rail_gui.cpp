@@ -307,6 +307,36 @@ void CcRailDepot(const CommandCost &result, TileIndex tile, RailType railtype, D
 }
 
 /**
+ * The same below ground: a depot beside a track is joined to it.
+ * @param result Whether the depot was built.
+ * @param tile Where it is.
+ * @param level The level it is on.
+ * @param railtype The kind of its track.
+ * @param dir Where its door is.
+ */
+void CcBuriedRailDepot(const CommandCost &result, TileIndex tile, int16_t level, RailType railtype, DiagDirection dir, DepotDesign)
+{
+	if (result.Failed()) return;
+
+	if (_settings_client.sound.confirm) SndPlayTileFx(SND_20_CONSTRUCTION_RAIL, tile);
+
+	const TileIndex front = TileAddByDiagDir(tile, dir);
+	if (!IsValidTile(front)) return;
+	for (size_t i = 0; i < _place_depot_extra_track.size(); i++) {
+		/* Every new piece can change what is there. */
+		const auto it = _buried_tracks.find({level, front});
+		if (it == _buried_tracks.end()) return;
+		const BuriedTrack &rail = it->second;
+		if (rail.HasFacility() || rail.portal_mouth || rail.uphill != DiagDirection::Invalid) return;
+		if (rail.signals != 0 && !_settings_client.gui.auto_remove_signals) return;
+		if ((static_cast<TrackBits>(rail.bits) & DiagdirReachesTracks(_place_depot_extra_dir[i][dir])) == 0) continue;
+		/* No track straight out of the depot if there is another depot across from it. */
+		if (i == 1 && FindBuriedRailDepot(TileAddByDiagDir(front, dir), level) != nullptr) continue;
+		Command<Commands::BuriedTrack>::Post(front, front, railtype, _place_depot_extra_track[i][dir], level, false);
+	}
+}
+
+/**
  * Plan the train depot that a click would build.
  * @param pt A point on the map.
  * @return The plan.
@@ -1223,7 +1253,7 @@ struct BuildRailToolbarWindow : Window {
 
 			case WID_RAT_BUILD_DEPOT:
 				if (const RailDepotPlan plan = PlanRailDepotAt(pt); plan.level.has_value()) {
-					Command<Commands::BuildBuriedRailDepot>::Post(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, CommandCallback::PlaySound_CONSTRUCTION_RAIL, plan.tile, *plan.level, plan.railtype, plan.dir, plan.design);
+					Command<Commands::BuildBuriedRailDepot>::Post(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT, CommandCallback::BuriedRailDepot, plan.tile, *plan.level, plan.railtype, plan.dir, plan.design);
 				} else if (HasFlag(plan.flags, BuildRailDepotFlags::Through) && !CanTrainsDriveThroughDepots()) {
 					/* Name the setting that is in the way. Its title takes the value and two parameters of that, which On and Off do not have. */
 					ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_BUILD_TRAIN_DEPOT), _settings_game.vehicle.drive_through_train_depot ?

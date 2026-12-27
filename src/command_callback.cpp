@@ -142,6 +142,7 @@ DEF_CB_RES_TILE_TUPLE(BuildRoadUndergroundPortal, Commands::RoadUndergroundPorta
 DEF_CB_RES_TILE(BuildWagon)
 DEF_CB_RES_TILE_TUPLE(RoadDepot, Commands::BuildRoadDepot)
 DEF_CB_RES_TILE_TUPLE(RailDepot, Commands::BuildRailDepot)
+DEF_CB_RES_TILE_TUPLE(BuriedRailDepot, Commands::BuildBuriedRailDepot)
 DEF_CB_RES(PlaceSign)
 DEF_CB_RES_TILE(PlaySound_EXPLOSION)
 DEF_CB_RES_TILE(PlaySound_CONSTRUCTION_OTHER)
