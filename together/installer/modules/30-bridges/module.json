@@ -1,7 +1,7 @@
 {
  "name": "Bridges",
  "version": "0.9.1, ours",
- "what": "the CZTR bridges, with two road bridges and two railway bridges finished by us",
+ "what": "the CZTR bridges, with two road bridges and two railway bridges finished by us, and no railing in the lane of the suspension bridges",
  "licence": "CZTR Bridges by the CZTR Team is under Creative Commons BY-SA 3.0, and so is this changed copy.",
  "files": [
   {
