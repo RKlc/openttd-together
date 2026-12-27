@@ -35,6 +35,7 @@
 #include "../pbs.h"
 #include "../rail.h"
 #include "../rail_cmd.h"
+#include "../rail_platform_geometry.h"
 #include "../road.h"
 #include "../roadstop_base.h"
 #include "../roadveh.h"
