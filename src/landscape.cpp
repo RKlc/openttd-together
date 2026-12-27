@@ -46,6 +46,8 @@
 #include "3rdparty/robin_hood/robin_hood.h"
 #include <array>
 
+#include "pbs.h"
+
 #include "table/strings.h"
 #include "table/sprites.h"
 
@@ -795,6 +797,7 @@ void RunTileLoop(bool apply_day_length)
 		}
 
 		_tile_type_procs[GetTileType(tile)]->tile_loop_proc(tile);
+		if (IsTileType(tile, TileType::Railway) || IsTileType(tile, TileType::Station) || IsTileType(tile, TileType::TunnelBridge) || IsTileType(tile, TileType::Road)) FreeTrackWithoutTrain(tile);
 
 		tile = next;
 	}

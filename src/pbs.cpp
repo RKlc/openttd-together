@@ -26,6 +26,7 @@
 #include "tracerestrict_overtaking.h"
 #include "newgrf_newsignals.h"
 #include "train_speed_adaptation.h"
+#include "session_log.h"
 #include "bridge_signal_map.h"
 #include "3rdparty/cpp-btree/btree_set.h"
 
@@ -1758,6 +1759,127 @@ Train *GetTrainForReservation(TileIndex tile, Track track)
 	return proven != nullptr ? proven : endpoint;
 }
 
+/** Is any part of a train on a track above ground, on the platform that it is a part of, or in the crossing that begins there? A wreck counts as well. */
+static bool IsAnyTrainOnTrack(TileIndex tile, Track track)
+{
+	const auto on_it = [&](const Train *t) {
+		if (IsTrainInUndergroundLayer(t)) return false;
+		return !IsPlainRailTile(tile) || (t->track & (TRACK_BIT_WORMHOLE | TRACK_BIT_DEPOT)) != TRACK_BIT_NONE || HasTrack(t->track, track);
+	};
+	if (HasVehicleOnTile<VehicleType::Train>(tile, on_it)) return true;
+	if (IsRailTunnelBridgeTile(tile)) return HasVehicleOnTile<VehicleType::Train>(GetOtherTunnelBridgeEnd(tile), on_it);
+	for (Trackdir td : {TrackToTrackdir(track), ReverseTrackdir(TrackToTrackdir(track))}) {
+		const RailPlatformPosition here{tile, td};
+		if (!here.IsPlatform()) break;
+		for (auto p = here.Next(); IsValidTile(p.tile) && p.IsContinuationOf(here); p = p.Next()) {
+			if (HasVehicleOnTile<VehicleType::Train>(p.tile, on_it)) return true;
+		}
+	}
+	return false;
+}
+
+/**
+ * Free a booked track if no train holds it, together with all that is booked in one piece with it.
+ * @param tile The tile.
+ * @param track The booked track.
+ */
+static void FreeTrackWithoutTrain(TileIndex tile, Track track)
+{
+	if (IsAnyTrainOnTrack(tile, track)) return;
+
+	/* All that is booked in one piece with it, on both sides. */
+	std::vector<std::pair<TileIndex, Track>> pieces{{tile, track}};
+	const Owner owner = GetTileOwner(tile);
+	const RailTypes railtypes = GetRailTypeInfo(GetTileRailTypeByTrack(tile, track))->indirect_compatible_railtypes;
+	const auto follow = [&](CFollowTrackRail &ft, TileIndex at, Trackdir td) -> Trackdir {
+		if (!ft.Follow(at, td)) return INVALID_TRACKDIR;
+		const TrackdirBits next = ft.new_td_bits & TrackBitsToTrackdirBits(GetReservedTrackbits(ft.new_tile));
+		return HasExactlyOneBit(next) ? FindFirstTrackdir(next) : INVALID_TRACKDIR;
+	};
+
+	/* Only from an end of it: else the whole of a long way would be followed anew for each of its tiles. */
+	const Trackdir there = TrackToTrackdir(track);
+	{
+		CFollowTrackRail ft(owner, railtypes);
+		if (follow(ft, tile, there) != INVALID_TRACKDIR && follow(ft, tile, ReverseTrackdir(there)) != INVALID_TRACKDIR) return;
+	}
+	if (GetTrainForReservation(tile, track) != nullptr) return;
+
+	for (Trackdir td : {there, ReverseTrackdir(there)}) {
+		CFollowTrackRail ft(owner, railtypes);
+		for (TileIndex at = tile;;) {
+			const Trackdir next = follow(ft, at, td);
+			if (next == INVALID_TRACKDIR) break;
+			if (ft.is_station) {
+				/* The follower goes to the far end of a platform at once. */
+				auto p = RailPlatformPosition{ft.new_tile, next}.Reverse();
+				for (int i = 0; i < ft.tiles_skipped; ++i) {
+					p = p.Next();
+					if (HasReservedTracks(p.tile, TrackToTrackBits(p.GetTrack()))) pieces.emplace_back(p.tile, p.GetTrack());
+				}
+			}
+			at = ft.new_tile;
+			td = next;
+			if (at == tile && TrackdirToTrack(td) == track) break; // A ring.
+			pieces.emplace_back(at, TrackdirToTrack(td));
+			if (IsRailDepotTile(at)) break;
+			if (pieces.size() >= 65536) return;
+		}
+	}
+	if (std::ranges::any_of(pieces, [](const auto &piece) { return IsAnyTrainOnTrack(piece.first, piece.second); })) return;
+
+	/* Nobody stands on it, and nobody is found at its ends. Make sure that it is on the way of no train at all. */
+	const std::set<std::pair<TileIndex, Track>> all(pieces.begin(), pieces.end());
+	for (const Train *v : Train::Iterate()) {
+		if (!v->IsPrimaryVehicle() || v->IsVirtualOrCarried()) continue;
+		if (v->lookahead != nullptr && IsValidTrackdir(v->lookahead->reservation_end_trackdir) && all.contains({v->lookahead->reservation_end_tile, TrackdirToTrack(v->lookahead->reservation_end_trackdir)})) return;
+		const auto &claims = _underground_reservations.Claims();
+		if (const auto claim = claims.find(v->index); claim != claims.end()) {
+			for (size_t i = claim->second.first; i < claim->second.end; ++i) {
+				/* What lies behind a mouth where it comes out, and what leads to one where it goes in. The way to that one can be cut:
+				 * another train that was told to drive on without waiting has crossed it. */
+				const auto &step = claim->second.route[i];
+				const bool out = IsBuriedPortalExit(step);
+				if (out ? !claim->second.HasJoinedExit(step.tile) : !IsBuriedPortal(step)) continue;
+				const DiagDirection dir = TrackdirToExitdir(step.direction);
+				const TileIndex outside = TileAddByDiagDir(step.tile, out ? dir : ReverseDiagDir(dir));
+				if (std::ranges::any_of(pieces, [&](const auto &piece) { return piece.first == outside; })) return;
+			}
+		}
+		if (std::ranges::any_of(GetBookedWayAboveGround(v), [&](const BookedRailPiece &piece) { return all.contains({piece.tile, TrackdirToTrack(piece.trackdir)}); })) return;
+	}
+
+	for (const auto &[at, t] : pieces) {
+		UnreserveRailTrack(at, t);
+		if (IsPlainRailTile(at) && HasSignalOnTrack(at, t) && IsPbsSignal(GetSignalType(at, t))) {
+			for (Trackdir td : {TrackToTrackdir(t), ReverseTrackdir(TrackToTrackdir(t))}) {
+				if (!HasSignalOnTrackdir(at, td)) continue;
+				SetSignalStateByTrackdir(at, td, SignalState::Red);
+				MarkSingleSignalDirty(at, td);
+				if (_extra_aspects > 0) PropagateAspectChange(at, td, 0);
+			}
+		}
+		MarkTileDirtyByTile(at, VMDF_NOT_MAP_MODE);
+	}
+	Debug(desync, 1, "msg: {}; {} pieces of track were booked but no train held them, from {} x {} to {} x {}", debug_date_dumper().HexDate(), pieces.size(), TileX(tile), TileY(tile), TileX(pieces.back().first), TileY(pieces.back().first));
+	SessionLog(fmt::format("track: {} pieces were booked but no train held them, from {} x {} to {} x {}; they are free now", pieces.size(), TileX(tile), TileY(tile), TileX(pieces.back().first), TileY(pieces.back().first)));
+}
+
+/**
+ * Free the booked tracks of a tile that no train holds. They would stay booked for good, and no train could use them any more.
+ * No train should ever leave such track behind. But if it happens, as in worlds that were played with an older version, it does not last:
+ * the tile loop brings every tile here again and again.
+ * @param tile Any tile.
+ */
+void FreeTrackWithoutTrain(TileIndex tile)
+{
+	/* Without a look-ahead nothing says how far the way of a train goes if another train, told to drive on without waiting, has cut it in two. */
+	if (_settings_game.vehicle.train_braking_model != TBM_REALISTIC) return;
+	const TrackBits booked = GetReservedTrackbits(tile);
+	if (booked == TRACK_BIT_NONE || IsRailDepotTile(tile)) return;
+	for (Track track : SetTrackBitIterator(booked)) FreeTrackWithoutTrain(tile, track);
+}
+
 /** Discard a stale surface continuation if the opposing train's physical reservation
  * endpoint independently identifies the very first track outside this mouth.
  * The surface track and all underground occupancy remain reserved. */
@@ -2212,6 +2334,33 @@ bool TrainReservationPassesThroughTile(const Train *v, TileIndex search_tile, Tr
 		return false;
 	});
 	return found;
+}
+
+/**
+ * The booked way of a train above ground, piece by piece from its nose on.
+ * What lies below ground or in a crossing counts in the distances, but is no piece.
+ * @param v The train. Its nose is above ground.
+ * @return The pieces; the first one is where the nose is.
+ */
+std::vector<BookedRailPiece> GetBookedWayAboveGround(const Train *v)
+{
+	std::vector<BookedRailPiece> way;
+	const Train *front = v->GetMovingFront();
+	if (IsTrainOnBuriedRail(front) || !IsValidTile(front->tile) || !IsValidTrackdir(front->GetVehicleTrackdir())) return way;
+
+	/* On a bridge the train belongs to the tile where it went onto it. */
+	int end = GetTileMarginInFrontOfTrain(front);
+	if (front->track & TRACK_BIT_WORMHOLE) end -= DistanceManhattan(front->tile, TileVirtXY(front->x_pos, front->y_pos)) * TILE_SIZE;
+
+	FollowReservationEnumerate(v, v->owner, v->GetIndirectCompatibleRailTypes(), front->tile, front->GetVehicleTrackdir(), FRF_NONE, [&](TileIndex tile, Trackdir trackdir) -> bool {
+		if (!way.empty()) {
+			end += (std::max<uint>(DistanceManhattan(way.back().tile, tile), 1) - 1) * TILE_SIZE;
+			end += IsDiagonalTrackdir(trackdir) ? TILE_SIZE : TILE_SIZE / 2;
+		}
+		way.push_back({tile, trackdir, end});
+		return false;
+	});
+	return way;
 }
 
 /** Test an exact directed point on the continuous reservation ahead of the train. */

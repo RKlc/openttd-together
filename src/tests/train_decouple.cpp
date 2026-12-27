@@ -10006,3 +10006,110 @@ TEST_CASE_METHOD(BridgeDeckTrainFixture, "Train fit - a consist on the bridge ra
 
 	CHECK_FALSE(TrainFitStation(head));
 }
+
+/** A line with a passage below ground in it. A train stands before the passage and has booked its way through it, up to the end of the line. */
+class PassageFixture : public AutomaticYieldFixture {
+protected:
+	static constexpr uint ROW = 20, IN = 10, OUT = 15, END = 40;
+
+	PassageFixture()
+	{
+		for (uint x = 1; x <= END; ++x) if (x < IN || x > OUT) MakeRailNormal(TileXY(x, ROW), _current_company, TRACK_BIT_X, RAILTYPE_RAIL);
+		for (uint x = IN + 1; x <= OUT; ++x) for (uint y : {ROW, ROW + 1}) SetTileHeight(TileXY(x, y), 1);
+		for (uint x : {IN, OUT}) _unfinished_portals.emplace(TileXY(x, ROW), 0);
+		std::vector<UndergroundRouteStep> passage;
+		for (uint x = IN; x <= OUT; ++x) passage.push_back({TileXY(x, ROW), TRACKDIR_X_SW, 0, 0});
+		REQUIRE(IsBuriedPortal(passage.front()));
+		REQUIRE_FALSE(IsBuriedPortalExit(passage.front()));
+		REQUIRE(IsBuriedPortalExit(passage.back()));
+
+		Place(slow, 5, ROW);
+		for (uint x = 5; x <= END; ++x) if (x < IN || x > OUT) REQUIRE(TryReserveRailTrack(TileXY(x, ROW), TRACK_X));
+		REQUIRE(_underground_reservations.Restore(slow->index, passage, 0));
+		_underground_reservations.SetJoinedExit(slow->index, TileXY(OUT, ROW));
+	}
+
+	~PassageFixture() { _unfinished_portals.clear(); }
+
+	/** How many pieces are booked between two tiles of the line. */
+	static uint Booked(uint from, uint to)
+	{
+		uint n = 0;
+		for (uint x = from; x <= to; ++x) if (GetReservedTrackbits(TileXY(x, ROW)) != TRACK_BIT_NONE) ++n;
+		return n;
+	}
+};
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - all of it is given back, also what lies behind a passage below ground")
+{
+	REQUIRE(Booked(1, END) == 30);
+	FreeTrainTrackReservation(slow);
+	CHECK(Booked(6, END) == 0);
+	CHECK(GetReservedTrackbits(slow->tile) == TRACK_BIT_X);
+	CHECK_FALSE(_underground_reservations.Claims().contains(slow->index));
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - what lies behind some place is given back, the passage with it only if it is behind that place too")
+{
+	const bool before = GENERATE(true, false);
+	FreeTrainTrackReservation(slow, TileXY(before ? 7 : 25, ROW), TRACKDIR_X_SW);
+	CHECK(Booked(1, END) == (before ? 3 : 15));
+	CHECK(_underground_reservations.Claims().contains(slow->index) != before);
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - its pieces and their distances, with a passage below ground between them")
+{
+	const auto way = GetBookedWayAboveGround(slow);
+	REQUIRE(way.size() == 30);
+	CHECK(way.front().tile == slow->tile);
+	CHECK(way[4].tile == TileXY(IN - 1, ROW));
+	CHECK(way[5].tile == TileXY(OUT + 1, ROW));
+	CHECK(way.back().tile == TileXY(END, ROW));
+	CHECK(way[4].end == way.front().end + 4 * static_cast<int>(TILE_SIZE));
+	CHECK(way.back().end == way.front().end + static_cast<int>((END - 5) * TILE_SIZE));
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked track without a train becomes free, and only such track")
+{
+	const auto look = [] { for (uint x = 1; x <= END; ++x) FreeTrackWithoutTrain(TileXY(x, ROW)); };
+	AutoRestoreBackup<uint8_t> braking(_settings_game.vehicle.train_braking_model, TBM_REALISTIC);
+	look();
+	CHECK(Booked(1, END) == 30); // The train holds all of it.
+
+	/* As in the worlds of older versions: the passage is given up, and nobody knows any more whose the track behind it is. */
+	REQUIRE(_underground_reservations.ReleaseThrough(slow->index, OUT - IN + 1));
+	SECTION("Nobody is there") {
+		look();
+		CHECK(Booked(OUT + 1, END) == 0);
+	}
+	SECTION("Another train stands on it") {
+		Place(fast, 30, ROW);
+		look();
+		CHECK(Booked(OUT + 1, END) == 25);
+	}
+	SECTION("A wreck lies on it") {
+		Place(fast, 30, ROW);
+		fast->vehstatus.Set(VehState::Crashed);
+		look();
+		CHECK(Booked(OUT + 1, END) == 25);
+	}
+	CHECK(Booked(1, IN - 1) == 5); // The way of the train to the passage is its own.
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked track without a train - not touched without realistic braking, and not where it leads to a passage that a train has booked")
+{
+	const auto look = [] { for (uint x = 1; x <= END; ++x) FreeTrackWithoutTrain(TileXY(x, ROW)); };
+	SECTION("The other way of braking") {
+		REQUIRE(_underground_reservations.ReleaseThrough(slow->index, OUT - IN + 1));
+		AutoRestoreBackup<uint8_t> braking(_settings_game.vehicle.train_braking_model, TBM_ORIGINAL);
+		look();
+		CHECK(Booked(OUT + 1, END) == 25);
+	}
+	SECTION("Another train has cut the way before the passage") {
+		UnreserveRailTrack(TileXY(7, ROW), TRACK_X);
+		AutoRestoreBackup<uint8_t> braking(_settings_game.vehicle.train_braking_model, TBM_REALISTIC);
+		look();
+		CHECK(Booked(8, IN - 1) == 2);
+		CHECK(Booked(OUT + 1, END) == 25);
+	}
+}

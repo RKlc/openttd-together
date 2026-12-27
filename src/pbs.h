@@ -185,6 +185,16 @@ struct TrainReservationLookAhead {
 	}
 };
 
+/** A piece of the booked way of a train above ground. */
+struct BookedRailPiece {
+	TileIndex tile;
+	Trackdir trackdir;
+	int end; ///< How far the end of the piece is from the nose of the train, a tile being #TILE_SIZE.
+};
+
+std::vector<BookedRailPiece> GetBookedWayAboveGround(const Train *v);
+void FreeTrackWithoutTrain(TileIndex tile);
+
 /** Flags for FollowTrainReservation */
 enum class FollowTrainReservationFlag : uint8_t {
 	IgnoreLookahead, ///< No use of cached lookahead

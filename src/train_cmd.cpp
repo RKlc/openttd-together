@@ -145,7 +145,7 @@ static inline bool CheckCompatibleRail(const Train *v, TileIndex tile, DiagDirec
 int ReversingDistanceTargetSpeed(const Train *v);
 bool TrainController(Train *v, Vehicle *nomove, bool reverse = true); // Also used in vehicle_sl.cpp.
 static TileIndex TrainApproachingCrossingTile(const Train *v);
-static void CheckIfTrainNeedsService(Train *v);
+static void CheckIfTrainNeedsService(Train *v, bool leave_booked_way = false);
 static void CheckNextTrainTile(Train *moving_front);
 static bool IsHoldingForCouple(const Train *train);
 static void TrainEnterStation(Train *v, StationID station);
@@ -5831,6 +5831,19 @@ static void RecheckSignalsAndTryReserve(Train *consist)
 }
 
 /**
+ * Does the booked way ahead of a train belong to it?
+ * A train that waits normally has none, and what is booked ahead of it is that of another train. But with realistic braking a train can wait with
+ * its way still booked, as after a piece of the track was changed. Its look-ahead says where that way ends.
+ */
+static bool HasOwnWayBooked(const Train *consist)
+{
+	if (!consist->flags.Test(VehicleRailFlag::Stuck)) return true;
+	if (!consist->UsingRealisticBraking() || consist->lookahead == nullptr) return false;
+	const PBSTileInfo end = FollowTrainReservation(consist, nullptr, {FollowTrainReservationFlag::IgnoreLookahead, FollowTrainReservationFlag::OkayUnused});
+	return end.tile == consist->lookahead->reservation_end_tile && end.trackdir == consist->lookahead->reservation_end_trackdir;
+}
+
+/**
  * Turn a train around.
  * @param consist %Train to turn around.
  * @param during_split Reverse the detached part in place. Its departure
@@ -5947,7 +5960,12 @@ static void ReverseTrainDirection(Train *consist, bool during_split)
 					static_cast<int>(new_front->GetVehicleTrackdir()), static_cast<int>(consist->current_order.GetType()), turn.has_value());
 			return;
 		}
-		_underground_reservations.ReleaseThrough(consist->index, buried->second.route.size());
+		/* The booked way may lead through the passage and go on behind it. Only the claim knows where
+		 * that is, so the way has to be given back first: else it stays booked behind the passage for
+		 * good. */
+		if (!during_split && (buried->second.joined_exit != INVALID_TILE || HasOwnWayBooked(consist))) FreeTrainTrackReservation(consist);
+		const auto rest = _underground_reservations.Claims().find(consist->index);
+		if (rest != _underground_reservations.Claims().end()) _underground_reservations.ReleaseThrough(consist->index, rest->second.route.size());
 	}
 
 	consist->reverse_distance = 0;
@@ -5982,7 +6000,7 @@ static void ReverseTrainDirection(Train *consist, bool during_split)
 		 * Drop only our own lookahead and let both parts re-reserve in their
 		 * new directions. */
 		consist->lookahead.reset();
-	} else if (!consist->flags.Test(VehicleRailFlag::Stuck) && !no_near_end_unreserve && !no_far_end_unreserve) {
+	} else if (!no_near_end_unreserve && !no_far_end_unreserve && HasOwnWayBooked(consist)) {
 		FreeTrainTrackReservation(consist);
 	} else {
 		/* A stopped train can still own the approach to a blocked portal.
@@ -6316,6 +6334,83 @@ ClosestDepot Train::FindClosestDepot() const
 	return ClosestDepot(tfdd.tile, GetFoundTrainDepotID(tfdd), tfdd.reverse);
 }
 
+/**
+ * The first place on the booked way of a train where it can still be led another way: far enough ahead for it to come to a stand before.
+ * With realistic braking a train books its way as far as it can. Without signals that is the whole line, up to the platform of the next station.
+ * @param v The train.
+ * @return The last piece of the booked way that the train keeps, if there is such a place.
+ */
+static std::optional<BookedRailPiece> FindPlaceToLeaveBookedWay(const Train *v)
+{
+	const Train *front = v->GetMovingFront();
+	if (!v->UsingRealisticBraking() || v->lookahead == nullptr || v->lookahead->flags.Test(TrainReservationLookAheadFlag::DepotEnd) || v->vehstatus.Test(VehState::Crashed)) return std::nullopt;
+	if (v->flags.Any({VehicleRailFlag::Stuck, VehicleRailFlag::Reversing, VehicleRailFlag::SameDirDecouplePending}) || IsHoldingForCouple(v) || v->current_order.IsType(OT_GOTO_COUPLE)) return std::nullopt;
+	if (front->track == TRACK_BIT_DEPOT || IsTrainInUndergroundLayer(front)) return std::nullopt;
+	if ((front->track & TRACK_BIT_WORMHOLE) && IsTunnelBridgeWithSignalSimulation(front->tile)) return std::nullopt;
+
+	const TrainDecelerationStats stats(v, v->lookahead->cached_zpos);
+	for (const BookedRailPiece &piece : GetBookedWayAboveGround(v)) {
+		if (piece.end <= 0 || !IsPlainRailTile(piece.tile) || HasSignals(piece.tile)) continue;
+		/* Downhill it takes longer to stop. Two tiles are to spare. */
+		const int64_t needed = GetRealisticBrakingDistanceForSpeed(stats, v->cur_speed, 0, std::min<int>(0, GetTilePixelZ(piece.tile) - stats.z_pos) * 5 / 4);
+		if (piece.end >= needed + 2 * static_cast<int>(TILE_SIZE)) return piece;
+	}
+	return std::nullopt;
+}
+
+/**
+ * Find the nearest depot that a train can still turn off to from its booked way.
+ * The usual search begins at the end of that way, so it never sees a depot that lies in between.
+ * @param v The train.
+ * @param max_distance How far the depot may be from the train, 0 for any distance.
+ * @return The depot, if there is one.
+ */
+static FindDepotData FindTrainDepotBesideBookedWay(const Train *v, int max_distance)
+{
+	if (v->lookahead != nullptr && !ValidateLookAhead(v)) return {};
+	const auto place = FindPlaceToLeaveBookedWay(v);
+	if (!place.has_value()) return {};
+	const int before = place->end * YAPF_TILE_LENGTH / static_cast<int>(TILE_SIZE);
+	if (max_distance > 0 && before >= max_distance) return {};
+	FindDepotData found = YapfTrainFindDepotFrom(v, place->tile, place->trackdir, max_distance > 0 ? max_distance - before : 0);
+	if (found.best_length != UINT_MAX) found.best_length += before;
+	return found;
+}
+
+/** The nearest depot beside the booked way of a train, for the player's order to go there. */
+ClosestDepot FindDepotBesideBookedWay(const Train *v)
+{
+	const FindDepotData found = FindTrainDepotBesideBookedWay(v, 0);
+	if (found.best_length == UINT_MAX) return {};
+	return ClosestDepot(found.tile, GetFoundTrainDepotID(found), false);
+}
+
+/**
+ * Lead a train to its new destination from the first place where it can leave its booked way. The way beyond that place is given back.
+ * If the new way cannot be booked now, the train keeps the old one, and goes to its destination from the end of it.
+ * @param consist The train, with its new order.
+ * @param old_order The order that the booked way belongs to.
+ * @param old_dest The destination of that order.
+ */
+void LeaveBookedWay(Train *consist, const Order &old_order, TileIndex old_dest)
+{
+	const auto place = FindPlaceToLeaveBookedWay(consist);
+	if (!place.has_value()) return;
+
+	FreeTrainTrackReservation(consist, place->tile, place->trackdir);
+	consist->lookahead.reset();
+	FillTrainReservationLookAhead(consist);
+	if (TryPathReserve(consist)) return;
+
+	const Order order = consist->current_order;
+	const TileIndex dest = consist->dest_tile;
+	consist->current_order = old_order;
+	consist->dest_tile = old_dest;
+	TryPathReserve(consist, true);
+	consist->current_order = order;
+	consist->dest_tile = dest;
+}
+
 void Train::PlayLeaveStationSound(bool force) const
 {
 	static const SoundFx sfx[] = {
@@ -6420,6 +6515,13 @@ static bool CheckTrainStayInDepot(Train *v)
 	 * Walk from the physical chain head: the primary vehicle may sit mid-chain. */
 	for (const Train *u = v->First(); u != nullptr; u = u->Next()) {
 		if (u->track != TRACK_BIT_DEPOT || u->tile != v->tile) return false;
+	}
+
+	/* It was told to turn round while it drove in. Now the whole train is inside, and there is nothing left to turn:
+	 * with this wish it would never ask for its way out again, and stay here for good. */
+	if (v->flags.Test(VehicleRailFlag::Reversing)) {
+		v->flags.Reset(VehicleRailFlag::Reversing);
+		SetWindowWidgetDirty(WindowClass::VehicleView, v->index, WID_VV_START_STOP);
 	}
 
 	/* if the train got no power, then keep it in the depot */
@@ -6980,6 +7082,36 @@ static size_t CancellableBridgeApproachLength(const Train *consist, TileIndex ra
 	return path.route.size();
 }
 
+/** The first part of a train's claim below ground that it has not reached: whatever the train is in stays, up to the end of that passage. */
+static size_t GetFirstPassageAhead(const Train *consist)
+{
+	const auto &path = _underground_reservations.Claims().at(consist->index);
+	size_t from = path.first;
+	bool inside = false;
+	for (const Train *part = consist->First(); part != nullptr; part = part->Next()) {
+		if (!IsTrainOnBuriedRail(part)) continue;
+		inside = true;
+		const auto piece = FindTrainBuriedStep(part, path.route.begin() + path.first, path.route.begin() + path.end);
+		if (piece == path.route.begin() + path.end) return path.end;
+		from = std::max<size_t>(from, piece - path.route.begin());
+	}
+	if (!inside) return from;
+	while (from < path.end && !IsBuriedPortalExit(path.route[from])) ++from;
+	return std::min(from + 1, path.end);
+}
+
+/** Give the passages below ground back that a train has booked, from the given part of its claim on. */
+static void ReleasePassagesFrom(const Train *consist, size_t from)
+{
+	const auto it = _underground_reservations.Claims().find(consist->index);
+	if (it == _underground_reservations.Claims().end() || from >= it->second.end) return;
+	if (from <= it->second.first) {
+		_underground_reservations.ReleaseThrough(consist->index, it->second.route.size());
+	} else {
+		_underground_reservations.TrimTo(consist->index, from - 1);
+	}
+}
+
 /**
  * Free the reserved path in front of a vehicle.
  * @param consist %Train owning the reserved path.
@@ -6991,7 +7123,8 @@ void FreeTrainTrackReservation(Train *consist, TileIndex origin, Trackdir orig_t
 	assert(consist->IsPrimaryVehicle());
 	/* Rolling back a failed extension to its origin leaves the selected route
 	 * intact. A full cancellation discards the route and its prediction. */
-	if (origin == INVALID_TILE) _underground_detector_approaches.erase(consist->index);
+	const bool all = origin == INVALID_TILE;
+	if (all) _underground_detector_approaches.erase(consist->index);
 
 	/* A same-direction trailer has not acquired a forward path. Ownerless
 	 * platform bits may still connect to the leader or an approaching train. */
@@ -7107,15 +7240,29 @@ void FreeTrainTrackReservation(Train *consist, TileIndex origin, Trackdir orig_t
 		}
 	}
 
+	/* The passages below ground that the way leads through are given back at the end. Until then only
+	 * they say where it goes on: without them all that is booked behind a passage would stay so for good. */
+	size_t passed = SIZE_MAX;
+	const auto pass_through = [&](TileIndex exit) {
+		const auto owned = _underground_reservations.Claims().find(consist->index);
+		if (owned == _underground_reservations.Claims().end()) return;
+		const auto &path = owned->second;
+		for (size_t i = path.end; i-- > path.first;) {
+			if (path.route[i].tile != exit || !IsBuriedPortalExit(path.route[i])) continue;
+			while (i > path.first && (!IsBuriedPortal(path.route[i]) || IsBuriedPortalExit(path.route[i]))) --i;
+			passed = std::min(passed, i);
+			return;
+		}
+	};
+
 	CFollowTrackRail ft(consist, consist->GetIndirectCompatibleRailTypes());
 	while (releasing_buried_exit ? ft.FollowFromUndergroundExit(tile, TrackdirToExitdir(td)) : ft.FollowReservationStep(tile, td, consist)) {
-		if (releasing_buried_exit) _underground_reservations.ForgetJoinedExit(consist->index, tile);
-		releasing_buried_exit = false;
-		const auto owned = _underground_reservations.Claims().find(consist->index);
-		if (owned != _underground_reservations.Claims().end() && owned->second.first == 0 && ft.old_tile == owned->second.route.back().tile &&
-				!moving_front->vehstatus.Test(VehState::Hidden)) {
-			_underground_reservations.ReleaseThrough(consist->index, owned->second.route.size());
+		if (releasing_buried_exit) {
+			_underground_reservations.ForgetJoinedExit(consist->index, tile);
+		} else if (_unfinished_portals.contains(ft.old_tile)) {
+			pass_through(ft.old_tile);
 		}
+		releasing_buried_exit = false;
 		tile = ft.new_tile;
 		TrackdirBits bits = ft.new_td_bits & TrackBitsToTrackdirBits(GetReservedTrackbits(tile));
 		if (bits == TRACKDIR_BIT_NONE || KillFirstBit(bits) != TRACKDIR_BIT_NONE) break;
@@ -7174,6 +7321,9 @@ void FreeTrainTrackReservation(Train *consist, TileIndex origin, Trackdir orig_t
 
 		free_tile = true;
 	}
+
+	/* If all of the way is given back, there is no passage left ahead of the train either. */
+	if (_underground_reservations.Claims().contains(consist->index)) ReleasePassagesFrom(consist, all ? GetFirstPassageAhead(consist) : passed);
 }
 
 static Train *GetValidCoupleClaimant(const Train *carrier);
@@ -9031,7 +9181,15 @@ TryPathReserveResultFlags TryPathReserveWithResultFlags(Train *consist, bool mar
 
 	ClearLookAheadIfInvalid(consist);
 
-	if (consist->lookahead != nullptr && consist->lookahead->flags.Test(TrainReservationLookAheadFlag::DepotEnd)) return TPRRF_RESERVATION_OK;
+	if (consist->lookahead != nullptr && consist->lookahead->flags.Test(TrainReservationLookAheadFlag::DepotEnd)) {
+		/* Its way is booked up to a depot, so there is nothing to wait for any more. Else it would only move at every retry, which is hardly at all. */
+		if (consist->flags.Test(VehicleRailFlag::Stuck)) {
+			consist->flags.Reset(VehicleRailFlag::Stuck);
+			consist->wait_counter = 0;
+			SetWindowWidgetDirty(WindowClass::VehicleView, consist->index, WID_VV_START_STOP);
+		}
+		return TPRRF_RESERVATION_OK;
+	}
 
 	Train *moving_front = consist->GetMovingFront();
 
@@ -12900,7 +13058,7 @@ uint Train::Crash(bool flooded)
 
 		/* Remove the reserved path in front of the train if it is not stuck.
 		 * Keep unsignalled crossing reservations while the wreck occupies them. */
-		if (!consist->flags.Test(VehicleRailFlag::Stuck)) FreeTrainTrackReservation(consist);
+		if (HasOwnWayBooked(consist)) FreeTrainTrackReservation(consist);
 		for (const Train *v = this->First(); v != nullptr; v = v->Next()) {
 			const Trackdir td = GetTrainReservationAnchor(v);
 			if (!IsValidTrackdir(td)) continue;
@@ -15448,6 +15606,11 @@ bool TrainController(Train *v, Vehicle *nomove, bool reverse)
 			DebugBuriedTrain(consist, 1, "buried-rail: exit portal={} to={} at=({},{},{}) td={} front={}",
 					gp.old_tile, gp.new_tile, v->x_pos, v->y_pos, v->z_pos, static_cast<int>(v->GetVehicleTrackdir()), v->index);
 			ExtendBuriedEntryLookAhead(consist);
+			/* A player can send the train to a depot while it is below ground. Its way may be booked far beyond that depot. */
+			if (consist->current_order.IsType(OT_GOTO_DEPOT) && !consist->current_order.GetDepotOrderType().Test(OrderDepotTypeFlag::PartOfOrders)) {
+				const Order *scheduled = consist->GetOrder(consist->cur_real_order_index);
+				if (scheduled != nullptr) LeaveBookedWay(consist, *scheduled, scheduled->GetLocation(consist));
+			}
 		}
 
 		if (GetDebugLevel(DebugLevelID::buried) >= 2 && gp.old_tile != gp.new_tile && v->IsMovingFront() &&
@@ -16185,6 +16348,13 @@ static bool StillWaitingAtBuriedEntrance(Train *consist)
 		}
 		DebugBuriedPortalWait(front, "entry-reservation", gp.new_tile, gp.old_tile, td);
 		return true;
+	}
+	/* The passage is booked for it now. So it does not wait any more: else only the retry of a waiting train could take that mark away again,
+	 * and that one asks for a way behind the end of the booked one. If that ends at the next passage, the train would stand here for good. */
+	if (consist->flags.Test(VehicleRailFlag::Stuck) && _underground_reservations.Claims().contains(consist->index)) {
+		consist->flags.Reset({VehicleRailFlag::Stuck, VehicleRailFlag::WaitingRestriction});
+		consist->wait_counter = 0;
+		SetWindowWidgetDirty(WindowClass::VehicleView, consist->index, WID_VV_START_STOP);
 	}
 	return false;
 }
@@ -17108,8 +17278,9 @@ bool Train::Tick()
 /**
  * Check whether a train needs service, and if so, find a depot or service it.
  * @param v %Train to check.
+ * @param leave_booked_way Whether a depot may be chosen for which the train has to leave its booked way. Not while it is just booking one.
  */
-static void CheckIfTrainNeedsService(Train *v)
+static void CheckIfTrainNeedsService(Train *v, bool leave_booked_way)
 {
 	/* The underground workshop services the train once on complete entry,
 	 * even if its outlet stays blocked beyond another service interval. */
@@ -17124,6 +17295,9 @@ static void CheckIfTrainNeedsService(Train *v)
 	uint max_penalty = _settings_game.pf.yapf.maximum_go_to_depot_penalty;
 
 	FindDepotData tfdd = FindClosestTrainDepot(v, max_penalty * (v->current_order.IsType(OT_GOTO_DEPOT) ? 2 : 1));
+	/* Without signals the way is booked up to the next station. There may be a depot on the way. */
+	const bool beside_booked_way = tfdd.best_length == UINT_MAX && leave_booked_way;
+	if (beside_booked_way) tfdd = FindTrainDepotBesideBookedWay(v, max_penalty * (v->current_order.IsType(OT_GOTO_DEPOT) ? 2 : 1));
 	/* Only go to the depot if it is not too far out of our way. */
 	if (tfdd.best_length == UINT_MAX || tfdd.best_length > max_penalty * (v->current_order.IsType(OT_GOTO_DEPOT) && v->current_order.GetDestination() == GetFoundTrainDepotID(tfdd) ? 2 : 1)) {
 		if (v->current_order.IsType(OT_GOTO_DEPOT)) {
@@ -17162,10 +17336,13 @@ static void CheckIfTrainNeedsService(Train *v)
 	}
 
 	v->gv_flags.Set(GroundVehicleFlag::SuppressImplicitOrders);
+	const Order old_order = v->current_order;
+	const TileIndex old_dest = v->dest_tile;
 	v->current_order.MakeGoToDepot(depot, {OrderDepotTypeFlag::Service}, ONSF_NO_STOP_AT_INTERMEDIATE_STATIONS,
 			tfdd.buried_depot == DepotID::Invalid() ? ODATFB_NEAREST_DEPOT : ODATF_SERVICE_ONLY);
 	v->dest_tile = tfdd.tile;
 	SetWindowWidgetDirty(WindowClass::VehicleView, v->index, WID_VV_START_STOP);
+	if (beside_booked_way) LeaveBookedWay(v, old_order, old_dest);
 
 	for (Train *u = v; u != nullptr; u = u->Next()) {
 		u->flags.Reset(VehicleRailFlag::BeyondPlatformEnd);
@@ -17189,7 +17366,7 @@ void Train::OnPeriodic()
 	if (this != this->Primary()) return;
 
 	if (this->IsPrimaryVehicle()) {
-		CheckIfTrainNeedsService(this);
+		CheckIfTrainNeedsService(this, true);
 
 		CheckOrders(this);
 

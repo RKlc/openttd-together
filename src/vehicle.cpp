@@ -4752,7 +4752,9 @@ CommandCost Vehicle::SendToDepot(DoCommandFlags flags, DepotCommandFlags command
 		closest_depot.destination = (this->type == VehicleType::Aircraft) ? DestinationID(GetStationIndex(specific_depot)) : DestinationID(GetDepotIndex(specific_depot));
 		closest_depot.reverse = false;
 	} else {
-		closest_depot = this->FindClosestDepot();
+		/* A depot beside the way that a train has booked comes before one behind the end of it. */
+		if (this->type == VehicleType::Train) closest_depot = FindDepotBesideBookedWay(Train::From(this));
+		if (!closest_depot.found) closest_depot = this->FindClosestDepot();
 		if (!closest_depot.found) return CommandCost(no_depot[this->type]);
 	}
 
@@ -4771,6 +4773,8 @@ CommandCost Vehicle::SendToDepot(DoCommandFlags flags, DepotCommandFlags command
 			this->GetGroundVehicleFlags().Set(GroundVehicleFlag::SuppressImplicitOrders);
 		}
 
+		const Order old_order = this->current_order;
+		const TileIndex old_dest = this->dest_tile;
 		this->SetDestTile(closest_depot.location);
 		this->current_order.MakeGoToDepot(closest_depot.destination, {});
 		if (command.Test(DepotCommandFlag::Sell)) {
@@ -4789,6 +4793,8 @@ CommandCost Vehicle::SendToDepot(DoCommandFlags flags, DepotCommandFlags command
 		/* If there is no depot in front and the train is not already reversing, reverse automatically (trains only) */
 		if (this->type == VehicleType::Train && (closest_depot.reverse != Train::From(this)->flags.Test(VehicleRailFlag::Reversing))) {
 			Command<Commands::ReverseTrainDirection>::Do(DoCommandFlag::Execute, this->index, false);
+		} else if (this->type == VehicleType::Train) {
+			LeaveBookedWay(Train::From(this), old_order, old_dest);
 		}
 	}
 

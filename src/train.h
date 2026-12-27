@@ -99,6 +99,8 @@ uint8_t FreightWagonMult(CargoType cargo);
 void CheckTrainsLengths();
 
 void FreeTrainTrackReservation(Train *consist, TileIndex origin = INVALID_TILE, Trackdir orig_td = INVALID_TRACKDIR);
+ClosestDepot FindDepotBesideBookedWay(const Train *v);
+void LeaveBookedWay(Train *consist, const Order &old_order, TileIndex old_dest);
 bool TryClearUnsignalledRailTunnelBridgeReservation(TileIndex tile, const Train *leaving = nullptr);
 
 /** Result flags for TryPathReserveWithResultFlags */
