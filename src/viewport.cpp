@@ -4739,6 +4739,11 @@ void ViewportDoDraw(Viewport *vp, int left, int top, int right, int bottom, NWid
 		ViewportDoDrawPhase3(vp);
 	} else {
 		/* Classic rendering. */
+		if (_underground_rail_view) {
+			/* The ground of a level below the sea lies lower than the black outside of the map. Nothing covers the gap between them:
+			 * without this, windows and the pointer would leave their pictures there. */
+			BlitterFactory::GetCurrentBlitter()->DrawRect(_vdd->dpi.dst_ptr, UnScaleByZoom(_vdd->dpi.width, vp->zoom), UnScaleByZoom(_vdd->dpi.height, vp->zoom), PC_BLACK);
+		}
 		ViewportAddLandscape();
 		if (!_underground_rail_view) DrawExternalFlightBeacons();
 		ViewportAddVehicles(&_vdd->dpi, vp->update_vehicles);
@@ -4886,6 +4891,7 @@ void SetUndergroundRailView(bool enabled, int level)
 	_underground_rail_view = enabled;
 	_rail_slice_level = level;
 	for (Viewport *vp : _viewport_window_cache) {
+		vp->update_vehicles = true; // What is below ground was not drawn until now, and nobody kept the pictures of the vehicles there up to date.
 		if (vp->zoom >= ZoomLevel::DrawMap) ClearViewportLandPixelCache(vp);
 	}
 	InvalidateWindowData(WindowClass::BuildToolbar, TransportType::Rail);
@@ -4964,7 +4970,7 @@ static void ViewportDoDrawPhase3(Viewport *vp)
 		DrawPixelInfo dp = _vdd->MakeDPIForText();
 		GfxFillRect(BlitterFactory::GetCurrentBlitter(), &dp, dp.left, dp.top, dp.left + dp.width, dp.top + dp.height,
 				_vdd->display_flags.Test(NWidgetDisplayFlag::ShadeDimmed) ? PALETTE_TO_TRANSPARENT : PALETTE_NEWSPAPER, FillRectMode::Recolour);
-	} else {
+	} else if (!_underground_rail_view) { // It does not rain below ground.
 		DrawPixelInfo dp = _vdd->MakeDPIForText();
 		if (_rain_shade_level != 0) {
 			/* Rain (or its fade) darkens the whole world, in discrete levels. */
