@@ -2340,7 +2340,12 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - a level crossing is taken back 
 		Undo(*record);
 		DropBlueprintUndoRecord(*record);
 	};
-	const auto is_clear = [](TileIndex north) { return std::ranges::all_of(TileArea(north, 5, 5), [](TileIndex t) { return IsTileType(t, TileType::Clear); }); };
+	const auto is_clear = [](TileIndex north) {
+		for (TileIndex tile : TileArea(north, 5, 5)) {
+			if (!IsTileType(tile, TileType::Clear)) return false;
+		}
+		return true;
+	};
 
 	SECTION("The road first") {
 		road();
