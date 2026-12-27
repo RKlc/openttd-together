@@ -17,7 +17,7 @@ void SayStart(const char *what)
 {
 	static const auto start = std::chrono::steady_clock::now();
 	static const char *slow = std::getenv("PX_SLOW_START");
-	if (slow != nullptr && std::string_view(what).starts_with("set ")) std::this_thread::sleep_for(std::chrono::milliseconds(atoi(slow)));
+	if (slow != nullptr && std::string_view(what).starts_with("set ")) std::this_thread::sleep_for(std::chrono::milliseconds(ParseInteger<int>(slow).value_or(0)));
 	Debug(misc, 0, "START {:6} ms  {}", std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count(), what);
 }
 
