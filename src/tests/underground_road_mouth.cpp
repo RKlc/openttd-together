@@ -309,3 +309,416 @@ TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile 
 	BuildTunnel(first, Axis::X);
 	for (uint n : {0u, LENGTH - 1}) CHECK(_buried_roads.at({0, At(first, Axis::X, n)}).bits == ROAD_X.base());
 }
+
+/** Everything that belongs to roads below the ground, to compare it. */
+struct BelowGround {
+	std::map<TileIndex, uint8_t> mouths = _unfinished_road_portals;
+	std::map<std::pair<int, TileIndex>, int16_t> corners = _underground_corners;
+	std::map<std::pair<int, TileIndex>, std::array<int, 7>> roads;
+	std::vector<uint8_t> surface;
+
+	BelowGround()
+	{
+		for (const auto &[key, road] : _buried_roads) {
+			this->roads[key] = {road.bits, road.owner, road.roadtype, to_underlying(road.uphill), road.stop_kind, road.one_way.base(), road.IsDepot()};
+		}
+		for (TileIndex tile(0); tile != Map::Size(); ++tile) {
+			this->surface.push_back(to_underlying(GetTileType(tile)));
+			this->surface.push_back(IsNormalRoadTile(tile) ? GetRoadBits(tile, RoadTramType::Road).base() : 0);
+			this->surface.push_back(TileHeight(tile));
+		}
+	}
+	bool operator==(const BelowGround &) const = default;
+};
+
+class RoadTunnelCopyFixture : public RoadMouthFixture {
+protected:
+	static constexpr uint LEAD = 2; ///< Tiles of road before each mouth.
+	static inline const TileIndex source = TileIndex{4 * 64 + 4}, target = TileIndex{30 * 64 + 30};
+
+	AutoRestoreBackup<Money> terraform_price{_price[Price::Terraform], Money{70}};
+	AutoRestoreBackup<Money> bus_price{_price[Price::BuildStationBus], Money{90}};
+	AutoRestoreBackup<Money> depot_price{_price[Price::BuildDepotRoad], Money{110}};
+	AutoRestoreBackup<bool> distant{_settings_game.station.distant_join_stations, true};
+	AutoRestoreBackup<uint8_t> spread{_settings_game.station.station_spread, 12};
+
+	static TileIndex Along(int n) { return TileAddXY(source, n, 2); }
+
+	/** Give the land along the X axis a profile, the same over the whole width of the area that is copied. */
+	static void Shape(TileIndex origin, std::span<const int> heights, int width = 6)
+	{
+		for (int x = 0; x < int(heights.size()); ++x) for (int y = 0; y <= width; ++y) SetTileHeight(TileAddXY(origin, x, y), heights[x]);
+	}
+
+	/** Road, mouth, road below, mouth, road. */
+	void BuildLine(DisallowedRoadDirections one_way = {})
+	{
+		static constexpr std::array profile{0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0};
+		Shape(source, profile);
+		REQUIRE(Mouth(Along(2)).Succeeded());
+		REQUIRE(Mouth(Along(7)).Succeeded());
+		REQUIRE(Command<Commands::BuildLongBuriedRoad>::Do(DoCommandFlag::Execute, Along(6), Along(3), to_underlying(ROADTYPE_ROAD),
+				to_underlying(Axis::X), false, true, false, 0, one_way).Succeeded());
+		REQUIRE(DragRoad(Along(0), Along(1), Axis::X).Succeeded());
+		REQUIRE(DragRoad(Along(8), Along(9), Axis::X).Succeeded());
+	}
+
+	static Blueprint Copy(uint length = 10)
+	{
+		Blueprint bp;
+		CopyAreaToBlueprint(TileArea(source, length, 5), bp);
+		return bp;
+	}
+
+	/** Lift the land at the target to the shape of the copy, so that its lowest corner lies \a above the sea. */
+	static void ShapeTarget(const Blueprint &turned, int above)
+	{
+		/* The copy ends at its outermost parts. Around it the land goes on as at its edge, for what is moved below the ground beside it. */
+		for (int y = -3; y <= turned.height + 3; ++y) {
+			for (int x = -3; x <= turned.width + 3; ++x) {
+				const uint cx = Clamp<int>(x, 0, turned.width), cy = Clamp<int>(y, 0, turned.height);
+				SetTileHeight(TileAddXY(target, x, y), above + turned.corner_heights[cy * (turned.width + 1) + cx]);
+			}
+		}
+	}
+
+	static CommandCost Paste(const BlueprintPasteData &data)
+	{
+		/* Over the wire and back, as in a network game. */
+		std::vector<uint8_t> bytes;
+		data.Serialise(BufferSerialisationRef(bytes));
+		DeserialisationBuffer reader(bytes.data(), bytes.size());
+		BlueprintPasteData sent;
+		REQUIRE(sent.Deserialise(reader, {}));
+
+		const BelowGround before;
+		const CommandCost estimate = Command<Commands::PasteBlueprint>::Do({}, target, sent);
+		REQUIRE(before == BelowGround());
+		ClearBlueprintUndoStack();
+		const CommandCost built = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, sent);
+		CHECK(built.Succeeded() == estimate.Succeeded());
+		if (data.terraform_mode == BlueprintTerraformMode::None) CHECK(built.GetCost() == estimate.GetCost());
+		return built;
+	}
+};
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - a copy from the surface holds the tunnel, turned, mirrored and raised", "[blueprint][underground][road-mouth]")
+{
+	const DisallowedRoadDirections one_way = GENERATE(DisallowedRoadDirections{}, DisallowedRoadDirections{DisallowedRoadDirection::Northbound});
+	BuildLine(one_way);
+	const Blueprint bp = Copy();
+	REQUIRE(bp.tunnel_mouths.size() == 2);
+	REQUIRE(bp.tunnel_roads.size() == 4);
+	CHECK(bp.roads.size() == 4);
+
+	const uint8_t rotation = GENERATE(0, 1, 2, 3);
+	const bool reflected = GENERATE(false, true);
+	const int above = GENERATE(0, 3);
+	const Blueprint turned = TransformBlueprint(bp, rotation, reflected);
+	ShapeTarget(turned, above);
+	const BelowGround before;
+
+	BlueprintPasteOptions options;
+	options.rotation = rotation;
+	options.reflected = reflected;
+	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	REQUIRE(Paste(data).Succeeded());
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+
+	const Axis axis = rotation % 2 == 0 ? Axis::X : Axis::Y;
+	for (const auto &mouth : turned.tunnel_mouths) {
+		const TileIndex tile = TileAddXY(target, mouth.offset.x, mouth.offset.y);
+		CHECK(_unfinished_road_portals.contains(tile));
+		CHECK(IsTileOwner(tile, ours));
+	}
+	for (const auto &road : turned.tunnel_roads) {
+		const TileIndex tile = TileAddXY(target, road.offset.x, road.offset.y);
+		REQUIRE(_buried_roads.contains({above, tile}));
+		CHECK(_buried_roads.at({above, tile}).bits == AxisToRoadBits(axis).base());
+		CHECK(_buried_roads.at({above, tile}).one_way == road.one_way);
+		CHECK(road.one_way.Any() == one_way.Any());
+	}
+	for (const auto &road : turned.roads) CHECK(GetRoadBits(TileAddXY(target, road.offset.x, road.offset.y), RoadTramType::Road) == road.bits);
+
+	/* A copy of the copy is the same. */
+	Blueprint again;
+	CopyAreaToBlueprint(TileArea(target, turned.width, turned.height), again);
+	CHECK(again.tunnel_mouths.size() == bp.tunnel_mouths.size());
+	CHECK(again.tunnel_roads.size() == bp.tunnel_roads.size());
+
+	Undo();
+	CHECK(before == BelowGround());
+	CHECK(GetBlueprintUndoRecord() == nullptr);
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - a tunnel between two heights is copied with its ramp", "[blueprint][underground][road-mouth]")
+{
+	static constexpr std::array profile{0, 1, 2, 3, 3, 3, 3, 2, 1, 1, 1};
+	Shape(source, profile);
+	const bool from_above = GENERATE(false, true);
+	auto lay = [](int first, int last, int16_t level) {
+		return Command<Commands::BuildLongBuriedRoad>::Do(DoCommandFlag::Execute, Along(last), Along(first), to_underlying(ROADTYPE_ROAD), to_underlying(Axis::X), false, true, false, level, DisallowedRoadDirections{});
+	};
+	REQUIRE(Mouth(Along(7)).Succeeded());
+	if (from_above) {
+		/* Down at once behind the upper mouth, where only the plane above can be dug down. */
+		REQUIRE(CmdLevelUnderground(DoCommandFlag::Execute, TileAddXY(Along(6), 0, 1), Along(5), false, LevelMode::Lower, 1).Succeeded());
+		REQUIRE(lay(6, 6, 1).Succeeded());
+		REQUIRE(lay(5, 5, 0).Succeeded());
+	} else {
+		REQUIRE(Mouth(Along(0)).Succeeded());
+		REQUIRE(CmdLevelUnderground(DoCommandFlag::Execute, TileAddXY(Along(4), 0, 1), Along(4), false, LevelMode::Raise, 0).Succeeded());
+		REQUIRE(lay(1, 3, 0).Succeeded());
+		REQUIRE(lay(4, 6, 1).Succeeded());
+	}
+	const TileIndex ramp = Along(from_above ? 6 : 3);
+	REQUIRE(_buried_roads.at({0, ramp}).uphill == DiagDirection::SW);
+
+	const Blueprint bp = Copy(8);
+	REQUIRE(bp.tunnel_mouths.size() == (from_above ? 1 : 2));
+	REQUIRE(bp.tunnel_roads.size() == (from_above ? 2 : 6));
+	for (const auto &road : bp.tunnel_roads) CHECK(road.cut_above == from_above);
+
+	const uint8_t rotation = GENERATE(0, 1, 2, 3);
+	const bool reflected = GENERATE(false, true);
+	const Blueprint turned = TransformBlueprint(bp, rotation, reflected);
+	ShapeTarget(turned, 2);
+	const BelowGround before;
+	BlueprintPasteOptions options;
+	options.rotation = rotation;
+	options.reflected = reflected;
+	REQUIRE(Paste(PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE)).Succeeded());
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+	uint ramps = 0;
+	for (const auto &road : turned.tunnel_roads) {
+		const std::pair<int, TileIndex> key{road.level + (from_above ? 2 : 2), TileAddXY(target, road.offset.x, road.offset.y)};
+		REQUIRE(_buried_roads.contains(key));
+		CHECK(_buried_roads.at(key).uphill == road.uphill);
+		ramps += road.uphill != DiagDirection::Invalid;
+	}
+	CHECK(ramps == 1);
+	Undo();
+	CHECK(before == BelowGround());
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - a tunnel that cannot be built is left out as a whole, with the reason", "[blueprint][underground][road-mouth]")
+{
+	BuildLine();
+	const Blueprint bp = Copy();
+	auto data = PrepareBlueprintPaste(bp, {}, INVALID_RAILTYPE);
+	const auto middle = [&]() {
+		const auto &road = bp.tunnel_roads[2];
+		return TileAddXY(target, road.offset.x, road.offset.y);
+	}();
+	StringID reason = INVALID_STRING_ID;
+	bool others_built = true;
+
+	SECTION("flat land") {
+		reason = STR_ERROR_UNDERGROUND_PORTALS;
+	}
+	SECTION("slopes at other heights") {
+		ShapeTarget(bp, 0);
+		const auto &far_mouth = bp.tunnel_mouths[1];
+		for (int x = 1; x <= 4; ++x) for (int y = -1; y <= 2; ++y) SetTileHeight(TileAddXY(target, far_mouth.offset.x + x, far_mouth.offset.y + y), 1);
+		for (int x = -2; x <= 0; ++x) for (int y = -1; y <= 2; ++y) SetTileHeight(TileAddXY(target, far_mouth.offset.x + x, far_mouth.offset.y + y), 2);
+		reason = STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS;
+	}
+	SECTION("slopes the other way round") {
+		ShapeTarget(bp, 0);
+		for (const auto &mouth : bp.tunnel_mouths) {
+			for (int y = -1; y <= 2; ++y) {
+				SetTileHeight(TileAddXY(target, mouth.offset.x, mouth.offset.y + y), mouth.uphill == DiagDirection::SW);
+				SetTileHeight(TileAddXY(target, mouth.offset.x + 1, mouth.offset.y + y), mouth.uphill != DiagDirection::SW);
+			}
+		}
+		reason = STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION;
+	}
+	SECTION("a valley over the road") {
+		ShapeTarget(bp, 0);
+		SetTileHeight(middle, 0);
+		reason = STR_ERROR_UNDERGROUND_COVER;
+	}
+	SECTION("somebody else's road below") {
+		ShapeTarget(bp, 0);
+		_current_company = theirs;
+		REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, middle, middle, to_underlying(ROADTYPE_ROAD), ROAD_Y.base(), 0, false).Succeeded());
+		_current_company = ours;
+		reason = STR_ERROR_OWNED_BY;
+	}
+	SECTION("a ramp of ours that comes up to this level") {
+		ShapeTarget(bp, 0);
+		_buried_roads[{-1, middle}] = BuriedRoad{middle, -1, ROAD_X.base(), static_cast<uint8_t>(ours.base()), to_underlying(ROADTYPE_ROAD), DiagDirection::SW};
+		reason = STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY;
+	}
+	SECTION("a building on the slope is not torn down") {
+		ShapeTarget(bp, 0);
+		const auto &mouth = bp.tunnel_mouths[1];
+		const TileIndex slope = TileAddXY(target, mouth.offset.x, mouth.offset.y);
+		MakeRoadNormal(slope, ROAD_X, ROADTYPE_ROAD, INVALID_ROADTYPE, TownID::Invalid(), ours, ours);
+		reason = STR_ERROR_MUST_REMOVE_ROAD_FIRST;
+	}
+	SECTION("too little money for all of it") {
+		ShapeTarget(bp, 0);
+		Company::Get(ours)->money = 1500;
+		reason = STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY;
+		others_built = false;
+	}
+	SECTION("the edge of the map") {
+		const TileIndex edge = TileXY(Map::MaxX() - 5, 30);
+		const auto mouths = _unfinished_road_portals;
+		REQUIRE(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, edge, data).Succeeded());
+		CHECK(_unfinished_road_portals == mouths);
+		CHECK(TakeBlueprintTunnelError().GetErrorMessage() == STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP);
+		return;
+	}
+
+	const BelowGround before;
+	CHECK(GetUnbuildableBlueprintTunnels(target, data).size() == (reason == STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY ? 0 : 1));
+	const CommandCost estimate = Command<Commands::PasteBlueprint>::Do({}, target, data);
+	ClearBlueprintUndoStack();
+	const CommandCost built = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
+	const BelowGround after;
+	CHECK(after.mouths == before.mouths);
+	CHECK(after.roads == before.roads);
+	CHECK(after.corners == before.corners);
+	const TileIndex lead = TileAddXY(target, 0, 0);
+	if (others_built) {
+		REQUIRE(built.Succeeded());
+		CHECK(IsNormalRoadTile(lead));
+		CHECK(built.GetCost() == estimate.GetCost());
+		CHECK(TakeBlueprintTunnelError().GetErrorMessage() == reason);
+		CHECK(TakeBlueprintTunnelError().Succeeded());
+		Undo();
+		CHECK(before == BelowGround());
+	} else {
+		CHECK(built.GetErrorMessage() == reason);
+	}
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - a tunnel brings its stop and its depot along", "[blueprint][underground][road-mouth]")
+{
+	BuildLine();
+	const TileIndex stop = Along(4), junction = Along(5), depot = TileAddXY(junction, 0, 1);
+	REQUIRE(Command<Commands::BuriedRoadStation>::Do(DoCommandFlag::Execute, stop, stop, 0, 1, to_underlying(ROADTYPE_ROAD), to_underlying(RoadStopType::Bus),
+			to_underlying(DiagDirection::SW), false, ROADSTOP_CLASS_DFLT, 0, NEW_STATION).Succeeded());
+	REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, junction, junction, to_underlying(ROADTYPE_ROAD), ROAD_SE.base(), 0, false).Succeeded());
+	REQUIRE(Command<Commands::BuildBuriedRoadDepot>::Do(DoCommandFlag::Execute, depot, 0, ROADTYPE_ROAD, DiagDirection::NW).Succeeded());
+
+	const Blueprint bp = Copy();
+	REQUIRE(bp.tunnel_stops.size() == 1);
+	REQUIRE(bp.tunnel_depots.size() == 1);
+	REQUIRE(bp.tunnel_roads.size() == 4);
+	ShapeTarget(bp, 1);
+	const BelowGround before;
+
+	const bool with_stations = GENERATE(true, false);
+	BlueprintPasteOptions options;
+	options.with_stations = with_stations;
+	REQUIRE(Paste(PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE)).Succeeded());
+	const auto at = [&](TileIndexDiffC offset) { return TileAddXY(target, offset.x, offset.y); };
+	const TileIndex new_stop = at(bp.tunnel_stops[0].stop.offset);
+	CHECK((GetBuriedRoadStop(new_stop, 1) != nullptr) == with_stations);
+	CHECK(_buried_roads.at({1, new_stop}).bits == ROAD_X.base());
+	if (with_stations) CHECK(_buried_roads.at({1, new_stop}).facility != _buried_roads.at({0, stop}).facility);
+	CHECK(FindBuriedRoadDepot(at(bp.tunnel_depots[0].depot.offset), 1) != nullptr);
+	CHECK(ValidateBuriedRoadDepots());
+	Undo();
+	CHECK(before == BelowGround());
+	CHECK(GetBuriedRoadStop(stop, 0) != nullptr);
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - land that is shaped for the copy gets the tunnel too", "[blueprint][underground][road-mouth]")
+{
+	BuildLine();
+	const Blueprint bp = Copy();
+	BlueprintPasteOptions options;
+	options.terraform_mode = BlueprintTerraformMode::Full;
+	options.height_offset = GENERATE(0, 2);
+	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	const Money price = 6 * (_price[Price::BuildTunnel] + RoadBuildCost(ROADTYPE_ROAD));
+	CHECK(Command<Commands::PasteBlueprint>::Do({}, target, data).GetCost() >= price);
+	CHECK(GetUnbuildableBlueprintTunnels(target, data).empty());
+	REQUIRE(Paste(data).Succeeded());
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+	for (const auto &mouth : bp.tunnel_mouths) CHECK(_unfinished_road_portals.contains(TileAddXY(target, mouth.offset.x, mouth.offset.y)));
+	for (const auto &road : bp.tunnel_roads) CHECK(_buried_roads.contains({options.height_offset, TileAddXY(target, road.offset.x, road.offset.y)}));
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - only our tunnels that open in the area are copied", "[blueprint][underground][road-mouth]")
+{
+	BuildLine();
+	SECTION("a road below that is not reached from here") {
+		REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, Along(4), Along(4), to_underlying(ROADTYPE_ROAD), ROAD_Y.base(), -3, false).Succeeded());
+		CHECK(Copy().tunnel_roads.size() == 4);
+	}
+	SECTION("one end of a tunnel comes with the road up to the edge") {
+		const Blueprint bp = Copy(5);
+		CHECK(bp.tunnel_mouths.size() == 1);
+		CHECK(bp.tunnel_roads.size() == 2);
+	}
+	SECTION("the tunnel of others") {
+		_local_company = theirs;
+		CHECK_FALSE(Copy().HasTunnels());
+	}
+	SECTION("the filter for roads") {
+		BlueprintPasteOptions options;
+		options.paste_road = false;
+		CHECK(PrepareBlueprintPaste(Copy(), options, INVALID_RAILTYPE).blueprint.IsEmpty());
+	}
+	SECTION("the view below the ground copies its own level as before") {
+		AutoRestoreBackup<bool> view{_underground_rail_view, true};
+		AutoRestoreBackup<int> slice{_rail_slice_level, 0};
+		const Blueprint bp = Copy();
+		CHECK_FALSE(bp.HasTunnels());
+		CHECK(bp.roads.size() == 8);
+	}
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - only a copy with a tunnel needs the version thirteen format", "[blueprint][underground][road-mouth]")
+{
+	BuildLine();
+	Blueprint bp = Copy();
+	auto send = [&](Blueprint &read) {
+		std::vector<uint8_t> bytes;
+		SerialiseBlueprint(BufferSerialisationRef(bytes), bp);
+		uint16_t marker = 0;
+		DeserialisationBuffer prefix(bytes.data(), bytes.size());
+		prefix.Recv_generic(marker);
+		DeserialisationBuffer reader(bytes.data(), bytes.size());
+		return std::pair{marker, DeserialiseBlueprint(reader, read, {})};
+	};
+	Blueprint read;
+	CHECK(send(read) == std::pair{uint16_t{UINT16_MAX - 9}, true});
+	REQUIRE(read.tunnel_roads.size() == bp.tunnel_roads.size());
+	CHECK(read.tunnel_roads[0].bits == bp.tunnel_roads[0].bits);
+	CHECK(read.tunnel_mouths[1].uphill == bp.tunnel_mouths[1].uphill);
+
+	SECTION("without") {
+		bp.tunnel_mouths.clear();
+		bp.tunnel_roads.clear();
+		CHECK(send(read) == std::pair{uint16_t{UINT16_MAX - 5}, true});
+		CHECK_FALSE(read.HasTunnels());
+	}
+	SECTION("a place outside") {
+		bp.tunnel_roads[0].offset.x = static_cast<int16_t>(bp.width);
+		CHECK_FALSE(send(read).second);
+	}
+	SECTION("a level that does not exist") {
+		bp.tunnel_mouths[0].level = -17;
+		CHECK_FALSE(send(read).second);
+	}
+	SECTION("a direction that does not exist") {
+		bp.tunnel_mouths[0].uphill = static_cast<DiagDirection>(7);
+		CHECK_FALSE(send(read).second);
+	}
+	SECTION("a type of road that does not exist") {
+		bp.tunnel_roads[0].roadtype = INVALID_ROADTYPE;
+		CHECK_FALSE(send(read).second);
+	}
+	SECTION("road that belongs to no mouth is not built") {
+		for (auto &road : bp.tunnel_roads) road.tunnel = 9;
+		ShapeTarget(bp, 0);
+		REQUIRE(Paste(PrepareBlueprintPaste(bp, {}, INVALID_RAILTYPE)).Succeeded());
+		CHECK(_buried_roads.size() == 4);
+	}
+}

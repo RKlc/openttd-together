@@ -1781,7 +1781,8 @@ static bool DrawBlueprintPastePreview(const TileInfo *ti)
 	for (Track track : SetTrackBitIterator(static_cast<TrackBits>(GB(overlay, 0, 6)))) {
 		DrawAutorailSelection(ti, static_cast<HighLightStyle>(track), HasBit(overlay >> BLUEPRINT_PREVIEW_PLATFORM_SHIFT, track) ? PALETTE_SEL_TILE_BLUE : (PaletteID)-1);
 	}
-	return false;
+	/* The white square of the selection would cover the red one. */
+	return index < preview->no_tunnel.size() && preview->no_tunnel[index];
 }
 
 /** Types of tile highlight. */

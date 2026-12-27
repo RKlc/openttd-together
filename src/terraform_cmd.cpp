@@ -415,6 +415,35 @@ CommandCost CmdLevelLand(DoCommandFlags flags, TileIndex tile, TileIndex start_t
 	return had_success ? cost : last_error;
 }
 
+static CommandCost ApplyUndergroundTerraform(DoCommandFlags flags, const TerraformerState &ts, const CommandCost &total);
+
+/**
+ * Bring single corners of a cut plane to the given heights, as the tools for raising and lowering below the ground do.
+ * @param flags Type of operation.
+ * @param level The cut plane.
+ * @param corners The wanted height of each corner.
+ * @param[out] changes Every corner that moves with it.
+ * @return The cost, zero when all of them have their height already, or an error.
+ */
+CommandCost ShapeUndergroundCorners(DoCommandFlags flags, int16_t level, const std::map<TileIndex, int16_t> &corners, std::vector<UndergroundCornerChange> &changes)
+{
+	changes.clear();
+	TerraformerState ts;
+	ts.underground_level = level;
+	CommandCost total(ExpensesType::Construction);
+	for (const auto &[tile, height] : corners) {
+		if (TerraformGetHeightOfTile(&ts, tile) == height) continue;
+		auto cost = TerraformTileHeight(&ts, tile, height);
+		if (cost.Failed()) return cost;
+		total.AddCost(cost.GetCost());
+	}
+	if (ts.tile_to_new_height.empty()) return total;
+	for (const auto &[tile, height] : ts.tile_to_new_height) {
+		changes.push_back({tile, static_cast<int16_t>(GetUndergroundCorner(level, tile)), static_cast<int16_t>(height)});
+	}
+	return ApplyUndergroundTerraform(flags, ts, total);
+}
+
 /** Use the same corner propagation and area selection as surface terraforming. */
 CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex start, bool diagonal, LevelMode mode, int16_t level)
 {
@@ -431,6 +460,13 @@ CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex s
 		total.AddCost(cost.GetCost());
 	}
 	if (ts.tile_to_new_height.empty()) return CommandCost(STR_ERROR_ALREADY_LEVELLED);
+	return ApplyUndergroundTerraform(flags, ts, total);
+}
+
+/** Check what lies at the changed corners of a cut plane, and take it along. */
+static CommandCost ApplyUndergroundTerraform(DoCommandFlags flags, const TerraformerState &ts, const CommandCost &total)
+{
+	const int level = *ts.underground_level;
 	Company *company = Company::GetIfValid(_current_company);
 	if (company != nullptr && GB(company->terraform_limit, 16, 16) < ts.tile_to_new_height.size()) return CommandCost(STR_ERROR_TERRAFORM_LIMIT_REACHED);
 	std::vector<std::pair<BuriedTrack, BuriedTrack>> moves;

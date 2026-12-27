@@ -9,7 +9,7 @@ PX_PLAY=<n>      about every n frames it sends one random airport command throug
                  the way that company's player would: build, change, extend, turn, copy, demolish. Every program carries
                  it out in the same frame, so a difference between them shows as a sync error.
 PX_PLAY_ALL=<n>  the same with every other kind of command: terrain, rails, signals, stations, depots, bridges, tunnels,
-                 roads, railways under the ground, trees, towns, copied areas; buying, copying, selling, refitting and
+                 roads, railways and roads under the ground, trees, towns, copied areas, undo; buying, copying, selling, refitting and
                  replacing vehicles; orders, timetables, groups. About every n frames one that its own test allows.
 PX_COSTS=1       writes costs.txt into the folder it runs in: frame, command, place, price and answer of every command that
                  came through the network. Two such files, of a server and a player, name the command that went apart.
@@ -186,7 +186,9 @@ void TestSendAnyCommand()
 	const auto own_rail = [&]() { return find([&](TileIndex t) { return IsPlainRailTile(t) && IsTileOwner(t, c->index); }); };
 	const TileIndex home = st != nullptr && rnd(3) != 0 ? near(st->xy, 14) : any();
 
-	const uint what = rnd(47);
+	const auto own_mouth = [&]() { std::vector<TileIndex> mouths; for (const auto &[tile, type] : _unfinished_road_portals) if (IsTileOwner(tile, c->index)) mouths.push_back(tile); return mouths.empty() ? INVALID_TILE : mouths[rnd(static_cast<uint>(mouths.size()))]; };
+
+	const uint what = rnd(56);
 	bool sent = false;
 	for (uint round = 0; round < 12 && !sent; round++) {
 		const TileIndex t = near(home, 10);
@@ -248,12 +250,58 @@ void TestSendAnyCommand()
 			case 44: sent = Command<Commands::CreateGroup>::Post(v == nullptr ? VehicleType::Train : v->type, GroupID::Invalid()); break;
 			case 45: for (uint i = 0; i < 40 && !sent; i++) { const TileIndex x = any(); sent = rnd(2) == 0 ? Command<Commands::BuildDock>::Post(x, StationID::Invalid(), true) : Command<Commands::BuildShipDepot>::Post(x, axis, false); } break;
 			case 46: { const TileIndex r = own_rail(); if (r != INVALID_TILE) sent = Command<Commands::BuildRailWaypoint>::Post(r, GetTrackBits(r) == TRACK_BIT_X ? Axis::X : Axis::Y, 1, 1, STAT_CLASS_WAYP, 0, StationID::Invalid(), true); break; }
+			case 47: case 48: for (uint i = 0; i < 40 && !sent; i++) sent = Command<Commands::RoadUndergroundPortal>::Post(any(), to_underlying(road), INT16_MIN); break;
+			case 49: case 50: { // A road into the ground from one of the mouths, or a road outside that leads up to it.
+				const TileIndex m = own_mouth();
+				if (m == INVALID_TILE) break;
+				const DiagDirection in = GetRoadPortalDirection(m);
+				const Axis a = DiagDirToAxis(in);
+				const int n = (in == AxisToDiagDir(a) ? 1 : -1) * (1 + int(rnd(9)));
+				const auto one_way = rnd(3) == 0 ? DisallowedRoadDirections{DisallowedRoadDirection::Northbound} : DisallowedRoadDirections{};
+				const uint8_t type = _unfinished_road_portals.at(m);
+				if (what == 49) sent = Command<Commands::BuildLongBuriedRoad>::Post(along(m, a, n), rnd(3) == 0 ? along(m, a, n > 0 ? 1 : -1) : m, type, to_underlying(a), false, true, rnd(8) == 0, static_cast<int16_t>(GetTileZ(m)), one_way);
+				else sent = Command<Commands::BuildRoadLong>::Post(rnd(2) == 0 ? m : along(m, a, n > 0 ? -1 : 1), along(m, a, -n), static_cast<RoadType>(type), a, one_way, false, false, false);
+				break;
+			}
+			case 51: { const TileIndex m = own_mouth(); if (m != INVALID_TILE) sent = Command<Commands::LandscapeClear>::Post(m); break; }
+			case 52: { // A stop or a depot below the ground.
+				if (_buried_roads.empty()) break;
+				const BuriedRoad &r = std::next(_buried_roads.begin(), rnd(static_cast<uint>(_buried_roads.size())))->second;
+				if (rnd(3) != 0) sent = Command<Commands::BuriedRoadStation>::Post(r.tile, r.tile, r.level, 1 + rnd(2), r.roadtype, rnd(2), to_underlying(dir), rnd(6) == 0, ROADSTOP_CLASS_DFLT, 0, StationID::Invalid());
+				else sent = Command<Commands::BuildBuriedRoadDepot>::Post(near(r.tile, 1), r.level, static_cast<RoadType>(r.roadtype), dir);
+				break;
+			}
+			case 53: case 54: { // Copy a tunnel with what stands around it, mostly with its hill.
+				const TileIndex m = own_mouth();
+				if (m == INVALID_TILE) break;
+				Blueprint copied;
+				if (CopyAreaToBlueprint(TileArea(near(m, 9), near(m, 9)), copied) == 0 || !copied.HasTunnels()) break;
+				BlueprintPasteData paste;
+				paste.blueprint = TransformBlueprint(copied, rnd(4), rnd(3) == 0);
+				paste.terraform_mode = rnd(4) == 0 ? BlueprintTerraformMode::Minimal : BlueprintTerraformMode::Full;
+				paste.height_offset = static_cast<int8_t>(rnd(3));
+				for (uint i = 0; i < 8 && !sent; i++) sent = Command<Commands::PasteBlueprint>::Post(any(), paste);
+				break;
+			}
+			case 55: { // Take back one of the last actions of this company.
+				const auto &stack = GetBlueprintUndoStack();
+				if (stack.empty()) break;
+				const BlueprintUndoRecord record = stack[rnd(static_cast<uint>(stack.size()))];
+				BlueprintUndoData undo;
+				undo.built = record.built;
+				undo.restore_terrain = rnd(2) == 0;
+				undo.underground_level = record.underground_level;
+				undo.portals = record.portals;
+				sent = Command<Commands::UndoBlueprintPaste>::Post(record.origin, undo);
+				break;
+			}
 		}
 	}
 	counts[what].second++;
 	if (sent) counts[what].first++;
 	static CalTime::Year year{0};
-	if (year != CalTime::CurYear()) {
+	static uint orders = 0;
+	if (year != CalTime::CurYear() || ++orders % 5000 == 0) {
 		year = CalTime::CurYear();
 		std::string line; uint sum = 0;
 		for (const auto &[key, n] : counts) { line += fmt::format(" {}:{}/{}", key, n.first, n.second); sum += n.first; }
@@ -261,7 +309,7 @@ void TestSendAnyCommand()
 	}
 }
 '''
-sub("src/misc.cpp", '#include "safeguards.h"\n', "".join('#include "%s"\n' % h for h in "depot_plan.h autoreplace_base.h signs_base.h external_city.h tunnel_base.h cargopacket.h linkgraph/linkgraph.h tracerestrict.h story_base.h roadstop_base.h order_backup.h group.h subsidy_base.h league_base.h industry.h tbtr_template_vehicle.h economy_base.h company_base.h plans_base.h town.h goal_base.h order_base.h object_base.h depot_base.h station_base.h waypoint_base.h train.h roadveh.h ship.h aircraft.h effectvehicle_base.h disaster_vehicle.h debug.h".split()) + "".join('#include "%s"\n' % h for h in "rail_cmd.h road_cmd.h station_cmd.h tunnelbridge_cmd.h terraform_cmd.h landscape_cmd.h tree_cmd.h town_cmd.h vehicle_cmd.h train_cmd.h order_cmd.h timetable_cmd.h autoreplace_cmd.h group_cmd.h tbtr_template_vehicle_cmd.h water_cmd.h waypoint_cmd.h blueprint_cmd.h airport_cmd.h underground_rail.h bridge.h engine_base.h engine_func.h rail.h rail_map.h road_func.h road_map.h road.h depot_map.h station_map.h tunnelbridge_map.h newgrf_station.h newgrf_roadstop.h core/backup_type.hpp".split()).replace("%", "%") + '''#include <map>
+sub("src/misc.cpp", '#include "safeguards.h"\n', "".join('#include "%s"\n' % h for h in "depot_plan.h autoreplace_base.h signs_base.h external_city.h tunnel_base.h cargopacket.h linkgraph/linkgraph.h tracerestrict.h story_base.h roadstop_base.h order_backup.h group.h subsidy_base.h league_base.h industry.h tbtr_template_vehicle.h economy_base.h company_base.h plans_base.h town.h goal_base.h order_base.h object_base.h depot_base.h station_base.h waypoint_base.h train.h roadveh.h ship.h aircraft.h effectvehicle_base.h disaster_vehicle.h debug.h".split()) + "".join('#include "%s"\n' % h for h in "rail_cmd.h road_cmd.h station_cmd.h tunnelbridge_cmd.h terraform_cmd.h landscape_cmd.h tree_cmd.h town_cmd.h vehicle_cmd.h train_cmd.h order_cmd.h timetable_cmd.h autoreplace_cmd.h group_cmd.h tbtr_template_vehicle_cmd.h water_cmd.h waypoint_cmd.h blueprint_cmd.h airport_cmd.h underground_rail.h underground_road.h underground_road_cmd.h bridge.h engine_base.h engine_func.h rail.h rail_map.h road_func.h road_map.h road.h depot_map.h station_map.h tunnelbridge_map.h newgrf_station.h newgrf_roadstop.h core/backup_type.hpp".split()).replace("%", "%") + '''#include <map>
 #include "safeguards.h"
 
 template <typename T> static void TestFreshType(const char *name, int byte)

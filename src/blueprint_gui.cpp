@@ -601,7 +601,8 @@ static bool PostBlueprintUndo(const BlueprintUndoRecord record)
 	FilterBlueprintUndoData(data.built, filters);
 	data.restore_terrain = _settings_client.gui.blueprint_undo_terrain;
 	data.underground_level = record.underground_level;
-	data.portals = filters.rail ? record.portals : std::vector<BlueprintPortalUndo>{};
+	data.portals = record.portals;
+	std::erase_if(data.portals, [&](const BlueprintPortalUndo &v) { return v.road ? !filters.road : !filters.rail; });
 
 	/* Nothing left to do that the player has not already excluded, either through
 	 * the transport filters or by turning the landscape off.
@@ -667,7 +668,7 @@ static std::string DescribeBlueprintUndoRecord(const Blueprint &built, const Blu
 			tunnels++;
 		}
 	}
-	if (filters.rail) tunnels += static_cast<uint>(portals.size());
+	tunnels += static_cast<uint>(std::ranges::count_if(portals, [&](const BlueprintPortalUndo &v) { return v.road ? filters.road : filters.rail; }));
 
 	/* Station tiles are recorded one by one; count the platforms they form, which
 	 * is what a player recognises as "a station". */
@@ -689,9 +690,9 @@ static std::string DescribeBlueprintUndoRecord(const Blueprint &built, const Blu
 	add(STR_BLUEPRINT_UNDO_LIST_RAIL_DEPOT, rail(built.rail_depots.size()));
 	add(STR_BLUEPRINT_UNDO_LIST_STATION, rail(stations));
 	add(STR_BLUEPRINT_UNDO_LIST_WAYPOINT, rail(waypoints));
-	add(STR_BLUEPRINT_UNDO_LIST_ROAD, road(built.roads.size()));
-	add(STR_BLUEPRINT_UNDO_LIST_ROAD_DEPOT, road(built.road_depots.size()));
-	add(STR_BLUEPRINT_UNDO_LIST_ROAD_STOP, road(built.road_stops.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_ROAD, road(built.roads.size() + built.tunnel_roads.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_ROAD_DEPOT, road(built.road_depots.size() + built.tunnel_depots.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_ROAD_STOP, road(built.road_stops.size() + built.tunnel_stops.size()));
 	add(STR_BLUEPRINT_UNDO_LIST_BRIDGE, bridges);
 	add(STR_BLUEPRINT_UNDO_LIST_TUNNEL, tunnels);
 	add(STR_BLUEPRINT_UNDO_LIST_CANAL, water(built.canals.size()));
@@ -728,6 +729,7 @@ static void RebuildPastePreview()
 	_paste_preview.height = bp.height;
 	_paste_preview.tiles.assign(static_cast<size_t>(bp.width) * bp.height, 0);
 	_paste_preview.blocked.assign(static_cast<size_t>(bp.width) * bp.height, false);
+	_paste_preview.no_tunnel.assign(static_cast<size_t>(bp.width) * bp.height, false);
 
 	auto mark = [&](int x, int y, uint16_t bits) {
 		if (x < 0 || y < 0 || x >= bp.width || y >= bp.height) return;
@@ -793,6 +795,19 @@ static void RebuildPastePreview()
 			for (uint dx = 0; dx < airport.w; dx++) highlight(airport.offset.x + dx, airport.offset.y + dy);
 		}
 	}
+
+	for (const BlueprintTunnelMouth &mouth : bp.tunnel_mouths) highlight(mouth.offset.x, mouth.offset.y);
+	/* Last, because what is built below the ground needs no room above it. */
+	auto below = [&](int x, int y, uint16_t bits) {
+		if (x >= bp.width || y >= bp.height) return;
+		if (_paste_preview.tiles[static_cast<size_t>(y) * bp.width + x] == 0) bits |= 1 << BLUEPRINT_PREVIEW_BELOW_BIT;
+		mark(x, y, bits);
+	};
+	for (const BlueprintTunnelRoad &road : bp.tunnel_roads) {
+		below(road.offset.x, road.offset.y, road.bits == ROAD_X ? TRACK_BIT_X : road.bits == ROAD_Y ? TRACK_BIT_Y : 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
+	}
+	for (const BlueprintTunnelStop &v : bp.tunnel_stops) mark(v.stop.offset.x, v.stop.offset.y, 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
+	for (const BlueprintTunnelDepot &v : bp.tunnel_depots) below(v.depot.offset.x, v.depot.offset.y, 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
 }
 
 /**
@@ -861,6 +876,7 @@ static void RecomputePasteBlocked(TileIndex origin)
 
 	const Blueprint &bp = _paste_preview_data.blueprint;
 	_paste_preview.blocked.assign(_paste_preview.tiles.size(), false);
+	_paste_preview.no_tunnel.assign(_paste_preview.tiles.size(), false);
 
 	auto block = [&](int x, int y) {
 		if (x < 0 || y < 0 || x >= bp.width || y >= bp.height) return;
@@ -873,6 +889,19 @@ static void RecomputePasteBlocked(TileIndex origin)
 		return TileAddXY(origin, offset.x, offset.y);
 	};
 
+	/* A tunnel is built as a whole or not at all, and all of it shows this. */
+	const std::vector<uint16_t> unbuildable = GetUnbuildableBlueprintTunnels(origin, _paste_preview_data);
+	if (!unbuildable.empty()) {
+		auto block_tunnel = [&](uint16_t tunnel, TileIndexDiffC offset) {
+			if (std::ranges::find(unbuildable, tunnel) == unbuildable.end()) return;
+			block(offset.x, offset.y);
+			_paste_preview.no_tunnel[static_cast<size_t>(offset.y) * bp.width + offset.x] = true;
+		};
+		for (const BlueprintTunnelMouth &v : bp.tunnel_mouths) block_tunnel(v.tunnel, v.offset);
+		for (const BlueprintTunnelRoad &v : bp.tunnel_roads) block_tunnel(v.tunnel, v.offset);
+		for (const BlueprintTunnelDepot &v : bp.tunnel_depots) block_tunnel(v.tunnel, v.depot.offset);
+	}
+
 	if (_paste_preview_data.terraform_mode != BlueprintTerraformMode::None) {
 		/* The land will be flattened first; only hard obstacles block the paste. */
 		for (uint y = 0; y < bp.height; y++) {
@@ -881,7 +910,7 @@ static void RecomputePasteBlocked(TileIndex origin)
 				if (overlay == 0) continue;
 				TileIndexDiffC offset = {static_cast<int16_t>(x), static_cast<int16_t>(y)};
 				/* A deck-only footprint does not touch the ground below the bridge. */
-				const auto ground_overlay = overlay & ~(1 << BLUEPRINT_PREVIEW_DECK_BIT);
+				const auto ground_overlay = HasBit(overlay, BLUEPRINT_PREVIEW_BELOW_BIT) ? 0 : overlay & ~(1 << BLUEPRINT_PREVIEW_DECK_BIT);
 				if (!tile_valid(offset) || (ground_overlay != 0 && BlueprintTileBlocked(target(offset), GB(ground_overlay, 0, 6) != 0))) block(x, y);
 			}
 		}
@@ -1118,6 +1147,10 @@ struct BlueprintSchematic {
 		for (const BlueprintRailDepot &depot : bp.rail_depots) mark(depot.offset.x, depot.offset.y, BlueprintPreviewCell::Rail);
 		for (const BlueprintRoad &road : bp.roads) mark(road.offset.x, road.offset.y, BlueprintPreviewCell::Road);
 		for (const BlueprintRoadDepot &depot : bp.road_depots) mark(depot.offset.x, depot.offset.y, BlueprintPreviewCell::Road);
+		for (const BlueprintTunnelMouth &v : bp.tunnel_mouths) mark(v.offset.x, v.offset.y, BlueprintPreviewCell::Road);
+		for (const BlueprintTunnelRoad &v : bp.tunnel_roads) mark(v.offset.x, v.offset.y, BlueprintPreviewCell::Road);
+		for (const BlueprintTunnelDepot &v : bp.tunnel_depots) mark(v.depot.offset.x, v.depot.offset.y, BlueprintPreviewCell::Road);
+		for (const BlueprintTunnelStop &v : bp.tunnel_stops) mark(v.stop.offset.x, v.stop.offset.y, BlueprintPreviewCell::Station);
 		for (const BlueprintCanal &canal : bp.canals) mark(canal.offset.x, canal.offset.y, BlueprintPreviewCell::Water);
 		for (const BlueprintLock &lock : bp.locks) {
 			TileIndexDiffC d = TileIndexDiffCByDiagDir(lock.dir);
@@ -2836,6 +2869,9 @@ extern void CcPlaySound_CONSTRUCTION_OTHER(const CommandCost &result, TileIndex 
 
 void CcPasteBlueprint(const CommandCost &result, TileIndex tile)
 {
+	/* The rest is built without its tunnel, so the reason comes with it. If nothing was built it is the error of the command. */
+	CommandCost tunnel = TakeBlueprintTunnelError();
+	if (result.Succeeded() && tunnel.Failed()) ShowErrorMessage(GetEncodedString(STR_BLUEPRINT_ERROR_TUNNEL), TileX(tile) * TILE_SIZE, TileY(tile) * TILE_SIZE, tunnel);
 	CcPlaySound_CONSTRUCTION_OTHER(result, tile);
 	InvalidateBlueprintUndoToolbars();
 }
