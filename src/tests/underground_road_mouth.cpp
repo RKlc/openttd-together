@@ -215,3 +215,97 @@ TEST_CASE_METHOD(RoadMouthFixture, "A mouth that cannot be built names what is i
 		CHECK(Mouth(first).GetErrorMessage() == STR_ERROR_CAN_T_BUILD_ON_WATER);
 	}
 }
+
+TEST_CASE_METHOD(RoadMouthFixture, "A road dragged up to a mouth is joined to it", "[underground][road-mouth]")
+{
+	const Axis axis = GENERATE(Axis::X, Axis::Y);
+	const bool far_end = GENERATE(false, true);
+	const bool onto_mouth = GENERATE(false, true);
+	const DisallowedRoadDirections one_way = GENERATE(DisallowedRoadDirections{}, DisallowedRoadDirections{DisallowedRoadDirection::Northbound});
+	const TileIndex first = TileXY(20, 20);
+	BuildTunnel(first, axis);
+	const int out = far_end ? int(LENGTH) : -1, step = far_end ? 1 : -1;
+	const TileIndex front = At(first, axis, out), mouth = At(first, axis, out - step), start = At(first, axis, out + 3 * step);
+	const RoadBits straight = AxisToRoadBits(axis);
+
+	SECTION("a road") {
+		REQUIRE(DragRoad(start, onto_mouth ? mouth : front, axis, ROADTYPE_ROAD, one_way).Succeeded());
+		CHECK(GetRoadBits(front, RoadTramType::Road) == straight);
+		CHECK(HasExactlyOneBit(GetRoadBits(start, RoadTramType::Road)));
+		const TileIndex middle = At(first, axis, out + step);
+		CHECK(GetDisallowedRoadDirections(front) == GetDisallowedRoadDirections(middle));
+		CHECK(GetDisallowedRoadDirections(front).Any() == one_way.Any());
+		/* Dragged the other way, starting at the mouth, the road is the same. */
+		const auto directions = GetDisallowedRoadDirections(front);
+		REQUIRE(Command<Commands::LandscapeClear>::Do(DoCommandFlag::Execute, front).Succeeded());
+		REQUIRE(DragRoad(mouth, front, axis, ROADTYPE_ROAD, one_way).Succeeded());
+		CHECK(GetRoadBits(front, RoadTramType::Road) == straight);
+		CHECK(GetDisallowedRoadDirections(front).Any() == directions.Any());
+	}
+	SECTION("a single tile dragged onto the mouth") {
+		REQUIRE(DragRoad(front, mouth, axis, ROADTYPE_ROAD, one_way).Succeeded());
+		CHECK(GetRoadBits(front, RoadTramType::Road).All(DiagDirToRoadBits(GetRoadPortalDirection(mouth))));
+	}
+	SECTION("a tramway does not go below the ground") {
+		REQUIRE(DragRoad(start, onto_mouth ? mouth : front, axis, ROADTYPE_TRAM).Succeeded());
+		if (!onto_mouth) CHECK(HasExactlyOneBit(GetRoadBits(front, RoadTramType::Tram)));
+	}
+	SECTION("the back of the slope is no mouth") {
+		const TileIndex above = At(first, axis, out - 2 * step), further = At(first, axis, out - 4 * step);
+		REQUIRE(DragRoad(further, above, axis).Succeeded());
+		CHECK(HasExactlyOneBit(GetRoadBits(above, RoadTramType::Road)));
+	}
+	CHECK(_unfinished_road_portals.contains(mouth));
+}
+
+TEST_CASE_METHOD(RoadMouthFixture, "A mouth takes up the road that ends before it", "[underground][road-mouth]")
+{
+	const Axis axis = GENERATE(Axis::X, Axis::Y);
+	const bool far_end = GENERATE(false, true);
+	const DisallowedRoadDirections one_way = GENERATE(DisallowedRoadDirections{}, DisallowedRoadDirections{DisallowedRoadDirection::Northbound});
+	const TileIndex first = TileXY(20, 20);
+	RaiseHill(first, axis);
+	const int out = far_end ? int(LENGTH) : -1, step = far_end ? 1 : -1;
+	const TileIndex front = At(first, axis, out), mouth = At(first, axis, out - step), start = At(first, axis, out + 3 * step);
+	const RoadBits outer = DiagDirToRoadBits(ReverseDiagDir(GetInclinedSlopeDirection(GetTileSlope(mouth))));
+
+	auto build = [&]() {
+		ClearBlueprintUndoStack();
+		const Money estimate = Command<Commands::RoadUndergroundPortal>::Do(DoCommandFlag::Auto, mouth, to_underlying(ROADTYPE_ROAD), INT16_MIN).GetCost();
+		const CommandCost built = Mouth(mouth);
+		REQUIRE(built.Succeeded());
+		CHECK(built.GetCost() == estimate);
+	};
+
+	SECTION("our road") {
+		REQUIRE(DragRoad(start, front, axis, ROADTYPE_ROAD, one_way).Succeeded());
+		REQUIRE(GetRoadBits(front, RoadTramType::Road) == outer);
+		build();
+		CHECK(GetRoadBits(front, RoadTramType::Road) == AxisToRoadBits(axis));
+		CHECK(GetDisallowedRoadDirections(front) == GetDisallowedRoadDirections(At(first, axis, out + step)));
+		CHECK(GetDisallowedRoadDirections(front).Any() == one_way.Any());
+		Undo();
+		CHECK_FALSE(_unfinished_road_portals.contains(mouth));
+		CHECK(GetRoadBits(front, RoadTramType::Road) == outer);
+	}
+	SECTION("a road of others") {
+		const Owner owner = GENERATE_COPY(Owner{theirs}, Owner{OWNER_TOWN});
+		REQUIRE(DragRoad(start, front, axis).Succeeded());
+		SetRoadOwner(front, RoadTramType::Road, owner);
+		build();
+		CHECK(GetRoadBits(front, RoadTramType::Road) == outer);
+	}
+	SECTION("a road that crosses before the slope stays as it is") {
+		const RoadBits across = AxisToRoadBits(OtherAxis(axis));
+		REQUIRE(Command<Commands::BuildRoad>::Do(DoCommandFlag::Execute, front, across, ROADTYPE_ROAD, {}, TownID::Invalid(), BuildRoadFlags{}).Succeeded());
+		build();
+		CHECK(GetRoadBits(front, RoadTramType::Road) == across);
+	}
+}
+
+TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")
+{
+	const TileIndex first = TileXY(10, 10);
+	BuildTunnel(first, Axis::X);
+	for (uint n : {0u, LENGTH - 1}) CHECK(_buried_roads.at({0, At(first, Axis::X, n)}).bits == ROAD_X.base());
+}

@@ -1589,6 +1589,15 @@ do_clear:;
 	return cost;
 }
 
+/** Whether a road of this type that reaches the tile in this direction goes on below the ground there. */
+static bool IsRoadMouthAhead(TileIndex tile, RoadType rt, DiagDirection dir)
+{
+	const auto mouth = _unfinished_road_portals.find(tile);
+	if (mouth == _unfinished_road_portals.end() || GetRoadPortalDirection(tile) != dir) return false;
+	const RoadType existing = static_cast<RoadType>(mouth->second);
+	return HasPowerOnRoad(existing, rt) || HasPowerOnRoad(rt, existing);
+}
+
 /**
  * Checks whether a road or tram connection can be found when building a new road or tram.
  * @param tile Tile at which the road being built will end.
@@ -1599,7 +1608,9 @@ do_clear:;
 static bool CanConnectToRoad(TileIndex tile, RoadType rt, DiagDirection dir)
 {
 	tile += TileOffsByDiagDir(dir);
-	if (!IsValidTile(tile) || !MayHaveRoad(tile)) return false;
+	if (!IsValidTile(tile)) return false;
+	if (IsRoadMouthAhead(tile, rt, dir)) return true;
+	if (!MayHaveRoad(tile)) return false;
 
 	RoadTramType rtt = GetRoadTramType(rt);
 	RoadType existing = GetRoadType(tile, rtt);
@@ -1702,6 +1713,9 @@ CommandCost CmdBuildLongRoad(DoCommandFlags flags, TileIndex end_tile, TileIndex
 		if (IsTileType(tile, TileType::TunnelBridge)) {
 			if (GetTunnelBridgeDirection(tile) == ReverseDiagDir(dir)) break;
 		}
+
+		/* The mouth of a road below the ground keeps its own tile; the road ends at its edge. */
+		if (!is_ai && IsRoadMouthAhead(tile, rt, dir)) break;
 	}
 
 	return had_success ? cost : last_error;

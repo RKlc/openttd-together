@@ -648,6 +648,14 @@ bool ValidateBuriedRoadDepots()
 	return true;
 }
 
+/** Half a road on the tile of a mouth would not reach the mouth. */
+static RoadBits CompleteRoadBitsAtMouth(TileIndex tile, int level, RoadBits bits)
+{
+	if (!_unfinished_road_portals.contains(tile) || int(GetTileZ(tile)) != level) return bits;
+	const RoadBits through = AxisToRoadBits(DiagDirToAxis(GetRoadPortalDirection(tile)));
+	return bits.Any(through) ? bits | through : bits;
+}
+
 /**
  * Lay or remove buried road along a straight line.
  * One-way bits toggle the restrictions on a complete straight road, as on the surface.
@@ -698,11 +706,12 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 		const int z = road == nullptr ? ground : road->level;
 		const DiagDirection uphill = road == nullptr ? GetInclinedSlopeDirection(slope) : road->uphill;
 		const RoadBits old = road == nullptr ? ROAD_NONE : static_cast<RoadBits>(road->bits);
-		const RoadBits updated = remove ? old & ~bits : old | bits;
+		RoadBits updated = remove ? old & ~bits : old | bits;
 		const auto old_one_way = road == nullptr ? DRD_NONE : road->one_way;
 		auto updated_one_way = old_one_way;
 
 		if (!remove) {
+			if (uphill == DiagDirection::Invalid) updated = CompleteRoadBitsAtMouth(tile, z, updated);
 			if (slope != SLOPE_FLAT && uphill == DiagDirection::Invalid) return CommandCost(STR_UNDERGROUND_GRADE_ERROR);
 			if (uphill != DiagDirection::Invalid && !AxisToRoadBits(DiagDirToAxis(uphill)).All(updated)) {
 				return CommandCost(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION);
@@ -954,8 +963,28 @@ static CommandCost CheckRoadBelowMouth(TileIndex tile, RoadType rt)
 	return CommandCost();
 }
 
+/** A road of this company that ends in the middle of the tile before a new mouth is led on to it. Nobody else's road is touched. */
+static CommandCost LeadRoadToMouth(DoCommandFlags flags, TileIndex mouth, RoadType rt)
+{
+	const DiagDirection inward = GetRoadPortalDirection(mouth);
+	const TileIndexDiffC outward = TileIndexDiffCByDiagDir(ReverseDiagDir(inward));
+	auto is_own_road = [&](TileIndex tile) {
+		return IsValidTile(tile) && IsNormalRoadTile(tile) && GetRoadTypeRoad(tile) != INVALID_ROADTYPE && GetRoadOwner(tile, RoadTramType::Road) == _current_company;
+	};
+	const TileIndex front = TileAddWrap(mouth, outward.x, outward.y);
+	if (!is_own_road(front) || GetRoadBits(front, RoadTramType::Road) != DiagDirToRoadBits(ReverseDiagDir(inward))) return CommandCost();
+	const RoadType road = GetRoadTypeRoad(front);
+	if (!HasPowerOnRoad(rt, road) && !HasPowerOnRoad(road, rt)) return CommandCost();
+	/* Half a tile cannot be one-way. When it is completed it goes on as the road behind it. */
+	const TileIndex behind = TileAddWrap(front, outward.x, outward.y);
+	const DisallowedRoadDirections one_way = is_own_road(behind) && GetRoadBits(behind, RoadTramType::Road) == AxisToRoadBits(DiagDirToAxis(inward)) ?
+			GetDisallowedRoadDirections(behind) : DRD_NONE;
+	auto ret = Command<Commands::BuildRoad>::Do(flags, front, DiagDirToRoadBits(inward), road, one_way, TownID::Invalid(), BuildRoadFlags{});
+	return ret.Succeeded() ? ret : CommandCost();
+}
+
 /** Open a mouth on a slope of the surface. */
-static CommandCost OpenRoadMouth(DoCommandFlags flags, TileIndex tile, RoadType rt)
+static CommandCost OpenRoadMouth(DoCommandFlags flags, TileIndex tile, RoadType rt, bool lead_road)
 {
 	if (auto site = CheckUndergroundMouthSite(tile); site.Failed()) return site;
 	if (auto below = CheckRoadBelowMouth(tile, rt); below.Failed()) return below;
@@ -969,6 +998,7 @@ static CommandCost OpenRoadMouth(DoCommandFlags flags, TileIndex tile, RoadType 
 		NotifyBuriedRoadLayoutChange();
 	}
 	cost.AddCost(_price[Price::BuildTunnel] + RoadBuildCost(rt));
+	if (lead_road) cost.AddCost(LeadRoadToMouth(flags, tile, rt).GetCost());
 	return cost;
 }
 
@@ -1015,7 +1045,7 @@ CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8
 		return cost;
 	}
 
-	return OpenRoadMouth(flags, tile, rt);
+	return OpenRoadMouth(flags, tile, rt, true);
 }
 
 /** Forget the stop record of a buried tile; the road underneath stays. */

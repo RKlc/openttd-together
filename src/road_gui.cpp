@@ -992,11 +992,16 @@ struct BuildRoadToolbarWindow : Window {
 				case DDSP_PLACE_ROAD_Y_DIR:
 				case DDSP_PLACE_AUTOROAD: {
 					/* A drag that ends on a road portal means "connect the surface road to
-					 * the mouth". The mouth keeps its own tile; the road stops in front of it. */
+					 * the mouth". The mouth keeps its own tile; the road stops in front of it.
+					 * If the mouth lies straight ahead the command knows this itself, and joins them. */
+					TileIndex build_end = end_tile;
 					if (start_tile != end_tile && _unfinished_road_portals.contains(end_tile) &&
 							!_unfinished_road_portals.contains(start_tile) && (!_underground_rail_view || GetTileMaxZ(start_tile) <= _rail_slice_level)) {
 						const DiagDirection back = DiagdirBetweenTiles(end_tile, start_tile);
-						if (back != DiagDirection::Invalid) end_tile = TileAddByDiagDir(end_tile, back);
+						if (back != DiagDirection::Invalid) {
+							if (GetRoadPortalDirection(end_tile) != ReverseDiagDir(back)) build_end = TileAddByDiagDir(end_tile, back);
+							end_tile = TileAddByDiagDir(end_tile, back);
+						}
 					}
 					if (_underground_rail_view) {
 						const int terrain = this->ClassifyUndergroundRoadArea(start_tile, end_tile);
@@ -1023,7 +1028,7 @@ struct BuildRoadToolbarWindow : Window {
 								end_tile, start_tile, _cur_roadtype, _place_road_dir, start_half, _place_road_end_half);
 					} else {
 						Command<Commands::BuildRoadLong>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_build_road, CommandCallback::ExternalRoadLong,
-								end_tile, start_tile, _cur_roadtype, _place_road_dir, _one_way_button_clicked ? DisallowedRoadDirection::Northbound : DisallowedRoadDirections{}, start_half, _place_road_end_half, false);
+								build_end, start_tile, _cur_roadtype, _place_road_dir, _one_way_button_clicked ? DisallowedRoadDirection::Northbound : DisallowedRoadDirections{}, start_half, _place_road_end_half, false);
 					}
 					break;
 				}
