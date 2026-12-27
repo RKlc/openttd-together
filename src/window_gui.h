@@ -177,6 +177,7 @@ enum class WindowDefaultFlag : uint8_t {
 	NoFocus, ///< This window won't get focus/make any other window lose focus when click
 	NoClose, ///< This window can't be interactively closed
 	Network, ///< This window is used for network client functionality
+	NoMove, ///< The user cannot move this window
 };
 
 /** Bitset of \c WindowDefaultFlag elements. */

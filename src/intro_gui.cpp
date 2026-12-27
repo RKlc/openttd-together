@@ -307,6 +307,7 @@ struct SelectGameWindow : public Window {
 	void OnInit() override
 	{
 		SetupContinueButton(this);
+		SetWindowDirty(WindowClass::MainWindow, 0); // The big sign follows the height of the menu, and pieces of it must not stay behind.
 
 		const bool disable_missing = true;
 
@@ -493,7 +494,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets 
 static WindowDesc _select_game_desc(__FILE__, __LINE__,
 	WindowPosition::Center, nullptr, 0, 0,
 	WindowClass::SelectGame, WindowClass::None,
-	WindowDefaultFlag::NoClose,
+	{WindowDefaultFlag::NoClose, WindowDefaultFlag::NoMove}, // The big sign above it keeps its distance.
 	_nested_select_game_widgets
 );
 
@@ -537,6 +538,7 @@ struct TraditionalSelectGameWindow : public Window {
 	void OnInit() override
 	{
 		SetupContinueButton(this);
+		SetWindowDirty(WindowClass::MainWindow, 0); // The big sign follows the height of the menu, and pieces of it must not stay behind.
 
 		const bool disable_missing = true;
 
@@ -730,7 +732,7 @@ static constexpr NWidgetPart _nested_traditional_select_game_widgets[] = {
 static WindowDesc _traditional_select_game_desc(__FILE__, __LINE__,
 	WindowPosition::Center, nullptr, 0, 0,
 	WindowClass::SelectGame, WindowClass::None,
-	WindowDefaultFlag::NoClose,
+	{WindowDefaultFlag::NoClose, WindowDefaultFlag::NoMove}, // The big sign above it keeps its distance.
 	_nested_traditional_select_game_widgets
 );
 

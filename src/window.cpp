@@ -885,7 +885,7 @@ static void DispatchLeftClickEvent(Window *w, int x, int y, int click_count)
 			return;
 
 		case WWT_CAPTION: // 'Title bar'
-			StartWindowDrag(w);
+			if (!w->window_desc.flags.Test(WindowDefaultFlag::NoMove)) StartWindowDrag(w);
 			return;
 
 		case WWT_RESIZEBOX:
