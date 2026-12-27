@@ -32,8 +32,10 @@
 #include "../bridge.h"
 #include "../order_base.h"
 #include "../passenger_journey.h"
+#include "../pbs.h"
 #include "../rail.h"
 #include "../rail_cmd.h"
+#include "../rail_platform_geometry.h"
 #include "../road.h"
 #include "../roadstop_base.h"
 #include "../roadveh.h"
@@ -183,6 +185,66 @@ TEST_CASE_METHOD(AuditRegressionFixture, "CmdBridgeRoadStop drag removal skips e
 	CHECK(GetBridgeRoadStop(bus_tile).rs == nullptr);
 	REQUIRE(GetBridgeRoadStop(truck_tile).rs != nullptr);
 	CHECK(GetBridgeRoadStop(truck_tile).type == RoadStopType::Truck);
+}
+
+TEST_CASE_METHOD(AuditRegressionFixture, "A platform of two kinds of track is one platform from either end, also if only one of them knows the other", "[audit][station]")
+{
+	auto &rail = const_cast<RailTypeInfo *>(GetRailTypeInfo(RAILTYPE_RAIL))->compatible_railtypes;
+	auto &electric = const_cast<RailTypeInfo *>(GetRailTypeInfo(RAILTYPE_ELECTRIC))->compatible_railtypes;
+	const bool rail_knows = GENERATE(false, true);
+	const bool electric_knows = GENERATE(false, true);
+	const AutoRestoreBackup<RailTypes> rail_backup{rail, rail_knows ? RailTypes{RAILTYPE_RAIL, RAILTYPE_ELECTRIC} : RailTypes{RAILTYPE_RAIL}};
+	const AutoRestoreBackup<RailTypes> electric_backup{electric, electric_knows ? RailTypes{RAILTYPE_RAIL, RAILTYPE_ELECTRIC} : RailTypes{RAILTYPE_ELECTRIC}};
+	CAPTURE(rail_knows, electric_knows);
+
+	/* Three pieces of the one kind, then three of the other. */
+	Station *station = Station::Create(TileXY(10, 10));
+	auto piece = [](uint i) { return TileXY(10 + i, 10); };
+	for (uint i = 0; i < 6; i++) MakeRailStation(piece(i), _current_company, station->index, Axis::X, 0, i < 3 ? RAILTYPE_RAIL : RAILTYPE_ELECTRIC);
+
+	const bool one = rail_knows || electric_knows;
+	const uint length = one ? 6 : 3;
+	for (uint i = 0; i < 6; i++) {
+		CHECK(station->GetPlatformLength(piece(i)) == length);
+		CHECK(RailPlatformPosition{piece(i), TRACKDIR_X_SW}.Count() == length);
+		for (uint j = 0; j < 6; j++) CHECK(IsCompatibleTrainStationTile(piece(i), piece(j)) == (one || i / 3 == j / 3));
+	}
+	CHECK(station->GetPlatformLength(piece(0), DiagDirection::SW) == length);
+	CHECK(station->GetPlatformLength(piece(5), DiagDirection::NE) == length);
+
+	/* A train stops where it can stand: one for both kinds uses all of it, the others only their part. */
+	auto ahead = [&](uint i, Trackdir td, RailTypes usable) { return GetRailPlatformLengthAhead({piece(i), td}, usable) / static_cast<int>(TILE_SIZE); };
+	const int all = static_cast<int>(length);
+	for (const RailTypes usable : {RailTypes{}, RailTypes{RAILTYPE_RAIL, RAILTYPE_ELECTRIC}}) {
+		CHECK(ahead(0, TRACKDIR_X_SW, usable) == all);
+		CHECK(ahead(5, TRACKDIR_X_NE, usable) == all);
+	}
+	CHECK(ahead(0, TRACKDIR_X_SW, RAILTYPE_RAIL) == 3);
+	CHECK(ahead(1, TRACKDIR_X_SW, RAILTYPE_RAIL) == 2);
+	CHECK(ahead(5, TRACKDIR_X_NE, RAILTYPE_ELECTRIC) == 3);
+	CHECK(ahead(5, TRACKDIR_X_NE, RailTypes{RAILTYPE_ELECTRIC, RAILTYPE_MONO}) == 3);
+
+	/* From the far end back to the part for the train. */
+	if (one) {
+		RailPlatformPosition end{piece(5), TRACKDIR_X_SW};
+		CHECK(RetreatToUsableRailPlatform(end, RAILTYPE_RAIL) == 3 * static_cast<int>(TILE_SIZE));
+		CHECK(end.tile == piece(2));
+		CHECK(end.td == TRACKDIR_X_SW);
+		CHECK(RetreatToUsableRailPlatform(end, RAILTYPE_RAIL) == 0);
+		CHECK(RetreatToUsableRailPlatform(end, {}) == 0);
+		CHECK(end.tile == piece(2));
+	}
+
+	/* What is booked from the one end is freed from the other. */
+	auto booked = [&]() { uint count = 0; for (uint i = 0; i < 6; i++) count += HasStationReservation(piece(i)) ? 1 : 0; return count; };
+	SetRailStationPlatformReservation(piece(0), TRACKDIR_X_SW, true);
+	CHECK(booked() == length);
+	SetRailStationPlatformReservation(piece(length - 1), TRACKDIR_X_NE, false);
+	CHECK(booked() == 0);
+	SetRailStationPlatformReservation(piece(5), TRACKDIR_X_NE, true);
+	CHECK(booked() == length);
+	SetRailStationPlatformReservation(piece(6 - length), TRACKDIR_X_SW, false);
+	CHECK(booked() == 0);
 }
 
 TEST_CASE_METHOD(AuditRegressionFixture, "CmdBuriedRoadStation drag removal matches test and execute across gaps", "[audit][underground]")

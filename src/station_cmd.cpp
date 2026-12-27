@@ -5667,7 +5667,7 @@ static DiagonalPlatformEnd GetDiagonalPlatformEnd(TileIndex tile, Trackdir td)
 	const bool diagonal = IsDiagonalRailStationTile(next);
 	const Track track = diagonal ? TrackdirToTrack(NextTrackdir(td)) : DiagDirToDiagTrack(exit);
 	if (!HasBit(GetRailStationPlatformBits(next), track)) return DiagonalPlatformEnd::Capped;
-	if (!IsCompatibleRail(GetTileRailTypeByTrack(next, track), GetTileRailTypeByTrack(tile, TrackdirToTrack(td)))) return DiagonalPlatformEnd::Capped;
+	if (!AreRailTypesOfOnePlatform(GetTileRailTypeByTrack(next, track), GetTileRailTypeByTrack(tile, TrackdirToTrack(td)))) return DiagonalPlatformEnd::Capped;
 	if (GetRailPlatformHeight(next, track) != GetRailPlatformHeight(tile, TrackdirToTrack(td))) return DiagonalPlatformEnd::Capped;
 	if (diagonal) return DiagonalPlatformEnd::Through;
 

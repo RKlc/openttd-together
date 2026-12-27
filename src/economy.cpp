@@ -2133,11 +2133,11 @@ static void LoadUnloadVehicle(Vehicle *front, PassengerBoarding *boarding)
 		platform_length_left = (axis == Axis::X ? layered_platform.w : layered_platform.h) * TILE_SIZE - front->GetGroundVehicleCache()->cached_total_length;
 	} else if (loading != nullptr && !buried_step.has_value()) {
 		const RailPlatformPosition position{station_tile, loading->GetVehicleTrackdir()};
-		platform_length_left = GetRailPlatformLengthAhead(position.Reverse());
+		platform_length_left = GetRailPlatformLengthAhead(position.Reverse(), loading->compatible_railtypes);
 		if (pull_through_mode) {
 			platform_length_left -= GetTileMarginInFrontOfTrain(loading);
 		} else {
-			platform_length_left += GetRailPlatformLengthAhead(position) - position.PieceLength() - front->GetGroundVehicleCache()->cached_total_length;
+			platform_length_left += GetRailPlatformLengthAhead(position, loading->compatible_railtypes) - position.PieceLength() - front->GetGroundVehicleCache()->cached_total_length;
 		}
 	}
 

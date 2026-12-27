@@ -639,9 +639,15 @@ static bool IsForeignReservedPortalApproach(const Train *train, const CFollowTra
 	return holder != nullptr && holder->Primary() != train->Primary();
 }
 
-/** Record the physical platform once, even if the reservation reaches it in several straight runs. */
-static void AddPlatformToLookAhead(TrainReservationLookAhead &lookahead, RailPlatformPosition piece, int entry, int16_t z)
+/**
+ * Record the physical platform once, even if the reservation reaches it in several straight runs.
+ * Of a platform that is partly without wires, an electric train gets only the part that it can use.
+ */
+static void AddPlatformToLookAhead(const Train *v, TrainReservationLookAhead &lookahead, RailPlatformPosition piece, int entry, int16_t z)
 {
+	const RailTypes usable = v != nullptr ? v->First()->compatible_railtypes : RailTypes{};
+	entry -= RetreatToUsableRailPlatform(piece, usable);
+
 	const StationID station = GetStationIndex(piece.tile);
 	/* The last station item may precede curve and speed limit items within this platform. */
 	for (auto it = lookahead.items.rbegin(); it != lookahead.items.rend(); ++it) {
@@ -649,8 +655,8 @@ static void AddPlatformToLookAhead(TrainReservationLookAhead &lookahead, RailPla
 		if (it->data_id == station.base() && it->start <= entry && entry < it->end) return;
 		break;
 	}
-	const int start = entry - (GetRailPlatformLengthAhead(piece.Reverse()) - piece.PieceLength());
-	const int end = entry + GetRailPlatformLengthAhead(piece);
+	const int start = entry - (GetRailPlatformLengthAhead(piece.Reverse(), usable) - piece.PieceLength());
+	const int end = entry + GetRailPlatformLengthAhead(piece, usable);
 	lookahead.items.push_back({start, end, z, station.base(), 0, TRLIT_STATION});
 }
 
@@ -792,7 +798,7 @@ static PBSTileInfo FollowReservation(Owner o, RailTypes rts, TileIndex tile, Tra
 					if (!HasReservedTracks(p.tile, TrackToTrackBits(p.GetTrack()))) continue;
 					if (lookahead != nullptr) {
 						const int length = remaining * p.PieceLength();
-						AddPlatformToLookAhead(*lookahead, p.Reverse(), lookahead->RealEndPosition() + length - p.PieceLength(), z);
+						AddPlatformToLookAhead(v, *lookahead, p.Reverse(), lookahead->RealEndPosition() + length - p.PieceLength(), z);
 						lookahead->reservation_end_position += length;
 					}
 					tile = p.tile;
@@ -824,7 +830,7 @@ static PBSTileInfo FollowReservation(Owner o, RailTypes rts, TileIndex tile, Tra
 				for (int i = 0; i <= ft.tiles_skipped; ++i, start = start.Next()) {
 					check_rail_type(start.tile, start.td, i * end.PieceLength());
 				}
-				AddPlatformToLookAhead(*lookahead, end, lookahead->RealEndPosition() + skipped_distance, z);
+				AddPlatformToLookAhead(v, *lookahead, end, lookahead->RealEndPosition() + skipped_distance, z);
 			} else {
 				if (ft.tiles_skipped > 0) check_direction(DiagDirToDir(TrackdirToExitdir(trackdir)), 0, tile);
 				check_rail_type(tile, trackdir, 0);
@@ -1343,7 +1349,7 @@ static int ScanTrainPositionForLookAheadStation(Train *moving_front, TileIndex s
 					start_offset_tiles = forward_length - 1;
 				}
 
-				AddPlatformToLookAhead(lookahead, origin, lookahead.RealEndPosition() - offset - piece_length, z);
+				AddPlatformToLookAhead(moving_front, lookahead, origin, lookahead.RealEndPosition() - offset - piece_length, z);
 				prev = current;
 			}
 		} else {

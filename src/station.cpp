@@ -634,7 +634,7 @@ bool CanChangeDiagonalStationTracks(Slope slope, TrackBits current, TrackBits fu
 }
 
 /** Advance to the unique connecting platform track across the exit edge. */
-bool AdvanceRailPlatform(RailPlatformPosition &p)
+bool AdvanceRailPlatform(RailPlatformPosition &p, RailTypes usable)
 {
 	const DiagDirection exit = TrackdirToExitdir(p.td);
 	const TileIndex next = p.Next().tile;
@@ -647,7 +647,8 @@ bool AdvanceRailPlatform(RailPlatformPosition &p)
 	const Trackdir td = FindFirstTrackdir(reachable);
 	const RailType rt = GetRailTypeByTrack(p.tile, p.GetTrack());
 	const RailType next_rt = GetRailTypeByTrack(next, TrackdirToTrack(td));
-	if (!IsCompatibleRail(next_rt, rt)) return false;
+	if (!AreRailTypesOfOnePlatform(next_rt, rt)) return false;
+	if (usable.Any() && !usable.Test(next_rt)) return false;
 	if ((IsDiagonalRailStationTile(p.tile) || IsDiagonalRailStationTile(next) || td != NextTrackdir(p.td)) &&
 			GetRailPlatformHeight(next, TrackdirToTrack(td)) != GetRailPlatformHeight(p.tile, p.GetTrack())) return false;
 	if ((reachable & TrackdirCrossesTrackdirs(p.td)) != TRACKDIR_BIT_NONE && Rail90DegTurnDisallowed(rt, next_rt, _settings_game.pf.forbid_90_deg)) return false;
@@ -656,7 +657,7 @@ bool AdvanceRailPlatform(RailPlatformPosition &p)
 	return true;
 }
 
-int GetRailPlatformLengthAhead(RailPlatformPosition origin)
+int GetRailPlatformLengthAhead(RailPlatformPosition origin, RailTypes usable)
 {
 	if (!origin.IsPlatform()) return 0;
 	if (IsRailWaypointTile(origin.tile)) return origin.PieceLength();
@@ -665,12 +666,26 @@ int GetRailPlatformLengthAhead(RailPlatformPosition origin)
 	int length = 0;
 	for (;;) {
 		length += p.PieceLength();
-		if (!AdvanceRailPlatform(p)) break;
+		if (!AdvanceRailPlatform(p, usable)) break;
 		/* A platform covering a closed circuit has no physical end. Retain its
 		 * straight stopping sections rather than measuring around it twice. */
 		if (p.tile == origin.tile && p.td == origin.td) return origin.CountAhead() * origin.PieceLength();
 	}
 	return length;
+}
+
+int RetreatToUsableRailPlatform(RailPlatformPosition &p, RailTypes usable)
+{
+	const RailPlatformPosition origin = p;
+	int distance = 0;
+	while (usable.Any() && !usable.Test(GetRailTypeByTrack(p.tile, p.GetTrack()))) {
+		RailPlatformPosition back = p.Reverse();
+		if (!AdvanceRailPlatform(back)) break;
+		p = back.Reverse();
+		distance += p.PieceLength();
+		if (p.tile == origin.tile && p.td == origin.td) break; // Once around a closed circuit.
+	}
+	return distance;
 }
 
 /** The flat rail on this level belonging to the requested facility. */

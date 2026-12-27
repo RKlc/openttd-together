@@ -784,8 +784,8 @@ int GetTrainStopLocation(StationID station_id, TileIndex tile, Train *v, bool up
 		*station_ahead = *station_length = TILE_SIZE;
 	} else {
 		const RailPlatformPosition position{tile, td == INVALID_TRACKDIR ? v->GetVehicleTrackdir() : td};
-		*station_ahead = GetRailPlatformLengthAhead(position);
-		*station_length = *station_ahead + GetRailPlatformLengthAhead(position.Reverse()) - piece_length;
+		*station_ahead = GetRailPlatformLengthAhead(position, front->compatible_railtypes);
+		*station_length = *station_ahead + GetRailPlatformLengthAhead(position.Reverse(), front->compatible_railtypes) - piece_length;
 	}
 
 	/* Default to the middle of the station for stations stops that are not in
