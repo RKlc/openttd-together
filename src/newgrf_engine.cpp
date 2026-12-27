@@ -1378,6 +1378,8 @@ static void GetCustomEngineSprite(EngineID engine, const Vehicle *v, Direction d
 {
 	VehicleResolverObject object(engine, v, VehicleResolverObject::WagonOverride::Cached, false, CBID_NO_CALLBACK);
 	object.self_scope.resolving_sprite = true;
+	object.parent_scope.resolving_sprite = true;
+	object.relative_scope.resolving_sprite = true;
 	if (load != nullptr) {
 		const bool exists = IsValidCargoType(load->cargo);
 		const CargoSpec *cs = CargoSpec::Get(exists ? load->cargo : v->cargo_type);
