@@ -105,6 +105,7 @@ struct PurchaseFilterWindow final : Window {
 	const PurchaseList list;           ///< Which list of it.
 	RangeSliderHandle handle{};        ///< The handle that the mouse holds.
 	WidgetID asked = INVALID_WIDGET;   ///< The field that a number is typed for.
+	uint64_t units = 0;                ///< The units and the currency that the window is wide enough for.
 
 	PurchaseFilterWindow(WindowDesc &desc, WindowNumber number, Window *parent, PurchaseFilterOwner &owner_window, PurchaseList list) : Window(desc), owner_window(owner_window), list(list)
 	{
@@ -112,8 +113,11 @@ struct PurchaseFilterWindow final : Window {
 		this->CreateNestedTree();
 		this->GetWidget<NWidgetStacked>(WID_PF_DRIVE_SEL)->SetDisplayedPlane(this->Type() == VehicleType::Train && list != PurchaseList::Wagons ? 0 : SZSP_NONE);
 		for (EngineValue value : EnumRange(EngineValue::End)) {
-			this->GetWidget<NWidgetStacked>(WID_PF_ROW_SEL + to_underlying(value))->SetDisplayedPlane(HasEngineValue(value, this->Type(), list) ? 0 : SZSP_NONE);
+			/* With most sets every aircraft flies as far as it likes. */
+			const bool shown = HasEngineValue(value, this->Type(), list) && (value != EngineValue::Range || this->Column().GetLimits(value).has_value());
+			this->GetWidget<NWidgetStacked>(WID_PF_ROW_SEL + to_underlying(value))->SetDisplayedPlane(shown ? 0 : SZSP_NONE);
 		}
+		this->units = this->Column().filter.units;
 		this->FinishInitNested(number);
 		this->owner = parent->owner;
 	}
@@ -416,6 +420,12 @@ struct PurchaseFilterWindow final : Window {
 	void OnPaint() override
 	{
 		const PurchaseFilterColumn &column = this->Column();
+		if (column.filter.units != 0 && column.filter.units != this->units) {
+			/* In another currency the numbers are longer or shorter. */
+			this->units = column.filter.units;
+			this->ReInit();
+			return;
+		}
 		for (EngineDrive drive : EnumRange(EngineDrive::End)) this->SetWidgetLoweredState(WID_PF_DRIVE_FIRST + to_underlying(drive), column.filter.drives.Test(drive));
 		for (EngineDrive drive : EnumRange(EngineDrive::End)) this->GetWidget<NWidgetCore>(WID_PF_DRIVE_FIRST + to_underlying(drive))->colour = column.filter.drives.Test(drive) ? Colours::Orange : Colours::Grey;
 		this->SetWidgetDisabledState(WID_PF_CLEAR, !column.filter.IsActive());
@@ -459,10 +469,10 @@ struct PurchaseFilterWindow final : Window {
 		switch (row.column) {
 			case WID_PF_FROM:
 			case WID_PF_TO: {
-				const std::optional<int64_t> number = this->GetFieldNumber(row);
-				if (!number.has_value()) break;
+				if (!this->GetFieldNumber(row).has_value()) break;
 				this->asked = widget;
-				ShowQueryString(fmt::format("{}", *number), GetEncodedString(row.column == WID_PF_TO ? STR_PURCHASE_FILTER_QUERY_TO : STR_PURCHASE_FILTER_QUERY_FROM, STR_PURCHASE_FILTER_CAPACITY + to_underlying(row.value)),
+				/* The old number stands in the field. Here it would only be in the way of the new one. */
+				ShowQueryString({}, GetEncodedString(row.column == WID_PF_TO ? STR_PURCHASE_FILTER_QUERY_TO : STR_PURCHASE_FILTER_QUERY_FROM, STR_PURCHASE_FILTER_CAPACITY + to_underlying(row.value)),
 						16, this, CS_NUMERAL, {QueryStringFlag::AcceptUnchanged, QueryStringFlag::EnableDefault});
 				break;
 			}

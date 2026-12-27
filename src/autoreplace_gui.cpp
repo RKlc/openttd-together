@@ -315,7 +315,7 @@ public:
 	}
 
 	/**
-	 * Get the size that the window opens with: wide enough for the whole names of the vehicles, but not wider than a third of the screen. It can be made narrower.
+	 * Get the size that the window opens with: wide enough for the whole names of the vehicles, but not wider than half of the screen. It can be made narrower.
 	 * @return The size.
 	 */
 	Dimension GetDefaultSize() const override
@@ -330,7 +330,7 @@ public:
 			const uint needed = GetEngineListWidth(this->vehicle_type, this->engines[side], side == 0, this->sel_group, this->badge_classes, sorted_by);
 			width = std::max(width, needed - std::min(needed, smallest));
 		}
-		size.width = std::max<uint>(size.width, std::min<uint>(this->nested_root->smallest_x + 2 * width, _screen.width / 3));
+		size.width = std::max<uint>(size.width, std::min<uint>(this->nested_root->smallest_x + 2 * width, _screen.width / 2));
 		return size;
 	}
 

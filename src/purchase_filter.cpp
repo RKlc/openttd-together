@@ -302,11 +302,12 @@ int64_t GetValueAtPosition(double position, const ValueLimits &limits)
  * Give an end of a range a new value.
  * @param range The range.
  * @param upper Whether it is the upper end.
- * @param value The value. The end does not go past the other one, and at the limit it is no end any more.
+ * @param value The value. The end does not go past the other one or past a limit, and at the limit it is no end any more.
  * @param limits The least and the greatest value that there are.
  */
 void SetRangeEnd(ValueRange &range, bool upper, int64_t value, const ValueLimits &limits)
 {
+	value = std::clamp(value, limits.from, limits.to);
 	if (upper) {
 		if (range.from.has_value()) value = std::max(value, *range.from);
 		range.to = value < limits.to ? std::optional(value) : std::nullopt;

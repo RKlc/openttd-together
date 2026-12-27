@@ -150,6 +150,13 @@ TEST_CASE("Purchase window - moving the ends of a range")
 	CHECK_FALSE(range.IsActive());
 	SetRangeEnd(range, true, 5000, limits);
 	CHECK_FALSE(range.IsActive());
+
+	/* A number that is typed can lie past the limits. */
+	SetRangeEnd(range, false, 5000, limits);
+	CHECK(range == ValueRange{180, {}});
+	SetRangeEnd(range, false, 3, limits);
+	SetRangeEnd(range, true, 3, limits);
+	CHECK(range == ValueRange{{}, 18});
 }
 
 TEST_CASE("Purchase window - round numbers between two limits")

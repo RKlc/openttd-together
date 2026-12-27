@@ -1727,11 +1727,11 @@ STR_PURCHASE_FILTER_SLIDER_TOOLTIP                              :{BLACK}Move the
 STR_PURCHASE_FILTER_TO_TOOLTIP                                  :{BLACK}The most that is shown. Click to type a number
 STR_PURCHASE_FILTER_QUERY_FROM                                  :{WHITE}{STRING}: at least
 STR_PURCHASE_FILTER_QUERY_TO                                    :{WHITE}{STRING}: at most
-STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} of {COMMA}{BLACK} are shown
+STR_PURCHASE_FILTER_SHOWN                                       :{GOLD}{COMMA} of {COMMA}{BLACK} {P 0 is are} shown
 STR_PURCHASE_FILTER_CLEAR                                       :{BLACK}Clear
 STR_PURCHASE_FILTER_CLEAR_TOOLTIP                               :{BLACK}Show all vehicles again
-STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Hide these {COMMA}
-STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Show these {COMMA} again
+STR_PURCHASE_FILTER_HIDE                                        :{BLACK}Hide th{P 0 is ese} {COMMA}
+STR_PURCHASE_FILTER_SHOW_AGAIN                                  :{BLACK}Show th{P 0 is ese} {COMMA} again
 STR_PURCHASE_FILTER_HIDE_TOOLTIP                                :{BLACK}Hide everything that the filter has found from the lists of vehicles, as the button Hide does it for one of them. If all of it is hidden, show it again
 STR_PURCHASE_FILTER_OK_TOOLTIP                                  :{BLACK}Close this window. The filter stays on
 STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Can't hide these vehicles...
