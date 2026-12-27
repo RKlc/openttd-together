@@ -11,6 +11,7 @@ PX_PLAY=<n>      about every n frames it sends one random airport command throug
 PX_PLAY_ALL=<n>  the same with every other kind of command: terrain, rails, signals, stations, depots, bridges, tunnels,
                  roads, railways and roads under the ground, trees, towns, copied areas, undo; buying, copying, selling, refitting and
                  replacing vehicles; orders, timetables, groups. About every n frames one that its own test allows.
+PX_PLAY_KINDS=<list>  only these orders of the above, by their numbers in TestSendAnyCommand(), such as 47,48,49: to find the one at fault.
 PX_COSTS=1       writes costs.txt into the folder it runs in: frame, command, place, price and answer of every command that
                  came through the network. Two such files, of a server and a player, name the command that went apart.
 PX_TRACE=1       writes trace.txt: after every frame each aircraft whose state changed, with all its fields.
@@ -188,7 +189,9 @@ void TestSendAnyCommand()
 
 	const auto own_mouth = [&]() { std::vector<TileIndex> mouths; for (const auto &[tile, type] : _unfinished_road_portals) if (IsTileOwner(tile, c->index)) mouths.push_back(tile); return mouths.empty() ? INVALID_TILE : mouths[rnd(static_cast<uint>(mouths.size()))]; };
 
-	const uint what = rnd(56);
+	uint what = rnd(57);
+	static const std::vector<uint> kinds = [&]() { std::vector<uint> l; const char *c = std::getenv("PX_PLAY_KINDS"); while (c != nullptr && *c != 0) { l.push_back(number(c)); while (*c >= '0' && *c <= '9') c++; while (*c == ',') c++; } return l; }();
+	if (!kinds.empty()) what = kinds[what % kinds.size()];
 	bool sent = false;
 	for (uint round = 0; round < 12 && !sent; round++) {
 		const TileIndex t = near(home, 10);
@@ -264,10 +267,10 @@ void TestSendAnyCommand()
 				break;
 			}
 			case 51: { const TileIndex m = own_mouth(); if (m != INVALID_TILE) sent = Command<Commands::LandscapeClear>::Post(m); break; }
-			case 52: { // A stop or a depot below the ground.
+			case 52: case 56: { // A stop or a depot below the ground.
 				if (_buried_roads.empty()) break;
 				const BuriedRoad &r = std::next(_buried_roads.begin(), rnd(static_cast<uint>(_buried_roads.size())))->second;
-				if (rnd(3) != 0) sent = Command<Commands::BuriedRoadStation>::Post(r.tile, r.tile, r.level, 1 + rnd(2), r.roadtype, rnd(2), to_underlying(dir), rnd(6) == 0, ROADSTOP_CLASS_DFLT, 0, StationID::Invalid());
+				if (what == 52) sent = Command<Commands::BuriedRoadStation>::Post(r.tile, r.tile, r.level, 1 + rnd(2), r.roadtype, rnd(2), to_underlying(dir), rnd(6) == 0, ROADSTOP_CLASS_DFLT, 0, StationID::Invalid());
 				else sent = Command<Commands::BuildBuriedRoadDepot>::Post(near(r.tile, 1), r.level, static_cast<RoadType>(r.roadtype), dir);
 				break;
 			}
