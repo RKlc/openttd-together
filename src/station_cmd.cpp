@@ -2255,6 +2255,7 @@ CommandCost CmdClearBuriedArea(DoCommandFlags flags, TileIndex end, TileIndex st
 	std::set<TileIndex> mouths;
 	std::map<std::pair<StationID, int16_t>, BuriedPlatformSelection> stations;
 	CommandCost cost(ExpensesType::Construction);
+	CommandCost road_error(STR_ERROR_THERE_IS_NO_ROAD); // If a road is there and cannot go, the reason for that.
 	bool road_only = true;
 	for (OrthogonalOrDiagonalTileIterator it(start, end, diagonal); *it != INVALID_TILE; ++it) {
 		const TileIndex t = *it;
@@ -2264,7 +2265,10 @@ CommandCost CmdClearBuriedArea(DoCommandFlags flags, TileIndex end, TileIndex st
 		if (rail == _buried_tracks.end() || rail->second.bits == 0) {
 			/* Buried road shares the bulldozer with railway; a tile holds either of the two. */
 			auto ret = ClearBuriedRoadAt({}, t, level);
-			if (ret.Failed()) continue;
+			if (ret.Failed()) {
+				if (road_error.GetErrorMessage() == STR_ERROR_THERE_IS_NO_ROAD) road_error = std::move(ret);
+				continue;
+			}
 			cost.AddCost(ret.GetCost());
 			roads.push_back(t);
 			continue;
@@ -2299,7 +2303,7 @@ CommandCost CmdClearBuriedArea(DoCommandFlags flags, TileIndex end, TileIndex st
 		cost.AddCost(CountBits(piece.bits) * _price[Price::ClearRail] + CountBits(piece.signals) * _price[Price::ClearSignals]);
 		tiles.push_back(rail->first);
 	}
-	if (tiles.empty() && roads.empty() && stations.empty()) return CommandCost(road_only ? STR_ERROR_THERE_IS_NO_ROAD : STR_ERROR_THERE_IS_NO_RAILROAD_TRACK);
+	if (tiles.empty() && roads.empty() && stations.empty()) return road_only ? road_error : CommandCost(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK);
 
 	/* Expand once per station and actual rail level. Only the platform tracks are
 	 * removed; other track in the same slot need not be clear of trains. */

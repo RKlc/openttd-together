@@ -238,6 +238,27 @@ void CcRoadDepot(const CommandCost &result, TileIndex tile, RoadType rt, DiagDir
 }
 
 /**
+ * The same below ground: a depot beside a road is joined to it.
+ * @param result Whether the depot was built.
+ * @param tile Where it is.
+ * @param level The level it is on.
+ * @param rt The kind of its road.
+ * @param dir Where its door is.
+ */
+void CcBuriedRoadDepot(const CommandCost &result, TileIndex tile, int16_t level, RoadType rt, DiagDirection dir)
+{
+	if (result.Failed()) return;
+
+	if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, tile);
+
+	const TileIndex front = TileAddByDiagDir(tile, dir);
+	if (!IsValidTile(front)) return;
+	const auto it = _buried_roads.find({level, front});
+	if (it == _buried_roads.end() || it->second.bits == 0 || it->second.HasFacility() || it->second.portal_mouth || it->second.uphill != DiagDirection::Invalid) return;
+	Command<Commands::BuriedRoad>::Post(front, front, static_cast<uint8_t>(rt), DiagDirToRoadBits(ReverseDiagDir(dir)).base(), level, false, DisallowedRoadDirections{});
+}
+
+/**
  * Command callback for building road stops.
  * @param result Result of the build road stop command.
  * @param tile Start tile.
@@ -865,7 +886,7 @@ struct BuildRoadToolbarWindow : Window {
 
 			case WID_ROT_DEPOT:
 				if (_underground_rail_view && GetTileMaxZ(tile) > _rail_slice_level) {
-					Command<Commands::BuildBuriedRoadDepot>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_depot, CommandCallback::PlaySound_CONSTRUCTION_OTHER,
+					Command<Commands::BuildBuriedRoadDepot>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_depot, CommandCallback::BuriedRoadDepot,
 							tile, int16_t(_rail_slice_level), _cur_roadtype, _road_depot_orientation);
 				} else {
 					Command<Commands::BuildRoadDepot>::Post(GetRoadTypeInfo(this->roadtype)->strings.err_depot, CommandCallback::RoadDepot,

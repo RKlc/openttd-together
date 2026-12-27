@@ -32,6 +32,8 @@
 #include "../newgrf_roadstop.h"
 #include "../newgrf_station.h"
 #include "../roadstop_base.h"
+#include "../roadveh.h"
+#include "../scope.h"
 #include "../terraform_cmd.h"
 #include "../town.h"
 #include "../tunnelbridge_cmd.h"
@@ -329,6 +331,38 @@ TEST_CASE_METHOD(RoadMouthFixture, "Half a road at a mouth is completed when a s
 	CHECK(_buried_roads.at({-3, mouth}).bits == half.base());
 	CHECK(_buried_roads.at({-3, ramp}).bits == (joins ? DiagDirToRoadBits(DiagDirection::NE) : ROAD_X).base());
 	CHECK(_buried_roads.at({-3, slope}).bits == 0);
+}
+
+TEST_CASE_METHOD(RoadMouthFixture, "What cannot be built or demolished below the ground says why", "[underground][road-mouth]")
+{
+	const TileIndex first = TileXY(10, 10);
+	RaiseHill(first, Axis::X);
+	CHECK(Command<Commands::RoadUndergroundPortal>::Do(DoCommandFlag::Execute, first, to_underlying(ROADTYPE_TRAM), INT16_MIN).GetErrorMessage() == STR_BLUEPRINT_ERROR_ROAD_TYPE);
+
+	BuildTunnel(first, Axis::X);
+	const TileIndex inside = At(first, Axis::X, 2);
+	const auto demolish = [&](TileIndex from, TileIndex to) { return Command<Commands::ClearBuriedArea>::Do(DoCommandFlag::Execute, to, from, 0, false); };
+	_buried_roads.at({0, inside}).owner = static_cast<uint8_t>(theirs.base());
+	CHECK(demolish(inside, inside).GetErrorMessage() == STR_ERROR_OWNED_BY);
+	_buried_roads.at({0, inside}).owner = static_cast<uint8_t>(ours.base());
+	CHECK(demolish(inside, inside).Succeeded());
+	CHECK(demolish(inside, inside).GetErrorMessage() == STR_ERROR_THERE_IS_NO_ROAD);
+}
+
+TEST_CASE_METHOD(RoadMouthFixture, "The road below the ground says how fast a vehicle may drive there", "[underground][road-mouth]")
+{
+	const TileIndex first = TileXY(10, 10);
+	BuildTunnel(first, Axis::X);
+	const TileIndex inside = At(first, Axis::X, 2);
+	/* What lies above is of no matter: a tile without a road holds something else in the place of its kind. */
+	SB(_m[inside].m4, 0, 6, 63);
+	RoadVehicle *v = RoadVehicle::Create();
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); });
+	v->roadtype = ROADTYPE_ROAD;
+	v->tile = inside;
+	v->buried_level = 0;
+	AutoRestoreBackup speed(const_cast<RoadTypeInfo *>(GetRoadTypeInfo(ROADTYPE_ROAD))->max_speed, uint16_t{123});
+	CHECK(v->GetMaxTrackSpeed() == 123);
 }
 
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")

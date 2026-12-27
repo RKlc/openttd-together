@@ -1011,8 +1011,8 @@ static CommandCost OpenRoadMouth(DoCommandFlags flags, TileIndex tile, RoadType 
 CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t type, int16_t level)
 {
 	const RoadType rt = static_cast<RoadType>(type);
-	if (!Company::IsValidID(_current_company) || !ValParamRoadType(rt) || RoadTypeIsTram(rt) || !IsValidTile(tile) ||
-			!Object::CanAllocateItem()) return CMD_ERROR;
+	if (!Company::IsValidID(_current_company) || !ValParamRoadType(rt) || !IsValidTile(tile) || !Object::CanAllocateItem()) return CMD_ERROR;
+	if (RoadTypeIsTram(rt)) return CommandCost(STR_BLUEPRINT_ERROR_ROAD_TYPE);
 	if (level != INT16_MIN && (level < -16 || level > _settings_game.construction.map_height_limit)) return CMD_ERROR;
 
 	if (level != INT16_MIN && int(GetTileZ(tile)) > level) {
