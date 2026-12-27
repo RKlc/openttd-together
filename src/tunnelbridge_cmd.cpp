@@ -3493,10 +3493,13 @@ RailType Train::GetUndergroundRunningRailType() const
 		return GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(_buried_tracks.at({depot->buried_level, this->tile}).label));
 	}
 	if (IsTrainOnBuriedRail(this)) {
-		const auto segment = FindBuriedTile(GetUndergroundDisplayLevel(this->z_pos), TileVirtXY(this->x_pos, this->y_pos));
+		const TileIndex here = TileVirtXY(this->x_pos, this->y_pos);
+		const auto segment = FindBuriedTile(GetUndergroundDisplayLevel(this->z_pos), here);
 		if (segment != _buried_tracks.end()) return GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(segment->second.label));
-		const auto portal = _unfinished_portals.find(this->tile);
-		if (portal != _unfinished_portals.end()) return GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(portal->second));
+		/* A mouth is no buried track, so it is asked by its place. The tile of a part below the ground is where it set out from:
+		 * another mouth, or a depot, and there an electric engine that leaves the hill would find no wires and stop for good. */
+		if (_unfinished_portals.contains(here)) return GetBuriedPortalRailType(here);
+		if (_unfinished_portals.contains(this->tile)) return GetBuriedPortalRailType(this->tile);
 	}
 	return GetRailTypeByTrackBit(this->tile, this->track);
 }

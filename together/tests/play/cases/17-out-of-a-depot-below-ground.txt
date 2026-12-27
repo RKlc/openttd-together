@@ -1,0 +1,43 @@
+# An electric train leaves a depot below the ground by the mouth of the tunnel and keeps its power. It comes back to the depot and goes out once more.
+start --players 2 --same-company --save meadow.sav
+press "Build railway"
+choose "(EL) Concrete ( - ) - MECH/SSSR"
+press "Build railway tunnel"
+click 7 30
+click 16 30
+press "Autorail"
+drag 8 30 15 30
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 11 31
+press "Surface"
+press "Autorail"
+drag 17 30 18 30
+press "Build railway station"
+press "Select railway station orientation" 1st
+drag 19 30 21 30
+close "Concrete"
+expect no error
+press "Click ground or a portal"
+click 7 30
+click 11 31
+press "New Vehicles"
+press "Enter one or more keywords" 1st in "Concrete"
+type "110"
+row "110 (" in "Concrete"
+press "Buy Locomotive"
+close "Concrete"
+close "Train Depot"
+press "Surface"
+press "Show train's orders" in "Train #1"
+click 20 30
+close "Orders"
+press "Current train action" in "Train #1"
+expect train 1 at station 1 within 40
+look outside
+press "Send train to depot" in "Train #1"
+expect train 1 in depot within 60
+press "Current train action" in "Train #1"
+expect train 1 at station 1 within 40
+expect no error
+expect everybody in sync

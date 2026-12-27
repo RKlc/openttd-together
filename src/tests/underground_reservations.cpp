@@ -9,12 +9,14 @@
 #include "../economy_func.h"
 #include "../map_func.h"
 #include "../newgrf_newsignals.h"
+#include "../rail.h"
 #include "../rail_cmd.h"
 #include "../rail_map.h"
 #include "../scope.h"
 #include "../settings_type.h"
 #include "../signal_func.h"
 #include "../table/strings.h"
+#include "../train.h"
 #include "../tunnelbridge_cmd.h"
 #include "../underground_reservation.h"
 
@@ -334,6 +336,38 @@ TEST_CASE_METHOD(PortalSignalFixture, "Ctrl signal autofill crosses a graded rai
 		CHECK(HasSignalOnTrackdir(TileXY(11, 10), TRACKDIR_X_NE));
 	}
 	CHECK(_buried_tracks.at({0, TileXY(18, 10)}).signals == 0);
+}
+
+TEST_CASE_METHOD(PortalSignalFixture, "A train in a mouth stands on the track of that mouth, wherever it set out from", "[buried-rail-type]")
+{
+	if (GetRailTypeInfo(RAILTYPE_RAIL)->label.Empty()) ResetRailTypes();
+	const auto drop_vehicles = scope_guard([]() { _vehicle_pool.CleanPool(); });
+	const auto label = [](RailType railtype) { return FlattenNewGRFLabel(GetRailTypeInfo(railtype)->label); };
+	const TileIndex left = TileXY(12, 10), right = TileXY(20, 10), depot = TileXY(15, 10);
+	for (auto &[place, rail] : _buried_tracks) rail.label = label(RAILTYPE_ELECTRIC);
+	_unfinished_portals.at(left) = label(RAILTYPE_MONO);
+	_unfinished_portals.at(right) = label(RAILTYPE_ELECTRIC);
+
+	Train *part = Train::Create();
+	part->owner = _current_company;
+	part->track = TRACK_BIT_X;
+	part->vehstatus.Set(VehState::Hidden);
+	part->flags.Set(VehicleRailFlag::OnBuriedTrack);
+	const auto railtype_at = [&](TileIndex tile, int level) {
+		part->x_pos = TileX(tile) * TILE_SIZE + TILE_SIZE / 2;
+		part->y_pos = TileY(tile) * TILE_SIZE + TILE_SIZE / 2;
+		part->z_pos = level * TILE_HEIGHT;
+		return part->GetRunningRailType();
+	};
+
+	/* The tile of a part below the ground stays the one from which it set out: a depot down there, or the mouth by which it came in. */
+	for (const TileIndex from : {depot, left, right}) {
+		CAPTURE(from);
+		part->tile = from;
+		CHECK(railtype_at(right, 1) == RAILTYPE_ELECTRIC);
+		CHECK(railtype_at(left, 0) == RAILTYPE_MONO);
+		CHECK(railtype_at(TileXY(16, 10), 0) == RAILTYPE_ELECTRIC);
+	}
 }
 
 TEST_CASE_METHOD(PortalSignalFixture, "Clicking a buried signal to change direction does not charge for construction", "[buried-signals]")
