@@ -448,6 +448,7 @@ struct SignWindow : Window, SignList {
 		if (sign == SignID::Invalid() || !Sign::IsValidID(sign)) return;
 		if (_switch_mode != SwitchMode::None || _exit_game) return; // The whole world goes.
 		if (_game_mode != GameMode::Editor && !Company::IsValidID(_local_company)) return; // A spectator may not take it away.
+		if (_pause_mode.Any() && !IsCommandAllowedWhilePaused(Commands::RenameSign)) return; // Nobody may at the moment.
 
 		/* Another command can have closed this window, for example the end of the company. This one waits for it. */
 		EnqueueDoCommandP<Commands::RenameSign>({}, CmdPayload<Commands::RenameSign>::Make(sign, std::string{}, Colours::Invalid), (StringID)0);
