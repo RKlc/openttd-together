@@ -131,9 +131,9 @@ STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetlé okná s
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlé pozadie, tenké čiary a tmavé písmo. Vypnutím sa vráti pôvodný vzhľad
 STR_BLUEPRINT_TOOLTIP_UNDO                                      :{BLACK}Vráti, čo ste postavili naposledy, ručne aj vložením, za bežné ceny za odstránenie. Čo bolo zbúrané, sa nevráti. Úkony sa po hodine a pri novom spustení hry zabudnú
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Cestný tunel sa nevložil...
-STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :svahy pre jeho konce neležia v rovnakých výškach ako v kópii
-STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :tento typ cesty nie je pre tunely dostupný
-STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :Cesta pod zemou je tu iného typu
+STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... svahy pre jeho konce neležia v rovnakých výškach ako v kópii
+STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tento typ cesty nie je pre tunely dostupný
+STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Cesta pod zemou je tu iného typu
 STR_CONFIG_SETTING_RECORD_GAME                                  :Nahrávať hru na hľadanie chýb: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Uloží hru a potom zapisuje každý krok všetkých hráčov, aby sa chyba dala nájsť prehratím tej istej hry. Dá sa zapnúť kedykoľvek, v sieťovej hre najlepšie u hostiteľa. Rýchlosť hry sa citeľne nezmení, len na začiatku chvíľu trvá uloženie. Uchovajú sa posledné dve nahrávky a SEND-LOG ich zabalí. Chat, heslá ani adresy v nich nie sú
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otvárať okná tam, kde zostali: {STRING}

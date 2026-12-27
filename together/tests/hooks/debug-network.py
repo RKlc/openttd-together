@@ -189,7 +189,7 @@ void TestSendAnyCommand()
 
 	const auto own_mouth = [&]() { std::vector<TileIndex> mouths; for (const auto &[tile, type] : _unfinished_road_portals) if (IsTileOwner(tile, c->index)) mouths.push_back(tile); return mouths.empty() ? INVALID_TILE : mouths[rnd(static_cast<uint>(mouths.size()))]; };
 
-	uint what = rnd(57);
+	uint what = rnd(PX_PLAY_LAST);
 	static const std::vector<uint> kinds = [&]() { std::vector<uint> l; const char *c = std::getenv("PX_PLAY_KINDS"); while (c != nullptr && *c != 0) { l.push_back(number(c)); while (*c >= '0' && *c <= '9') c++; while (*c == ',') c++; } return l; }();
 	if (!kinds.empty()) what = kinds[what % kinds.size()];
 	bool sent = false;
@@ -298,6 +298,7 @@ void TestSendAnyCommand()
 				sent = Command<Commands::UndoBlueprintPaste>::Post(record.origin, undo);
 				break;
 			}
+			//@HIDE
 		}
 	}
 	counts[what].second++;
@@ -312,6 +313,16 @@ void TestSendAnyCommand()
 	}
 }
 '''
+# The order to hide many vehicles at once is younger than the rest of the random player.
+hide = "SetVehiclesVisibility" in open(root + "/src/engine_cmd.h", encoding="utf-8").read()
+PLAY_ALL = PLAY_ALL.replace("PX_PLAY_LAST", "58" if hide else "57").replace("			//@HIDE\n", '''			case 57: { // Hide many vehicles of one kind at once, or show them again.
+				SetVehiclesVisibilityCmdData many;
+				many.hide = rnd(3) != 0;
+				for (const Engine *e : Engine::IterateType(static_cast<VehicleType>(rnd(4)))) if (rnd(3) == 0) many.engines.push_back(e->index);
+				if (!many.engines.empty()) sent = DoCommandP<Commands::SetVehiclesVisibility>(many, static_cast<StringID>(0));
+				break;
+			}
+''' if hide else "")
 sub("src/misc.cpp", '#include "safeguards.h"\n', "".join('#include "%s"\n' % h for h in "depot_plan.h autoreplace_base.h signs_base.h external_city.h tunnel_base.h cargopacket.h linkgraph/linkgraph.h tracerestrict.h story_base.h roadstop_base.h order_backup.h group.h subsidy_base.h league_base.h industry.h tbtr_template_vehicle.h economy_base.h company_base.h plans_base.h town.h goal_base.h order_base.h object_base.h depot_base.h station_base.h waypoint_base.h train.h roadveh.h ship.h aircraft.h effectvehicle_base.h disaster_vehicle.h debug.h".split()) + "".join('#include "%s"\n' % h for h in "rail_cmd.h road_cmd.h station_cmd.h tunnelbridge_cmd.h terraform_cmd.h landscape_cmd.h tree_cmd.h town_cmd.h vehicle_cmd.h train_cmd.h order_cmd.h timetable_cmd.h autoreplace_cmd.h group_cmd.h tbtr_template_vehicle_cmd.h water_cmd.h waypoint_cmd.h blueprint_cmd.h airport_cmd.h underground_rail.h underground_road.h underground_road_cmd.h bridge.h engine_base.h engine_func.h rail.h rail_map.h road_func.h road_map.h road.h depot_map.h station_map.h tunnelbridge_map.h newgrf_station.h newgrf_roadstop.h core/backup_type.hpp".split()).replace("%", "%") + '''#include <map>
 #include "safeguards.h"
 
