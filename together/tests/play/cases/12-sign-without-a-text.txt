@@ -14,12 +14,12 @@ type "Here"
 press "OK"
 expect no window "Edit sign"
 look signs
-# While its window is open the new sign can be taken away in another way: with Ctrl, or by the other player. Then the window goes
+# While its window is open the new sign can be taken away in another way: with Ctrl, or by the other player. Then the window goes. The plate hangs at the upper corner of its tile
 press "Landscaping"
 press "Place sign"
 click 44 40
 expect window "Edit sign"
-click 44 40 ctrl
+click 44.1 40.1 ctrl
 expect no window "Edit sign" within 3
 expect no error
 press "Landscaping"
@@ -27,7 +27,7 @@ press "Place sign"
 click 46 40
 expect window "Edit sign"
 player 2: goto 46 40
-player 2: click 46 40
+player 2: click 46.1 40.1
 player 2: expect window "Edit sign" within 3
 player 2: press "Delete"
 player 2: expect no error
