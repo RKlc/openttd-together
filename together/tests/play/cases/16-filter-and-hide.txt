@@ -1,0 +1,49 @@
+# Buying with the filter: only electric engines, then only fast ones, all of them hidden and shown again. The other player of the same company sees the same list.
+start --players 2 --same-company --save meadow.sav
+press "Build railway"
+choose "(EL) Concrete ( - ) - MECH/SSSR"
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+close "Concrete"
+expect no error
+click 85 68
+press "New Vehicles"
+press "Show only some of the vehicles" 1st in "Concrete"
+expect window "Filter: Locomotives and Power Cars"
+expect button "Clear" disabled in "Filter: Locomotives"
+press "Electric" in "Filter: Locomotives"
+expect text "110 (ČSD/ČD)" within 2
+look electric
+expect button "Clear" enabled in "Filter: Locomotives"
+press "Hide these" in "Filter: Locomotives"
+expect button "Show these" enabled in "Filter: Locomotives" within 4
+look hidden
+expect no error
+player 2: click 85 68
+player 2: press "New Vehicles"
+player 2: press "Show only some of the vehicles" 1st in "Concrete"
+player 2: press "Electric" in "Filter: Locomotives"
+player 2: expect button "Show these" enabled in "Filter: Locomotives" within 4
+player 2: press "Show these" in "Filter: Locomotives"
+player 2: expect button "Hide these" enabled in "Filter: Locomotives" within 4
+expect button "Hide these" enabled in "Filter: Locomotives" within 4
+press "Clear" in "Filter: Locomotives"
+expect button "Clear" disabled in "Filter: Locomotives"
+press "OK" in "Filter: Locomotives"
+expect no window "Filter: Locomotives"
+# How much is told: three words, and the choice stays for the next window
+press "View: Normal" in "Concrete"
+choose "Basic"
+expect button "View: Basic" enabled in "Concrete"
+look basic
+close "Concrete"
+press "New Vehicles"
+expect button "View: Basic" enabled in "Concrete"
+press "View: Basic" in "Concrete"
+choose "Normal"
+row "354.7" in "Concrete"
+press "Buy Locomotive"
+expect vehicles 1
+expect no error
+expect everybody in sync

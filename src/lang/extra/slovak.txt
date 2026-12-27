@@ -75,8 +75,8 @@ STR_PURCHASE_FILTER_CAPACITY                                    :Kapacita
 STR_PURCHASE_FILTER_SPEED                                       :Rýchlosť
 STR_PURCHASE_FILTER_POWER                                       :Výkon
 STR_PURCHASE_FILTER_COST                                        :Cena
-STR_PURCHASE_FILTER_RUNNING_COST                                :Cena prevádzky
-STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Ťažná sila
+STR_PURCHASE_FILTER_RUNNING_COST                                :Prevádzkové náklady
+STR_PURCHASE_FILTER_TRACTIVE_EFFORT                             :Trakčná sila
 STR_PURCHASE_FILTER_WEIGHT                                      :Hmotnosť
 STR_PURCHASE_FILTER_DESIGNED                                    :Vyrobené
 STR_PURCHASE_FILTER_LIFE                                        :Životnosť
