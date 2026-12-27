@@ -2694,6 +2694,17 @@ bool ViewportSortParentSpritesSpecial(ParentSpriteToDraw *ps, ParentSpriteToDraw
 		return true;
 	}
 
+	/* The floor of a bridge has the bounding box of its far railing, so by their boxes alone a pillar below may be drawn before or after it, and only the
+	 * helper box between them decides. A vehicle that drives from a sloped ramp onto the bridge can lift the floor over that helper, and the pillar was drawn
+	 * across the road. So compare the pillar with the whole tile of the floor. */
+	if ((ps->special_flags & VSSSF_SORT_SPECIAL_TYPE_MASK) == VSSSF_SORT_BRIDGE_DECK && (ps2->special_flags & VSSSF_SORT_SPECIAL_TYPE_MASK) == VSSSF_SORT_BRIDGE_PILLAR && ps2->zmax < ps->zmin) {
+		temp = *ps;
+		temp.xmax = temp.xmin + (int)TILE_SIZE - 1;
+		temp.ymax = temp.ymin + (int)TILE_SIZE - 1;
+		ViewportSortParentSpritesSingleComparison(&temp, ps2, ps2, psd, psd2);
+		return true;
+	}
+
 	return false;
 }
 

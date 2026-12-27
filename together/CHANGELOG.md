@@ -5,6 +5,7 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 ## 5.4
 
 - **Repaired:** the railway bridges *Koridor 1* and *Koridor 2* hid the trains: the deck lay in front of the wagons. And on level land the track ended one square before the bridge, with bare grass between. The CZTR Bridges set has only some pictures of its stone viaduct for these two, in the wrong places. Now they have all of them, each in its place, on land, slopes and over water, in every length and both directions. Bridges that stand already are right as soon as the world is loaded.
+- **Repaired:** while a tram or another vehicle drove from a ramp onto a low bridge, the first pillar was drawn across the deck, on stone bridges a whole wall. The pillars stay below now.
 
 ## 5.3 — 26 December 2026
 
