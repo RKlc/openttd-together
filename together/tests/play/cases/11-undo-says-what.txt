@@ -31,3 +31,41 @@ expect label "Undone: 2 pieces of road" within 2
 wait 1
 look undone-far-away
 expect no error
+# A level crossing goes as a whole. If a piece were left there, the road that is built once more would have one piece less
+press "Build road"
+choose "2. class road - city (55"
+press "Build road section using the Autoroad mode"
+drag 50 60 56 60
+close "2. class road"
+press "Build railway"
+choose "Concrete ( - ) - MECH/SSSR"
+press "Autorail"
+drag 53 57 53 63
+close "Concrete"
+expect no error
+wait 2.5
+away
+key z
+expect label "Undone: 7 pieces of track" within 2
+wait 2.5
+key z
+expect label "Undone: 7 pieces of road" within 2
+press "Build road"
+choose "2. class road - city (55"
+press "Build road section using the Autoroad mode"
+drag 50 60 56 60
+wait 2.5
+away
+key z
+expect label "Undone: 7 pieces of road" within 2
+# What was demolished by hand is not in the way of what was built before it
+drag 50 60 54 60
+drag 50 64 52 64
+press "Demolish buildings"
+drag 50 64 52 64
+close "2. class road"
+wait 2.5
+away
+key z
+expect label "Undone: 5 pieces of road" within 2
+expect no error
