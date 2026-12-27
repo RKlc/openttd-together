@@ -6548,7 +6548,6 @@ STR_BLUEPRINT_ERROR_MISSING_OBJECT                              :{WHITE}Objekt z
 STR_BLUEPRINT_ERROR_OBJECT_ORIENTATION                          :{WHITE}Objekt z NewGRF sa nedá takto otočiť; zrušte otočenie alebo zrkadlenie plánu
 STR_BLUEPRINT_UNDO_LIST_OBJECT                                  :{COMMA} objekt{P "" y ov}
 STR_BLUEPRINT_OPTIONS_MENU_OBJECTS                              :Objekty z NewGRF (OBJ)
-STR_BLUEPRINT_ERROR_NOTHING_TO_UNDO                             :{WHITE}Nie je čo vrátiť - žiadne nedávne vloženie
 STR_BLUEPRINT_ERROR_UNDO_TOO_LARGE                              :{WHITE}Toto vloženie je priveľké na vrátenie v sieťovej hre
 STR_TOOLBAR_TOOLTIP_BLUEPRINT                                   :{BLACK}Zobraziť lištu plánov na kopírovanie a vkladanie infraštruktúry
 STR_TOOLBAR_TOOLTIP_BLUEPRINT_UNDO                              :{BLACK}Zobraziť panel Späť na vrátenie toho, čo ste postavili naposledy
