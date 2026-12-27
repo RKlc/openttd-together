@@ -30,6 +30,8 @@
 #include "window_gui.h"
 #include "zoom_func.h"
 
+#include <chrono>
+
 #include "table/sprites.h"
 #include "table/strings.h"
 
@@ -40,14 +42,22 @@ static constexpr Colour LOADING_LINE{214, 164, 62};     ///< Line around the bar
 static constexpr Colour LOADING_FILL_TOP{255, 214, 112}; ///< The bar at its upper edge.
 static constexpr Colour LOADING_FILL_END{226, 160, 44}; ///< The bar at its lower edge.
 
-/** How far the bar is when a work is done, in thousandths. Measured with the graphics sets of a player. */
-static constexpr uint LOADING_SHARES[] = {500, 1000};
+/** How far the bar is when a work is done, in thousandths. Measured with the graphics sets of a player, from a cold disk and from a warm one. */
+static constexpr uint LOADING_SHARES[] = {50, 550, 800, 1000};
 static_assert(std::size(LOADING_SHARES) == to_underlying(LoadingWork::End));
 
 static bool _loading_screen = false;    ///< Whether it is shown.
 static bool _windows_misplaced = false; ///< Whether the program's window got another size meanwhile, so that the windows in it have to be put into their places.
 static uint _loading_progress = 0;      ///< How far the bar is, in thousandths.
-static bool _first_picture = false;     ///< Whether it was shown, but not drawn yet.
+static bool _picture_waits = false;     ///< Whether it has changed and was not drawn since.
+
+/** The files that are being read one after the other. */
+static struct {
+	LoadingWork work{};  ///< What they are read for.
+	uint64_t total = 0;  ///< The size of all of them. None are being read when it is 0.
+	uint64_t before = 0; ///< The size of those that came before the file at hand.
+	uint64_t size = 0;   ///< The size of the file at hand.
+} _loading_files;
 
 /** Is the loading screen shown? Then nothing else may be drawn, and nobody may click on anything. */
 bool IsLoadingScreenShown()
@@ -61,7 +71,8 @@ void StartLoadingScreen()
 	if (IsHeadless()) return;
 
 	_loading_progress = 0;
-	_first_picture = true;
+	_loading_files = {};
+	_picture_waits = true;
 	_loading_screen = true;
 }
 
@@ -86,27 +97,81 @@ void PostponeRelocationOfWindows()
 }
 
 /**
+ * Let the video driver draw the picture if it has changed.
+ * @param patience How long to wait for that, in milliseconds.
+ */
+static void WaitForPicture(uint patience)
+{
+	for (uint i = 0; i < patience && _picture_waits; i++) {
+		VideoDriver::GetInstance()->GameLoopPause();
+		CSleep(1);
+	}
+}
+
+/**
  * Move the bar and let it be drawn. Has to be called by the thread of the game, at a moment when no picture and no text is half changed.
  * @param work What is being done.
  * @param done How much of it is done.
  * @param total How much there is to do.
  */
-void SetLoadingProgress(LoadingWork work, uint done, uint total)
+void SetLoadingProgress(LoadingWork work, uint64_t done, uint64_t total)
 {
 	if (!_loading_screen) return;
 
 	const uint from = work == LoadingWork::Search ? 0 : LOADING_SHARES[to_underlying(work) - 1];
 	const uint to = LOADING_SHARES[to_underlying(work)];
-	_loading_progress = std::max(_loading_progress, from + (to - from) * std::min(done, total) / std::max(total, 1U)); // It never goes back.
-
-	/* The first picture is waited for, a tenth of a second at most, because the first work is a long one. */
-	static bool waited = false;
-	for (uint i = 0; i < 100 && _first_picture && !waited; i++) {
-		VideoDriver::GetInstance()->GameLoopPause();
-		CSleep(1);
+	const uint progress = from + static_cast<uint>((to - from) * std::min(done, total) / std::max<uint64_t>(total, 1));
+	if (progress > _loading_progress) { // It never goes back.
+		_loading_progress = progress;
+		_picture_waits = true;
 	}
-	waited = true;
+
+	/* The first picture is waited for, because the first work can be a long one, and the last one, because then the windows have to be drawn. */
+	static bool first = true;
+	if (first || progress == 1000) WaitForPicture(100);
+	first = false;
+
+	/* The mouse pointer moves too, so the driver has its turn even if the bar stands still. */
+	static std::chrono::steady_clock::time_point last_turn;
+	const auto now = std::chrono::steady_clock::now();
+	if (now - last_turn < std::chrono::milliseconds(10)) return;
 	VideoDriver::GetInstance()->GameLoopPause();
+	last_turn = std::chrono::steady_clock::now();
+}
+
+/**
+ * Several files will be read one after the other. From now on the bar goes by how much of them has been read.
+ * @param work What they are read for.
+ * @param size The size of all of them.
+ */
+void StartLoadingFiles(LoadingWork work, uint64_t size)
+{
+	_loading_files = {.work = work, .total = size};
+	SetLoadingProgress(work, 0, size);
+}
+
+/**
+ * The next of these files is read now.
+ * @param size Its size.
+ */
+void StartLoadingFile(uint64_t size)
+{
+	if (_loading_files.total == 0) return;
+
+	_loading_files.before += _loading_files.size;
+	_loading_files.size = size;
+	SetLoadingProgress(_loading_files.work, _loading_files.before, _loading_files.total);
+}
+
+/**
+ * The file at hand has been read up to here.
+ * @param position How much of it has been read.
+ */
+void SetPositionInLoadingFile(uint64_t position)
+{
+	if (!_loading_screen || _loading_files.total == 0) return;
+
+	SetLoadingProgress(_loading_files.work, _loading_files.before + std::min(position, _loading_files.size), _loading_files.total);
 }
 
 /**
@@ -159,8 +224,8 @@ void DrawLoadingScreen()
 	SetMouseCursorBusy(true);
 
 	const Dimension size(_screen.width, _screen.height);
-	if (_first_picture || IsWholeScreenMarkedDirty() || size != size_drawn || _loading_progress != progress_drawn) {
-		_first_picture = false;
+	if (_picture_waits || IsWholeScreenMarkedDirty() || size != size_drawn || _loading_progress != progress_drawn) {
+		_picture_waits = false;
 		size_drawn = size;
 		progress_drawn = _loading_progress;
 

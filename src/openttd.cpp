@@ -543,7 +543,8 @@ static void LoadIntroGame(bool load_newgrfs = true, bool offer_last_game = true)
 	if (!_intro_game_is_coming && (LoadIntroGameWithNewGRFs() || SaveOrLoad("opntitle.dat", SaveLoadOperation::Load, DetailedFileType::GameFile, Subdirectory::Baseset) == SaveLoadResult::Ok)) {
 		SetLocalCompany(CompanyID::Begin());
 	} else {
-		GenerateWorld(GWM_EMPTY, 64, 64); // if failed loading, make empty world.
+		/* When the program starts, an empty world has just been made. To load the graphics once more for another one takes half a second. */
+		if (!_intro_game_is_coming) GenerateWorld(GWM_EMPTY, 64, 64); // if failed loading, make empty world.
 		SetLocalCompany(COMPANY_SPECTATOR);
 	}
 
@@ -562,6 +563,7 @@ static void LoadIntroGame(bool load_newgrfs = true, bool offer_last_game = true)
 	if (_intro_game_is_coming) {
 		StartLoadingScreen();
 	} else {
+		SetLoadingProgress(LoadingWork::World, 1, 1);
 		EndLoadingScreen();
 	}
 }

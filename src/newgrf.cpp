@@ -2017,9 +2017,6 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 
 	_cur_gps.spriteid = load_index;
 
-	const uint loading_steps = (to_underlying(GrfLoadingStage::End) - to_underlying(GrfLoadingStage::LabelScan)) * static_cast<uint>(_grfconfig.size());
-	uint loading_step = 0;
-
 	/* Load newgrf sprites
 	 * in each loading stage, (try to) open each file specified in the config
 	 * and load information from it. */
@@ -2045,8 +2042,17 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 		uint num_non_static = 0;
 
 		_cur_gps.stage = stage;
+
+		/* In these two stages the whole files are read. */
+		const bool show_loading = IsLoadingScreenShown() && (stage == GrfLoadingStage::Init || stage == GrfLoadingStage::Activation);
+		if (show_loading) {
+			uint64_t size = 0;
+			for (const auto &c : _grfconfig) size += GetCachedSpriteFileSize(c->filename);
+			StartLoadingFiles(stage == GrfLoadingStage::Init ? LoadingWork::Read : LoadingWork::Apply, size);
+		}
+
 		for (const auto &c : _grfconfig) {
-			SetLoadingProgress(LoadingWork::World, loading_step++, loading_steps);
+			if (show_loading) StartLoadingFile(GetCachedSpriteFileSize(c->filename));
 			if (c->status == GRFStatus::Disabled || c->status == GRFStatus::NotFound) continue;
 			if (stage > GrfLoadingStage::Init && c->flags.Test(GRFConfigFlag::InitOnly)) continue;
 
@@ -2089,6 +2095,7 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 	}
 
 	/* We've finished reading files. */
+	StartLoadingFiles(LoadingWork::World, 0);
 	_cur_gps.grfconfig = nullptr;
 	_cur_gps.grffile = nullptr;
 

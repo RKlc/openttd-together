@@ -62,9 +62,9 @@ sub("src/newgrf_config.cpp", '''	std::string name{grfconfig->GetName()};
 	UpdateNewGRFScanStatus''', '''	std::string name{grfconfig->GetName()};
 	''' + SAY.replace('"%s"', '("set " + std::to_string(this->num_scanned) + " " + filename.substr(filename.find_last_of("/\\\\") + 1)).c_str()') + '''	UpdateNewGRFScanStatus''')
 sub("src/newgrf.cpp", '''		_cur_gps.stage = stage;
-		for (const auto &c : _grfconfig) {
+
 ''', '''		_cur_gps.stage = stage;
-		''' + SAY.replace('"%s"', '("stage " + std::to_string(to_underlying(stage))).c_str()') + '''		for (const auto &c : _grfconfig) {
+		''' + SAY.replace('"%s"', '("stage " + std::to_string(to_underlying(stage))).c_str()') + '''
 ''')
 sub("src/newgrf.cpp", '''	/* We've finished reading files. */
 ''', '''	''' + SAY % "all stages are done" + '''	/* We've finished reading files. */

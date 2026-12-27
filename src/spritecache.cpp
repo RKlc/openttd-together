@@ -13,6 +13,7 @@
 #include "spriteloader/grf.hpp"
 #include "spriteloader/makeindexed.h"
 #include "gfx_func.h"
+#include "loading_screen.h"
 #include "error.h"
 #include "error_func.h"
 #include "zoom_func.h"
@@ -106,6 +107,17 @@ SpriteFile &OpenCachedSpriteFile(const std::string &filename, Subdirectory subdi
 		file->SeekToBegin();
 	}
 	return *file;
+}
+
+/**
+ * Get the size of a sprite file that has been opened.
+ * @param filename Name of the file at the disk.
+ * @return Its size, or 0 if it is not open.
+ */
+size_t GetCachedSpriteFileSize(const std::string &filename)
+{
+	const SpriteFile *file = GetCachedSpriteFileByName(filename);
+	return file == nullptr ? 0 : file->GetEndPos() - file->GetStartPos();
 }
 
 /**
@@ -653,7 +665,9 @@ void ReadGRFSpriteOffsets(SpriteFile &file)
 		/* Loop over all sprite section entries and store the file
 		 * offset for each newly encountered ID. */
 		SpriteID id, prev_id = 0;
+		uint sections = 0;
 		while ((id = file.ReadDword()) != 0) {
+			if (++sections % 256 == 0) SetPositionInLoadingFile(file.GetPos() - file.GetStartPos());
 			if (id != prev_id) {
 				_grf_sprite_offsets[prev_id] = offset;
 				offset.file_pos = file.GetPos() - 4;
