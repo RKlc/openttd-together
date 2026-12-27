@@ -89,6 +89,8 @@ STR_CARGO_PLURAL_PLASTIC                                        :Umelina
 STR_CARGO_PLURAL_PLASTIC.g                                      :umeliny
 STR_CARGO_PLURAL_FIZZY_DRINKS                                   :Malinovka
 STR_CARGO_PLURAL_FIZZY_DRINKS.g                                 :malinoviek
+STR_CARGO_PLURAL_VEHICLES                                       :Vozidlá (autá)
+STR_CARGO_PLURAL_RAILVEHICLES                                   :Vozidlá (vlaky)
 
 # Singular cargo name
 STR_CARGO_SINGULAR_NOTHING                                      :
@@ -154,6 +156,8 @@ STR_CARGO_SINGULAR_PLASTIC                                      :Umelina
 STR_CARGO_SINGULAR_PLASTIC.g                                    :umeliny
 STR_CARGO_SINGULAR_FIZZY_DRINK                                  :Malinovka
 STR_CARGO_SINGULAR_FIZZY_DRINK.g                                :malinovky
+STR_CARGO_SINGULAR_VEHICLE                                      :Vozidlo (auto)
+STR_CARGO_SINGULAR_RAILVEHICLE                                  :Vozidlo (vlak)
 
 # Quantity of cargo
 STR_QUANTITY_NOTHING                                            :
@@ -188,6 +192,8 @@ STR_QUANTITY_TOFFEE                                             :{WEIGHT_LONG} k
 STR_QUANTITY_BATTERIES                                          :{COMMA} baterk{P a y iek}
 STR_QUANTITY_PLASTIC                                            :{VOLUME_LONG} umeliny
 STR_QUANTITY_FIZZY_DRINKS                                       :{COMMA} malinov{P ka ky iek}
+STR_QUANTITY_VEHICLES                                           :{WEIGHT_LONG} vozidiel (autá)
+STR_QUANTITY_RAILVEHICLES                                       :{WEIGHT_LONG} vozidiel (vlaky)
 STR_QUANTITY_N_A                                                :Nie je
 
 # Two letter abbreviation of cargo name
@@ -223,6 +229,8 @@ STR_ABBREV_TOFFEE                                               :KR
 STR_ABBREV_BATTERIES                                            :BT
 STR_ABBREV_PLASTIC                                              :UM
 STR_ABBREV_FIZZY_DRINKS                                         :MA
+STR_ABBREV_VEHICLES                                             :AU
+STR_ABBREV_RAILVEHICLES                                         :VL
 STR_ABBREV_ALL                                                  :VS.
 
 # 'Mode' of transport for cargoes
@@ -318,6 +326,7 @@ STR_UNITS_FORCE_SI                                              :{DECIMAL} kN
 STR_UNITS_HEIGHT_IMPERIAL                                       :{DECIMAL} st{P opa opy ôp}
 STR_UNITS_HEIGHT_METRIC                                         :{DECIMAL} m
 STR_UNITS_HEIGHT_SI                                             :{DECIMAL} m
+STR_UNITS_HEIGHT_GAMEUNITS                                      :{DECIMAL}{NBSP}úrov{P eň ne ní}
 
 # Time units used in string control characters
 STR_UNITS_DAYS                                                  :{COMMA}{NBSP}{P deň dni dní}
@@ -373,6 +382,7 @@ STR_SHOW_HIDDEN_ENGINES_VEHICLE_AIRCRAFT_TOOLTIP                :{BLACK}Zapnutí
 STR_BUTTON_DEFAULT                                              :{BLACK}Predvolené
 STR_BUTTON_CANCEL                                               :{BLACK}Zrušiť
 STR_BUTTON_OK                                                   :{BLACK}OK
+STR_BUTTON_MOVE                                                 :{BLACK}Presunúť
 
 # On screen keyboard window
 STR_OSK_KEYBOARD_LAYOUT                                         :;+ľščťžýáíé='qwertzuiopúäasdfghjklô§ň\ yxcvbnm,.-
@@ -380,6 +390,7 @@ STR_OSK_KEYBOARD_LAYOUT_CAPS                                    :°1234567890%ˇ
 
 # Measurement tooltip
 STR_MEASURE_LENGTH                                              :{BLACK}Dĺžka: {NUM}
+STR_MEASURE_PLATFORM_LENGTH                                     :{BLACK}Dĺžka nástupišťa: {DECIMAL}
 STR_MEASURE_AREA                                                :{BLACK}Plocha: {NUM} x {NUM}
 STR_MEASURE_LENGTH_HEIGHTDIFF                                   :{BLACK}Dĺžka: {NUM}{}Výškový rozdiel: {HEIGHT}
 STR_MEASURE_AREA_HEIGHTDIFF                                     :{BLACK}Plocha: {NUM} x {NUM}{}Výškový rozdiel: {HEIGHT}
@@ -501,6 +512,8 @@ STR_SCENEDIT_FILE_MENU_LOAD_HEIGHTMAP                           :Nahrať výško
 STR_SCENEDIT_FILE_MENU_QUIT_EDITOR                              :Opustiť editor scenára
 STR_SCENEDIT_FILE_MENU_SEPARATOR                                :
 STR_SCENEDIT_FILE_MENU_QUIT                                     :Ukončiť
+STR_SCENEDIT_TOWN_MENU_BUILD_TOWN                               :Vytvoriť mestá
+STR_SCENEDIT_TOWN_MENU_PACE_HOUSE                               :Umiestniť domy
 
 
 # Settings menu
@@ -512,6 +525,12 @@ STR_SETTINGS_MENU_SANDBOX_OPTIONS                               :Možnosti sandb
 STR_SETTINGS_MENU_TRANSPARENCY_OPTIONS                          :Nastavenia priehľadnosti
 STR_SETTINGS_MENU_TOWN_NAMES_DISPLAYED                          :Zobraziť názvy miest
 STR_SETTINGS_MENU_STATION_NAMES_DISPLAYED                       :Zobraziť názvy staníc
+STR_SETTINGS_MENU_STATION_NAMES_TRAIN                           :Železničné stanice
+STR_SETTINGS_MENU_STATION_NAMES_LORRY                           :Vykládky
+STR_SETTINGS_MENU_STATION_NAMES_BUS                             :Autobusové zastávky
+STR_SETTINGS_MENU_STATION_NAMES_SHIP                            :Prístavy
+STR_SETTINGS_MENU_STATION_NAMES_PLANE                           :Letiská
+STR_SETTINGS_MENU_STATION_NAMES_GHOST                           :Duch
 STR_SETTINGS_MENU_WAYPOINTS_DISPLAYED                           :Zobraziť navigačné body
 STR_SETTINGS_MENU_SIGNS_DISPLAYED                               :Zobraziť popisy
 STR_SETTINGS_MENU_SHOW_COMPETITOR_SIGNS                         :Značky a mená konkurentov zobrazené
@@ -577,6 +596,7 @@ STR_AIRCRAFT_MENU_AIRPORT_CONSTRUCTION                          :Výstavba letis
 STR_LANDSCAPING_MENU_LANDSCAPING                                :Úprava terénu
 STR_LANDSCAPING_MENU_PLANT_TREES                                :Sadenie stromov
 STR_LANDSCAPING_MENU_PLACE_SIGN                                 :Umiestnenie popisu
+STR_LANDSCAPING_MENU_PLACE_OBJECT                               :Umiestniť objekt
 
 # Music menu
 STR_TOOLBAR_SOUND_MUSIC                                         :Zvuk/Hudba
@@ -589,6 +609,7 @@ STR_NEWS_MENU_DELETE_ALL_MESSAGES                               :Vymazať všetk
 # About menu
 STR_ABOUT_MENU_LAND_BLOCK_INFO                                  :Informácie o pozemku
 STR_ABOUT_MENU_HELP                                             :Nápoveda a manuály
+STR_ABOUT_MENU_ENTER_SCREENSAVER_MODE                           :Šetrič obrazovky
 STR_ABOUT_MENU_TOGGLE_CONSOLE                                   :Zobraziť / skryť konzolu
 STR_ABOUT_MENU_AI_DEBUG                                         :Ladenie AI/skriptu
 STR_ABOUT_MENU_SCREENSHOT                                       :Snímka obrazovky
@@ -673,8 +694,16 @@ STR_GRAPH_INCOME_CAPTION                                        :{WHITE}Graf tr�
 STR_GRAPH_CARGO_DELIVERED_CAPTION                               :{WHITE}Graf prepraveného nákladu (jednotiek nákladu)
 STR_GRAPH_COMPANY_PERFORMANCE_RATINGS_CAPTION                   :{WHITE}Graf hodnotenia výkonu (najvyššie hodnotenie je 1000)
 STR_GRAPH_COMPANY_VALUES_CAPTION                                :{WHITE}Graf hodnoty spoločnosti
+STR_GRAPH_LAST_24_MINUTES_TIME_LABEL                            :{TINY_FONT}{BLACK}Posledných 24 minút
 
 STR_GRAPH_LAST_72_MINUTES_TIME_LABEL                            :{TINY_FONT}{BLACK}Posledných 72 minút
+STR_GRAPH_LAST_288_MINUTES_TIME_LABEL                           :{TINY_FONT}{BLACK}Posledných 288 minút
+
+STR_GRAPH_LAST_24_MONTHS                                        :{TINY_FONT}{BLACK}2 roky (po mesiacoch)
+STR_GRAPH_LAST_24_QUARTERS                                      :{TINY_FONT}{BLACK}6 rokov (po štvrťrokoch)
+STR_GRAPH_LAST_24_YEARS                                         :{TINY_FONT}{BLACK}24 rokov (po rokoch)
+
+STR_GRAPH_SELECT_SCALE                                          :Zmeniť vodorovnú mierku grafu
 
 
 
@@ -688,6 +717,23 @@ STR_GRAPH_CARGO_TOOLTIP_ENABLE_ALL                              :{BLACK}Zobrazi�
 STR_GRAPH_CARGO_TOOLTIP_DISABLE_ALL                             :{BLACK}Nezobraziť žiadne tovary v grafickom prehľade cien
 STR_GRAPH_CARGO_PAYMENT_TOGGLE_CARGO                            :{BLACK}Graf pre typ nákladu zap./vyp.
 STR_GRAPH_CARGO_PAYMENT_CARGO                                   :{TINY_FONT}{BLACK}{STRING}
+STR_GRAPH_INDUSTRY_CAPTION                                      :{WHITE}{INDUSTRY} - História nákladu
+STR_GRAPH_INDUSTRY_RANGE_PRODUCED                               :Vyrobené
+STR_GRAPH_INDUSTRY_RANGE_PRODUCED_TOOLTIP                       :Zobraziť/skryť graf nákladu vyrobeného v tomto podniku
+STR_GRAPH_INDUSTRY_RANGE_TRANSPORTED                            :Prepravené
+STR_GRAPH_INDUSTRY_RANGE_TRANSPORTED_TOOLTIP                    :Zobraziť/skryť graf nákladu prepraveného z tohto podniku
+STR_GRAPH_INDUSTRY_RANGE_DELIVERED                              :Dodané
+STR_GRAPH_INDUSTRY_RANGE_DELIVERED_TOOLTIP                      :Zobraziť/skryť graf nákladu dodaného do tohto podniku
+STR_GRAPH_INDUSTRY_RANGE_WAITING                                :Čakajúce
+STR_GRAPH_INDUSTRY_RANGE_WAITING_TOOLTIP                        :Zobraziť/skryť graf nákladu čakajúceho v tomto podniku
+
+STR_GRAPH_TOWN_CARGO_CAPTION                                    :{WHITE}{TOWN} - História nákladu
+STR_GRAPH_TOWN_RANGE_PRODUCED                                   :Vyrobené
+STR_GRAPH_TOWN_RANGE_PRODUCED_TOOLTIP                           :Zobraziť/skryť graf nákladu vyrobeného v tomto meste
+STR_GRAPH_TOWN_RANGE_TRANSPORTED                                :Prepravené
+STR_GRAPH_TOWN_RANGE_TRANSPORTED_TOOLTIP                        :Zobraziť/skryť graf nákladu prepraveného z tohto mesta
+STR_GRAPH_TOWN_RANGE_DELIVERED                                  :Dodané
+STR_GRAPH_TOWN_RANGE_DELIVERED_TOOLTIP                          :Zobraziť/skryť graf nákladu dodaného do tohto mesta
 
 
 
@@ -871,9 +917,11 @@ STR_SMALLMAP_TOWN                                               :{TINY_FONT}{WHI
 STR_SMALLMAP_DISABLE_ALL                                        :{BLACK}Skryť všetko
 STR_SMALLMAP_ENABLE_ALL                                         :{BLACK}Zobraziť všetko
 STR_SMALLMAP_SHOW_HEIGHT                                        :{BLACK}Ukázať výšku
+STR_SMALLMAP_SHOW_INDUSTRY_NAMES                                :{BLACK}Zobraziť názvy priemyslu
 STR_SMALLMAP_TOOLTIP_DISABLE_ALL_INDUSTRIES                     :{BLACK}Nezobraziť žiadny priemysel na mape
 STR_SMALLMAP_TOOLTIP_ENABLE_ALL_INDUSTRIES                      :{BLACK}Zobraziť všetok priemysel na mape
 STR_SMALLMAP_TOOLTIP_SHOW_HEIGHT                                :{BLACK}Prepnúť zobrazenie vrstevníc na mape
+STR_SMALLMAP_TOOLTIP_SHOW_INDUSTRY_NAMES                        :{BLACK}Zobraziť/skryť názvy priemyslu
 STR_SMALLMAP_TOOLTIP_DISABLE_ALL_COMPANIES                      :{BLACK}Nezobraziť žiadny majetok spoločností na mape
 STR_SMALLMAP_TOOLTIP_ENABLE_ALL_COMPANIES                       :{BLACK}Zobraziť majetok všetkých spoločností na mape
 STR_SMALLMAP_TOOLTIP_DISABLE_ALL_CARGOS                         :{BLACK}Nezobraziť žiadny náklad na mape
@@ -908,6 +956,7 @@ STR_NEWS_FIRST_AIRCRAFT_ARRIVAL                                 :{BIG_FONT}{BLAC
 STR_NEWS_TRAIN_CRASH                                            :{BIG_FONT}{BLACK}Vlakové nešťastie!{}{COMMA} mŕtv{P i i ych} pri požiari po kolízii
 STR_NEWS_ROAD_VEHICLE_CRASH_DRIVER                              :{BIG_FONT}{BLACK}Dopravná nehoda!{}Vodič zomrel po kolízii s vlakom
 STR_NEWS_ROAD_VEHICLE_CRASH                                     :{BIG_FONT}{BLACK}Dopravná nehoda!{}{COMMA} mŕtv{P i i ych} po kolízii s vlakom
+STR_NEWS_AIRCRAFT_CAN_T_LAND                                    :{WHITE}{VEHICLE} nemôže na letisku pristáť
 STR_NEWS_AIRCRAFT_CRASH                                         :{BIG_FONT}{BLACK}Letecké nešťastie!{}{COMMA} mŕtv{P y i ych} po požiari na {STATION}
 STR_NEWS_PLANE_CRASH_OUT_OF_FUEL                                :{BIG_FONT}{BLACK}Letecké nešťastie!{}Lietadlu došlo palivo, {COMMA} mŕtv{P y i ych} pri požiari
 
@@ -971,11 +1020,126 @@ STR_NEWS_VEHICLE_IS_GETTING_VERY_OLD                            :{WHITE}{VEHICLE
 STR_NEWS_VEHICLE_IS_GETTING_VERY_OLD_AND                        :{WHITE}{VEHICLE} je veľmi zastaralé a urgentne potrebuje výmenu
 STR_NEWS_TRAIN_IS_STUCK                                         :{WHITE}{VEHICLE} nemôže nájsť cestu k pokračovaniu
 STR_NEWS_VEHICLE_IS_LOST                                        :{WHITE}{VEHICLE} sa stratil{G 0 "" "a" "o"}
+STR_NEWS_RV_TRANSPORT_UNLOAD_OVERDUE                            :{WHITE}{VEHICLE} sa prepravuje už {NUM} dní bez vyloženia
 STR_NEWS_VEHICLE_UNPROFITABLE_YEAR                              :{WHITE}{VEHICLE} zisk za posledný rok bol {CURRENCY_LONG}
 STR_NEWS_VEHICLE_UNPROFITABLE_PERIOD                            :{WHITE}{VEHICLE} zisk za posledné obdobie bol {CURRENCY_LONG}
 STR_NEWS_AIRCRAFT_DEST_TOO_FAR                                  :{WHITE}{VEHICLE} sa nemôže dostať do ďalšej stanice, pretože tá je príliš ďaleko
 
 STR_NEWS_ORDER_REFIT_FAILED                                     :{WHITE}Príkaz zmeňiť tovar po zlyhaní zastavil {VEHICLE}
+STR_NEWS_ORDER_DECOUPLE_FAILED                                  :{WHITE}{VEHICLE} sa nepodarilo odpojiť
+STR_NEWS_ORDER_DECOUPLE_FAILED_REASON                           :{WHITE}{VEHICLE} sa nepodarilo odpojiť: {STRING}
+STR_NEWS_ORDER_COUPLE_FAILED                                    :{WHITE}Nepodarilo sa spojiť {VEHICLE} a {VEHICLE}
+STR_VEHICLE_STATUS_HEADING_FOR_COUPLE_VEL                       :{LTBLUE}Ide sa spojiť, {VELOCITY}
+STR_VEHICLE_STATUS_DECOUPLING                                   :{LTBLUE}Odpája sa
+STR_VEHICLE_STATUS_WAITING_FOR_COUPLE                           :{LTBLUE}Čaká na lokomotívu
+STR_VEHICLE_STATUS_WAITING_FOR_COUPLE_WRONG                     :{RED}Nedá sa spojiť mimo stanice
+STR_ORDER_TOGGLE_COUPLE_LOAD                                    :{BLACK}Spojiť prázdne
+STR_ORDERS_COUPLE_LOAD_ANY                                      :Spojiť hocijaké
+STR_ORDERS_COUPLE_LOAD_EMPTY                                    :Spojiť prázdne
+STR_ORDERS_COUPLE_LOAD_FULL                                     :Spojiť plné
+STR_ORDERS_DECOUPLE_FIRST_KEEP_ORDERS_BUTTON                    :{BLACK}Prvá: príkazy po odpojení
+STR_ORDERS_DECOUPLE_SECOND_KEEP_ORDERS_BUTTON                   :{BLACK}Druhá: príkazy po odpojení
+STR_ORDER_DECOUPLE_FIRST_ORDERS_TOOLTIP                         :{BLACK}Čo urobí prvá časť po odpojení
+STR_ORDER_DECOUPLE_SECOND_ORDERS_TOOLTIP                        :{BLACK}Čo urobí druhá časť po odpojení
+STR_ORDERS_DECOUPLE_KEEP_ORDERS                                 :Naložiť a ponechať príkazy
+STR_ORDERS_DECOUPLE_KEEP_ORDERS_NO_LOAD                         :Ponechať príkazy bez nakladania
+STR_ORDERS_DECOUPLE_WAIT_FOR_COUPLE                             :Čakať na spojenie bez nakladania
+STR_ORDERS_DECOUPLE_LOAD_AND_SCHEDULE                           :Naložiť a použiť rozpis
+STR_ORDERS_DECOUPLE_LOAD_AND_WAIT                               :Naložiť a čakať na spojenie
+STR_ORDERS_DECOUPLE_EXECUTE_SCHEDULE                            :Použiť rozpis bez nakladania
+STR_ERROR_NO_SCHEDULE_AVAILABLE                                 :Nie je z čoho vybrať, chýba rozpis
+STR_ORDER_PICK_SCHEDULE_CAPTION                                 :{WHITE}Výber rozpisu
+STR_ORDER_PICK_SCHEDULE_LIST_TOOLTIP                            :{BLACK}Vyberte rozpis, ktorý použije odpojená časť
+STR_ORDERS_COUPLE_VALUE_BUTTON                                  :{BLACK}Spojiť jednotky
+STR_ORDER_COUPLE_SLOT_BUTTON                                    :{BLACK}Slot
+STR_ORDER_COUPLE_SLOT_TOOLTIP                                   :{BLACK}Slot obmedzenia trasy, s vlakom z ktorého sa treba spojiť
+STR_ORDER_COUPLE_STATION_BUTTON                                 :{BLACK}Stanica
+STR_ORDER_COUPLE_STATION_TOOLTIP                                :{BLACK}Vyberte na mape stanicu, na ktorú sa spojenie obmedzí. Ďalším klikom výber zrušíte
+STR_ORDER_COUPLE_MORE_BUTTON                                    :{BLACK}Viac možností
+STR_ORDER_COUPLE_MORE_TOOLTIP                                   :{BLACK}Ďalšie podmienky spojenia: skupina slotov, skupina vozidiel, naloženie, druh nákladu, počet jednotiek a číslo vozidla
+STR_ORDER_COUPLE_OPTIONS_CAPTION                                :{WHITE}Podmienky spojenia
+STR_ORDER_COUPLE_SLOT_GROUP_LABEL                               :{BLACK}Skupina slotov obmedzenia trasy
+STR_ORDER_COUPLE_GROUP_LABEL                                    :{BLACK}Skupina vozidiel
+STR_ORDER_COUPLE_LOAD_LABEL                                     :{BLACK}Naloženie
+STR_ORDER_COUPLE_CARGO_LABEL                                    :{BLACK}Druh nákladu
+STR_ORDER_COUPLE_VALUE_LABEL                                    :{BLACK}Počet jednotiek
+STR_ORDER_COUPLE_ANY_GROUP                                      :Hociktorá skupina slotov
+STR_ORDER_COUPLE_ANY_VEHICLE_GROUP                              :Hociktorá skupina vozidiel
+STR_ORDER_COUPLE_ANY_CARGO                                      :Hociktorý náklad
+STR_ORDER_COUPLE_SLOT_GROUP                                     : v skupine slotov {STRING}
+STR_ORDER_COUPLE_GROUP                                          : zo skupiny {STRING}
+STR_ORDER_COUPLE_LOAD_TOOLTIP                                   :{BLACK}S ktorými vlakmi sa smie spojiť: hocijaké, prázdne alebo plné
+STR_ORDER_COUPLE_CARGO_TOOLTIP                                  :{BLACK}Spojiť len s vlakom, ktorý uvezie vybraný náklad. Ďalším klikom výber zrušíte
+STR_ORDER_COUPLE_VALUE_TOOLTIP                                  :{BLACK}Spojiť len s vlakom s týmto počtom jednotiek (0 = hocijaký)
+STR_ORDER_DECOUPLE_VALUE_TOOLTIP                                :{BLACK}Koľko jednotiek po odpojení zostane v tomto vlaku
+STR_ORDER_COUPLE_USE_WAITING_SCHEDULE                           :Použiť rozpis čakajúceho vlaku
+STR_ORDER_COUPLE_USE_WAITING_SCHEDULE_SUFFIX                    :(a použiť rozpis čakajúceho vlaku)
+STR_ORDER_COUPLE_USE_WAITING_BUTTON                             :{BLACK}Rozpis čakajúceho
+STR_ORDER_COUPLE_USE_WAITING_TOOLTIP                            :{BLACK}Po spojení pokračovať podľa rozpisu čakajúceho vlaku namiesto tohto. Ďalším klikom vypnete
+STR_ORDERS_DECOUPLE_VALUE_BUTTON                                :{BLACK}Odpojiť jednotky
+STR_ORDERS_DECOUPLE_BUTTON                                      :{BLACK}Odpojiť
+STR_ORDERS_DECOUPLE_DROP                                        :Odpojiť
+STR_ORDERS_DECOUPLE_VALUE                                       :Odpojiť jednotky
+STR_ORDERS_DECOUPLE_TOOLTIP                                     :{BLACK}Odpojiť vlak na stanici
+STR_ORDER_COUPLE_VALUE_CAPT                                     :{WHITE}Zadajte, koľko jednotiek musí mať vlak, s ktorým sa spojiť
+STR_ORDER_DECOUPLE_VALUE_CAPT                                   :{WHITE}Zadajte, koľko jednotiek zostane vo vlaku po odpojení
+STR_ORDERS_GO_TO_COUPLE                                         :Ísť sa spojiť
+STR_ORDER_WAIT_FOR_COUPLE                                       :Čakať na spojenie
+STR_ORDER_GO_TO_COUPLE                                          :Spojiť sa v stanici {STRING} s vlakom: {STRING}
+STR_ORDER_GO_TO_COUPLE_CARGO                                    :Spojiť sa v stanici {STRING} s vlakom: {STRING}, ktorý uvezie {STRING}
+STR_ORDER_COUPLE_ANY                                            :hocijaký
+STR_ORDER_COUPLE_EMPTY                                          :prázdny
+STR_ORDER_COUPLE_FULL                                           :plný
+STR_ORDER_COUPLE_ANY_SLOT                                       :Hociktorý slot
+STR_ORDER_COUPLE_SLOT                                           : v slote {STRING}
+STR_ORDER_COUPLE_SLOT_GROUP_TOOLTIP                             :{BLACK}Skupina slotov obmedzenia trasy, v ktorej musí byť druhý vlak
+STR_ORDER_DECOUPLE                                              :(Odpojiť)
+STR_ORDER_DECOUPLE_DETAILS                                      :[Odpojiť a ponechať {COMMA} jedn.] Prvá časť {STRING} Druhá časť {STRING}
+STR_ORDER_DECOUPLE_DETAILS_AUTO                                 :[Odpojiť a ponechať {COMMA}(auto) jedn.] Prvá časť {STRING} Druhá časť {STRING}
+STR_ORDER_COUPLE_UNITS                                          :(s {COMMA} jedn.)
+STR_ORDER_DECOUPLE_KEEP_ORDERS                                  :(Naložiť a ponechať príkazy)
+STR_ORDER_DECOUPLE_KEEP_ORDERS_NO_LOAD                          :(Ponechať príkazy bez nakladania)
+STR_ORDER_DECOUPLE_LOAD_AND_WAIT                                :(Naložiť a čakať na spojenie)
+STR_ORDER_DECOUPLE_WAIT_FOR_COUPLE                              :(Čakať na spojenie bez nakladania)
+STR_ORDER_DECOUPLE_LOAD_AND_SCHEDULE                            :(Naložiť a použiť rozpis {STRING})
+STR_ORDER_DECOUPLE_USE_SCHEDULE                                 :(Použiť rozpis {STRING})
+STR_ORDER_DECOUPLE_KEEP_LATENESS                                :Pri zmene rozpisu zachovať náskok/meškanie
+STR_ORDER_DECOUPLE_KEEP_LATENESS_FIRST                          :(Prvá časť si pri zmene rozpisu nechá náskok/meškanie)
+STR_ORDER_DECOUPLE_KEEP_LATENESS_SECOND                         :(Druhá časť si pri zmene rozpisu nechá náskok/meškanie)
+STR_ORDER_DECOUPLE_SAME_DIR_EXIT                                :Po odchode druhej časti smie odísť tým istým smerom
+STR_ORDER_DECOUPLE_SAME_DIR_FIRST                               :(Prvá časť smie odísť za druhou)
+STR_ORDER_DECOUPLE_SAME_DIR_SECOND                              :(Druhá časť smie odísť za prvou)
+STR_COUPLE_DIAGNOSTIC_BUTTON                                    :{BLACK}Diagnostika
+STR_COUPLE_DIAGNOSTIC_TOOLTIP                                   :{BLACK}Zobraziť aktuálny cieľ spojenia, rezerváciu a dôvody odmietnutia kandidátov
+STR_COUPLE_DIAGNOSTIC_CAPTION                                   :{WHITE}Diagnostika spojenia
+STR_COUPLE_DIAGNOSTIC_TARGET                                    :Aktuálny cieľ: {VEHICLE}
+STR_COUPLE_DIAGNOSTIC_CLAIM_SELF                                :Rezervácia: pre tento vlak
+STR_COUPLE_DIAGNOSTIC_CLAIM_OTHER                               :Rezervácia: pre {VEHICLE}
+STR_COUPLE_DIAGNOSTIC_CLAIM_NONE                                :Rezervácia: žiadna
+STR_COUPLE_DIAGNOSTIC_PATH_UNKNOWN                              :Vhodné vlaky existujú; stav trasy je neznámy
+STR_COUPLE_DIAGNOSTIC_NO_CANDIDATE                              :Nenašiel sa vhodný vlak
+
+STR_COUPLE_DIAGNOSTIC_NOT_WAITING                               :Nečaká na spojenie
+STR_COUPLE_DIAGNOSTIC_CLAIMED                                   :Rezervovaný iným vlakom
+STR_COUPLE_DIAGNOSTIC_CRASHED                                   :Havarovaný
+STR_COUPLE_DIAGNOSTIC_STOPPED                                   :Ručne zastavený
+STR_COUPLE_DIAGNOSTIC_OWNER                                     :Vlastníctvo nedovoľuje spojenie
+STR_COUPLE_DIAGNOSTIC_LOAD                                      :Nesedí podmienka prázdny/plný
+STR_COUPLE_DIAGNOSTIC_CARGO                                     :Nesedí druh nákladu
+STR_COUPLE_DIAGNOSTIC_UNIT_COUNT                                :Nesedí počet jednotiek
+STR_COUPLE_DIAGNOSTIC_SLOT                                      :Nesedí slot
+STR_COUPLE_DIAGNOSTIC_SLOT_GROUP                                :Nesedí skupina slotov
+STR_COUPLE_DIAGNOSTIC_GROUP                                     :Nesedí skupina vozidiel
+STR_COUPLE_DIAGNOSTIC_STATION                                   :Nesedí stanica
+STR_COUPLE_DIAGNOSTIC_PLATFORM                                  :Vlak sa nezmestí na jedno nástupište
+STR_COUPLE_DIAGNOSTIC_ARRANGEMENT                               :Neprešla kontrola súpravy alebo NewGRF
+STR_COUPLE_DIAGNOSTIC_NOT_ACTIVE                                :Vybraný príkaz sa práve nevykonáva; zobrazujú sa len jeho filtre
+STR_ORDERS_DECOUPLE_PREVIEW_TOOLTIP                             :{BLACK}Kliknutím na bielu značku vyberiete miesto rozdelenia, kliknutím na počet ho zadáte ručne. Ctrl+klik obnoví automatické odpojenie. Náklad zostáva vo svojich vozidlách.
+STR_DECOUPLE_DIAGNOSTIC_PLATFORM                                :vlak nie je celý pri jednom nástupišti
+STR_DECOUPLE_DIAGNOSTIC_TOO_SHORT                               :vlak má menej ako dve oddeliteľné jednotky
+STR_DECOUPLE_DIAGNOSTIC_CUT                                     :vybraný rez by rozdelil kĺbovú alebo viachlavú jednotku
+STR_DECOUPLE_DIAGNOSTIC_ARRANGEMENT                             :neprešla kontrola súpravy alebo NewGRF
+STR_DECOUPLE_DIAGNOSTIC_ORDER                                   :príkaz na odpojenie nie je tam, kde ho rozpis čaká
 STR_NEWS_VEHICLE_AUTORENEW_FAILED                               :{WHITE}Autoobnovenie zlyhalo u {VEHICLE}{}{STRING}
 
 STR_NEWS_NEW_VEHICLE_NOW_AVAILABLE                              :{BIG_FONT}{BLACK}Nov{G "ý" "á" "é"} {STRING} dostupn{G 0 "ý" "á" "é"}!
@@ -1020,6 +1184,8 @@ STR_GAME_OPTIONS_TAB_SOUND                                      :Zvuk
 STR_GAME_OPTIONS_TAB_SOUND_TOOLTIP                              :Vyberte nastavenia zvuku a hudby
 STR_GAME_OPTIONS_TAB_SOCIAL                                     :Sociálne
 STR_GAME_OPTIONS_TAB_SOCIAL_TOOLTIP                             :Vyberte nastavenia sociálnej integrácie
+STR_GAME_OPTIONS_TAB_ADVANCED                                   :Pokročilé
+STR_GAME_OPTIONS_TAB_ADVANCED_TOOLTIP                           :Zmeniť pokročilé nastavenia
 
 STR_GAME_OPTIONS_VOLUME                                         :Hlasitosť
 STR_GAME_OPTIONS_SFX_VOLUME                                     :Zvukové efekty
@@ -1078,6 +1244,8 @@ STR_GAME_OPTIONS_CURRENCY_IDR                                   :Indonézska rup
 STR_GAME_OPTIONS_CURRENCY_MYR                                   :Malajzijský ringgit
 STR_GAME_OPTIONS_CURRENCY_LVL                                   :Lotyšské Laty
 STR_GAME_OPTIONS_CURRENCY_PTE                                   :Portugalské Escudo
+STR_GAME_OPTIONS_CURRENCY_UAH                                   :Ukrajinská hrivna
+STR_GAME_OPTIONS_CURRENCY_VND                                   :Vietnamský dong
 
 STR_GAME_OPTIONS_AUTOSAVE_FRAME                                 :Automatické ukladanie
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_TOOLTIP                      :Výber intervalu automatického ukladania
@@ -1110,6 +1278,7 @@ STR_GAME_OPTIONS_VIDEO_VSYNC                                    :VSync
 STR_GAME_OPTIONS_VIDEO_VSYNC_TOOLTIP                            :Zaškrtnite toto políčko, aby ste povolili vertikálnu synchronizáciu. Zmeny budú uplatnené až po reštarte hry. Funguje iba ak je zapnutá hardvérová akcelerácia.
 
 STR_GAME_OPTIONS_VIDEO_DRIVER_INFO                              :Aktuálny ovládač: {STRING}
+STR_GAME_OPTIONS_INTERFACE                                      :Rozhranie
 
 
 STR_GAME_OPTIONS_GUI_SCALE_FRAME                                :Veľkosť rozhrania
@@ -1134,6 +1303,7 @@ STR_GAME_OPTIONS_PARTICIPATE_SURVEY_LINK                        :O prieskume a s
 STR_GAME_OPTIONS_PARTICIPATE_SURVEY_LINK_TOOLTIP                :Otvorí prehliadač s viacero informáciami o automatickom prieskume
 STR_GAME_OPTIONS_PARTICIPATE_SURVEY_PREVIEW                     :Náhľad výsledkov prieskumu
 STR_GAME_OPTIONS_PARTICIPATE_SURVEY_PREVIEW_TOOLTIP             :Zobraziť výsledky prieskumu aktuálnej hry
+STR_GAME_OPTIONS_DISPLAY                                        :Zobrazenie
 
 
 STR_GAME_OPTIONS_REFRESH_RATE                                   :Obnovovacia frekvencia obrazovky
@@ -1154,6 +1324,7 @@ STR_GAME_OPTIONS_BASE_MUSIC_TOOLTIP                             :Výber sady hud
 STR_GAME_OPTIONS_BASE_MUSIC_DESCRIPTION_TOOLTIP                 :Dodatočné informácie o základnej sade hudby
 
 STR_GAME_OPTIONS_ONLINE_CONTENT                                 :Získať Obsah
+STR_GAME_OPTIONS_ONLINE_CONTENT_TOOLTIP                         :Vyhľadať nový a aktualizovaný obsah na stiahnutie
 
 STR_GAME_OPTIONS_SOCIAL_PLUGINS_NONE                            :{LTBLUE}(žiadne nainštalované doplnky na integráciu so sociálnymi platformami)
 
@@ -1348,6 +1519,9 @@ STR_CONFIG_SETTING_INTEREST_RATE_HELPTEXT                       :Úroková sadzb
 
 STR_CONFIG_SETTING_RUNNING_COSTS                                :Prevádzkové náklady: {STRING}
 STR_CONFIG_SETTING_RUNNING_COSTS_HELPTEXT                       :Zvoľte úroveň cien údržby a prevádzky vozidiel a infraštruktúry
+STR_CONFIG_SETTING_RUNNING_COSTS_LOW                            :Nízke
+STR_CONFIG_SETTING_RUNNING_COSTS_MEDIUM                         :Stredné
+STR_CONFIG_SETTING_RUNNING_COSTS_HIGH                           :Vysoké
 ###length 3
 
 STR_CONFIG_SETTING_CONSTRUCTION_SPEED                           :Rýchlosť výstavby: {STRING}
@@ -1370,16 +1544,27 @@ STR_CONFIG_SETTING_SUBSIDY_DURATION_DISABLED                    :Žiadne ponúkn
 
 STR_CONFIG_SETTING_CONSTRUCTION_COSTS                           :Cena stavby: {STRING}
 STR_CONFIG_SETTING_CONSTRUCTION_COSTS_HELPTEXT                  :Zvoľte úroveň cien výstavby a nákupov
+STR_CONFIG_SETTING_CONSTRUCTION_COSTS_LOW                       :Nízke
+STR_CONFIG_SETTING_CONSTRUCTION_COSTS_MEDIUM                    :Stredné
+STR_CONFIG_SETTING_CONSTRUCTION_COSTS_HIGH                      :Vysoké
 ###length 3
 
 STR_CONFIG_SETTING_RECESSIONS                                   :Recesie: {STRING}
 STR_CONFIG_SETTING_RECESSIONS_HELPTEXT                          :Ak je povolené, recesia sa môže periodicky opakovať. Počas recesie je všetká produkcia znatelne nižšia (po skončení recesie sa produkcia vráti na normálnu úroveň)
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE                           :Otáčanie vlakov pri zmene smeru: {STRING}
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_HELPTEXT                  :Vyberte, kde sa vlaky môžu otočiť. „Všade“: kdekoľvek. „Len na konci trate“: v stanici sa neotočia, ak vedie cesta dopredu. „Nikdy“: vlaky sa neotáčajú a podľa potreby cúvajú, bez riadiacej kabíny na konci pomalšie
+
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_ALL                       :Všade
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_END_OF_LINE_ONLY          :Len na konci trate
+STR_CONFIG_SETTING_TRAIN_FLIP_REVERSE_NONE                      :Nikdy
 
 
 ###length 3
 
 STR_CONFIG_SETTING_DISASTERS                                    :Havárie: {STRING}
 STR_CONFIG_SETTING_DISASTERS_HELPTEXT                           :Vypne alebo zapne katastrofy, ktoré môžu občas zablokovať alebo zničiť vozidlá alebo infraštruktúru
+STR_CONFIG_SETTING_RAIN                                         :Náhodný dážď: {STRING}
+STR_CONFIG_SETTING_RAIN_HELPTEXT                                :Občas nechá pršať na celej mape. Dážď svet stmaví a je len na pohľad
 
 STR_CONFIG_SETTING_CITY_APPROVAL                                :Postoj miestnej samosprávy: {STRING}
 STR_CONFIG_SETTING_CITY_APPROVAL_HELPTEXT                       :Zvoľte ako veľmi ovplyvňuje hluk a poškodzovanie prostredia spoločnosťami ich hodnotenie v meste a ich budúce možnosti výstavby v meste
@@ -1519,6 +1704,13 @@ STR_CONFIG_SETTING_PLANE_CRASHES_HELPTEXT                       :Nastav pravdepo
 STR_CONFIG_SETTING_PLANE_CRASHES_NONE                           :Žiadne
 STR_CONFIG_SETTING_PLANE_CRASHES_REDUCED                        :Obmedzené
 STR_CONFIG_SETTING_PLANE_CRASHES_NORMAL                         :Normálny
+STR_CONFIG_SETTING_PLANE_RUNWAY_LENGTH_FACTOR                   :Koeficient dĺžky dráhy podľa rýchlosti: {STRING}
+STR_CONFIG_SETTING_PLANE_RUNWAY_LENGTH_FACTOR_HELPTEXT          :Lietadlá s pevnými krídlami potrebujú na vzlet a pristátie dráhu aspoň (max. rýchlosť × koeficient × veľkosť lietadla) políčok, koeficient je v 1/1000 políčka na jednotku rýchlosti. 0 obmedzenie vypne
+
+STR_CONFIG_SETTING_PLANE_RUNWAY_SMALL_FACTOR                    :Koeficient dráhy pre malé lietadlá: {STRING}
+STR_CONFIG_SETTING_PLANE_RUNWAY_SMALL_FACTOR_HELPTEXT           :Percento potrebnej dĺžky dráhy pre vrtuľové lietadlá (nie vrtuľníky)
+STR_CONFIG_SETTING_PLANE_RUNWAY_LARGE_FACTOR                    :Koeficient dráhy pre veľké lietadlá: {STRING}
+STR_CONFIG_SETTING_PLANE_RUNWAY_LARGE_FACTOR_HELPTEXT           :Percento potrebnej dĺžky dráhy pre rýchle (prúdové) lietadlá
 
 STR_CONFIG_SETTING_CROSSING_WITH_COMPETITOR                     :Povoliť výstavbu križovatiek na cestách či koľajniciach vlastnených protihráčom: {STRING}
 STR_CONFIG_SETTING_CROSSING_WITH_COMPETITOR_HELPTEXT            :Povoliť výstavbu  križovatiek na cestách či koľajniciach vlastnených protihráčom
@@ -1537,9 +1729,17 @@ STR_CONFIG_SETTING_COMPANY_STARTING_COLOUR_HELPTEXT             :Zvoľte začiat
 
 STR_CONFIG_SETTING_COMPANY_STARTING_COLOUR_SECONDARY            :Počiatočná sekundárna farba spoločnosti: {STRING}
 STR_CONFIG_SETTING_COMPANY_STARTING_COLOUR_SECONDARY_HELPTEXT   :Zvoľte počiatočnú sekundárnu farbu spoločnosti, pokiaľ používate NewGRF, ktorý to umožňuje
+STR_CONFIG_SETTING_DEFAULT_AIR_TYPE                             :Predvolený typ letiska (po novej hre/nahratí): {STRING}
+STR_CONFIG_SETTING_DEFAULT_AIR_TYPE_HELPTEXT                    :Typ letiska vybraný po spustení alebo nahratí hry: prvý dostupný je najstarší, posledný dostupný najnovší, najpoužívanejší ten, ktorého je teraz najviac
 
 STR_CONFIG_SETTING_NEVER_EXPIRE_AIRPORTS                        :Letiská nikdy neexiprujú: {STRING}
 STR_CONFIG_SETTING_NEVER_EXPIRE_AIRPORTS_HELPTEXT               :Povoluje zachovať vsetky typy letísk navzdy.
+STR_CONFIG_SETTING_ALLOW_CUSTOMIZED_AIRPORTS                    :Povoliť stavbu vlastných letísk: {STRING}
+STR_CONFIG_SETTING_ALLOW_CUSTOMIZED_AIRPORTS_HELPTEXT           :Každý hráč si môže postaviť vlastné letisko.
+STR_CONFIG_SETTING_AIR_ROTATION_STEP_TICKS                      :Zdržanie otáčania lietadla pri rolovaní: {STRING}
+STR_CONFIG_SETTING_AIR_ROTATION_STEP_TICKS_HELPTEXT             :Koľko tikov lietadlo čaká medzi otočeniami o 45 stupňov pri rolovaní. Menej = plynulejšie, viac = rozvážnejšie
+STR_CONFIG_SETTING_AIR_PUSHBACK                                 :Vytláčanie lietadiel zo stojísk: {STRING}
+STR_CONFIG_SETTING_AIR_PUSHBACK_HELPTEXT                        :Lietadlá vycúvajú zo stojiska a otočia sa na rolovacej dráhe namiesto otáčania na mieste
 
 STR_CONFIG_SETTING_WARN_LOST_VEHICLE                            :Varovať ak je vozidlo stratené: {STRING}
 STR_CONFIG_SETTING_WARN_LOST_VEHICLE_HELPTEXT                   :Prepne správy o "stratení vozidla" ktoré nevie nájsť cestu do cieľovej zastávky.
@@ -1555,6 +1755,8 @@ STR_CONFIG_SETTING_WARN_INCOME_LESS                             :Varovať ak je 
 ###length 2
 STR_CONFIG_SETTING_WARN_INCOME_LESS_HELPTEXT                    :Ak je zapnuté, zobrazí sa správa ak vozidlo nevykázalo žiaden zisk za predošlý kalendárny rok.
 STR_CONFIG_SETTING_WARN_INCOME_LESS_HELPTEXT_PERIOD             :Ak je zapnuté, zobrazí sa správa ak vozidlo nevykázalo žiaden zisk za predošlé obdobie.
+STR_CONFIG_SETTING_WARN_OLD_VEHICLE                             :Upozorniť na starnúce vozidlo: {STRING}
+STR_CONFIG_SETTING_WARN_OLD_VEHICLE_HELPTEXT                    :Ak je zapnuté, príde správa, keď vozidlo starne
 
 
 STR_CONFIG_SETTING_NEVER_EXPIRE_VEHICLES                        :Nikdy neprestať s výrobou starých vozidiel: {STRING}
@@ -1578,6 +1780,10 @@ STR_CONFIG_SETTING_TOWN_CARGO_SCALE_HELPTEXT                    :Zvýšenie prod
 STR_CONFIG_SETTING_INDUSTRY_CARGO_SCALE                         :Škála produkcie tovaru priemyslom: {STRING}
 STR_CONFIG_SETTING_INDUSTRY_CARGO_SCALE_HELPTEXT                :Škála produkcie tovaru priemyslom o toľkoto percent
 STR_CONFIG_SETTING_CARGO_SCALE_VALUE                            :{NUM}%
+STR_CONFIG_SETTING_CARGO_AGING_RATE                             :Rýchlosť starnutia nákladu: {STRING}
+STR_CONFIG_SETTING_CARGO_AGING_RATE_HELPTEXT                    :Ako rýchlo klesá cena naloženého nákladu s časom
+
+STR_CONFIG_SETTING_CARGO_AGING_RATE_ZERO                        :Bez straty
 
 ###setting-zero-is-special
 
@@ -1649,6 +1855,13 @@ STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_VERY_SMOOTH             :Veľmi rovný
 STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_SMOOTH                  :Rovný
 STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_ROUGH                   :Členitý
 STR_CONFIG_SETTING_ROUGHNESS_OF_TERRAIN_VERY_ROUGH              :Veľmi členitý
+STR_CONFIG_SETTING_AVERAGE_HEIGHT                               :Priemerná výška: {STRING}
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_HELPTEXT                      :Priemerná výška terénu. „Automaticky“ sa riadi podnebím: nížiny pre subtrópy, normálna pre mierne pásmo a svet hračiek, náhorné plošiny pre subarktídu.
+
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_AUTO                          :Automaticky
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_LOWLANDS                      :Nížiny
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_NORMAL                        :Normálna
+STR_CONFIG_SETTING_AVERAGE_HEIGHT_PLATEAUS                      :Náhorné plošiny
 
 ###length 4
 
@@ -1717,6 +1930,8 @@ STR_CONFIG_SETTING_SCROLLMODE_LMB                               :Pohyb mapy s ľ
 
 STR_CONFIG_SETTING_SMOOTH_SCROLLING                             :Plynulé posúvanie pohľadu: {STRING}
 STR_CONFIG_SETTING_SMOOTH_SCROLLING_HELPTEXT                    :Nastaví ako bude reagovať posúvanie na špecifickú pozíciu po kliknutí na minimapu, alebo po zadaní príkazu na presun na zadaný objekt. Ak je zapnuté, pohľad sa presúva plynulo. Ak je vypnuté, pohľad skočí priamo na zadané miesto/objekt.
+STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT                  :Klasické vyberanie z ponúk na paneli: {STRING}
+STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT_HELPTEXT         :Ak je vypnuté, ponuka zostane otvorená, kým nevyberiete. Ak je zapnuté, položka sa vyberie pustením tlačidla myši.
 
 
 STR_CONFIG_SETTING_MEASURE_TOOLTIP                              :Zobraziť údaje o rozmeroch pri výstavbe: {STRING}
@@ -1807,6 +2022,12 @@ STR_CONFIG_SETTING_TIMETABLE_SHOW_ARRIVAL_DEPARTURE_HELPTEXT    :Zobrazí predpo
 
 STR_CONFIG_SETTING_QUICKGOTO                                    :Rýchla tvorba cestovného poriadku vozidla: {STRING}
 STR_CONFIG_SETTING_QUICKGOTO_HELPTEXT                           :Prednastaviť "Choď do" kurzor pri otvorení okna s príkazmi
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE                       :Predvolený typ trate, cesty a električky (po novej hre/nahratí): {STRING}
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_HELPTEXT              :Typ trate, cesty a električky vybraný po spustení alebo nahratí hry: prvý dostupný je najstarší, posledný dostupný najnovší, najpoužívanejší ten, ktorého je teraz najviac
+
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_FIRST                 :Prvý dostupný
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_LAST                  :Posledný dostupný
+STR_CONFIG_SETTING_DEFAULT_RAIL_ROAD_TYPE_MOST_USED             :Najpoužívanejší
 
 ###length 3
 
@@ -1824,6 +2045,15 @@ STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_HELPTEXT            :Limit rýchlost
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_VAL                 :{NUM}% normálnej hernej rýchlosti
 ###setting-zero-is-special
 STR_CONFIG_SETTING_FAST_FORWARD_SPEED_LIMIT_ZERO                :Bez limitu (tak rýchlo, ako to umožní počítač)
+STR_CONFIG_SETTING_INVITE_CODE_KEEPALIVE_INTERVAL               :Interval kontroly kódu pozvánky: {STRING}
+STR_CONFIG_SETTING_INVITE_CODE_KEEPALIVE_INTERVAL_HELPTEXT      :Ako často server overí, že koordinátor hry stále pozná jeho kód pozvánky. Ak chýba, server sa hneď znova pripojí a zaregistruje. Menšia hodnota zistí výpadok skôr, za cenu trochu väčšej prevádzky
+STR_CONFIG_SETTING_INVITE_CODE_KEEPALIVE_INTERVAL_VAL           :{COMMA} minút{P a y ""}
+
+STR_CONFIG_SETTING_INVITE_CODE_KEEPALIVE_INTERVAL_ZERO          :Vypnuté (registrácia sa neoveruje)
+
+STR_CONFIG_SETTING_MAX_CONCURRENT_CONTENT_DOWNLOADS             :Súbežné sťahovania obsahu: {STRING}
+STR_CONFIG_SETTING_MAX_CONCURRENT_CONTENT_DOWNLOADS_HELPTEXT    :Koľko súborov sa sťahuje naraz. Viac ich môže stiahnuť rýchlejšie, ale viac zaťaží server s obsahom
+STR_CONFIG_SETTING_MAX_CONCURRENT_CONTENT_DOWNLOADS_VAL         :{COMMA} súbor{P "" y ov} naraz
 
 STR_CONFIG_SETTING_SOUND_TICKER                                 :Oznamovač správ: {STRING}
 STR_CONFIG_SETTING_SOUND_TICKER_HELPTEXT                        :Prehrať zvuk pri zhrnutých správach
@@ -1898,6 +2128,8 @@ STR_CONFIG_SETTING_SERVINT_AIRCRAFT                             :Predvolený int
 STR_CONFIG_SETTING_SERVINT_AIRCRAFT_HELPTEXT                    :Nastav predvolený interval pre nové lietadlá. Ak nie je nastavený podrobnejší interval.
 STR_CONFIG_SETTING_SERVINT_SHIPS                                :Predvolený interval servisu pre lode: {STRING}
 STR_CONFIG_SETTING_SERVINT_SHIPS_HELPTEXT                       :Nastav predvolený interval pre nové lode. Ak nie je nastavený podrobnejší interval.
+STR_CONFIG_SETTING_SERVINT_VALUE_DAYS                           :{COMMA}{NBSP}{P deň dni dní}
+STR_CONFIG_SETTING_SERVINT_VALUE_MINUTES                        :{COMMA}{NBSP}minút{P a y ""}
 ###length 3
 
 ###setting-zero-is-special
@@ -1911,6 +2143,8 @@ STR_CONFIG_SETTING_STATION_LENGTH_LOADING_PENALTY_HELPTEXT      :Keď je táto m
 
 STR_CONFIG_SETTING_WAGONSPEEDLIMITS                             :Obmedzenie rýchlosti pre vagóny: {STRING}
 STR_CONFIG_SETTING_WAGONSPEEDLIMITS_HELPTEXT                    :Ak je zapnuté, použijú sa tiež rýchlostné obmedzenia pre vagóny na obmedzenie celkovej rýchlosti vlakov.
+STR_CONFIG_SETTING_AIRCRAFT_RANGE                               :Obmedziť dolet lietadiel: {STRING}
+STR_CONFIG_SETTING_AIRCRAFT_RANGE_HELPTEXT                      :Ak je zapnuté, NewGRF môžu obmedziť dolet lietadiel
 
 
 STR_CONFIG_SETTING_DISABLE_ELRAILS                              :Zakázať elektrifikovanú železnicu: {STRING}
@@ -1981,6 +2215,7 @@ STR_CONFIG_SETTING_ENDING_YEAR_ZERO                             :Nikdy
 STR_CONFIG_SETTING_ECONOMY_TYPE                                 :Typ ekonomiky: {STRING}
 ###length 2
 STR_CONFIG_SETTING_ECONOMY_TYPE_HELPTEXT                        :Plynulá ekonomika robí zmeny v produkcii častejšie a v menších krokoch. Zamrznutá ekonomika neumožňuje zmeny v produkcii, ani zatváranie priemyslu. Toto nastavenie nemusí ovplyvňovať priemysel z NewGRF
+STR_CONFIG_SETTING_ECONOMY_TYPE_HELPTEXT_PERIOD                 :Pri plynulej ekonomike sa produkcia mení častejšie a po menších krokoch. Zmrazená ekonomika zmeny produkcie a zatváranie podnikov zastaví. Ak typy priemyslu dodáva NewGRF, nemusí to mať účinok.{}{}Aj pri zmrazenej ekonomike sa produkcia za minútu môže zdanlivo meniť, lebo vzniká v intervaloch, ktoré nesedia presne na minúty
 
 ###length 3
 STR_CONFIG_SETTING_ECONOMY_TYPE_ORIGINAL                        :Originálna
@@ -2027,6 +2262,10 @@ STR_CONFIG_SETTING_ALLOW_TOWN_LEVEL_CROSSINGS_HELPTEXT          :Povolením nast
 
 STR_CONFIG_SETTING_NOISE_LEVEL                                  :Obmedziť plánovanie letiska na základe úrovne hluku: {STRING}
 STR_CONFIG_SETTING_NOISE_LEVEL_HELPTEXT                         :Povolí mestám zakázať výstavbu letiska na základe ich maximálnej povolenej úrovne hluku, ktorá závisí na počte obyvateľov, veľkosti letiska a vzdialenosti od mesta. Ak ej toto nastavenie vypnuté, mestá dovoľujú maximálne 2 letiská, pokiaľ vzťah s mestom nieje nastavený na "Zhovievavý"
+STR_CONFIG_SETTING_CUSTOM_AIRPORT_NOISE_DIVISOR                 :Násobič hluku vlastných letísk: {STRING}
+STR_CONFIG_SETTING_CUSTOM_AIRPORT_NOISE_DIVISOR_HELPTEXT        :Zlomok, ktorým sa násobí hluk vlastných letísk. Menší zlomok hluk zníži, takže v mestách s obmedzením hluku sa zmestí väčšie letisko. 1/1 nič nemení
+
+STR_CONFIG_SETTING_CUSTOM_AIRPORT_NOISE_DIVISOR_1               :1/1 (bez zmeny)
 
 STR_CONFIG_SETTING_TOWN_FOUNDING                                :Zakladanie nových miest počas hry: {STRING}
 STR_CONFIG_SETTING_TOWN_FOUNDING_HELPTEXT                       :Povolením nastavenia umožní hráčom zakladať nové mestá na mape.
@@ -2034,6 +2273,12 @@ STR_CONFIG_SETTING_TOWN_FOUNDING_HELPTEXT                       :Povolením nast
 STR_CONFIG_SETTING_TOWN_FOUNDING_FORBIDDEN                      :zakázané
 STR_CONFIG_SETTING_TOWN_FOUNDING_ALLOWED                        :povolené
 STR_CONFIG_SETTING_TOWN_FOUNDING_ALLOWED_CUSTOM_LAYOUT          :povolené, vlastné rozloženie mesta
+STR_CONFIG_SETTING_HOUSE_PLACER                                 :Stavba jednotlivých domov: {STRING}
+STR_CONFIG_SETTING_HOUSE_PLACER_HELPTEXT                        :Hráči môžu ručne umiestňovať mestské domy
+
+STR_CONFIG_SETTING_HOUSE_PLACER_FORBIDDEN                       :Zakázané
+STR_CONFIG_SETTING_HOUSE_PLACER_ALLOWED                         :Povolené
+STR_CONFIG_SETTING_HOUSE_PLACER_FULLY_CONSTRUCTED               :Povolené, hneď dostavané
 
 ###length 3
 
@@ -2101,6 +2346,8 @@ STR_CONFIG_SETTING_LARGER_TOWNS_VALUE                           :1 z {COMMA}
 STR_CONFIG_SETTING_LARGER_TOWNS_DISABLED                        :žiadne
 STR_CONFIG_SETTING_CITY_SIZE_MULTIPLIER                         :Násobok počiatočnej veľkosti mesta: {STRING}
 STR_CONFIG_SETTING_CITY_SIZE_MULTIPLIER_HELPTEXT                :Priemerná veľkosť veľkomiest v porovnaní k mestám na začiatku hry.
+STR_CONFIG_SETTING_TOWN_MIN_DISTANCE                            :Najmenšia vzdialenosť medzi mestami: {STRING}
+STR_CONFIG_SETTING_TOWN_MIN_DISTANCE_HELPTEXT                   :Najmenšia vzdialenosť miest v políčkach pri tvorbe mapy a náhodnom zakladaní
 
 STR_CONFIG_SETTING_LINKGRAPH_RECALC_INTERVAL                    :Aktualizovať spojovací graf každých {STRING}
 STR_CONFIG_SETTING_LINKGRAPH_RECALC_INTERVAL_HELPTEXT           :Čas medzi po sebe idúcimi prepočítavaniami spojovacieho grafu. Každé prepočítanie vypočíta trasu pre jednu komponentu grafu. To znamená, že hodnota X tohoto nastavenia neobnoví celý graf, len niektoré jeho časti. Čím menšia táto hodnota, tým viac procesorového času je potreba na jeho vypočítanie. Čím je hodnota vyššia, tým dlhšie bude trvať začiatok distrubúcie tovaru na nových trasách
@@ -2175,6 +2422,7 @@ STR_CONFIG_SETTING_LOCALISATION_UNITS_HEIGHT_HELPTEXT           :Vždy, keď sa 
 STR_CONFIG_SETTING_LOCALISATION_UNITS_HEIGHT_IMPERIAL           :Imperialne (ft)
 STR_CONFIG_SETTING_LOCALISATION_UNITS_HEIGHT_METRIC             :Metrické (m)
 STR_CONFIG_SETTING_LOCALISATION_UNITS_HEIGHT_SI                 :SI (m)
+STR_CONFIG_SETTING_LOCALISATION_UNITS_HEIGHT_GAMEUNITS          :Herné jednotky (úrovne)
 
 STR_CONFIG_SETTING_LOCALISATION                                 :Lokalizácia
 STR_CONFIG_SETTING_GRAPHICS                                     :Grafika
@@ -2288,6 +2536,7 @@ STR_HELP_WINDOW_README                                          :{BLACK}Čítajm
 STR_HELP_WINDOW_CHANGELOG                                       :{BLACK}Log zmien
 STR_HELP_WINDOW_KNOWN_BUGS                                      :{BLACK}Známe chyby
 STR_HELP_WINDOW_LICENSE                                         :{BLACK}Licencia
+STR_HELP_WINDOW_FONTS                                           :{BLACK}Písma
 STR_HELP_WINDOW_MAIN_WEBSITE                                    :{BLACK}OpenTTD
 STR_HELP_WINDOW_MANUAL_WIKI                                     :{BLACK}Manuál / Wiki
 STR_HELP_WINDOW_BUGTRACKER                                      :{BLACK}Nahlásiť chybu
@@ -2306,6 +2555,10 @@ STR_CHEAT_CHANGE_DATE                                           :{LTBLUE}Zmeniť
 STR_CHEAT_CHANGE_DATE_QUERY_CAPT                                :{WHITE}Zmeniť súčasný rok
 STR_CHEAT_SETUP_PROD                                            :{LTBLUE}Povoliť zmenu objemu výroby: {ORANGE}{STRING}
 STR_CHEAT_STATION_RATING                                        :{LTBLUE}Nastaviť hodnotenie staníc na 100%: {ORANGE}{STRING}
+STR_CHEAT_RAIN                                                  :{LTBLUE}Počasie: {ORANGE}{STRING}
+STR_CHEAT_RAIN_AUTO                                             :Automaticky
+STR_CHEAT_RAIN_RAINING                                          :Stále prší
+STR_CHEAT_RAIN_SUNNY                                            :Stále jasno
 
 # Livery window
 STR_LIVERY_CAPTION                                              :{WHITE}{COMPANY} - Farebná schéma
@@ -2376,6 +2629,7 @@ STR_FACE_SAVE_TOOLTIP                                           :{BLACK}Uložiť
 STR_FACE_SAVE_DONE                                              :{WHITE}Táto tvár bude uložená ako obľúbená do konfiguračného súboru OpenTTD
 STR_FACE_YES                                                    :áno
 STR_FACE_NO                                                     :nie
+STR_FACE_STYLE                                                  :Štýl:
 STR_FACE_HAIR                                                   :Vlasy:
 STR_FACE_EYEBROWS                                               :Obočie:
 STR_FACE_EYECOLOUR                                              :Farba očí:
@@ -2517,6 +2771,7 @@ STR_NETWORK_CLIENT_LIST_PLAYER_NAME_QUERY_CAPTION               :Meno vašeho hr
 STR_NETWORK_CLIENT_LIST_ADMIN_CLIENT_TOOLTIP                    :{BLACK}Administrátorské činnosti, ktoré môžete vykonačť pre tohoto klienta
 STR_NETWORK_CLIENT_LIST_ADMIN_COMPANY_TOOLTIP                   :{BLACK}Administrátorské činnosti, ktoré pre túto spoločnosť môžete vykonať
 STR_NETWORK_CLIENT_LIST_JOIN_TOOLTIP                            :{BLACK}Pripojiť sa k tejto spoločnosti
+STR_NETWORK_CLIENT_LIST_COMPANY_AUTHORIZE_TOOLTIP               :{BLACK}Povoliť tomuto hráčovi pripojiť sa k vašej spoločnosti
 STR_NETWORK_CLIENT_LIST_CHAT_CLIENT_TOOLTIP                     :{BLACK}Poslať správu tomuto hráčovi
 STR_NETWORK_CLIENT_LIST_CHAT_COMPANY_TOOLTIP                    :{BLACK}Poslať správu všetkým hráčom tejto spoločnosti
 STR_NETWORK_CLIENT_LIST_CHAT_SPECTATOR_TOOLTIP                  :{BLACK}Poslať správu všetkým pozorovateľom
@@ -2620,6 +2875,7 @@ STR_NETWORK_ERROR_CLIENT_WRONG_REVISION                         :chybná verzia 
 STR_NETWORK_ERROR_CLIENT_NAME_IN_USE                            :meno sa už používa
 STR_NETWORK_ERROR_CLIENT_WRONG_PASSWORD                         :nesprávne heslo
 STR_NETWORK_ERROR_CLIENT_NOT_ON_ALLOW_LIST                      :nie je na zozname povolených
+STR_NETWORK_ERROR_CLIENT_NO_AUTHENTICATION_METHOD_AVAILABLE     :nie je dostupný žiadny z požadovaných spôsobov overenia
 STR_NETWORK_ERROR_CLIENT_COMPANY_MISMATCH                       :zlá spoločnosť-id in DoCommand
 STR_NETWORK_ERROR_CLIENT_KICKED                                 :vyhodený zo servera
 STR_NETWORK_ERROR_CLIENT_CHEATER                                :sa pokúšal cheatovať
@@ -2651,6 +2907,7 @@ STR_NETWORK_SERVER_MESSAGE_GAME_REASON_LINK_GRAPH               :čaká sa na ak
 STR_NETWORK_MESSAGE_CLIENT_LEAVING                              :odchádza
 STR_NETWORK_MESSAGE_CLIENT_JOINED                               :*** {STRING} vstúpil do hry
 STR_NETWORK_MESSAGE_CLIENT_JOINED_ID                            :*** {STRING} vstúpil do hry (klient č. {NUM})
+STR_NETWORK_MESSAGE_CLIENT_COMPANY_JOIN                         :*** {STRING} sa pridal do spoločnosti {STRING}
 STR_NETWORK_MESSAGE_CLIENT_COMPANY_SPECTATE                     :*** {STRING} sa pripojil k pozorovateľom
 STR_NETWORK_MESSAGE_CLIENT_COMPANY_NEW                          :*** {STRING} založil novú spoločnosť (#{NUM})
 STR_NETWORK_MESSAGE_CLIENT_LEFT                                 :*** {STRING} opustil hru ({STRING})
@@ -2821,6 +3078,38 @@ STR_RAIL_NAME_MAGLEV                                            :Magnetická dr�
 # Rail depot construction window
 STR_BUILD_DEPOT_TRAIN_ORIENTATION_CAPTION                       :{WHITE}Orientácia depa
 STR_BUILD_DEPOT_TRAIN_ORIENTATION_TOOLTIP                       :{BLACK}Vybrať orientáciu vlakového depa
+STR_BUILD_HELIPORT_CAPTION                                      :{WHITE}Orientácia heliportu
+STR_BUILD_AIRPORT_INFRA_NO_CATCH_CAPTION                        :{WHITE}Stavby bez pokrytia nákladu
+STR_BUILD_AIRPORT_INFRA_WITH_CATCH_CAPTION                      :{WHITE}Stavby s pokrytím nákladu
+STR_BUILD_AIRPORT_INFRA_TOOLTIP                                 :{BLACK}Vyberte orientáciu tohto políčka
+STR_BUILD_AIRPORT_INFRA_UNAVAILABLE_DIRECTION                   :{BLACK}Táto grafika v tomto smere nie je
+STR_ERROR_AIRPORT_NEWGRF_SINGLE_TILE                            :{WHITE}Grafiku z NewGRF možno klásť len po jednom políčku
+STR_BUILD_HANGAR_CAPTION                                        :{WHITE}Orientácia hangáru
+STR_BUILD_HELIPORT_ORIENTATION_TOOLTIP                          :{BLACK}Vybrať orientáciu heliportu
+STR_BUILD_HANGAR_ORIENTATION_TOOLTIP                            :{BLACK}Vybrať orientáciu hangáru
+STR_SELECT_GFX_AIRPORT_TRACKS_CAPTION                           :{WHITE}Výber grafiky rolovacích dráh
+STR_SELECT_GFX_AIRPORT_TRACKS_TOOLTIP                           :{BLACK}Vyberte grafiku rolovacích dráh a kliknite na ich políčka.
+STR_SELECT_GFX_AIRPORT_TRACKS_DETECT                            :{BLACK}Automaticky
+STR_SELECT_GFX_AIRPORT_TRACKS_DEFAULT                           :{BLACK}Predvolená
+STR_SELECT_AIRPORT_TILE_GFX_DEFAULT                             :{BLACK}Vstavaná grafika
+STR_AIRPORT_TILE_CLASS_BUILTIN                                  :Vstavaná grafika
+STR_AIRPORT_TILE_CLASS_NEWGRF                                   :Letiská z NewGRF
+STR_PICKER_AIRPORT_TILE_CLASS_TOOLTIP                           :{BLACK}Vyberte zdroj grafiky
+STR_PICKER_AIRPORT_TILE_TYPE_TOOLTIP                            :{BLACK}Vyberte grafiku na stavbu
+STR_PICKER_AIRPORT_TILE_COLLECTION_TOOLTIP                      :{BLACK}Vyberte uloženú kolekciu grafík
+STR_PICKER_AIRPORT_TILE_RANDOM_TOOLTIP                          :{BLACK}Náhodná grafika
+STR_AIRPORT_TILE_BUILDING_1                                     :Budova 1
+STR_AIRPORT_TILE_BUILDING_2                                     :Budova 2
+STR_AIRPORT_TILE_BUILDING_3                                     :Budova 3
+STR_AIRPORT_TILE_BUILDING_FLAT                                  :Plochá budova
+STR_AIRPORT_TILE_BUILDING_TERMINAL                              :Terminál
+STR_AIRPORT_TILE_FLAG                                           :Vlajka
+STR_AIRPORT_TILE_TRANSMITTER                                    :Vysielač
+STR_AIRPORT_TILE_TOWER                                          :Veža
+STR_AIRPORT_TILE_RADAR                                          :Radar
+STR_AIRPORT_TILE_PIER                                           :Mólo
+STR_AIRPORT_TILE_EMPTY                                          :Prázdne
+STR_AIRPORT_TILE_NEWGRF_DEFAULT                                 :Prvky z NewGRF
 
 # Rail waypoint construction window
 STR_WAYPOINT_CAPTION                                            :{WHITE}Smerový bod
@@ -2833,20 +3122,82 @@ STR_STATION_BUILD_NUMBER_OF_TRACKS                              :{BLACK}Počet k
 STR_STATION_BUILD_NUMBER_OF_TRACKS_TOOLTIP                      :{BLACK}Počet koľají železničnej stanice
 STR_STATION_BUILD_PLATFORM_LENGTH                               :{BLACK}Dĺžka nástupišťa
 STR_STATION_BUILD_PLATFORM_LENGTH_TOOLTIP                       :{BLACK}Dĺžka železničnej stanice
+STR_STATION_BUILD_DIAGONAL                                      :{BLACK}Šikmá koľaj
+STR_STATION_BUILD_DIAGONAL_TOOLTIP                              :{BLACK}Ťahajte pozdĺž existujúcej vodorovnej alebo zvislej koľaje. Pri odstraňovaní vyberte Šikmá koľaj na zrušenie jednej koľaje nástupišťa, alebo bežnú orientáciu na výber oblasti. S Ctrl sa odstránia aj vybrané koľaje nástupíšť.
 STR_STATION_BUILD_DRAG_DROP                                     :{BLACK}Automaticky
 STR_STATION_BUILD_DRAG_DROP_TOOLTIP                             :{BLACK}Automaticky postaviť stanicu podľa označeného bloku terénu
 
 STR_PICKER_MODE_ALL                                             :Všetko
+STR_PICKER_MODE_ALL_TOOLTIP                                     :Zobraziť/skryť položky zo všetkých tried
 STR_PICKER_MODE_USED                                            :Použité
+STR_PICKER_MODE_USED_TOOLTIP                                    :Zobraziť len postavené položky
 STR_PICKER_MODE_SAVED                                           :Uložené.
+STR_PICKER_MODE_SAVED_TOOLTIP                                   :Zobraziť len uložené položky
+
+STR_PICKER_PREVIEW_SHRINK_TOOLTIP                               :Zmenšiť výšku náhľadov. Ctrl+klik zmenší na minimum
+
+STR_PICKER_PREVIEW_EXPAND_TOOLTIP                               :Zväčšiť výšku náhľadov. Ctrl+klik zväčší na maximum
+
+STR_PICKER_DEFAULT_COLLECTION                                   :Predvolená kolekcia
+STR_PICKER_SELECT_COLLECTION_TOOLTIP                            :Vyberte kolekciu
+STR_PICKER_COLLECTION_ADD                                       :Pridať
+STR_PICKER_COLLECTION_ADD_TOOLTIP                               :Vytvoriť novú kolekciu
+STR_PICKER_COLLECTION_RENAME                                    :Premenovať
+STR_PICKER_COLLECTION_RENAME_TOOLTIP                            :Premenovať kolekciu
+STR_PICKER_COLLECTION_DELETE                                    :Zmazať
+STR_PICKER_COLLECTION_DELETE_TOOLTIP                            :Zmazať kolekciu
+
+STR_PICKER_COLLECTION_RENAME_QUERY                              :Premenovať kolekciu
+STR_PICKER_COLLECTION_DELETE_QUERY                              :Zmazať kolekciu
+STR_PICKER_COLLECTION_DELETE_QUERY_TEXT                         :{YELLOW}Naozaj chcete zmazať túto kolekciu?
+STR_PICKER_COLLECTION_DELETE_QUERY_DISABLED_TEXT                :{YELLOW}Naozaj chcete zmazať túto kolekciu? Sú v nej položky z vypnutých NewGRF!
+
+STR_PICKER_STATION_CLASS_TOOLTIP                                :Vyberte triedu staníc. Ctrl+klik ju pridá alebo odoberie z uložených
+STR_PICKER_STATION_TYPE_TOOLTIP                                 :Vyberte typ stanice na stavbu. Ctrl+klik ho pridá alebo odoberie z uložených
+STR_PICKER_STATION_COLLECTION_TOOLTIP                           :Vyberte kolekciu staníc
+STR_PICKER_WAYPOINT_CLASS_TOOLTIP                               :Vyberte triedu smerových bodov. Ctrl+klik ju pridá alebo odoberie z uložených
+STR_PICKER_WAYPOINT_TYPE_TOOLTIP                                :Vyberte smerový bod na stavbu. Ctrl+klik ho pridá alebo odoberie z uložených
+STR_PICKER_WAYPOINT_COLLECTION_TOOLTIP                          :Vyberte kolekciu smerových bodov
+STR_PICKER_ROADSTOP_BUS_CLASS_TOOLTIP                           :Vyberte triedu autobusových zastávok. Ctrl+klik ju pridá alebo odoberie z uložených
+STR_PICKER_ROADSTOP_BUS_TYPE_TOOLTIP                            :Vyberte typ autobusovej zastávky. Ctrl+klik ho pridá alebo odoberie z uložených
+STR_PICKER_ROADSTOP_BUS_COLLECTION_TOOLTIP                      :Vyberte kolekciu autobusových zastávok
+STR_PICKER_ROADSTOP_TRUCK_CLASS_TOOLTIP                         :Vyberte triedu vykládok. Ctrl+klik ju pridá alebo odoberie z uložených
+STR_PICKER_ROADSTOP_TRUCK_TYPE_TOOLTIP                          :Vyberte typ vykládky. Ctrl+klik ho pridá alebo odoberie z uložených
+STR_PICKER_ROADSTOP_TRUCK_COLLECTION_TOOLTIP                    :Vyberte kolekciu vykládok
+STR_PICKER_OBJECT_CLASS_TOOLTIP                                 :Vyberte triedu objektov. Ctrl+klik ju pridá alebo odoberie z uložených
+STR_PICKER_OBJECT_TYPE_TOOLTIP                                  :Vyberte typ objektu. Ctrl+klik ho pridá alebo odoberie z uložených. Ctrl+klik+ťah vyberie oblasť šikmo. So Shift len odhad ceny
+STR_PICKER_OBJECT_COLLECTION_TOOLTIP                            :Vyberte kolekciu objektov
 
 
 
 
 STR_PICKER_HOUSE_CLASS_TOOLTIP                                  :Zvoľ veľkosť zóny mesta na zobrazenie
+STR_PICKER_HOUSE_TYPE_TOOLTIP                                   :Vyberte typ domu. Ctrl+klik ho pridá alebo odoberie z uložených
+STR_PICKER_HOUSE_COLLECTION_TOOLTIP                             :Vyberte kolekciu domov
+
+STR_HOUSE_PICKER_CAPTION                                        :Výber domu
+STR_HOUSE_PICKER_NAME                                           :{BLACK}Názov: {GOLD}{STRING}
+STR_HOUSE_PICKER_POPULATION                                     :{BLACK}Obyvatelia: {GOLD}{NUM}
+STR_HOUSE_PICKER_YEARS                                          :{BLACK}Roky: {GOLD}{NUM}-{NUM}
+STR_HOUSE_PICKER_YEARS_ANY                                      :{BLACK}Roky: {GOLD}všetky
+STR_HOUSE_PICKER_YEARS_FROM                                     :{BLACK}Roky: {GOLD}od {NUM}
+STR_HOUSE_PICKER_YEARS_UNTIL                                    :{BLACK}Roky: {GOLD}do {NUM}
+STR_HOUSE_PICKER_SIZE                                           :{BLACK}Veľkosť: {GOLD}{NUM}x{NUM} políčok
+STR_HOUSE_PICKER_CARGO_ACCEPTED                                 :{BLACK}Prijíma: {GOLD}{STRING}
+STR_HOUSE_PICKER_CARGO_PRODUCED                                 :{BLACK}Vyrába: {GOLD}{CARGO_LIST}
 
 
 STR_HOUSE_PICKER_CLASS_ZONE1                                    :Okraj
+STR_HOUSE_PICKER_CLASS_ZONE2                                    :Okraj mesta
+STR_HOUSE_PICKER_CLASS_ZONE3                                    :Vonkajšie predmestie
+STR_HOUSE_PICKER_CLASS_ZONE4                                    :Vnútorné predmestie
+STR_HOUSE_PICKER_CLASS_ZONE5                                    :Centrum mesta
+
+STR_HOUSE_PICKER_PROTECT                                        :Neprestavovať
+STR_HOUSE_PICKER_PROTECT_TOOLTIP                                :Ochrániť dom pred nahradením pri raste mesta
+
+STR_HOUSE_PICKER_REPLACE                                        :Nahradiť stojaci
+STR_HOUSE_PICKER_REPLACE_TOOLTIP                                :Automaticky odstrániť dom, ktorý už stojí na políčku
 
 
 
@@ -2901,6 +3252,8 @@ STR_ROAD_TOOLBAR_TOOLTIP_BUILD_AUTOROAD                         :{BLACK}Postavi�
 STR_ROAD_TOOLBAR_TOOLTIP_BUILD_AUTOTRAM                         :{BLACK}Postaviť časť električkovej trate v automatickom režime. Ctrl+Klik odstráni časť trate. Shift zobrazí odhadovanú cenu
 STR_ROAD_TOOLBAR_TOOLTIP_BUILD_ROAD_VEHICLE_DEPOT               :{BLACK}Postaviť automobilovú garáž (na výrobu a opravu vozidiel). Shift zobrazí odhadovanú cenu
 STR_ROAD_TOOLBAR_TOOLTIP_BUILD_TRAM_VEHICLE_DEPOT               :{BLACK}Postaviť električkovú garáž (na výrobu a opravu vozidiel). Shift zobrazí odhadovanú cenu
+STR_ROAD_TOOLBAR_TOOLTIP_CONVERT_ROAD_TO_WAYPOINT               :{BLACK}Postaviť smerový bod na ceste. Ctrl+klik vyberie smerový bod na spojenie. So Shift len odhad ceny
+STR_ROAD_TOOLBAR_TOOLTIP_CONVERT_TRAM_TO_WAYPOINT               :{BLACK}Postaviť smerový bod na električkovej trati. Ctrl+klik vyberie smerový bod na spojenie. So Shift len odhad ceny
 STR_ROAD_TOOLBAR_TOOLTIP_BUILD_BUS_STATION                      :{BLACK}Postaviť autobusovú zastávku. Ctrl+Klik umožní spájanie staníc. Shift zobrazí odhadovanú cenu
 STR_ROAD_TOOLBAR_TOOLTIP_BUILD_PASSENGER_TRAM_STATION           :{BLACK}Postaviť električkovú zastávku. Ctrl+Klik umožní spájanie staníc. Shift zobrazí odhadovanú cenu
 STR_ROAD_TOOLBAR_TOOLTIP_BUILD_TRUCK_LOADING_BAY                :{BLACK}Postaviť vykládku. Ctrl+Klik umožní spájanie staníc. Shift zobrazí odhadovanú cenu
@@ -2972,11 +3325,58 @@ STR_AIRPORT_INTERCONTINENTAL                                    :Medzikontinent�
 STR_AIRPORT_HELIPORT                                            :Heliport
 STR_AIRPORT_HELIDEPOT                                           :Heliport s hangárom
 STR_AIRPORT_HELISTATION                                         :Veľký heliport
+STR_AIRPORT_ROTATION_0                                          :Základná orientácia
+STR_AIRPORT_ROTATION_90                                         :Otočené o 90º
+STR_AIRPORT_ROTATION_180                                        :Otočené o 180º
+STR_AIRPORT_ROTATION_270                                        :Otočené o 270º
+STR_AIRPORT_CUSTOM                                              :Vlastné
 
 STR_AIRPORT_CLASS_SMALL                                         :Malé letiská
 STR_AIRPORT_CLASS_LARGE                                         :Veľké letiská
 STR_AIRPORT_CLASS_HUB                                           :Najväčšie letiská
 STR_AIRPORT_CLASS_HELIPORTS                                     :Heliporty
+STR_AIRPORT_CLASS_CUSTOMIZED                                    :Vlastné letiská
+
+STR_AIRTYPE_NAME_GRAVEL                                         :Štrkové letisko
+STR_AIRTYPE_NAME_ASPHALT                                        :Asfaltové letisko
+STR_AIRTYPE_NAME_WATER                                          :Vodné letisko
+STR_AIRTYPE_NAME_DARK                                           :Tmavšie letisko
+STR_AIRTYPE_NAME_YELLOW                                         :Letisko s kreslenými dráhami
+STR_REPLACE_AIRCRAFT_GRAVEL_VEHICLES                            :Lietadlá (štrk)
+STR_REPLACE_AIRCRAFT_ASPHALT_VEHICLES                           :Lietadlá (asfalt)
+STR_REPLACE_AIRCRAFT_WATER_VEHICLES                             :Lietadlá (voda)
+STR_REPLACE_AIRCRAFT_DARK_VEHICLES                              :Lietadlá (tmavé)
+STR_REPLACE_AIRCRAFT_YELLOW_VEHICLES                            :Lietadlá (kreslené dráhy)
+STR_TOOLBAR_AIRPORT_GRAVEL_CONSTRUCTION_CAPTION                 :Stavba štrkového letiska
+STR_TOOLBAR_AIRPORT_ASPHALT_CONSTRUCTION_CAPTION                :Stavba asfaltového letiska
+STR_TOOLBAR_AIRPORT_WATER_CONSTRUCTION_CAPTION                  :Stavba vodného letiska
+STR_TOOLBAR_AIRPORT_DARK_CONSTRUCTION_CAPTION                   :Stavba tmavšieho letiska
+STR_TOOLBAR_AIRPORT_YELLOW_CONSTRUCTION_CAPTION                 :Stavba letiska s kreslenými dráhami
+STR_TOOLBAR_AIRPORT_GRAVEL_MENU_TEXT                            :Stavba štrkového letiska
+STR_TOOLBAR_AIRPORT_ASPHALT_MENU_TEXT                           :Stavba asfaltového letiska
+STR_TOOLBAR_AIRPORT_WATER_MENU_TEXT                             :Stavba vodného letiska
+STR_TOOLBAR_AIRPORT_DARK_MENU_TEXT                              :Stavba tmavšieho letiska
+STR_TOOLBAR_AIRPORT_YELLOW_MENU_TEXT                            :Stavba letiska s kreslenými dráhami
+STR_TOOLBAR_AIRPORT_CAPTION                                     :{WHITE}Letiská
+STR_TOOLBAR_AIRPORT_BUILD_AIRPORT_TOOLTIP                       :{BLACK}Postaviť letisko. Ctrl+klik vyberie stanicu na spojenie. So Shift len odhad ceny
+STR_TOOLBAR_AIRPORT_ADD_TILES                                   :{BLACK}Pridať alebo odobrať políčka letiska
+STR_TOOLBAR_AIRPORT_INFRASTRUCTURE_CATCHMENT                    :{BLACK}Určiť ako stavbu s pokrytím
+STR_TOOLBAR_AIRPORT_INFRASTRUCTURE_NO_CATCHMENT                 :{BLACK}Určiť ako stavbu bez pokrytia
+STR_TOOLBAR_AIRPORT_SET_TRACKS                                  :{BLACK}Nastaviť dráhy
+STR_TOOLBAR_AIRPORT_DEFINE_RUNWAY_LANDING                       :{BLACK}Určiť dráhu s povoleným pristátím
+STR_TOOLBAR_AIRPORT_DEFINE_RUNWAY_NO_LANDING                    :{BLACK}Určiť dráhu so zákazom pristátia
+STR_TOOLBAR_AIRPORT_BUILD_APRON                                 :{BLACK}Postaviť stojisko
+STR_TOOLBAR_AIRPORT_BUILD_HELIPAD                               :{BLACK}Postaviť plochu pre vrtuľníky
+STR_TOOLBAR_AIRPORT_BUILD_HELIPORT                              :{BLACK}Postaviť heliport
+STR_TOOLBAR_AIRPORT_BUILD_HANGAR_STANDARD                       :{BLACK}Postaviť štandardný hangár
+STR_TOOLBAR_AIRPORT_BUILD_HANGAR_EXTENDED                       :{BLACK}Postaviť rozšírený hangár
+STR_TOOLBAR_AIRPORT_TOGGLE_BUILD_REMOVE                         :{BLACK}Prepnúť stavbu/odstraňovanie políčok, stavieb, stojísk a hangárov letiska
+STR_TOOLBAR_AIRPORT_BUILD_PRE_AIRPORT_TOOLTIP                   :{BLACK}Postaviť hotové letisko. Ctrl umožní spájanie staníc. Shift prepína stavbu/odhad ceny
+STR_TOOLBAR_AIRPORT_CHANGE_AIRTYPE                              :{BLACK}Zmeniť typ letiska
+STR_TOOLBAR_AIRPORT_ROTATE_GRAPHICS                             :{BLACK}Zmeniť grafiku dráhy
+STR_TOOLBAR_AIRPORT_ROTATE_GRAPHICS_TOOLTIP                     :{BLACK}Kliknutím na jednoduché políčko letiska zmeníte jeho grafiku (pokusné; len pre typ s kreslenými dráhami)
+STR_TOOLBAR_AIRPORT_TOGGLE_GROUND                               :{BLACK}Prepnúť grafiku povrchu
+STR_TOOLBAR_AIRPORT_TOGGLE_GROUND_TOOLBAR                       :{BLACK}Kliknutím na jednoduché políčko letiska zobrazíte alebo skryjete povrch.
 
 STR_STATION_BUILD_NOISE                                         :{BLACK}Vytváraný hluk: {GOLD}{COMMA}
 
@@ -3012,9 +3412,12 @@ STR_TREES_MODE_FOREST_LG_TOOLTIP                                :{BLACK}Sadiť v
 # Land generation window (SE)
 STR_TERRAFORM_TOOLBAR_LAND_GENERATION_CAPTION                   :{WHITE}Generovanie územia
 STR_TERRAFORM_TOOLTIP_PLACE_ROCKY_AREAS_ON_LANDSCAPE            :{BLACK}Umiestniť náhodne skaly
+STR_TERRAFORM_TOOLTIP_PLACE_ROUGH_AREAS_ON_LANDSCAPE            :{BLACK}Vytvoriť hrboľatý terén.{}Ctrl+klik ho odstráni
 STR_TERRAFORM_TOOLTIP_DEFINE_DESERT_AREA                        :{BLACK}Vytvoriť oblasť púšte.{}Ctrl+Klik ju odstránite
 STR_TERRAFORM_TOOLTIP_INCREASE_SIZE_OF_LAND_AREA                :{BLACK}Pre zvýšenie/zníženie oblasti je potrebné zväčšiť územie
 STR_TERRAFORM_TOOLTIP_DECREASE_SIZE_OF_LAND_AREA                :{BLACK}Pre zvýšenie/zníženie oblasti je potrebné zmenšiť územie
+STR_TERRAFORM_TOOLTIP_LOWER_A_CORNER_OF_LAND                    :{BLACK}Znížiť roh alebo oblasť terénu. Pri veľkosti 1x1 klik a ťah zníži prvý roh a zarovná oblasť na jeho výšku. Ctrl+klik+ťah vyberie oblasť šikmo. So Shift len odhad ceny
+STR_TERRAFORM_TOOLTIP_RAISE_A_CORNER_OF_LAND                    :{BLACK}Zvýšiť roh alebo oblasť terénu. Pri veľkosti 1x1 klik a ťah zvýši prvý roh a zarovná oblasť na jeho výšku. Ctrl+klik+ťah vyberie oblasť šikmo. So Shift len odhad ceny
 STR_TERRAFORM_TOOLTIP_GENERATE_RANDOM_LAND                      :{BLACK}Vygenerovať náhodné územie
 STR_TERRAFORM_SE_NEW_WORLD                                      :{BLACK}Vytvoriť nový scenár
 STR_TERRAFORM_RESET_LANDSCAPE                                   :{BLACK}Zresetovať územie
@@ -3031,6 +3434,8 @@ STR_FOUND_TOWN_RANDOM_TOWN_BUTTON                               :{BLACK}Nahodné
 STR_FOUND_TOWN_RANDOM_TOWN_TOOLTIP                              :{BLACK}Postaviť mesto na náhodnej pozícii
 STR_FOUND_TOWN_MANY_RANDOM_TOWNS                                :{BLACK}Veľa náhodných miest
 STR_FOUND_TOWN_RANDOM_TOWNS_TOOLTIP                             :{BLACK}Pokryť mapu náhodne umiestnenými mestami
+STR_FOUND_TOWN_LOAD_FROM_FILE                                   :{BLACK}Zo súboru
+STR_FOUND_TOWN_LOAD_FROM_FILE_TOOLTIP                           :{BLACK}Načítať údaje o mestách zo súboru JSON
 STR_FOUND_TOWN_EXPAND_ALL_TOWNS                                 :{BLACK}Rozbaliť všetky mestá
 STR_FOUND_TOWN_EXPAND_ALL_TOWNS_TOOLTIP                         :{BLACK}Nechať všetky mestá mierne rásť
 
@@ -3048,6 +3453,11 @@ STR_FOUND_TOWN_SIZE_RANDOM                                      :{BLACK}Náhodn�
 STR_FOUND_TOWN_INITIAL_SIZE_TOOLTIP                             :{BLACK}Vyber veľkosť mesta
 STR_FOUND_TOWN_CITY                                             :{BLACK}Veľkomesto
 STR_FOUND_TOWN_CITY_TOOLTIP                                     :{BLACK}Veľkomestá sa rozrastajú rýchlejšie než obyčajné mestá{}Záleží na nastaveniach, sú väčšie keď sú dotované
+STR_FOUND_TOWN_EXPAND_MODE                                      :{YELLOW}Rozrastanie mesta:
+STR_FOUND_TOWN_EXPAND_BUILDINGS                                 :Budovy
+STR_FOUND_TOWN_EXPAND_BUILDINGS_TOOLTIP                         :Pridať mestám budovy
+STR_FOUND_TOWN_EXPAND_ROADS                                     :Cesty
+STR_FOUND_TOWN_EXPAND_ROADS_TOOLTIP                             :Pridať mestám cesty
 
 
 STR_FOUND_TOWN_ROAD_LAYOUT                                      :{YELLOW}Návrh ciest mesta:
@@ -3121,6 +3531,8 @@ STR_LANG_AREA_INFORMATION_TRAM_TYPE                             :{BLACK}Typ elek
 STR_LANG_AREA_INFORMATION_RAIL_SPEED_LIMIT                      :{BLACK}Rýchlostný limit železnice: {LTBLUE}{VELOCITY}
 STR_LANG_AREA_INFORMATION_ROAD_SPEED_LIMIT                      :{BLACK}Rýchlostný limit cesty: {LTBLUE}{VELOCITY}
 STR_LANG_AREA_INFORMATION_TRAM_SPEED_LIMIT                      :{BLACK}Rýchlostný limit električkovej trate: {LTBLUE}{VELOCITY}
+STR_LAND_AREA_INFORMATION_TOWN_CAN_UPGRADE                      :{BLACK}Mesto môže vylepšovať: {LTBLUE}áno
+STR_LAND_AREA_INFORMATION_TOWN_CANNOT_UPGRADE                   :{BLACK}Mesto môže vylepšovať: {LTBLUE}nie
 
 # Description of land area of different tiles
 STR_LAI_CLEAR_DESCRIPTION_ROCKS                                 :Skaly
@@ -3129,6 +3541,9 @@ STR_LAI_CLEAR_DESCRIPTION_BARE_LAND                             :Holý terén
 STR_LAI_CLEAR_DESCRIPTION_GRASS                                 :Trávnatý terén
 STR_LAI_CLEAR_DESCRIPTION_FIELDS                                :Polia
 STR_LAI_CLEAR_DESCRIPTION_DESERT                                :Púšť
+STR_LAI_CLEAR_DESCRIPTION_SNOWY_ROCKS                           :Zasnežené skaly
+STR_LAI_CLEAR_DESCRIPTION_SNOWY_ROUGH_LAND                      :Zasnežený hrboľatý terén
+STR_LAI_CLEAR_DESCRIPTION_SNOWY_GRASS                           :Zasnežená tráva
 
 STR_LAI_RAIL_DESCRIPTION_TRACK                                  :Železničná trať
 STR_LAI_RAIL_DESCRIPTION_TRACK_WITH_NORMAL_SIGNALS              :Železničná trať s obyčajnými návestidlami
@@ -3183,6 +3598,8 @@ STR_LAI_WATER_DESCRIPTION_LOCK                                  :Stavidlo
 STR_LAI_WATER_DESCRIPTION_RIVER                                 :Rieka
 STR_LAI_WATER_DESCRIPTION_COAST_OR_RIVERBANK                    :Pobrežie alebo nábrežie
 STR_LAI_WATER_DESCRIPTION_SHIP_DEPOT                            :Lodenica
+STR_LAI_WATER_DESCRIPTION_WATER_ROCKS                           :Skaly
+STR_LAI_WATER_DESCRIPTION_COAST_ROCKS                           :Pobrežie alebo breh rieky so skalami
 
 # Industries come directly from their industry names
 
@@ -3283,6 +3700,7 @@ STR_SAVELOAD_SAVE_SCENARIO                                      :{WHITE}Uložiť
 STR_SAVELOAD_LOAD_SCENARIO                                      :{WHITE}Nahrať scenár
 STR_SAVELOAD_LOAD_HEIGHTMAP                                     :{WHITE}Nahrať výškovú mapu
 STR_SAVELOAD_SAVE_HEIGHTMAP                                     :{WHITE}Uložiť Výškovú mapu
+STR_SAVELOAD_LOAD_TOWN_DATA                                     :{WHITE}Načítať údaje o mestách
 STR_SAVELOAD_HOME_BUTTON_TOOLTIP                                :{BLACK}Kliknutím sem sa presuniete do súčasného predvoleného priečinku pre ukladanie
 STR_SAVELOAD_BYTES_FREE                                         :{BLACK}{BYTES} voľných
 STR_SAVELOAD_LIST_TOOLTIP                                       :{BLACK}Zoznam diskov, adresárov a súborov s uloženou hrou
@@ -3294,6 +3712,10 @@ STR_SAVELOAD_SAVE_TOOLTIP                                       :{BLACK}Uložiť
 STR_SAVELOAD_LOAD_BUTTON                                        :{BLACK}Načítať
 STR_SAVELOAD_LOAD_TOOLTIP                                       :{BLACK}Načítať označenú hru
 STR_SAVELOAD_LOAD_HEIGHTMAP_TOOLTIP                             :{BLACK}Nahrať vybranú výškovú mapu
+STR_SAVELOAD_LOAD_TOWN_DATA_TOOLTIP                             :{BLACK}Načítať vybrané údaje o mestách
+STR_SAVELOAD_NEW_DIRECTORY_BUTTON                               :{BLACK}Nový priečinok
+STR_SAVELOAD_NEW_DIRECTORY_TOOLTIP                              :{BLACK}Vytvoriť nový priečinok na tomto mieste
+STR_SAVELOAD_NEW_DIRECTORY_QUERY_CAPTION                        :{WHITE}Zadajte názov nového priečinka
 STR_SAVELOAD_DETAIL_CAPTION                                     :{BLACK}Detaily hry
 STR_SAVELOAD_DETAIL_NOT_AVAILABLE                               :{BLACK}Informácia nie je k dispozícii
 STR_SAVELOAD_DETAIL_COMPANY_INDEX                               :{SILVER}{COMMA}: {WHITE}{STRING}
@@ -3301,6 +3723,8 @@ STR_SAVELOAD_DETAIL_GRFSTATUS                                   :{SILVER}NewGRF:
 STR_SAVELOAD_FILTER_TITLE                                       :{BLACK}Filter:
 STR_SAVELOAD_OVERWRITE_TITLE                                    :{WHITE}Prepísanie súboru
 STR_SAVELOAD_OVERWRITE_WARNING                                  :{YELLOW}Ste si istý, že chcete prepísať existujúci súbor?
+STR_SAVELOAD_DELETE_TITLE                                       :{WHITE}Zmazať súbor
+STR_SAVELOAD_DELETE_WARNING                                     :{YELLOW}Naozaj chcete zmazať tento súbor?
 STR_SAVELOAD_DIRECTORY                                          :{STRING} (Priečinok)
 STR_SAVELOAD_PARENT_DIRECTORY                                   :{STRING} (Nadradený priečinok)
 
@@ -3332,6 +3756,7 @@ STR_MAPGEN_DESERT_COVERAGE_UP_TOOLTIP                           :{BLACK}Zvýši�
 STR_MAPGEN_DESERT_COVERAGE_DOWN_TOOLTIP                         :{BLACK}Znížiť pokrytie púšťou o desať percent
 STR_MAPGEN_DESERT_COVERAGE_TEXT                                 :{BLACK}{NUM}%
 STR_MAPGEN_TERRAIN_TYPE                                         :{BLACK}Typ terénu:
+STR_MAPGEN_AVERAGE_HEIGHT                                       :{BLACK}Priemerná výška:
 STR_MAPGEN_SEA_LEVEL                                            :{BLACK}Rozloha mora:
 STR_MAPGEN_SEA_LEVEL_TOOLTIP                                    :{BLACK}Zvoľte výšku hladiny mora
 STR_MAPGEN_QUANTITY_OF_RIVERS                                   :{BLACK}Rieky:
@@ -3376,6 +3801,10 @@ STR_MAPGEN_NORTHWEST                                            :{BLACK}Severo-z
 STR_MAPGEN_NORTHEAST                                            :{BLACK}Severo-východ
 STR_MAPGEN_SOUTHEAST                                            :{BLACK}Juho-východ
 STR_MAPGEN_SOUTHWEST                                            :{BLACK}Juho-západ
+STR_MAPGEN_NORTHWEST_TOOLTIP                                    :Prepnúť vodu alebo voľný okraj na severozápadnom kraji mapy
+STR_MAPGEN_NORTHEAST_TOOLTIP                                    :Prepnúť vodu alebo voľný okraj na severovýchodnom kraji mapy
+STR_MAPGEN_SOUTHEAST_TOOLTIP                                    :Prepnúť vodu alebo voľný okraj na juhovýchodnom kraji mapy
+STR_MAPGEN_SOUTHWEST_TOOLTIP                                    :Prepnúť vodu alebo voľný okraj na juhozápadnom kraji mapy
 STR_MAPGEN_BORDER_FREEFORM                                      :{BLACK}Náhodne
 STR_MAPGEN_BORDER_WATER                                         :{BLACK}Voda
 STR_MAPGEN_BORDER_RANDOM                                        :{BLACK}Náhodne
@@ -3383,6 +3812,7 @@ STR_MAPGEN_BORDER_RANDOM                                        :{BLACK}Náhodne
 ###length 3
 STR_MAPGEN_BORDER_RANDOMIZE                                     :{BLACK}Náhodne
 STR_MAPGEN_BORDER_MANUAL                                        :{BLACK}Manuálne
+STR_MAPGEN_BORDER_INFINITE_WATER                                :Nekonečná voda
 
 STR_MAPGEN_HEIGHTMAP_ROTATION                                   :{BLACK}Orientácia výškovej mapy:
 STR_MAPGEN_HEIGHTMAP_NAME                                       :{BLACK}Názov výškovej mapy:
@@ -3421,12 +3851,20 @@ STR_GENERATION_LANDSCAPE_GENERATION                             :Generujem kraji
 STR_GENERATION_RIVER_GENERATION                                 :{BLACK}Generovanie riek
 STR_GENERATION_CLEARING_TILES                                   :{BLACK}Generovanie nerovností a skál
 STR_GENERATION_TOWN_GENERATION                                  :Vytváranie mesta
+STR_GENERATION_LAND_INDUSTRY_GENERATION                         :{BLACK}Tvorba priemyslu na súši
+STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Tvorba priemyslu na vode
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Generovanie objektov
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Generovanie stromov
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Nastavovanie hry
 STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Spúšťanie políčkového cyklu
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Spúšťanie skriptu
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Pripravovanie hry
+STR_TOWN_DATA_ERROR_LOAD_FAILED                                 :Údaje o mestách sa nepodarilo načítať
+STR_TOWN_DATA_ERROR_JSON_FORMATTED_INCORRECTLY                  :Súbor JSON má nesprávny formát
+STR_TOWN_DATA_ERROR_TOWN_FORMATTED_INCORRECTLY                  :{STRING}: údaje majú nesprávny formát
+STR_TOWN_DATA_ERROR_BAD_COORDINATE                              :{STRING}: súradnice majú nesprávny formát, musia byť od 0 do 1 ako podiel celkového rozmeru výškovej mapy
+
+STR_TOWN_DATA_ERROR_FAILED_TO_FOUND_TOWN                        :Nenašlo sa miesto pre {NUM} mest{P o á ""}. Na zamýšľanom mieste {P "je nápis" "sú nápisy" "sú nápisy"}
 
 
 
@@ -3624,8 +4062,10 @@ STR_EDIT_SIGN_CAPTION                                           :{WHITE}Upraviť
 STR_EDIT_SIGN_LOCATION_TOOLTIP                                  :{BLACK}Vycentrovať pohľad na pozíciu popisu. Ctrl+Klik otvorí nové okno s pohľadom na značku
 STR_EDIT_SIGN_NEXT_SIGN_TOOLTIP                                 :{BLACK}Prejsť na ďalší popis
 STR_EDIT_SIGN_PREVIOUS_SIGN_TOOLTIP                             :{BLACK}Prejsť na predchádzajúci popis
+STR_EDIT_SIGN_TEXT_COLOUR_TOOLTIP                               :{BLACK}Farba textu nápisu
 
 STR_EDIT_SIGN_SIGN_OSKTITLE                                     :{BLACK}Zadajte názov pre popis
+STR_TOWN_DIRECTORY_CAPTION                                      :{WHITE}Mestá ({COMMA} z {COMMA})
 
 # Town directory window
 STR_TOWN_DIRECTORY_NONE                                         :{ORANGE}- Žiadne -
@@ -3654,9 +4094,15 @@ STR_TOWN_VIEW_CENTER_TOOLTIP                                    :{BLACK}Vycentro
 STR_TOWN_VIEW_LOCAL_AUTHORITY_BUTTON                            :{BLACK}Miestna správa
 STR_TOWN_VIEW_LOCAL_AUTHORITY_TOOLTIP                           :{BLACK}Zobraziť informácie o miestnej správe
 STR_TOWN_VIEW_RENAME_TOOLTIP                                    :{BLACK}Zmeniť názov mesta
+STR_TOWN_VIEW_CARGO_GRAPH                                       :Graf nákladu
+STR_TOWN_VIEW_CARGO_GRAPH_TOOLTIP                               :Zobraziť graf histórie nákladu mesta
 
 STR_TOWN_VIEW_EXPAND_BUTTON                                     :{BLACK}Rozšíriť
 STR_TOWN_VIEW_EXPAND_TOOLTIP                                    :{BLACK}Zväčšiť veľkosť mesta
+STR_TOWN_VIEW_EXPAND_BUILDINGS_BUTTON                           :{BLACK}Pridať budovy
+STR_TOWN_VIEW_EXPAND_BUILDINGS_TOOLTIP                          :{BLACK}Pridať mestu budovy
+STR_TOWN_VIEW_EXPAND_ROADS_BUTTON                               :{BLACK}Pridať cesty
+STR_TOWN_VIEW_EXPAND_ROADS_TOOLTIP                              :{BLACK}Pridať mestu cesty
 STR_TOWN_VIEW_DELETE_BUTTON                                     :{BLACK}Vymazať
 STR_TOWN_VIEW_DELETE_TOOLTIP                                    :{BLACK}Kompletne vymazať toto mesto
 
@@ -3831,11 +4277,13 @@ STR_CARGO_RATING_EXCELLENT                                      :Výborné
 STR_CARGO_RATING_OUTSTANDING                                    :Perfektné
 
 STR_STATION_VIEW_CENTER_TOOLTIP                                 :{BLACK}Vycentrovať pohľad na pozíciu stanice. Ctrl+Klik otvorí nové okno s pohľadom na stanicu
+STR_STATION_VIEW_EDIT_TOOLTIP                                   :{BLACK}Premenovať stanicu alebo presunúť nápis
 
 STR_STATION_VIEW_SCHEDULED_TRAINS_TOOLTIP                       :{BLACK}Zobraziť všetky vlaky, ktoré majú túto stanicu v cestovnom poriadku
 STR_STATION_VIEW_SCHEDULED_ROAD_VEHICLES_TOOLTIP                :{BLACK}Zobraziť všetky autá, ktoré majú túto stanicu v cestovnom poriadku
 STR_STATION_VIEW_SCHEDULED_AIRCRAFT_TOOLTIP                     :{BLACK}Zobraziť všetky lietadlá, ktoré majú túto stanicu v cestovnom poriadku
 STR_STATION_VIEW_SCHEDULED_SHIPS_TOOLTIP                        :{BLACK}Zobraziť všetky lode, ktoré majú túto stanicu v cestovnom poriadku
+STR_STATION_VIEW_EDIT_STATION_SIGN                              :{WHITE}Upraviť nápis stanice
 
 
 STR_STATION_VIEW_CLOSE_AIRPORT                                  :{BLACK}Uzavri letisko
@@ -3844,8 +4292,10 @@ STR_STATION_VIEW_CLOSE_AIRPORT_TOOLTIP                          :{BLACK}Zakáž 
 # Waypoint/buoy view window
 STR_WAYPOINT_VIEW_CAPTION                                       :{WHITE}{WAYPOINT}
 STR_WAYPOINT_VIEW_CENTER_TOOLTIP                                :{BLACK}Vycentrovať pohľad na pozíciu smerového bodu. Ctrl+Klik otvorí nové okno s pohľadom na smerový bod
+STR_WAYPOINT_VIEW_EDIT_TOOLTIP                                  :{BLACK}Premenovať smerový bod alebo presunúť nápis
 STR_BUOY_VIEW_CENTER_TOOLTIP                                    :{BLACK}Vycentrovať pohľad na pozíciu bóje. Ctrl+Klik otvorí nové okno s pohľadom na bóju
 STR_BUOY_VIEW_RENAME_TOOLTIP                                    :{BLACK}Zmeniť meno bóje
+STR_WAYPOINT_VIEW_EDIT_WAYPOINT_SIGN                            :{WHITE}Upraviť nápis smerového bodu
 
 
 # Finances window
@@ -3898,6 +4348,7 @@ STR_COMPANY_VIEW_CAPTION                                        :{WHITE}{COMPANY
 STR_COMPANY_VIEW_PRESIDENT_MANAGER_TITLE                        :{WHITE}{PRESIDENT_NAME}{}{GOLD}(Prezident)
 
 STR_COMPANY_VIEW_INAUGURATED_TITLE                              :{GOLD}Zvolený: {WHITE}{NUM}
+STR_COMPANY_VIEW_INAUGURATED_TITLE_WALLCLOCK                    :{GOLD}Založená: {WHITE}{NUM} (obdobie {NUM})
 STR_COMPANY_VIEW_COLOUR_SCHEME_TITLE                            :{GOLD}Farebná schéma:
 STR_COMPANY_VIEW_VEHICLES_TITLE                                 :{GOLD}Stroje:
 STR_COMPANY_VIEW_TRAINS                                         :{WHITE}{COMMA} vlak{P "" y ov}
@@ -3956,6 +4407,7 @@ STR_COMPANY_INFRASTRUCTURE_VIEW_STATIONS                        :{WHITE}Políčk
 STR_COMPANY_INFRASTRUCTURE_VIEW_AIRPORTS                        :{WHITE}Letiská
 STR_COMPANY_INFRASTRUCTURE_VIEW_TOTAL_YEAR                      :{WHITE}{CURRENCY_LONG}/rok
 STR_COMPANY_INFRASTRUCTURE_VIEW_TOTAL_PERIOD                    :{WHITE}{CURRENCY_LONG}/obdobie
+STR_INDUSTRY_DIRECTORY_CAPTION                                  :{WHITE}Priemysel ({COMMA} z {COMMA})
 
 # Industry directory
 STR_INDUSTRY_DIRECTORY_NONE                                     :{ORANGE}- Nič -
@@ -3977,6 +4429,8 @@ STR_INDUSTRY_VIEW_PRODUCTION_LAST_MONTH_TITLE                   :{BLACK}Produkci
 STR_INDUSTRY_VIEW_PRODUCTION_LAST_MINUTE_TITLE                  :{BLACK}Produkcia za poslednú minútu:
 STR_INDUSTRY_VIEW_TRANSPORTED                                   :{YELLOW}{CARGO_LONG}{STRING}{BLACK} ({COMMA}% prepraven{P é é ých})
 STR_INDUSTRY_VIEW_LOCATION_TOOLTIP                              :{BLACK}Vycentrovať pohľad na pozíciu priemyslu. Ctrl+Klik otvorí nové okno s pohľadom na priemysel
+STR_INDUSTRY_VIEW_CARGO_GRAPH                                   :{BLACK}Graf nákladu
+STR_INDUSTRY_VIEW_CARGO_GRAPH_TOOLTIP                           :{BLACK}Zobrazí graf histórie nákladu podniku
 STR_INDUSTRY_VIEW_PRODUCTION_LEVEL                              :{BLACK}Úroveň produkcie: {YELLOW}{COMMA}%
 STR_INDUSTRY_VIEW_INDUSTRY_ANNOUNCED_CLOSURE                    :{YELLOW}Priemysel oznámil blížiace sa uzatvorenie!
 
@@ -3985,6 +4439,9 @@ STR_INDUSTRY_VIEW_PRODUCES_N_CARGO                              :{BLACK}Produkuj
 STR_INDUSTRY_VIEW_CARGO_LIST_EXTENSION                          :{STRING}{STRING}
 
 STR_INDUSTRY_VIEW_REQUIRES                                      :{BLACK}Vyžaduje:
+STR_INDUSTRY_VIEW_ACCEPT_CARGO_AMOUNT_SUFFIX                    :{YELLOW}{0:STRING}{BLACK}: čaká {1:CARGO_SHORT}{3:STRING}
+
+STR_INDUSTRY_VIEW_ACCEPT_CARGO_AMOUNT_NOSUFFIX                  :{YELLOW}{0:STRING}{BLACK}: čaká {1:CARGO_SHORT}
 
 STR_CONFIG_GAME_PRODUCTION                                      :{WHITE}Zmeniť produkciu (násobky 8, až do 2040)
 STR_CONFIG_GAME_PRODUCTION_LEVEL                                :{WHITE}Zmeniť úroveň produkcie (percentuálne, až do 800%)
@@ -4109,7 +4566,14 @@ STR_PURCHASE_INFO_ENGINES_ONLY                                  :Iba lokomotívy
 STR_PURCHASE_INFO_ALL_BUT                                       :Všetko okrem {CARGO_LIST}
 STR_PURCHASE_INFO_MAX_TE                                        :{BLACK}Max. trakčná sila: {GOLD}{FORCE}
 STR_PURCHASE_INFO_AIRCRAFT_RANGE                                :{BLACK}Dolet: {GOLD}{COMMA} políčok
+STR_PURCHASE_INFO_AIRCRAFT_MIN_RUNWAY                           :{BLACK}Potrebná dĺžka dráhy: {GOLD}{COMMA} políč{P ko ka ok}
 STR_PURCHASE_INFO_AIRCRAFT_TYPE                                 :{BLACK}Typ lietadla: {GOLD}{STRING}
+STR_PURCHASE_INFO_RAILTYPES                                     :{BLACK}Typy tratí: {GOLD}{STRING}
+
+STR_PURCHASE_SORT_DETAILS_RUNNINGCOST_YEAR                      :{CURRENCY_LONG}/rok
+STR_PURCHASE_SORT_DETAILS_RUNNINGCOST_PERIOD                    :{CURRENCY_LONG}/obdobie
+
+STR_PURCHASE_SORT_DETAILS_AIRCRAFT_RANGE                        :{COMMA} políčok
 
 # Vehicle sort details
 
@@ -4272,7 +4736,14 @@ STR_DEPOT_SELL_CONFIRMATION_TEXT                                :{YELLOW}Chystá
 
 # Engine preview window
 STR_ENGINE_PREVIEW_CAPTION                                      :{WHITE}Správa od výrobcu dopravných prostriedkov
+STR_ENGINE_PREVIEW_CAPTION_COUNT                                :{WHITE}Správa od výrobcu vozidiel ({COMMA} z {COMMA})
 STR_ENGINE_PREVIEW_MESSAGE                                      :{GOLD}Práve sme navrhli nov{G "ý" "ú" "é"} {STRING} - máte záujem o právo exkluzívneho používania na 1 rok? Chceme otestovať vlastnosti tohto modelu pred jeho uvedením na trh.
+STR_ENGINE_PREVIEW_PREVIOUS                                     :Predošlé
+STR_ENGINE_PREVIEW_PREVIOUS_TOOLTIP                             :Prejsť na predošlé nové vozidlo
+STR_ENGINE_PREVIEW_NEXT                                         :Ďalšie
+STR_ENGINE_PREVIEW_NEXT_TOOLTIP                                 :Prejsť na ďalšie nové vozidlo
+
+STR_ENGINE_PREVIEW_ENGINE_LIST_TOOLTIP                          :Kliknutím prejdete na nové vozidlo
 
 
 STR_ENGINE_PREVIEW_RAILROAD_LOCOMOTIVE                          :{G=z}železničná lokomotíva
@@ -4296,6 +4767,7 @@ STR_ENGINE_PREVIEW_RUNCOST_YEAR                                 :Prevádzkové n
 STR_ENGINE_PREVIEW_RUNCOST_PERIOD                               :Prevádzkové náklady: {CURRENCY_LONG}/obdobie
 STR_ENGINE_PREVIEW_CAPACITY                                     :Kapacita: {CARGO_LONG}
 STR_ENGINE_PREVIEW_CAPACITY_2                                   :Kapacita: {CARGO_LONG}, {CARGO_LONG}
+STR_ENGINE_PREVIEW_RAILTYPES                                    :Typy tratí: {STRING}
 
 # Autoreplace window
 STR_REPLACE_VEHICLES_WHITE                                      :{WHITE}Výmena {STRING} - {STRING}
@@ -4327,6 +4799,7 @@ STR_REPLACE_STOP_BUTTON_TOOLTIP                                 :{BLACK}Stlačte
 STR_REPLACE_ENGINE_WAGON_SELECT_TOOLTIP                         :{BLACK}Prepne medzi oknami na výmenu lokomotív a vagónov
 STR_REPLACE_ENGINES                                             :Lokomotívy
 STR_REPLACE_WAGONS                                              :Vagónov
+STR_REPLACE_ALL_AIRTYPE                                         :Nahradiť všetky typy letísk
 STR_REPLACE_ALL_RAILTYPE                                        :Všetky železničné vozidlá
 STR_REPLACE_ALL_ROADTYPE                                        :Všetky cestné vozidlá
 
@@ -4391,6 +4864,8 @@ STR_VEHICLE_VIEW_TRAIN_SHOW_DETAILS_TOOLTIP                     :{BLACK}Zobrazi�
 STR_VEHICLE_VIEW_ROAD_VEHICLE_SHOW_DETAILS_TOOLTIP              :{BLACK}Zobraziť detaily o cestnom vozidle
 STR_VEHICLE_VIEW_SHIP_SHOW_DETAILS_TOOLTIP                      :{BLACK}Zobraziť detaily o lodi
 STR_VEHICLE_VIEW_AIRCRAFT_SHOW_DETAILS_TOOLTIP                  :{BLACK}Zobraziť detaily o lietadle
+STR_ERROR_CAN_T_IGNORE_AIRCRAFT_RESERVATIONS                    :{WHITE}Rezervácie lietadiel sa nedajú ignorovať...
+STR_VEHICLE_VIEW_AIRCRAFT_IGNORE_RESERVATIONS_TOOLTIP           :{BLACK}Ignorovať všetky rezervácie letiska až do vzletu. Ostatné lietadlá ignorujú aj toto; lietadlá môžu preletieť cez seba
 
 ###length VEHICLE_TYPES
 STR_VEHICLE_VIEW_TRAIN_STATUS_START_STOP_TOOLTIP                :{BLACK}Činnosť aktuálneho vlaku - kliknite na zastavenie/spustenie vlaku
@@ -4403,6 +4878,12 @@ STR_VEHICLE_STATUS_LOADING_UNLOADING                            :{LTBLUE}Naklad�
 STR_VEHICLE_STATUS_LEAVING                                      :{LTBLUE}Opúšta
 STR_VEHICLE_STATUS_WAITING_UNBUNCHING                           :{LTBLUE}Čakám na rozloženie
 STR_VEHICLE_STATUS_CRASHED                                      :{RED}Zničené!
+STR_VEHICLE_STATUS_WAITING_TO_BE_TRANSPORTED                    :{LTBLUE}Čaká na prepravu
+STR_VEHICLE_STATUS_BEING_TRANSPORTED                            :{LTBLUE}Prepravuje sa
+STR_VEHICLE_STATUS_CARRYING_ROAD_VEHICLES                       :{LTBLUE}Vezie {COMMA} vozid{P lo lá iel}
+STR_VEHICLE_DETAILS_CARRIED_ROAD_VEHICLES                       :Prepravované vozidlá:
+
+STR_VEHICLE_DETAILS_CARRIED_ROAD_VEHICLE_NONE                   :{LTBLUE}Tento vlak nevezie žiadne vozidlo
 STR_VEHICLE_STATUS_BROKEN_DOWN                                  :{RED}Pokazený
 STR_VEHICLE_STATUS_STOPPED                                      :{RED}Zastavené
 STR_VEHICLE_STATUS_TRAIN_STOPPING_VEL                           :{RED}{VELOCITY} - Zastavuje
@@ -4434,6 +4915,8 @@ STR_VEHICLE_DETAILS_TRAIN_RENAME                                :{BLACK}Pomenova
 STR_VEHICLE_DETAILS_ROAD_VEHICLE_RENAME                         :{BLACK}Premenovať cestné vozidlo
 STR_VEHICLE_DETAILS_SHIP_RENAME                                 :{BLACK}Pomenovať loď
 STR_VEHICLE_DETAILS_AIRCRAFT_RENAME                             :{BLACK}Pomenovať lietadlo
+STR_VEHICLE_INFO_WEIGHT_RATIOS_NA                               :{BLACK}Výkon / hmotnosť: {LTBLUE}-{BLACK}  Max. ťažná sila / hmotnosť: {LTBLUE}-
+STR_VEHICLE_INFO_RELIABILITY_BREAKDOWNS_NA                      :{BLACK}Spoľahlivosť: {LTBLUE}-{BLACK}  {BLACK}Poruchy od posledného servisu: {LTBLUE}-
 
 STR_VEHICLE_INFO_AGE                                            :{COMMA} rok{P "" y ov} ({COMMA})
 STR_VEHICLE_INFO_AGE_RED                                        :{RED}{COMMA} rok{P "" y ov} ({COMMA})
@@ -4450,12 +4933,14 @@ STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR                     :{BLACK}Zisk v t
 STR_VEHICLE_INFO_PROFIT_THIS_YEAR_LAST_YEAR_MIN_PERFORMANCE     :{BLACK}Zisk v tomto roku: {LTBLUE}{CURRENCY_LONG} (minulý rok: {CURRENCY_LONG}) {BLACK}Min. výkon: {LTBLUE}{POWER_TO_WEIGHT}
 STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD                 :{BLACK}Zisk za toto obdobie: {LTBLUE}{CURRENCY_LONG} (minulé obdobie: {CURRENCY_LONG})
 STR_VEHICLE_INFO_PROFIT_THIS_PERIOD_LAST_PERIOD_MIN_PERFORMANCE :{BLACK}Zisk za toto obdobie: {LTBLUE}{CURRENCY_LONG} (miunlé obdobie: {CURRENCY_LONG}) {BLACK}Min. výkon: {LTBLUE}{POWER_TO_WEIGHT}
+STR_VEHICLE_INFO_RELIABILITY_BREAKDOWNS                         :{BLACK}Spoľahlivosť: {LTBLUE}{COMMA}% (max: {COMMA}%)  {BLACK}Poruchy od posledného servisu: {LTBLUE}{COMMA}
 
 STR_VEHICLE_INFO_BUILT_VALUE                                    :{LTBLUE}{ENGINE} {BLACK}Vyrobený: {LTBLUE}{NUM}{BLACK} Cena: {LTBLUE}{CURRENCY_LONG}
 STR_VEHICLE_INFO_NO_CAPACITY                                    :{BLACK}Kapacita: {LTBLUE}Žiadna{STRING}
 STR_VEHICLE_INFO_CAPACITY                                       :{BLACK}Kapacita: {LTBLUE}{CARGO_LONG}{STRING}
 STR_VEHICLE_INFO_CAPACITY_MULT                                  :{BLACK}Kapacita: {LTBLUE}{CARGO_LONG}{STRING} (x{NUM})
 STR_VEHICLE_INFO_CAPACITY_CAPACITY                              :{BLACK}Kapacita: {LTBLUE}{CARGO_LONG}, {CARGO_LONG}{STRING}
+STR_VEHICLE_INFO_AIRCRAFT_MIN_RUNWAY                            :{BLACK}Potrebná dĺžka dráhy: {LTBLUE}{COMMA} políč{P ko ka ok}
 
 STR_VEHICLE_INFO_FEEDER_CARGO_VALUE                             :{BLACK}Transfer kredity: {LTBLUE}{CURRENCY_LONG}
 
@@ -4505,6 +4990,7 @@ STR_VEHICLE_DETAIL_TAB_TOTAL_CARGO                              :{BLACK}Celkový
 STR_VEHICLE_DETAILS_TRAIN_TOTAL_CARGO_TOOLTIP                   :{BLACK}Zobraziť celkovú kapacitu vlaku, rozdelenú podľa typu nákladu
 
 STR_VEHICLE_DETAILS_TRAIN_ARTICULATED_RV_CAPACITY               :{BLACK}Kapacita: {LTBLUE}{STRING}
+STR_VEHICLE_DETAILS_HOLD_CAPACITY                               : ({STRING})
 
 # Vehicle refit
 STR_REFIT_CAPTION                                               :{WHITE}{VEHICLE} (Prestavať)
@@ -4557,6 +5043,73 @@ STR_ORDER_DROP_LOAD_IF_POSSIBLE                                 :Nalož pri dost
 STR_ORDER_DROP_FULL_LOAD_ALL                                    :Plne nalož všetko
 STR_ORDER_DROP_FULL_LOAD_ANY                                    :Plne nalož čokoľvek
 STR_ORDER_DROP_NO_LOADING                                       :Nenakladaj
+STR_ORDER_DROP_LOAD_ROAD_VEHICLES                               :Naložiť vozidlá
+STR_ORDER_DROP_UNLOAD_ROAD_VEHICLES                             :Vyložiť vozidlá
+STR_ORDER_DROP_UNLOAD_ALL_ROAD_VEHICLES                         :Vyložiť všetky vozidlá
+STR_ORDER_DROP_UNLOAD_ALL_ROAD_VEHICLES_TOOLTIP                 :{BLACK}Vyložiť tu každé vozidlo, aj tie, ktoré majú podľa vlastného rozpisu vystúpiť inde. Bez tohto tu vystúpia len vozidlá, ktoré majú túto stanicu vo svojich príkazoch.
+STR_ORDER_DROP_RV_MATCH_DEST                                    :Len vozidlá do ďalšej zastávky
+STR_ORDER_DROP_WAIT_FOR_ROAD_VEHICLES                           :Čakať na vozidlá
+STR_ORDER_DROP_WAIT_TO_BE_TRANSPORTED                           :Čakať na prepravu
+STR_ORDER_DROP_BE_UNLOADED_HERE                                 :Nechať sa tu vyložiť
+STR_ORDER_DROP_RV_LOAD_STATE                                    :Vozidlá: {STRING}
+STR_ORDER_RV_LOAD_STATE_ANY                                     :hocijaké
+STR_ORDER_RV_LOAD_STATE_EMPTY                                   :len prázdne
+STR_ORDER_RV_LOAD_STATE_FULL                                    :len plné
+STR_ORDER_DROP_RV_MIN_WAIT                                      :Čakať aspoň: {STRING}
+STR_ORDER_RV_MIN_WAIT_NONE                                      :bez minima
+STR_ORDER_RV_MIN_WAIT_DAYS                                      :{NUM} {P deň dni dní}
+STR_ORDER_DROP_RV_MIN_WAIT_NUM                                  :Čakať aspoň: {NUM} {P deň dni dní}
+STR_ORDER_RV_CARGO_CAN_CARRY                                    :Náklad: 
+STR_ORDER_RV_CARGO_IS_CARRYING                                  :Vezie: 
+
+STR_ORDER_DROP_RV_TRANSPORT                                     :Preprava vozidiel...
+STR_ORDER_DROP_RV_LOAD_ANY                                      :Naložiť hocijaké vozidlá
+STR_ORDER_DROP_RV_LOAD_NEXT                                     :Naložiť vozidlá do ďalšej zastávky
+STR_ORDER_DROP_RV_LOAD_OPTIONS                                  :Možnosti nakladania vozidiel...
+STR_ORDER_RV_TRANSPORT_MORE_OPTIONS                             :(iné možnosti)
+STR_ORDER_RV_CARGO_LOAD_DEFAULT                                 :Naložiť bežný náklad
+STR_ORDER_RV_CARGO_UNLOAD_DEFAULT                               :Vyložiť bežný náklad
+STR_ERROR_RV_REFIT_SCHEDULE                                     :{WHITE}Medzi prepravou vozidiel a bežným nákladom sa nedá prejsť, kým má vozidlo príkazy; najprv ich zrušte.
+STR_RV_TRANSPORT_CRITERIA_CAPTION                               :Preprava vozidiel
+STR_RV_TRANSPORT_CRITERIA_LOAD_STATE                            :Naloženie
+STR_RV_TRANSPORT_CRITERIA_CARGO                                 :Náklad
+STR_RV_TRANSPORT_CRITERIA_CARGO_MODE                            :Podmienka nákladu
+STR_RV_TRANSPORT_CRITERIA_CAN_CARRY                             :musí vedieť viezť
+STR_RV_TRANSPORT_CRITERIA_IS_CARRYING                           :musí viezť
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT                              :Najkratšie čakanie
+STR_RV_TRANSPORT_CRITERIA_SLOT                                  :Slot obmedzenia trasy
+STR_RV_TRANSPORT_CRITERIA_SLOT_SET                              :nastavený slot
+STR_RV_TRANSPORT_CRITERIA_SLOT_GROUP                            :Skupina slotov obmedzenia trasy
+STR_RV_TRANSPORT_CRITERIA_SLOT_GROUP_SET                        :nastavená skupina slotov
+STR_RV_TRANSPORT_CRITERIA_GROUP                                 :Skupina vozidiel
+STR_RV_TRANSPORT_CRITERIA_GROUP_SET                             :nastavená skupina vozidiel
+STR_RV_TRANSPORT_CRITERIA_SLOT_TYPE_TIP                         :{BLACK}Prepnúť zoznam slotov medzi cestnými vozidlami a vlakmi
+STR_RV_TRANSPORT_CRITERIA_SLOT_TOOLTIP                          :{BLACK}Brať len vozidlá s týmto slotom obmedzenia trasy
+STR_RV_TRANSPORT_CRITERIA_SLOT_GROUP_TOOLTIP                    :{BLACK}Brať len vozidlá z tejto skupiny slotov
+STR_RV_TRANSPORT_CRITERIA_SLOT_ROAD                             :Cesta
+STR_RV_TRANSPORT_CRITERIA_SLOT_TRAIN                            :Vlaky
+STR_RV_TRANSPORT_CRITERIA_LOAD_STATE_ANY                        :hocijaké
+STR_RV_TRANSPORT_CRITERIA_LOAD_STATE_EMPTY                      :len prázdne
+STR_RV_TRANSPORT_CRITERIA_LOAD_STATE_FULL                       :len plné
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_NONE                         :bez minima
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_DAYS                         :{NUM} {P deň dni dní}
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_1                            :1 deň
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_2                            :2 dni
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_5                            :5 dní
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_10                           :10 dní
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_30                           :30 dní
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_60                           :60 dní
+STR_RV_TRANSPORT_CRITERIA_MIN_WAIT_CUSTOM                       :vlastný čas
+STR_RV_TRANSPORT_CRITERIA_MAX                                   :Najviac vozidiel naraz
+STR_RV_TRANSPORT_CRITERIA_MAX_ANY                               :Brať koľkokoľvek
+STR_RV_TRANSPORT_CRITERIA_MAX_1                                 :Brať najviac 1
+STR_RV_TRANSPORT_CRITERIA_MAX_2                                 :Brať najviac 2
+STR_RV_TRANSPORT_CRITERIA_MAX_3                                 :Brať najviac 3
+STR_RV_TRANSPORT_CRITERIA_MAX_5                                 :Brať najviac 5
+STR_RV_TRANSPORT_CRITERIA_MAX_10                                :Brať najviac 10
+STR_RV_TRANSPORT_CRITERIA_MAX_N                                 :Brať najviac {NUM}
+STR_RV_TRANSPORT_CRITERIA_MAX_CUSTOM                            :Brať najviac vlastný počet
+STR_ORDER_RV_MAX_VEHICLES                                       :najviac {NUM}
 STR_ORDER_TOOLTIP_FULL_LOAD                                     :{BLACK}Zmeniť spôsob nakladania pre označený príkaz
 
 STR_ORDER_TOGGLE_UNLOAD                                         :{BLACK}Vylož všetko
@@ -4568,6 +5121,9 @@ STR_ORDER_TOOLTIP_UNLOAD                                        :{BLACK}Zmeniť 
 
 STR_ORDER_REFIT                                                 :{BLACK}Prestavba
 STR_ORDER_REFIT_TOOLTIP                                         :{BLACK}Vyberte druh nákladu na prestavbu v tomto príkaze. Ctrl+klik pre odstránenie pokynu na prestavbu
+STR_ORDER_CARGO_TYPE_BUTTON                                     :{BLACK}Druh nákladu
+STR_CARGO_CAPTION                                               :{WHITE}{VEHICLE} (Náklad)
+STR_TRAIN_CARGOS_CONFIRM                                        :{BLACK}Nastaviť náklad
 STR_ORDER_REFIT_AUTO                                            :{BLACK}Prestavba na stanici
 STR_ORDER_REFIT_AUTO_TOOLTIP                                    :{BLACK}Vyberte druh nákladu na prestavbu v tomto príkaze. Ctrl+klik pre odstránenie pokynu na prestavbu. Prestavba na staniciach je možná iba ak ju vozidlo podporuje
 STR_ORDER_DROP_REFIT_AUTO                                       :Fixný náklad
@@ -4598,6 +5154,8 @@ STR_ORDER_CONDITIONAL_REQUIRES_SERVICE                          :Vyžaduje servi
 STR_ORDER_CONDITIONAL_UNCONDITIONALLY                           :Vždy
 STR_ORDER_CONDITIONAL_REMAINING_LIFETIME                        :Zostávajúca životnosť (v rokoch)
 STR_ORDER_CONDITIONAL_MAX_RELIABILITY                           :Maximálna spoľahlivosť
+STR_ORDER_CONDITIONAL_DRIVING_BACKWARDS                         :Cúvanie zníženou rýchlosťou
+STR_ORDER_CONDITIONAL_DECOUPLE_PART                             :Odpojiť časť
 ###next-name-looks-similar
 
 STR_ORDER_CONDITIONAL_COMPARATOR_TOOLTIP                        :{BLACK}Spôsob porovnania údajov vozidla so zadanou hodnotou
@@ -4617,6 +5175,7 @@ STR_ORDERS_SKIP_BUTTON                                          :{BLACK}Preskoč
 STR_ORDERS_SKIP_TOOLTIP                                         :{BLACK}Preskočiť aktuálny príkaz a začať ďalší. Ctrl+Klik pre skok na označený príkaz
 
 STR_ORDERS_DELETE_BUTTON                                        :{BLACK}Vymazať
+STR_ORDERS_DELETE_ALL_BUTTON                                    :{BLACK}Zmazať všetko
 STR_ORDERS_DELETE_TOOLTIP                                       :{BLACK}Vymazať označený príkaz
 STR_ORDERS_DELETE_ALL_TOOLTIP                                   :{BLACK}Vymazať všetky príkazy
 STR_ORDERS_STOP_SHARING_BUTTON                                  :{BLACK}Prestať zdieľať
@@ -4642,6 +5201,8 @@ STR_ORDER_SERVICE_NON_STOP_AT                                   :Servis nonstop 
 STR_ORDER_TRAIN_DEPOT                                           :Depo
 STR_ORDER_ROAD_VEHICLE_DEPOT                                    :Garáž
 STR_ORDER_SHIP_DEPOT                                            :Lodenica
+STR_ORDER_GO_TO_NEAREST_HANGAR_FORMAT                           :{STRING} najbližší hangár
+STR_ORDER_GO_TO_NEAREST_DEPOT_FORMAT                            :{STRING} najbližšie {STRING}
 ###next-name-looks-similar
 
 STR_ORDER_GO_TO_DEPOT_FORMAT                                    :{STRING} {DEPOT}
@@ -4654,6 +5215,7 @@ STR_ORDER_WAIT_TO_UNBUNCH                                       :(Počkať na ro
 
 STR_ORDER_GO_TO_STATION                                         :{STRING} {STATION}
 STR_ORDER_GO_TO_STATION_CAN_T_USE_STATION                       :{PUSH_COLOUR}{RED}(Nemožno použiť stanicu){POP_COLOUR} {STRING} {STATION}
+STR_ORDER_RUNWAY_TOO_SHORT                                      :{PUSH_COLOUR}{RED}(Krátka dráha){POP_COLOUR}
 
 STR_ORDER_IMPLICIT                                              :(Predpokladané)
 
@@ -4720,6 +5282,7 @@ STR_TIMETABLE_STAY_FOR_ESTIMATED                                :(prestávka {ST
 STR_TIMETABLE_AND_TRAVEL_FOR_ESTIMATED                          :(cesta {STRING}, nerozvrhnuté)
 STR_TIMETABLE_STAY_FOR                                          :prestávka {STRING}
 STR_TIMETABLE_AND_TRAVEL_FOR                                    :a cestuj {STRING}
+STR_TIMETABLE_APPROX_TIME                                       :{BLACK}Tento cestovný poriadok trvá približne {STRING}
 
 STR_TIMETABLE_TOTAL_TIME                                        :{BLACK}Na dokončenie cestovného poriadku je potrebných {STRING}
 STR_TIMETABLE_TOTAL_TIME_INCOMPLETE                             :{BLACK}Na dokončenie cestovného poriadku je potrebných aspoň {STRING} (nie všetko je určené)
@@ -4737,12 +5300,14 @@ STR_TIMETABLE_START_SECONDS_QUERY                               :Počet sekúnd 
 
 STR_TIMETABLE_CHANGE_TIME                                       :{BLACK}Zmeniť čas
 STR_TIMETABLE_WAIT_TIME_TOOLTIP                                 :{BLACK}Zmeniť dĺžku trvania označeného príkazu. Ctrl+Klik nastaví čas pre všetky príkazy
+STR_TIMETABLE_CHANGE_TIME_QUERY                                 :Zmeniť čas
 
 STR_TIMETABLE_CLEAR_TIME                                        :{BLACK}Odstrániť čas
 STR_TIMETABLE_CLEAR_TIME_TOOLTIP                                :{BLACK}Odstrániť dĺžku trvania označeného príkazu. Ctrl+Klik vymaže čas pre všetky príkazy
 
 STR_TIMETABLE_CHANGE_SPEED                                      :{BLACK}Zmeniť maximálnu rýchlosť
 STR_TIMETABLE_CHANGE_SPEED_TOOLTIP                              :{BLACK}Zmeniť maximálnu rýchlosť označeného príkazu. Ctrl+Klik nastaví rýchlosť pre všetky príkazy
+STR_TIMETABLE_CHANGE_SPEED_QUERY                                :Zmeniť obmedzenie rýchlosti
 
 STR_TIMETABLE_CLEAR_SPEED                                       :{BLACK}Odstrániť rýchlostné obmedzenie
 STR_TIMETABLE_CLEAR_SPEED_TOOLTIP                               :{BLACK}Odstrániť obmedzenie maximánej rýchlosti označeného príkazu. Ctrl+Klik vymaže rýchlosť pre všetky príkazy
@@ -4894,6 +5459,11 @@ STR_ERROR_AUTOSAVE_FAILED                                       :{WHITE}Automati
 STR_ERROR_UNABLE_TO_READ_DRIVE                                  :{BLACK}Zariadenie je nečitateľné
 STR_ERROR_GAME_SAVE_FAILED                                      :{WHITE}Uloženie hry zlyhalo...
 STR_ERROR_UNABLE_TO_DELETE_FILE                                 :{WHITE}Súbor sa nedá vymazať
+STR_ERROR_CANNOT_CREATE_DIRECTORY                               :Priečinok sa nedá vytvoriť...
+STR_ERROR_DIRECTORY_NAME_IN_USE                                 :Súbor alebo priečinok s týmto názvom už existuje
+STR_ERROR_DIRECTORY_ILLEGAL_NAME                                :Názov priečinka nesmie obsahovať zvláštne znaky
+STR_ERROR_DIRECTORY_LEADING_DOT                                 :Názov priečinka nesmie začínať bodkou
+STR_ERROR_DIRECTORY_PERMISSION_DENIED                           :Tu nemáte právo vytvoriť priečinok
 STR_ERROR_GAME_LOAD_FAILED                                      :{WHITE}Nahratie hry zlyhalo...
 STR_GAME_SAVELOAD_ERROR_BROKEN_INTERNAL_ERROR                   :Interná chyba: {STRING}
 STR_GAME_SAVELOAD_ERROR_BROKEN_SAVEGAME                         :Poškodená uložená hra - {STRING}
@@ -4935,15 +5505,18 @@ STR_ERROR_SCREENSHOT_FAILED                                     :{WHITE}Uloženi
 
 # Error message titles
 STR_ERROR_MESSAGE_CAPTION                                       :{YELLOW}Správa
+STR_ERROR_MESSAGE_CAPTION_OTHER_COMPANY                         :{YELLOW}Správa od: {COMPANY}
 
 # Generic construction errors
 STR_ERROR_OFF_EDGE_OF_MAP                                       :{WHITE}Za okrajom mapy
 STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP                              :{WHITE}Príliš blízko okraja mapy.
 STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY                     :{WHITE}Malá hotovost - potrebných {CURRENCY_LONG}
+STR_ERROR_DIAGONAL_STATION_NEEDS_TRACK                          :Vyberte rovnú vodorovnú alebo zvislú koľaj
 STR_ERROR_FLAT_LAND_REQUIRED                                    :{WHITE}Potrebuješ rovný terén
 STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION                        :{WHITE}Teren ma nevhodny sklon
 STR_ERROR_CAN_T_DO_THIS                                         :{WHITE}Nemôže to vykonať...
 STR_ERROR_BUILDING_MUST_BE_DEMOLISHED                           :{WHITE}Budovu musíš najskôr zbúrať
+STR_ERROR_BUILDING_IS_PROTECTED                                 :budova je chránená
 STR_ERROR_CAN_T_CLEAR_THIS_AREA                                 :{WHITE}Oblasť nie je možné vyčistiť...
 STR_ERROR_SITE_UNSUITABLE                                       :{WHITE}... nevhodné miesto
 STR_ERROR_ALREADY_BUILT                                         :{WHITE}... už bolo vybudované
@@ -4953,6 +5526,7 @@ STR_ERROR_TERRAFORM_LIMIT_REACHED                               :{WHITE}... limi
 STR_ERROR_CLEARING_LIMIT_REACHED                                :{WHITE}... limit čistenia políčok dosiahnutý
 STR_ERROR_TREE_PLANT_LIMIT_REACHED                              :{WHITE}... dosiahol si limit sadenia stromov
 STR_ERROR_NAME_MUST_BE_UNIQUE                                   :{WHITE}Meno musí byť jedinečné
+STR_ERROR_GENERIC_OBJECT_IN_THE_WAY                             :v ceste je: {STRING}
 STR_ERROR_NOT_ALLOWED_WHILE_PAUSED                              :{WHITE}Nieje povolené ak je hra pozastavená
 
 # Local authority errors
@@ -4970,6 +5544,7 @@ STR_ERROR_ALREADY_AT_SEA_LEVEL                                  :{WHITE}... už 
 STR_ERROR_TOO_HIGH                                              :{WHITE}... príliš vysoko
 STR_ERROR_ALREADY_LEVELLED                                      :{WHITE}... už vyrovnané
 STR_ERROR_BRIDGE_TOO_HIGH_AFTER_LOWER_LAND                      :{WHITE}Most nad tým by bol potom príliš vysoko.
+STR_ERROR_MUST_DEMOLISH_RIVER_FIRST                             :najprv treba zbúrať rieku
 
 # Company related errors
 STR_ERROR_CAN_T_CHANGE_COMPANY_NAME                             :{WHITE}Názov spoločnosti sa nedá zmeniť...
@@ -4996,6 +5571,7 @@ STR_ERROR_NO_SPACE_FOR_TOWN                                     :{WHITE}... nie 
 STR_ERROR_ROAD_WORKS_IN_PROGRESS                                :{WHITE}Prebiehajú cestné práce
 STR_ERROR_TOWN_CAN_T_DELETE                                     :{WHITE}Toto mesto nie je možné odstrániť...{}Stanica alebo depo sa odvoláva na mesto, alebo parcela vo vlastníctve mesta nemôže byť odstránená
 STR_ERROR_STATUE_NO_SUITABLE_PLACE                              :{WHITE}... v centre mesta sa nenachádza žiadne vhodné miesto pre sochu
+STR_ERROR_CAN_T_BUILD_HOUSE                                     :Dom sa nedá postaviť...
 
 # Industry related errors
 STR_ERROR_TOO_MANY_INDUSTRIES                                   :{WHITE}... príliš veľa priemyslu
@@ -5029,6 +5605,27 @@ STR_ERROR_CAN_T_BUILD_TRUCK_STATION                             :{WHITE}Nemôže
 STR_ERROR_CAN_T_BUILD_PASSENGER_TRAM_STATION                    :{WHITE}Nemôžete tu postaviť električkovú zastávku...
 STR_ERROR_CAN_T_BUILD_CARGO_TRAM_STATION                        :{WHITE}Nemôžete tu postaviť električkovú vykládku...
 STR_ERROR_CAN_T_BUILD_DOCK_HERE                                 :{WHITE}Nemôžete tu postaviť prístav...
+STR_ERROR_TOWN_AIRPORT_NOISE                                    :{WHITE}Letisko sa nedá postaviť, mesto by rušil hluk
+STR_ERROR_AIRPORT_DISABLED_BY_TILE                              :{WHITE}... stavba po políčkach je vypnutá v nastaveniach.
+STR_ERROR_AIRPORT_INCORRECT_AIRTYPE                             :{WHITE}... letisko je iného typu.
+STR_ERROR_AIRPORT_ALREADY_AIRTYPE                               :{WHITE}... letisko už tento typ má.
+STR_ERROR_AIRPORT_CAN_T_CONVERT_WATER                           :{WHITE}... nedá sa meniť medzi vodným a nevodným typom.
+STR_ERROR_AIRPORT_CAN_T_CONVERT_HELIPORT                        :{WHITE}... heliport sa nedá zmeniť na iný typ.
+STR_ERROR_AIRPORT_CAN_T_BUILD_HELIPORT                          :{WHITE}... heliport sa s týmto typom nedá postaviť.
+STR_ERROR_AIRPORT_TOO_MUCH_RUNWAYS                              :{WHITE}... priveľa dráh pre tento typ letiska.
+STR_ERROR_AIRPORT_NOT_SAME_LEVEL                                :{WHITE}... nie je v rovnakej výške.
+STR_ERROR_AIRPORT_PLAIN_WATER                                   :{WHITE}... musí stáť na vode a rovnom teréne.
+STR_ERROR_AIRPORT_INVALID_AIR_TYPE                              :{WHITE}... políčko je iného typu letiska.
+STR_ERROR_AIRPORT_CAN_T_HAVE_TRACKS                             :{WHITE}... políčko nemôže mať dráhu.
+STR_ERROR_AIRPORT_NO_COMPATIBLE_NEIGHBOURS                      :{WHITE}... dráhu nemožno pridať. Musí nadväzovať na susedné políčka.
+STR_ERROR_AIRPORT_CAN_T_ADD_TRACK_HANGAR                        :{WHITE}... hangár môže mať dráhu len v osi x alebo y.
+STR_ERROR_AIRPORT_RUNWAY_TOO_SHORT                              :{WHITE}... dráha je krátka.
+STR_ERROR_AIRPORT_RUNWAY_INCOMPLETE                             :{WHITE}... celá dráha nie je na tom istom letisku.
+STR_ERROR_AIRPORT_RUNWAY_CAN_T_BUILD_OVER                       :{WHITE}... cez tieto políčka dráhu postaviť nemožno.
+STR_ERROR_AIRPORT_PRESENT_AIRCRAFT                              :{WHITE}... na letisku sú lietadlá.
+STR_ERROR_AIRPORT_RUNWAY_OVERLAP                                :{WHITE}... dráha sa prekrýva s inými dráhami.
+STR_ERROR_AIRPORT_RUNWAY_CAN_T_REMOVE                           :{WHITE}... odstráňte dráhy správne.
+STR_ERROR_AIRPORT_REMOVE_RUNWAYS_FIRST                          :{WHITE}... najprv treba odstrániť dráhy.
 STR_ERROR_CAN_T_BUILD_AIRPORT_HERE                              :{WHITE}Nemôžete tu postaviť letisko...
 
 STR_ERROR_ADJOINS_MORE_THAN_ONE_EXISTING                        :{WHITE}Susedí z viacerými stanicami/výkladkami
@@ -5042,6 +5639,7 @@ STR_ERROR_TOO_MANY_TRUCK_STOPS                                  :{WHITE}Príliš
 STR_ERROR_TOO_CLOSE_TO_ANOTHER_DOCK                             :{WHITE}Príliš blízko iného prístavu
 STR_ERROR_TOO_CLOSE_TO_ANOTHER_AIRPORT                          :{WHITE}Príliš blízko iného letiska
 STR_ERROR_CAN_T_RENAME_STATION                                  :{WHITE}Stanica sa nedá premenovať...
+STR_ERROR_CAN_T_MOVE_STATION_NAME                               :Nápis stanice sa nedá presunúť...
 STR_ERROR_DRIVE_THROUGH_ON_TOWN_ROAD                            :{WHITE}... cesta vlastnená mestom
 STR_ERROR_DRIVE_THROUGH_DIRECTION                               :{WHITE}... nesprávna orientácia cesty
 STR_ERROR_DRIVE_THROUGH_CORNER                                  :{WHITE}... na priebežných zastávkach nie sú dovolené rohy
@@ -5070,11 +5668,15 @@ STR_ERROR_WAYPOINT_ADJOINS_MORE_THAN_ONE_EXISTING               :{WHITE}Susedí 
 STR_ERROR_TOO_CLOSE_TO_ANOTHER_WAYPOINT                         :{WHITE}Príliš blízko iného smerovému bodu
 
 STR_ERROR_CAN_T_BUILD_RAIL_WAYPOINT                             :{WHITE}Tu nie je možné postaviť železničný smerový bod...
+STR_ERROR_CAN_T_BUILD_ROAD_WAYPOINT                             :Tu sa nedá postaviť cestný smerový bod...
 STR_ERROR_CAN_T_POSITION_BUOY_HERE                              :{WHITE}Nemôžete tu umiestniť bóju...
 STR_ERROR_CAN_T_CHANGE_WAYPOINT_NAME                            :{WHITE}Názov smerového bodu sa nedá zmeniť...
+STR_ERROR_CAN_T_MOVE_WAYPOINT_NAME                              :Nápis smerového bodu sa nedá presunúť...
 
 STR_ERROR_CAN_T_REMOVE_RAIL_WAYPOINT                            :{WHITE}Tu nie je možné odstrániť železničný smerový bod...
+STR_ERROR_CAN_T_REMOVE_ROAD_WAYPOINT                            :Tu sa nedá odstrániť cestný smerový bod...
 STR_ERROR_MUST_REMOVE_RAILWAYPOINT_FIRST                        :{WHITE}Najprv musí byť odstránený železničný smerový bod
+STR_ERROR_MUST_REMOVE_ROADWAYPOINT_FIRST                        :najprv treba odstrániť cestný smerový bod
 STR_ERROR_BUOY_IN_THE_WAY                                       :{WHITE}... bója v ceste
 STR_ERROR_BUOY_IS_IN_USE                                        :{WHITE}... bóju používa iná spoločnosť!
 
@@ -5101,6 +5703,7 @@ STR_ERROR_CAN_T_MOVE_VEHICLE                                    :{WHITE}Nemožno
 STR_ERROR_REAR_ENGINE_FOLLOW_FRONT                              :{WHITE}Zadný stroj vždy doprevádza svoj druhý stroj vpredu
 STR_ERROR_UNABLE_TO_FIND_ROUTE_TO                               :{WHITE}Nemôže nájsť cestu do depa
 STR_ERROR_UNABLE_TO_FIND_LOCAL_DEPOT                            :{WHITE}Nemožno nájsť miestnu garáž
+STR_ERROR_UNABLE_TO_FIND_LOCAL_HANGAR                           :nenašiel sa hangár na tomto letisku
 
 STR_ERROR_DEPOT_WRONG_DEPOT_TYPE                                :Nesprávny typ depa
 
@@ -5178,6 +5781,17 @@ STR_ERROR_START_AND_END_MUST_BE_IN                              :{WHITE}Začiato
 STR_ERROR_ENDS_OF_BRIDGE_MUST_BOTH                              :{WHITE}... oba konce mosta musia byť na pevnine
 STR_ERROR_BRIDGE_TOO_LONG                                       :{WHITE}... most je príliš dlhý
 STR_ERROR_BRIDGE_THROUGH_MAP_BORDER                             :{WHITE}Most skončí za okrajom mapy
+STR_ERROR_BRIDGE_TOO_LOW_FOR_STATION                            :most je o {HEIGHT} prinízky pre stanicu
+STR_ERROR_BRIDGE_TOO_LOW_FOR_ROADSTOP                           :most je o {HEIGHT} prinízky pre zastávku
+STR_ERROR_BRIDGE_TOO_LOW_FOR_DOCK                               :most je o {HEIGHT} prinízky pre prístav
+STR_ERROR_BRIDGE_TOO_LOW_FOR_BUOY                               :most je o {HEIGHT} prinízky pre bóju
+STR_ERROR_BRIDGE_TOO_LOW_FOR_RAIL_WAYPOINT                      :most je o {HEIGHT} prinízky pre smerový bod
+STR_ERROR_BRIDGE_TOO_LOW_FOR_ROAD_WAYPOINT                      :most je o {HEIGHT} prinízky pre cestný smerový bod
+STR_ERROR_BRIDGE_TOO_LOW_FOR_LOCK                               :most je o {HEIGHT} prinízky pre komoru
+STR_ERROR_BRIDGE_TOO_LOW_FOR_TRAIN_DEPOT                        :most je o {HEIGHT} prinízky pre depo
+STR_ERROR_BRIDGE_TOO_LOW_FOR_ROADVEH_DEPOT                      :most je o {HEIGHT} prinízky pre garáž
+STR_ERROR_BRIDGE_TOO_LOW_FOR_SHIP_DEPOT                         :most je o {HEIGHT} prinízky pre lodenicu
+STR_ERROR_BRIDGE_TOO_LOW_FOR_OBJECT                             :most je o {HEIGHT} prinízky pre objekt
 
 # Tunnel related errors
 STR_ERROR_CAN_T_BUILD_TUNNEL_HERE                               :{WHITE}Nemôžete tu postaviť tunel...
@@ -5260,8 +5874,19 @@ STR_ERROR_CAN_T_RENAME_AIRCRAFT_TYPE                            :{WHITE}Nemožno
 ###length VEHICLE_TYPES
 STR_ERROR_CAN_T_SELL_TRAIN                                      :{WHITE}Nemožno predať železničný vagón...
 STR_ERROR_CAN_T_SELL_ROAD_VEHICLE                               :{WHITE}Nemožno predať cestné vozidlo...
+STR_ERROR_RV_TRANSPORT_CANNOT_SELL_CARRIED                      :Prepravované vozidlo sa nedá predať
+STR_ERROR_RV_TRANSPORT_CANNOT_SELL_CARRIER                      :Najprv vyložte prepravované vozidlá
 STR_ERROR_CAN_T_SELL_SHIP                                       :{WHITE}Nemožno predať loď...
 STR_ERROR_CAN_T_SELL_AIRCRAFT                                   :{WHITE}Nie je možné predať lietadlo...
+STR_ERROR_CAN_T_SELL_ALL_TRAIN                                  :Nedajú sa predať všetky koľajové vozidlá...
+STR_ERROR_CAN_T_SELL_ALL_ROAD_VEHICLE                           :Nedajú sa predať všetky cestné vozidlá...
+STR_ERROR_CAN_T_SELL_ALL_SHIP                                   :Nedajú sa predať všetky lode...
+STR_ERROR_CAN_T_SELL_ALL_AIRCRAFT                               :Nedajú sa predať všetky lietadlá...
+
+STR_ERROR_CAN_T_AUTOREPLACE_TRAIN                               :Koľajové vozidlá sa nedajú automaticky vymeniť...
+STR_ERROR_CAN_T_AUTOREPLACE_ROAD_VEHICLE                        :Cestné vozidlá sa nedajú automaticky vymeniť...
+STR_ERROR_CAN_T_AUTOREPLACE_SHIP                                :Lode sa nedajú automaticky vymeniť...
+STR_ERROR_CAN_T_AUTOREPLACE_AIRCRAFT                            :Lietadlá sa nedajú automaticky vymeniť...
 
 ###length VEHICLE_TYPES
 
@@ -5278,8 +5903,11 @@ STR_ERROR_NO_VEHICLES_AVAILABLE_AT_ALL                          :{WHITE}Žiadne 
 STR_ERROR_NO_VEHICLES_AVAILABLE_AT_ALL_EXPLANATION              :{WHITE}Zmena vašej konfigurácie NewGRF
 STR_ERROR_NO_VEHICLES_AVAILABLE_YET                             :{WHITE}Zatiaľ nie sú dostupné žiadne vozidlá
 STR_ERROR_NO_VEHICLES_AVAILABLE_YET_EXPLANATION                 :{WHITE}Začnite novú hru po {DATE_SHORT} alebo použite NewGRF, ktoré zabezpečí vozidlá v skoršom čase
+STR_ERROR_NO_TOWN_ROADTYPES_AVAILABLE_AT_ALL                    :Nie sú žiadne typy ciest, ktoré môžu stavať mestá
 
 STR_ERROR_NO_TOWN_ROADTYPES_AVAILABLE_AT_ALL_EXPLANATION        :{WHITE}Zmena vašej konfigurácie NewGRF
+STR_ERROR_NO_TOWN_ROADTYPES_AVAILABLE_YET                       :Zatiaľ nie sú typy ciest, ktoré môžu stavať mestá
+STR_ERROR_NO_TOWN_ROADTYPES_AVAILABLE_YET_EXPLANATION           :Začnite novú hru po {DATE_SHORT} alebo použite NewGRF so skoršími mestskými cestami
 
 # Specific vehicle errors
 STR_ERROR_CAN_T_MAKE_TRAIN_PASS_SIGNAL                          :{WHITE}Nemožno nechať vlak prejsť návestidlo ak hrozí nebezpečenstvo...
@@ -5296,6 +5924,7 @@ STR_ERROR_TOO_MANY_ORDERS                                       :{WHITE}Príliš
 STR_ERROR_CAN_T_INSERT_NEW_ORDER                                :{WHITE}Nemožno vložiť nový príkaz...
 STR_ERROR_CAN_T_DELETE_THIS_ORDER                               :{WHITE}Nemožno vymazať tento príkaz...
 STR_ERROR_CAN_T_MODIFY_THIS_ORDER                               :{WHITE}Nemožno zmeniť tento príkaz...
+STR_ERROR_RV_TRANSPORT_STATION_ORDER_ONLY                       :Prepravu vozidiel možno nastaviť len v príkaze na stanicu
 STR_ERROR_CAN_T_MOVE_THIS_ORDER                                 :{WHITE}Nie je možné presunúť tento príkaz...
 STR_ERROR_CAN_T_SKIP_ORDER                                      :{WHITE}Nie je možné preskočiť tento príkaz...
 STR_ERROR_CAN_T_SKIP_TO_ORDER                                   :{WHITE}Nie je možné preskočiť na vybraný príkaz...
@@ -5323,6 +5952,7 @@ STR_ERROR_NO_STOP_ARTICULATED_VEHICLE                           :{WHITE}Nenašli
 STR_ERROR_AIRPORT_NO_PLANES                                     :{WHITE}Toto lietadlo nemôže pristáť na tomto heliporte
 STR_ERROR_AIRPORT_NO_HELICOPTERS                                :{WHITE}Táto helikoptéra nemôže pristáť na tomto letisku
 STR_ERROR_NO_RAIL_WAYPOINT                                      :{WHITE}Nenašiel sa žiadny železničný smerový bod
+STR_ERROR_NO_ROAD_WAYPOINT                                      :Nie je tu cestný smerový bod
 STR_ERROR_NO_BUOY                                               :{WHITE}Nenašla sa žiadna bója
 
 # Timetable related errors
@@ -5843,13 +6473,62 @@ STR_PLANE                                                       :{BLACK}{PLANE}
 STR_SHIP                                                        :{BLACK}{SHIP}
 
 STR_TOOLBAR_RAILTYPE_VELOCITY                                   :{STRING} ({VELOCITY})
+STR_BADGE_CONFIG_MENU_TOOLTIP                                   :Nastavenie odznakov
+STR_BADGE_CONFIG_RESET                                          :Obnoviť
+STR_BADGE_CONFIG_ICONS                                          :{WHITE}Ikony odznakov
+STR_BADGE_CONFIG_FILTERS                                        :{WHITE}Filtre odznakov
+STR_BADGE_CONFIG_PREVIEW                                        :Náhľad
+STR_BADGE_CONFIG_NAME                                           :Názov
+STR_BADGE_FILTER_ANY_LABEL                                      :{STRING}: všetko
+
+STR_DECOUPLE_PREVIEW_COUNT                                      :Ponechať {COMMA} jedn. (klik a zadajte; 0 = automaticky).
+
+STR_CONFIG_SETTING_AUTOMATIC_YIELD                              :Automatické dávanie prednosti cez obmedzenia trasy: {STRING}
+STR_CONFIG_SETTING_AUTOMATIC_YIELD_HELPTEXT                     :Prepojí návestidlá s automatickou prednosťou cez rovnaký slot pre vlaky. Úspešná rezervácia trasy cez detektor vlak zaregistruje, aj vlaky iných spoločností na zdieľanej infraštruktúre, hoci je slot súkromný. Neúspešné rezervácie sa vrátia. Zrušenie rezervovanej trasy pred vjazdom uvoľní čakajúce členstvo; po vjazde ho uvoľní bod za koncom vlaku. Ručné odstránenie zo slotu prednosť zruší. Bežné práva na úpravu súkromných slotov a pravidlá železničného prístupu stále platia. Nastavte dosť miest v slote. Predvolene vypnuté; rozhodujúce zostáva bežné hľadanie trasy a návestidlá
 
 
 # Blueprint feature
 STR_INTRO_CAPTION_BLUEPRINT                                     :{WHITE}OpenTTD Blueprint
 STR_BLUEPRINT_TOOLBAR                                           :{WHITE}Plán
+STR_BLUEPRINT_UNDO_TOOLBAR                                      :{WHITE}Späť
+STR_BLUEPRINT_UNDO_LIST_CAPTION                                 :{WHITE}História krokov Späť
+STR_BLUEPRINT_UNDO_LIST_TRACK                                   :{COMMA} koľaj
+STR_BLUEPRINT_UNDO_LIST_SIGNAL                                  :{COMMA} návestid{P lo lá iel}
+STR_BLUEPRINT_UNDO_LIST_RAIL_DEPOT                              :{COMMA} vlakov{P é é ých} dep{P o á á}
+STR_BLUEPRINT_UNDO_LIST_STATION                                 :{COMMA} stan{P ica ice íc}
+STR_BLUEPRINT_UNDO_LIST_WAYPOINT                                :{COMMA} smerov{P ý é ých} bod{P "" y ov}
+STR_BLUEPRINT_UNDO_LIST_ROAD                                    :{COMMA} cesta
+STR_BLUEPRINT_UNDO_LIST_ROAD_DEPOT                              :{COMMA} garáž{P "" e í}
+STR_BLUEPRINT_UNDO_LIST_ROAD_STOP                               :{COMMA} zastáv{P ka ky ok}
+STR_BLUEPRINT_UNDO_LIST_BRIDGE                                  :{COMMA} most{P "" y ov}
+STR_BLUEPRINT_UNDO_LIST_TUNNEL                                  :{COMMA} tunel{P "" y ov}
+STR_BLUEPRINT_UNDO_LIST_CANAL                                   :{COMMA} kanál
+STR_BLUEPRINT_UNDO_LIST_LOCK                                    :{COMMA} komor{P a y ""}
+STR_BLUEPRINT_UNDO_LIST_SHIP_DEPOT                              :{COMMA} lodenic{P a e ""}
+STR_BLUEPRINT_UNDO_LIST_DOCK                                    :{COMMA} prístav{P "" y ov}
+STR_BLUEPRINT_UNDO_LIST_BUOY                                    :{COMMA} bój{P a e ""}
+STR_BLUEPRINT_UNDO_LIST_AIRPORT                                 :{COMMA} letisk{P o á ""}
+STR_BLUEPRINT_UNDO_LIST_LAND                                    :terén
+STR_BLUEPRINT_UNDO_LIST_UNDO_SELECTED                           :{BLACK}Vrátiť vybrané
+
+STR_BLUEPRINT_OPTIONS_MENU_RAIL                                 :Železnica
+STR_BLUEPRINT_OPTIONS_MENU_ROAD                                 :Cesty a električky
+STR_BLUEPRINT_OPTIONS_MENU_WATER                                :Voda
+STR_BLUEPRINT_OPTIONS_MENU_AIR                                  :Letiská
+STR_BLUEPRINT_OPTIONS_MENU_WITH_STATIONS                        :Stanice a smerové body
+STR_BLUEPRINT_OPTIONS_MENU_CONVERT_RAILTYPE                     :Zmeniť na aktuálny typ trate
+STR_BLUEPRINT_OPTIONS_MENU_MIRROR_SIGNALS                       :Zrkadliť návestidlá
+STR_BLUEPRINT_OPTIONS_MENU_UPGRADE_BRIDGES                      :Vylepšiť mosty
+STR_BLUEPRINT_OPTIONS_MENU_TERRAFORM_NONE                       :Terén: neupravovať
+STR_BLUEPRINT_OPTIONS_MENU_TERRAFORM_MINIMAL                    :Terén: pod prvkami
+STR_BLUEPRINT_OPTIONS_MENU_TERRAFORM_FULL                       :Terén: celá oblasť
+STR_BLUEPRINT_OPTIONS_MENU_RESTORE_LAND                         :Obnoviť terén
 STR_BLUEPRINT_TOOLTIP_COPY                                      :{BLACK}Vyberte oblasť vlastnej infraštruktúry na skopírovanie do aktívneho slotu plánu
 STR_BLUEPRINT_TOOLTIP_PASTE                                     :{BLACK}Vložiť obsah aktívneho slotu plánu na mapu
+STR_BLUEPRINT_TOOLTIP_UNDO_LIST                                 :{BLACK}Zobraziť históriu krokov Späť
+STR_BLUEPRINT_TOOLTIP_UNDO_OPTIONS                              :{BLACK}Čo Späť vracia: filtre železnice, cesty, vody a letísk a či sa vráti aj terén. Ponuka zostáva otvorená
+STR_BLUEPRINT_TOOLTIP_UNDO_LIST_LIST                            :{BLACK}Čo sa ešte dá vrátiť, od najnovšieho. Klik vyberie, Ctrl+klik pridá alebo odoberie, Shift+klik vyberie rozsah
+STR_BLUEPRINT_TOOLTIP_UNDO_LIST_UNDO_SELECTED                   :{BLACK}Vrátiť všetko vybrané, od najnovšieho
 STR_BLUEPRINT_TOOLTIP_PASTE_RAIL                                :{BLACK}Vkladať železničnú infraštruktúru
 STR_BLUEPRINT_TOOLTIP_PASTE_ROAD                                :{BLACK}Vkladať cestnú infraštruktúru
 STR_BLUEPRINT_TOOLTIP_PASTE_WATER                               :{BLACK}Vkladať vodnú infraštruktúru
@@ -5871,10 +6550,24 @@ STR_BLUEPRINT_TOOLTIP_INFO                                      :{BLACK}Informá
 STR_BLUEPRINT_ERROR_NOTHING_TO_COPY                             :{WHITE}Vybraná oblasť neobsahuje žiadnu infraštruktúru vašej spoločnosti
 STR_BLUEPRINT_ERROR_AREA_TOO_LARGE                              :{WHITE}Vybraná oblasť je príliš veľká na kopírovanie
 STR_BLUEPRINT_ERROR_TOO_LARGE                                   :{WHITE}Plán je príliš veľký na vloženie v hre viacerých hráčov
+STR_BLUEPRINT_ERROR_MISSING_NEWGRF                              :{WHITE}Štýl stanice alebo smerového bodu z NewGRF, ktorý predloha potrebuje, nie je dostupný
+STR_BLUEPRINT_ERROR_MISSING_SIGNAL_STYLE                        :{WHITE}Štýl návestidiel z NewGRF, ktorý predloha potrebuje, nie je nahratý alebo zapnutý
+STR_BLUEPRINT_ERROR_MISSING_AIRPORT                             :{WHITE}Potrebné letisko z NewGRF nie je dostupné alebo sa nedá z predlohy určiť
+STR_BLUEPRINT_ERROR_MISSING_OBJECT                              :{WHITE}Objekt z NewGRF, ktorý predloha potrebuje, nie je nahratý alebo zapnutý
+STR_BLUEPRINT_ERROR_OBJECT_ORIENTATION                          :{WHITE}Objekt z NewGRF sa nedá takto otočiť; zrušte otočenie alebo zrkadlenie predlohy
+STR_BLUEPRINT_UNDO_LIST_OBJECT                                  :{COMMA} objekt{P "" y ov}
+STR_BLUEPRINT_OPTIONS_MENU_OBJECTS                              :Objekty z NewGRF (OBJ)
+STR_BLUEPRINT_ERROR_NOTHING_TO_UNDO                             :{WHITE}Nie je žiadne nedávne vloženie na vrátenie
+STR_BLUEPRINT_ERROR_UNDO_TOO_LARGE                              :{WHITE}Toto vloženie je priveľké na vrátenie v sieťovej hre
 STR_TOOLBAR_TOOLTIP_BLUEPRINT                                   :{BLACK}Zobraziť lištu plánov na kopírovanie a vkladanie infraštruktúry
+STR_TOOLBAR_TOOLTIP_BLUEPRINT_UNDO                              :{BLACK}Zobraziť panel Späť na vrátenie toho, čo ste postavili naposledy
 STR_LANDSCAPING_TOOLTIP_SHOW_BLUEPRINT_TOOLBAR                  :{BLACK}Zobraziť lištu plánov na kopírovanie a vkladanie infraštruktúry
 STR_ERROR_CAN_T_PASTE_BLUEPRINT                                 :{WHITE}Sem nemožno plán vložiť...
+STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE                            :{WHITE}Vloženie sa nedá vrátiť...
 STR_BLUEPRINT_TOOLTIP_SLOT                                      :{BLACK}Prepnúť na tento slot plánu. Ak má slot názov alebo obsah, ukázaním myšou sa zobrazí názov a náhľad. Dvojklikom premenujete
+STR_BLUEPRINT_TOOLTIP_PAGE                                      :{BLACK}Ktorú stranu ôsmich slotov ukazujú tlačidlá vpravo. Kliknutím vyberiete inú zo šiestich. Každá strana má svoju farbu a svojich osem predlôh
+STR_BLUEPRINT_TOOLTIP_SLOT_SCRATCH                              :{BLACK}Odkladací slot na rýchle kopírovanie, ktoré si nechcete nechať. Nepatrí žiadnej strane, neukladá sa ani neexportuje - kopírovanie doň neprepíše žiadny číslovaný slot
+STR_BLUEPRINT_TOOLTIP_PASTE_OPTIONS                             :{BLACK}Čo a ako sa vloží: filtre železnice, cesty, vody a letísk, stanice, zmena typu trate, zrkadlenie návestidiel, vylepšenie mostov a úprava terénu. Ponuka zostáva otvorená
 STR_BLUEPRINT_EXPORT                                            :{BLACK}Exportovať
 STR_BLUEPRINT_IMPORT                                            :{BLACK}Importovať
 STR_BLUEPRINT_EXPORT_IMPORT                                     :{BLACK}Exp/Imp
@@ -5882,6 +6575,7 @@ STR_BLUEPRINT_INFO_VERSION                                      :{WHITE}Patch Bl
 STR_BLUEPRINT_EXPORT_MENU_SLOT                                  :Exportovať aktívny slot...
 STR_BLUEPRINT_EXPORT_MENU_ALL                                   :Exportovať všetky sloty do súboru...
 STR_BLUEPRINT_IMPORT_MENU_SLOT                                  :Importovať do aktívneho slotu...
+STR_BLUEPRINT_CLEAR_MENU_SLOT                                   :Vyprázdniť aktívny slot...
 STR_BLUEPRINT_IMPORT_MENU_ALL                                   :Importovať všetky sloty zo súboru...
 STR_BLUEPRINT_ERROR_CLIPBOARD_EXPORT                            :{WHITE}Plán sa nepodarilo skopírovať do schránky
 STR_BLUEPRINT_ERROR_CLIPBOARD_PASTE                             :{WHITE}Schránka je prázdna
@@ -5896,6 +6590,22 @@ STR_BLUEPRINT_QUERY_OVERWRITE_ALL                               :{YELLOW}Týmto 
 STR_BLUEPRINT_QUERY_RENAME_CAPTION                              :{WHITE}Premenovať plán
 STR_BLUEPRINT_QUERY_EXPORT_FILE_CAPTION                         :{WHITE}Exportovať všetky plány do súboru
 STR_BLUEPRINT_QUERY_IMPORT_FILE_CAPTION                         :{WHITE}Importovať všetky plány zo súboru
+STR_BLUEPRINT_INFO_WINDOW_VERSION                               :{BLACK}Blueprint patch, verzia {STRING}
+STR_BLUEPRINT_INFO_CAPTION_BLUEPRINT                            :{WHITE}O paneli Predlohy
+STR_BLUEPRINT_INFO_CAPTION_UNDO                                 :{WHITE}O paneli Späť
+STR_BLUEPRINT_INFO_TEXT_BLUEPRINT                               :{BLACK}Skopírujte kus toho, čo ste postavili, a položte ho inde.{}{}Vyberte jeden z ôsmich slotov na aktuálnej strane, stlačte Kopírovať a ťahaním označte obdĺžnik nad svojimi stavbami. Výber slotu rovno zapne Vložiť, takže za kurzorom ide duch ukazujúci, čo sa postaví; časti, ktoré sa nezmestia, sú červené. Predloha je vycentrovaná na kurzore. Kliknutím ju postavíte.{}{}Pred vložením sa dá predloha otočiť, zrkadliť a zdvihnúť alebo znížiť. Možnosti vkladania určujú, ktoré druhy stavieb sa prenesú a ako; úprava terénu tam prispôsobí zem tomu, čo sa kopírovalo.{}{}Je šesť strán po osem slotov, A až F, vyberajú sa tlačidlom na ľavom konci panela; jeho ponuka ukazuje obsadené sloty a každá strana má svoju farbu. Slot * za ôsmym je odkladací na rýchle kopírovanie: nepatrí žiadnej strane, neukladá sa a po spustení je prázdny. Kopírovanie doň rovno zapne Vložiť.{}{}Sloty prežijú reštart. Predlohu možno vyexportovať ako text na zdieľanie, alebo uložiť celú stranu do súboru.
+STR_BLUEPRINT_INFO_TEXT_UNDO                                    :{BLACK}Vráťte, čo ste postavili, ručne aj vložením.{}{}Jeden úkon je jeden krok: potiahnutá trať zmizne naraz. História ukazuje, čo sa ešte dá vrátiť, od najnovšieho; výber označí políčka na mape a Ctrl+klik a Shift+klik vyberú viac naraz.{}{}Ponuka možností obmedzí vracanie na železnicu, cestu, vodu alebo letiská a určuje, či sa vráti aj terén; počas zmien zostáva otvorená.{}{}Späť odstráni, čo ste postavili. Čo ste zbúrali, neobnoví: stromy, domy a všetko, čo vzal buldozér, je preč. Odstránenie stojí bežné ceny. Čo sa nedá odstrániť, napríklad trať s vlakom alebo pozemok, na ktorom ešte niečo stojí, zostane v histórii. Úkony sa po hodine a po reštarte hry zabudnú.
+STR_BLUEPRINT_FILE_DETAILS_CAPTION                              :{BLACK}Strana predlôh
+STR_BLUEPRINT_FILE_DETAILS_HINT                                 :{BLACK}Vyberte súbor a uvidíte, čo obsahuje
+STR_BLUEPRINT_FILE_DETAILS_SLOT_NAMED                           :{BLACK}{NUM}: {STRING} ({COMMA})
+STR_BLUEPRINT_FILE_DETAILS_SLOT_UNNAMED                         :{BLACK}{NUM}: {COMMA} polož{P ka ky iek}
+STR_BLUEPRINT_FILE_DETAILS_SLOT_EMPTY                           :{GRAY}{NUM}: prázdny
+STR_BLUEPRINT_DELETE                                            :{BLACK}Zmazať
+STR_BLUEPRINT_TOOLTIP_DELETE_FILE                               :{BLACK}Zmazať vybraný súbor predlohy
+STR_BLUEPRINT_QUERY_DELETE_FILE_CAPTION                         :{WHITE}Zmazať súbor predlohy
+STR_BLUEPRINT_QUERY_DELETE_FILE                                 :{YELLOW}Natrvalo zmazať tento súbor?
+STR_BLUEPRINT_QUERY_CLEAR_SLOT_CAPTION                          :{WHITE}Vyprázdniť slot predlohy
+STR_BLUEPRINT_QUERY_CLEAR_SLOT                                  :{YELLOW}Zahodiť obsah tohto slotu?
 STR_BLUEPRINT_QUERY_OVERWRITE_FILE_CAPTION                      :{WHITE}Nahradiť súbor?
 STR_BLUEPRINT_QUERY_OVERWRITE_FILE                              :{YELLOW}Súbor s týmto názvom už existuje. Chcete ho nahradiť?
 STR_BLUEPRINT_TOOLTIP_EXPORT_IMPORT                             :{BLACK}Exportovať alebo importovať plány
