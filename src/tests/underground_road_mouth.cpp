@@ -44,6 +44,8 @@
 
 #include "../safeguards.h"
 
+extern void AfterLoadStations();
+
 /** A hill along each axis, with a slope for a mouth at both of its ends. */
 class RoadMouthFixture {
 protected:
@@ -625,6 +627,24 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - a tunnel brings its stop an
 	Undo();
 	CHECK(before == BelowGround());
 	CHECK(GetBuriedRoadStop(stop, 0) != nullptr);
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "A station below the ground has its bounds again after loading", "[underground][road-mouth]")
+{
+	BuildLine();
+	const TileIndex stop = Along(4);
+	REQUIRE(Command<Commands::BuriedRoadStation>::Do(DoCommandFlag::Execute, stop, stop, 0, 1, to_underlying(ROADTYPE_ROAD), to_underlying(RoadStopType::Bus),
+			to_underlying(DiagDirection::SW), false, ROADSTOP_CLASS_DFLT, 0, NEW_STATION).Succeeded());
+	Station *st = Station::Get(StationID{_buried_roads.at({0, stop}).facility});
+	const Rect bounds = st->rect;
+	/* Loading finds the tiles of a station on the map, and a stop below the ground is not there. */
+	st->rect.MakeEmpty();
+	AfterLoadStations();
+	CHECK(st->rect.left == bounds.left);
+	CHECK(st->rect.right == bounds.right);
+	CHECK(st->rect.top == bounds.top);
+	CHECK(st->rect.bottom == bounds.bottom);
+	CHECK_FALSE(st->rect.IsEmpty());
 }
 
 TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - land that is shaped for the copy gets the tunnel too", "[blueprint][underground][road-mouth]")

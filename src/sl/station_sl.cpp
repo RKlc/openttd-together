@@ -219,6 +219,13 @@ void AfterLoadStations()
 			}
 			for (const RoadStop *rs = sta->bus_stops; rs != nullptr; rs = rs->next) sta->bus_station.Add(rs->xy);
 			for (const RoadStop *rs = sta->truck_stops; rs != nullptr; rs = rs->next) sta->truck_station.Add(rs->xy);
+			/* Stops below the ground and on bridges have no station tile on the map that would bring them into the bounds. */
+			for (const RoadStop *first : {sta->bus_stops, sta->truck_stops}) {
+				for (const RoadStop *rs = first; rs != nullptr; rs = rs->next) {
+					if (rs->IsBuried()) sta->rect.BeforeAddTile(rs->xy, StationRect::ADD_FORCE);
+				}
+			}
+			for (TileIndex tile : sta->bridge_road_stop_tiles) sta->rect.BeforeAddTile(tile, StationRect::ADD_FORCE);
 		}
 
 		/* buried_level is the legacy field for underground railway facilities.
