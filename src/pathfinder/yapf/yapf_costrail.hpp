@@ -1047,10 +1047,12 @@ no_entry_cost: // jump here at the beginning if the node has no parent (it is th
 
 			/* Station platform-length penalty. */
 			if (end_segment_reason.Test(EndSegmentReason::Station)) {
-				const RailPlatformPosition end{n.GetLastTile(), ReverseTrackdir(n.GetLastTrackdir())};
+				const RailTypes usable = Yapf().GetCompatibleRailTypes();
+				RailPlatformPosition end{n.GetLastTile(), n.GetLastTrackdir()};
+				RetreatToUsableRailPlatform(end, usable);
 				/* Refund just the pass-through cost charged to this (possibly cached) segment. */
 				extra_cost -= Yapf().PfGetSettings().rail_station_penalty * segment.station_tiles;
-				const int capacity = GetRailPlatformLengthAhead(end) + GetRailPlatformLengthAhead(end.Reverse()) - end.PieceLength();
+				const int capacity = GetRailPlatformLengthAhead(end, usable) + GetRailPlatformLengthAhead(end.Reverse(), usable) - end.PieceLength();
 				extra_cost += PlatformLengthPenalty(capacity);
 			}
 		}

@@ -211,6 +211,29 @@ TEST_CASE_METHOD(AuditRegressionFixture, "A platform of two kinds of track is on
 	CHECK(station->GetPlatformLength(piece(0), DiagDirection::SW) == length);
 	CHECK(station->GetPlatformLength(piece(5), DiagDirection::NE) == length);
 
+	/* A train stops where it can stand: one for both kinds uses all of it, the others only their part. */
+	auto ahead = [&](uint i, Trackdir td, RailTypes usable) { return GetRailPlatformLengthAhead({piece(i), td}, usable) / static_cast<int>(TILE_SIZE); };
+	const int all = static_cast<int>(length);
+	for (const RailTypes usable : {RailTypes{}, RailTypes{RAILTYPE_RAIL, RAILTYPE_ELECTRIC}}) {
+		CHECK(ahead(0, TRACKDIR_X_SW, usable) == all);
+		CHECK(ahead(5, TRACKDIR_X_NE, usable) == all);
+	}
+	CHECK(ahead(0, TRACKDIR_X_SW, RAILTYPE_RAIL) == 3);
+	CHECK(ahead(1, TRACKDIR_X_SW, RAILTYPE_RAIL) == 2);
+	CHECK(ahead(5, TRACKDIR_X_NE, RAILTYPE_ELECTRIC) == 3);
+	CHECK(ahead(5, TRACKDIR_X_NE, RailTypes{RAILTYPE_ELECTRIC, RAILTYPE_MONO}) == 3);
+
+	/* From the far end back to the part for the train. */
+	if (one) {
+		RailPlatformPosition end{piece(5), TRACKDIR_X_SW};
+		CHECK(RetreatToUsableRailPlatform(end, RAILTYPE_RAIL) == 3 * static_cast<int>(TILE_SIZE));
+		CHECK(end.tile == piece(2));
+		CHECK(end.td == TRACKDIR_X_SW);
+		CHECK(RetreatToUsableRailPlatform(end, RAILTYPE_RAIL) == 0);
+		CHECK(RetreatToUsableRailPlatform(end, {}) == 0);
+		CHECK(end.tile == piece(2));
+	}
+
 	/* What is booked from the one end is freed from the other. */
 	auto booked = [&]() { uint count = 0; for (uint i = 0; i < 6; i++) count += HasStationReservation(piece(i)) ? 1 : 0; return count; };
 	SetRailStationPlatformReservation(piece(0), TRACKDIR_X_SW, true);

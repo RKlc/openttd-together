@@ -11,6 +11,7 @@
 #define RAIL_PLATFORM_GEOMETRY_H
 
 #include <optional>
+#include "rail_type.h"
 #include "station_map.h"
 
 std::vector<RailPlatformPosition> GetDiagonalStationDrag(TileIndex start, TileIndex end, Track track);
@@ -24,11 +25,27 @@ int GetRailPlatformHeight(TileIndex tile, Track track);
 /** Whether changing the tracks leaves all remaining corner tracks at their old heights. */
 bool CanChangeDiagonalStationTracks(Slope slope, TrackBits current, TrackBits future);
 
-/** Advance from a station platform to the connected piece, including across bends. */
-bool AdvanceRailPlatform(RailPlatformPosition &p);
+/**
+ * Advance from a station platform to the connected piece, including across bends.
+ * @param p The position. It is moved when there is such a piece.
+ * @param usable The kinds of track that a train can use, when only the part of the platform that serves this train is asked for. None for all of it.
+ */
+bool AdvanceRailPlatform(RailPlatformPosition &p, RailTypes usable = {});
 
-/** Distance to the platform exit, including the entire origin piece, in train movement steps. */
-int GetRailPlatformLengthAhead(RailPlatformPosition origin);
+/**
+ * Distance to the platform exit, including the entire origin piece, in train movement steps.
+ * @param origin Where to begin, and in which direction.
+ * @param usable The kinds of track that a train can use, when it is about where this train can stand: an electric one has no use for the part without wires. None for all of it.
+ */
+int GetRailPlatformLengthAhead(RailPlatformPosition origin, RailTypes usable = {});
+
+/**
+ * Go back from the end of a platform to the last piece that a train can use.
+ * @param p A piece of the platform, in the direction of travel. It is moved back while the train has no use for it.
+ * @param usable The kinds of track that the train can use. None for all of them.
+ * @return How far it was moved, in train movement steps.
+ */
+int RetreatToUsableRailPlatform(RailPlatformPosition &p, RailTypes usable);
 
 /** Buried platforms use the same piece lengths as surface platforms, but live in per-level rail records. */
 struct BuriedTrack;
