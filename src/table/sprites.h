@@ -493,8 +493,13 @@ static const uint16_t WORLD_PICTURE_COUNT = 4;       ///< Number of worlds.
 static const SpriteID SPR_NAME_VEHICLES_BASE = SPR_WORLD_PICTURES_BASE + WORLD_PICTURE_COUNT;
 static const uint16_t NAME_VEHICLE_COUNT = 2 * 5;    ///< Number of pictures in one size.
 
+/** The near sides and the pillars of the original bridges once more, for when a NewGRF has replaced them. */
+static const SpriteID SPR_DUP_BRIDGE_PARTS_BASE = SPR_NAME_VEHICLES_BASE + NAME_VEHICLE_COUNT * SHARP_POINTER_SCALE_COUNT;
+static const SpriteID SPR_ORIGINAL_BRIDGE_PARTS_BASE = 2455;  ///< The first one of them. They lie among other parts of the bridges.
+static const uint16_t DUP_BRIDGE_PARTS_SPRITE_COUNT = 114;    ///< Number of sprites up to the last one of them.
+
 /* From where can we start putting NewGRFs? */
-static const SpriteID SPR_NEWGRFS_BASE = SPR_NAME_VEHICLES_BASE + NAME_VEHICLE_COUNT * SHARP_POINTER_SCALE_COUNT;
+static const SpriteID SPR_NEWGRFS_BASE = SPR_DUP_BRIDGE_PARTS_BASE + DUP_BRIDGE_PARTS_SPRITE_COUNT;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

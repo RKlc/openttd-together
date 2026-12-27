@@ -355,6 +355,60 @@ static std::span<const PalSpriteID> GetBridgeSpriteTable(BridgeType bridge_type,
 	return _bridge_sprite_table[bridge_type][piece];
 }
 
+/**
+ * Get the far side that a near side or a pillar of the original bridges has in the railway version.
+ * @param part The near side or the pillar.
+ * @return The far side, or 0 if this is not a part of an original bridge.
+ */
+static SpriteID GetOriginalRailFarSide(SpriteID part)
+{
+	static const auto far_sides = []() {
+		std::array<SpriteID, DUP_BRIDGE_PARTS_SPRITE_COUNT> far_sides{};
+		for (const auto &bridge : _bridge_sprite_table) {
+			for (uint piece = 0; piece < BRIDGE_PIECE_HEAD; piece++) {
+				for (uint axis : {0, 4}) { // The first two of the eight groups belong to the railway.
+					const std::span<const PalSpriteID> sprites = bridge[piece].subspan(axis, 3);
+					for (const PalSpriteID &part : sprites.subspan(1)) {
+						if (part.sprite == 0) continue;
+						assert(IsInsideBS(part.sprite, SPR_ORIGINAL_BRIDGE_PARTS_BASE, DUP_BRIDGE_PARTS_SPRITE_COUNT));
+						SpriteID &far_side = far_sides[part.sprite - SPR_ORIGINAL_BRIDGE_PARTS_BASE];
+						if (far_side == 0) far_side = sprites[0].sprite;
+					}
+				}
+			}
+		}
+		return far_sides;
+	}();
+
+	return IsInsideBS(part, SPR_ORIGINAL_BRIDGE_PARTS_BASE, DUP_BRIDGE_PARTS_SPRITE_COUNT) ? far_sides[part - SPR_ORIGINAL_BRIDGE_PARTS_BASE] : 0;
+}
+
+/**
+ * Get the near side, or the pillar, that goes with the far side of a bridge.
+ *
+ * The original bridges have a far side for each of railway, road, monorail and maglev, but all four share the near side and the pillars. A NewGRF that draws
+ * another railway bridge replaces the shared parts too, and the other three would be put together from halves of two bridges. Where the far side is still the
+ * original one, the original parts belong to it. A NewGRF that replaces the near sides alone wants them everywhere.
+ * @param part The near side or the pillar, as in the table of the bridge.
+ * @param far_side The far side of the same piece of the bridge.
+ * @return What to draw.
+ */
+static PalSpriteID GetMatchingBridgePart(const PalSpriteID &part, const PalSpriteID &far_side)
+{
+	const SpriteID sprite = part.sprite & SPRITE_MASK;
+	const SpriteID rail_far_side = GetOriginalRailFarSide(sprite);
+	if (rail_far_side == 0) return part;
+
+	auto get_newgrf = [](SpriteID sprite) {
+		const SpriteFile *file = GetOriginFile(sprite);
+		return file != nullptr && (file->flags & SFF_USERGRF) != 0 ? file : nullptr;
+	};
+	const SpriteFile *replaced_by = get_newgrf(sprite);
+	if (replaced_by == nullptr || get_newgrf(rail_far_side) != replaced_by || get_newgrf(far_side.sprite & SPRITE_MASK) != nullptr) return part;
+
+	return {(part.sprite & ~SPRITE_MASK) | (sprite - SPR_ORIGINAL_BRIDGE_PARTS_BASE + SPR_DUP_BRIDGE_PARTS_BASE), part.pal};
+}
+
 
 /**
  * Determines the foundation for the bridge head, and tests if the resulting slope is valid.
@@ -5381,7 +5435,8 @@ void DrawBridgeMiddle(const TileInfo *ti)
 		}
 	}
 
-	psid++;
+	const PalSpriteID near_side = GetMatchingBridgePart(psid[1], psid[0]);
+	const PalSpriteID pillar = GetMatchingBridgePart(psid[2], psid[0]);
 
 	if (transport_type == TransportType::Road) {
 		const bool show_stop = GetBridgeRoadStop(ti->tile).rs != nullptr &&
@@ -5447,10 +5502,10 @@ void DrawBridgeMiddle(const TileInfo *ti)
 	if (!IsInvisibilitySet(TransparencyOption::Bridges)) {
 		if (axis == Axis::X) {
 			y += 12;
-			if (psid->sprite & SPRITE_MASK) AddSortableSpriteToDraw(psid->sprite, psid->pal, x, y, z, {{0, 3, BRIDGE_Z_START}, {TILE_SIZE, 1, 40}, {0, -3, -BRIDGE_Z_START}}, IsTransparencySet(TransparencyOption::Bridges));
+			if (near_side.sprite & SPRITE_MASK) AddSortableSpriteToDraw(near_side.sprite, near_side.pal, x, y, z, {{0, 3, BRIDGE_Z_START}, {TILE_SIZE, 1, 40}, {0, -3, -BRIDGE_Z_START}}, IsTransparencySet(TransparencyOption::Bridges));
 		} else {
 			x += 12;
-			if (psid->sprite & SPRITE_MASK) AddSortableSpriteToDraw(psid->sprite, psid->pal, x, y, z, {{3, 0, BRIDGE_Z_START}, {1, TILE_SIZE, 40}, {-3, 0, -BRIDGE_Z_START}}, IsTransparencySet(TransparencyOption::Bridges));
+			if (near_side.sprite & SPRITE_MASK) AddSortableSpriteToDraw(near_side.sprite, near_side.pal, x, y, z, {{3, 0, BRIDGE_Z_START}, {1, TILE_SIZE, 40}, {-3, 0, -BRIDGE_Z_START}}, IsTransparencySet(TransparencyOption::Bridges));
 		}
 	}
 
@@ -5460,8 +5515,7 @@ void DrawBridgeMiddle(const TileInfo *ti)
 	/* Do not draw anything more if bridges are invisible */
 	if (IsInvisibilitySet(TransparencyOption::Bridges)) return;
 
-	psid++;
-	DrawBridgePillars(*psid, ti, axis, drawfarpillar, x, y, z);
+	DrawBridgePillars(pillar, ti, axis, drawfarpillar, x, y, z);
 }
 
 

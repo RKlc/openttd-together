@@ -6,9 +6,6 @@ CZTR Bridges 0.9.1 has railway pictures as placeholders for the road version of 
 The railway version of bridges 11 and 12 (Koridor 1 and 2) are placeholders too: some pictures of the stone viaduct,
 bridge 1, in the wrong places. The deck stood in front of the trains and hid them, and the ends on level land were a
 railing without a track. In the copy both use all pictures of bridge 1, each in its place.
-The two suspension bridges, 4 and 5, are those of the original game. The set "CZTR Infrastructure" has changed their near
-railing for its narrow railway bridge, and on the wide road it stood in the middle of the lane. Where that set is in
-the game, the road version has no near railing.
 No picture is changed or added: only the tables that say which picture goes where. The copy gets an id and a name of
 its own.
 The set is by the CZTR Team, licence CC BY-SA 3.0; this copy is under the same licence.
@@ -18,7 +15,6 @@ SRC_MD5 = "79215134bdded113f80df3455881ed14"           # of the data section, as
 NEW_ID, NAME = b"OT\x03\x01", "CZTR Bridges 0.9.1 + road bridges"
 DESC = ("CZTR Bridges by the CZTR Team, with the road version of the concrete arch and of the short concrete bridge drawn "
         "by the set's own second concrete bridge, and the railway version of Koridor 1 and 2 by its stone viaduct. "
-        "On the road version of the two suspension bridges there is no railing in the lane any more. "
         "Changed for open-ttd, 2026-12-27. Licence CC BY-SA 3.0.")
 SIG = b"\x00\x00GRF\x82\r\n\x1a\n"
 raw = open(sys.argv[1], "rb").read()
@@ -49,15 +45,6 @@ RAIL, ROAD = range(0, 8), range(8, 16)
 SAVE = {2: (0x70, 0x48, 24), 3: (0x71, 0x60, 14)}      # bridge: where its first picture number is kept, params for all, how many
 STONE, KORIDOR = (1, 0x72, 34), {11: 0x73, 12: 0x74}      # the same for the stone viaduct, whose first 34 pictures are the railway's, and for the two that take them
 KEEP = {**{b: k for b, (k, _, _) in SAVE.items()}, STONE[0]: STONE[1], **KORIDOR}
-INFRASTRUCTURE = b"MI\x03\x20"                         # "CZTR Infrastructure"
-# for each piece of a suspension bridge: the back of railway x and y, road, monorail, maglev; the front x and y; the pillar x and y
-SUSPENSION = (((0x9a9, 0x9a5, 0x99d, 0x995, 0x10f2, 0x10ee, 0x111a, 0x1116), (0x99f, 0x997), (0x9b1, 0x9ad)),
-              ((0x9aa, 0x9a6, 0x99e, 0x996, 0x10f3, 0x10ef, 0x111b, 0x1117), (0x9a0, 0x998), (0x9b2, 0x9ae)),
-              ((0x9ac, 0x9a8, 0x9a2, 0x99a, 0x10f5, 0x10f1, 0x111d, 0x1119), (0x9a4, 0x99c), (0x9b4, 0x9b0)),
-              ((0x9ab, 0x9a7, 0x9a1, 0x999, 0x10f4, 0x10f0, 0x111c, 0x1118), (0x9a3, 0x99b), (0x9b3, 0x9af)),
-              ((0x9b6, 0x9b5, 0x9b8, 0x9b7, 0x10f7, 0x10f6, 0x111f, 0x111e), (0x9ba, 0x9b9), (0x9bc, 0x9bb)),
-              ((0x9bd, 0x9be, 0x9bf, 0x9c0, 0x10f8, 0x10f9, 0x1120, 0x1121), (0x9c1, 0x9c2), (0, 0)))
-SUSPENSION_PILLARS = bytes([3, 6, 12, 9, 12, 9, 3, 6, 15, 15, 0, 0])
 OWN, OWN_COUNT = 0x00, 44                               # params for the pictures of the bridge itself: nothing after bridge 12 needs what they held
 out, reserve, done, koridor = [], None, False, False
 for t, b in S:
@@ -97,21 +84,8 @@ for t, b in S:
                     if j not in RAIL: assert ownp[j] < OWN_COUNT; patch += bytes([OWN + ownp[j], 2, 8 + 4 * j])
                 out += [pseudo(b"\x06" + patch + b"\xff"), pseudo(bytes([0, 6, 1, 1, br, 0x0d, tab, 1]) + bytes(entry))]
         koridor = True
-        # 4. the suspension bridges: the tables of the game itself, with 0 as the near railing of the road
-        new = []
-        for br, pal in ((4, 0), (5, 801)):                       # as in src/table/bridge_land.h; 801 paints it yellow
-            for tab, (backs, fronts, pillars) in enumerate(SUSPENSION):
-                entry = b""
-                for kind in range(4):                                    # railway, road, monorail, maglev
-                    for axis in range(2):
-                        for pic in (backs[2 * kind + axis], 0 if kind == 1 else fronts[axis], pillars[axis], 0):
-                            entry += struct.pack("<HH", pic, pal if pic else 0)
-                new.append(pseudo(bytes([0, 6, 1, 1, br, 0x0d, tab, 1]) + entry))
-            new.append(pseudo(bytes([0, 6, 1, 1, br, 0x15, 6]) + SUSPENSION_PILLARS))     # where the pillars stand, as before: stations below depend on it
-        out.append(pseudo(b"\x07\x88\x04\x0a" + INFRASTRUCTURE + bytes([len(new)])))      # leave it all out if that set is not in the game
-        out += new
 assert done and koridor
-# 5. an id and a name of its own
+# 4. an id and a name of its own
 def text(s): return b"\xc3\x9e" + s.encode() + b"\0"
 def info(b):
     """Rewrites NAME and DESC in the information block, keeps everything else."""
