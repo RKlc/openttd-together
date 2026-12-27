@@ -117,6 +117,8 @@ STR_INTRO_TOOLTIP_CONTINUE                                      :{BLACK}Pokračo
 STR_INTRO_TOOLTIP_CONTINUE_HOST                                 :{BLACK}Pokračovať v poslednej hre. Ostatní sa môžu znova pripojiť
 STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Znova sa pripojiť na server, na ktorom ste hrali naposledy
 
+STR_LOADING_SCREEN                                              :Načítava sa ...
+
 # JSON messages
 
 STR_INTRO_NEWGRF_SETTINGS                                       :{BLACK}Nastavenia NewGRF

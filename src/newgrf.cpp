@@ -25,6 +25,7 @@
 #include "spritecache.h"
 #include "currency_func.h"
 #include "landscape.h"
+#include "loading_screen.h"
 #include "newgrf_badge.h"
 #include "newgrf_badge_config.h"
 #include "newgrf_cargo.h"
@@ -2016,6 +2017,9 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 
 	_cur_gps.spriteid = load_index;
 
+	const uint loading_steps = (to_underlying(GrfLoadingStage::End) - to_underlying(GrfLoadingStage::LabelScan)) * static_cast<uint>(_grfconfig.size());
+	uint loading_step = 0;
+
 	/* Load newgrf sprites
 	 * in each loading stage, (try to) open each file specified in the config
 	 * and load information from it. */
@@ -2042,6 +2046,7 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 
 		_cur_gps.stage = stage;
 		for (const auto &c : _grfconfig) {
+			SetLoadingProgress(LoadingWork::World, loading_step++, loading_steps);
 			if (c->status == GRFStatus::Disabled || c->status == GRFStatus::NotFound) continue;
 			if (stage > GrfLoadingStage::Init && c->flags.Test(GRFConfigFlag::InitOnly)) continue;
 

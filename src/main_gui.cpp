@@ -33,6 +33,7 @@
 #include "together.h"
 #include "statusbar_gui.h"
 #include "linkgraph/linkgraph_gui.h"
+#include "loading_screen.h"
 #include "tilehighlight_func.h"
 #include "hotkeys.h"
 #include "guitimer_func.h"
@@ -287,9 +288,6 @@ struct MainWindow : Window
 		this->DrawWidgets();
 		if (_game_mode == GameMode::Menu) {
 			ViewportDoDrawProcessAllPending();
-
-			extern bool _intro_game_is_coming;
-			if (_intro_game_is_coming) GfxFillRect(0, 0, this->width - 1, this->height - 1, PC_BLACK);
 
 			/* The sign stands in the middle between the main menu and the top of the screen, and takes a third of its width; on a small screen as much as there is. */
 			if (HasTitleSign()) {
@@ -720,5 +718,9 @@ void GameSizeChanged()
 	_cur_resolution.height = _screen.height;
 	ScreenSizeChanged();
 	UpdateMainToolbarSize();
-	RelocateAllWindows(_screen.width, _screen.height);
+	if (IsLoadingScreenShown()) {
+		PostponeRelocationOfWindows();
+	} else {
+		RelocateAllWindows(_screen.width, _screen.height);
+	}
 }

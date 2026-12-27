@@ -12,6 +12,7 @@
 #include "session_log.h"
 #include "gfx_func.h"
 #include "light_look.h"
+#include "loading_screen.h"
 #include "console_func.h"
 #include "console_gui.h"
 #include "viewport_func.h"
@@ -3260,6 +3261,8 @@ void HandleToolbarHotkey(int hotkey)
  */
 void HandleKeypress(uint keycode, char32_t key)
 {
+	if (IsLoadingScreenShown()) return;
+
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
 	ActForLocalCompany();
@@ -3369,7 +3372,7 @@ void HandleShiftChanged()
  */
 void HandleTextInput(std::string_view str, bool marked, std::optional<size_t> caret, std::optional<size_t> insert_location, std::optional<size_t> replacement_end)
 {
-	if (!EditBoxInGlobalFocus()) return;
+	if (IsLoadingScreenShown() || !EditBoxInGlobalFocus()) return;
 
 	_focused_window->InsertTextString(_focused_window->window_class == WindowClass::Console ? 0 : _focused_window->nested_focus->GetIndex(), str, marked, caret, insert_location, replacement_end);
 }
@@ -3604,6 +3607,15 @@ static void MouseLoop(MouseClick click, int mousewheel)
  */
 void HandleMouseEvents()
 {
+	/* The pointer moves, but there is nothing to click on yet. */
+	if (IsLoadingScreenShown()) {
+		_right_button_clicked = false;
+		_cursor.wheel = 0;
+		_cursor.h_wheel = 0.0f;
+		_cursor.v_wheel = 0.0f;
+		return;
+	}
+
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
 	ActForLocalCompany();
@@ -3732,6 +3744,8 @@ static void CheckSoftLimit()
  */
 void InputLoop()
 {
+	if (IsLoadingScreenShown()) return;
+
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
 	ActForLocalCompany();

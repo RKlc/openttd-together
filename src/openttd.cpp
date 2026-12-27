@@ -38,6 +38,7 @@
 #include "news_func.h"
 #include "fios.h"
 #include "load_check.h"
+#include "loading_screen.h"
 #include "aircraft.h"
 #include "roadveh.h"
 #include "train.h"
@@ -501,7 +502,7 @@ static void ShutdownGame()
 static const std::string INTRO_GAME_WITH_NEWGRFS = "opntitle_together.dat";
 
 bool _intro_game_may_use_newgrfs = false; ///< Whether the world that is being loaded for the main menu may use NewGRFs.
-bool _intro_game_is_coming = false;       ///< Whether there is no world behind the main menu yet, because the NewGRFs are still being looked for.
+static bool _intro_game_is_coming = false; ///< Whether there is no world behind the main menu yet, because the NewGRFs are still being looked for.
 
 /**
  * Load the world behind the main menu that uses NewGRFs.
@@ -556,6 +557,13 @@ static void LoadIntroGame(bool load_newgrfs = true, bool offer_last_game = true)
 	if (!_intro_game_is_coming && offer_last_game) OfferLastGame();
 
 	MusicLoop(); // ensure music is correct
+
+	/* Until the world behind the main menu is there, a player sees how far it is. */
+	if (_intro_game_is_coming) {
+		StartLoadingScreen();
+	} else {
+		EndLoadingScreen();
+	}
 }
 
 void MakeNewgameSettingsLive()
@@ -1381,6 +1389,9 @@ void SwitchToMode(SwitchMode new_mode)
 	static constexpr std::string_view names[] = {"nothing", "a new game", "the same game from its beginning", "the same file again", "the scenario editor", "a saved game", "the main menu", "saving", "saving a heightmap", "random land in the editor", "a scenario in the editor",
 			"a new game on a heightmap", "a heightmap in the editor", "the same heightmap again", "a game of somebody else"};
 	SessionLog(fmt::format("the program goes to: {}", to_underlying(new_mode) < std::size(names) ? names[to_underlying(new_mode)] : "?"));
+
+	/* The world behind the main menu is not needed any more, and what comes now shows by itself how far it is. */
+	if (new_mode != SwitchMode::Menu) EndLoadingScreen();
 
 	/* If we are saving something, the network stays in its current state */
 	if (new_mode != SwitchMode::SaveGame) {
