@@ -8,6 +8,7 @@
 /** @file signs_gui.cpp The GUI for signs. */
 
 #include "stdafx.h"
+#include "company_base.h"
 #include "company_gui.h"
 #include "company_func.h"
 #include "signs_base.h"
@@ -18,6 +19,7 @@
 #include "strings_func.h"
 #include "window_func.h"
 #include "map_func.h"
+#include "openttd.h"
 #include "viewport_func.h"
 #include "querystring_gui.h"
 #include "sortlist_type.h"
@@ -409,16 +411,18 @@ void MoveSign(SignID index, TileIndex tile)
 struct SignWindow : Window, SignList {
 	QueryString name_editbox;
 	SignID cur_sign{};
+	SignID new_sign = SignID::Invalid(); ///< The sign that was placed just now and has no text yet. Without one it does not stay on the map.
 	WidgetID last_user_action = INVALID_WIDGET; ///< Last started user action.
 	std::optional<Colours> new_colour; ///< New colour selected by the user. Will be assigned when the OK button is clicked.
 
-	SignWindow(WindowDesc &desc, const Sign *si) : Window(desc), name_editbox(MAX_LENGTH_SIGN_NAME_CHARS * MAX_CHAR_LENGTH, MAX_LENGTH_SIGN_NAME_CHARS)
+	SignWindow(WindowDesc &desc, const Sign *si, bool is_new) : Window(desc), name_editbox(MAX_LENGTH_SIGN_NAME_CHARS * MAX_CHAR_LENGTH, MAX_LENGTH_SIGN_NAME_CHARS)
 	{
 		this->querystrings[WID_QES_TEXT] = &this->name_editbox;
 		this->name_editbox.caption = STR_EDIT_SIGN_CAPTION;
 		this->name_editbox.cancel_button = WID_QES_CANCEL;
 		this->name_editbox.ok_button = WID_QES_OK;
 		this->cur_sign = si->index;
+		if (is_new) this->new_sign = si->index;
 
 		this->InitNested(QueryStringWindowNumber::Sign);
 
@@ -429,6 +433,25 @@ struct SignWindow : Window, SignList {
 
 		UpdateSignEditWindow(si);
 		this->SetFocusedWidget(WID_QES_TEXT);
+	}
+
+	void Close([[maybe_unused]] int data = 0) override
+	{
+		this->RemoveNewSign();
+		this->Window::Close();
+	}
+
+	/** Nobody has given the new sign a text, so take it away again. Otherwise it would say "Sign" for ever. */
+	void RemoveNewSign()
+	{
+		const SignID sign = std::exchange(this->new_sign, SignID::Invalid()); // When the sign goes, it closes this window, if it still shows it.
+		if (sign == SignID::Invalid() || !Sign::IsValidID(sign)) return;
+		if (_switch_mode != SwitchMode::None || _exit_game) return; // The whole world goes.
+		if (_game_mode != GameMode::Editor && !Company::IsValidID(_local_company)) return; // A spectator may not take it away.
+		if (_pause_mode.Any() && !IsCommandAllowedWhilePaused(Commands::RenameSign)) return; // Nobody may at the moment.
+
+		/* Another command can have closed this window, for example the end of the company. This one waits for it. */
+		EnqueueDoCommandP<Commands::RenameSign>({}, CmdPayload<Commands::RenameSign>::Make(sign, std::string{}, Colours::Invalid), (StringID)0);
 	}
 
 	void UpdateSignEditWindow(const Sign *si)
@@ -546,10 +569,12 @@ struct SignWindow : Window, SignList {
 				/* Scroll to sign and reopen window */
 				ScrollMainWindowToTile(TileVirtXY(si->x, si->y));
 				UpdateSignEditWindow(si);
+				if (si->index != this->new_sign) this->RemoveNewSign();
 				break;
 			}
 
 			case WID_QES_OK:
+				this->new_sign = SignID::Invalid(); // It gets its text now, or goes for want of one.
 				if (RenameSign(this->cur_sign, this->name_editbox.text.GetText(), this->new_colour.value_or(Colours::Invalid))) break;
 				[[fallthrough]];
 
@@ -558,6 +583,7 @@ struct SignWindow : Window, SignList {
 				break;
 
 			case WID_QES_DELETE:
+				this->new_sign = SignID::Invalid();
 				/* Only need to set the buffer to null, the rest is handled as the OK button */
 				RenameSign(this->cur_sign, {}, Colours::Invalid);
 				/* don't delete this, we are deleted in Sign::~Sign() -> DeleteRenameSignWindow() */
@@ -576,9 +602,15 @@ struct SignWindow : Window, SignList {
 			case WID_QES_MOVE: { // Place sign button
 				const Sign *si = Sign::GetIfValid(this->cur_sign);
 				if (si != nullptr && si->name != this->name_editbox.text.GetText()) {
+					this->new_sign = SignID::Invalid();
 					RenameSign(this->cur_sign, this->name_editbox.text.GetText(), Colours::Invalid);
 				}
 				MoveSign(this->cur_sign, tile);
+				if (this->new_sign == this->cur_sign) {
+					/* It still needs a text. */
+					ResetObjectToPlace();
+					break;
+				}
 				this->Close();
 				break;
 			}
@@ -649,13 +681,14 @@ void HandleClickOnSign(const Sign *si)
 /**
  * Show the window to change the text of a sign.
  * @param si The sign to show the window for.
+ * @param is_new Whether it was placed just now and has no text yet. Then it goes when the window is closed without one.
  */
-void ShowRenameSignWindow(const Sign *si)
+void ShowRenameSignWindow(const Sign *si, bool is_new)
 {
 	/* Delete all other edit windows */
 	CloseWindowByClass(WindowClass::QueryString);
 
-	new SignWindow(_query_sign_edit_desc, si);
+	new SignWindow(_query_sign_edit_desc, si, is_new);
 }
 
 /**
@@ -666,5 +699,7 @@ void DeleteRenameSignWindow(SignID sign)
 {
 	SignWindow *w = dynamic_cast<SignWindow *>(FindWindowById(WindowClass::QueryString, QueryStringWindowNumber::Sign));
 
-	if (w != nullptr && w->cur_sign == sign) w->Close();
+	if (w == nullptr) return;
+	if (w->new_sign == sign) w->new_sign = SignID::Invalid(); // It is being taken away already.
+	if (w->cur_sign == sign) w->Close();
 }

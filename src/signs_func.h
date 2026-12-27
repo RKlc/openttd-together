@@ -20,7 +20,7 @@ void PlaceProc_Sign(TileIndex tile);
 bool CompanyCanEditSign(const Sign *si);
 
 /* signs_gui.cpp */
-void ShowRenameSignWindow(const Sign *si);
+void ShowRenameSignWindow(const Sign *si, bool is_new = false);
 void HandleClickOnSign(const Sign *si);
 void DeleteRenameSignWindow(SignID sign);
 
