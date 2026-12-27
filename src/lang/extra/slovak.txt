@@ -1493,7 +1493,7 @@ STR_TQ_VERIFIED                                                 :Overené spojen
 STR_TQ_CANDIDATES                                               :Možné spoje · časy neznáme
 STR_TQ_CANDIDATE                                                :Možný spoj
 STR_TQ_SERVICE                                                  :Spoj
-STR_TQ_TIMES                                                    :Odchod / Príchod
+STR_TQ_TIMES                                                    :Odch. / Prích.
 STR_TQ_STOCK                                                    :Voľné miesta
 STR_TQ_FARE                                                     :Cena na osobu
 STR_TQ_STOCK_HELP                                               :Voľné miesta v najplnšom úseku. Ďalšie prípoje sa overia pri prestupe.

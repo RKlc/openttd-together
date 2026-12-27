@@ -3131,7 +3131,7 @@ STR_PICKER_MODE_ALL                                             :Všetko
 STR_PICKER_MODE_ALL_TOOLTIP                                     :Zobraziť/skryť položky zo všetkých tried
 STR_PICKER_MODE_USED                                            :Použité
 STR_PICKER_MODE_USED_TOOLTIP                                    :Zobraziť len postavené položky
-STR_PICKER_MODE_SAVED                                           :Uložené.
+STR_PICKER_MODE_SAVED                                           :Uložené
 STR_PICKER_MODE_SAVED_TOOLTIP                                   :Zobraziť len uložené položky
 
 STR_PICKER_PREVIEW_SHRINK_TOOLTIP                               :Zmenšiť výšku náhľadov. Ctrl+klik zmenší na minimum
@@ -5207,53 +5207,53 @@ STR_ORDER_GO_TO_NEAREST_DEPOT_FORMAT                            :{STRING} najbli
 
 STR_ORDER_GO_TO_DEPOT_FORMAT                                    :{STRING} {DEPOT}
 
-STR_ORDER_REFIT_ORDER                                           :(Prestavba na {STRING})
-STR_ORDER_REFIT_STOP_ORDER                                      :(Prestavba na {STRING} a zastav)
-STR_ORDER_STOP_ORDER                                            :(Zastav)
+STR_ORDER_REFIT_ORDER                                           :{SPACE}(Prestavba na {STRING})
+STR_ORDER_REFIT_STOP_ORDER                                      :{SPACE}(Prestavba na {STRING} a zastav)
+STR_ORDER_STOP_ORDER                                            :{SPACE}(Zastav)
 
-STR_ORDER_WAIT_TO_UNBUNCH                                       :(Počkať na rozdelenie)
+STR_ORDER_WAIT_TO_UNBUNCH                                       :{SPACE}(Počkať na rozdelenie)
 
 STR_ORDER_GO_TO_STATION                                         :{STRING} {STATION}
 STR_ORDER_GO_TO_STATION_CAN_T_USE_STATION                       :{PUSH_COLOUR}{RED}(Nemožno použiť stanicu){POP_COLOUR} {STRING} {STATION}
 STR_ORDER_RUNWAY_TOO_SHORT                                      :{PUSH_COLOUR}{RED}(Krátka dráha){POP_COLOUR}
 
-STR_ORDER_IMPLICIT                                              :(Predpokladané)
+STR_ORDER_IMPLICIT                                              :{SPACE}(Predpokladané)
 
-STR_ORDER_FULL_LOAD                                             :(Plne nalož)
-STR_ORDER_FULL_LOAD_ANY                                         :(Plne nalož čokoľvek)
-STR_ORDER_NO_LOAD                                               :(Nenakladaj)
-STR_ORDER_UNLOAD                                                :(Vylož a zober náklad)
-STR_ORDER_UNLOAD_FULL_LOAD                                      :(Vylož a čakaj na plné naloženie)
-STR_ORDER_UNLOAD_FULL_LOAD_ANY                                  :(Vylož a čakaj na plné naloženie čohokoľvek)
-STR_ORDER_UNLOAD_NO_LOAD                                        :(Vylož a nechaj prázdne)
-STR_ORDER_TRANSFER                                              :(Prelož a zober náklad)
-STR_ORDER_TRANSFER_FULL_LOAD                                    :(Prelož a čakaj na plné naloženie)
-STR_ORDER_TRANSFER_FULL_LOAD_ANY                                :(Prelož a čakaj na plné naloženie čohokoľvek)
-STR_ORDER_TRANSFER_NO_LOAD                                      :(Prelož a nechaj prázdne)
-STR_ORDER_NO_UNLOAD                                             :(Nevykladaj a nalož)
-STR_ORDER_NO_UNLOAD_FULL_LOAD                                   :(Nevykladaj a čakaj na plné naloženie)
-STR_ORDER_NO_UNLOAD_FULL_LOAD_ANY                               :(Nevykladaj a čakaj na plné naloženie čohokoľvek)
-STR_ORDER_NO_UNLOAD_NO_LOAD                                     :(Žiadne vykladanie ani nakladanie)
+STR_ORDER_FULL_LOAD                                             :{SPACE}(Plne nalož)
+STR_ORDER_FULL_LOAD_ANY                                         :{SPACE}(Plne nalož čokoľvek)
+STR_ORDER_NO_LOAD                                               :{SPACE}(Nenakladaj)
+STR_ORDER_UNLOAD                                                :{SPACE}(Vylož a zober náklad)
+STR_ORDER_UNLOAD_FULL_LOAD                                      :{SPACE}(Vylož a čakaj na plné naloženie)
+STR_ORDER_UNLOAD_FULL_LOAD_ANY                                  :{SPACE}(Vylož a čakaj na plné naloženie čohokoľvek)
+STR_ORDER_UNLOAD_NO_LOAD                                        :{SPACE}(Vylož a nechaj prázdne)
+STR_ORDER_TRANSFER                                              :{SPACE}(Prelož a zober náklad)
+STR_ORDER_TRANSFER_FULL_LOAD                                    :{SPACE}(Prelož a čakaj na plné naloženie)
+STR_ORDER_TRANSFER_FULL_LOAD_ANY                                :{SPACE}(Prelož a čakaj na plné naloženie čohokoľvek)
+STR_ORDER_TRANSFER_NO_LOAD                                      :{SPACE}(Prelož a nechaj prázdne)
+STR_ORDER_NO_UNLOAD                                             :{SPACE}(Nevykladaj a nalož)
+STR_ORDER_NO_UNLOAD_FULL_LOAD                                   :{SPACE}(Nevykladaj a čakaj na plné naloženie)
+STR_ORDER_NO_UNLOAD_FULL_LOAD_ANY                               :{SPACE}(Nevykladaj a čakaj na plné naloženie čohokoľvek)
+STR_ORDER_NO_UNLOAD_NO_LOAD                                     :{SPACE}(Žiadne vykladanie ani nakladanie)
 
-STR_ORDER_AUTO_REFIT                                            :(Prestavať na {STRING})
-STR_ORDER_FULL_LOAD_REFIT                                       :(Plne nalož s prestavbou na {STRING})
-STR_ORDER_FULL_LOAD_ANY_REFIT                                   :(Plne nalož čokoľvek s prestavbou na {STRING})
-STR_ORDER_UNLOAD_REFIT                                          :(Vylož a zober náklad s prestavbou na {STRING})
-STR_ORDER_UNLOAD_FULL_LOAD_REFIT                                :(Vylož a čakaj na plné naloženie s prestavbou na {STRING})
-STR_ORDER_UNLOAD_FULL_LOAD_ANY_REFIT                            :(Vylož a čakaj na plné naloženie čohokoľvek s prestavbou na {STRING})
-STR_ORDER_TRANSFER_REFIT                                        :(Prelož a zober náklad s prestavbou na {STRING})
-STR_ORDER_TRANSFER_FULL_LOAD_REFIT                              :(Prelož a čakaj na plné naloženie s prestavbou na {STRING})
-STR_ORDER_TRANSFER_FULL_LOAD_ANY_REFIT                          :(Prelož a čakaj na plné naloženie čohokoľvek s prestavbou na {STRING})
-STR_ORDER_NO_UNLOAD_REFIT                                       :(Nevykladaj a zober náklad s prestavbou na {STRING})
-STR_ORDER_NO_UNLOAD_FULL_LOAD_REFIT                             :(Nevykladaj a čakaj na plné naloženie s prestavbou na {STRING})
-STR_ORDER_NO_UNLOAD_FULL_LOAD_ANY_REFIT                         :(Nevykladaj a čakaj na plné naloženie čohokoľvek s prestavbou na {STRING})
+STR_ORDER_AUTO_REFIT                                            :{SPACE}(Prestavať na {STRING})
+STR_ORDER_FULL_LOAD_REFIT                                       :{SPACE}(Plne nalož s prestavbou na {STRING})
+STR_ORDER_FULL_LOAD_ANY_REFIT                                   :{SPACE}(Plne nalož čokoľvek s prestavbou na {STRING})
+STR_ORDER_UNLOAD_REFIT                                          :{SPACE}(Vylož a zober náklad s prestavbou na {STRING})
+STR_ORDER_UNLOAD_FULL_LOAD_REFIT                                :{SPACE}(Vylož a čakaj na plné naloženie s prestavbou na {STRING})
+STR_ORDER_UNLOAD_FULL_LOAD_ANY_REFIT                            :{SPACE}(Vylož a čakaj na plné naloženie čohokoľvek s prestavbou na {STRING})
+STR_ORDER_TRANSFER_REFIT                                        :{SPACE}(Prelož a zober náklad s prestavbou na {STRING})
+STR_ORDER_TRANSFER_FULL_LOAD_REFIT                              :{SPACE}(Prelož a čakaj na plné naloženie s prestavbou na {STRING})
+STR_ORDER_TRANSFER_FULL_LOAD_ANY_REFIT                          :{SPACE}(Prelož a čakaj na plné naloženie čohokoľvek s prestavbou na {STRING})
+STR_ORDER_NO_UNLOAD_REFIT                                       :{SPACE}(Nevykladaj a zober náklad s prestavbou na {STRING})
+STR_ORDER_NO_UNLOAD_FULL_LOAD_REFIT                             :{SPACE}(Nevykladaj a čakaj na plné naloženie s prestavbou na {STRING})
+STR_ORDER_NO_UNLOAD_FULL_LOAD_ANY_REFIT                         :{SPACE}(Nevykladaj a čakaj na plné naloženie čohokoľvek s prestavbou na {STRING})
 
 STR_ORDER_AUTO_REFIT_ANY                                        :dostupný náklad
 
 ###length 3
-STR_ORDER_STOP_LOCATION_NEAR_END                                :[blízky koniec]
-STR_ORDER_STOP_LOCATION_MIDDLE                                  :[stred]
-STR_ORDER_STOP_LOCATION_FAR_END                                 :[ďaleký koniec]
+STR_ORDER_STOP_LOCATION_NEAR_END                                :{SPACE}[blízky koniec]
+STR_ORDER_STOP_LOCATION_MIDDLE                                  :{SPACE}[stred]
+STR_ORDER_STOP_LOCATION_FAR_END                                 :{SPACE}[ďaleký koniec]
 
 STR_ORDER_OUT_OF_RANGE                                          :{RED} (Nasledovný cieľ je mimo dosahu)
 
@@ -5278,10 +5278,10 @@ STR_TIMETABLE_TRAVEL_FOR                                        :Cesta {STRING}
 STR_TIMETABLE_TRAVEL_FOR_SPEED                                  :Cesta {STRING} s najviac {VELOCITY}
 STR_TIMETABLE_TRAVEL_FOR_ESTIMATED                              :Cesta ({STRING}, nerozvrhnuté)
 STR_TIMETABLE_TRAVEL_FOR_SPEED_ESTIMATED                        :Cesta (for {STRING}, nerozvrhnuté) s najviac {VELOCITY}
-STR_TIMETABLE_STAY_FOR_ESTIMATED                                :(prestávka {STRING}, nerozvrhnuté)
-STR_TIMETABLE_AND_TRAVEL_FOR_ESTIMATED                          :(cesta {STRING}, nerozvrhnuté)
-STR_TIMETABLE_STAY_FOR                                          :prestávka {STRING}
-STR_TIMETABLE_AND_TRAVEL_FOR                                    :a cestuj {STRING}
+STR_TIMETABLE_STAY_FOR_ESTIMATED                                :{SPACE}(prestávka {STRING}, nerozvrhnuté)
+STR_TIMETABLE_AND_TRAVEL_FOR_ESTIMATED                          :{SPACE}(cesta {STRING}, nerozvrhnuté)
+STR_TIMETABLE_STAY_FOR                                          :{SPACE}prestávka {STRING}
+STR_TIMETABLE_AND_TRAVEL_FOR                                    :{SPACE}a cestuj {STRING}
 STR_TIMETABLE_APPROX_TIME                                       :{BLACK}Tento cestovný poriadok trvá približne {STRING}
 
 STR_TIMETABLE_TOTAL_TIME                                        :{BLACK}Na dokončenie cestovného poriadku je potrebných {STRING}
@@ -6550,11 +6550,11 @@ STR_BLUEPRINT_TOOLTIP_INFO                                      :{BLACK}Informá
 STR_BLUEPRINT_ERROR_NOTHING_TO_COPY                             :{WHITE}Vybraná oblasť neobsahuje žiadnu infraštruktúru vašej spoločnosti
 STR_BLUEPRINT_ERROR_AREA_TOO_LARGE                              :{WHITE}Vybraná oblasť je príliš veľká na kopírovanie
 STR_BLUEPRINT_ERROR_TOO_LARGE                                   :{WHITE}Plán je príliš veľký na vloženie v hre viacerých hráčov
-STR_BLUEPRINT_ERROR_MISSING_NEWGRF                              :{WHITE}Štýl stanice alebo smerového bodu z NewGRF, ktorý predloha potrebuje, nie je dostupný
-STR_BLUEPRINT_ERROR_MISSING_SIGNAL_STYLE                        :{WHITE}Štýl návestidiel z NewGRF, ktorý predloha potrebuje, nie je nahratý alebo zapnutý
-STR_BLUEPRINT_ERROR_MISSING_AIRPORT                             :{WHITE}Potrebné letisko z NewGRF nie je dostupné alebo sa nedá z predlohy určiť
-STR_BLUEPRINT_ERROR_MISSING_OBJECT                              :{WHITE}Objekt z NewGRF, ktorý predloha potrebuje, nie je nahratý alebo zapnutý
-STR_BLUEPRINT_ERROR_OBJECT_ORIENTATION                          :{WHITE}Objekt z NewGRF sa nedá takto otočiť; zrušte otočenie alebo zrkadlenie predlohy
+STR_BLUEPRINT_ERROR_MISSING_NEWGRF                              :{WHITE}Štýl stanice alebo smerového bodu z NewGRF, ktorý plán potrebuje, nie je dostupný
+STR_BLUEPRINT_ERROR_MISSING_SIGNAL_STYLE                        :{WHITE}Štýl návestidiel z NewGRF, ktorý plán potrebuje, nie je nahratý alebo zapnutý
+STR_BLUEPRINT_ERROR_MISSING_AIRPORT                             :{WHITE}Potrebné letisko z NewGRF nie je dostupné alebo sa nedá z plánu určiť
+STR_BLUEPRINT_ERROR_MISSING_OBJECT                              :{WHITE}Objekt z NewGRF, ktorý plán potrebuje, nie je nahratý alebo zapnutý
+STR_BLUEPRINT_ERROR_OBJECT_ORIENTATION                          :{WHITE}Objekt z NewGRF sa nedá takto otočiť; zrušte otočenie alebo zrkadlenie plánu
 STR_BLUEPRINT_UNDO_LIST_OBJECT                                  :{COMMA} objekt{P "" y ov}
 STR_BLUEPRINT_OPTIONS_MENU_OBJECTS                              :Objekty z NewGRF (OBJ)
 STR_BLUEPRINT_ERROR_NOTHING_TO_UNDO                             :{WHITE}Nie je žiadne nedávne vloženie na vrátenie
@@ -6565,7 +6565,7 @@ STR_LANDSCAPING_TOOLTIP_SHOW_BLUEPRINT_TOOLBAR                  :{BLACK}Zobrazi�
 STR_ERROR_CAN_T_PASTE_BLUEPRINT                                 :{WHITE}Sem nemožno plán vložiť...
 STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE                            :{WHITE}Vloženie sa nedá vrátiť...
 STR_BLUEPRINT_TOOLTIP_SLOT                                      :{BLACK}Prepnúť na tento slot plánu. Ak má slot názov alebo obsah, ukázaním myšou sa zobrazí názov a náhľad. Dvojklikom premenujete
-STR_BLUEPRINT_TOOLTIP_PAGE                                      :{BLACK}Ktorú stranu ôsmich slotov ukazujú tlačidlá vpravo. Kliknutím vyberiete inú zo šiestich. Každá strana má svoju farbu a svojich osem predlôh
+STR_BLUEPRINT_TOOLTIP_PAGE                                      :{BLACK}Ktorú stranu ôsmich slotov ukazujú tlačidlá vpravo. Kliknutím vyberiete inú zo šiestich. Každá strana má svoju farbu a svojich osem plánov
 STR_BLUEPRINT_TOOLTIP_SLOT_SCRATCH                              :{BLACK}Odkladací slot na rýchle kopírovanie, ktoré si nechcete nechať. Nepatrí žiadnej strane, neukladá sa ani neexportuje - kopírovanie doň neprepíše žiadny číslovaný slot
 STR_BLUEPRINT_TOOLTIP_PASTE_OPTIONS                             :{BLACK}Čo a ako sa vloží: filtre železnice, cesty, vody a letísk, stanice, zmena typu trate, zrkadlenie návestidiel, vylepšenie mostov a úprava terénu. Ponuka zostáva otvorená
 STR_BLUEPRINT_EXPORT                                            :{BLACK}Exportovať
@@ -6591,20 +6591,20 @@ STR_BLUEPRINT_QUERY_RENAME_CAPTION                              :{WHITE}Premenov
 STR_BLUEPRINT_QUERY_EXPORT_FILE_CAPTION                         :{WHITE}Exportovať všetky plány do súboru
 STR_BLUEPRINT_QUERY_IMPORT_FILE_CAPTION                         :{WHITE}Importovať všetky plány zo súboru
 STR_BLUEPRINT_INFO_WINDOW_VERSION                               :{BLACK}Blueprint patch, verzia {STRING}
-STR_BLUEPRINT_INFO_CAPTION_BLUEPRINT                            :{WHITE}O paneli Predlohy
+STR_BLUEPRINT_INFO_CAPTION_BLUEPRINT                            :{WHITE}O paneli Plán
 STR_BLUEPRINT_INFO_CAPTION_UNDO                                 :{WHITE}O paneli Späť
-STR_BLUEPRINT_INFO_TEXT_BLUEPRINT                               :{BLACK}Skopírujte kus toho, čo ste postavili, a položte ho inde.{}{}Vyberte jeden z ôsmich slotov na aktuálnej strane, stlačte Kopírovať a ťahaním označte obdĺžnik nad svojimi stavbami. Výber slotu rovno zapne Vložiť, takže za kurzorom ide duch ukazujúci, čo sa postaví; časti, ktoré sa nezmestia, sú červené. Predloha je vycentrovaná na kurzore. Kliknutím ju postavíte.{}{}Pred vložením sa dá predloha otočiť, zrkadliť a zdvihnúť alebo znížiť. Možnosti vkladania určujú, ktoré druhy stavieb sa prenesú a ako; úprava terénu tam prispôsobí zem tomu, čo sa kopírovalo.{}{}Je šesť strán po osem slotov, A až F, vyberajú sa tlačidlom na ľavom konci panela; jeho ponuka ukazuje obsadené sloty a každá strana má svoju farbu. Slot * za ôsmym je odkladací na rýchle kopírovanie: nepatrí žiadnej strane, neukladá sa a po spustení je prázdny. Kopírovanie doň rovno zapne Vložiť.{}{}Sloty prežijú reštart. Predlohu možno vyexportovať ako text na zdieľanie, alebo uložiť celú stranu do súboru.
+STR_BLUEPRINT_INFO_TEXT_BLUEPRINT                               :{BLACK}Skopírujte kus toho, čo ste postavili, a položte ho inde.{}{}Vyberte jeden z ôsmich slotov na aktuálnej strane, stlačte Kopírovať a ťahaním označte obdĺžnik nad svojimi stavbami. Výber slotu rovno zapne Vložiť, takže za kurzorom ide duch ukazujúci, čo sa postaví; časti, ktoré sa nezmestia, sú červené. Plán je vycentrovaný na kurzore. Kliknutím ho postavíte.{}{}Pred vložením sa dá plán otočiť, zrkadliť a zdvihnúť alebo znížiť. Možnosti vkladania určujú, ktoré druhy stavieb sa prenesú a ako; úprava terénu tam prispôsobí zem tomu, čo sa kopírovalo.{}{}Je šesť strán po osem slotov, A až F, vyberajú sa tlačidlom na ľavom konci panela; jeho ponuka ukazuje obsadené sloty a každá strana má svoju farbu. Slot * za ôsmym je odkladací na rýchle kopírovanie: nepatrí žiadnej strane, neukladá sa a po spustení je prázdny. Kopírovanie doň rovno zapne Vložiť.{}{}Sloty prežijú reštart. Plán možno vyexportovať ako text na zdieľanie, alebo uložiť celú stranu do súboru.
 STR_BLUEPRINT_INFO_TEXT_UNDO                                    :{BLACK}Vráťte, čo ste postavili, ručne aj vložením.{}{}Jeden úkon je jeden krok: potiahnutá trať zmizne naraz. História ukazuje, čo sa ešte dá vrátiť, od najnovšieho; výber označí políčka na mape a Ctrl+klik a Shift+klik vyberú viac naraz.{}{}Ponuka možností obmedzí vracanie na železnicu, cestu, vodu alebo letiská a určuje, či sa vráti aj terén; počas zmien zostáva otvorená.{}{}Späť odstráni, čo ste postavili. Čo ste zbúrali, neobnoví: stromy, domy a všetko, čo vzal buldozér, je preč. Odstránenie stojí bežné ceny. Čo sa nedá odstrániť, napríklad trať s vlakom alebo pozemok, na ktorom ešte niečo stojí, zostane v histórii. Úkony sa po hodine a po reštarte hry zabudnú.
-STR_BLUEPRINT_FILE_DETAILS_CAPTION                              :{BLACK}Strana predlôh
+STR_BLUEPRINT_FILE_DETAILS_CAPTION                              :{BLACK}Strana plánov
 STR_BLUEPRINT_FILE_DETAILS_HINT                                 :{BLACK}Vyberte súbor a uvidíte, čo obsahuje
 STR_BLUEPRINT_FILE_DETAILS_SLOT_NAMED                           :{BLACK}{NUM}: {STRING} ({COMMA})
 STR_BLUEPRINT_FILE_DETAILS_SLOT_UNNAMED                         :{BLACK}{NUM}: {COMMA} polož{P ka ky iek}
 STR_BLUEPRINT_FILE_DETAILS_SLOT_EMPTY                           :{GRAY}{NUM}: prázdny
 STR_BLUEPRINT_DELETE                                            :{BLACK}Zmazať
-STR_BLUEPRINT_TOOLTIP_DELETE_FILE                               :{BLACK}Zmazať vybraný súbor predlohy
-STR_BLUEPRINT_QUERY_DELETE_FILE_CAPTION                         :{WHITE}Zmazať súbor predlohy
+STR_BLUEPRINT_TOOLTIP_DELETE_FILE                               :{BLACK}Zmazať vybraný súbor plánu
+STR_BLUEPRINT_QUERY_DELETE_FILE_CAPTION                         :{WHITE}Zmazať súbor plánu
 STR_BLUEPRINT_QUERY_DELETE_FILE                                 :{YELLOW}Natrvalo zmazať tento súbor?
-STR_BLUEPRINT_QUERY_CLEAR_SLOT_CAPTION                          :{WHITE}Vyprázdniť slot predlohy
+STR_BLUEPRINT_QUERY_CLEAR_SLOT_CAPTION                          :{WHITE}Vyprázdniť slot plánu
 STR_BLUEPRINT_QUERY_CLEAR_SLOT                                  :{YELLOW}Zahodiť obsah tohto slotu?
 STR_BLUEPRINT_QUERY_OVERWRITE_FILE_CAPTION                      :{WHITE}Nahradiť súbor?
 STR_BLUEPRINT_QUERY_OVERWRITE_FILE                              :{YELLOW}Súbor s týmto názvom už existuje. Chcete ho nahradiť?
