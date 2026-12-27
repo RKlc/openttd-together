@@ -2,11 +2,21 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
-## 5.4
+## 5.4 — 27 December 2026
 
-- **Repaired:** the railway bridges *Koridor 1* and *Koridor 2* hid the trains: the deck lay in front of the wagons. And on level land the track ended one square before the bridge, with bare grass between. The CZTR Bridges set has only some pictures of its stone viaduct for these two, in the wrong places. Now they have all of them, each in its place, on land, slopes and over water, in every length and both directions. Bridges that stand already are right as soon as the world is loaded.
-- **Repaired:** while a tram or another vehicle drove from a ramp onto a low bridge, the first pillar was drawn across the deck, on stone bridges a whole wall. The pillars stay below now.
-- A world of an earlier version can be hosted for others also when one of its graphics sets has been replaced by a newer one, as the bridges are now. The game says once that it took a compatible set.
+- **Track no longer stays booked for good.** Without signals a train books its whole way up to the next station. When you turned such a train round, everything behind the next tunnel stayed dark, and no train could use it any more. Now a train gives back all of its way, also when it is turned while it waits, is sold or has crashed. And if a piece of track is ever left booked without a train, it becomes free by itself within seconds. That heals the worlds you have saved too: nothing has to be torn down.
+- **A train does not wait for ever before a tunnel** whose way is free, and one that you turn round while it drives into a depot comes out again.
+- **The train goes to the next depot ahead.** The button in its window, and the visits for service, looked for a depot only behind the end of the booked way, so a depot beside a long line was never found. Now the train turns off to the next one that it can still brake for, and the rest of its way becomes free at once. In a tunnel it turns off when it has come out.
+- **The bridges *Koridor 1* and *Koridor 2*** hid the trains: the deck lay in front of the wagons. And on level land the track ended one square before the bridge, with bare grass between. The CZTR Bridges set has only some pictures of its stone viaduct for these two, in the wrong places. Now they have all of them, each in its place, on land, slopes and over water, in every length and both directions. Bridges that stand already are right as soon as the world is loaded.
+- **The two suspension bridges** had a railing in the middle of the lane on their road and tram version. It is gone.
+- **Nobody is thrown out of the game for a button.** A guest could press *Rename* in the purchase window for trains. The new name of a model counts for all players, so only the host may give it, and the game of the host threw the guest out. The button is grey for guests now, and an order that only the host may give is refused with a line in the chat.
+- **A tunnel is converted as a whole.** The tool that changes the kind of track changed only the two ends of a tunnel. An electric train drove in and stood there without power, for good. Now everything between the ends changes with them, also in tunnels that were left half converted: convert them once more. A train inside is no obstacle if it can use the new track.
+- **A depot below ground is joined to the track beside it,** as above ground.
+- **A station near an industry has a proper name.** Many were called "(undefined string)", or like any other text of the game.
+- **Record the game for finding faults,** among the advanced options under *Interface*, *Save & Autosave*, off at first. The game saves itself when you switch it on, and at the beginning of every world, and then writes down every step of all players. Tell us about what time or in what year something went wrong, and send the file of `SEND-LOG.cmd`: we can play the same game again and look. In a network game the host records best. It costs next to no speed. The newest two recordings are kept, and chat, passwords and addresses are not in them.
+- **Small things in windows:** the undo toolbar opens beside the other tools and not on top of them, and its tooltip says what it really takes back. The graph of the payments has its own heading again. Airports that can no longer be built are grey in the list.
+- **Worlds of earlier versions** open without a message about the new bridges, and can be hosted for others.
+- Below ground it no longer rains, and closed windows no longer leave their pictures at the edge of the map. While a vehicle drives from a ramp onto a low bridge, the first pillar is no longer drawn across the deck.
 
 ## 5.3 — 26 December 2026
 
