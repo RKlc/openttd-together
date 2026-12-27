@@ -301,7 +301,7 @@ void TestSendAnyCommand()
 			case 57: { // A platform below the ground, mostly on a track that lies there, or one taken away.
 				if (_buried_tracks.empty()) break;
 				const BuriedTrack &r = std::next(_buried_tracks.begin(), rnd(static_cast<uint>(_buried_tracks.size())))->second;
-				const Axis along_track = (r.bits & TRACK_BIT_Y.base()) != 0 ? Axis::Y : Axis::X;
+				const Axis along_track = (r.bits & static_cast<uint8_t>(TRACK_BIT_Y)) != 0 ? Axis::Y : Axis::X;
 				const TileIndex last = along(r.tile, along_track, rnd(4));
 				if (rnd(4) == 0) sent = Command<Commands::RemoveBuriedFacility>::Post(r.tile, r.level, false, last, rnd(2) == 0, INVALID_TRACK);
 				else sent = Command<Commands::BuriedFacility>::Post(r.tile, last, r.level, along_track, STAT_CLASS_DFLT, 0, rt, StationID::Invalid(), false, INVALID_TRACK);
