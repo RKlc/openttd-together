@@ -8,6 +8,7 @@
 /** @file signs_gui.cpp The GUI for signs. */
 
 #include "stdafx.h"
+#include "company_base.h"
 #include "company_gui.h"
 #include "company_func.h"
 #include "signs_base.h"
