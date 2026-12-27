@@ -525,6 +525,10 @@ uint GetGRFConfigListNonStaticCount(const GRFConfigList &config)
  */
 GRFListCompatibility IsGoodGRFConfigList(GRFConfigList &grfconfig)
 {
+	/* The bridges of OpenTTD Together: every version of them has the same bridges in the same places, only their pictures get better.
+	 * A world that was played with an earlier one is just as good with this one, and nobody needs a warning. */
+	static constexpr GrfID OWN_BRIDGES{"OT\x03\x01"};
+
 	GRFListCompatibility res = GRFListCompatibility::AllGood;
 
 	for (auto &c : grfconfig) {
@@ -537,6 +541,7 @@ GRFListCompatibility IsGoodGRFConfigList(GRFConfigList &grfconfig)
 				const char *name = GetDefaultLangGRFStringFromGRFText(c.name);
 				if (name != nullptr) buf.format(", name: '{}'", name);
 			});
+			if (f != nullptr && c->ident.grfid == OWN_BRIDGES) goto compatible_grf;
 			if (f != nullptr) {
 				Debug(grf, 1, "NewGRF {} ({}) not found; checksum {}{}'. Compatibility mode on", c->ident.grfid, c->GetDisplayPath(), c->ident.md5sum, grf_info(*c));
 				if (!c->flags.Test(GRFConfigFlag::Compatible)) {
