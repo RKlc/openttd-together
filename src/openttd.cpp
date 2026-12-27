@@ -1142,6 +1142,11 @@ void InitSoundDriver()
 
 void HandleExitGameRequest()
 {
+	if (IsLoadingScreenShown()) { // There is no window yet for a question, and no game that could be saved.
+		_exit_game = true;
+		return;
+	}
+
 	if (_game_mode == GameMode::Menu || _game_mode == GameMode::Bootstrap) { // do not ask to quit on the main screen
 		_exit_game = true;
 	} else if (_settings_client.gui.autosave_on_exit) {
