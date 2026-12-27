@@ -469,6 +469,11 @@ add_files(
     progress.cpp
     progress.h
     provider_manager.h
+    purchase_filter.cpp
+    purchase_filter.h
+    purchase_filter_gui.cpp
+    purchase_info.cpp
+    purchase_info.h
     querystring_gui.h
     rail.cpp
     rail.h

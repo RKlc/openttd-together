@@ -93,7 +93,7 @@ static const uint8_t RV_PATH_CACHE_SEGMENT_MASK = (RV_PATH_CACHE_SEGMENTS - 1);
 static_assert((RV_PATH_CACHE_SEGMENTS & RV_PATH_CACHE_SEGMENT_MASK) == 0, ""); // Must be a power of 2
 
 void RoadVehUpdateCache(RoadVehicle *v, bool same_length = false);
-void GetRoadVehSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type);
+void GetRoadVehSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type, bool visible_only = false);
 
 struct RoadVehPathCache {
 	std::array<TileIndex, RV_PATH_CACHE_SEGMENTS> tile;

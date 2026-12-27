@@ -589,6 +589,27 @@ PicturePixels ReadPicture(SpriteID sprite)
 }
 
 /**
+ * Find out how much room is left empty at the left and at the right of a picture.
+ * @param sprite The picture.
+ * @return The first and the last column with something in it that can be seen, counted in pixels at an interface size of 100%. The last one is less than the first one if there is nothing.
+ */
+std::pair<int, int> GetVisibleColumns(SpriteID sprite)
+{
+	static constexpr uint8_t LEAST_ALPHA = 64; // The outermost pixels of a soft shadow do not count.
+
+	const PicturePixels picture = ReadPicture(sprite);
+	int first = picture.width;
+	int last = -1;
+	for (size_t i = 0; i < picture.pixels.size(); i++) {
+		if (picture.pixels[i].a < LEAST_ALPHA) continue;
+		const int column = static_cast<int>(i % picture.width);
+		first = std::min(first, column);
+		last = std::max(last, column);
+	}
+	return {first, last};
+}
+
+/**
  * Draw the shape of a picture in one colour.
  * @param sprite The picture. Only how much of each pixel it covers counts.
  * @param x The left side of the picture.

@@ -170,6 +170,7 @@ struct VehicleSpriteSeq {
 	}
 
 	Rect16 GetBounds() const;
+	Rect16 GetVisibleBounds() const;
 	void Draw(int x, int y, PaletteID default_pal, bool force_pal) const;
 };
 

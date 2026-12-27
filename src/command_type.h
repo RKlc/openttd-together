@@ -552,6 +552,7 @@ enum class Commands : uint16_t {
 	SendVehicleToDepot,                     ///< send a vehicle to a depot
 	MassSendVehicleToDepot,                 ///< mass send vehicles to depots
 	SetVehicleVisibility,                   ///< hide or unhide a vehicle in the build vehicle and autoreplace GUIs
+	SetVehiclesVisibility,                  ///< hide or unhide many vehicles at once in the build vehicle and autoreplace GUIs
 
 	MoveRailVehicle,                        ///< move a rail vehicle (in the depot)
 	ForceTrainProceed,                      ///< proceed a train to pass a red signal

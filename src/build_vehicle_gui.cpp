@@ -27,6 +27,8 @@
 #include "string_func.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "purchase_filter.h"
+#include "toolbar_icons.h"
 #include "window_func.h"
 #include "date_func.h"
 #include "vehicle_func.h"
@@ -93,7 +95,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_build_vehicle_widget
 		EndContainer(),
 		NWidget(NWID_HORIZONTAL),
 			NWidget(WWT_TEXTBTN, Colours::Grey, WID_BV_SHOW_HIDDEN_ENGINES),
-			NWidget(WWT_DROPDOWN, Colours::Grey, WID_BV_CARGO_FILTER_DROPDOWN), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
+			NWidget(WWT_TEXTBTN, Colours::Grey, WID_BV_VEHICLE_FILTER), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_PURCHASE_FILTER_TOOLTIP_OTHERS),
 			NWidget(WWT_IMGBTN, Colours::Grey, WID_BV_CONFIGURE_BADGES), SetAspect(WidgetDimensions::ASPECT_UP_DOWN_BUTTON), SetResize(0, 0), SetFill(0, 1), SetSpriteTip(SPR_EXTRA_MENU, STR_BADGE_CONFIG_MENU_TOOLTIP),
 		EndContainer(),
 		NWidget(WWT_PANEL, Colours::Grey),
@@ -116,6 +118,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_build_vehicle_widget
 		EndContainer(),
 		NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_BV_SHOW_HIDE), SetResize(1, 0), SetFill(1, 0),
 		NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_BV_RENAME), SetResize(1, 0), SetFill(1, 0),
+		NWidget(WWT_DROPDOWN, Colours::Grey, WID_BV_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 		NWidget(WWT_RESIZEBOX, Colours::Grey),
 	EndContainer(),
 };
@@ -146,7 +149,7 @@ static constexpr NWidgetPart _nested_build_vehicle_widgets_train_advanced[] = {
 				EndContainer(),
 				NWidget(NWID_HORIZONTAL),
 					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BV_SHOW_HIDDEN_LOCOS),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_BV_CARGO_FILTER_DROPDOWN_LOCO), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BV_VEHICLE_FILTER_LOCO), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_PURCHASE_FILTER_TOOLTIP),
 				EndContainer(),
 				NWidget(WWT_PANEL, Colours::Grey),
 					NWidget(WWT_EDITBOX, Colours::Grey, WID_BV_FILTER_LOCO), SetResize(1, 0), SetFill(1, 0), SetPadding(2), SetStringTip(STR_LIST_FILTER_OSKTITLE, STR_LIST_FILTER_TOOLTIP),
@@ -187,7 +190,7 @@ static constexpr NWidgetPart _nested_build_vehicle_widgets_train_advanced[] = {
 				EndContainer(),
 				NWidget(NWID_HORIZONTAL),
 					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BV_SHOW_HIDDEN_WAGONS),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_BV_CARGO_FILTER_DROPDOWN_WAGON), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_BV_VEHICLE_FILTER_WAGON), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_PURCHASE_FILTER_TOOLTIP_OTHERS),
 					NWidget(WWT_IMGBTN, Colours::Grey, WID_BV_CONFIGURE_BADGES), SetAspect(WidgetDimensions::ASPECT_UP_DOWN_BUTTON), SetResize(0, 0), SetFill(0, 1), SetSpriteTip(SPR_EXTRA_MENU, STR_BADGE_CONFIG_MENU_TOOLTIP),
 				EndContainer(),
 				NWidget(WWT_PANEL, Colours::Grey),
@@ -211,6 +214,7 @@ static constexpr NWidgetPart _nested_build_vehicle_widgets_train_advanced[] = {
 					EndContainer(),
 					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_BV_SHOW_HIDE_WAGON), SetResize(1, 0), SetFill(1, 0),
 					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_BV_RENAME_WAGON), SetResize(1, 0), SetFill(1, 0),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_BV_VIEW_WAGON), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 					NWidget(WWT_RESIZEBOX, Colours::Grey),
 				EndContainer(),
 			EndContainer(),
@@ -223,6 +227,7 @@ static constexpr NWidgetPart _nested_build_vehicle_widgets_train_advanced[] = {
 			EndContainer(),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_BV_COMB_SHOW_HIDE), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_BUY_VEHICLE_TRAIN_HIDE_SHOW_TOGGLE_TOOLTIP),
 			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_BV_COMB_RENAME), SetResize(1, 0), SetFill(1, 0),
+			NWidget(WWT_DROPDOWN, Colours::Grey, WID_BV_COMB_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 0), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 			NWidget(WWT_RESIZEBOX, Colours::Grey),
 		EndContainer(),
 	EndContainer(),
@@ -234,15 +239,12 @@ VehicleTypeIndexArray<bool> _engine_sort_last_order = {false, false, false, fals
 VehicleTypeIndexArray<bool> _engine_sort_show_hidden_engines = {false, false, false, false}; ///< Last set 'show hidden engines' setting for each vehicle type.
 bool _engine_sort_show_hidden_locos = false;                                                 ///< Last set 'show hidden locos' setting.
 bool _engine_sort_show_hidden_wagons = false;                                                ///< Last set 'show hidden wagons' setting.
-static VehicleTypeIndexArray<CargoType> _engine_sort_last_cargo_criteria = {CargoFilterCriteria::CF_ANY, CargoFilterCriteria::CF_ANY, CargoFilterCriteria::CF_ANY, CargoFilterCriteria::CF_ANY}; ///< Last set filter criteria, for each vehicle type.
 
 static uint8_t _last_sort_criteria_loco   = 0;
 static bool _last_sort_order_loco         = false;
-static CargoType _last_filter_criteria_loco = CargoFilterCriteria::CF_ANY;
 
 static uint8_t _last_sort_criteria_wagon   = 0;
 static bool _last_sort_order_wagon         = false;
-static CargoType _last_filter_criteria_wagon = CargoFilterCriteria::CF_ANY;
 
 /** Determines order of engines by engineID. @copydoc GUIList::Sorter */
 static bool EngineNumberSorter(const GUIEngineListItem &a, const GUIEngineListItem &b, const GUIEngineListSortCache &cache)
@@ -660,32 +662,28 @@ extern const std::array<std::initializer_list<const StringID>, 4> _engine_sort_l
 
 /**
  * Filters vehicles by cargo and engine (in case of rail vehicle).
- * @param item The element to check.
+ * @param e The engine to check.
  * @param cargo_type The configuration of the filter.
  * @return \c true iff the cargo and engine should be retained.
  */
-static bool CargoAndEngineFilter(const GUIEngineListItem *item, const CargoType cargo_type)
+bool CargoAndEngineFilter(const Engine *e, CargoType cargo_type)
 {
 	if (cargo_type == CargoFilterCriteria::CF_ANY) {
 		return true;
 	} else if (cargo_type == CargoFilterCriteria::CF_ENGINES) {
-		return Engine::Get(item->engine_id)->GetPower() != 0;
+		return e->GetPower() != 0;
 	} else {
-		CargoTypes refit_mask = GetUnionOfArticulatedRefitMasks(item->engine_id, true) & _standard_cargo_mask;
+		CargoTypes refit_mask = GetUnionOfArticulatedRefitMasks(e->index, true) & _standard_cargo_mask;
 		/* Road vehicle transport: the dedicated vehicle transport cargoes only match engines which
 		 * the "carrier parts" setting allows to become a carrier part, so non-qualifying wagons do
 		 * not show up when buying with the "Vehicles" cargo selected. */
 		if ((cargo_type == RV_TRANSPORT_CARGO_SLOT || cargo_type == RAIL_TRANSPORT_CARGO_SLOT) &&
-				!RVTransportEngineMayBeRefitToVehicles(Engine::Get(item->engine_id))) {
+				!RVTransportEngineMayBeRefitToVehicles(e)) {
 			return false;
 		}
 		return (cargo_type == CargoFilterCriteria::CF_NONE ? refit_mask.None() : refit_mask.Test(cargo_type));
 	}
 }
-
-static GUIEngineList::FilterFunction * const _engine_filter_funcs[] = {
-	&CargoAndEngineFilter,
-};
 
 static uint GetCargoWeight(const CargoArray &cap, VehicleType vtype)
 {
@@ -1004,14 +1002,38 @@ static std::optional<std::string> GetNewGRFAdditionalText(EngineID engine)
  * @param left   Left border of text bounding box
  * @param right  Right border of text bounding box
  * @param y      Top border of text bounding box
+ * @param bottom Bottom border of the room for the text
  * @param engine Engine to query the additional purchase information for
+ * @param view How much of the text is told, or nothing for the text as it is
  * @return       Bottom border of text bounding box
  */
-static uint ShowAdditionalText(int left, int right, int y, EngineID engine)
+static uint ShowAdditionalText(int left, int right, int y, int bottom, EngineID engine, std::optional<PurchaseView> view)
 {
 	auto text = GetNewGRFAdditionalText(engine);
-	if (!text) return y;
-	return DrawStringMultiLine(left, right, y, INT32_MAX, *text, TextColour::Black);
+	if (text && view.has_value()) text = *view == PurchaseView::Normal ? GetShortFacts(*text) : std::string{TrimEmptyLines(*text)};
+	if (!text || text->empty()) return y;
+	return DrawStringMultiLine(left, right, y, bottom, *text, TextColour::Black);
+}
+
+/**
+ * Draw what drives an engine: a word with its mark.
+ * @param left,right,y location where to draw the info
+ * @param drive What drives it.
+ * @return y after drawing the text
+ */
+static int DrawEngineDriveInfo(int left, int right, int y, EngineDrive drive)
+{
+	const bool rtl = _current_text_dir == TD_RTL;
+	Rect r{left, y, right, y + GetCharacterHeight(FontSize::Normal) - 1};
+	DrawString(r.left, r.right, r.top, STR_PURCHASE_INFO_ENGINE);
+	r = r.Indent(GetStringBoundingBox(STR_PURCHASE_INFO_ENGINE).width + WidgetDimensions::scaled.hsep_normal, rtl);
+	if (const SpriteID mark = GetSharpMark(GetEngineDriveMark(drive), r.Height()); mark != 0) {
+		const Dimension d = GetSpriteSize(mark, nullptr, ZoomLevel::Normal);
+		DrawSprite(mark, PAL_NONE, r.WithWidth(d.width, rtl).left, CentreBounds(r.top, r.bottom, d.height), nullptr, ZoomLevel::Normal);
+		r = r.Indent(d.width + WidgetDimensions::scaled.hsep_normal, rtl);
+	}
+	DrawString(r.left, r.right, r.top, GetEngineDriveName(drive), TextColour::Gold);
+	return y + GetCharacterHeight(FontSize::Normal);
 }
 
 void TestedEngineDetails::FillDefaultCapacities(const Engine *e)
@@ -1038,14 +1060,20 @@ void TestedEngineDetails::FillDefaultCapacities(const Engine *e)
  * @param left,right,y location where to draw the info
  * @param engine_number the engine of which to draw the info of
  * @param te Extra information about refits and capacities.
+ * @param view How much is told in a window in which vehicles are bought. Without it everything is, but for what drives the engine.
+ * @param bottom Where the room for the text ends.
  * @return y after drawing all the text
  */
-int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te)
+int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, TestedEngineDetails &te, std::optional<PurchaseView> view, int bottom)
 {
 	const Engine *e = Engine::Get(engine_number);
 	CalTime::YearMonthDay ymd = CalTime::ConvertDateToYMD(e->intro_date);
 	bool refittable = IsArticulatedVehicleRefittable(engine_number);
 	bool articulated_cargo = false;
+
+	if (view.has_value()) {
+		if (const std::optional<EngineDrive> drive = GetEngineDrive(e); drive.has_value()) y = DrawEngineDriveInfo(left, right, y, *drive);
+	}
 
 	switch (e->type) {
 		default: NOT_REACHED();
@@ -1101,10 +1129,12 @@ int DrawVehiclePurchaseInfo(int left, int right, int y, EngineID engine_number, 
 
 	if (refittable) y = ShowRefitOptionsList(left, right, y, engine_number);
 
-	y = DrawBadgeNameList({left, y, right, INT16_MAX}, e->badges, GetGrfSpecFeature(e->type));
+	if (view != PurchaseView::Basic) {
+		y = DrawBadgeNameList({left, y, right, INT16_MAX}, e->badges, GetGrfSpecFeature(e->type));
 
-	/* Additional text from NewGRF */
-	y = ShowAdditionalText(left, right, y, engine_number);
+		/* Additional text from NewGRF */
+		y = ShowAdditionalText(left, right, y, bottom, engine_number, view);
+	}
 
 	/* The NewGRF's name which the vehicle comes from */
 	const GRFConfig *config = GetGRFConfig(e->GetGRFID());
@@ -1123,6 +1153,113 @@ static void DrawEngineBadgeColumn(const Rect &r, int column_group, const GUIBadg
 }
 
 /**
+ * Get the value that a list of engines is sorted by, to be shown beside the name.
+ * @param e The engine.
+ * @param eng_list The list, which knows how much its engines can carry.
+ * @param sort_criteria What the list is sorted by.
+ * @return The value, or nothing if there is none to show.
+ */
+static std::string GetEngineSortDetail(const Engine *e, const GUIEngineList &eng_list, StringID sort_criteria)
+{
+	std::string sort_prop_detail;
+
+	switch (sort_criteria.base()) {
+		case STR_SORT_BY_ENGINE_ID.base():
+			/* No extra interesting info to show in this case */
+			break;
+		case STR_SORT_BY_COST.base():
+			sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_COST, e->GetCost());
+			break;
+		case STR_SORT_BY_MAX_SPEED.base():
+			if (int max_speed = e->GetDisplayMaxSpeed(); max_speed != 0) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_SPEED, PackVelocity(max_speed, e->type));
+			}
+			break;
+		case STR_SORT_BY_POWER.base():
+			if (int power = e->GetPower(); power != 0) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER, power);
+			}
+			break;
+		case STR_SORT_BY_TRACTIVE_EFFORT.base():
+			/* Allow trucks, and allow trains that are not wagons */
+			if (e->type == VehicleType::Road || (e->type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type != RailVehicleType::Wagon)) {
+				auto max_te = e->GetDisplayMaxTractiveEffort();
+				if (max_te != 0) {
+					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_MAX_TE, max_te);
+				}
+			}
+			break;
+		case STR_SORT_BY_INTRO_DATE.base(): {
+				CalTime::YearMonthDay ymd = CalTime::ConvertDateToYMD(e->intro_date);
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_INTRO_DATE, ymd.year);
+			}
+			break;
+		case STR_SORT_BY_NAME.base():
+			/* No extra interesting info to show in this case */
+			break;
+		case STR_SORT_BY_RUNNING_COST.base():
+			if (Money running_cost = e->GetDisplayRunningCost(); running_cost != 0) {
+				sort_prop_detail = GetString(GetPurchaseSortRunningCostString(), running_cost);
+			}
+			break;
+		case STR_SORT_BY_POWER_VS_RUNNING_COST.base():
+			/* NOTE: No point showing the actual values of power/running cost, because they are affected by cost factors, which make the math off */
+			if (Money rc = e->GetRunningCost(); rc != 0) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 100 * e->GetPower() / rc, /* digits for DECIMAL */ 2);
+			}
+			break;
+		case STR_SORT_BY_RELIABILITY.base():
+			if (auto isWagon = e->type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type == RailVehicleType::Wagon; !isWagon) {
+				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_RELIABILITY, ToPercent16(e->reliability));
+			}
+			break;
+		case STR_SORT_BY_CARGO_CAPACITY.base():
+		case STR_SORT_BY_CARGO_CAPACITY_VS_RUNNING_COST.base(): {
+				uint total_capacity = 0;
+				switch (e->type) {
+					case VehicleType::Train:
+						total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(e->index);
+						break;
+					case VehicleType::Road:
+					case VehicleType::Ship:
+						total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(e->index);
+						break;
+					case VehicleType::Aircraft: {
+							uint16_t mail_cap;
+							int aircraft_cap = e->GetDisplayDefaultCapacity(&mail_cap);
+							total_capacity = aircraft_cap + mail_cap;
+						}
+						break;
+					default:
+						NOT_REACHED();
+						break;
+				}
+				if (total_capacity != 0) {
+					if (sort_criteria == STR_SORT_BY_CARGO_CAPACITY) {
+						sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_CAPACITY, total_capacity);
+					} else {
+						Money rc = e->GetRunningCost();
+						if (rc != 0) {
+							sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 5000 * total_capacity / rc, /* digits for DECIMAL */ 2);
+						}
+					}
+				}
+			}
+			break;
+		case STR_SORT_BY_RANGE.base():
+			if (e->type == VehicleType::Aircraft) {
+				if (uint16_t range = e->GetRange(); range != 0) {
+					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_AIRCRAFT_RANGE, range);
+				}
+			}
+			break;
+		default:
+			break;
+	}
+	return sort_prop_detail;
+}
+
+/**
  * Engine drawing loop
  * @param type Type of vehicle (VEH_*)
  * @param r The Rect of the list
@@ -1133,9 +1270,10 @@ static void DrawEngineBadgeColumn(const Rect &r, int column_group, const GUIBadg
  * @param selected_group the group to list the engines of
  * @param badge_classes The badges associated with the drawn engine.
  * @param sort_criteria The sort criteria to use for the engines.
+ * @param show_drives Whether a mark before the name says what drives an engine
  */
 void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_list, const Scrollbar &sb, EngineID selected_id, bool show_count,
-		GroupID selected_group, const GUIBadgeClasses &badge_classes, StringID sort_criteria)
+		GroupID selected_group, const GUIBadgeClasses &badge_classes, StringID sort_criteria, bool show_drives)
 {
 	static const VehicleTypeIndexArray<int8_t> sprite_y_offsets = { 0, 0, -1, -1 };
 
@@ -1143,8 +1281,9 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 
 	bool rtl = _current_text_dir == TD_RTL;
 	int step_size = GetEngineListHeight(type);
-	int sprite_left  = GetVehicleImageCellSize(type, EngineImageType::Purchase).extend_left;
-	int sprite_right = GetVehicleImageCellSize(type, EngineImageType::Purchase).extend_right;
+	const VehicleCellSize image_size = GetEngineListImageSize(type, eng_list);
+	int sprite_left  = image_size.extend_left;
+	int sprite_right = image_size.extend_right;
 	int sprite_width = sprite_left + sprite_right;
 	int circle_width = std::max(GetScaledSpriteSize(SPR_CIRCLE_FOLDED).width, GetScaledSpriteSize(SPR_CIRCLE_UNFOLDED).width);
 	PixelColour linecolour = GetColourGradient(Colours::Orange, Shade::Normal);
@@ -1171,6 +1310,13 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 	const int text_row_height = ir.Shrink(WidgetDimensions::scaled.matrix).Height();
 	const int normal_text_y_offset = (text_row_height - GetCharacterHeight(FontSize::Normal)) / 2;
 	const int small_text_y_offset  = text_row_height - GetCharacterHeight(FontSize::Small);
+
+	/* All names begin below each other, also those without a mark. But there is no room for marks if no engine of the list has one. */
+	auto get_mark = [](const Engine *e) -> SpriteID {
+		const std::optional<EngineDrive> drive = GetEngineDrive(e);
+		return drive.has_value() ? GetSharpMark(GetEngineDriveMark(*drive), GetCharacterHeight(FontSize::Normal)) : SpriteID{0};
+	};
+	show_drives = show_drives && GetSharpMark(GetEngineDriveMark(EngineDrive::Steam), GetCharacterHeight(FontSize::Normal)) != 0 && std::ranges::any_of(eng_list, [&](const GUIEngineListItem &item) { return get_mark(Engine::Get(item.engine_id)) != 0; });
 
 	const int offset = (rtl ? -circle_width : circle_width) / 2;
 	const int level_width = rtl ? -WidgetDimensions::scaled.hsep_indent : WidgetDimensions::scaled.hsep_indent;
@@ -1236,6 +1382,16 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 			tr = tr.Indent(badge_column_widths[1], rtl);
 		}
 
+		if (show_drives) {
+			const int mark_width = GetCharacterHeight(FontSize::Normal);
+			if (const SpriteID mark = get_mark(e); mark != 0) {
+				const Dimension d = GetSpriteSize(mark, nullptr, ZoomLevel::Normal);
+				const Rect mr = tr.WithWidth(mark_width, rtl);
+				DrawSprite(mark, PAL_NONE, CentreBounds(mr.left, mr.right, d.width), CentreBounds(textr.top, textr.bottom, d.height), nullptr, ZoomLevel::Normal);
+			}
+			tr = tr.Indent(mark_width + WidgetDimensions::scaled.hsep_normal, rtl);
+		}
+
 		if (show_count) {
 			/* Rect for replace-protection icon. */
 			Rect rr = tr.WithWidth(replace_icon.width, !rtl);
@@ -1262,101 +1418,7 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 		ExtendedTextColour tc = (item.engine_id == selected_id) ? TextColour::White : ((hidden | shaded) ? ExtendedTextColour{TextColour::Grey, {ExtendedTextColourFlag::Forced, ExtendedTextColourFlag::NoShade}} : TextColour::Black);
 
 		/* Draw the value of the currently selected sort property to the right (or left in RTL), if applicable */
-		std::string sort_prop_detail;
-
-		switch (sort_criteria.base()) {
-			case STR_SORT_BY_ENGINE_ID.base():
-				/* No extra interesting info to show in this case */
-				break;
-			case STR_SORT_BY_COST.base():
-				sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_COST, e->GetCost());
-				break;
-			case STR_SORT_BY_MAX_SPEED.base():
-				if (int max_speed = e->GetDisplayMaxSpeed(); max_speed != 0) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_SPEED, PackVelocity(max_speed, Engine::Get(item.engine_id)->type));
-				}
-				break;
-			case STR_SORT_BY_POWER.base():
-				if (int power = e->GetPower(); power != 0) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER, power);
-				}
-				break;
-			case STR_SORT_BY_TRACTIVE_EFFORT.base():
-				/* Allow trucks, and allow trains that are not wagons */
-				if (type == VehicleType::Road || (type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type != RailVehicleType::Wagon)) {
-					auto max_te = e->GetDisplayMaxTractiveEffort();
-					if (max_te != 0) {
-						sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_MAX_TE, max_te);
-					}
-				}
-				break;
-			case STR_SORT_BY_INTRO_DATE.base(): {
-					CalTime::YearMonthDay ymd = CalTime::ConvertDateToYMD(e->intro_date);
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_INTRO_DATE, ymd.year);
-				}
-				break;
-			case STR_SORT_BY_NAME.base():
-				/* No extra interesting info to show in this case */
-				break;
-			case STR_SORT_BY_RUNNING_COST.base():
-				if (Money running_cost = e->GetDisplayRunningCost(); running_cost != 0) {
-					sort_prop_detail = GetString(GetPurchaseSortRunningCostString(), running_cost);
-				}
-				break;
-			case STR_SORT_BY_POWER_VS_RUNNING_COST.base():
-				/* NOTE: No point showing the actual values of power/running cost, because they are affected by cost factors, which make the math off */
-				if (Money rc = e->GetRunningCost(); rc != 0) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 100 * e->GetPower() / rc, /* digits for DECIMAL */ 2);
-				}
-				break;
-			case STR_SORT_BY_RELIABILITY.base():
-				if (auto isWagon = e->type == VehicleType::Train && e->VehInfo<RailVehicleInfo>().railveh_type == RailVehicleType::Wagon; !isWagon) {
-					sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_RELIABILITY, ToPercent16(e->reliability));
-				}
-				break;
-			case STR_SORT_BY_CARGO_CAPACITY.base():
-			case STR_SORT_BY_CARGO_CAPACITY_VS_RUNNING_COST.base(): {
-					uint total_capacity = 0;
-					switch (type) {
-						case VehicleType::Train:
-							total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(item.engine_id);
-							break;
-						case VehicleType::Road:
-						case VehicleType::Ship:
-							total_capacity = eng_list.SortParameterData().GetArticulatedCapacity(item.engine_id);
-							break;
-						case VehicleType::Aircraft: {
-								uint16_t mail_cap;
-								int aircraft_cap = e->GetDisplayDefaultCapacity(&mail_cap);
-								total_capacity = aircraft_cap + mail_cap;
-							}
-							break;
-						default:
-							NOT_REACHED();
-							break;
-					}
-					if (total_capacity != 0) {
-						if (sort_criteria == STR_SORT_BY_CARGO_CAPACITY) {
-							sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_CAPACITY, total_capacity);
-						} else {
-							Money rc = e->GetRunningCost();
-							if (rc != 0) {
-								sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_POWER_VS_RUNNING_COST, 5000 * total_capacity / rc, /* digits for DECIMAL */ 2);
-							}
-						}
-					}
-				}
-				break;
-			case STR_SORT_BY_RANGE.base():
-				if (e->type == VehicleType::Aircraft) {
-					if (uint16_t range = e->GetRange(); range != 0) {
-						sort_prop_detail = GetString(STR_PURCHASE_SORT_DETAILS_AIRCRAFT_RANGE, range);
-					}
-				}
-				break;
-			default:
-				break;
-		}
+		const std::string sort_prop_detail = GetEngineSortDetail(e, eng_list, sort_criteria);
 
 		int sort_detail_width = 0;
 		if (!sort_prop_detail.empty()) {
@@ -1369,11 +1431,42 @@ void DrawEngineList(VehicleType type, const Rect &r, const GUIEngineList &eng_li
 
 		/* If the count is visible then this is part of in-use autoreplace list. */
 		auto engine_name = PackEngineNameDParam(item.engine_id, show_count ? EngineNameContext::AutoreplaceVehicleInUse : EngineNameContext::PurchaseList, item.indent);
-		std::string name = GetString(str, engine_name);
+		const std::string full_name = GetString(str, engine_name);
+		const std::string_view name = StrTrimView(full_name, " "); // Many sets put a blank before some of their names, so they would not begin below each other.
 
 		/* The left/right bounds are adjusted to not overlap with the sort detail that is on the left/right depending on the RTL setting. */
 		DrawString(tr.left + (rtl ? sort_detail_width : 0), tr.right - (rtl ? 0 : sort_detail_width), textr.top + normal_text_y_offset, name, tc);
 	}
+}
+
+/**
+ * Get the width that a list of engines needs to show every name as a whole. It is laid out in #DrawEngineList.
+ * @param type Type of vehicle.
+ * @param eng_list What engines to draw.
+ * @param show_count Whether the amount of engines is shown.
+ * @param selected_group The group to count the engines of.
+ * @param badge_classes The badges associated with the drawn engines.
+ * @param sort_criteria The sort criteria used for the engines.
+ * @return The width in pixels.
+ */
+uint GetEngineListWidth(VehicleType type, const GUIEngineList &eng_list, bool show_count, GroupID selected_group, const GUIBadgeClasses &badge_classes, StringID sort_criteria)
+{
+	uint names = 0;
+	uint biggest_num_engines = 0;
+	for (const auto &item : eng_list) {
+		const Engine *e = Engine::Get(item.engine_id);
+		const auto name = PackEngineNameDParam(item.engine_id, show_count ? EngineNameContext::AutoreplaceVehicleInUse : EngineNameContext::PurchaseList, item.indent);
+		uint width = item.indent * WidgetDimensions::scaled.hsep_indent + GetStringBoundingBox(GetString(STR_ENGINE_NAME, name)).width;
+		if (const std::string detail = GetEngineSortDetail(e, eng_list, sort_criteria); !detail.empty()) width += WidgetDimensions::scaled.hsep_normal + GetStringBoundingBox(detail, FontSize::Small).width;
+		names = std::max(names, width);
+		if (show_count) biggest_num_engines = std::max(biggest_num_engines, GetGroupNumEngines(_local_company, selected_group, item.engine_id));
+	}
+
+	const VehicleCellSize image_size = GetEngineListImageSize(type, eng_list);
+	uint width = WidgetDimensions::scaled.matrix.Horizontal() + badge_classes.GetTotalColumnsWidth() + image_size.extend_left + image_size.extend_right + WidgetDimensions::scaled.hsep_wide + names;
+	width += std::max(GetScaledSpriteSize(SPR_CIRCLE_FOLDED).width, GetScaledSpriteSize(SPR_CIRCLE_UNFOLDED).width) + WidgetDimensions::scaled.hsep_normal;
+	if (show_count) width += GetSpriteSize(SPR_GROUP_REPLACE_ACTIVE).width + GetStringBoundingBox(GetString(STR_JUST_COMMA, biggest_num_engines), FontSize::Small).width + 2 * WidgetDimensions::scaled.hsep_normal;
+	return width;
 }
 
 /**
@@ -1442,12 +1535,25 @@ enum BuildVehicleHotkeys : int32_t {
 	BVHK_FOCUS_FILTER_BOX, ///< Focus the edit box for editing the filter string
 };
 
-struct BuildVehicleWindowBase : Window {
+/** The names of the settings for how much is told about a vehicle. */
+static constexpr StringID _purchase_views[] = {STR_PURCHASE_VIEW_BASIC, STR_PURCHASE_VIEW_NORMAL, STR_PURCHASE_VIEW_FULL};
+static_assert(std::size(_purchase_views) == to_underlying(PurchaseView::End));
+
+struct BuildVehicleWindowBase : Window, PurchaseFilterOwner {
+	static constexpr int LEAST_ROWS = 6; ///< So many vehicles are always seen in a list, however long the text below it is.
+
 	VehicleType vehicle_type = VehicleType::Invalid;   ///< Type of vehicles shown in the window.
 	TileIndex tile = INVALID_TILE;            ///< Original tile.
 	bool virtual_train_mode = false;          ///< Are we building a virtual train?
 	Train **virtual_train_out = nullptr;      ///< Virtual train ptr
 	bool listview_mode = false;               ///< If set, only display the available vehicles and do not show a 'build' button.
+
+	int details_height = 0;                   ///< Height of the details panels.
+	int chosen_height = 0;                    ///< The height that the player gave the window. It is only higher while a text needs it.
+	int chosen_scale = 0;                     ///< The size of the interface at that time.
+	std::optional<std::pair<int, int>> moved; ///< Where the upper edge was before the window had to move up to grow, and where it went.
+	bool reinitialising = false;              ///< The size of the window changes, but not by the player.
+	EngineID clicked_engine = EngineID::Invalid(); ///< The vehicle that was clicked last. A double click is meant for it, even if another one has come below the mouse.
 
 	DepotID workshop = DepotID::Invalid();
 
@@ -1477,6 +1583,260 @@ struct BuildVehicleWindowBase : Window {
 		this->virtual_train_mode = (virtual_train_out != nullptr);
 		if (this->virtual_train_mode) this->window_number = 0;
 		this->listview_mode = (tile == INVALID_TILE) && !this->virtual_train_mode;
+	}
+
+	VehicleType GetFilterVehicleType() const override { return this->vehicle_type; }
+	std::string GetFilterCargoName(CargoType cargo) const override { return GetString(this->GetCargoFilterLabel(cargo)); }
+	DropDownList GetFilterCargoList(PurchaseList list) const override { return this->BuildCargoDropDownList(list != PurchaseList::All); }
+
+	/**
+	 * Get the cargo that vehicles are bought for.
+	 * @param filter The filter of their list.
+	 * @return The cargo, or #INVALID_CARGO if none was chosen.
+	 */
+	static CargoType GetRefitCargo(const PurchaseFilter &filter)
+	{
+		return filter.cargo < NUM_CARGO ? filter.cargo : INVALID_CARGO;
+	}
+
+	/**
+	 * Get everything ready for a list to be made anew.
+	 * @param column The list.
+	 */
+	void StartList(PurchaseFilterColumn &column) const
+	{
+		column.Clear();
+		if (column.filter.Refresh(this->vehicle_type, column.list)) column.ForgetLimits();
+		column.capacities.UpdateCargoFilter(this, column.filter.cargo);
+	}
+
+	/**
+	 * Decide on a vehicle that could stand in a list, and count it.
+	 * @param column The list.
+	 * @param e The vehicle.
+	 * @param show_hidden Whether hidden vehicles are shown.
+	 * @param is_searched Whether its name has the text that is looked for.
+	 * @return \c true if it is shown.
+	 */
+	template <typename F>
+	bool AddToList(PurchaseFilterColumn &column, const Engine *e, bool show_hidden, F &&is_searched) const
+	{
+		const bool hidden = !show_hidden && e->IsVariantHidden(_local_company);
+		column.candidates.push_back(e->index);
+		if (!hidden) column.total++;
+		if (!column.filter.Matches(e, column.capacities) || !is_searched()) return false;
+		column.found.push_back(e->index);
+		if (hidden) return false;
+		column.shown++;
+		return true;
+	}
+
+	/**
+	 * Let a button say what its filter does.
+	 * @param widget The button.
+	 * @param column The list.
+	 */
+	void UpdateFilterButton(WidgetID widget, const PurchaseFilterColumn &column)
+	{
+		const bool active = column.filter.IsActive();
+		NWidgetCore *button = this->GetWidget<NWidgetCore>(widget);
+		button->colour = !active ? Colours::Grey : HasLightLook() ? Colours::Orange : Colours::Yellow;
+		button->SetLowered(active && HasLightLook()); // This is how the light look has its golden buttons.
+	}
+
+	/**
+	 * Get the width of the button of a filter.
+	 * @param padding The padding of the button.
+	 * @return The size.
+	 */
+	static Dimension GetFilterButtonSize(const Dimension &padding)
+	{
+		Dimension size = GetStringBoundingBox(GetString(STR_PURCHASE_FILTER_BUTTON_ACTIVE, GetParamMaxDigits(3), GetParamMaxDigits(3)));
+		return {size.width + padding.width, size.height + padding.height};
+	}
+
+	/**
+	 * Get the size of the button for how much is told.
+	 * @param padding The padding of the button.
+	 * @return The size.
+	 */
+	static Dimension GetViewButtonSize(const Dimension &padding)
+	{
+		Dimension size{};
+		for (StringID view : _purchase_views) size = maxdim(size, GetStringBoundingBox(GetString(STR_PURCHASE_VIEW_BUTTON, view)));
+		return {size.width + padding.width, size.height + padding.height};
+	}
+
+	/** Get the text of that button. */
+	static std::string GetViewButtonText()
+	{
+		return GetString(STR_PURCHASE_VIEW_BUTTON, _purchase_views[_settings_client.gui.purchase_view]);
+	}
+
+	/**
+	 * Let the player choose how much is told.
+	 * @param widget The button.
+	 */
+	void ShowViewMenu(WidgetID widget)
+	{
+		ShowDropDownMenu(this, _purchase_views, _settings_client.gui.purchase_view, widget, 0, 0);
+	}
+
+	/**
+	 * Tell more or less, in all windows in which vehicles are bought.
+	 * @param view How much.
+	 */
+	static void ChooseView(int view)
+	{
+		_settings_client.gui.purchase_view = static_cast<uint8_t>(view);
+		SetWindowClassesDirty(WindowClass::BuildVehicle);
+		SetWindowClassesDirty(WindowClass::BuildVirtualTrain);
+		SetWindowDirty(WindowClass::GameOptions, GameOptionsWindowNumber::GameOptions);
+	}
+
+	/** To be called by OnInit(), which begins every change of the size that the player did not make. */
+	void StartReinit()
+	{
+		this->reinitialising = true;
+		if (this->chosen_scale != 0 && this->chosen_scale != _gui_scale) {
+			this->chosen_height = this->chosen_height * _gui_scale / this->chosen_scale;
+			this->details_height = this->details_height * _gui_scale / this->chosen_scale;
+			this->moved.reset();
+		}
+		this->chosen_scale = _gui_scale;
+	}
+
+	/** To be called by OnResize(): what the player makes of the window counts from now on. */
+	void FinishResize()
+	{
+		if (!this->reinitialising && !this->IsShaded()) {
+			this->chosen_height = this->height;
+			this->moved.reset();
+		}
+		this->reinitialising = false;
+	}
+
+	/**
+	 * Measure how much room the text about a vehicle needs.
+	 * @param panel The panel for it.
+	 * @param engine The vehicle.
+	 * @param te Extra information about refits and capacities.
+	 * @return The height in pixels, with the frame around the text.
+	 */
+	int GetNeededHeight(WidgetID panel, EngineID engine, TestedEngineDetails &te) const
+	{
+		/* It is written to where nobody sees it. */
+		DrawPixelInfo nowhere = *_cur_dpi;
+		nowhere.left = nowhere.top = INT16_MIN;
+		nowhere.width = nowhere.height = 0;
+		AutoRestoreBackup dpi_backup(_cur_dpi, &nowhere);
+
+		const Rect r = this->GetWidget<NWidgetBase>(panel)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
+		return DrawVehiclePurchaseInfo(r.left, r.right, 0, engine, te, static_cast<PurchaseView>(_settings_client.gui.purchase_view)) + WidgetDimensions::scaled.framerect.Vertical();
+	}
+
+	/**
+	 * Write about a vehicle in its panel.
+	 * @param panel The panel.
+	 * @param engine The vehicle.
+	 * @param te Extra information about refits and capacities.
+	 */
+	void DrawDetails(WidgetID panel, EngineID engine, TestedEngineDetails &te) const
+	{
+		if (engine == EngineID::Invalid()) return;
+
+		const Rect r = this->GetWidget<NWidgetBase>(panel)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
+		DrawPixelInfo dpi;
+		if (!FillDrawPixelInfo(&dpi, r)) return;
+		dpi.left += r.left;
+		dpi.top += r.top;
+		AutoRestoreBackup dpi_backup(_cur_dpi, &dpi);
+		DrawVehiclePurchaseInfo(r.left, r.right, r.top, engine, te, static_cast<PurchaseView>(_settings_client.gui.purchase_view), r.bottom);
+	}
+
+	/**
+	 * Share the room between a list and the text below it: the list gets all that the text does not need. The window keeps the height that the player gave it, unless a text needs more. Then
+	 * it grows for as long as that text is shown.
+	 * @param list The list.
+	 * @param panel The panel with the text.
+	 * @param needed The height that the text needs.
+	 * @return \c true if anything has changed. The window has to be painted again then.
+	 */
+	bool ShareRoom(WidgetID list, WidgetID panel, int needed)
+	{
+		const int row = GetEngineListHeight(this->vehicle_type);
+		const int others = this->nested_root->smallest_y - this->GetWidget<NWidgetBase>(list)->smallest_y - this->GetWidget<NWidgetBase>(panel)->smallest_y;
+		const Rect area{0, GetMainViewTop(), _screen.width - 1, GetMainViewBottom() - 1};
+
+		int new_height = this->chosen_height;
+		const int least = others + LEAST_ROWS * row + needed;
+		if (least > new_height) new_height = std::max(new_height, std::min(least, area.Height()));
+		const int rows = std::max(LEAST_ROWS, (new_height - others - needed) / row);
+		const int new_details = std::max(new_height - others - rows * row, GetCharacterHeight(FontSize::Normal));
+		new_height = others + rows * row + new_details;
+		/* A panel can be a little higher than what was asked for, if the list beside it has one more row of buttons. So its own height says nothing. */
+		if (new_height == this->height && new_details == this->details_height) return false;
+
+		/* The buttons at the lower edge must not leave the screen. Afterwards the window goes back. */
+		if (new_height > this->chosen_height) {
+			const int new_top = std::max(area.top, area.bottom + 1 - new_height);
+			if (new_top < this->top) {
+				this->SetDirtyAsBlocks();
+				this->moved = {this->moved.has_value() && this->moved->second == this->top ? this->moved->first : this->top, new_top};
+				this->top = new_top;
+			}
+		} else if (this->moved.has_value()) {
+			if (this->moved->second == this->top) {
+				this->SetDirtyAsBlocks();
+				this->top = this->moved->first;
+			}
+			this->moved.reset();
+		}
+
+		this->details_height = new_details;
+		this->ReInit(0, new_height - this->height);
+		if (const int rest = new_height - this->height; rest != 0 && this->resize.step_height != 0) { // A window that is partly outside of the screen would get smaller.
+			this->reinitialising = true;
+			ResizeWindow(this, 0, rest - rest % static_cast<int>(this->resize.step_height), false, false);
+		}
+		return true;
+	}
+
+	/**
+	 * Keep the chosen vehicle in sight when its list gets shorter.
+	 * @param list The list.
+	 * @param sb Its scrollbar.
+	 * @param engine The chosen vehicle.
+	 * @param was_visible Whether it was in sight.
+	 */
+	static void KeepInSight(const GUIEngineList &list, Scrollbar &sb, EngineID engine, bool was_visible)
+	{
+		if (!was_visible) return;
+		if (auto it = std::ranges::find(list, engine, &GUIEngineListItem::engine_id); it != list.end()) sb.ScrollTowards(static_cast<Scrollbar::size_type>(std::distance(list.begin(), it)));
+	}
+
+	/**
+	 * Is a vehicle in sight?
+	 * @param list The list.
+	 * @param sb Its scrollbar.
+	 * @param engine The vehicle.
+	 * @return Whether it is.
+	 */
+	static bool IsInSight(const GUIEngineList &list, const Scrollbar &sb, EngineID engine)
+	{
+		auto it = std::ranges::find(list, engine, &GUIEngineListItem::engine_id);
+		return it != list.end() && sb.IsVisible(static_cast<Scrollbar::size_type>(std::distance(list.begin(), it)));
+	}
+
+	/**
+	 * Get the first vehicle of a list that can be chosen.
+	 * @param list The list.
+	 * @return The vehicle, or an invalid one if there is none.
+	 */
+	static EngineID GetFirstEngine(const GUIEngineList &list)
+	{
+		auto it = std::ranges::find_if(list, [](const GUIEngineListItem &item) { return !item.flags.Test(EngineDisplayFlag::Shaded); });
+		return it != list.end() ? it->engine_id : EngineID::Invalid();
 	}
 
 	RailType PurchaseRailType() const
@@ -1692,8 +2052,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 	EngineID sel_engine = EngineID::Invalid();    ///< Currently selected engine, or #EngineID::Invalid()
 	EngineID rename_engine = EngineID::Invalid(); ///< Engine being renamed.
 	GUIEngineList eng_list{};
-	CargoType cargo_filter_criteria{};            ///< Selected cargo filter
-	int details_height = 0;                       ///< Minimal needed height of the details panels, in text lines (found so far).
+	PurchaseFilterColumn column{};                ///< The filter, and what it does.
 	Scrollbar *vscroll = nullptr;
 	TestedEngineDetails te{};                     ///< Tested cost and capacity after refit.
 	GUIBadgeClasses badge_classes{};
@@ -1710,8 +2069,8 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 	{
 		NWidgetCore *widget = this->GetWidget<NWidgetCore>(WID_BV_BUILD);
 
-		bool refit = this->sel_engine != EngineID::Invalid() && this->cargo_filter_criteria != CargoFilterCriteria::CF_ANY && this->cargo_filter_criteria != CargoFilterCriteria::CF_NONE && this->cargo_filter_criteria != CargoFilterCriteria::CF_ENGINES;
-		if (refit) refit = Engine::Get(this->sel_engine)->GetDefaultCargoType() != this->cargo_filter_criteria;
+		const CargoType cargo = GetRefitCargo(this->column.filter);
+		const bool refit = this->sel_engine != EngineID::Invalid() && cargo != INVALID_CARGO && Engine::Get(this->sel_engine)->GetDefaultCargoType() != cargo;
 
 		if (this->virtual_train_mode) {
 			if (refit) {
@@ -1733,6 +2092,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		this->sort_criteria         = _engine_sort_last_criteria[type];
 		this->descending_sort_order = _engine_sort_last_order[type];
 		this->show_hidden_engines   = _engine_sort_show_hidden_engines[type];
+		this->column.filter         = GetLastPurchaseFilter(type, PurchaseList::All);
 
 		this->UpdateFilterByTile();
 
@@ -1749,6 +2109,8 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		NWidgetCore *widget = this->GetWidget<NWidgetCore>(WID_BV_LIST);
 		widget->SetToolTip(STR_BUY_VEHICLE_TRAIN_LIST_TOOLTIP + to_underlying(type));
 
+		if (type == VehicleType::Train) this->GetWidget<NWidgetCore>(WID_BV_VEHICLE_FILTER)->SetToolTip(STR_PURCHASE_FILTER_TOOLTIP);
+
 		widget = this->GetWidget<NWidgetCore>(WID_BV_SHOW_HIDE);
 		widget->SetToolTip(STR_BUY_VEHICLE_TRAIN_HIDE_SHOW_TOGGLE_TOOLTIP + to_underlying(type));
 
@@ -1759,7 +2121,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		widget->SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN + to_underlying(type), STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP + to_underlying(type));
 		widget->SetLowered(this->show_hidden_engines);
 
-		this->details_height = ((this->vehicle_type == VehicleType::Train) ? 10 : 9);
+		this->details_height = 10 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical();
 
 		this->GetWidget<NWidgetStacked>(WID_BV_TOGGLE_DUAL_PANE_SEL)->SetDisplayedPlane((this->vehicle_type == VehicleType::Train) ? 0 : SZSP_NONE);
 
@@ -1775,10 +2137,33 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		this->vscroll->SetCount(this->eng_list.size());
 
 		/* Select the first unshaded engine in the list as default when opening the window */
-		EngineID engine = EngineID::Invalid();
-		auto it = std::ranges::find_if(this->eng_list, [](const GUIEngineListItem &item) { return !item.flags.Test(EngineDisplayFlag::Shaded); });
-		if (it != this->eng_list.end()) engine = it->engine_id;
-		this->SelectEngine(engine);
+		this->SelectEngine(GetFirstEngine(this->eng_list));
+
+		this->reinitialising = false;
+		this->FinishResize();
+	}
+
+	PurchaseFilterColumn &GetFilterColumn(PurchaseList) override { return this->column; }
+
+	void ApplyFilter(PurchaseList list) override
+	{
+		this->eng_list.ForceRebuild();
+		this->GenerateBuildList();
+		GetLastPurchaseFilter(this->vehicle_type, list) = this->column.filter;
+		this->SelectEngine(this->sel_engine); // It may be refitted to another cargo now.
+		this->vscroll->SetCount(this->eng_list.size());
+		KeepInSight(this->eng_list, *this->vscroll, this->sel_engine, true);
+		this->SetDirty();
+	}
+
+	/** Give the list all the room that the text about the chosen vehicle does not need. @return \c true if anything has changed. */
+	bool ShareRoomWithDetails()
+	{
+		if (this->sel_engine == EngineID::Invalid()) return false;
+		const bool in_sight = IsInSight(this->eng_list, *this->vscroll, this->sel_engine);
+		if (!this->ShareRoom(WID_BV_LIST, WID_BV_PANEL, this->GetNeededHeight(WID_BV_PANEL, this->sel_engine, this->te))) return false;
+		KeepInSight(this->eng_list, *this->vscroll, this->sel_engine, in_sight);
+		return true;
 	}
 
 	/** Set the filter type according to the depot type */
@@ -1808,62 +2193,26 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		}
 	}
 
-	/** Populate the filter list and set the cargo filter criteria. */
-	void SetCargoFilterArray()
-	{
-		/* Set the last cargo filter criteria. */
-		this->cargo_filter_criteria = _engine_sort_last_cargo_criteria[this->vehicle_type];
-		if (this->cargo_filter_criteria < NUM_CARGO && !_standard_cargo_mask.Test(this->cargo_filter_criteria)) this->cargo_filter_criteria = CargoFilterCriteria::CF_ANY;
-
-		this->eng_list.SetFilterFuncs(_engine_filter_funcs);
-		this->eng_list.SetFilterState(this->cargo_filter_criteria != CargoFilterCriteria::CF_ANY);
-	}
-
 	void SelectEngine(EngineID engine)
 	{
-		CargoType cargo = this->cargo_filter_criteria;
-		if (cargo == CargoFilterCriteria::CF_ANY || cargo == CargoFilterCriteria::CF_ENGINES || cargo == CargoFilterCriteria::CF_NONE) cargo = INVALID_CARGO;
-
 		this->sel_engine = engine;
 		this->SetBuyVehicleText();
 
 		if (this->sel_engine == EngineID::Invalid()) return;
 
-		this->FillTestedEngineCapacity(this->sel_engine, cargo, this->te);
+		this->FillTestedEngineCapacity(this->sel_engine, GetRefitCargo(this->column.filter), this->te);
 	}
 
 	void OnInit() override
 	{
+		this->StartReinit();
 		this->badge_classes = GUIBadgeClasses(GetGrfSpecFeature(this->vehicle_type));
-		this->SetCargoFilterArray();
 		this->vscroll->SetCount(this->eng_list.size());
 
 		this->badge_filters = AddBadgeDropdownFilters(this, WID_BV_BADGE_FILTER, WID_BV_BADGE_FILTER, Colours::Grey, GetGrfSpecFeature(this->vehicle_type));
 
 		this->widget_lookup.clear();
 		this->nested_root->FillWidgetLookup(this->widget_lookup);
-	}
-
-	/** Filter the engine list against the currently selected cargo filter */
-	void FilterEngineList()
-	{
-		this->eng_list.Filter(this->cargo_filter_criteria);
-		if (0 == this->eng_list.size()) { // no engine passed through the filter, invalidate the previously selected engine
-			this->SelectEngine(EngineID::Invalid());
-		} else if (std::ranges::find(this->eng_list, this->sel_engine, &GUIEngineListItem::engine_id) == this->eng_list.end()) { // previously selected engine didn't pass the filter, select the first engine of the list
-			this->SelectEngine(this->eng_list[0].engine_id);
-		}
-	}
-
-	/**
-	 * Filter a single engine.
-	 * @param eid The engine to decide on.
-	 * @return \c true iff the engine should remain.
-	 */
-	bool FilterSingleEngine(EngineID eid)
-	{
-		GUIEngineListItem item = {eid, eid, EngineDisplayFlags{}, 0};
-		return CargoAndEngineFilter(&item, this->cargo_filter_criteria);
 	}
 
 	/**
@@ -1904,20 +2253,16 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		 * and if not, reset selection to EngineID::Invalid(). This could be the case
 		 * when engines become obsolete and are removed */
 		for (const Engine *e : Engine::IterateType(VehicleType::Train)) {
-			if (!this->show_hidden_engines && e->IsVariantHidden(_local_company)) continue;
 			EngineID eid = e->index;
 			const RailVehicleInfo *rvi = &e->VehInfo<RailVehicleInfo>();
 
 			if (this->filter.railtype != INVALID_RAILTYPE && !HasPowerOnRail(rvi->railtypes, this->filter.railtype)) continue;
 			if (!IsEngineBuildable(eid, VehicleType::Train, _local_company)) continue;
 
-			/* Filter now! So num_engines and num_wagons is valid */
-			if (!FilterSingleEngine(eid)) continue;
-
 			if (!bdf.Filter(e->badges)) continue;
 
-			/* Filter by name or NewGRF extra text */
-			if (!FilterByText(e) && !btf.Filter(e->badges)) continue;
+			/* Filter now! So num_engines and num_wagons is valid. The text is looked for in the name and in the NewGRF extra text. */
+			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -1947,7 +2292,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		_last_engine[0] = _last_engine[1] = EngineID::Invalid();
 
 		/* setup engine capacity cache */
-		list.SortParameterData().UpdateCargoFilter(this, this->cargo_filter_criteria);
+		list.SortParameterData().UpdateCargoFilter(this, this->column.filter.cargo);
 
 		/* make engines first, and then wagons, sorted by selected sort_criteria */
 		_engine_sort_direction = false;
@@ -1972,14 +2317,12 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		BadgeDropdownFilter bdf(this->badge_filter_choices);
 
 		for (const Engine *e : Engine::IterateType(VehicleType::Road)) {
-			if (!this->show_hidden_engines && e->IsVariantHidden(_local_company)) continue;
 			EngineID eid = e->index;
 			if (!IsEngineBuildable(eid, VehicleType::Road, _local_company)) continue;
 			if (this->filter.roadtype != INVALID_ROADTYPE && !HasPowerOnRoad(e->VehInfo<RoadVehicleInfo>().roadtype, this->filter.roadtype)) continue;
 			if (!bdf.Filter(e->badges)) continue;
 
-			/* Filter by name or NewGRF extra text */
-			if (!FilterByText(e) && !btf.Filter(e->badges)) continue;
+			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			this->eng_list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -1998,13 +2341,11 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		BadgeDropdownFilter bdf(this->badge_filter_choices);
 
 		for (const Engine *e : Engine::IterateType(VehicleType::Ship)) {
-			if (!this->show_hidden_engines && e->IsVariantHidden(_local_company)) continue;
 			EngineID eid = e->index;
 			if (!IsEngineBuildable(eid, VehicleType::Ship, _local_company)) continue;
 			if (!bdf.Filter(e->badges)) continue;
 
-			/* Filter by name or NewGRF extra text */
-			if (!FilterByText(e) && !btf.Filter(e->badges)) continue;
+			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			this->eng_list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -2030,15 +2371,13 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		 * and if not, reset selection to EngineID::Invalid(). This could be the case
 		 * when planes become obsolete and are removed */
 		for (const Engine *e : Engine::IterateType(VehicleType::Aircraft)) {
-			if (!this->show_hidden_engines && e->IsVariantHidden(_local_company)) continue;
 			EngineID eid = e->index;
 			if (!IsEngineBuildable(eid, VehicleType::Aircraft, _local_company)) continue;
 			/* First VehicleType::End window_numbers are fake to allow a window open for all different types at once */
 			if (!this->listview_mode && !CanVehicleUseStation(eid, st)) continue;
 			if (!bdf.Filter(e->badges)) continue;
 
-			/* Filter by name or NewGRF extra text */
-			if (!FilterByText(e) && !btf.Filter(e->badges)) continue;
+			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			this->eng_list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -2057,6 +2396,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		this->UpdateFilterByTile();
 
 		this->eng_list.clear();
+		this->StartList(this->column);
 
 		GUIEngineList list;
 
@@ -2066,6 +2406,9 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 				this->GenerateBuildTrainList(list);
 				GUIEngineListAddChildren(this->eng_list, list);
 				this->eng_list.RebuildDone();
+				/* A vehicle that the filter has taken away is no longer chosen, but another one is. */
+				if (this->sel_engine == EngineID::Invalid() && this->column.filter.IsActive()) this->SelectEngine(GetFirstEngine(this->eng_list));
+				UpdatePurchaseFilterWindows(this);
 				return;
 			case VehicleType::Road:
 				this->GenerateBuildRoadVehList();
@@ -2077,8 +2420,6 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 				this->GenerateBuildAircraftList();
 				break;
 		}
-
-		this->FilterEngineList();
 
 		/* ensure primary engine of variant group is in list after filtering */
 		FlatSet<EngineID> variants;
@@ -2097,7 +2438,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		}
 
 		/* setup engine capacity cache */
-		this->eng_list.SortParameterData().UpdateCargoFilter(this, this->cargo_filter_criteria);
+		this->eng_list.SortParameterData().UpdateCargoFilter(this, this->column.filter.cargo);
 
 		_engine_sort_direction = this->descending_sort_order;
 		EngList_Sort(this->eng_list, GetEngineSortFunctions(this->vehicle_type)[this->sort_criteria]);
@@ -2105,6 +2446,9 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		this->eng_list.swap(list);
 		GUIEngineListAddChildren(this->eng_list, list, EngineID::Invalid(), 0);
 		this->eng_list.RebuildDone();
+
+		if (this->sel_engine == EngineID::Invalid()) this->SelectEngine(GetFirstEngine(this->eng_list));
+		UpdatePurchaseFilterWindows(this);
 	}
 
 	DropDownList BuildBadgeConfigurationList() const
@@ -2118,8 +2462,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		EngineID sel_eng = this->sel_engine;
 		if (sel_eng == EngineID::Invalid()) return;
 
-		CargoType cargo = this->cargo_filter_criteria;
-		if (cargo == CargoFilterCriteria::CF_ANY || cargo == CargoFilterCriteria::CF_ENGINES || cargo == CargoFilterCriteria::CF_NONE) cargo = INVALID_CARGO;
+		const CargoType cargo = GetRefitCargo(this->column.filter);
 		if (this->virtual_train_mode) {
 			Command<Commands::BuildVirtualRailVehicle>::Post(GetCmdBuildVehMsg(VehicleType::Train), CommandCallback::AddVirtualEngine, sel_eng, cargo, ClientID::Invalid, this->GetNewVirtualEngineMoveTarget());
 		} else {
@@ -2162,7 +2505,19 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 				this->SetDirty();
 				break;
 
+			case WID_BV_PANEL:
+				/* The list may have become shorter with the first of two clicks, so the second one meets the text. */
+				if (click_count > 1 && !this->listview_mode && this->clicked_engine != EngineID::Invalid() && this->clicked_engine == this->sel_engine) this->BuildVehicle();
+				this->clicked_engine = EngineID::Invalid();
+				break;
+
 			case WID_BV_LIST: {
+				if (click_count > 1 && this->clicked_engine != EngineID::Invalid() && this->clicked_engine == this->sel_engine) {
+					if (!this->listview_mode) this->BuildVehicle();
+					break;
+				}
+				this->clicked_engine = EngineID::Invalid();
+
 				EngineID e = EngineID::Invalid();
 				const auto it = this->vscroll->GetScrolledItemFromWidget(this->eng_list, pt.y, this, WID_BV_LIST);
 				if (it != this->eng_list.end()) {
@@ -2185,8 +2540,8 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 				this->SetDirty();
 				if (_ctrl_pressed) {
 					this->OnClick(pt, WID_BV_SHOW_HIDE, 1);
-				} else if (click_count > 1 && !this->listview_mode) {
-					this->OnClick(pt, WID_BV_BUILD, 1);
+				} else {
+					this->clicked_engine = e;
 				}
 				break;
 			}
@@ -2195,11 +2550,13 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 				DisplayVehicleSortDropDown(this, this->vehicle_type, this->sort_criteria, WID_BV_SORT_DROPDOWN);
 				break;
 
-			case WID_BV_CARGO_FILTER_DROPDOWN: { // Select cargo filtering criteria dropdown menu
-				static std::string cargo_filter;
-				ShowDropDownList(this, this->BuildCargoDropDownList(), this->cargo_filter_criteria, widget, 0, DropDownOption::Filterable, &cargo_filter);
+			case WID_BV_VEHICLE_FILTER:
+				TogglePurchaseFilterWindow(this, *this, PurchaseList::All);
 				break;
-			}
+
+			case WID_BV_VIEW:
+				this->ShowViewMenu(widget);
+				break;
 
 			case WID_BV_CONFIGURE_BADGES:
 				if (this->badge_classes.GetClasses().empty()) break;
@@ -2256,6 +2613,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 			this->sort_criteria = 0;
 			_engine_sort_last_criteria[VehicleType::Road] = 0;
 		}
+		this->column.ForgetLimits();
 		this->eng_list.ForceRebuild();
 	}
 
@@ -2276,8 +2634,11 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 			case WID_BV_SORT_DROPDOWN:
 				return GetString(GetEngineSortNames(this->vehicle_type)[this->sort_criteria]);
 
-			case WID_BV_CARGO_FILTER_DROPDOWN:
-				return GetString(this->GetCargoFilterLabel(this->cargo_filter_criteria));
+			case WID_BV_VEHICLE_FILTER:
+				return this->column.GetButtonText();
+
+			case WID_BV_VIEW:
+				return GetViewButtonText();
 
 			case WID_BV_SHOW_HIDE: {
 				const Engine *e = (this->sel_engine == EngineID::Invalid()) ? nullptr : Engine::Get(this->sel_engine);
@@ -2301,12 +2662,12 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		switch (widget) {
 			case WID_BV_LIST:
 				fill.height = resize.height = GetEngineListHeight(this->vehicle_type);
-				size.height = 3 * resize.height;
+				size.height = LEAST_ROWS * resize.height;
 				size.width = std::max(size.width, this->badge_classes.GetTotalColumnsWidth() + GetVehicleImageCellSize(this->vehicle_type, EngineImageType::Purchase).extend_left + GetVehicleImageCellSize(this->vehicle_type, EngineImageType::Purchase).extend_right + 165) + padding.width;
 				break;
 
 			case WID_BV_PANEL:
-				size.height = GetCharacterHeight(FontSize::Normal) * this->details_height + padding.height;
+				size.height = this->details_height;
 				break;
 
 			case WID_BV_SORT_ASCENDING_DESCENDING: {
@@ -2317,8 +2678,12 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 				break;
 			}
 
-			case WID_BV_CARGO_FILTER_DROPDOWN:
-				size.width = std::max(size.width, GetDropDownListDimension(this->BuildCargoDropDownList()).width + padding.width);
+			case WID_BV_VEHICLE_FILTER:
+				size = maxdim(size, GetFilterButtonSize(padding));
+				break;
+
+			case WID_BV_VIEW:
+				size = GetViewButtonSize(padding);
 				break;
 
 			case WID_BV_CONFIGURE_BADGES:
@@ -2360,7 +2725,8 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 					false,
 					DEFAULT_GROUP,
 					this->badge_classes,
-					GetEngineSortNames(this->vehicle_type)[this->sort_criteria]
+					GetEngineSortNames(this->vehicle_type)[this->sort_criteria],
+					true
 				);
 				break;
 
@@ -2372,31 +2738,20 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 
 	void OnPaint() override
 	{
+		if (this->column.filter.HasOtherUnits(this->vehicle_type)) this->OnInvalidateData(0, true);
 		this->GenerateBuildList();
 		this->vscroll->SetCount(this->eng_list.size());
+		if (!this->IsShaded() && this->ShareRoomWithDetails()) return;
 
 		this->SetWidgetsDisabledState(this->sel_engine == EngineID::Invalid(), WID_BV_SHOW_HIDE, WID_BV_BUILD);
+		this->UpdateFilterButton(WID_BV_VEHICLE_FILTER, this->column);
 
 		/* Disable renaming engines in network games if you are not the server. */
 		this->SetWidgetDisabledState(WID_BV_RENAME, this->sel_engine == EngineID::Invalid() || IsNonAdminNetworkClient());
 
 		this->DrawWidgets();
 
-		if (!this->IsShaded()) {
-			int needed_height = this->details_height;
-			/* Draw details panels. */
-			if (this->sel_engine != EngineID::Invalid()) {
-				const Rect r = this->GetWidget<NWidgetBase>(WID_BV_PANEL)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
-				int text_end = DrawVehiclePurchaseInfo(r.left, r.right, r.top, this->sel_engine, this->te);
-				needed_height = std::max(needed_height, (text_end - r.top) / GetCharacterHeight(FontSize::Normal));
-			}
-			if (needed_height != this->details_height) { // Details window are not high enough, enlarge them.
-				int resize = needed_height - this->details_height;
-				this->details_height = needed_height;
-				this->ReInit(0, resize * GetCharacterHeight(FontSize::Normal));
-				return;
-			}
-		}
+		if (!this->IsShaded()) this->DrawDetails(WID_BV_PANEL, this->sel_engine, this->te);
 	}
 
 	void OnQueryTextFinished(std::optional<std::string> str) override
@@ -2417,15 +2772,8 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 				}
 				break;
 
-			case WID_BV_CARGO_FILTER_DROPDOWN: // Select a cargo filter criteria
-				if (this->cargo_filter_criteria != index) {
-					this->cargo_filter_criteria = static_cast<CargoType>(index);
-					_engine_sort_last_cargo_criteria[this->vehicle_type] = this->cargo_filter_criteria;
-					/* deactivate filter if criteria is 'Show All', activate it otherwise */
-					this->eng_list.SetFilterState(this->cargo_filter_criteria != CargoFilterCriteria::CF_ANY);
-					this->eng_list.ForceRebuild();
-					this->SelectEngine(this->sel_engine);
-				}
+			case WID_BV_VIEW:
+				ChooseView(index);
 				break;
 
 			case WID_BV_CONFIGURE_BADGES: {
@@ -2461,6 +2809,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 	void OnResize() override
 	{
 		this->vscroll->SetCapacityFromWidget(this, WID_BV_LIST);
+		this->FinishResize();
 	}
 
 	void OnEditboxChanged(WidgetID wid) override
@@ -2591,9 +2940,8 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		EngineID rename_engine {};  ///< Engine being renamed.
 		GUIEngineList eng_list;
 		Scrollbar *vscroll;
-		CargoType cargo_filter_criteria;                 ///< Selected cargo filter
+		PurchaseFilterColumn column;                   ///< The filter, and what it does.
 		bool show_hidden;                              ///< State of the 'show hidden' button.
-		int details_height;                            ///< Minimal needed height of the details panels (found so far).
 		TestedEngineDetails te;                        ///< Tested cost and capacity after refit.
 		StringFilter string_filter;                    ///< Filter for vehicle name
 		QueryString vehicle_editbox { MAX_LENGTH_VEHICLE_NAME_CHARS * MAX_CHAR_LENGTH, MAX_LENGTH_VEHICLE_NAME_CHARS }; ///< Filter editbox
@@ -2612,9 +2960,8 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 	bool GetRefitButtonMode(const PanelState &state) const
 	{
-		bool refit = state.sel_engine != EngineID::Invalid() && state.cargo_filter_criteria != CargoFilterCriteria::CF_ANY && state.cargo_filter_criteria != CargoFilterCriteria::CF_NONE && state.cargo_filter_criteria != CargoFilterCriteria::CF_ENGINES;
-		if (refit) refit = Engine::Get(state.sel_engine)->GetDefaultCargoType() != state.cargo_filter_criteria;
-		return refit;
+		const CargoType cargo = GetRefitCargo(state.column.filter);
+		return state.sel_engine != EngineID::Invalid() && cargo != INVALID_CARGO && Engine::Get(state.sel_engine)->GetDefaultCargoType() != cargo;
 	}
 
 	void SetBuyLocomotiveText(int widget_id = WID_BV_BUILD_LOCO)
@@ -2663,11 +3010,15 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		this->loco.sort_criteria          = _last_sort_criteria_loco;
 		this->loco.descending_sort_order  = _last_sort_order_loco;
 		this->loco.show_hidden            = _engine_sort_show_hidden_locos;
+		this->loco.column.list            = PurchaseList::Engines;
+		this->loco.column.filter          = GetLastPurchaseFilter(VehicleType::Train, PurchaseList::Engines);
 
 		this->wagon.sel_engine            = EngineID::Invalid();
 		this->wagon.sort_criteria         = _last_sort_criteria_wagon;
 		this->wagon.descending_sort_order = _last_sort_order_wagon;
 		this->wagon.show_hidden           = _engine_sort_show_hidden_wagons;
+		this->wagon.column.list           = PurchaseList::Wagons;
+		this->wagon.column.filter         = GetLastPurchaseFilter(VehicleType::Train, PurchaseList::Wagons);
 
 		this->railtype = (tile == INVALID_TILE) ? RAILTYPE_END : this->PurchaseRailType();
 
@@ -2716,7 +3067,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 		this->UpdateButtonMode();
 
-		this->loco.details_height = this->wagon.details_height = 10 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical();
+		this->details_height = 10 * GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical();
 
 		this->FinishInitNested(this->window_number);
 
@@ -2739,6 +3090,39 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		this->SetBuyLocomotiveText();
 		this->SetBuyWagonText();
 		this->SelectColumn(false);
+
+		this->reinitialising = false;
+		this->FinishResize();
+	}
+
+	PanelState &GetPanel(PurchaseList list) { return list == PurchaseList::Wagons ? this->wagon : this->loco; }
+	PurchaseFilterColumn &GetFilterColumn(PurchaseList list) override { return this->GetPanel(list).column; }
+
+	void ApplyFilter(PurchaseList list) override
+	{
+		PanelState &state = this->GetPanel(list);
+		state.eng_list.ForceRebuild();
+		this->GenerateBuildList();
+		GetLastPurchaseFilter(this->vehicle_type, list) = state.column.filter;
+		this->SelectColumn(this->wagon_selected); // The buttons that both lists share may buy for another cargo now.
+		state.vscroll->SetCount(state.eng_list.size());
+		KeepInSight(state.eng_list, *state.vscroll, state.sel_engine, true);
+		this->SetDirty();
+	}
+
+	/** Give the lists all the room that the texts about the chosen vehicles do not need. @return \c true if anything has changed. */
+	bool ShareRoomWithDetails()
+	{
+		int needed = 0;
+		bool in_sight[2];
+		for (PanelState *state : {&this->loco, &this->wagon}) {
+			in_sight[state == &this->wagon] = IsInSight(state->eng_list, *state->vscroll, state->sel_engine);
+			if (state->sel_engine == EngineID::Invalid()) continue;
+			needed = std::max(needed, this->GetNeededHeight(state == &this->wagon ? WID_BV_PANEL_WAGON : WID_BV_PANEL_LOCO, state->sel_engine, state->te));
+		}
+		if (needed == 0 || !this->ShareRoom(WID_BV_LIST_LOCO, WID_BV_PANEL_LOCO, needed)) return false;
+		for (PanelState *state : {&this->loco, &this->wagon}) KeepInSight(state->eng_list, *state->vscroll, state->sel_engine, in_sight[state == &this->wagon]);
+		return true;
 	}
 
 	/** Set the filter type according to the depot type */
@@ -2751,35 +3135,18 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		}
 	}
 
-	/** Populate the filter list and set the cargo filter criteria. */
-	void SetCargoFilterArray(PanelState &state, const CargoType last_filter)
-	{
-		/* Set the last cargo filter criteria. */
-		state.cargo_filter_criteria = last_filter;
-		if (state.cargo_filter_criteria < NUM_CARGO && !_standard_cargo_mask.Test(state.cargo_filter_criteria)) state.cargo_filter_criteria = CargoFilterCriteria::CF_ANY;
-
-		state.eng_list.SetFilterFuncs(_engine_filter_funcs);
-		state.eng_list.SetFilterState(state.cargo_filter_criteria != CargoFilterCriteria::CF_ANY);
-	}
-
 	void SelectFirstEngine(PanelState &state)
 	{
-		EngineID engine = EngineID::Invalid();
-		auto it = std::find_if(state.eng_list.begin(), state.eng_list.end(), [&](GUIEngineListItem &item){ return !item.flags.Test(EngineDisplayFlag::Shaded); });
-		if (it != state.eng_list.end()) engine = it->engine_id;
-		this->SelectEngine(state, engine);
+		this->SelectEngine(state, GetFirstEngine(state.eng_list));
 	}
 
 	void SelectEngine(PanelState &state, const EngineID engine)
 	{
-		CargoType cargo = state.cargo_filter_criteria;
-		if (cargo == CargoFilterCriteria::CF_ANY || cargo == CargoFilterCriteria::CF_ENGINES || cargo == CargoFilterCriteria::CF_NONE) cargo = INVALID_CARGO;
-
 		state.sel_engine = engine;
 
 		if (state.sel_engine == EngineID::Invalid()) return;
 
-		this->FillTestedEngineCapacity(state.sel_engine, cargo, state.te);
+		this->FillTestedEngineCapacity(state.sel_engine, GetRefitCargo(state.column.filter), state.te);
 	}
 
 	void SelectColumn(bool wagon)
@@ -2809,10 +3176,8 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 	void OnInit() override
 	{
+		this->StartReinit();
 		this->badge_classes = GUIBadgeClasses(GrfSpecFeature::Trains);
-
-		this->SetCargoFilterArray(this->loco, _last_filter_criteria_loco);
-		this->SetCargoFilterArray(this->wagon, _last_filter_criteria_wagon);
 
 		this->loco.vscroll->SetCount(this->loco.eng_list.size());
 		this->wagon.vscroll->SetCount(this->wagon.eng_list.size());
@@ -2822,13 +3187,6 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 		this->widget_lookup.clear();
 		this->nested_root->FillWidgetLookup(this->widget_lookup);
-	}
-
-	/* Filter a single engine */
-	bool FilterSingleEngine(PanelState &state, EngineID eid)
-	{
-		GUIEngineListItem item = {eid, eid, EngineDisplayFlags{}, 0};
-		return state.cargo_filter_criteria == CargoFilterCriteria::CF_ANY || CargoAndEngineFilter(&item, state.cargo_filter_criteria);
 	}
 
 	/** Filter by name and NewGRF extra text */
@@ -2855,6 +3213,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		EngineID sel_id = EngineID::Invalid();
 
 		list.clear();
+		this->StartList(state.column);
 
 		BadgeTextFilter btf(state.string_filter, GrfSpecFeature::Trains);
 		BadgeDropdownFilter bdf(state.badge_filter_choices);
@@ -2864,14 +3223,11 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		 * and if not, reset selection to EngineID::Invalid(). This could be the case
 		 * when engines become obsolete and are removed */
 		for (const Engine *engine : Engine::IterateType(VehicleType::Train)) {
-			if (!state.show_hidden && engine->IsVariantHidden(_local_company)) continue;
 			EngineID eid = engine->index;
 			const RailVehicleInfo &rvi = engine->VehInfo<RailVehicleInfo>();
 
 			if (this->railtype != RAILTYPE_END && !HasPowerOnRail(rvi.railtypes, this->railtype)) continue;
 			if (!IsEngineBuildable(eid, VehicleType::Train, _local_company)) continue;
-
-			if (!FilterSingleEngine(state, eid)) continue;
 
 			if (!bdf.Filter(engine->badges)) continue;
 
@@ -2882,8 +3238,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			}
 			if ((top_engine->VehInfo<RailVehicleInfo>().railveh_type == RailVehicleType::Wagon) != wagon) continue;
 
-			/* Filter by name or NewGRF extra text */
-			if (!FilterByText(state, engine) && !btf.Filter(engine->badges)) continue;
+			if (!this->AddToList(state.column, engine, state.show_hidden, [&]() { return FilterByText(state, engine) || btf.Filter(engine->badges); })) continue;
 
 			list.emplace_back(eid, engine->info.variant_id, engine->display_flags, 0);
 
@@ -2911,7 +3266,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		_last_engine[0] = _last_engine[1] = EngineID::Invalid();
 
 		/* setup engine capacity cache */
-		list.SortParameterData().UpdateCargoFilter(this, state.cargo_filter_criteria);
+		list.SortParameterData().UpdateCargoFilter(this, state.column.filter.cargo);
 
 		/* Sort */
 		_engine_sort_direction = state.descending_sort_order;
@@ -2944,12 +3299,17 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 		this->wagon.eng_list.shrink_to_fit();
 		this->wagon.eng_list.RebuildDone();
+
+		/* A vehicle that the filter has taken away is no longer chosen, but another one is. */
+		for (PanelState *state : {&this->loco, &this->wagon}) {
+			if (state->sel_engine == EngineID::Invalid() && state->column.filter.IsActive()) this->SelectFirstEngine(*state);
+		}
+		UpdatePurchaseFilterWindows(this);
 	}
 
 	void BuildEngine(const EngineID selected, CargoType cargo)
 	{
 		if (selected != EngineID::Invalid()) {
-			if (cargo == CargoFilterCriteria::CF_ANY || cargo == CargoFilterCriteria::CF_ENGINES || cargo == CargoFilterCriteria::CF_NONE) cargo = INVALID_CARGO;
 			if (this->virtual_train_mode) {
 				Command<Commands::BuildVirtualRailVehicle>::Post(GetCmdBuildVehMsg(VehicleType::Train), CommandCallback::AddVirtualEngine, selected, cargo, ClientID::Invalid, this->GetNewVirtualEngineMoveTarget());
 			} else {
@@ -2973,6 +3333,31 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				InvalidateWindowClassesData(WindowClass::BuildVirtualTrain);
 				return;
 			}
+		}
+	}
+
+	/**
+	 * Handle a click on a list, or on the text below it.
+	 * @param pt Where it was.
+	 * @param state The list.
+	 * @param wagon Whether it is that of the wagons.
+	 * @param in_list Whether the list was clicked, and not the text.
+	 * @param click_count The number of fast consecutive clicks at the same place.
+	 */
+	void OnClickPanel(Point pt, PanelState &state, bool wagon, bool in_list, int click_count)
+	{
+		/* The list may have become shorter with the first of two clicks, so the second one can meet the text or another vehicle. It is meant for the vehicle of the first one. */
+		if (click_count > 1 && this->clicked_engine != EngineID::Invalid() && this->clicked_engine == state.sel_engine) {
+			if (!this->listview_mode) this->BuildEngine(state.sel_engine, GetRefitCargo(state.column.filter));
+			return;
+		}
+		this->clicked_engine = EngineID::Invalid();
+		if (!in_list || this->OnClickList(pt, wagon ? WID_BV_LIST_WAGON : WID_BV_LIST_LOCO, state, wagon)) return;
+
+		if (_ctrl_pressed) {
+			this->OnClick(pt, wagon ? WID_BV_SHOW_HIDE_WAGON : WID_BV_SHOW_HIDE_LOCO, 1);
+		} else {
+			this->clicked_engine = state.sel_engine;
 		}
 	}
 
@@ -3043,26 +3428,19 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				break;
 			}
 
-			case WID_BV_LIST_LOCO: {
-				if (this->OnClickList(pt, widget, this->loco, false)) return;
-
-				if (_ctrl_pressed) {
-					this->OnClick(pt, WID_BV_SHOW_HIDE_LOCO, 1);
-				} else if (click_count > 1 && !this->listview_mode) {
-					this->OnClick(pt, WID_BV_BUILD_LOCO, 1);
-				}
+			case WID_BV_LIST_LOCO:
+			case WID_BV_PANEL_LOCO:
+				this->OnClickPanel(pt, this->loco, false, widget == WID_BV_LIST_LOCO, click_count);
 				break;
-			}
 
 			case WID_BV_SORT_DROPDOWN_LOCO: {
 				DisplayLocomotiveSortDropDown(this, this->loco.sort_criteria);
 				break;
 			}
 
-			case WID_BV_CARGO_FILTER_DROPDOWN_LOCO: { // Select cargo filtering criteria dropdown menu
-				ShowDropDownList(this, this->BuildCargoDropDownList(true), this->loco.cargo_filter_criteria, widget);
+			case WID_BV_VEHICLE_FILTER_LOCO:
+				TogglePurchaseFilterWindow(this, *this, PurchaseList::Engines);
 				break;
-			}
 
 			case WID_BV_SHOW_HIDE_LOCO: {
 				const Engine *engine = (this->loco.sel_engine == EngineID::Invalid()) ? nullptr : Engine::GetIfValid(this->loco.sel_engine);
@@ -3073,7 +3451,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			}
 
 			case WID_BV_BUILD_LOCO: {
-				this->BuildEngine(this->loco.sel_engine, this->loco.cargo_filter_criteria);
+				this->BuildEngine(this->loco.sel_engine, GetRefitCargo(this->loco.column.filter));
 				break;
 			}
 
@@ -3107,26 +3485,19 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				break;
 			}
 
-			case WID_BV_LIST_WAGON: {
-				if (this->OnClickList(pt, widget, this->wagon, true)) return;
-
-				if (_ctrl_pressed) {
-					this->OnClick(pt, WID_BV_SHOW_HIDE_WAGON, 1);
-				} else if (click_count > 1 && !this->listview_mode) {
-					this->OnClick(pt, WID_BV_BUILD_WAGON, 1);
-				}
+			case WID_BV_LIST_WAGON:
+			case WID_BV_PANEL_WAGON:
+				this->OnClickPanel(pt, this->wagon, true, widget == WID_BV_LIST_WAGON, click_count);
 				break;
-			}
 
 			case WID_BV_SORT_DROPDOWN_WAGON: {
 				DisplayWagonSortDropDown(this, this->wagon.sort_criteria);
 				break;
 			}
 
-			case WID_BV_CARGO_FILTER_DROPDOWN_WAGON: { // Select cargo filtering criteria dropdown menu
-				ShowDropDownList(this, this->BuildCargoDropDownList(true), this->wagon.cargo_filter_criteria, widget);
+			case WID_BV_VEHICLE_FILTER_WAGON:
+				TogglePurchaseFilterWindow(this, *this, PurchaseList::Wagons);
 				break;
-			}
 
 			case WID_BV_SHOW_HIDE_WAGON: {
 				const Engine *engine = (this->wagon.sel_engine == EngineID::Invalid()) ? nullptr : Engine::GetIfValid(this->wagon.sel_engine);
@@ -3137,7 +3508,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			}
 
 			case WID_BV_BUILD_WAGON: {
-				this->BuildEngine(this->wagon.sel_engine, this->wagon.cargo_filter_criteria);
+				this->BuildEngine(this->wagon.sel_engine, GetRefitCargo(this->wagon.column.filter));
 				break;
 			}
 
@@ -3151,6 +3522,11 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				}
 				break;
 			}
+
+			case WID_BV_VIEW_WAGON:
+			case WID_BV_COMB_VIEW:
+				this->ShowViewMenu(widget);
+				break;
 
 			/* Badges */
 
@@ -3171,7 +3547,8 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 	{
 		if (!gui_scope) return;
 
-		/* When switching to original acceleration model for road vehicles, clear the selected sort criteria if it is not available now. */
+		this->loco.column.ForgetLimits();
+		this->wagon.column.ForgetLimits();
 		this->loco.eng_list.ForceRebuild();
 		this->wagon.eng_list.ForceRebuild();
 
@@ -3192,6 +3569,10 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 					return GetString(this->listview_mode ? STR_VEHICLE_LIST_AVAILABLE_TRAINS : STR_BUY_VEHICLE_TRAIN_ALL_CAPTION + to_underlying(this->vehicle_type));
 				}
 			}
+
+			case WID_BV_VIEW_WAGON:
+			case WID_BV_COMB_VIEW:
+				return GetViewButtonText();
 
 			case WID_BV_CAPTION_LOCO: {
 				return GetString(STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES);
@@ -3214,17 +3595,15 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				return GetString(_sort_listing_loco[this->loco.sort_criteria]);
 			}
 
-			case WID_BV_CARGO_FILTER_DROPDOWN_LOCO: {
-				return GetString(this->GetCargoFilterLabel(this->loco.cargo_filter_criteria));
-			}
+			case WID_BV_VEHICLE_FILTER_LOCO:
+				return this->loco.column.GetButtonText();
 
 			case WID_BV_SORT_DROPDOWN_WAGON: {
 				return GetString(_sort_listing_wagon[this->wagon.sort_criteria]);
 			}
 
-			case WID_BV_CARGO_FILTER_DROPDOWN_WAGON: {
-				return GetString(this->GetCargoFilterLabel(this->wagon.cargo_filter_criteria));
-			}
+			case WID_BV_VEHICLE_FILTER_WAGON:
+				return this->wagon.column.GetButtonText();
 
 			case WID_BV_SHOW_HIDE_WAGON: {
 				const Engine *engine = (this->wagon.sel_engine == EngineID::Invalid()) ? nullptr : Engine::GetIfValid(this->wagon.sel_engine);
@@ -3262,12 +3641,12 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		switch (widget) {
 			case WID_BV_LIST_LOCO: {
 				resize.height = GetEngineListHeight(this->vehicle_type);
-				size.height = 3 * resize.height;
+				size.height = LEAST_ROWS * resize.height;
 				break;
 			}
 
 			case WID_BV_PANEL_LOCO: {
-				size.height = this->loco.details_height;
+				size.height = this->details_height;
 				break;
 			}
 
@@ -3294,12 +3673,12 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 
 			case WID_BV_LIST_WAGON: {
 				resize.height = GetEngineListHeight(this->vehicle_type);
-				size.height = 3 * resize.height;
+				size.height = LEAST_ROWS * resize.height;
 				break;
 			}
 
 			case WID_BV_PANEL_WAGON: {
-				size.height = this->wagon.details_height;
+				size.height = this->details_height;
 				break;
 			}
 
@@ -3350,6 +3729,16 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				size.height += padding.height;
 				break;
 
+			case WID_BV_VEHICLE_FILTER_LOCO:
+			case WID_BV_VEHICLE_FILTER_WAGON:
+				size = maxdim(size, GetFilterButtonSize(padding));
+				break;
+
+			case WID_BV_VIEW_WAGON:
+			case WID_BV_COMB_VIEW:
+				size = GetViewButtonSize(padding);
+				break;
+
 			case WID_BV_COMB_RENAME:
 				size = GetStringBoundingBox(STR_BUY_VEHICLE_TRAIN_RENAME_LOCOMOTIVE_BUTTON);
 				size = maxdim(size, GetStringBoundingBox(STR_BUY_VEHICLE_TRAIN_RENAME_WAGON_BUTTON));
@@ -3376,7 +3765,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				EngineID selected = this->dual_button_mode || !this->wagon_selected ? this->loco.sel_engine : EngineID::Invalid();
 				DrawEngineList(this->vehicle_type, r,
 					this->loco.eng_list, *(this->loco.vscroll), selected, false,
-					DEFAULT_GROUP, this->badge_classes, _sort_listing_loco[this->loco.sort_criteria]);
+					DEFAULT_GROUP, this->badge_classes, _sort_listing_loco[this->loco.sort_criteria], true);
 				break;
 			}
 
@@ -3389,7 +3778,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				EngineID selected = this->dual_button_mode || this->wagon_selected ? this->wagon.sel_engine : EngineID::Invalid();
 				DrawEngineList(this->vehicle_type, r,
 					this->wagon.eng_list, *(this->wagon.vscroll), selected, false,
-					DEFAULT_GROUP, this->badge_classes, _sort_listing_wagon[this->wagon.sort_criteria]);
+					DEFAULT_GROUP, this->badge_classes, _sort_listing_wagon[this->wagon.sort_criteria], true);
 				break;
 			}
 
@@ -3400,36 +3789,19 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		}
 	}
 
-	bool DrawDetailsPanel(PanelState &state, int widget_id)
-	{
-		int needed_height = state.details_height;
-		/* Draw details panels. */
-		if (state.sel_engine != EngineID::Invalid()) {
-			const auto widget = this->GetWidget<NWidgetBase>(widget_id);
-			const int text_end = DrawVehiclePurchaseInfo(widget->pos_x + WidgetDimensions::scaled.framerect.left,
-				static_cast<int>(
-					widget->pos_x + widget->current_x -
-					WidgetDimensions::scaled.framerect.right), widget->pos_y + WidgetDimensions::scaled.framerect.top,
-				state.sel_engine, state.te);
-			needed_height = std::max(needed_height, text_end - widget->pos_y + WidgetDimensions::scaled.framerect.bottom);
-		}
-		if (needed_height != state.details_height) { // Details window are not high enough, enlarge them.
-			const int resize = needed_height - state.details_height;
-			state.details_height = needed_height;
-			this->ReInit(0, resize);
-			return true;
-		}
-		return false;
-	}
-
 	void OnPaint() override
 	{
+		if (this->loco.column.filter.HasOtherUnits(this->vehicle_type) || this->wagon.column.filter.HasOtherUnits(this->vehicle_type)) this->OnInvalidateData(0, true);
 		this->GenerateBuildList();
 		this->SetBuyLocomotiveText();
 		this->SetBuyWagonText();
 
 		this->loco.vscroll->SetCount(this->loco.eng_list.size());
 		this->wagon.vscroll->SetCount(this->wagon.eng_list.size());
+		if (!this->IsShaded() && this->ShareRoomWithDetails()) return;
+
+		this->UpdateFilterButton(WID_BV_VEHICLE_FILTER_LOCO, this->loco.column);
+		this->UpdateFilterButton(WID_BV_VEHICLE_FILTER_WAGON, this->wagon.column);
 
 		this->SetWidgetDisabledState(WID_BV_SHOW_HIDE_LOCO, this->loco.sel_engine == EngineID::Invalid());
 		this->SetWidgetDisabledState(WID_BV_SHOW_HIDE_WAGON, this->wagon.sel_engine == EngineID::Invalid());
@@ -3448,8 +3820,8 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		this->DrawWidgets();
 
 		if (!this->IsShaded()) {
-			if (this->DrawDetailsPanel(this->loco, WID_BV_PANEL_LOCO)) return;
-			if (this->DrawDetailsPanel(this->wagon, WID_BV_PANEL_WAGON)) return;
+			this->DrawDetails(WID_BV_PANEL_LOCO, this->loco.sel_engine, this->loco.te);
+			this->DrawDetails(WID_BV_PANEL_WAGON, this->wagon.sel_engine, this->wagon.te);
 		}
 	}
 
@@ -3476,17 +3848,6 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				break;
 			}
 
-			case WID_BV_CARGO_FILTER_DROPDOWN_LOCO: { // Select a cargo filter criteria
-				if (this->loco.cargo_filter_criteria != index) {
-					this->loco.cargo_filter_criteria = static_cast<CargoType>(index);
-					_last_filter_criteria_loco = this->loco.cargo_filter_criteria;
-					/* deactivate filter if criteria is 'Show All', activate it otherwise */
-					this->loco.eng_list.SetFilterState(this->loco.cargo_filter_criteria != CargoFilterCriteria::CF_ANY);
-					this->loco.eng_list.ForceRebuild();
-				}
-				break;
-			}
-
 			case WID_BV_SORT_DROPDOWN_WAGON: {
 				if (this->wagon.sort_criteria != index) {
 					this->wagon.sort_criteria = static_cast<uint8_t>(index);
@@ -3496,16 +3857,10 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 				break;
 			}
 
-			case WID_BV_CARGO_FILTER_DROPDOWN_WAGON: { // Select a cargo filter criteria
-				if (this->wagon.cargo_filter_criteria != index) {
-					this->wagon.cargo_filter_criteria = static_cast<CargoType>(index);
-					_last_filter_criteria_wagon = this->wagon.cargo_filter_criteria;
-					/* deactivate filter if criteria is 'Show All', activate it otherwise */
-					this->wagon.eng_list.SetFilterState(this->wagon.cargo_filter_criteria != CargoFilterCriteria::CF_ANY);
-					this->wagon.eng_list.ForceRebuild();
-				}
+			case WID_BV_VIEW_WAGON:
+			case WID_BV_COMB_VIEW:
+				ChooseView(index);
 				break;
-			}
 
 			case WID_BV_CONFIGURE_BADGES: {
 				std::array<BadgeFilterChoices *, 2> filter_choices{ &this->loco.badge_filter_choices, &this->wagon.badge_filter_choices };
@@ -3551,6 +3906,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 	{
 		this->loco.vscroll->SetCapacityFromWidget(this, WID_BV_LIST_LOCO);
 		this->wagon.vscroll->SetCapacityFromWidget(this, WID_BV_LIST_WAGON);
+		this->FinishResize();
 	}
 
 	void OnEditboxChanged(WidgetID wid) override
@@ -3613,7 +3969,7 @@ void CcMoveNewVirtualEngine(const CommandCost &result)
 }
 
 static WindowDesc _build_vehicle_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, "build_vehicle", 240, 268,
+	WindowPosition::Automatic, "build_vehicle", 240, 380,
 	WindowClass::BuildVehicle, WindowClass::None,
 	WindowDefaultFlag::Construction,
 	_nested_build_vehicle_widgets,
@@ -3621,7 +3977,7 @@ static WindowDesc _build_vehicle_desc(__FILE__, __LINE__,
 );
 
 static WindowDesc _build_template_vehicle_desc(__FILE__, __LINE__,
-	WindowPosition::Automatic, "build_template_vehicle", 240, 268,
+	WindowPosition::Automatic, "build_template_vehicle", 240, 380,
 	WindowClass::BuildVirtualTrain, WindowClass::TemplateReplacementCreateTemplate,
 	WindowDefaultFlag::Construction,
 	_nested_build_vehicle_widgets,
@@ -3629,7 +3985,7 @@ static WindowDesc _build_template_vehicle_desc(__FILE__, __LINE__,
 );
 
 static WindowDesc _build_vehicle_desc_train_advanced(__FILE__, __LINE__,
-	WindowPosition::Automatic, "build_vehicle_dual", 480, 268,
+	WindowPosition::Automatic, "build_vehicle_dual", 520, 420,
 	WindowClass::BuildVehicle, WindowClass::None,
 	WindowDefaultFlag::Construction,
 	_nested_build_vehicle_widgets_train_advanced,
@@ -3637,7 +3993,7 @@ static WindowDesc _build_vehicle_desc_train_advanced(__FILE__, __LINE__,
 );
 
 static WindowDesc _build_template_vehicle_desc_advanced(__FILE__, __LINE__,
-	WindowPosition::Automatic, "build_template_vehicle_dual", 480, 268,
+	WindowPosition::Automatic, "build_template_vehicle_dual", 520, 420,
 	WindowClass::BuildVirtualTrain, WindowClass::TemplateReplacementCreateTemplate,
 	WindowDefaultFlag::Construction,
 	_nested_build_vehicle_widgets_train_advanced,

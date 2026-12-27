@@ -17,6 +17,22 @@ using SliderMarkFunc = std::optional<std::string>(int nmarks, int mark, int valu
 void DrawSliderWidget(Rect r, Colours wedge_colour, Colours handle_colour, TextColour text_colour, int min_value, int max_value, int nmarks, int value, SliderMarkFunc *mark_func);
 bool ClickSliderWidget(Rect r, Point pt, int min_value, int max_value, int nmarks, int &value);
 
+/** A slider with two handles, for everything between them. Each of them stands between 0, the lower end, and 1, the upper end. */
+struct RangeSlider {
+	double from = 0; ///< Where the handle for the least value stands.
+	double to = 1;   ///< Where the handle for the greatest value stands.
+};
+
+/** The two handles of a slider for a range. */
+enum class RangeSliderHandle : uint8_t {
+	From, ///< The least value.
+	To,   ///< The greatest value.
+};
+
+void DrawRangeSlider(const Rect &r, Colours colour, const RangeSlider &slider, bool chosen);
+RangeSliderHandle GetRangeSliderHandle(const Rect &r, int x, const RangeSlider &slider);
+double GetRangeSliderPosition(const Rect &r, int x);
+
 inline bool ClickSliderWidget(Rect r, Point pt, int min_value, int max_value, int nmarks, uint8_t &value)
 {
 	int tmp_value = value;

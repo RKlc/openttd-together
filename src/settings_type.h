@@ -471,6 +471,7 @@ struct GUISettings : public TimeSettings {
 	uint8_t     demolish_confirm_mode;                           ///< Demolition confirmation mode
 	bool        dual_pane_train_purchase_window;                 ///< Dual pane train purchase window
 	bool        dual_pane_train_purchase_window_dual_buttons;    ///< Dual pane train purchase window: dual buttons
+	uint8_t     purchase_view;                                   ///< How much a window for buying vehicles tells. @see PurchaseView
 	bool        allow_hiding_waypoint_labels;                    ///< Allow hiding waypoint viewport labels
 	uint8_t     disable_water_animation;                         ///< Disable water animation depending on zoom level
 	bool        show_order_occupancy_by_default;                 ///< Show order occupancy by default in vehicle order window

@@ -56,7 +56,7 @@ enum AirVehicleFlags : uint8_t {
 
 static const int ROTOR_Z_OFFSET         = 5;    ///< Z Offset between helicopter- and rotorsprite.
 
-void GetAircraftSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type);
+void GetAircraftSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, int &yoffs, EngineImageType image_type, bool visible_only = false);
 void UpdateAircraftCache(Aircraft *v, bool update_range = false);
 
 void AircraftUpdateNextPos(Aircraft *v);

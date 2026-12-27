@@ -119,11 +119,20 @@ def lens(b):                                         # the beetle of the origina
     n = b.n; u = n / 14; [b.line([(7 * u, y * u), ((7 + s * 5.4) * u, (y + e) * u)], max(1, 1.0 * u), INK) for s in (-1, 1) for y, e in ((5.4, -1.8), (7.6, 0), (9.8, 1.8))]; b.lay(lambda d: d.ellipse((3.8 * u * K, 3.8 * u * K, 10.2 * u * K, 12.6 * u * K), fill=255), INK); b.ball(7 * u, 3.4 * u, 1.9 * u, INK)
 def unread(b): u = b.n / 14; b.rect(1.6 * u, 1.2 * u, 12.4 * u, 12.8 * u, RIM); b.rect(1.6 * u + b.rim, 1.2 * u + b.rim, 12.4 * u - b.rim, 12.8 * u - b.rim, WHITE); b.rect(round(3.2 * u), round(2.8 * u), round(10.8 * u), round(2.8 * u) + max(1, round(1.8 * u)), RED); h = max(1, round(.9 * u)); [b.rect(round(3.2 * u), round(y * u), round(10.8 * u), round(y * u) + h, RIM) for y in (6.2, 8.2, 10.2)]      # a newspaper
 def home(b): n = b.n; u = n / 14; h = n / 2; b.poly([(h, .9 * u), (13.4 * u, 7.4 * u), (.6 * u, 7.4 * u)], RIM); b.rect(2.4 * u, 6.4 * u, 11.6 * u, 12.8 * u, RIM); b.poly([(h, 2.4 * u), (11.2 * u, 6.7 * u), (2.8 * u, 6.7 * u)], RED); b.rect(2.4 * u + b.rim, 7.4 * u, 11.6 * u - b.rim, 12.8 * u - b.rim, WHITE); b.rect(5.7 * u, 8.6 * u, 8.3 * u, 12.8 * u - b.rim, BLUE)
+def drive(b, kind):                                  # what drives an engine: a puffing locomotive, a drop of fuel, a flash
+    n = b.n; u = n / 17; c = n / 2; r = lambda v: round(v * u); b.ball(c, c, c, {"steam": (52, 56, 62), "diesel": (38, 104, 184), "electric": (206, 36, 28)}[kind])
+    if kind == "electric": b.poly([(x * u, y * u) for x, y in ((10.2, 1.9), (4.1, 9.5), (7.6, 9.5), (6.4, 15.1), (12.9, 7.3), (9.2, 7.3))], (255, 226, 70))
+    elif kind == "diesel": a = math.radians(28); q = 3.9 * u; y = 10.2 * u; b.ball(c, y, q, PAPER); b.poly([(c - q * math.cos(a), y - q * math.sin(a)), (c + q * math.cos(a), y - q * math.sin(a)), (c, 2.3 * u)], PAPER)
+    else:
+        for x0, y0, x1, y1 in ((3.6, 8.2, 10.4, 12), (9.6, 5.4, 13.4, 12), (4.6, 6.4, 6.4, 9)): b.rect(r(x0), r(y0), r(x1), r(y1), PAPER)
+        for x, y, q in ((5.9, 3.9, 1.45), (8.3, 3.2, 1.05), (6.0, 12.4, 1.75), (10.9, 12.4, 1.75)): b.ball(x * u, y * u, q * u, PAPER)
+        if n >= 15: b.rect(r(10.7), r(6.5), r(12.4), r(8.3), (52, 56, 62))
 MARKS = {"close": close, "shade": shade, "unshade": unshade, "defsize": defsize, "pin-off": lambda b: pin(b, False), "pin-on": lambda b: pin(b, True), "lens": lens, "location": location, "rename": rename, "bigger": bigger, "menu": menu, "resize-left": lambda b: resize(b, True), "resize-right": resize,
          "arrow-up": lambda b: tri(b, "up"), "arrow-down": lambda b: tri(b, "down"), "arrow-left": lambda b: tri(b, "left"), "arrow-right": lambda b: tri(b, "right"),
          "running": running, "stopped": stopped, "profit-none": dots, "profit-negative": loss, "profit-some": some, "profit-lot": lot, "warning": warning, "lock-mark": lock,
          "fold-out": lambda b: fold(b, True), "fold-in": lambda b: fold(b, False), "tick-off": lambda b: tickbox(b, False), "tick-on": lambda b: tickbox(b, True), "erase-left": lambda b: erase(b, True), "erase-right": lambda b: erase(b, False),
-         "chat": bubble, "admin": gear, "join": join, "host": host, "self": lambda b: person(b, GREEN), "face-none": dots, "face-bad": sad, "face-fair": lambda b: face(b, AMBER, 0), "face-good": lambda b: face(b, (96, 190, 84), 1), "unread": unread, "home": home, "link": link, "guard": guard, "swap": swap}
+         "chat": bubble, "admin": gear, "join": join, "host": host, "self": lambda b: person(b, GREEN), "face-none": dots, "face-bad": sad, "face-fair": lambda b: face(b, AMBER, 0), "face-good": lambda b: face(b, (96, 190, 84), 1), "unread": unread, "home": home, "link": link, "guard": guard, "swap": swap,
+         "drive-steam": lambda b: drive(b, "steam"), "drive-diesel": lambda b: drive(b, "diesel"), "drive-electric": lambda b: drive(b, "electric")}
 LIGHT = ["close", "shade", "unshade", "defsize", "pin-off", "pin-on", "lens", "location", "rename", "bigger", "menu"]      # what stands in the title of a window
 MARKS |= {n + "-light": MARKS[n] for n in LIGHT}
 MARK_SIZES = [7, 8, 10, 12, 14, 15, 16, 18, 20, 21, 24, 28, 30, 32, 36, 40, 48, 60]

@@ -1119,6 +1119,56 @@ CommandCost CmdSetVehicleVisibility(DoCommandFlags flags, EngineID engine_id, bo
 }
 
 /**
+ * Set the visibility of many engines at once.
+ * @param flags Operation to perform.
+ * @param data The engines, and whether they are to be hidden. An engine that can no longer be bought when the command arrives stays as it is.
+ * @return The cost of this operation or an error.
+ */
+CommandCost CmdSetVehiclesVisibility(DoCommandFlags flags, const SetVehiclesVisibilityCmdData &data)
+{
+	if (_current_company >= MAX_COMPANIES || data.engines.empty() || data.engines.size() > SetVehiclesVisibilityCmdData::MAX_ENGINES) return CMD_ERROR;
+	if (std::ranges::any_of(data.engines, [](EngineID engine) { return !Engine::IsValidID(engine); })) return CMD_ERROR;
+
+	if (flags.Test(DoCommandFlag::Execute)) {
+		std::array<bool, to_underlying(VehicleType::CompanyEnd)> types{};
+		for (EngineID engine : data.engines) {
+			Engine *e = Engine::Get(engine);
+			if (!IsEngineBuildable(engine, e->type, _current_company)) continue;
+			e->company_hidden.Set(_current_company, data.hide);
+			types[to_underlying(e->type)] = true;
+		}
+		for (VehicleType type : EnumRange(VehicleType::CompanyEnd)) {
+			if (types[to_underlying(type)]) AddRemoveEngineFromAutoreplaceAndBuildWindows(type);
+		}
+	}
+
+	return CommandCost();
+}
+
+void SetVehiclesVisibilityCmdData::SerialisePayload(BufferSerialisationRef buffer) const
+{
+	buffer.Send_bool(this->hide);
+	buffer.Send_uint16(static_cast<uint16_t>(this->engines.size()));
+	for (EngineID engine : this->engines) buffer.Send_uint16(engine.base());
+}
+
+bool SetVehiclesVisibilityCmdData::Deserialise(DeserialisationBuffer &buffer, StringValidationSettings)
+{
+	this->hide = buffer.Recv_bool();
+	const uint16_t size = buffer.Recv_uint16();
+	if (size > MAX_ENGINES || !buffer.CanRecvBytes(size * sizeof(uint16_t))) return false;
+	this->engines.clear();
+	this->engines.reserve(size);
+	for (uint i = 0; i < size; i++) this->engines.push_back(EngineID{buffer.Recv_uint16()});
+	return true;
+}
+
+void SetVehiclesVisibilityCmdData::FormatDebugSummary(format_target &output) const
+{
+	output.format("{} engines, hide: {}", this->engines.size(), this->hide);
+}
+
+/**
  * Accept an engine prototype. XXX - it is possible that the top-company
  * changes while you are waiting to accept the offer? Then it becomes invalid
  * @param flags operation to perform

@@ -50,6 +50,9 @@ class Player:
         if a.get("save"): shutil.copy(a["save"], self.dir + "/save/world.sav")
     def launch(self, *args):
         if not self.pid("xpid"):
+            try: other = int(open("/tmp/.X%s-lock" % self.env["DISPLAY"][1:]).read()); os.kill(other, 0)
+            except (OSError, ValueError): other = 0
+            if other: raise Fault("screen %s belongs to another run: choose another SCREEN" % self.env["DISPLAY"])      # whichever run ends first would take the screen away from the other, and that looks like a crash
             x = subprocess.Popen(["Xvfb", self.env["DISPLAY"], "-screen", "0", "%dx%dx24" % (W, H), "-nolisten", "tcp"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True); open(self.dir + "/xpid", "w").write(str(x.pid)); t = time.time()
             while subprocess.run(["xdotool", "getmouselocation"], env=self.env, capture_output=True).returncode and time.time() - t < 10: time.sleep(.1)
         for f in ("play.in", "play.out"):

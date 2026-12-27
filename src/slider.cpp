@@ -15,6 +15,8 @@
 #include "light_look.h"
 #include "zoom_func.h"
 
+#include <cmath>
+
 #include "safeguards.h"
 
 static const int SLIDER_WIDTH = 3;
@@ -162,4 +164,85 @@ bool ClickSliderWidget(Rect r, Point pt, int min_value, int max_value, int nmark
 	}
 
 	return false;
+}
+
+static const int RANGE_HANDLE_WIDTH = 7;   ///< Width of the handles of a slider for a range, in pixels at an interface size of 100%.
+static const int RANGE_HANDLE_HEIGHT = 11; ///< Height of them.
+
+/**
+ * Get where the middle of a handle of a slider for a range is.
+ * @param r Rectangle of the slider.
+ * @param position The position of the handle, from 0 to 1.
+ * @return The x coordinate.
+ */
+static int GetRangeSliderX(const Rect &r, double position)
+{
+	const int half = ScaleGUITrad(RANGE_HANDLE_WIDTH) / 2;
+	const int left = r.left + half;
+	const int right = r.right - half;
+	if (_current_text_dir == TD_RTL) position = 1 - position;
+	return left + static_cast<int>(std::lround(std::clamp(position, 0.0, 1.0) * (right - left)));
+}
+
+/**
+ * Get the position that a point of a slider for a range stands for.
+ * @param r Rectangle of the slider.
+ * @param x The x coordinate of the point. It may lie beside the slider.
+ * @return The position, from 0 to 1.
+ */
+double GetRangeSliderPosition(const Rect &r, int x)
+{
+	const int half = ScaleGUITrad(RANGE_HANDLE_WIDTH) / 2;
+	const int left = r.left + half;
+	const int right = r.right - half;
+	const double position = right > left ? std::clamp(static_cast<double>(x - left) / (right - left), 0.0, 1.0) : 0.0;
+	return _current_text_dir == TD_RTL ? 1 - position : position;
+}
+
+/**
+ * Get the handle of a slider for a range that a click is meant for.
+ * @param r Rectangle of the slider.
+ * @param x The x coordinate of the click.
+ * @param slider Where the handles are.
+ * @return The nearer one. If both are at the same place, the one that can be moved to that side.
+ */
+RangeSliderHandle GetRangeSliderHandle(const Rect &r, int x, const RangeSlider &slider)
+{
+	const int from = GetRangeSliderX(r, slider.from);
+	const int to = GetRangeSliderX(r, slider.to);
+	if (from == to) {
+		if (slider.from >= 1) return RangeSliderHandle::From;
+		if (slider.to <= 0) return RangeSliderHandle::To;
+		return GetRangeSliderPosition(r, x) < slider.from ? RangeSliderHandle::From : RangeSliderHandle::To;
+	}
+	return abs(x - from) < abs(x - to) ? RangeSliderHandle::From : RangeSliderHandle::To;
+}
+
+/**
+ * Draw a slider for a range.
+ * @param r Rectangle to draw it in.
+ * @param colour Colour of the slider.
+ * @param slider Where the handles are.
+ * @param chosen Whether the range leaves something out, so it is drawn in gold.
+ */
+void DrawRangeSlider(const Rect &r, Colours colour, const RangeSlider &slider, bool chosen)
+{
+	const int half = ScaleGUITrad(RANGE_HANDLE_WIDTH) / 2;
+	const Rect area = r.CentreToHeight(std::min(r.Height(), ScaleGUITrad(RANGE_HANDLE_HEIGHT)));
+	const int from = GetRangeSliderX(r, slider.from);
+	const int to = GetRangeSliderX(r, slider.to);
+	const Rect track = area.WithX(r.left + half, r.right - half).CentreToHeight(std::max(2, ScaleGUITrad(2)));
+	const Rect range = track.WithX(std::min(from, to), std::max(from, to));
+
+	if (HasLightLook()) {
+		const LightShades &shades = GetLightShades(colour);
+		GfxBlendRect(track, shades.track);
+		GfxBlendRect(range, chosen ? LIGHT_GOLD_FRAME : shades.handle);
+		for (int x : {from, to}) DrawRoundedBox(area.WithX(x - half, x + half), LIGHT_PAPER, shades.pressed_line, GetLightLineWidth(), GetLightButtonRadius());
+		return;
+	}
+
+	DrawFrameRect(track.Expand(WidgetDimensions::scaled.bevel), colour, FrameFlag::Lowered);
+	GfxFillRect(range, chosen ? GetColourGradient(Colours::Orange, Shade::Light) : GetColourGradient(colour, Shade::Lightest));
+	for (int x : {from, to}) DrawFrameRect(area.WithX(x - half, x + half), colour, {});
 }

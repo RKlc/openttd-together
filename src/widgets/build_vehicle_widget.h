@@ -15,7 +15,7 @@ enum BuildVehicleWidgets : WidgetID {
 	WID_BV_CAPTION,                   ///< Caption of window.
 	WID_BV_SORT_ASCENDING_DESCENDING, ///< Sort direction.
 	WID_BV_SORT_DROPDOWN,             ///< Criteria of sorting dropdown.
-	WID_BV_CARGO_FILTER_DROPDOWN,     ///< Cargo filter dropdown.
+	WID_BV_VEHICLE_FILTER,            ///< Button that opens the filter.
 	WID_BV_FILTER,                    ///< Filter by name.
 	WID_BV_SHOW_HIDDEN_ENGINES,       ///< Toggle whether to display the hidden vehicles.
 	WID_BV_LIST,                      ///< List of vehicles.
@@ -25,6 +25,7 @@ enum BuildVehicleWidgets : WidgetID {
 	WID_BV_SHOW_HIDE,                 ///< Button to hide or show the selected engine.
 	WID_BV_BUILD_SEL,                 ///< Build button.
 	WID_BV_RENAME,                    ///< Rename button.
+	WID_BV_VIEW,                      ///< How much is told about a vehicle.
 
 	WID_BV_TOGGLE_DUAL_PANE,          ///< Toggle dual pane windows.
 	WID_BV_TOGGLE_DUAL_PANE_SEL,      ///< Selection for WID_BV_TOGGLE_DUAL_PANE.
@@ -32,7 +33,7 @@ enum BuildVehicleWidgets : WidgetID {
 	WID_BV_CAPTION_LOCO,                   ///< Caption of locomotive half of the window.
 	WID_BV_SORT_ASCENDING_DESCENDING_LOCO, ///< Sort direction.
 	WID_BV_SORT_DROPDOWN_LOCO,             ///< Criteria of sorting dropdown.
-	WID_BV_CARGO_FILTER_DROPDOWN_LOCO,     ///< Cargo filter dropdown.
+	WID_BV_VEHICLE_FILTER_LOCO,             ///< Button that opens the filter.
 	WID_BV_SHOW_HIDDEN_LOCOS,              ///< Toggle whether to display the hidden locomotives.
 	WID_BV_LIST_LOCO,                      ///< List of vehicles.
 	WID_BV_SCROLLBAR_LOCO,                 ///< Scrollbar of list.
@@ -46,7 +47,7 @@ enum BuildVehicleWidgets : WidgetID {
 	WID_BV_CAPTION_WAGON,                   ///< Caption of wagon half of the window.
 	WID_BV_SORT_ASCENDING_DESCENDING_WAGON, ///< Sort direction.
 	WID_BV_SORT_DROPDOWN_WAGON,             ///< Criteria of sorting dropdown.
-	WID_BV_CARGO_FILTER_DROPDOWN_WAGON,     ///< Cargo filter dropdown.
+	WID_BV_VEHICLE_FILTER_WAGON,            ///< Button that opens the filter.
 	WID_BV_SHOW_HIDDEN_WAGONS,              ///< Toggle whether to display the hidden wagons.
 	WID_BV_LIST_WAGON,                      ///< List of vehicles.
 	WID_BV_SCROLLBAR_WAGON,                 ///< Scrollbar of list.
@@ -56,6 +57,7 @@ enum BuildVehicleWidgets : WidgetID {
 	WID_BV_BUILD_SEL_WAGON,                 ///< Build button.
 	WID_BV_RENAME_WAGON,                    ///< Rename button.
 	WID_BV_FILTER_WAGON,                    ///< Filter by name.
+	WID_BV_VIEW_WAGON,                      ///< How much is told about a vehicle.
 
 	WID_BV_LOCO_BUTTONS_SEL,                ///< Locomotive buttons selector.
 	WID_BV_WAGON_BUTTONS_SEL,               ///< Wagon buttons selector.
@@ -65,6 +67,7 @@ enum BuildVehicleWidgets : WidgetID {
 	WID_BV_COMB_BUILD,                      ///< Combined buttons: build button.
 	WID_BV_COMB_SHOW_HIDE,                  ///< Combined buttons: show/hide button.
 	WID_BV_COMB_RENAME,                     ///< Combined buttons: rename button.
+	WID_BV_COMB_VIEW,                       ///< Combined buttons: how much is told about a vehicle.
 
 	WID_BV_CONFIGURE_BADGES = 0x1000,       ///< Button to configure badges.
 	WID_BV_BADGE_FILTER,                    ///< Container for dropdown badge filters.

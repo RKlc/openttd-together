@@ -23,6 +23,7 @@ add_test_files(
     mock_fontcache.h
     mock_spritecache.cpp
     mock_spritecache.h
+    purchase_window.cpp
     serialisation.cpp
     game_recording.cpp
     session_log.cpp

@@ -476,7 +476,7 @@ static const SpriteID SPR_SMALL_ICONS_BASE = SPR_TITLE_SIGN_BASE + TITLE_SIGN_SP
 
 /** The small marks of windows and lists, in the same order as the icons for the main toolbar. */
 static const SpriteID SPR_SMALL_MARKS_BASE = SPR_SMALL_ICONS_BASE + TOOLBAR_ICON_COUNT;
-static const uint16_t SMALL_MARK_COUNT = 56;      ///< Number of marks.
+static const uint16_t SMALL_MARK_COUNT = 59;      ///< Number of marks.
 static const uint16_t SMALL_MARK_SIZE_COUNT = 18; ///< Number of sizes that each of them is drawn for.
 static const uint16_t SMALL_MARKS_SPRITE_COUNT = SMALL_MARK_COUNT * SMALL_MARK_SIZE_COUNT;
 

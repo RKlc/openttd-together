@@ -935,8 +935,8 @@ void RecomputePrices()
 		cs->current_payment = (cs->initial_payment * (int64_t)_economy.inflation_payment) >> 16;
 	}
 
-	SetWindowClassesDirty(WindowClass::BuildVehicle);
-	SetWindowClassesDirty(WindowClass::BuildVirtualTrain);
+	InvalidateWindowClassesData(WindowClass::BuildVehicle); // Their lists can be filtered and sorted by the price.
+	InvalidateWindowClassesData(WindowClass::BuildVirtualTrain);
 	SetWindowClassesDirty(WindowClass::ReplaceVehicle);
 	SetWindowClassesDirty(WindowClass::VehicleDetails);
 	SetWindowClassesDirty(WindowClass::CompanyInfrastructure);
