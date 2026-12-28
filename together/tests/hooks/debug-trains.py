@@ -13,6 +13,7 @@ and in brackets the unit it belongs to, if that is another one.
 PX_DEPOTS=<n>        a player who does nothing but work in the train depots of the world, on the surface and below the ground, with n orders in each step: buys engines and wagons, drags one wagon or a
                      wagon with all behind it to any place, sells one, a part of a train or everything, turns a train, turns one wagon, starts, stops, copies, refits and replaces trains, sends them
                      to the depot, and makes templates out of them. After a drag and after a sale exactly the clicked wagons must have gone where they were dropped, and nothing else may have moved.
+                     Every sixth order goes to a depot for road vehicles or trams, above or below the ground: buy, sell, copy, refit, replace, start, stop, turn, send there, all of them.
 PX_SEED=<n>          another series of orders.
 PX_DEPOT_KINDS=<list> only these orders, by their numbers in TestDepots(), such as 6,7,8.
 PX_DEPOTS_END=<n>    after so many orders the game says how many of each kind there were and ends.
@@ -40,6 +41,10 @@ sub("src/command.cpp", '''	EndBlueprintUndoGroup(res2.Succeeded());
 append("src/train_cmd.cpp", '''
 /*PXTRAINS*/
 #include "debug_desync.h"
+#include "road_map.h"
+#include "underground_road.h"
+#include "underground_road_cmd.h"
+#include <functional>
 #include "economy_base.h"
 #include "vehiclelist.h"
 void TestTrains(std::string_view after)
@@ -108,6 +113,24 @@ void TestTrains(std::string_view after)
 		}
 		if (v->cargo_payment != nullptr && v->cargo_payment->front != v) tell(v, "holds a payment for another vehicle");
 	}
+	std::map<std::pair<Owner, uint>, const RoadVehicle *> road_numbers;
+	for (const RoadVehicle *v : RoadVehicle::Iterate()) {
+		if (v->Next() != nullptr && v->Next()->Previous() != v) tell(v, "the next part does not know it");
+		const RoadVehicle *front = v, *back = v;
+		uint steps = 0;
+		while (front->Previous() != nullptr && ++steps < 4000) front = front->Previous();
+		while (back->Next() != nullptr && ++steps < 8000) back = back->Next();
+		if (steps >= 4000) { tell(v, "goes round in a ring"); continue; }
+		if (v->First() != front || v->Last() != back) tell(v, "names another first or last part");
+		if (v == front) {
+			if (v->unitnumber == 0) tell(v, "has no number");
+			auto [it, only] = road_numbers.emplace(std::pair{v->owner, uint(v->unitnumber)}, v);
+			if (!only) tell(v, fmt::format("has the number of {}", it->second->index));
+		} else {
+			if (v->unitnumber != 0) tell(v, "is a part and has a number");
+			if (v->state != front->state && (v->IsInDepot() && v->vehstatus.Test(VehState::Hidden)) && front->IsStoppedInDepot()) tell(v, "is not where its first part is");
+		}
+	}
 	std::set<const Vehicle *> alive;
 	for (const Vehicle *v : Vehicle::Iterate()) alive.insert(v);
 	for (const CargoPayment *p : CargoPayment::Iterate()) {
@@ -117,11 +140,11 @@ void TestTrains(std::string_view after)
 	for (const Depot *d : Depot::Iterate()) {
 		VehicleList engines, wagons;
 		if (d->IsBuried()) {
-			if (FindBuriedRailDepot(d->xy, d->buried_level) != d) continue;
+			if (FindBuriedRailDepot(d->xy, d->buried_level) != d && FindBuriedRoadDepot(d->xy, d->buried_level) != d) continue;
 			BuildBuriedDepotVehicleList(*d, &engines, &wagons);
 		} else {
-			if (!IsRailDepotTile(d->xy)) continue;
-			BuildDepotVehicleList(VehicleType::Train, d->xy, &engines, &wagons);
+			if (!IsRailDepotTile(d->xy) && !IsRoadDepotTile(d->xy)) continue;
+			BuildDepotVehicleList(IsRailDepotTile(d->xy) ? VehicleType::Train : VehicleType::Road, d->xy, &engines, &wagons);
 		}
 		std::map<const Vehicle *, uint> rows;
 		for (const VehicleList *list : {&engines, &wagons}) for (const Vehicle *v : *list) if (++rows[v->First()] == 2) tell(v, fmt::format("stands twice in the window of depot {}", d->index));
@@ -140,6 +163,112 @@ void TestTrains(std::string_view after)
 #include "group.h"
 #include <numeric>
 std::string _test_depot_action;
+/** A player who works in the depots for road vehicles and trams. */
+static void TestRoadDepots(const std::function<uint(uint)> &rnd, bool last)
+{
+	static const char *names[] = {"buy", "sell", "copy", "refit", "start or stop", "turn", "send to the depot", "replace", "sell all", "start or stop all"};
+	static std::array<std::pair<uint, uint>, std::size(names)> counts{}; // done, refused
+	static std::array<uint, 2> places{}; // the orders above and below the ground
+	static std::pair<TileIndex, int16_t> place{INVALID_TILE, INT16_MIN};
+	static Owner owner = INVALID_OWNER;
+	if (last) {
+		std::string t;
+		for (uint i = 0; i < std::size(names); i++) if (counts[i].first + counts[i].second != 0) t += fmt::format("{}{} {} ({})", t.empty() ? "" : ", ", names[i], counts[i].first, counts[i].second);
+		Debug(misc, 0, "DEPOTS road vehicles: {} orders above the ground, {} below. Done (refused): {}", places[0], places[1], t);
+		return;
+	}
+	if (rnd(60) == 0 || place.first == INVALID_TILE) {
+		std::vector<const Depot *> depots, buried;
+		for (const Depot *d : Depot::Iterate()) {
+			if (d->is_external_connection || (d->IsBuried() ? FindBuriedRoadDepot(d->xy, d->buried_level) != d : !IsRoadDepotTile(d->xy))) continue;
+			if (Company::IsValidID(GetDepotOwner(*d))) (d->IsBuried() ? buried : depots).push_back(d);
+		}
+		/* Few worlds have any below the ground: then two of them are built, with a road between them. */
+		if (buried.size() < 4 && !_networking) {
+			std::vector<CompanyID> companies;
+			for (const Company *c : Company::Iterate()) companies.push_back(c->index);
+			AutoRestoreBackup company(_current_company, companies[rnd(static_cast<uint>(companies.size()))]);
+			AutoRestoreBackup local(_local_company, _current_company);
+			if (Company::Get(_current_company)->money < 100000000) Company::Get(_current_company)->money = 1000000000;
+			std::vector<RoadType> roads;
+			for (RoadType r{}; r < ROADTYPE_END; r = static_cast<RoadType>(to_underlying(r) + 1)) if (ValParamRoadType(r) && !RoadTypeIsTram(r)) roads.push_back(r);
+			for (uint i = 0; i < 60 && !roads.empty(); i++) {
+				const TileIndex t = TileXY(12 + rnd(Map::MaxX() - 24), 12 + rnd(Map::MaxY() - 24));
+				const int16_t level = static_cast<int16_t>(int(TileHeight(t)) - 2 - int(rnd(2)));
+				const DiagDirection dir = static_cast<DiagDirection>(rnd(4));
+				const RoadType road = roads[rnd(static_cast<uint>(roads.size()))];
+				const uint length = 3 + rnd(5);
+				if (!Command<Commands::BuildBuriedRoadDepot>::Post(t, level, road, dir)) continue;
+				const TileIndex begin = t + TileOffsByDiagDir(dir), end = t + TileOffsByDiagDir(dir) * length;
+				Command<Commands::BuildLongBuriedRoad>::Post(end, begin, to_underlying(road), to_underlying(DiagDirToAxis(dir)), false, true, false, level, DisallowedRoadDirections{});
+				const bool second = Command<Commands::BuildBuriedRoadDepot>::Post(end + TileOffsByDiagDir(dir), level, road, ReverseDiagDir(dir));
+				Debug(misc, 0, "DEPOTS a depot for road vehicles is built below the ground at {} x {} level {}{}", TileX(t), TileY(t), level, second ? ", and one opposite" : "");
+				if (const Depot *d = FindBuriedRoadDepot(t, level); d != nullptr) buried.push_back(d);
+				break;
+			}
+		}
+		if (!buried.empty() && (depots.empty() || rnd(3) != 0)) depots = buried;
+		if (depots.empty()) return;
+		const Depot *d = depots[rnd(static_cast<uint>(depots.size()))];
+		place = {d->xy, d->buried_level};
+		owner = GetDepotOwner(*d);
+	}
+	const Depot *depot = nullptr;
+	for (const Depot *d : Depot::Iterate()) if (d->xy == place.first && d->buried_level == place.second && (d->IsBuried() ? FindBuriedRoadDepot(d->xy, d->buried_level) == d : IsRoadDepotTile(d->xy))) depot = d;
+	if (depot == nullptr || !Company::IsValidID(owner)) { place.first = INVALID_TILE; return; }
+	const TileIndex tile = depot->xy;
+	const int16_t level = depot->buried_level;
+	const bool below = depot->IsBuried();
+	AutoRestoreBackup company(_current_company, owner);
+	AutoRestoreBackup local(_local_company, owner);
+	std::vector<const RoadVehicle *> here, away;
+	for (const RoadVehicle *v : RoadVehicle::Iterate()) {
+		if (v->owner != owner || v->Previous() != nullptr || v->vehstatus.Test(VehState::Crashed)) continue;
+		const bool in = v->tile == tile && v->IsStoppedInDepot() && (below ? GetShelteredBuriedRoadDepot(*v) == depot : v->buried_level == INT16_MIN);
+		(in ? here : away).push_back(v);
+	}
+	uint what = rnd(100);
+	what = what < 34 ? (here.size() > 40 ? 8 : 0) : what < 44 ? 1 : what < 54 ? 2 : what < 66 ? 3 : what < 78 ? 4 : what < 82 ? 5 : what < 90 ? 6 : what < 95 ? 7 : what < 97 ? 8 : 9;
+	const RoadVehicle *v = here.empty() ? nullptr : here[rnd(static_cast<uint>(here.size()))];
+	_test_depot_action = fmt::format("{} a road vehicle at {} x {} level {}: {}", names[what], TileX(tile), TileY(tile), below ? level : -9999, v == nullptr ? -1 : int(v->index.base()));
+	const auto any_engine = [&]() {
+		std::vector<EngineID> l;
+		for (const Engine *e : Engine::IterateType(VehicleType::Road)) if (e->IsEnabled() && IsEngineBuildable(e->index, VehicleType::Road, owner)) l.push_back(e->index);
+		return l.empty() ? EngineID::Invalid() : l[rnd(static_cast<uint>(l.size()))];
+	};
+	bool done = false;
+	switch (what) {
+		case 0: for (uint i = 0; i < 8 && !done; i++) {
+			const EngineID engine = any_engine();
+			const CargoType cargo = rnd(3) == 0 ? static_cast<CargoType>(rnd(NUM_CARGO)) : INVALID_CARGO;
+			if (engine == EngineID::Invalid()) break;
+			done = below ? Command<Commands::BuildBuriedRoadVehicle>::Post(tile, level, depot->index, engine, true, cargo, ClientID::Invalid) : Command<Commands::BuildVehicle>::Post(tile, engine, true, cargo, ClientID::Invalid);
+		} break;
+		case 1: if (v != nullptr) done = Command<Commands::SellVehicle>::Post(tile, v->index, rnd(2) == 0 ? SellVehicleFlags::SellChain : SellVehicleFlags::BackupOrder, ClientID::Invalid); break;
+		case 2: {
+			const RoadVehicle *w = v != nullptr && rnd(2) == 0 ? v : away.empty() ? v : away[rnd(static_cast<uint>(away.size()))];
+			if (w != nullptr) done = below ? Command<Commands::CloneBuriedRoadVehicle>::Post(tile, level, depot->index, w->index, rnd(2) == 0) : Command<Commands::CloneVehicle>::Post(tile, w->index, rnd(2) == 0);
+		} break;
+		case 3: if (v != nullptr) done = Command<Commands::RefitVehicle>::Post(tile, v->index, static_cast<CargoType>(rnd(NUM_CARGO)), 0, false, false, 0); break;
+		case 4: if (v != nullptr) done = Command<Commands::StartStopVehicle>::Post(tile, v->index, false); break;
+		case 5: if (!away.empty()) { const RoadVehicle *w = away[rnd(static_cast<uint>(away.size()))]; done = Command<Commands::TurnRoadVehicle>::Post(w->tile, w->index); } break;
+		case 6: if (!away.empty()) {
+			const RoadVehicle *w = away[rnd(static_cast<uint>(away.size()))];
+			done = below ? Command<Commands::SendRoadVehicleToBuriedDepot>::Post(tile, level, depot->index, w->index, false) : Command<Commands::SendVehicleToDepot>::Post(w->index, DepotCommandFlags{}, INVALID_TILE);
+		} break;
+		case 7: if (v != nullptr) {
+			const EngineID old = v->engine_type;
+			for (uint i = 0; i < 8 && !done; i++) { const EngineID engine = any_engine(); if (engine != EngineID::Invalid()) done = Command<Commands::SetAutoreplace>::Post(ALL_GROUP, old, engine, false); }
+			if (!done) break;
+			done = below ? Command<Commands::BuriedRoadDepotMassAutoreplace>::Post(tile, level, depot->index) : Command<Commands::DepotMassAutoreplace>::Post(tile, VehicleType::Road);
+			Command<Commands::SetAutoreplace>::Post(ALL_GROUP, old, EngineID::Invalid(), false);
+		} break;
+		case 8: done = below ? Command<Commands::BuriedRoadDepotSellAll>::Post(tile, level, depot->index) : Command<Commands::DepotMassSell>::Post(tile, VehicleType::Road); break;
+		case 9: done = below ? Command<Commands::BuriedRoadDepotStartStop>::Post(tile, level, depot->index, rnd(2) == 0) : Command<Commands::MassStartStop>::Post(tile, rnd(2) == 0, false, VehicleListIdentifier(VehicleListType::Depot, VehicleType::Road, owner), INVALID_CARGO); break;
+	}
+	(done ? counts[what].first : counts[what].second)++;
+	places[below ? 1 : 0]++;
+}
 /** A player who works in depots. */
 void TestDepots()
 {
@@ -160,6 +289,7 @@ void TestDepots()
 	static Owner owner = INVALID_OWNER;
 
 	for (uint n = 0; n < each_step; n++) {
+		if (kinds.empty() && rnd(6) == 0) { TestRoadDepots(rnd, false); continue; }
 		if (rnd(300) == 0 || place.first == INVALID_TILE) {
 			std::vector<const Depot *> depots, buried;
 			for (const Depot *d : Depot::Iterate()) {
@@ -387,6 +517,7 @@ void TestDepots()
 		std::string t;
 		for (uint i = 0; i < std::size(names); i++) if (counts[i].first + counts[i].second != 0) t += fmt::format("{} {}{}", t.empty() ? "" : ", ", names[i], counts[i].first) + fmt::format(" ({})", counts[i].second);
 		Debug(misc, 0, "DEPOTS the end: {} orders, {} of them compared part by part, {} times something else moved. Done (refused): {}", orders, strict, faults, t);
+		TestRoadDepots(rnd, true);
 		_exit_game = true;
 	}
 }

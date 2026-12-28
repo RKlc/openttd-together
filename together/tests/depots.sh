@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# A player who does nothing but work in the train depots of a saved world, on the surface and below the ground: buys, drags, sells, turns, copies, refits, replaces. After every order every train of the
-# world is looked at, and the clicked wagons must have gone where they were dropped, and nothing else may have moved. What exactly is looked at: hooks/debug-trains.py
+# A player who does nothing but work in the depots of a saved world, on the surface and below the ground, mostly with trains: buys, drags, sells, turns, copies, refits, replaces. After every order every
+# train and every road vehicle of the world is looked at, and the clicked wagons must have gone where they were dropped, and nothing else may have moved. What exactly is looked at: hooks/debug-trains.py
 #   depots.sh "<seeds>" <orders> <world> ...        for example  depots.sh "1 2 3 4" 20000 /opt/px/keep/*.sav        needs /opt/px/depots: hooks.sh /opt/px/depots debug-trains.py
 #   PROGRAM=<folder>  CFG=<openttd.cfg with the graphics sets of the world; else one beside it with the same name>  EACH=<orders in a step, 5>  TRAINS=2 checks what the game keeps ready as well, slowly
 #   KINDS=2,3,4 only these orders  LIMIT=<seconds>  JOBS=<how many at a time, 12>  LINES=<of each fault list, 12>
@@ -11,7 +11,7 @@ one() { w=$1; s=$2; n=$(basename "$w" .sav)-$s; R=$P/runs/depots-$(basename "$PR
 export -f one
 for w in "$@"; do for s in $seeds; do printf '%s\0%s\0' "$(readlink -f "$w")" "$s"; done; done | xargs -0 -n 2 -P "${JOBS:-12}" bash -c 'one "$0" "$1"'
 for w in "$@"; do for s in $seeds; do n=$(basename "$w" .sav)-$s; R=$P/runs/depots-$(basename "$PROGRAM")-$n; all=$((all + 1)); e=$(cat "$R/ended"); c=$(find "$R" -name 'crash*.log' | wc -l)
-	end=$(grep -a "DEPOTS the end" "$R/log" | sed 's/^dbg: .misc:0. DEPOTS the end: //'); t=$(grep -ac "TRAINS after" "$R/log"); d=$(grep -ac "DEPOTS order" "$R/log"); [ "$t$d$c$e" = 0000 ] && [ -n "$end" ] && r=right || { r=WRONG; bad=$((bad + 1)); }
+	end=$(grep -a "DEPOTS the end\|DEPOTS road" "$R/log" | sed 's/^dbg: .misc:0. DEPOTS //; s/^the end: //' | tr '\n' ' '); t=$(grep -ac "TRAINS after" "$R/log"); d=$(grep -ac "DEPOTS order" "$R/log"); [ "$t$d$c$e" = 0000 ] && [ -n "$end" ] && r=right || { r=WRONG; bad=$((bad + 1)); }
 	[ $r = right ] && [ -z "$KINDS" ] && [ "$(echo "$end" | sed 's/.* orders, \([0-9]*\) of them compared.*/\1/')" -lt $((orders / 10)) ] && { r="WRONG, nearly everything was refused, so this measured nothing:"; bad=$((bad + 1)); }
 	echo "== $r $n: broken trains $t, something else moved $d, crashes $c, ended with $e; ${end:-it did not come to the end: $(tail -n 1 "$R/log" | cut -c1-160)}"
 	[ $r = right ] || grep -a "TRAINS \|DEPOTS order\|ssertion" "$R/log" | sed 's/^dbg: .misc:0. //' | cut -c1-420 | head -n "${LINES:-12}"; done; done
