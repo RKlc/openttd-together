@@ -122,8 +122,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Знов
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Світлі вікна із заокругленими кутами
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Світле тло, тонкі лінії та темні літери. Вимкніть, щоб повернути традиційний вигляд
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Відкривати вікна там, де їх залишено: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Карта, інструменти, списки та всі інші вікна, які існують лише в одному екземплярі, відкриваються там, де ви їх залишили. Завдання та деталі транспорту відкриваються під його вікном і можуть бути відкриті одночасно. Якщо вимкнути, усі вікна відкриваються на звичайних місцях, а запам'ятані місця забуваються
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Що повідомляють вікна купівлі транспорту: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Карта, інструменти, списки та всі інші вікна, які існують лише в одному екземплярі, відкриваються там, де ви їх залишили. Списки транспорту також відкриваються з тією шириною й висотою, з якими ви їх залишили. Завдання та деталі транспорту відкриваються під його вікном і можуть бути відкриті одночасно. Якщо вимкнути, усі вікна відкриваються на звичайних місцях і у звичайному розмірі, а змінене забувається
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Що повідомляють вікна купівлі та заміни транспорту: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Основне показує те, що знає про транспорт сама гра. Звичайне показує також короткі відомості з графічного набору, наприклад виробника. Повне показує і його довгі тексти.
 STR_PURCHASE_VIEW_BASIC                                         :Основне
 STR_PURCHASE_VIEW_NORMAL                                        :Звичайне
@@ -175,9 +175,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Скасова�
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Більше нічого скасовувати. Знесене не повертається.
 STR_LOADING_SCREEN                                              :Завантаження ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Дорога під землею тут іншого типу
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Автомобільний тунель не вставлено...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Колії під землею тут іншого типу
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не вміщується тут: {COMMA} з {COMMA} частин
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Тунель не вставлено...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... схили для його кінців лежать не на тих самих висотах, що в копії
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... цей тип дороги недоступний для тунелів
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... цей тип колій недоступний
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Тунель під цією ділянкою теж зникне разом зі станцією або депо в ньому. Ви впевнені?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Записувати гру для пошуку помилок: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Зберігає гру, а потім записує кожен хід усіх гравців, щоб помилку можна було знайти, зігравши ту саму гру знову. Увімкнути можна будь-коли; у мережевій грі найкраще в організатора. Швидкість помітно не знижується, потрібна лише мить на збереження на початку. Зберігаються два останні записи, і SEND-LOG їх пакує. Чату, паролів та адрес у них немає
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Помірний

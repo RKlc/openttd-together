@@ -104,8 +104,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ponovno 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetla okna z zaobljenimi vogali
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlo ozadje, tanke črte in temne črke. Izklopi za tradicionalni videz
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Odpiraj okna tam, kjer so ostala: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Zemljevid, orodja, seznami in vsa druga okna, ki obstajajo samo enkrat, se odprejo tam, kjer ste jih pustili. Ukazi in podrobnosti vozila se odprejo pod njegovim oknom in so lahko odprti hkrati. Če je izklopljeno, se vsa okna odpirajo na običajnih mestih, zapomnjena mesta pa se pozabijo
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Kaj povedo okna za nakup vozil: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Zemljevid, orodja, seznami in vsa druga okna, ki obstajajo samo enkrat, se odprejo tam, kjer ste jih pustili. Seznami vozil se odprejo tudi tako široki in visoki, kot ste jih pustili. Ukazi in podrobnosti vozila se odprejo pod njegovim oknom in so lahko odprti hkrati. Če je izklopljeno, se vsa okna odpirajo na običajnih mestih in v običajni velikosti, spremembe pa se pozabijo
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Kaj povedo okna za nakup in zamenjavo vozil: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Osnovno prikaže, kar o vozilu ve igra sama. Običajno prikaže tudi kratke podatke, ki jih doda grafični komplet, na primer proizvajalca. Vse prikaže tudi njegova dolga besedila.
 STR_PURCHASE_VIEW_BASIC                                         :Osnovno
 STR_PURCHASE_VIEW_NORMAL                                        :Običajno
@@ -157,9 +157,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Razveljavljeno:
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nič več ni mogoče razveljaviti. Porušeno se ne vrne.
 STR_LOADING_SCREEN                                              :Nalaganje ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Cesta pod zemljo je tukaj druge vrste
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Cestni predor ni bil prilepljen...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Tiri pod zemljo so tukaj druge vrste
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ne gre sem: {COMMA} od {COMMA} delov
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Predor ni bil prilepljen...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... pobočja za njegova konca niso na enakih višinah kot v kopiji
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ta vrsta ceste ni na voljo za predore
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ta vrsta tirov ni na voljo
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Izgine tudi predor pod tem zemljiščem, s postajo ali garažo v njem. Ste prepričani?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Snemaj igro za iskanje napak: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Shrani igro in nato zapisuje vsako potezo vseh igralcev, da je napako mogoče najti s ponovnim igranjem iste igre. Vključite kadar koli; v omrežni igri najbolje pri gostitelju. Opazno ne upočasni, le na začetku je potreben trenutek za shranjevanje. Ohranita se zadnja dva posnetka in SEND-LOG ju zapakira. Klepeta, gesel in naslovov v njiju ni
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Zmerno

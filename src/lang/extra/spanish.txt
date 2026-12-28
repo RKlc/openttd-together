@@ -126,8 +126,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Volver a
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ventanas claras con esquinas redondeadas
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fondos claros, líneas finas y letras oscuras. Desactivar para el aspecto tradicional
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Abrir las ventanas donde se dejaron: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :El mapa, las herramientas, las listas y todas las demás ventanas que existen una sola vez se abren donde las dejaste. Las órdenes y los detalles de un vehículo se abren debajo de su ventana y pueden estar abiertos a la vez. Si se desactiva, todas las ventanas se abren en su lugar habitual y se olvidan los lugares recordados
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Qué dicen las ventanas de compra de vehículos: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :El mapa, las herramientas, las listas y todas las demás ventanas que existen una sola vez se abren donde las dejaste. Las listas de vehículos también se abren con el ancho y el alto con que las dejaste. Las órdenes y los detalles de un vehículo se abren debajo de su ventana y pueden estar abiertos a la vez. Si se desactiva, todas las ventanas se abren en su lugar y con su tamaño habituales y se olvida lo que has cambiado
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Qué dicen las ventanas de compra y sustitución de vehículos: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Básico muestra lo que el propio juego sabe de un vehículo. Normal muestra además los datos breves que añade un conjunto gráfico, como el fabricante. Completo muestra además sus textos largos.
 STR_PURCHASE_VIEW_BASIC                                         :Básico
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -179,9 +179,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Deshecho: {NUM}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :No queda nada que deshacer. Lo demolido no vuelve.
 STR_LOADING_SCREEN                                              :Cargando ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterránea es aquí de otro tipo
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}El túnel de carretera no se ha pegado...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La vía subterránea es aquí de otro tipo
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}No caben aquí: {COMMA} de {COMMA} piezas
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}El túnel no se ha pegado...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... las pendientes para sus extremos no están a las mismas alturas que en la copia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... este tipo de carretera no está disponible para túneles
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... este tipo de vía no está disponible
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}El túnel que hay bajo este terreno también desaparece, con la estación o el depósito que contiene. ¿Seguro?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Grabar la partida para buscar fallos: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Guarda la partida y luego anota cada paso de todos los jugadores, para que un fallo pueda encontrarse jugando otra vez la misma partida. Actívalo en cualquier momento; en una partida en red, mejor en el anfitrión. No quita velocidad apreciable, solo un momento para guardar al principio. Se conservan las dos últimas grabaciones y SEND-LOG las empaqueta. El chat, las contraseñas y las direcciones no están en ellas
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Templado

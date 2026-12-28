@@ -119,8 +119,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Vėl pri
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Šviesūs langai užapvalintais kampais
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Šviesus fonas, plonos linijos ir tamsios raidės. Išjunkite, kad grąžintumėte tradicinę išvaizdą
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Atverti langus ten, kur jie palikti: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Žemėlapis, įrankiai, sąrašai ir visi kiti langai, kurių yra tik po vieną, atsiveria ten, kur juos palikote. Transporto priemonės užduotys ir išsami informacija atsiveria po jos langu ir gali būti atvertos vienu metu. Išjungus visi langai atsiveria įprastose vietose, o įsimintos vietos pamirštamos
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ką pasakoja transporto priemonių pirkimo langai: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Žemėlapis, įrankiai, sąrašai ir visi kiti langai, kurių yra tik po vieną, atsiveria ten, kur juos palikote. Transporto priemonių sąrašai taip pat atsiveria tokio pločio ir aukščio, kokius juos palikote. Transporto priemonės užduotys ir išsami informacija atsiveria po jos langu ir gali būti atvertos vienu metu. Išjungus visi langai atsiveria įprastose vietose ir įprasto dydžio, o pakeitimai pamirštami
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ką pasakoja transporto priemonių pirkimo ir keitimo langai: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Pagrindinis rodo tai, ką apie transporto priemonę žino pats žaidimas. Įprastas rodo ir trumpus grafikos rinkinio pridėtus duomenis, pvz., gamintoją. Visas rodo ir ilgus jos tekstus.
 STR_PURCHASE_VIEW_BASIC                                         :Pagrindinis
 STR_PURCHASE_VIEW_NORMAL                                        :Įprastas
@@ -172,9 +172,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Atšaukta: {NUM
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nebėra ką atšaukti. Tai, kas nugriauta, negrįžta.
 STR_LOADING_SCREEN                                              :Įkeliama ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Kelias po žeme čia yra kito tipo
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Kelio tunelis nebuvo įklijuotas...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Bėgiai po žeme čia yra kito tipo
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Čia netelpa: {COMMA} iš {COMMA} dalių
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelis nebuvo įklijuotas...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... šlaitai jo galams nėra tokiame pat aukštyje kaip kopijoje
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... šio tipo kelias tuneliams netinka
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... šio tipo bėgiai neprieinami
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunelis po šia žeme taip pat išnyks kartu su jame esančia stotimi ar depu. Ar tikrai?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Įrašyti žaidimą klaidoms rasti: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Išsaugo žaidimą ir tada užrašo kiekvieną visų žaidėjų ėjimą, kad klaidą būtų galima rasti žaidžiant tą patį žaidimą iš naujo. Įjunkite bet kada; tinklo žaidime geriausia pas serverio šeimininką. Pastebimai nelėtina, tik pradžioje reikia akimirkos išsaugoti. Saugomi du paskutiniai įrašai, o SEND-LOG juos supakuoja. Pokalbių, slaptažodžių ir adresų juose nėra
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Normalus

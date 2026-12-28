@@ -131,8 +131,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Dołącz
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Jasne okna z zaokrąglonymi rogami
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Jasne tło, cienkie linie i ciemne litery. Wyłącz, aby przywrócić tradycyjny wygląd
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otwieraj okna tam, gdzie je zostawiono: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, narzędzia, listy i wszystkie inne okna, które istnieją tylko raz, otwierają się tam, gdzie je zostawisz. Polecenia i szczegóły pojazdu otwierają się pod jego oknem i mogą być otwarte jednocześnie. Po wyłączeniu wszystkie okna otwierają się w swoich zwykłych miejscach, a zapamiętane miejsca zostają zapomniane
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Co mówią okna zakupu pojazdów: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, narzędzia, listy i wszystkie inne okna, które istnieją tylko raz, otwierają się tam, gdzie je zostawisz. Listy pojazdów otwierają się też tak szerokie i wysokie, jak je zostawisz. Polecenia i szczegóły pojazdu otwierają się pod jego oknem i mogą być otwarte jednocześnie. Po wyłączeniu wszystkie okna otwierają się w swoich zwykłych miejscach i rozmiarach, a zmiany zostają zapomniane
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Co mówią okna zakupu i wymiany pojazdów: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Podstawowy pokazuje to, co sama gra wie o pojeździe. Zwykły pokazuje też krótkie dane dodawane przez zestaw graficzny, np. producenta. Pełny pokazuje też jego długie teksty.
 STR_PURCHASE_VIEW_BASIC                                         :Podstawowy
 STR_PURCHASE_VIEW_NORMAL                                        :Zwykły
@@ -184,9 +184,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Cofnięto: {NUM
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nie ma już czego cofać. To, co zburzono, nie wraca.
 STR_LOADING_SCREEN                                              :Wczytywanie ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Droga pod ziemią jest tu innego typu
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel drogowy nie został wklejony...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Tory pod ziemią są tu innego typu
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nie mieści się tu: {COMMA} z {COMMA} części
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel nie został wklejony...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... zbocza na jego końce nie leżą na tych samych wysokościach co w kopii
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ten typ drogi nie jest dostępny dla tuneli
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ten typ torów nie jest dostępny
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunel pod tym terenem też zniknie, razem ze stacją lub zajezdnią, która w nim jest. Czy na pewno?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Nagrywaj grę do szukania błędów: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Zapisuje grę, a potem notuje każdy ruch wszystkich graczy, aby błąd dało się znaleźć, rozgrywając tę samą grę ponownie. Można włączyć w dowolnej chwili; w grze sieciowej najlepiej u gospodarza. Nie spowalnia zauważalnie, potrzebna jest tylko chwila na zapis na początku. Dwa ostatnie nagrania są przechowywane, a SEND-LOG je pakuje. Nie ma w nich czatu, haseł ani adresów
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umiarkowany

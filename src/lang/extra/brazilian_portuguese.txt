@@ -125,8 +125,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Entrar n
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Janelas claras com cantos arredondados
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fundos claros, linhas finas e letras escuras. Desative para a aparência tradicional
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Abrir as janelas onde foram deixadas: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :O mapa, as ferramentas, as listas e todas as outras janelas que existem apenas uma vez abrem onde você as deixou. As ordens e os detalhes de um veículo abrem abaixo da janela dele e podem ficar abertos ao mesmo tempo. Se desativado, todas as janelas abrem nos lugares de costume e os lugares memorizados são esquecidos
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :O que as janelas de compra de veículos informam: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :O mapa, as ferramentas, as listas e todas as outras janelas que existem apenas uma vez abrem onde você as deixou. As listas de veículos também abrem com a largura e a altura que você deixou. As ordens e os detalhes de um veículo abrem abaixo da janela dele e podem ficar abertos ao mesmo tempo. Se desativado, todas as janelas abrem nos lugares e tamanhos de costume, e o que você mudou é esquecido
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :O que as janelas de compra e substituição de veículos informam: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Básico mostra o que o próprio jogo sabe sobre um veículo. Normal mostra também os dados curtos que um conjunto gráfico acrescenta, como o fabricante. Completo mostra também os textos longos dele.
 STR_PURCHASE_VIEW_BASIC                                         :Básico
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -178,9 +178,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Desfeito: {NUM}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nada mais para desfazer. O que foi demolido não volta.
 STR_LOADING_SCREEN                                              :Carregando ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A estrada abaixo do solo aqui é de outro tipo
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}O túnel rodoviário não foi colado...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}O trilho abaixo do solo aqui é de outro tipo
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Peças que não cabem aqui: {COMMA} de {COMMA}
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}O túnel não foi colado...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... as encostas para as pontas dele não estão nas mesmas alturas que na cópia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... este tipo de estrada não está disponível para túneis
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... este tipo de trilho não está disponível
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}O túnel sob este terreno também será removido, com a estação ou o depósito que há nele. Tem certeza?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Gravar o jogo para achar falhas: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salva o jogo e depois anota cada passo de todos os jogadores, para que uma falha possa ser achada jogando a mesma partida de novo. Ligue a qualquer momento; em jogo em rede, de preferência no anfitrião. Não afeta a velocidade de forma perceptível, só há um instante para salvar no início. As duas últimas gravações são mantidas, e o SEND-LOG as empacota. Conversas, senhas e endereços não ficam nelas
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperado

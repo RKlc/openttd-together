@@ -123,8 +123,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Vēlreiz
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Gaiši logi ar noapaļotiem stūriem
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Gaišs fons, tievas līnijas un tumši burti. Izslēdziet, lai atgrieztu tradicionālo izskatu
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Atvērt logus tur, kur tie atstāti: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Karte, rīki, saraksti un visi citi logi, kas pastāv tikai vienā eksemplārā, atveras tur, kur tos atstājāt. Transportlīdzekļa rīkojumi un sīkāka informācija atveras zem tā loga, un abi var būt atvērti vienlaikus. Ja izslēgts, visi logi atveras savās parastajās vietās un iegaumētās vietas tiek aizmirstas
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ko stāsta transportlīdzekļu pirkšanas logi: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Karte, rīki, saraksti un visi citi logi, kas pastāv tikai vienā eksemplārā, atveras tur, kur tos atstājāt. Transportlīdzekļu saraksti atveras arī tik plati un augsti, kādus tos atstājāt. Transportlīdzekļa rīkojumi un sīkāka informācija atveras zem tā loga, un abi var būt atvērti vienlaikus. Ja izslēgts, visi logi atveras savās parastajās vietās un parastajā izmērā, un mainītais tiek aizmirsts
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ko stāsta transportlīdzekļu pirkšanas un nomaiņas logi: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Pamata rāda to, ko par transportlīdzekli zina pati spēle. Parastais rāda arī īsās ziņas, ko pievieno grafikas komplekts, piemēram, ražotāju. Pilnais rāda arī tā garos tekstus.
 STR_PURCHASE_VIEW_BASIC                                         :Pamata
 STR_PURCHASE_VIEW_NORMAL                                        :Parastais
@@ -176,9 +176,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Atsaukts: {NUM}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Vairs nav ko atsaukt. Nojauktais neatgriežas.
 STR_LOADING_SCREEN                                              :Ielāde ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Pazemes ceļš šeit ir cita veida
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Autoceļa tunelis netika ielīmēts...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Pazemes sliedes šeit ir cita veida
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Šeit neietilpst: {COMMA} no {COMMA} daļām
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelis netika ielīmēts...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... nogāzes tā galiem nav tajos pašos augstumos kā kopijā
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... šī veida ceļš nav pieejams tuneļiem
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... šāda veida sliedes nav pieejamas
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Pazudīs arī tunelis zem šīs zemes ar tajā esošo staciju vai depo. Vai esat pārliecināts?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Ierakstīt spēli kļūdu meklēšanai: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Saglabā spēli un pēc tam pieraksta katru visu spēlētāju gājienu, lai kļūdu varētu atrast, izspēlējot to pašu spēli vēlreiz. Ieslēdziet jebkurā brīdī; tīkla spēlē vislabāk pie uzturētāja. Ātrumu manāmi nesamazina, vajag tikai mirkli saglabāšanai sākumā. Tiek paturēti divi pēdējie ieraksti, un SEND-LOG tos sapako. Tērzēšanas, paroļu un adrešu tajos nav
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mērens klimats

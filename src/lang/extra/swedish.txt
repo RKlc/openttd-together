@@ -123,8 +123,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Gå med 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Ljusa fönster med runda hörn
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Ljus bakgrund, tunna linjer och mörka bokstäver. Stäng av för det traditionella utseendet
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Öppna fönster där de lämnades: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartan, verktygen, listorna och alla andra fönster som bara finns en gång öppnas där du lämnade dem. Ett fordons order och detaljer öppnas under dess fönster och kan vara öppna samtidigt. Om det är avstängt öppnas alla fönster på sina vanliga platser, och de sparade platserna glöms
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Vad fönstren för fordonsköp berättar: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartan, verktygen, listorna och alla andra fönster som bara finns en gång öppnas där du lämnade dem. Fordonslistorna öppnas också så breda och höga som du lämnade dem. Ett fordons order och detaljer öppnas under dess fönster och kan vara öppna samtidigt. Om det är avstängt öppnas alla fönster på sina vanliga platser och i sin vanliga storlek, och det du har ändrat glöms
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Vad fönstren för köp och byte av fordon berättar: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grundläggande visar det som spelet självt vet om ett fordon. Normal visar även de korta uppgifter som en grafikuppsättning lägger till, till exempel tillverkaren. Allt visar även dess långa texter.
 STR_PURCHASE_VIEW_BASIC                                         :Grundläggande
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -176,9 +176,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Ångrat: {NUM} 
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Inget mer att ångra. Det som rivits kommer inte tillbaka.
 STR_LOADING_SCREEN                                              :Laddar ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vägen under marken är av en annan typ här
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Vägtunneln klistrades inte in...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Spåret under marken är av en annan typ här
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passar inte här: {COMMA} av {COMMA} delar
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunneln klistrades inte in...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sluttningarna för dess ändar ligger inte på samma höjder som i kopian
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... den här vägtypen finns inte för tunnlar
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... den här spårtypen är inte tillgänglig
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunneln under den här marken försvinner också, med stationen eller depån i den. Är du säker?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Spela in spelet för att hitta fel: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Sparar spelet och skriver sedan ner varje steg från alla spelare, så att ett fel kan hittas genom att samma spel spelas om. Slå på det när som helst; i ett nätverksspel helst hos värden. Det kostar ingen märkbar hastighet, bara en stund för att spara i början. De två senaste inspelningarna behålls, och SEND-LOG packar dem. Chatt, lösenord och adresser finns inte med i dem
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempererat

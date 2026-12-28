@@ -1717,8 +1717,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Dem Serv
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Helle Fenster mit runden Ecken
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Heller Hintergrund, dünne Linien und dunkle Schrift. Ausschalten für das bisherige Aussehen
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Fenster dort öffnen, wo sie zuletzt waren: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Die Karte, die Werkzeuge, die Listen und alle anderen Fenster, die es nur einmal gibt, öffnen sich dort, wo sie zuletzt waren. Die Aufträge und die Details eines Fahrzeugs öffnen sich unter seinem Fenster, und beide können gleichzeitig offen sein. Ausgeschaltet öffnen sich alle Fenster an ihren üblichen Plätzen, und die gemerkten Plätze werden vergessen
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Angaben in Fenstern zum Fahrzeugkauf: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Die Karte, die Werkzeuge, die Listen und alle anderen Fenster, die es nur einmal gibt, öffnen sich dort, wo sie zuletzt waren. Die Fahrzeuglisten öffnen sich auch so breit und hoch, wie sie zuletzt waren. Die Aufträge und die Details eines Fahrzeugs öffnen sich unter seinem Fenster, und beide können gleichzeitig offen sein. Ausgeschaltet öffnen sich alle Fenster an ihren üblichen Plätzen und in ihrer üblichen Größe, und was du geändert hast, wird vergessen
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Angaben in Fenstern zum Kaufen und Ersetzen von Fahrzeugen: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Einfach zeigt, was das Spiel selbst über ein Fahrzeug weiß. Normal zeigt auch die kurzen Angaben, die ein Grafikset hinzufügt, etwa den Hersteller. Alles zeigt auch dessen lange Texte.
 STR_PURCHASE_VIEW_BASIC                                         :Einfach
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -1770,9 +1770,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Rückgängig: {
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nichts mehr rückgängig zu machen. Abgerissenes kommt nicht zurück.
 STR_LOADING_SCREEN                                              :Lade ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Die Straße unter der Erde ist hier von anderem Typ
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Der Straßentunnel wurde nicht eingefügt ...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Das Gleis unter der Erde ist hier von anderem Typ
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passt hier nicht: {COMMA} von {COMMA} Teilen
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Der Tunnel wurde nicht eingefügt ...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... die Hänge für seine Enden liegen nicht auf denselben Höhen wie in der Kopie
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... dieser Straßentyp ist für Tunnel nicht verfügbar
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... dieser Schienentyp ist nicht verfügbar
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Der Tunnel unter diesem Land verschwindet auch, mit der Station oder dem Depot darin. Bist du sicher?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Spiel zur Fehlersuche aufzeichnen: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Speichert das Spiel und schreibt dann jeden Schritt aller Spieler mit, damit ein Fehler gefunden werden kann, indem dasselbe Spiel noch einmal gespielt wird. Jederzeit einschaltbar; im Netzwerkspiel am besten beim Host. Es kostet keine merkliche Geschwindigkeit, nur am Anfang einen Moment zum Speichern. Die letzten zwei Aufzeichnungen bleiben erhalten, und SEND-LOG packt sie ein. Chat, Passwörter und Adressen sind nicht darin enthalten
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Gemäßigt

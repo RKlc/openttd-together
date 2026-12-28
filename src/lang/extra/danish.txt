@@ -127,8 +127,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Deltag i
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lyse vinduer med runde hjørner
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lys baggrund, tynde linjer og mørke bogstaver. Slå fra for det traditionelle udseende
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Åbn vinduer, hvor de blev efterladt: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kortet, værktøjerne, listerne og alle andre vinduer, som kun findes én gang, åbnes der, hvor du efterlod dem. Et køretøjs ordrer og detaljer åbnes under dets vindue og kan være åbne på samme tid. Er det slået fra, åbnes alle vinduer på deres sædvanlige plads, og de huskede pladser glemmes
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Hvad vinduer til køb af køretøjer fortæller: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kortet, værktøjerne, listerne og alle andre vinduer, som kun findes én gang, åbnes der, hvor du efterlod dem. Listerne over køretøjer åbnes også med den bredde og højde, du efterlod dem med. Et køretøjs ordrer og detaljer åbnes under dets vindue og kan være åbne på samme tid. Er det slået fra, åbnes alle vinduer på deres sædvanlige plads og i deres sædvanlige størrelse, og det, du har ændret, glemmes
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Hvad vinduer til køb og udskiftning af køretøjer fortæller: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grundlæggende viser, hvad spillet selv ved om et køretøj. Normal viser også de korte oplysninger, som et grafiksæt tilføjer, fx producenten. Alt viser også dets lange tekster.
 STR_PURCHASE_VIEW_BASIC                                         :Grundlæggende
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -180,9 +180,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Fortrudt: {NUM}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Intet mere at fortryde. Det nedrevne kommer ikke tilbage.
 STR_LOADING_SCREEN                                              :Indlæser ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vejen under jorden er af en anden type her
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Vejtunnelen blev ikke indsat...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Sporet under jorden er af en anden type her
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passer ikke her: {COMMA} af {COMMA} dele
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelen blev ikke indsat...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... skråningerne til dens ender ligger ikke i samme højder som i kopien
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... denne vejtype fås ikke til tunneller
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... denne sportype er ikke tilgængelig
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunnelen under dette land forsvinder også, med stationen eller depotet i den. Er du sikker?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Optag spillet for at finde fejl: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Gemmer spillet og skriver derefter hvert skridt fra alle spillere ned, så en fejl kan findes ved at spille det samme spil igen. Slå det til når som helst; i et netværksspil helst hos værten. Det koster ingen mærkbar hastighed, kun et øjeblik til at gemme i starten. De sidste to optagelser beholdes, og SEND-LOG pakker dem. Chat, kodeord og adresser er ikke med i dem
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempereret

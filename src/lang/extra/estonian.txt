@@ -122,8 +122,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Liitu uu
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Heledad aknad ümarate nurkadega
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Hele taust, peened jooned ja tumedad tähed. Lülita välja, et taastada tavapärane välimus
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ava aknad seal, kuhu need jäid: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kaart, tööriistad, loendid ja kõik muud aknad, mida on ainult üks, avanevad seal, kuhu sa need jätsid. Sõiduki korraldused ja täpsustused avanevad selle akna all ning võivad olla korraga avatud. Kui see on välja lülitatud, avanevad kõik aknad oma tavalistes kohtades ja meelde jäetud kohad unustatakse
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mida räägivad sõidukite ostmise aknad: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kaart, tööriistad, loendid ja kõik muud aknad, mida on ainult üks, avanevad seal, kuhu sa need jätsid. Sõidukite loendid avanevad ka nii laiana ja kõrgena, nagu sa need jätsid. Sõiduki korraldused ja täpsustused avanevad selle akna all ning võivad olla korraga avatud. Kui see on välja lülitatud, avanevad kõik aknad oma tavalistes kohtades ja tavalises suuruses ning muudetu unustatakse
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mida räägivad sõidukite ostmise ja asendamise aknad: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Põhiline näitab, mida mäng ise sõiduki kohta teab. Tavaline näitab ka graafikakomplekti lisatud lühiandmeid, näiteks tootjat. Kõik näitab ka selle pikki tekste.
 STR_PURCHASE_VIEW_BASIC                                         :Põhiline
 STR_PURCHASE_VIEW_NORMAL                                        :Tavaline
@@ -175,9 +175,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Tagasi võetud:
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Pole enam midagi tagasi võtta. Lammutatu ei tule tagasi.
 STR_LOADING_SCREEN                                              :Laadimine ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maa-alune tee on siin teist tüüpi
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Autotunnelit ei kleebitud...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maa-alused rööpad on siin teist tüüpi
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Siia ei mahu: {COMMA} / {COMMA} osa
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelit ei kleebitud...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... selle otste nõlvad ei ole samadel kõrgustel kui koopias
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... seda tüüpi teed ei saa tunnelites kasutada
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... seda tüüpi rööpad ei ole saadaval
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Selle maa all olev tunnel kaob samuti koos selles oleva jaama või depooga. Kas oled kindel?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Salvesta mängu käik vigade leidmiseks: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salvestab mängu ja kirjutab seejärel üles kõigi mängijate iga sammu, et viga saaks leida sama mängu uuesti mängides. Lülita sisse millal tahes; võrgumängus parim võõrustaja juures. See ei aeglusta märgatavalt, ainult alguses kulub hetk salvestamiseks. Kaks viimast salvestist jäetakse alles ja SEND-LOG pakib need kokku. Vestlust, salasõnu ja aadresse neis pole
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Parasvööde

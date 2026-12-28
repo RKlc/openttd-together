@@ -132,8 +132,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Rejoindr
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Fenêtres claires aux coins arrondis
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fonds clairs, lignes fines et lettres sombres. Désactiver pour retrouver l’apparence traditionnelle
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ouvrir les fenêtres là où elles ont été laissées{NBSP}: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :La carte, les outils, les listes et toutes les autres fenêtres qui n'existent qu'une fois s'ouvrent là où vous les avez laissées. Les ordres et les détails d'un véhicule s'ouvrent sous sa fenêtre et peuvent être ouverts en même temps. Si l'option est désactivée, toutes les fenêtres s'ouvrent à leur place habituelle et les emplacements retenus sont oubliés
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ce que disent les fenêtres d'achat de véhicules{NBSP}: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :La carte, les outils, les listes et toutes les autres fenêtres qui n'existent qu'une fois s'ouvrent là où vous les avez laissées. Les listes de véhicules s'ouvrent aussi avec la largeur et la hauteur que vous leur avez données. Les ordres et les détails d'un véhicule s'ouvrent sous sa fenêtre et peuvent être ouverts en même temps. Si l'option est désactivée, toutes les fenêtres s'ouvrent à leur place et à leur taille habituelles, et ce que vous avez modifié est oublié
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Ce que disent les fenêtres d'achat et de remplacement de véhicules{NBSP}: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basique montre ce que le jeu lui-même sait d'un véhicule. Normal montre aussi les brèves indications qu'ajoute un jeu graphique, comme le fabricant. Complet montre aussi ses longs textes.
 STR_PURCHASE_VIEW_BASIC                                         :Basique
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -185,9 +185,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Annulé{NBSP}: 
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Plus rien à annuler. Ce qui a été démoli ne revient pas.
 STR_LOADING_SCREEN                                              :Chargement ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La route souterraine est ici d'un autre type
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Le tunnel routier n'a pas été collé...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La voie souterraine est ici d'un autre type
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Éléments qui ne tiennent pas ici{NBSP}: {COMMA} sur {COMMA}
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Le tunnel n'a pas été collé...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... les pentes pour ses extrémités ne sont pas aux mêmes hauteurs que dans la copie
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ce type de route n'est pas disponible pour les tunnels
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ce type de voie n'est pas disponible
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Le tunnel sous ce terrain disparaît aussi, avec la gare ou le dépôt qu'il contient. Êtes-vous sûr{NBSP}?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Enregistrer la partie pour trouver les erreurs{NBSP}: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Sauvegarde la partie puis note chaque action de tous les joueurs, pour qu'une erreur puisse être trouvée en rejouant la même partie. Activable à tout moment{NBSP}; en réseau, de préférence chez l'hôte. La vitesse n'en souffre pas sensiblement, il faut seulement un instant pour sauvegarder au début. Les deux derniers enregistrements sont conservés, et SEND-LOG les emballe. La discussion, les mots de passe et les adresses n'y figurent pas
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Tempéré

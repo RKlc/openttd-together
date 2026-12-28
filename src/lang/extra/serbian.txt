@@ -122,8 +122,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Ponovo s
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetli prozori sa zaobljenim uglovima
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetla pozadina, tanke linije i tamna slova. Isključi za tradicionalni izgled
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otvaraj prozore tamo gde su ostavljeni: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, alati, spiskovi i svi drugi prozori koji postoje samo jednom otvaraju se tamo gde ste ih ostavili. Naredbe i detalji vozila otvaraju se ispod njegovog prozora i mogu biti otvoreni istovremeno. Kad je isključeno, svi prozori se otvaraju na uobičajenim mestima, a zapamćena mesta se zaboravljaju
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Šta govore prozori za kupovinu vozila: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, alati, spiskovi i svi drugi prozori koji postoje samo jednom otvaraju se tamo gde ste ih ostavili. Spiskovi vozila otvaraju se i onoliko široki i visoki koliko ste ih ostavili. Naredbe i detalji vozila otvaraju se ispod njegovog prozora i mogu biti otvoreni istovremeno. Kad je isključeno, svi prozori se otvaraju na uobičajenim mestima i u uobičajenoj veličini, a ono što ste promenili zaboravlja se
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Šta govore prozori za kupovinu i zamenu vozila: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Osnovno prikazuje ono što sama igra zna o vozilu. Uobičajeno prikazuje i kratke podatke koje dodaje grafički set, na primer proizvođača. Potpuno prikazuje i njegove duge tekstove.
 STR_PURCHASE_VIEW_BASIC                                         :Osnovno
 STR_PURCHASE_VIEW_NORMAL                                        :Uobičajeno
@@ -175,9 +175,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Poništeno: {NU
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nema više ničeg za poništavanje. Srušeno se ne vraća.
 STR_LOADING_SCREEN                                              :Učitavanje ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Put ispod zemlje je ovde druge vrste
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Drumski tunel nije nalepljen...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Šine ispod zemlje su ovde druge vrste
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ne staje ovde: {COMMA} od {COMMA} delova
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel nije nalepljen...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... padine za njegove krajeve nisu na istim visinama kao u kopiji
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ova vrsta puta nije dostupna za tunele
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ova vrsta šina nije dostupna
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunel ispod ovog zemljišta takođe nestaje, sa stanicom ili depoom u njemu. Da li ste sigurni?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Snimaj igru radi pronalaženja grešaka: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Čuva igru i zatim beleži svaki potez svih igrača, da bi greška mogla da se nađe ponovnim igranjem iste igre. Uključite bilo kada; u mrežnoj igri najbolje kod domaćina. Ne usporava primetno, treba samo trenutak za čuvanje na početku. Čuvaju se poslednja dva snimka, a SEND-LOG ih pakuje. Ćaskanje, šifre i adrese nisu u njima
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Umereni

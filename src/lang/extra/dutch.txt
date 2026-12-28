@@ -128,8 +128,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Opnieuw 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Lichte vensters met ronde hoeken
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Lichte achtergronden, dunne lijnen en donkere letters. Zet uit voor het traditionele uiterlijk
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Vensters openen waar ze zijn achtergelaten: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :De kaart, de gereedschappen, de lijsten en alle andere vensters die maar één keer bestaan, openen waar je ze hebt achtergelaten. De orders en de details van een voertuig openen onder het venster ervan en kunnen tegelijk open zijn. Als dit uit staat, openen alle vensters op hun gebruikelijke plaats en worden de onthouden plaatsen vergeten
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Wat vensters voor voertuigaankoop vertellen: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :De kaart, de gereedschappen, de lijsten en alle andere vensters die maar één keer bestaan, openen waar je ze hebt achtergelaten. De voertuiglijsten openen ook zo breed en hoog als je ze hebt achtergelaten. De orders en de details van een voertuig openen onder het venster ervan en kunnen tegelijk open zijn. Als dit uit staat, openen alle vensters op hun gebruikelijke plaats en in hun gebruikelijke grootte en wordt vergeten wat je hebt veranderd
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Wat vensters voor het kopen en vervangen van voertuigen vertellen: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basis toont wat het spel zelf over een voertuig weet. Normaal toont ook de korte gegevens die een grafische set toevoegt, zoals de fabrikant. Volledig toont ook de lange teksten ervan.
 STR_PURCHASE_VIEW_BASIC                                         :Basis
 STR_PURCHASE_VIEW_NORMAL                                        :Normaal
@@ -181,9 +181,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Ongedaan gemaak
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Niets meer om ongedaan te maken. Wat gesloopt is, komt niet terug.
 STR_LOADING_SCREEN                                              :Laden ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}De weg onder de grond is hier van een ander type
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}De wegtunnel is niet geplakt...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Het spoor onder de grond is hier van een ander type
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Past hier niet: {COMMA} van {COMMA} delen
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}De tunnel is niet geplakt...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... de hellingen voor de uiteinden liggen niet op dezelfde hoogten als in de kopie
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... dit type weg is niet beschikbaar voor tunnels
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... dit type spoor is niet beschikbaar
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}De tunnel onder dit land gaat ook weg, met het station of het depot erin. Weet je het zeker?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Het spel opnemen om fouten te vinden: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Slaat het spel op en noteert daarna elke stap van alle spelers, zodat een fout kan worden gevonden door hetzelfde spel opnieuw te spelen. Op elk moment in te schakelen; in een netwerkspel het best bij de host. Het kost geen merkbare snelheid, alleen even tijd om op te slaan aan het begin. De laatste twee opnamen worden bewaard en SEND-LOG pakt ze in. Chat, wachtwoorden en adressen staan er niet in
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Gematigd

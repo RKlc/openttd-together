@@ -128,8 +128,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Rientra 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Finestre chiare con angoli arrotondati
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Sfondi chiari, linee sottili e lettere scure. Disattivare per l'aspetto tradizionale
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Apri le finestre dove sono state lasciate: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :La mappa, gli strumenti, gli elenchi e tutte le altre finestre che esistono una sola volta si aprono dove le hai lasciate. Gli ordini e i dettagli di un veicolo si aprono sotto la sua finestra e possono essere aperti insieme. Se disattivato, tutte le finestre si aprono nelle posizioni abituali e quelle memorizzate vengono dimenticate
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Cosa dicono le finestre di acquisto dei veicoli: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :La mappa, gli strumenti, gli elenchi e tutte le altre finestre che esistono una sola volta si aprono dove le hai lasciate. Anche gli elenchi dei veicoli si aprono con la larghezza e l'altezza che hai lasciato. Gli ordini e i dettagli di un veicolo si aprono sotto la sua finestra e possono essere aperti insieme. Se disattivato, tutte le finestre si aprono nelle posizioni e nelle dimensioni abituali e ciò che hai cambiato viene dimenticato
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Cosa dicono le finestre di acquisto e sostituzione dei veicoli: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Base mostra ciò che il gioco stesso sa di un veicolo. Normale mostra anche i brevi dati aggiunti da un set grafico, come il produttore. Completo mostra anche i suoi testi lunghi.
 STR_PURCHASE_VIEW_BASIC                                         :Base
 STR_PURCHASE_VIEW_NORMAL                                        :Normale
@@ -181,9 +181,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Annullato: {NUM
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Niente più da annullare. Ciò che è stato demolito non torna.
 STR_LOADING_SCREEN                                              :Caricamento ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Qui la strada sotterranea è di un altro tipo
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}La galleria stradale non è stata incollata...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Qui il binario sotterraneo è di un altro tipo
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Pezzi che non entrano qui: {COMMA} su {COMMA}
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}La galleria non è stata incollata...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... i pendii per le sue estremità non sono alle stesse altezze della copia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... questo tipo di strada non è disponibile per le gallerie
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... questo tipo di binario non è disponibile
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Anche la galleria sotto questo terreno scompare, con la stazione o il deposito al suo interno. Sei sicuro?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Registra la partita per trovare errori: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salva la partita e poi annota ogni mossa di tutti i giocatori, così un errore si può trovare rigiocando la stessa partita. Attivalo quando vuoi; in una partita in rete meglio sull'host. Non rallenta in modo percepibile, serve solo un momento per salvare all'inizio. Si conservano le ultime due registrazioni e SEND-LOG le impacchetta. Chat, password e indirizzi non vi sono contenuti
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperato

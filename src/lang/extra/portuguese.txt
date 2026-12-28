@@ -128,8 +128,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Entrar n
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Janelas claras com cantos arredondados
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fundos claros, linhas finas e letras escuras. Desligar para o aspeto tradicional
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Abrir as janelas onde foram deixadas: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :O mapa, as ferramentas, as listas e todas as outras janelas que existem apenas uma vez abrem onde as deixou. As ordens e os detalhes de um veículo abrem por baixo da sua janela e podem estar abertos ao mesmo tempo. Se desligado, todas as janelas abrem nos lugares habituais e os lugares memorizados são esquecidos
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :O que dizem as janelas de compra de veículos: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :O mapa, as ferramentas, as listas e todas as outras janelas que existem apenas uma vez abrem onde as deixou. As listas de veículos também abrem com a largura e a altura com que as deixou. As ordens e os detalhes de um veículo abrem por baixo da sua janela e podem estar abertos ao mesmo tempo. Se desligado, todas as janelas abrem nos lugares e tamanhos habituais, e o que mudou é esquecido
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :O que dizem as janelas de compra e substituição de veículos: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Básico mostra o que o próprio jogo sabe sobre um veículo. Normal mostra também os dados curtos que um conjunto gráfico acrescenta, como o fabricante. Completo mostra também os seus textos longos.
 STR_PURCHASE_VIEW_BASIC                                         :Básico
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -181,9 +181,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Anulado: {NUM} 
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nada mais para anular. O que foi demolido não volta.
 STR_LOADING_SCREEN                                              :A carregar ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A estrada subterrânea aqui é de outro tipo
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}O túnel rodoviário não foi colado...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}O carril subterrâneo aqui é de outro tipo
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Peças que não cabem aqui: {COMMA} de {COMMA}
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}O túnel não foi colado...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... as encostas para as suas extremidades não estão às mesmas alturas que na cópia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... este tipo de estrada não está disponível para túneis
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... este tipo de carril não está disponível
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}O túnel debaixo deste terreno também desaparece, com a estação ou o depósito que tem dentro. Tem a certeza?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Gravar o jogo para encontrar falhas: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Guarda o jogo e depois regista cada passo de todos os jogadores, para que uma falha possa ser encontrada jogando o mesmo jogo outra vez. Pode ligar-se em qualquer altura; num jogo em rede, de preferência no anfitrião. Não afeta a velocidade de forma percetível, apenas há um momento para guardar no início. As duas últimas gravações são mantidas, e o SEND-LOG empacota-as. Conversas, palavras-passe e endereços não constam delas
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperado

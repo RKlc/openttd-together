@@ -126,8 +126,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Újracsa
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Világos ablakok lekerekített sarkokkal
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Világos háttér, vékony vonalak és sötét betűk. Kapcsold ki a hagyományos megjelenéshez
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Ablakok megnyitása ott, ahol legutóbb voltak: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :A térkép, az eszközök, a listák és minden más ablak, amelyből csak egy van, ott nyílik meg, ahol hagytad. Egy jármű utasításai és adatai az ablaka alatt nyílnak meg, és egyszerre is nyitva lehetnek. Kikapcsolva minden ablak a szokásos helyén nyílik meg, és a megjegyzett helyek törlődnek
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mit írnak a járművásárlás ablakai: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :A térkép, az eszközök, a listák és minden más ablak, amelyből csak egy van, ott nyílik meg, ahol hagytad. A járműlisták olyan szélesen és magasan is nyílnak meg, ahogyan hagytad őket. Egy jármű utasításai és adatai az ablaka alatt nyílnak meg, és egyszerre is nyitva lehetnek. Kikapcsolva minden ablak a szokásos helyén és a szokásos méretében nyílik meg, és amit megváltoztattál, az törlődik
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mit írnak a járművásárlás és a járműcsere ablakai: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Az Alap azt mutatja, amit maga a játék tud egy járműről. A Normál mutatja a grafikai készlet által hozzáadott rövid adatokat is, például a gyártót. A Teljes a hosszú szövegeit is mutatja.
 STR_PURCHASE_VIEW_BASIC                                         :Alap
 STR_PURCHASE_VIEW_NORMAL                                        :Normál
@@ -179,9 +179,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Visszavonva: {N
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nincs több visszavonható. Amit leromboltak, nem tér vissza.
 STR_LOADING_SCREEN                                              :Betöltés ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A föld alatti út itt más típusú
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}A közúti alagút nem lett beillesztve...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}A föld alatti vágány itt más típusú
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nem fér el itt: {COMMA} / {COMMA} elem
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Az alagút nem lett beillesztve...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... a végeihez szükséges lejtők nincsenek ugyanolyan magasan, mint a másolatban
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ez az úttípus nem érhető el alagutakhoz
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ez a síntípus nem érhető el
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}A föld alatti alagút is eltűnik, a benne lévő állomással vagy járműteleppel együtt. Biztos vagy benne?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Játék rögzítése a hibakereséshez: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Elmenti a játékot, majd feljegyzi az összes játékos minden lépését, hogy a hibát ugyanannak a játéknak az újrajátszásával meg lehessen találni. Bármikor bekapcsolható; hálózati játékban a legjobb a gazdánál. Nem lassítja észrevehetően a játékot, csak az elején kell egy pillanat a mentéshez. Az utolsó két felvétel megmarad, és a SEND-LOG becsomagolja őket. A csevegés, a jelszavak és a címek nincsenek bennük
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mérsékelt égövi

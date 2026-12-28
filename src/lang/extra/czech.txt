@@ -2021,8 +2021,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Znovu se
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Světlá okna se zaoblenými rohy
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Světlé pozadí, tenké čáry a tmavé písmo. Vypnutím se vrátí původní vzhled
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otevírat okna tam, kde zůstala: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, nástroje, seznamy a všechna ostatní okna, která existují jen jednou, se otevřou tam, kde jste je nechali. Příkazy a detaily vozidla se otevřou pod jeho oknem a mohou být otevřené zároveň. Po vypnutí se všechna okna otevírají na svých obvyklých místech a zapamatovaná místa se zapomenou
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Co říkají okna pro nákup vozidel: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, nástroje, seznamy a všechna ostatní okna, která existují jen jednou, se otevřou tam, kde jste je nechali. Seznamy vozidel se otevřou i tak široké a vysoké, jak jste je nechali. Příkazy a detaily vozidla se otevřou pod jeho oknem a mohou být otevřené zároveň. Po vypnutí se všechna okna otevírají na svých obvyklých místech a v obvyklé velikosti a vše, co jste změnili, se zapomene
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Co říkají okna pro nákup a výměnu vozidel: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Základní ukazuje, co o vozidle ví sama hra. Normální ukazuje i krátké údaje, které přidává grafická sada, například výrobce. Úplné ukazuje i její dlouhé texty.
 STR_PURCHASE_VIEW_BASIC                                         :Základní
 STR_PURCHASE_VIEW_NORMAL                                        :Normální
@@ -2074,9 +2074,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Vráceno: {NUM}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Už není co vrátit. Co bylo zbořeno, se nevrátí.
 STR_LOADING_SCREEN                                              :Načítání ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Silnice pod zemí je tu jiného typu
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Silniční tunel nebyl vložen...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Koleje pod zemí jsou tu jiného typu
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nevejde se sem: {COMMA} z {COMMA} dílů
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel nebyl vložen...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... svahy pro jeho konce neleží ve stejných výškách jako v kopii
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tento typ silnice není pro tunely dostupný
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... tento typ kolejí není dostupný
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunel pod tímto pozemkem zmizí také, i se stanicí nebo depem, které v něm jsou. Jsi si jist?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Zaznamenávat hru pro hledání chyb: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Uloží hru a pak zapisuje každý krok všech hráčů, aby šlo chybu najít přehráním stejné hry. Zapnout lze kdykoli; v síťové hře nejlépe u hostitele. Znatelně nezpomaluje, jen na začátku chvíli trvá uložení. Poslední dva záznamy se uchovávají a SEND-LOG je zabalí. Chat, hesla ani adresy v nich nejsou
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mírné pásmo

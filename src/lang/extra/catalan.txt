@@ -128,8 +128,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Torna't 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Finestres clares amb cantonades arrodonides
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Fons clars, línies fines i lletres fosques. Desactiva-ho per a l'aspecte tradicional
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Obre les finestres on es van deixar: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :El mapa, les eines, les llistes i totes les altres finestres que només existeixen una vegada s'obren on les vau deixar. Les ordres i els detalls d'un vehicle s'obren a sota de la seva finestra i poden estar oberts alhora. Si es desactiva, totes les finestres s'obren al lloc habitual i s'obliden els llocs recordats
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Què diuen les finestres de compra de vehicles: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :El mapa, les eines, les llistes i totes les altres finestres que només existeixen una vegada s'obren on les vau deixar. Les llistes de vehicles també s'obren amb l'amplada i l'alçada amb què les vau deixar. Les ordres i els detalls d'un vehicle s'obren a sota de la seva finestra i poden estar oberts alhora. Si es desactiva, totes les finestres s'obren al lloc i amb la mida habituals, i s'oblida el que heu canviat
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Què diuen les finestres de compra i substitució de vehicles: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Bàsic mostra allò que el joc mateix sap d'un vehicle. Normal mostra també les dades breus que afegeix un conjunt gràfic, com ara el fabricant. Complet mostra també els seus textos llargs.
 STR_PURCHASE_VIEW_BASIC                                         :Bàsic
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
@@ -181,9 +181,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Desfet: {NUM} {
 STR_BLUEPRINT_UNDONE_NOTHING                                    :No queda res per desfer. El que s'ha enderrocat no torna.
 STR_LOADING_SCREEN                                              :Carregant ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterrània aquí és d'un altre tipus
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}No s'ha enganxat el túnel de carretera...
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La via subterrània aquí és d'un altre tipus
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}No hi caben: {COMMA} de {COMMA} peces
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}No s'ha enganxat el túnel...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... els pendents per als seus extrems no són a les mateixes alçades que a la còpia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... aquest tipus de carretera no està disponible per a túnels
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... aquest tipus de via no està disponible
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}El túnel que hi ha sota aquest terreny també desapareix, amb l'estació o la cotxera que conté. N'esteu segur?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Enregistra la partida per trobar errors: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Desa la partida i després anota cada pas de tots els jugadors, perquè es pugui trobar un error tornant a jugar la mateixa partida. Activeu-ho quan vulgueu; en una partida en xarxa, millor a l'amfitrió. No treu velocitat apreciable, només un moment per desar al principi. Es conserven els dos últims enregistraments i SEND-LOG els empaqueta. No inclouen el xat, les contrasenyes ni les adreces
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat

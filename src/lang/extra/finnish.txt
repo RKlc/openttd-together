@@ -125,8 +125,8 @@ STR_INTRO_TOOLTIP_CONTINUE_GUEST                                :{BLACK}Liity uu
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Vaaleat ikkunat pyöristetyin kulmin
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Vaalea tausta, ohuet viivat ja tummat kirjaimet. Poista käytöstä, jos haluat perinteisen ulkoasun
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Avaa ikkunat sinne, mihin ne jätettiin: {STRING}
-STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartta, työkalut, luettelot ja kaikki muut ikkunat, joita on vain yksi, avautuvat sinne, mihin jätit ne. Kulkuneuvon käskyt ja yksityiskohdat avautuvat sen ikkunan alle, ja ne voivat olla auki yhtä aikaa. Kun asetus on pois päältä, kaikki ikkunat avautuvat tavallisille paikoilleen ja muistetut paikat unohdetaan
-STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mitä ajoneuvojen ostoikkunat kertovat: {STRING}
+STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Kartta, työkalut, luettelot ja kaikki muut ikkunat, joita on vain yksi, avautuvat sinne, mihin jätit ne. Kulkuneuvoluettelot avautuvat myös sen levyisinä ja korkuisina kuin jätit ne. Kulkuneuvon käskyt ja yksityiskohdat avautuvat sen ikkunan alle, ja ne voivat olla auki yhtä aikaa. Kun asetus on pois päältä, kaikki ikkunat avautuvat tavallisille paikoilleen ja tavallisen kokoisina, ja muutokset unohdetaan
+STR_CONFIG_SETTING_PURCHASE_VIEW                                :Mitä ajoneuvojen osto- ja korvausikkunat kertovat: {STRING}
 STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Perustaso näyttää, mitä peli itse tietää ajoneuvosta. Tavallinen näyttää myös grafiikkapaketin lisäämät lyhyet tiedot, kuten valmistajan. Kaikki näyttää myös sen pitkät tekstit.
 STR_PURCHASE_VIEW_BASIC                                         :Perustaso
 STR_PURCHASE_VIEW_NORMAL                                        :Tavallinen
@@ -178,9 +178,13 @@ STR_BLUEPRINT_UNDONE_SEVERAL                                    :Kumottu: {NUM} 
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Ei enää kumottavaa. Purettu ei palaa.
 STR_LOADING_SCREEN                                              :Ladataan ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maanalainen tie on tässä toista tyyppiä
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tietunnelia ei liitetty…
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maanalainen rata on tässä toista tyyppiä
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ei mahdu tähän: {COMMA} / {COMMA} osaa
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelia ei liitetty…
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sen päiden rinteet eivät ole samoilla korkeuksilla kuin kopiossa
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tätä tietyyppiä ei ole saatavilla tunneleihin
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... tätä ratatyyppiä ei ole saatavilla
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Myös tämän maan alla oleva tunneli häviää, ja sen mukana siinä oleva asema tai varikko. Oletko varma?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Tallenna pelin kulku vikojen etsintään: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Tallentaa pelin ja kirjaa sitten ylös kaikkien pelaajien jokaisen siirron, jotta vika löytyy pelaamalla sama peli uudelleen. Voit ottaa käyttöön milloin vain; verkkopelissä mieluiten isännällä. Se ei hidasta peliä huomattavasti, vain alussa kuluu hetki tallentamiseen. Kaksi viimeisintä tallennetta säilytetään, ja SEND-LOG pakkaa ne. Keskustelut, salasanat ja osoitteet eivät ole niissä mukana
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Lauhkea
