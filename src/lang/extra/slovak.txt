@@ -1886,6 +1886,7 @@ STR_PASSENGER_JOURNEY_TIE                                       :Podobné časy 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetlé okná so zaoblenými rohmi
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlé pozadie, tenké čiary a tmavé písmo. Vypnutím sa vráti pôvodný vzhľad
 STR_BLUEPRINT_TOOLTIP_UNDO                                      :{BLACK}Vráti, čo ste postavili naposledy, ručne aj vložením, za bežné ceny za odstránenie. Čo bolo zbúrané, sa nevráti. Úkony sa po hodine a pri novom spustení hry zabudnú
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Zbúra sa aj tunel pod týmto územím a s ním stanica alebo depo, ktoré je v ňom. Naozaj chcete pokračovať?
 STR_BLUEPRINT_PASTE_ERROR                                       :{RED}{STRING}
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}{COMMA} z {COMMA} diel{P 1 u ov ov} tu nejde postaviť
 STR_BLUEPRINT_UNDO_LIST_TRAM                                    :{COMMA} električkov{P á é ých} tra{P ť te tí}
@@ -1894,10 +1895,12 @@ STR_BLUEPRINT_UNDO_LIST_TRAM_STOP                               :{COMMA} elektri
 STR_BLUEPRINT_UNDONE                                            :Vrátené späť: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Vrátené späť: {NUM} krok{P "" y ov}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Už nie je čo vrátiť. Čo bolo zbúrané, sa nevráti.
-STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Cestný tunel sa nevložil...
+STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel sa nevložil...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... svahy pre jeho konce neležia v rovnakých výškach ako v kópii
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tento typ cesty nie je pre tunely dostupný
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Cesta pod zemou je tu iného typu
+STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... tento typ koľaje nie je dostupný
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Koľaj pod zemou je tu iného typu
 STR_CONFIG_SETTING_RECORD_GAME                                  :Nahrávať hru na hľadanie chýb: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Uloží hru a potom zapisuje každý krok všetkých hráčov, aby sa chyba dala nájsť prehratím tej istej hry. Dá sa zapnúť kedykoľvek, v sieťovej hre najlepšie u hostiteľa. Rýchlosť hry sa citeľne nezmení, len na začiatku chvíľu trvá uloženie. Uchovajú sa posledné dve nahrávky a SEND-LOG ich zabalí. Chat, heslá ani adresy v nich nie sú
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otvárať okná tam, kde zostali: {STRING}

@@ -45,6 +45,7 @@
 #include "terraform_cmd.h"
 #include "underground_rail.h"
 #include "underground_road.h"
+#include "whole_tunnel.h"
 #include "tunnelbridge_cmd.h"
 #include "dropdown_common_type.h"
 #include "dropdown_func.h"
@@ -303,8 +304,10 @@ bool GUIPlaceProcDragXY(ViewportDragDropSelectionProcess proc, TileIndex start_t
 			_demolish_area_command = CommandContainer<Commands::ClearArea>(STR_ERROR_CAN_T_CLEAR_THIS_AREA, end_tile,
 					CmdPayload<Commands::ClearArea>::Make(start_tile, _ctrl_pressed), CommandCallback::PlaySound_EXPLOSION);
 
-			if (!_shift_pressed && IsQueryConfirmImportantStructureInArea(start_tile, end_tile, _ctrl_pressed)) {
-				ShowQuery(GetEncodedString(STR_QUERY_CLEAR_AREA_CAPTION), GetEncodedString(STR_CLEAR_AREA_CONFIRMATION_TEXT), nullptr, DemolishAreaConfirmationCallback);
+			/* A station or a depot below the ground is not seen here, so the question comes whatever the setting says. */
+			const bool hidden = start_tile != end_tile && std::ranges::any_of(FindTunnelsWithAllMouthsIn(end_tile, start_tile, _ctrl_pressed, _local_company), &WholeTunnel::has_facility);
+			if (!_shift_pressed && (hidden || IsQueryConfirmImportantStructureInArea(start_tile, end_tile, _ctrl_pressed))) {
+				ShowQuery(GetEncodedString(STR_QUERY_CLEAR_AREA_CAPTION), GetEncodedString(hidden ? STR_CLEAR_TUNNEL_CONFIRMATION_TEXT : STR_CLEAR_AREA_CONFIRMATION_TEXT), nullptr, DemolishAreaConfirmationCallback);
 			} else {
 				DemolishAreaConfirmationCallback(nullptr, true);
 			}
@@ -595,6 +598,7 @@ Window *ShowTerraformToolbar(Window *link)
 		link->left = w->left + (_current_text_dir == TD_RTL ? w->width : -link->width);
 		link->top  = w->top;
 		link->SetDirty();
+		link->KeepUndergroundViewInSight();
 	}
 
 	return w;

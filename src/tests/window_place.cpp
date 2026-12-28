@@ -16,6 +16,8 @@
 #include "../window_gui.h"
 #include "../window_place.h"
 
+#include <array>
+
 #include "../safeguards.h"
 
 static constexpr Rect SCREEN{0, 0, 1919, 1079};
@@ -229,4 +231,48 @@ TEST_CASE("Window places - the place is written down and read again")
 	CHECK_FALSE(after.pref_placed);
 	CHECK(after.pref_zoom == WindowDescPreferences::NO_ZOOM);
 	CHECK(after.pref_width == 700); // The size has a button of its own.
+}
+
+TEST_CASE("Window places - a tool stands beside the bar that has to stay in sight")
+{
+	const Dimension size{400, 40};
+	const Rect bar{1520, 50, 1719, 89};
+	/* It would lie on the bar, so it goes before it, and in a language from right to left after it. */
+	CHECK(MoveClearOf(bar, {1320, 50}, size, {}, FREE_AREA, false) == Point{1120, 50});
+	CHECK(MoveClearOf(bar, {1520, 50}, {190, 40}, {}, FREE_AREA, true) == Point{1720, 50});
+	/* It does not touch the bar, so it stays. */
+	CHECK(MoveClearOf(bar, {1120, 50}, size, {}, FREE_AREA, false) == Point{1120, 50});
+	CHECK(MoveClearOf(bar, {1320, 90}, size, {}, FREE_AREA, false) == Point{1320, 90});
+	/* The other bars in the row stay in sight as well. */
+	const Rect first{1120, 50, 1519, 89}, second{800, 50, 1119, 89};
+	CHECK(MoveClearOf(bar, {1320, 50}, size, std::array{first}, FREE_AREA, false) == Point{720, 50});
+	CHECK(MoveClearOf(bar, {1320, 50}, size, std::array{second, first}, FREE_AREA, false) == Point{400, 50});
+	/* No room before the bar: after it. No room there either: below it, and at the lower edge of the screen above it. */
+	const Rect at_left{100, 300, 299, 339}, wide{100, 300, 1819, 339}, low{100, 1010, 1819, 1049};
+	CHECK(MoveClearOf(at_left, {50, 290}, size, {}, FREE_AREA, false) == Point{300, 300});
+	CHECK(MoveClearOf(wide, {50, 290}, size, {}, FREE_AREA, false) == Point{50, 340});
+	CHECK(MoveClearOf(low, {50, 1000}, size, {}, FREE_AREA, false) == Point{50, 970});
+	/* What is higher than the bar stays on the screen. */
+	CHECK(MoveClearOf({1520, 1010, 1719, 1049}, {1400, 900}, {300, 200}, {}, FREE_AREA, false) == Point{1220, 850});
+	/* Whatever its size: if there is room at all, the bar is seen. */
+	for (int width : {30, 400, 1000, 1800}) {
+		for (int height : {30, 200, 600}) {
+			for (const Rect &r : {bar, first, at_left, low, Rect{900, 400, 1099, 439}}) {
+				for (bool rtl : {false, true}) {
+					const Dimension window(width, height);
+					const Point place = MoveClearOf(r, {r.left, r.top}, window, {}, FREE_AREA, rtl);
+					CHECK_FALSE(Touch(Covered(place, window), r));
+				}
+			}
+		}
+	}
+}
+
+TEST_CASE("Window places - the bars with tools, and what opens below them, make room")
+{
+	for (WindowClass cls : {WindowClass::BuildToolbar, WindowClass::ScenarioGenerateLandscape, WindowClass::BlueprintToolbar, WindowClass::BlueprintUndoToolbar, WindowClass::BuildStation, WindowClass::BuildDepot, WindowClass::BuildSignal}) {
+		CHECK(IsToolWindow(cls));
+		CHECK(IsSingleWindow(cls));
+	}
+	for (WindowClass cls : {WindowClass::UndergroundView, WindowClass::MainToolbar, WindowClass::VehicleView, WindowClass::TrainList, WindowClass::SmallMap, WindowClass::ErrorMessage}) CHECK_FALSE(IsToolWindow(cls));
 }

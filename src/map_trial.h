@@ -18,8 +18,10 @@
 
 /**
  * A command that does many things can test each of them only in the world as it is. But a track is to be laid on land that an earlier part has levelled,
- * and a signal belongs on a track that is not there yet. While a trial lives, each part that can be done changes the map, and nothing but the map: no
- * station, vehicle or window hears of it, nothing is drawn, and nobody pays. At the end every tile is as it was.
+ * and a signal belongs on a track that is not there yet. While a trial lives, each part that can be done changes the map, the records of what lies below
+ * the ground, the airport of a station that is cleared and the limits of the company, and nothing else: no other station, no vehicle and no window hears
+ * of it, nothing is drawn, and nobody pays. At the end everything is as it was, the last change taken back first. So whatever else changes these for a
+ * test has to end in the same order. And whatever is looked up in a record during a test may be gone from the map: look at the tile first.
  *
  * A command takes part by #Later, in its test and only there. What it leaves there is done as soon as the part that it belongs to has succeeded.
  */
@@ -40,6 +42,7 @@ public:
 
 	void StartPart() { this->waiting.clear(); }
 	void FinishPart();
+	void HandOver();
 
 	void Keep(TileIndex tile);
 	void ClearTile(TileIndex tile);

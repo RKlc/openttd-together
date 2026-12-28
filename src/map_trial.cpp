@@ -64,6 +64,20 @@ void MapTrial::FinishPart()
 	for (const Change &change : changes) change(*this);
 }
 
+/** This trial has gone well: what it has changed stays until the trial around it ends. Without one around it, everything is taken back as always. */
+void MapTrial::HandOver()
+{
+	if (this->outer == nullptr) return;
+	this->outer->kept.insert(this->outer->kept.end(), this->kept.begin(), this->kept.end());
+	std::ranges::move(this->others, std::back_inserter(this->outer->others));
+	this->kept.clear();
+	this->others.clear();
+	if (const Company *c = Company::GetIfValid(this->company); c != nullptr) {
+		this->terraform_limit = c->terraform_limit;
+		this->clear_limit = c->clear_limit;
+	}
+}
+
 /**
  * Remember a tile. This has to come before each change of it.
  * @param tile The tile that is about to be changed.
@@ -84,7 +98,7 @@ void MapTrial::Bare(TileIndex tile)
 void MapTrial::LeaveWater(TileIndex tile)
 {
 	const WaterClass wc = HasTileWaterClass(tile) ? GetWaterClass(tile) : WaterClass::Invalid;
-	const Owner owner = GetTileOwner(tile);
+	const Owner owner = IsTileType(tile, TileType::Industry) ? OWNER_WATER : GetTileOwner(tile);
 	this->Bare(tile);
 	if (!IsTileFlat(tile)) return;
 	switch (wc) {
@@ -155,6 +169,17 @@ void MapTrial::ClearTile(TileIndex tile)
 			}
 			const StationID station = GetStationIndex(tile);
 			const Rect &rect = BaseStation::GetByTile(tile)->rect;
+			if (type == StationType::Airport) {
+				/* What a later part adds to the station looks for a tile of its airport. */
+				Airport &airport = Station::Get(station)->airport;
+				this->TakeBack([station, area = static_cast<TileArea>(airport)] {
+					Station *st = Station::Get(station);
+					static_cast<TileArea &>(st->airport) = area;
+					st->facilities.Set(StationFacility::Airport);
+				});
+				airport.Clear();
+				Station::Get(station)->facilities.Reset(StationFacility::Airport);
+			}
 			for (TileIndex t : TileArea(TileXY(rect.left, rect.top), TileXY(rect.right, rect.bottom))) {
 				if (IsTileType(t, TileType::Station) && GetStationIndex(t) == station && GetStationType(t) == type) this->LeaveWater(t);
 			}

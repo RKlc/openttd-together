@@ -1130,6 +1130,7 @@ CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, Ro
 		if (!ValParamRoadType(piece.roadtype) || RoadTypeIsTram(piece.roadtype)) return CommandCost(STR_BLUEPRINT_ERROR_ROAD_TYPE);
 	}
 	CommandCost total(ExpensesType::Construction);
+	bool built = false;
 
 	for (const auto &mouth : plan.mouths) {
 		if (!ValParamRoadType(mouth.roadtype) || RoadTypeIsTram(mouth.roadtype)) return CommandCost(STR_BLUEPRINT_ERROR_ROAD_TYPE);
@@ -1145,20 +1146,15 @@ CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, Ro
 		auto ret = OpenRoadMouth(DoCommandFlags{flags}.Set(DoCommandFlag::Auto), mouth.tile, mouth.roadtype, mouth.lead_road);
 		if (ret.Failed()) return ret;
 		total.AddCost(ret.GetCost());
+		built = true;
 		if (trial != nullptr) trial->AddMouth(mouth);
 	}
 
 	/* The ramps first: their corners cannot be moved any more when the road lies there. */
-	std::map<int16_t, std::map<TileIndex, int16_t>> cuts;
+	UndergroundCuts cuts;
 	for (const auto &piece : plan.pieces) {
-		const bool ramp = piece.uphill != DiagDirection::Invalid;
-		if ((!ramp && !piece.cut_above) || _buried_roads.contains({piece.level, piece.tile})) continue;
-		const Slope slope = ramp ? InclinedSlope(piece.uphill) : SLOPE_FLAT;
-		auto &corners = cuts[piece.level + (piece.cut_above ? 1 : 0)];
-		corners[piece.tile] = piece.level + ((slope & SLOPE_N) != 0);
-		corners[TileAddXY(piece.tile, 1, 0)] = piece.level + ((slope & SLOPE_W) != 0);
-		corners[TileAddXY(piece.tile, 0, 1)] = piece.level + ((slope & SLOPE_E) != 0);
-		corners[TileAddXY(piece.tile, 1, 1)] = piece.level + ((slope & SLOPE_S) != 0);
+		if ((piece.uphill == DiagDirection::Invalid && !piece.cut_above) || _buried_roads.contains({piece.level, piece.tile})) continue;
+		AddUndergroundCut(cuts, piece.tile, piece.level, piece.uphill, piece.cut_above);
 	}
 	size_t moved = 0;
 	for (const auto &[level, corners] : cuts) {
@@ -1171,7 +1167,7 @@ CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, Ro
 			if (trial != nullptr) {
 				trial->SetCorner(level, change.tile, change.after);
 			} else {
-				RecordBlueprintUndoUndergroundCorner(change.tile, level, change.before, change.after);
+				RecordBlueprintUndoUndergroundCorner(change.tile, level, change.before, change.after, false);
 			}
 		}
 	}
@@ -1202,9 +1198,10 @@ CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, Ro
 			return ret;
 		}
 		total.AddCost(ret.GetCost());
+		built = true;
 		if (trial != nullptr) trial->AddPiece(piece);
 	}
-	return total;
+	return built ? total : CommandCost(STR_ERROR_ALREADY_BUILT);
 }
 
 /** Forget the stop record of a buried tile; the road underneath stays. */

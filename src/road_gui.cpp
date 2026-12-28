@@ -1412,9 +1412,10 @@ Window *ShowBuildRoadToolbar(RoadType roadtype)
 	}
 
 	_cur_roadtype = roadtype;
+	const bool linked = ReleaseUndergroundView();
 	CloseWindowByClass(WindowClass::BuildToolbar);
 	Window *w = AllocateWindowDescFront<BuildRoadToolbarWindow>(RoadTypeIsRoad(_cur_roadtype) ? _build_road_desc : _build_tramway_desc, TransportType::Road);
-	ShowUndergroundView(false);
+	ShowUndergroundView(false, linked);
 	return w;
 }
 

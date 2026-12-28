@@ -9,8 +9,7 @@ click 16 30
 press "Build road section using the Autoroad"
 drag 7 30 16 30
 press "Surface"
-# From one side up to the tile before the mouth, from the other side onto the mouth itself
-press "Build road section using the Autoroad"
+# From one side up to the tile before the mouth, from the other side onto the mouth itself. The tool is still in the hand
 drag 3 30 6 30
 drag 21 30 16 30
 look joined

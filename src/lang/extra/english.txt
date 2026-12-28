@@ -2258,6 +2258,7 @@ STR_GAME_SAVELOAD_ERROR_HELI_OILRIG_BUG                         :Savegame has a 
 # Clear area query
 STR_QUERY_CLEAR_AREA_CAPTION                                    :{WHITE}Clear area
 STR_CLEAR_AREA_CONFIRMATION_TEXT                                :{YELLOW}You are about to destroy an important structure. Are you sure?
+STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}The tunnel below this land goes too, with the station or depot in it. Are you sure?
 
 STR_ERROR_BUILDING_NOT_ALLOWED_IN_THIS_TOWN_ZONE                :{WHITE}... not allowed in this town zone.
 STR_ERROR_BUILDING_NOT_ALLOWED_ABOVE_SNOW_LINE                  :{WHITE}... not allowed above the snow line.
@@ -3375,9 +3376,11 @@ STR_ERROR_UNDERGROUND_COVER :The tunnel would break through the surface
 STR_ERROR_UNDERGROUND_NO_CROSSING :Rail and road cannot cross each other underground
 STR_ERROR_UNDERGROUND_NO_CLEARANCE :The level above has been dug down into this level, leaving no room for track here
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE :{WHITE}The road below the ground is of another type here
-STR_BLUEPRINT_ERROR_TUNNEL :{WHITE}The road tunnel was not pasted...
+STR_BLUEPRINT_ERROR_TUNNEL :{WHITE}The tunnel was not pasted...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS :{WHITE}... the slopes for its ends do not lie at the same heights as in the copy
 STR_BLUEPRINT_ERROR_ROAD_TYPE :{WHITE}... this type of road is not available for tunnels
+STR_BLUEPRINT_ERROR_RAIL_TYPE :{WHITE}... this type of track is not available
+STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE :{WHITE}The track below the ground is of another type here
 STR_ERROR_UNDERGROUND_NO_ROAD_STOP :There is no underground road stop here
 STR_ERROR_UNDERGROUND_NO_ROAD_HERE :Lay buried road here first, then place the stop
 STR_RAIL_SLICE_INPUT :Height…

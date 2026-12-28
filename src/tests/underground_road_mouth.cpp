@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
-/** @file underground_road_mouth.cpp Tests for the mouths of roads below the ground, for the roads that lead to them, and for copies of the whole. */
+/** @file underground_road_mouth.cpp Tests for the mouths of roads below the ground, for the roads that lead to them, and for whole tunnels of roads and railways: their copies, and the bulldozer. */
 
 #include "../stdafx.h"
 
@@ -16,11 +16,15 @@
 #include "../landscape_cmd.h"
 #include "../map_func.h"
 #include "../network/network.h"
+#include "../newgrf_newsignals.h"
 #include "../newgrf_object.h"
 #include "../window_type.h"
 #include "../object.h"
 #include "../object_base.h"
+#include "../openttd.h"
 #include "../rail.h"
+#include "../rail_cmd.h"
+#include "../rail_map.h"
 #include "../road.h"
 #include "../road_cmd.h"
 #include "../road_map.h"
@@ -36,10 +40,13 @@
 #include "../scope.h"
 #include "../terraform_cmd.h"
 #include "../town.h"
+#include "../waypoint_base.h"
 #include "../tunnelbridge_cmd.h"
 #include "../underground_rail.h"
+#include "../underground_reservation.h"
 #include "../underground_road.h"
 #include "../underground_road_cmd.h"
+#include "../whole_tunnel.h"
 
 #include "../table/strings.h"
 
@@ -379,9 +386,11 @@ TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile 
 	for (uint n : {0u, LENGTH - 1}) CHECK(_buried_roads.at({0, At(first, Axis::X, n)}).bits == ROAD_X.base());
 }
 
-/** Everything that belongs to roads below the ground, to compare it. */
+/** Everything that belongs to roads and railways below the ground, to compare it. */
 struct BelowGround {
 	std::map<TileIndex, uint8_t> mouths = _unfinished_road_portals;
+	std::map<TileIndex, uint32_t> rail_mouths = _unfinished_portals;
+	std::map<std::pair<int, TileIndex>, std::array<int, 9>> rails;
 	std::map<std::pair<int, TileIndex>, int16_t> corners = _underground_corners;
 	std::map<std::pair<int, TileIndex>, std::array<int, 7>> roads;
 	std::vector<uint8_t> surface;
@@ -391,8 +400,12 @@ struct BelowGround {
 		for (const auto &[key, road] : _buried_roads) {
 			this->roads[key] = {road.bits, road.owner, road.roadtype, to_underlying(road.uphill), road.stop_kind, road.one_way.base(), road.IsDepot()};
 		}
+		for (const auto &[key, rail] : _buried_tracks) {
+			this->rails[key] = {rail.bits, rail.owner, int(rail.label), to_underlying(rail.uphill), rail.signals, rail.one_way, rail.semaphore, rail.facility != UINT16_MAX, rail.IsDepot()};
+		}
 		for (TileIndex tile(0); tile != Map::Size(); ++tile) {
 			this->surface.push_back(to_underlying(GetTileType(tile)));
+			this->surface.push_back(IsPlainRailTile(tile) ? GetTrackBits(tile) : 0);
 			this->surface.push_back(IsNormalRoadTile(tile) ? GetRoadBits(tile, RoadTramType::Road).base() : 0);
 			this->surface.push_back(TileHeight(tile));
 		}
@@ -843,12 +856,21 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - only our tunnels that open 
 		options.paste_road = false;
 		CHECK(PrepareBlueprintPaste(Copy(), options, INVALID_RAILTYPE).blueprint.IsEmpty());
 	}
-	SECTION("the view below the ground copies its own level as before") {
+	SECTION("the view below the ground copies a tunnel from the mouths that can be seen there") {
 		AutoRestoreBackup<bool> view{_underground_rail_view, true};
 		AutoRestoreBackup<int> slice{_rail_slice_level, 0};
 		const Blueprint bp = Copy();
+		CHECK(bp.tunnel_mouths.size() == 2);
+		CHECK(bp.tunnel_roads.size() == 4);
+		CHECK(bp.roads.size() == 4);
+	}
+	SECTION("without a mouth, the view below the ground copies its own level") {
+		AutoRestoreBackup<bool> view{_underground_rail_view, true};
+		AutoRestoreBackup<int> slice{_rail_slice_level, 0};
+		Blueprint bp;
+		CHECK(CopyAreaToBlueprint(TileArea(Along(3), 4, 1), bp) == 4);
 		CHECK_FALSE(bp.HasTunnels());
-		CHECK(bp.roads.size() == 8);
+		CHECK(bp.roads.size() == 4);
 	}
 }
 
@@ -899,4 +921,654 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - only a copy with a tunnel n
 		REQUIRE(Paste(PrepareBlueprintPaste(bp, {}, INVALID_RAILTYPE)).Succeeded());
 		CHECK(_buried_roads.size() == 4);
 	}
+}
+
+/* == Copies of railway tunnels == */
+
+class RailTunnelCopyFixture : public RoadTunnelCopyFixture {
+protected:
+	AutoRestoreBackup<Money> rail_price{_price[Price::BuildRail], Money{60}};
+	AutoRestoreBackup<Money> signal_price{_price[Price::BuildSignals], Money{130}};
+	AutoRestoreBackup<Money> train_depot_price{_price[Price::BuildDepotTrain], Money{170}};
+	AutoRestoreBackup<Money> platform_price{_price[Price::BuildStationRail], Money{190}};
+	AutoRestoreBackup<Money> platform_length_price{_price[Price::BuildStationRailLength], Money{210}};
+	AutoRestoreBackup<uint16_t> styles{_enabled_new_signal_styles_mask, uint16_t{1}};
+	AutoRestoreBackup<uint16_t> longest{_settings_game.construction.max_tunnel_length, uint16_t{64}};
+	AutoRestoreBackup<int> slice{_rail_slice_level, 0};
+	const uint32_t label = FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_RAIL)->label);
+
+	static CommandCost RailMouth(TileIndex tile) { return CmdUndergroundPortal(DoCommandFlag::Execute, tile, RAILTYPE_RAIL, INT16_MIN); }
+
+	static CommandCost Lay(TileIndex from, TileIndex to, Track track = TRACK_X, int16_t level = 0)
+	{
+		return CmdBuriedTrack(DoCommandFlag::Execute, to, from, RAILTYPE_RAIL, track, level, false);
+	}
+
+	/** Track, mouth, track below, mouth, track. */
+	void BuildRailLine()
+	{
+		static constexpr std::array profile{0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0};
+		Shape(source, profile);
+		REQUIRE(RailMouth(Along(2)).Succeeded());
+		REQUIRE(RailMouth(Along(7)).Succeeded());
+		REQUIRE(Lay(Along(3), Along(6)).Succeeded());
+		for (int from : {0, 8}) {
+			REQUIRE(Command<Commands::BuildRailLong>::Do(DoCommandFlag::Execute, Along(from + 1), Along(from), RAILTYPE_RAIL, TRACK_X, BuildRailTrackFlags{}, false).Succeeded());
+		}
+	}
+
+	static TileIndex Target(TileIndexDiffC offset) { return TileAddXY(target, offset.x, offset.y); }
+};
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - a railway tunnel is copied with its mouths, its track and its signals, turned, mirrored and raised", "[blueprint][underground][rail-tunnel]")
+{
+	BuildRailLine();
+	const Trackdir facing = GENERATE(TRACKDIR_X_SW, TRACKDIR_X_NE);
+	REQUIRE(BuildBuriedSignalFacing(DoCommandFlag::Execute, Along(4), 0, facing, SignalType::PathOneWay, SignalVariant::Semaphore, 0).Succeeded());
+	/* Below the ground the very mouths can be seen too. */
+	const bool below = GENERATE(false, true);
+	_underground_rail_view = below;
+	const Blueprint bp = Copy();
+	REQUIRE(bp.rail_mouths.size() == 2);
+	REQUIRE(bp.tunnel_rails.size() == 4);
+	REQUIRE(bp.tunnel_signals.size() == 1);
+	CHECK(bp.rail_tracks.size() == 4);
+	CHECK(bp.CountItems() == 11);
+
+	const uint8_t rotation = GENERATE(0, 1, 2, 3);
+	const bool reflected = GENERATE(false, true);
+	const int above = GENERATE(0, 3);
+	const Blueprint turned = TransformBlueprint(bp, rotation, reflected);
+	ShapeTarget(turned, above);
+	const BelowGround before;
+
+	BlueprintPasteOptions options;
+	options.rotation = rotation;
+	options.reflected = reflected;
+	_rail_slice_level = above;
+	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	CHECK(TestBlueprintPaste(target, data).misfits == 0);
+	const Money price = Paste(data).GetCost();
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+	CHECK(price == 2 * (_price[Price::BuildTunnel] + RailBuildCost(RAILTYPE_RAIL)) + 4 * (TunnelExcavationCost(1) + RailBuildCost(RAILTYPE_RAIL)) +
+			4 * RailBuildCost(RAILTYPE_RAIL) + _price[Price::BuildSignals]);
+
+	const Track track = rotation % 2 == 0 ? TRACK_X : TRACK_Y;
+	for (const auto &mouth : turned.rail_mouths) {
+		CHECK(_unfinished_portals.contains(Target(mouth.offset)));
+		CHECK(IsTileOwner(Target(mouth.offset), ours));
+	}
+	for (const auto &rail : turned.tunnel_rails) {
+		REQUIRE(_buried_tracks.contains({above, Target(rail.offset)}));
+		CHECK(_buried_tracks.at({above, Target(rail.offset)}).bits == TrackToTrackBits(track));
+	}
+	for (const auto &rail : turned.rail_tracks) CHECK(GetTrackBits(Target(rail.offset)) == TrackToTrackBits(track));
+	const BlueprintSignal &signal = turned.tunnel_signals[0].signal;
+	const BuriedTrack &with_signal = _buried_tracks.at({above, Target(signal.offset)});
+	CHECK(signal.along != signal.against);
+	CHECK(with_signal.signals == TrackdirToTrackdirBits(signal.along ? TrackToTrackdir(track) : ReverseTrackdir(TrackToTrackdir(track))));
+	CHECK(HasBit(with_signal.one_way, track));
+	CHECK(HasBit(with_signal.semaphore, track));
+
+	/* A copy of the copy is the same. In the same place once more, everything is there already. */
+	Blueprint again;
+	CopyAreaToBlueprint(TileArea(target, turned.width, turned.height), again);
+	CHECK(again.CountItems() == bp.CountItems());
+	CHECK(again.rail_mouths.size() == 2);
+	const BlueprintFit twice = TestBlueprintPaste(target, data);
+	CHECK(twice.misfits == 0);
+	CHECK(twice.cost == 0);
+	CHECK(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data).GetErrorMessage() == STR_ERROR_ALREADY_BUILT);
+
+	Undo();
+	CHECK(before == BelowGround());
+	CHECK(GetBlueprintUndoRecord() == nullptr);
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - a railway tunnel between two heights is copied with its ramp", "[blueprint][underground][rail-tunnel]")
+{
+	static constexpr std::array profile{0, 1, 2, 3, 3, 3, 3, 2, 1, 1, 1};
+	Shape(source, profile);
+	const bool from_above = GENERATE(false, true);
+	REQUIRE(RailMouth(Along(7)).Succeeded());
+	if (from_above) {
+		/* Down at once behind the upper mouth, where only the plane above can be dug down. */
+		REQUIRE(CmdLevelUnderground(DoCommandFlag::Execute, TileAddXY(Along(6), 0, 1), Along(5), false, LevelMode::Lower, 1).Succeeded());
+		REQUIRE(Lay(Along(6), Along(6), TRACK_X, 1).Succeeded());
+		REQUIRE(Lay(Along(5), Along(5), TRACK_X, 0).Succeeded());
+	} else {
+		REQUIRE(RailMouth(Along(0)).Succeeded());
+		REQUIRE(CmdLevelUnderground(DoCommandFlag::Execute, TileAddXY(Along(4), 0, 1), Along(4), false, LevelMode::Raise, 0).Succeeded());
+		REQUIRE(Lay(Along(1), Along(3), TRACK_X, 0).Succeeded());
+		REQUIRE(Lay(Along(4), Along(6), TRACK_X, 1).Succeeded());
+	}
+	REQUIRE(_buried_tracks.at({0, Along(from_above ? 6 : 3)}).uphill == DiagDirection::SW);
+
+	const Blueprint bp = Copy(8);
+	REQUIRE(bp.rail_mouths.size() == (from_above ? 1 : 2));
+	REQUIRE(bp.tunnel_rails.size() == (from_above ? 2 : 6));
+	for (const auto &rail : bp.tunnel_rails) CHECK(rail.cut_above == from_above);
+
+	const uint8_t rotation = GENERATE(0, 1, 2, 3);
+	const bool reflected = GENERATE(false, true);
+	const Blueprint turned = TransformBlueprint(bp, rotation, reflected);
+	ShapeTarget(turned, 2);
+	const BelowGround before;
+	BlueprintPasteOptions options;
+	options.rotation = rotation;
+	options.reflected = reflected;
+	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	REQUIRE(Paste(data).Succeeded());
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+	uint ramps = 0;
+	for (const auto &rail : turned.tunnel_rails) {
+		const std::pair<int, TileIndex> key{rail.level + 2, Target(rail.offset)};
+		REQUIRE(_buried_tracks.contains(key));
+		CHECK(_buried_tracks.at(key).uphill == rail.uphill);
+		CHECK(_buried_tracks.at(key).bits == rail.tracks);
+		ramps += rail.uphill != DiagDirection::Invalid;
+	}
+	CHECK(ramps == 1);
+	const BlueprintFit twice = TestBlueprintPaste(target, data);
+	CHECK(twice.misfits == 0);
+	CHECK(twice.cost == 0);
+	Undo();
+	CHECK(before == BelowGround());
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - the test of a road tunnel beside a railway tunnel leaves the planes below the ground as they were", "[blueprint][underground][rail-tunnel]")
+{
+	/* Each goes up by one in the hill, side by side, so their ramps share a corner. */
+	static constexpr std::array profile{0, 1, 2, 3, 3, 3, 3, 2, 1, 1, 1};
+	Shape(source, profile);
+	const auto beside = [](int n) { return TileAddXY(source, n, 3); };
+	for (int n : {0, 7}) {
+		REQUIRE(Mouth(Along(n)).Succeeded());
+		REQUIRE(RailMouth(beside(n)).Succeeded());
+	}
+	REQUIRE(CmdLevelUnderground(DoCommandFlag::Execute, TileAddXY(Along(4), 0, 2), Along(4), false, LevelMode::Raise, 0).Succeeded());
+	for (const auto &[first, last, level] : {std::tuple<int, int, int16_t>{1, 3, 0}, std::tuple<int, int, int16_t>{4, 6, 1}}) {
+		REQUIRE(Command<Commands::BuildLongBuriedRoad>::Do(DoCommandFlag::Execute, Along(last), Along(first), to_underlying(ROADTYPE_ROAD), to_underlying(Axis::X),
+				false, true, false, level, DisallowedRoadDirections{}).Succeeded());
+		REQUIRE(Lay(beside(first), beside(last), TRACK_X, level).Succeeded());
+	}
+	const Blueprint bp = Copy(8);
+	REQUIRE(bp.tunnel_roads.size() == 6);
+	REQUIRE(bp.tunnel_rails.size() == 6);
+	ShapeTarget(bp, 2);
+	const auto data = PrepareBlueprintPaste(bp, {}, INVALID_RAILTYPE);
+	REQUIRE(TestBlueprintPaste(target, data).misfits == 0);
+
+	/* One corner is moved already, such as by a ramp that is gone. What the test pulls along has to go back to that. */
+	uint moved_along = 0;
+	for (int plane : {2, 3}) {
+		for (int height : {plane - 1, plane + 1}) {
+			for (int y = -1; y <= bp.height + 1; ++y) {
+				for (int x = -1; x <= bp.width + 1; ++x) {
+					const std::pair<int, TileIndex> corner{plane, TileAddXY(target, x, y)};
+					_underground_corners[corner] = static_cast<int16_t>(height);
+					const BelowGround before;
+					const BlueprintFit fit = TestBlueprintPaste(target, data);
+					REQUIRE(before == BelowGround());
+					moved_along += fit.misfits == 0;
+					_underground_corners.erase(corner);
+				}
+			}
+		}
+	}
+	CHECK(moved_along > 0);
+	REQUIRE(Paste(data).Succeeded());
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Undo - signals that were dragged from level track over a ramp all go", "[undo][underground][rail-tunnel]")
+{
+	static constexpr std::array profile{4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4};
+	Shape(source, profile);
+	/* The ramp is seen in the plane above, which was dug down to it. */
+	REQUIRE(CmdLevelUnderground(DoCommandFlag::Execute, TileAddXY(Along(5), 0, 1), Along(5), false, LevelMode::Lower, 1).Succeeded());
+	REQUIRE(Lay(Along(5), Along(8), TRACK_X, 1).Succeeded());
+	REQUIRE(_buried_tracks.at({0, Along(5)}).uphill == DiagDirection::SW);
+	const BelowGround before;
+	ClearBlueprintUndoStack();
+	const bool ramp_last = GENERATE(true, false);
+	const TileIndex start = Along(ramp_last ? 8 : 5), end = Along(ramp_last ? 5 : 8);
+	REQUIRE(Command<Commands::BuriedSignal>::Do(DoCommandFlag::Execute, end, start, 1, TRACK_X, to_underlying(SignalType::Path), to_underlying(SignalVariant::Electric), 1, false, 0, false, SignalDragFlags{}).Succeeded());
+	uint signals = 0;
+	for (const auto &[key, rail] : _buried_tracks) signals += rail.signals != 0;
+	CHECK(signals > 1);
+	CHECK(_buried_tracks.at({0, Along(5)}).signals != 0);
+	Undo();
+	CHECK(before == BelowGround());
+	CHECK(GetBlueprintUndoRecord() == nullptr);
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - a railway tunnel with a branch, a station, a waypoint and a depot", "[blueprint][underground][rail-tunnel]")
+{
+	BuildRailLine();
+	/* A branch across the corner of a tile that leads to a depot, a platform and a waypoint on the line. */
+	const TileIndex junction = Along(6), depot = TileAddXY(junction, 0, 1), platform = Along(4), waypoint = Along(5);
+	REQUIRE(Lay(junction, junction, TRACK_LOWER).Succeeded());
+	REQUIRE(Command<Commands::BuildBuriedRailDepot>::Do(DoCommandFlag::Execute, depot, 0, RAILTYPE_RAIL, DiagDirection::NW, DepotDesign::Track).Succeeded());
+	REQUIRE(Command<Commands::BuriedFacility>::Do(DoCommandFlag::Execute, platform, platform, 0, Axis::X, STAT_CLASS_DFLT, 0, RAILTYPE_RAIL, NEW_STATION, true, INVALID_TRACK).Succeeded());
+	REQUIRE(Command<Commands::BuriedFacility>::Do(DoCommandFlag::Execute, waypoint, waypoint, 0, Axis::X, STAT_CLASS_WAYP, 0, RAILTYPE_RAIL, NEW_STATION, true, INVALID_TRACK).Succeeded());
+
+	_underground_rail_view = GENERATE(false, true);
+	const Blueprint bp = Copy();
+	REQUIRE(bp.tunnel_rails.size() == 4);
+	REQUIRE(bp.tunnel_rail_depots.size() == 1);
+	REQUIRE(bp.tunnel_platforms.size() == 2);
+	CHECK(bp.station_tiles.empty());
+	CHECK(bp.rail_depots.empty());
+	ShapeTarget(bp, 1);
+	const BelowGround before;
+
+	BlueprintPasteOptions options;
+	options.with_stations = GENERATE(true, false);
+	_rail_slice_level = 1;
+	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	CHECK(TestBlueprintPaste(target, data).misfits == 0);
+	REQUIRE(Paste(data).Succeeded());
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+	uint stations = 0, waypoints = 0;
+	for (const auto &rail : bp.tunnel_rails) {
+		const BuriedTrack &built = _buried_tracks.at({1, Target(rail.offset)});
+		CHECK(built.bits == rail.tracks);
+		if (built.facility == UINT16_MAX) continue;
+		(Waypoint::IsValidID(StationID{built.facility}) ? waypoints : stations)++;
+	}
+	CHECK(stations == options.with_stations);
+	CHECK(waypoints == options.with_stations);
+	CHECK(_buried_tracks.at({1, Target(bp.tunnel_rail_depots[0].depot.offset)}).IsDepot());
+	const BlueprintFit twice = TestBlueprintPaste(target, data);
+	CHECK(twice.misfits == 0);
+	CHECK(twice.cost == 0);
+	Undo();
+	CHECK(before == BelowGround());
+	CHECK(_buried_tracks.at({0, platform}).facility != UINT16_MAX);
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - a railway tunnel that cannot be built is left out as a whole, with the reason", "[blueprint][underground][rail-tunnel]")
+{
+	BuildRailLine();
+	const Blueprint bp = Copy();
+	auto data = PrepareBlueprintPaste(bp, {}, INVALID_RAILTYPE);
+	const TileIndex middle = Target(bp.tunnel_rails[2].offset);
+	StringID reason = INVALID_STRING_ID;
+	bool others_built = true;
+
+	SECTION("flat land") {
+		reason = STR_ERROR_UNDERGROUND_PORTALS;
+	}
+	SECTION("slopes at other heights") {
+		ShapeTarget(bp, 0);
+		const auto &far_mouth = bp.rail_mouths[1];
+		for (int x = 1; x <= 4; ++x) for (int y = -1; y <= 2; ++y) SetTileHeight(TileAddXY(target, far_mouth.offset.x + x, far_mouth.offset.y + y), 1);
+		for (int x = -2; x <= 0; ++x) for (int y = -1; y <= 2; ++y) SetTileHeight(TileAddXY(target, far_mouth.offset.x + x, far_mouth.offset.y + y), 2);
+		reason = STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS;
+	}
+	SECTION("a valley over the track") {
+		ShapeTarget(bp, 0);
+		SetTileHeight(middle, 0);
+		reason = STR_ERROR_UNDERGROUND_COVER;
+	}
+	SECTION("somebody else's track below") {
+		ShapeTarget(bp, 0);
+		_current_company = theirs;
+		REQUIRE(Lay(middle, middle, TRACK_Y).Succeeded());
+		_current_company = ours;
+		reason = STR_ERROR_OWNED_BY;
+	}
+	SECTION("a road below") {
+		ShapeTarget(bp, 0);
+		REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, middle, middle, to_underlying(ROADTYPE_ROAD), ROAD_Y.base(), 0, false).Succeeded());
+		reason = STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY;
+	}
+	SECTION("a ramp of ours that comes up to this level") {
+		ShapeTarget(bp, 0);
+		_buried_tracks[{-1, middle}] = BuriedTrack{middle, -1, label, TRACK_BIT_X, static_cast<uint8_t>(ours.base()), DiagDirection::SW};
+		reason = STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY;
+	}
+	SECTION("a building on the slope is not torn down") {
+		ShapeTarget(bp, 0);
+		MakeRoadNormal(Target(bp.rail_mouths[1].offset), ROAD_X, ROADTYPE_ROAD, INVALID_ROADTYPE, TownID::Invalid(), ours, ours);
+		reason = STR_ERROR_MUST_REMOVE_ROAD_FIRST;
+	}
+	SECTION("too little money for all of it") {
+		ShapeTarget(bp, 0);
+		Company::Get(ours)->money = 1500;
+		reason = STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY;
+		others_built = false;
+	}
+	SECTION("the edge of the map") {
+		const TileIndex edge = TileXY(Map::MaxX() - 5, 30);
+		REQUIRE(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, edge, data).Succeeded());
+		CHECK(_unfinished_portals.size() == 2);
+		CHECK(TakeBlueprintTunnelError().GetErrorMessage() == STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP);
+		return;
+	}
+
+	const BelowGround before;
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	CHECK(fit.misfits == (reason == STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY ? 0 : 6));
+	CHECK(before == BelowGround());
+	ClearBlueprintUndoStack();
+	const CommandCost built = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
+	const BelowGround after;
+	CHECK(after.rail_mouths == before.rail_mouths);
+	CHECK(after.rails == before.rails);
+	CHECK(after.corners == before.corners);
+	if (!others_built) {
+		CHECK(built.GetErrorMessage() == reason);
+		return;
+	}
+	REQUIRE(built.Succeeded());
+	CHECK(IsPlainRailTile(target));
+	CHECK(TakeBlueprintTunnelError().GetErrorMessage() == reason);
+	Undo();
+	CHECK(before == BelowGround());
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - inside of a hill a tunnel is pasted without the mouths, into the plane in view", "[blueprint][underground][rail-tunnel]")
+{
+	const bool rail = GENERATE(true, false);
+	if (rail) BuildRailLine(); else BuildLine();
+	_underground_rail_view = true;
+	const Blueprint bp = Copy();
+	for (int y = -4; y <= 12; ++y) for (int x = -4; x <= 14; ++x) SetTileHeight(TileAddXY(target, x, y), 6);
+	const BelowGround before;
+	_rail_slice_level = 3;
+	const auto data = PrepareBlueprintPaste(bp, {}, INVALID_RAILTYPE);
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	CHECK(fit.misfits == 2);
+	for (const auto &mouth : bp.rail_mouths) CHECK(fit.blocked[mouth.offset.y * bp.width + mouth.offset.x]);
+	for (const auto &mouth : bp.tunnel_mouths) CHECK(fit.blocked[mouth.offset.y * bp.width + mouth.offset.x]);
+	REQUIRE(Paste(data).Succeeded());
+	CHECK(TakeBlueprintTunnelError().Succeeded());
+	CHECK(BelowGround().rail_mouths == before.rail_mouths);
+	CHECK(BelowGround().mouths == before.mouths);
+	for (const auto &v : bp.tunnel_rails) CHECK(_buried_tracks.contains({3, Target(v.offset)}));
+	for (const auto &v : bp.tunnel_roads) CHECK(_buried_roads.contains({3, Target(v.offset)}));
+	/* What was track on the surface comes to lie in the plane in view as well. */
+	for (const auto &v : bp.rail_tracks) CHECK(_buried_tracks.contains({3, Target(v.offset)}));
+	Undo();
+	CHECK(before == BelowGround());
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - land that is shaped for the copy gets the railway tunnel too, or stays as it is", "[blueprint][underground][rail-tunnel]")
+{
+	BuildRailLine();
+	const Blueprint bp = Copy();
+	BlueprintPasteOptions options;
+	options.terraform_mode = GENERATE(BlueprintTerraformMode::Minimal, BlueprintTerraformMode::Full);
+	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	std::vector<uint> heights;
+	for (TileIndex tile(0); tile < Map::Size(); ++tile) heights.push_back(TileHeight(tile));
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	REQUIRE(Paste(data).GetCost() == fit.cost);
+	if (options.terraform_mode == BlueprintTerraformMode::Full) {
+		CHECK(fit.misfits == 0);
+		CHECK(TakeBlueprintTunnelError().Succeeded());
+		CHECK(_unfinished_portals.size() == 4);
+		return;
+	}
+	/* The slopes for the two ends could be made, but there is no hill between them. */
+	CHECK(fit.misfits == 6);
+	CHECK(TakeBlueprintTunnelError().Failed());
+	CHECK(_unfinished_portals.size() == 2);
+	for (TileIndex tile(0); tile < Map::Size(); ++tile) {
+		if (TileHeight(tile) != heights[tile.base()]) FAIL("The land was shaped at " << TileX(tile) << " x " << TileY(tile));
+	}
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - only a copy with a railway tunnel needs the version fourteen format", "[blueprint][underground][rail-tunnel]")
+{
+	BuildRailLine();
+	REQUIRE(BuildBuriedSignalFacing(DoCommandFlag::Execute, Along(4), 0, TRACKDIR_X_SW, SignalType::Path, SignalVariant::Electric, 0).Succeeded());
+	Blueprint bp = Copy();
+	auto send = [&](Blueprint &read) {
+		std::vector<uint8_t> bytes;
+		SerialiseBlueprint(BufferSerialisationRef(bytes), bp);
+		uint16_t marker = 0;
+		DeserialisationBuffer prefix(bytes.data(), bytes.size());
+		prefix.Recv_generic(marker);
+		DeserialisationBuffer reader(bytes.data(), bytes.size());
+		return std::pair{marker, DeserialiseBlueprint(reader, read, {})};
+	};
+	Blueprint read;
+	CHECK(send(read) == std::pair{uint16_t{UINT16_MAX - 10}, true});
+	REQUIRE(read.CountItems() == bp.CountItems());
+	CHECK(read.rail_mouths[1].uphill == bp.rail_mouths[1].uphill);
+	CHECK(read.tunnel_rails[3].tracks == bp.tunnel_rails[3].tracks);
+	CHECK(read.tunnel_signals[0].signal.against == bp.tunnel_signals[0].signal.against);
+
+	SECTION("a place outside") { bp.tunnel_rails[0].offset.x = static_cast<int16_t>(bp.width); }
+	SECTION("a level that does not exist") { bp.rail_mouths[0].level = -17; }
+	SECTION("a direction that does not exist") { bp.rail_mouths[0].uphill = static_cast<DiagDirection>(7); }
+	SECTION("a type of track that does not exist") { bp.tunnel_rails[0].railtype = INVALID_RAILTYPE; }
+	SECTION("no track at all") { bp.tunnel_rails[0].tracks = TRACK_BIT_NONE; }
+	SECTION("a ramp with a track across it") { bp.tunnel_rails[0].uphill = DiagDirection::NW; }
+	SECTION("a signal on no track") { bp.tunnel_signals[0].signal.track = INVALID_TRACK; }
+	CHECK_FALSE(send(read).second);
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Blueprint - the filters hold for railway tunnels too", "[blueprint][underground][rail-tunnel]")
+{
+	BuildRailLine();
+	REQUIRE(BuildBuriedSignalFacing(DoCommandFlag::Execute, Along(4), 0, TRACKDIR_X_SW, SignalType::Path, SignalVariant::Electric, 0).Succeeded());
+	const Blueprint bp = Copy();
+	BlueprintPasteOptions options;
+	SECTION("no railways") {
+		options.paste_rail = false;
+		CHECK(PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE).blueprint.IsEmpty());
+	}
+	SECTION("signals the other way round") {
+		options.mirror_signals = true;
+		CHECK(PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE).blueprint.tunnel_signals[0].signal.along == bp.tunnel_signals[0].signal.against);
+	}
+	SECTION("another type of track") {
+		options.convert_railtype = true;
+		const Blueprint other = PrepareBlueprintPaste(bp, options, RAILTYPE_ELECTRIC).blueprint;
+		for (const auto &rail : other.tunnel_rails) CHECK(rail.railtype == RAILTYPE_ELECTRIC);
+		for (const auto &mouth : other.rail_mouths) CHECK(mouth.railtype == RAILTYPE_ELECTRIC);
+	}
+	SECTION("the tunnel of others") {
+		_local_company = theirs;
+		CHECK_FALSE(Copy().HasRailTunnels());
+	}
+	SECTION("one end of a tunnel comes with the track up to the edge") {
+		CHECK(Copy(5).rail_mouths.size() == 1);
+		CHECK(Copy(5).tunnel_rails.size() == 2);
+	}
+	SECTION("without a mouth, the view below the ground copies its own level, and the signal faces as before") {
+		_underground_rail_view = true;
+		Blueprint inside;
+		CHECK(CopyAreaToBlueprint(TileArea(Along(3), 4, 1), inside) == 5);
+		CHECK_FALSE(inside.HasRailTunnels());
+		for (int y = -4; y <= 6; ++y) for (int x = -4; x <= 8; ++x) SetTileHeight(TileAddXY(target, x, y), 3);
+		const BelowGround before;
+		options.rotation = 2;
+		REQUIRE(Paste(PrepareBlueprintPaste(inside, options, INVALID_RAILTYPE)).Succeeded());
+		uint facing_back = 0;
+		for (TileIndex tile : TileArea(target, 4, 1)) facing_back += HasBit(_buried_tracks.at({0, tile}).signals, TRACKDIR_X_NE);
+		CHECK(facing_back == 1);
+		/* The track goes only when the signal on it goes first. */
+		Undo();
+		CHECK(before == BelowGround());
+	}
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Undo - a straight railway tunnel goes with the track inside", "[undo][underground][rail-tunnel]")
+{
+	RaiseHill(source, Axis::X);
+	const BelowGround before;
+	ClearBlueprintUndoStack();
+	REQUIRE(Command<Commands::BuildTunnel>::Do(DoCommandFlag::Execute, source, TransportType::Rail, RAILTYPE_RAIL).Succeeded());
+	REQUIRE(_buried_tracks.size() == LENGTH - 2);
+	Undo();
+	CHECK(before == BelowGround());
+}
+
+/* == The bulldozer over a whole tunnel == */
+
+/** Tunnels through one hill, for trains or for road vehicles. */
+class WholeTunnelFixture : public RoadMouthFixture {
+protected:
+	AutoRestoreBackup<Money> clear_rail{_price[Price::ClearRail], Money{17}};
+	AutoRestoreBackup<Money> clear_tunnel{_price[Price::ClearTunnel], Money{41}};
+	AutoRestoreBackup<Money> clear_signals{_price[Price::ClearSignals], Money{23}};
+	AutoRestoreBackup<Money> clear_depot{_price[Price::ClearDepotTrain], Money{61}};
+	AutoRestoreBackup<uint8_t> spread{_settings_game.station.station_spread, 12};
+	AutoRestoreBackup<PauseModes> paused{_pause_mode, PauseMode::Normal}; ///< No explosions are drawn then. There are no pictures here.
+	static inline const TileIndex first = TileIndex{20 * 64 + 20};
+
+	void Tunnel(bool rail, Axis axis)
+	{
+		if (!rail) return this->BuildTunnel(first, axis);
+		RaiseHill(first, axis);
+		const TileIndex last = At(first, axis, LENGTH - 1);
+		for (TileIndex tile : {first, last}) REQUIRE(CmdUndergroundPortal(DoCommandFlag::Execute, tile, RAILTYPE_RAIL, INT16_MIN).Succeeded());
+		REQUIRE(CmdBuriedTrack(DoCommandFlag::Execute, At(first, axis, LENGTH - 2), At(first, axis, 1), RAILTYPE_RAIL, AxisToTrack(axis), 0, false).Succeeded());
+	}
+
+	static CommandCost Clear(DoCommandFlags flags, TileIndex from, TileIndex to, bool diagonal = false)
+	{
+		return Command<Commands::ClearArea>::Do(flags, to, from, diagonal);
+	}
+
+	static bool AnyMouth() { return !_unfinished_portals.empty() || !_unfinished_road_portals.empty(); }
+	static bool AnythingBelow() { return !_buried_tracks.empty() || !_buried_roads.empty(); }
+};
+
+TEST_CASE_METHOD(WholeTunnelFixture, "A tunnel that loses all its mouths to one drag of the bulldozer goes as a whole", "[underground][whole-tunnel]")
+{
+	const bool rail = GENERATE(true, false);
+	const Axis axis = GENERATE(Axis::X, Axis::Y);
+	Tunnel(rail, axis);
+	REQUIRE(AnythingBelow());
+	const TileIndex last = At(first, axis, LENGTH - 1), beside = axis == Axis::X ? TileAddXY(last, 0, 2) : TileAddXY(last, 2, 0);
+
+	SECTION("over the hill") {
+		const bool backwards = GENERATE(false, true);
+		const TileIndex from = backwards ? beside : first, to = backwards ? first : beside;
+		const CommandCost estimate = Clear({}, from, to);
+		CHECK(AnythingBelow());
+		const CommandCost cleared = Clear(DoCommandFlag::Execute, from, to);
+		REQUIRE(cleared.Succeeded());
+		CHECK(cleared.GetCost() == estimate.GetCost());
+		CHECK(cleared.GetCost() >= (rail ? (LENGTH - 2) * Money{17} : LENGTH * Money{30 + 41}));
+		CHECK_FALSE(AnyMouth());
+		CHECK_FALSE(AnythingBelow());
+	}
+	SECTION("the hill between the mouths") {
+		/* The grass on it goes, no more. */
+		REQUIRE(Clear(DoCommandFlag::Execute, At(first, axis, 1), At(first, axis, LENGTH - 2)).Succeeded());
+		CHECK(AnythingBelow());
+		CHECK((rail ? _unfinished_portals.size() : _unfinished_road_portals.size()) == 2);
+	}
+	SECTION("one mouth, or a click on it") {
+		const TileIndex to = GENERATE_COPY(first, At(first, axis, 2));
+		const size_t below = _buried_tracks.size() + _buried_roads.size();
+		REQUIRE(Clear(DoCommandFlag::Execute, first, to).Succeeded());
+		CHECK((rail ? _unfinished_portals.size() : _unfinished_road_portals.size()) == 1);
+		CHECK(_buried_tracks.size() + _buried_roads.size() == below);
+	}
+	SECTION("somebody else's") {
+		const size_t below = _buried_tracks.size() + _buried_roads.size();
+		_current_company = theirs;
+		Clear(DoCommandFlag::Execute, first, beside);
+		_current_company = ours;
+		CHECK(_buried_tracks.size() + _buried_roads.size() == below);
+		CHECK((rail ? _unfinished_portals.size() : _unfinished_road_portals.size()) == 2);
+	}
+	SECTION("when no more may be cleared half-way, what is left can be reached and goes with the next drag") {
+		Company *c = Company::Get(ours);
+		const auto limit = c->clear_limit;
+		c->clear_limit = 3 << 16;
+		REQUIRE(Clear(DoCommandFlag::Execute, first, last).Succeeded());
+		CHECK((rail ? _unfinished_portals.size() : _unfinished_road_portals.size()) == 1);
+		CHECK(AnythingBelow());
+		c->clear_limit = limit;
+		REQUIRE(Clear(DoCommandFlag::Execute, first, last).Succeeded());
+		CHECK_FALSE(AnyMouth());
+		CHECK_FALSE(AnythingBelow());
+	}
+	SECTION("without the money for all of it") {
+		Company::Get(ours)->money = 100;
+		CHECK(Clear(DoCommandFlag::Execute, first, last).GetErrorMessage() == STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY);
+		CHECK(AnythingBelow());
+		CHECK((rail ? _unfinished_portals.size() : _unfinished_road_portals.size()) == 2);
+	}
+	ClearBlueprintUndoStack();
+}
+
+TEST_CASE_METHOD(WholeTunnelFixture, "A tunnel with another way out keeps what lies below the ground", "[underground][whole-tunnel]")
+{
+	Tunnel(true, Axis::X);
+	/* A branch that comes out at the side of the hill. */
+	const TileIndex junction = At(first, Axis::X, 2);
+	for (int y = -3; y <= 0; ++y) for (int x = -1; x <= 2; ++x) SetTileHeight(TileAddXY(junction, x, y), y >= -2);
+	const TileIndex side = TileAddXY(junction, 0, -3);
+	REQUIRE(CmdUndergroundPortal(DoCommandFlag::Execute, side, RAILTYPE_RAIL, INT16_MIN).Succeeded());
+	REQUIRE(CmdBuriedTrack(DoCommandFlag::Execute, TileAddXY(junction, 0, -1), TileAddXY(junction, 0, -2), RAILTYPE_RAIL, TRACK_Y, 0, false).Succeeded());
+	REQUIRE(CmdBuriedTrack(DoCommandFlag::Execute, junction, junction, RAILTYPE_RAIL, TRACK_LEFT, 0, false).Succeeded());
+	const TileIndex last = At(first, Axis::X, LENGTH - 1);
+	CHECK(FindWholeTunnel(first).mouths == std::set<TileIndex>{first, last, side});
+
+	const size_t below = _buried_tracks.size();
+	REQUIRE(Clear(DoCommandFlag::Execute, first, last).Succeeded());
+	CHECK(_unfinished_portals.size() == 1);
+	CHECK(_buried_tracks.size() == below);
+	/* With the last mouth, nothing leads there any more. */
+	REQUIRE(Clear(DoCommandFlag::Execute, side, TileAddXY(side, 1, 0)).Succeeded());
+	CHECK_FALSE(AnyMouth());
+	CHECK_FALSE(AnythingBelow());
+	ClearBlueprintUndoStack();
+}
+
+TEST_CASE_METHOD(WholeTunnelFixture, "A tunnel goes with its signals, its station and its depot, and not at all while a train is in it", "[underground][whole-tunnel]")
+{
+	Tunnel(true, Axis::X);
+	const TileIndex last = At(first, Axis::X, LENGTH - 1), platform = At(first, Axis::X, 3), signal = At(first, Axis::X, 1);
+	CHECK_FALSE(FindWholeTunnel(last).has_facility);
+	_buried_tracks.at({0, signal}).signals = 1 << TRACKDIR_X_NE;
+	REQUIRE(Command<Commands::BuriedFacility>::Do(DoCommandFlag::Execute, platform, platform, 0, Axis::X, STAT_CLASS_DFLT, 0, RAILTYPE_RAIL, NEW_STATION, false, INVALID_TRACK).Succeeded());
+	REQUIRE(Station::GetNumItems() == 1);
+	const WholeTunnel tunnel = FindWholeTunnel(last);
+	CHECK(tunnel.has_facility);
+	CHECK(tunnel.places.size() == LENGTH - 2);
+	CHECK(FindTunnelsWithAllMouthsIn(last, first, false, ours).size() == 1);
+	CHECK(FindTunnelsWithAllMouthsIn(platform, first, false, ours).empty());
+	CHECK(FindTunnelsWithAllMouthsIn(last, first, false, theirs).empty());
+
+	SECTION("a track beside a diagonal platform") {
+		const TileIndex corner = At(first, Axis::X, 4);
+		_buried_tracks.at({0, corner}).bits = TRACK_BIT_UPPER | TRACK_BIT_LOWER;
+		REQUIRE(Command<Commands::BuriedFacility>::Do(DoCommandFlag::Execute, corner, corner, 0, Axis::X, STAT_CLASS_DFLT, 0, RAILTYPE_RAIL, NEW_STATION, false, TRACK_LOWER).Succeeded());
+		REQUIRE(_buried_tracks.at({0, corner}).platform_bits == TRACK_BIT_LOWER);
+		const CommandCost estimate = Clear({}, first, last);
+		const CommandCost cleared = Clear(DoCommandFlag::Execute, first, last);
+		REQUIRE(cleared.Succeeded());
+		CHECK(cleared.GetCost() == estimate.GetCost());
+		CHECK_FALSE(AnyMouth());
+		CHECK_FALSE(AnythingBelow());
+	}
+	SECTION("a train") {
+		/* It has the way. Then the mouths stay as well, or it could not come out again. */
+		auto cleanup = scope_guard([] { _underground_reservations = {}; });
+		REQUIRE(_underground_reservations.Restore(VehicleID{1}, {{signal, TRACKDIR_X_SW, 0, 0}}, 0));
+		Clear(DoCommandFlag::Execute, first, last);
+		CHECK(_unfinished_portals.size() == 2);
+		CHECK(_buried_tracks.size() == LENGTH - 2);
+	}
+	SECTION("no train") {
+		const CommandCost estimate = Clear({}, first, last);
+		const CommandCost cleared = Clear(DoCommandFlag::Execute, first, last);
+		REQUIRE(cleared.Succeeded());
+		CHECK(cleared.GetCost() == estimate.GetCost());
+		CHECK_FALSE(AnyMouth());
+		CHECK_FALSE(AnythingBelow());
+		CHECK_FALSE(Station::Get(StationID{0})->train_station.tile != INVALID_TILE);
+	}
+	ClearBlueprintUndoStack();
 }

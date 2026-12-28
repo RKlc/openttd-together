@@ -309,6 +309,48 @@ struct BlueprintTunnelCorner {
 	int16_t level;  ///< The plane.
 	int16_t before; ///< Height before the action.
 	int16_t after;  ///< Height that the action gave it.
+	bool rail = false; ///< For a railway, not for a road. Known to the player who built it only, never sent.
+};
+
+/** The mouth of a railway that runs below the ground. The levels of one tunnel only count relative to each other. */
+struct BlueprintRailMouth {
+	TileIndexDiffC offset; ///< Tile offset relative to the blueprint origin.
+	int16_t level;         ///< Level of the track in the mouth.
+	DiagDirection uphill;  ///< Direction of the slope, into the ground.
+	RailType railtype;     ///< Rail type of the mouth.
+	uint16_t tunnel;       ///< Which of the railway tunnels of this blueprint it belongs to.
+};
+
+/** One tile of track below the ground that is reached from a mouth. */
+struct BlueprintTunnelRail {
+	TileIndexDiffC offset; ///< Tile offset relative to the blueprint origin.
+	int16_t level;         ///< Level of the track, of the lower end for a ramp. In an undo record the plane that it was laid in.
+	TrackBits tracks;      ///< Track pieces on the tile (only a newly laid one in undo records).
+	RailType railtype;     ///< Rail type of the pieces.
+	DiagDirection uphill = DiagDirection::Invalid; ///< Direction of a ramp, invalid for level track.
+	bool cut_above = false; ///< The plane above is dug down to this track; for a ramp instead of its own plane being raised.
+	uint16_t tunnel = 0;   ///< Which of the railway tunnels of this blueprint it belongs to.
+};
+
+/** A signal in a railway tunnel. */
+struct BlueprintTunnelSignal {
+	BlueprintSignal signal;
+	int16_t level;
+	uint16_t tunnel;
+};
+
+/** A train depot in a railway tunnel. */
+struct BlueprintTunnelRailDepot {
+	BlueprintRailDepot depot;
+	int16_t level;
+	uint16_t tunnel;
+};
+
+/** A piece of a station or a waypoint in a railway tunnel. Its track is told of separately. */
+struct BlueprintTunnelPlatform {
+	BlueprintStationTile platform;
+	int16_t level;
+	uint16_t tunnel;
 };
 
 /** An airport (anchored at its northern tile). */
@@ -352,6 +394,18 @@ struct Blueprint {
 	std::vector<BlueprintTunnelStop> tunnel_stops;
 	std::vector<BlueprintTunnelDepot> tunnel_depots;
 	std::vector<BlueprintTunnelCorner> tunnel_corners;
+	std::vector<BlueprintRailMouth> rail_mouths;
+	std::vector<BlueprintTunnelRail> tunnel_rails;
+	std::vector<BlueprintTunnelSignal> tunnel_signals;
+	std::vector<BlueprintTunnelRailDepot> tunnel_rail_depots;
+	std::vector<BlueprintTunnelPlatform> tunnel_platforms;
+
+	/** Is there a railway below the ground that is reached from the surface? */
+	bool HasRailTunnels() const
+	{
+		return !this->rail_mouths.empty() || !this->tunnel_rails.empty() || !this->tunnel_signals.empty() ||
+				!this->tunnel_rail_depots.empty() || !this->tunnel_platforms.empty();
+	}
 
 	/** Is there a road below the ground that is reached from the surface? */
 	bool HasTunnels() const
@@ -545,8 +599,10 @@ void RecordBlueprintUndoRoadStop(TileIndex tile, StationType type, bool drive_th
 void RecordBlueprintUndoBuriedRailStation(TileIndex tile, int16_t level, bool is_waypoint, Axis axis, RailType railtype, StationID station, Track diagonal_track, bool built_track);
 void RecordBlueprintUndoBuriedRoad(TileIndex tile, int16_t level, RoadType roadtype, RoadBits added, DisallowedRoadDirections old_one_way, DisallowedRoadDirections one_way);
 void RecordBlueprintUndoBuriedRoadStop(TileIndex tile, int16_t level, RoadStopType type, bool drive_through, DiagDirection dir, RoadType roadtype, StationID station);
+void RecordBlueprintUndoTunnelTrack(TileIndex tile, int16_t level, Track track, RailType railtype);
+void RecordBlueprintUndoBuriedSignal(TileIndex tile, int16_t level, Track track);
 void RecordBlueprintUndoTerraform(TileIndex corner, uint8_t height_before);
-void RecordBlueprintUndoUndergroundCorner(TileIndex corner, int16_t level, int16_t before, int16_t after);
+void RecordBlueprintUndoUndergroundCorner(TileIndex corner, int16_t level, int16_t before, int16_t after, bool rail);
 std::vector<BlueprintStationRect> GroupStationTiles(const Blueprint &blueprint);
 std::optional<uint8_t> ResolveBlueprintSignalStyle(const BlueprintSpecRef &spec);
 const struct ObjectSpec *ResolveBlueprintObject(const BlueprintSpecRef &spec);

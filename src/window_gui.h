@@ -440,6 +440,7 @@ public:
 
 	bool OpensAsLeft() const;
 	void Settle();
+	void KeepUndergroundViewInSight();
 
 	WindowToken GetWindowToken() const { return this->window_token; }
 

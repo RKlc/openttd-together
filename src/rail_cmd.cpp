@@ -1663,6 +1663,7 @@ static CommandCost CmdBuriedSignalImpl(DoCommandFlags flags, TileIndex end, Tile
 		for (TileIndex portal : converted) OpenLaidTunnelForSignals(flags, portal);
 		for (const auto &[rail, dir] : changes) {
 			const Trackdir reverse = ReverseTrackdir(dir);
+			if (!remove && !HasBit(rail->signals, dir) && !HasBit(rail->signals, reverse)) RecordBlueprintUndoBuriedSignal(rail->tile, level, TrackdirToTrack(dir));
 			const bool flip = convert ? HasBit(rail->signals, reverse) : cycle_direction && HasBit(rail->signals, dir);
 			if (remove) RemoveBuriedSignalProgram(*rail, TrackdirToTrack(dir));
 			rail->signal_styles[TrackdirToTrack(dir)] = remove ? 0 : style;
@@ -1687,6 +1688,29 @@ static CommandCost CmdBuriedSignalImpl(DoCommandFlags flags, TileIndex end, Tile
 CommandCost CmdBuriedSignal(DoCommandFlags flags, TileIndex end, TileIndex start, int16_t level, uint8_t piece, uint8_t type, uint8_t variant, uint8_t spacing, bool remove, uint8_t style, bool convert, SignalDragFlags drag_flags)
 {
 	return CmdBuriedSignalImpl(flags, end, start, level, piece, type, variant, spacing, remove, style, convert, drag_flags);
+}
+
+/**
+ * Place a signal below the ground that faces in a certain direction, as in a copy.
+ * @param flags Type of operation.
+ * @param tile The tile.
+ * @param level The level of its track.
+ * @param direction For trains that travel in this direction.
+ * @param type A path signal, for one or for both directions.
+ * @param variant Whether it is a semaphore.
+ * @param style Its style.
+ * @return The cost, or why it cannot stand there. The very same signal is built already.
+ */
+CommandCost BuildBuriedSignalFacing(DoCommandFlags flags, TileIndex tile, int16_t level, Trackdir direction, SignalType type, SignalVariant variant, uint8_t style)
+{
+	if (!IsValidTrackdir(direction)) return CMD_ERROR;
+	const Track track = TrackdirToTrack(direction);
+	if (const auto it = FindBuriedTile(level, tile); it != _buried_tracks.end()) {
+		const BuriedTrack &rail = it->second;
+		if (HasBit(rail.signals, direction) && !HasBit(rail.signals, ReverseTrackdir(direction)) && HasBit(rail.one_way, track) == (type == SignalType::PathOneWay) &&
+				HasBit(rail.semaphore, track) == (variant == SignalVariant::Semaphore) && rail.signal_styles[track] == style) return CommandCost(STR_ERROR_ALREADY_BUILT);
+	}
+	return CmdBuriedSignalImpl(flags, tile, tile, level, track, to_underlying(type), to_underlying(variant), 1, false, style, false, {}, direction);
 }
 
 CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start, uint8_t type, uint8_t piece, int16_t level, bool remove)

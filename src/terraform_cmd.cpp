@@ -453,6 +453,24 @@ CommandCost ShapeUndergroundCorners(DoCommandFlags flags, int16_t level, const s
 	return ApplyUndergroundTerraform(flags, ts, total, false);
 }
 
+/**
+ * Note the corners that a piece of a road or a track needs.
+ * @param[in,out] cuts The corners noted so far.
+ * @param tile The tile of the piece.
+ * @param level Its level, that of the lower end for a ramp.
+ * @param uphill The direction of a ramp, invalid for a level piece.
+ * @param cut_above Whether the plane above is dug down to it. For a ramp its own plane is raised otherwise.
+ */
+void AddUndergroundCut(UndergroundCuts &cuts, TileIndex tile, int16_t level, DiagDirection uphill, bool cut_above)
+{
+	const Slope slope = uphill == DiagDirection::Invalid ? SLOPE_FLAT : InclinedSlope(uphill);
+	auto &corners = cuts[level + (cut_above ? 1 : 0)];
+	corners[tile] = level + ((slope & SLOPE_N) != 0);
+	corners[TileAddXY(tile, 1, 0)] = level + ((slope & SLOPE_W) != 0);
+	corners[TileAddXY(tile, 0, 1)] = level + ((slope & SLOPE_E) != 0);
+	corners[TileAddXY(tile, 1, 1)] = level + ((slope & SLOPE_S) != 0);
+}
+
 /** Use the same corner propagation and area selection as surface terraforming. */
 CommandCost CmdLevelUnderground(DoCommandFlags flags, TileIndex end, TileIndex start, bool diagonal, LevelMode mode, int16_t level)
 {

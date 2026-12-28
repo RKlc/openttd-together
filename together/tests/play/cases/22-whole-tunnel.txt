@@ -1,0 +1,45 @@
+# A railway tunnel as one thing: a copy brings it along with its signals, a train drives through the pasted one, and one drag of the bulldozer over the hill takes all of it away.
+start --players 2 --same-company --save meadow.sav
+include rail.inc
+press "Build railway tunnel"
+click 7 30
+click 16 30
+press "Autorail"
+drag 8 30 15 30
+press "Build railway signals"
+click 11 30
+press "Surface"
+press "Autorail"
+drag 5 30 6 30
+drag 17 30 18 30
+press "Build railway station"
+press "Select railway station orientation" 1st
+drag 2 30 4 30
+drag 19 30 21 30
+look line
+expect stations 2
+close "Concrete"
+expect no error
+# The whole of it once more, in the middle of a meadow: the land gets its shape with it
+press "Show blueprint toolbar"
+press "Select an area of your own infrastructure"
+drag 2 30 21 31
+press "What gets pasted"
+choose "Terraform: the whole area"
+press "Paste the contents"
+goto 34 45
+point 34 45
+expect label "Estimated Cost" within 3
+look before-the-paste
+click 34 45
+wait 1
+expect no error
+expect stations 4
+look pasted
+# Below the ground the copy has its signal too
+press "Click ground or a portal"
+click 29 44
+look pasted-below
+press "Surface"
+expect everybody in sync
+expect no error

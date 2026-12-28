@@ -1268,6 +1268,7 @@ static CommandCost BuildStraightUndergroundRail(DoCommandFlags flags, TileIndex 
 		const auto label = FlattenNewGRFLabel(GetRailTypeInfo(rt)->label);
 		for (auto tile = TileAddByDiagDir(start, direction); tile != end; tile = TileAddByDiagDir(tile, direction)) {
 			_buried_tracks.emplace(std::pair{int(level), tile}, BuriedTrack{tile, level, label, bits, _current_company.base()});
+			RecordBlueprintUndoTunnelTrack(tile, level, DiagDirToDiagTrack(direction), rt);
 			MarkTileDirtyByTile(tile);
 		}
 		NotifyBuriedTrackLayoutChange();
@@ -1618,9 +1619,125 @@ CommandCost CmdUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t t
 		NotifyBuriedTrackLayoutChange();
 		MarkTileDirtyByTile(tile);
 		if (_underground_rail_view) MarkWholeNonMapViewportsDirty();
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+		/* The object of the mouth is not there on trial, only what is known of it. */
+		trial->Later([tile, label = FlattenNewGRFLabel(GetRailTypeInfo(rt)->label)](MapTrial &trial) {
+			if (_unfinished_portals.emplace(tile, label).second) trial.TakeBack([tile] { _unfinished_portals.erase(tile); });
+		});
 	}
 	clear.AddCost(_price[Price::BuildTunnel] + RailBuildCost(rt));
 	return clear;
+}
+
+/** Move a corner of a plane below the ground for as long as the trial lives. */
+static void MoveUndergroundCorner(MapTrial &trial, int16_t level, const UndergroundCornerChange &change)
+{
+	const std::pair<int, TileIndex> key{level, change.tile};
+	const auto it = _underground_corners.find(key);
+	trial.TakeBack([key, before = it == _underground_corners.end() ? std::nullopt : std::optional{it->second}] {
+		if (before.has_value()) {
+			_underground_corners[key] = *before;
+		} else {
+			_underground_corners.erase(key);
+		}
+	});
+	if (change.after == level) {
+		_underground_corners.erase(key);
+	} else {
+		_underground_corners[key] = change.after;
+	}
+}
+
+/**
+ * Build a railway below the ground with all its mouths and ramps, or nothing of it.
+ * @param flags Type of operation.
+ * @param plan What is to be built.
+ * @return The cost, or the reason why it cannot be built. A test finds every reason, so that nothing is left half-built. It needs a trial around it:
+ *         without the beginning of the tunnel its end could not be tested.
+ */
+CommandCost BuildRailTunnel(DoCommandFlags flags, const RailTunnelPlan &plan)
+{
+	MapTrial *trial = flags.Test(DoCommandFlag::Execute) ? nullptr : MapTrial::Get();
+	assert(flags.Test(DoCommandFlag::Execute) || trial != nullptr);
+	if (!Company::IsValidID(_current_company)) return CMD_ERROR;
+	if (!Object::CanAllocateItem(plan.mouths.size())) return CommandCost(STR_ERROR_TOO_MANY_OBJECTS);
+	for (const auto &piece : plan.pieces) {
+		if (piece.level < -16 || piece.level > _settings_game.construction.map_height_limit) return CommandCost(STR_ERROR_SITE_UNSUITABLE_FOR_TUNNEL);
+		if (!ValParamRailType(piece.railtype)) return CommandCost(STR_BLUEPRINT_ERROR_RAIL_TYPE);
+	}
+
+	CommandCost total(ExpensesType::Construction);
+	bool built = false;
+	/* One order after another, each with the ones before it done. */
+	const auto part = [&](auto build) -> CommandCost {
+		if (trial != nullptr) trial->StartPart();
+		CommandCost ret = build();
+		if (ret.Failed()) return ret;
+		if (trial != nullptr) trial->FinishPart();
+		total.AddCost(ret.GetCost());
+		built = true;
+		return ret;
+	};
+
+	for (const auto &mouth : plan.mouths) {
+		if (!ValParamRailType(mouth.railtype)) return CommandCost(STR_BLUEPRINT_ERROR_RAIL_TYPE);
+		const DiagDirection uphill = GetInclinedSlopeDirection(GetTileSlope(mouth.tile));
+		if (uphill == DiagDirection::Invalid) return CommandCost(STR_ERROR_UNDERGROUND_PORTALS);
+		if (uphill != mouth.uphill) return CommandCost(STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION);
+		if (GetTileZ(mouth.tile) != mouth.level) return CommandCost(STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS);
+		/* A mouth of ours that stands there already will do. One that is only on trial has no object yet. */
+		if (_unfinished_portals.contains(mouth.tile) && GetBuriedPortalRailType(mouth.tile) == mouth.railtype &&
+				(!IsTileType(mouth.tile, TileType::Object) || IsTileOwner(mouth.tile, _current_company))) continue;
+		/* What stands on the slope is not torn down for it. */
+		const auto ret = part([&] { return CmdUndergroundPortal(DoCommandFlags{flags}.Set(DoCommandFlag::Auto), mouth.tile, static_cast<uint8_t>(mouth.railtype), INT16_MIN); });
+		if (ret.Failed()) return ret;
+	}
+
+	/* The ramps first: their corners cannot be moved any more when the track lies there. */
+	UndergroundCuts cuts;
+	for (const auto &piece : plan.pieces) {
+		if ((piece.uphill == DiagDirection::Invalid && !piece.cut_above) || _buried_tracks.contains({piece.level, piece.tile})) continue;
+		AddUndergroundCut(cuts, piece.tile, piece.level, piece.uphill, piece.cut_above);
+	}
+	size_t moved = 0;
+	for (const auto &[level, corners] : cuts) {
+		std::vector<UndergroundCornerChange> changes;
+		const auto ret = part([&] { return ShapeUndergroundCorners(flags, level, corners, changes); });
+		if (ret.Failed()) return ret;
+		moved += changes.size();
+		for (const auto &change : changes) {
+			if (trial != nullptr) {
+				MoveUndergroundCorner(*trial, level, change);
+			} else {
+				RecordBlueprintUndoUndergroundCorner(change.tile, level, change.before, change.after, true);
+			}
+		}
+	}
+	/* Each plane is tested against the whole limit, so look at all of them together too. */
+	if (trial != nullptr && moved > GB(Company::Get(_current_company)->terraform_limit, 16, 16)) return CommandCost(STR_ERROR_TERRAFORM_LIMIT_REACHED);
+
+	for (const auto &piece : plan.pieces) {
+		const std::pair<Slope, int> ground{piece.uphill == DiagDirection::Invalid ? SLOPE_FLAT : InclinedSlope(piece.uphill), piece.level};
+		/* A ramp is laid in the plane that shows it: its own, or the one above that was dug down to it. */
+		int16_t plane = piece.level;
+		if (piece.uphill != DiagDirection::Invalid && GetUndergroundGround(plane, piece.tile) != ground) ++plane;
+		const auto existing = FindBuriedTile(piece.level, piece.tile);
+		if (existing == _buried_tracks.end()) {
+			if (GetUndergroundGround(plane, piece.tile) != ground) return CommandCost(STR_ERROR_UNDERGROUND_NO_CLEARANCE);
+		} else {
+			if (auto owner = CheckOwnership(static_cast<Owner>(existing->second.owner)); owner.Failed()) return owner;
+			/* A ramp that comes up to this level, or one that leads elsewhere. */
+			if (existing->second.level != piece.level || existing->second.uphill != piece.uphill) return CommandCost(STR_ERROR_ANOTHER_TUNNEL_IN_THE_WAY);
+			if (existing->second.bits != 0 && existing->second.label != FlattenNewGRFLabel(GetRailTypeInfo(piece.railtype)->label)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE);
+			/* It is there already, maybe with a platform or a waypoint on it. */
+			if (!existing->second.IsDepot() && (existing->second.bits & piece.tracks) == piece.tracks) continue;
+		}
+		for (Track track : SetTrackBitIterator(piece.tracks)) {
+			const auto ret = part([&] { return CmdBuriedTrack(flags, piece.tile, piece.tile, static_cast<uint8_t>(piece.railtype), track, plane, false); });
+			if (ret.Failed() && ret.GetErrorMessage() != STR_ERROR_ALREADY_BUILT) return ret;
+		}
+	}
+	return built ? total : CommandCost(STR_ERROR_ALREADY_BUILT);
 }
 
 struct LegacyTunnelTrainMigration {
@@ -3932,7 +4049,8 @@ TileIndex FindLaidTunnelAt(TileIndex tile, int level)
 		const auto i = t->route_positions.find(tile);
 		if (i == t->route_positions.end()) continue;
 		const int z = t->route_levels.empty() ? t->height : std::min(t->route_levels[i->second], t->route_levels[i->second + 1]);
-		if (level == z && GetTunnelBridgeTransportType(t->tile_n) == TransportType::Rail) return t->tile_n;
+		/* While a copy is only tested, a part before this one may have cleared the mouths on trial. */
+		if (level == z && IsTunnelTile(t->tile_n) && GetTunnelBridgeTransportType(t->tile_n) == TransportType::Rail) return t->tile_n;
 	}
 	return INVALID_TILE;
 }

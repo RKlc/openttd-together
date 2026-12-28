@@ -137,6 +137,38 @@ bool IsSingleWindow(WindowClass cls)
 }
 
 /**
+ * Is this one of the bars with tools, or a window that opens below such a bar for one of its tools?
+ * @param cls The class.
+ * @return Whether it is. The bar for the view below the ground is none of them.
+ */
+bool IsToolWindow(WindowClass cls)
+{
+	switch (cls) {
+		case WindowClass::BuildToolbar:
+		case WindowClass::BuildSignal:
+		case WindowClass::BuildStation:
+		case WindowClass::BuildBusStation:
+		case WindowClass::BuildTruckStation:
+		case WindowClass::BuildDepot:
+		case WindowClass::BuildWaypoint:
+		case WindowClass::BuildHeliport:
+		case WindowClass::BuildAirportInfrastructure:
+		case WindowClass::SelectTrackGfx:
+		case WindowClass::ScenarioGenerateLandscape:
+		case WindowClass::BuildTrees:
+		case WindowClass::BuildObject:
+		case WindowClass::BlueprintToolbar:
+		case WindowClass::BlueprintUndoToolbar:
+		case WindowClass::TransparencyToolbar:
+		case WindowClass::ZoningToolbar:
+			return true;
+
+		default:
+			return false;
+	}
+}
+
+/**
  * How much do two rectangles have in common?
  * @param a One of them.
  * @param b The other one.
@@ -187,6 +219,46 @@ Point MoveOntoScreen(Point place, const Dimension &size, const Rect &screen, con
 	place.y = std::max(screen.top, std::min(place.y, screen.bottom + 1 - static_cast<int>(size.height)));
 	if (statusbar.has_value() && GetOverlap(GetCovered(place, size), *statusbar) != 0) place.y = std::max(screen.top, statusbar->top - static_cast<int>(size.height));
 	if (toolbar.has_value() && GetOverlap(GetCovered(place, size), *toolbar) != 0) place.y = toolbar->bottom + 1;
+	return place;
+}
+
+/**
+ * Move a window out of the way of a bar that has to stay in sight.
+ *
+ * It goes into the same row, before the bar and all others that stand there, or after them if there is no room. On a narrow screen it goes below the bar, or else above it.
+ * @param bar What the bar covers.
+ * @param place The upper left corner of the window.
+ * @param size Its size.
+ * @param others The other bars, which it does not cover at its new place either, if that can be avoided.
+ * @param area What it may cover of the screen.
+ * @param rtl Whether everything is the other way round, for languages that are written from right to left.
+ * @return Its upper left corner: the same as before if it does not touch the bar.
+ */
+Point MoveClearOf(const Rect &bar, Point place, const Dimension &size, std::span<const Rect> others, const Rect &area, bool rtl)
+{
+	if (GetOverlap(GetCovered(place, size), bar) == 0) return place;
+
+	const int width = static_cast<int>(size.width);
+	const int height = static_cast<int>(size.height);
+	const int row = std::max(area.top, std::min(bar.top, area.bottom + 1 - height));
+
+	/* Go on beyond everything that stands in the way. */
+	auto go = [&](Point pt, auto beyond) {
+		for (size_t i = 0; i <= others.size(); i++) {
+			const auto obstacle = std::ranges::find_if(others, [&](const Rect &r) { return GetOverlap(GetCovered(pt, size), r) != 0; });
+			if (obstacle == others.end()) break;
+			pt = beyond(pt, *obstacle);
+		}
+		return pt;
+	};
+	const Point to_left = go({bar.left - width, row}, [&](Point pt, const Rect &r) { return Point{r.left - width, pt.y}; });
+	const Point to_right = go({bar.right + 1, row}, [&](Point pt, const Rect &r) { return Point{r.right + 1, pt.y}; });
+	const int x = std::max(area.left, std::min(place.x, area.right + 1 - width));
+	const Point below = go({x, bar.bottom + 1}, [&](Point pt, const Rect &r) { return Point{pt.x, r.bottom + 1}; });
+	const Point above = go({x, bar.top - height}, [&](Point pt, const Rect &r) { return Point{pt.x, r.top - height}; });
+	for (const Point &pt : {rtl ? to_right : to_left, rtl ? to_left : to_right, below, above, Point{x, bar.bottom + 1}, Point{x, bar.top - height}}) {
+		if (IsWithin(GetCovered(pt, size), area)) return pt;
+	}
 	return place;
 }
 

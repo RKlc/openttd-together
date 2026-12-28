@@ -9,6 +9,7 @@
 #include "tile_map.h"
 #include "direction_func.h"
 #include "rail_type.h"
+#include "signal_type.h"
 #include "track_type.h"
 #include "tunnel_base.h"
 #include "command_type_fwd_declare.h"
@@ -201,6 +202,31 @@ struct UndergroundCornerChange {
 	int16_t after;
 };
 class CommandCost ShapeUndergroundCorners(DoCommandFlags flags, int16_t level, const std::map<TileIndex, int16_t> &corners, std::vector<UndergroundCornerChange> &changes);
+/** The heights that corners are to get, for each plane. */
+using UndergroundCuts = std::map<int16_t, std::map<TileIndex, int16_t>>;
+void AddUndergroundCut(UndergroundCuts &cuts, TileIndex tile, int16_t level, DiagDirection uphill, bool cut_above);
+
+/** A railway below the ground with all its mouths, at the place where it is to be built. */
+struct RailTunnelPlan {
+	struct Mouth {
+		TileIndex tile;
+		int16_t level;
+		DiagDirection uphill;
+		RailType railtype;
+	};
+	struct Piece {
+		TileIndex tile;
+		int16_t level;        ///< Level of the track, of the lower end for a ramp.
+		TrackBits tracks;
+		RailType railtype;
+		DiagDirection uphill; ///< Direction of a ramp, invalid for level track.
+		bool cut_above;       ///< The plane above is dug down to this track; for a ramp instead of its own plane being raised.
+	};
+	std::vector<Mouth> mouths;
+	std::vector<Piece> pieces;
+};
+class CommandCost BuildRailTunnel(DoCommandFlags flags, const RailTunnelPlan &plan);
+class CommandCost BuildBuriedSignalFacing(DoCommandFlags flags, TileIndex tile, int16_t level, Trackdir direction, SignalType type, SignalVariant variant, uint8_t style);
 void RemoveUnfinishedPortal(TileIndex tile);
 struct TileInfo;
 void DrawUnfinishedPortal(TileInfo *ti, uint32_t label);

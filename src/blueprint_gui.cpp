@@ -705,21 +705,32 @@ static std::string DescribeBlueprintUndoRecord(const Blueprint &built, const Blu
 	/* Station tiles are recorded one by one; count the platforms they form, which
 	 * is what a player recognises as "a station". */
 	uint stations = 0, waypoints = 0;
-	for (const BlueprintStationRect &rect : GroupStationTiles(built)) {
-		if (rect.is_waypoint) {
-			waypoints++;
-		} else {
-			stations++;
+	const auto count_stations = [&](const Blueprint &layer) {
+		for (const BlueprintStationRect &rect : GroupStationTiles(layer)) {
+			if (rect.is_waypoint) {
+				waypoints++;
+			} else {
+				stations++;
+			}
 		}
+	};
+	count_stations(built);
+	std::map<int16_t, Blueprint> below;
+	for (const BlueprintTunnelPlatform &v : built.tunnel_platforms) {
+		Blueprint &layer = below[v.level];
+		layer.width = built.width;
+		layer.height = built.height;
+		layer.station_tiles.push_back(v.platform);
 	}
+	for (const auto &[level, layer] : below) count_stations(layer);
 
 	auto rail = [&](size_t count) { return filters.rail ? count : 0; };
 	auto road = [&](size_t count) { return filters.road ? count : 0; };
 	auto water = [&](size_t count) { return filters.water ? count : 0; };
 
-	add(STR_BLUEPRINT_UNDO_LIST_TRACK, rail(built.rail_tracks.size()));
-	add(STR_BLUEPRINT_UNDO_LIST_SIGNAL, rail(built.signals.size()));
-	add(STR_BLUEPRINT_UNDO_LIST_RAIL_DEPOT, rail(built.rail_depots.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_TRACK, rail(built.rail_tracks.size() + built.tunnel_rails.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_SIGNAL, rail(built.signals.size() + built.tunnel_signals.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_RAIL_DEPOT, rail(built.rail_depots.size() + built.tunnel_rail_depots.size()));
 	add(STR_BLUEPRINT_UNDO_LIST_STATION, rail(stations));
 	add(STR_BLUEPRINT_UNDO_LIST_WAYPOINT, rail(waypoints));
 	const size_t tram_tracks = std::ranges::count_if(built.roads, [](const BlueprintRoad &v) { return RoadTypeIsTram(v.roadtype); });
@@ -881,6 +892,13 @@ static void RebuildPastePreview()
 	}
 	for (const BlueprintTunnelStop &v : bp.tunnel_stops) mark(v.stop.offset.x, v.stop.offset.y, 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
 	for (const BlueprintTunnelDepot &v : bp.tunnel_depots) mark(v.depot.offset.x, v.depot.offset.y, 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
+	for (const BlueprintRailMouth &mouth : bp.rail_mouths) highlight(mouth.offset.x, mouth.offset.y);
+	for (const BlueprintTunnelRail &rail : bp.tunnel_rails) mark(rail.offset.x, rail.offset.y, rail.tracks);
+	for (const BlueprintTunnelRailDepot &v : bp.tunnel_rail_depots) highlight(v.depot.offset.x, v.depot.offset.y);
+	for (const BlueprintTunnelPlatform &v : bp.tunnel_platforms) {
+		const uint16_t bit = v.platform.diagonal_track == INVALID_TRACK ? 0 : TrackToTrackBits(v.platform.diagonal_track);
+		mark(v.platform.offset.x, v.platform.offset.y, bit != 0 ? bit << BLUEPRINT_PREVIEW_PLATFORM_SHIFT : 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
+	}
 }
 
 /**
@@ -994,6 +1012,10 @@ struct BlueprintSchematic {
 		for (const BlueprintTunnelRoad &v : bp.tunnel_roads) mark(v.offset.x, v.offset.y, BlueprintPreviewCell::Road);
 		for (const BlueprintTunnelDepot &v : bp.tunnel_depots) mark(v.depot.offset.x, v.depot.offset.y, BlueprintPreviewCell::Road);
 		for (const BlueprintTunnelStop &v : bp.tunnel_stops) mark(v.stop.offset.x, v.stop.offset.y, BlueprintPreviewCell::Station);
+		for (const BlueprintRailMouth &v : bp.rail_mouths) mark(v.offset.x, v.offset.y, BlueprintPreviewCell::Rail);
+		for (const BlueprintTunnelRail &v : bp.tunnel_rails) mark(v.offset.x, v.offset.y, BlueprintPreviewCell::Rail, v.tracks);
+		for (const BlueprintTunnelRailDepot &v : bp.tunnel_rail_depots) mark(v.depot.offset.x, v.depot.offset.y, BlueprintPreviewCell::Rail);
+		for (const BlueprintTunnelPlatform &v : bp.tunnel_platforms) mark(v.platform.offset.x, v.platform.offset.y, BlueprintPreviewCell::Station);
 		for (const BlueprintCanal &canal : bp.canals) mark(canal.offset.x, canal.offset.y, BlueprintPreviewCell::Water);
 		for (const BlueprintLock &lock : bp.locks) {
 			TileIndexDiffC d = TileIndexDiffCByDiagDir(lock.dir);
@@ -2840,6 +2862,9 @@ const BlueprintPastePreview *GetBlueprintPastePreview(TileIndex origin)
 	if (ActiveBlueprint().IsEmpty()) return nullptr;
 	if (_paste_preview_dirty) RebuildPastePreview();
 	/* What does not fit at this place is found out in a moment (UpdatePastePreview). Until then nothing is said about it. */
-	if (_paste_preview_origin != origin) _paste_preview.blocked.assign(_paste_preview.tiles.size(), false);
+	if (_paste_preview_origin != origin && _paste_preview_origin != INVALID_TILE) {
+		_paste_preview_origin = INVALID_TILE;
+		_paste_preview.blocked.assign(_paste_preview.tiles.size(), false);
+	}
 	return &_paste_preview;
 }

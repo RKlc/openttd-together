@@ -1,0 +1,34 @@
+# A copy in the hand says at the pointer what it costs and how much of it does not fit there. The rest of it is built, and undo takes back just that.
+start --players 2 --same-company --save meadow.sav
+include rail.inc
+press "Autorail"
+drag 30 44 39 44
+close "Concrete"
+expect no error
+press "Show blueprint toolbar"
+press "Select an area of your own infrastructure"
+drag 30 44 39 44
+press "Paste the contents"
+point 35 50
+expect label "Estimated Cost" within 3
+look it-fits
+# Half of it would lie in the lake
+point 47 45
+expect label "pieces do not fit here" within 3
+look at-the-water
+click 47 45
+wait 1
+expect no error
+look built-at-the-water
+# There already: nothing to pay, and nothing that does not fit
+point 35 44
+wait 1
+look there-already
+click 35 44
+expect error "already built" within 3
+# Undo with the copy still in the hand: its label is seen, not the one of the copy
+key z
+expect label "Undone:" within 2
+look undone-with-the-copy-in-the-hand
+expect no error
+expect everybody in sync

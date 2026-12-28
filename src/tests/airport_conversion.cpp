@@ -19,12 +19,15 @@
 #include "../animated_tile.h"
 #include "../blueprint_cmd.h"
 #include "../clear_map.h"
+#include "../command_func.h"
 #include "../company_base.h"
 #include "../company_func.h"
 #include "../core/backup_type.hpp"
 #include "../core/random_func.hpp"
 #include "../depot_base.h"
+#include "../landscape_cmd.h"
 #include "../map_func.h"
+#include "../map_trial.h"
 #include "../network/network.h"
 #include "../newgrf.h"
 #include "../newgrf_airport.h"
@@ -721,6 +724,32 @@ TEST_CASE_METHOD(AirportNoiseFixture, "Airport noise - custom blueprint tests fi
 }
 
 extern uint RotatedAirportSpecPosition(const TileIndex tile, const TileArea tile_area, const DiagDirection rotation);
+
+TEST_CASE_METHOD(AirportNoiseFixture, "Map trial - a station whose airport was cleared on trial has none until the trial ends", "[map-trial][airport]")
+{
+	const TileIndex first = TileXY(10, 10), last = TileXY(11, 10), beside = TileXY(10, 11);
+	REQUIRE(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, first, last, true, AIRTYPE_ASPHALT, StationID::Invalid(), false).Succeeded());
+	Station *st = Station::GetByTile(first);
+	const TileArea airport = st->airport;
+	{
+		MapTrial trial;
+		trial.StartPart();
+		REQUIRE(Command<Commands::LandscapeClear>::Do({}, first).Succeeded());
+		trial.FinishPart();
+		CHECK_FALSE(IsTileType(first, TileType::Station));
+		CHECK_FALSE(IsTileType(last, TileType::Station));
+		trial.StartPart();
+		CHECK(CmdAddRemoveAirportTiles({}, beside, beside, true, AIRTYPE_ASPHALT, st->index, false).Succeeded());
+	}
+	CHECK(IsAirportTile(first));
+	CHECK(IsAirportTile(last));
+	CHECK(st->facilities.Test(StationFacility::Airport));
+	CHECK(st->airport.tile == airport.tile);
+	CHECK(st->airport.w == airport.w);
+	CHECK(st->airport.h == airport.h);
+	CHECK(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, beside, beside, true, AIRTYPE_ASPHALT, st->index, false).Succeeded());
+	CHECK(Station::GetNumItems() == 1);
+}
 
 /** A NewGRF airport with graphics of its own for every tile and every rotation. */
 class AirportAppearanceFixture : public AirportNoiseFixture {

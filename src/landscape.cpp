@@ -38,6 +38,7 @@
 #include "framerate_type.h"
 #include "tile_cmd.h"
 #include "map_trial.h"
+#include "whole_tunnel.h"
 #include "town.h"
 #include "terraform_cmd.h"
 #include "scope_info.h"
@@ -690,16 +691,51 @@ CommandCost CmdClearArea(DoCommandFlags flags, TileIndex tile, TileIndex start_t
 
 	if (tile != start_tile) flags.Set(DoCommandFlag::ForceClearTile);
 
+	/* A tunnel that loses all its mouths goes as a whole. What is left of it would be where nobody sees it. */
+	const DoCommandFlags test_flags = DoCommandFlags{flags}.Reset(DoCommandFlag::Execute);
+	std::map<TileIndex, CommandCost> lasting_mouths; // Mouths of tunnels that cannot go, and why.
+	std::map<TileIndex, const WholeTunnel *> last_mouths; // With the last mouth goes what is below the ground. Whatever ends this half-way, what is left can be reached.
+	std::vector<WholeTunnel> tunnels;
+	if (tile != start_tile && Company::IsValidID(_current_company)) tunnels = FindTunnelsWithAllMouthsIn(tile, start_tile, diagonal, _current_company);
+	for (const WholeTunnel &tunnel : tunnels) {
+		CommandCost ret = ClearBuriedPlaces(test_flags, tunnel.places, true);
+		for (TileIndex mouth : tunnel.mouths) if (ret.Succeeded()) ret = Command<Commands::LandscapeClear>::Do(test_flags, mouth);
+		if (ret.Failed()) {
+			for (TileIndex mouth : tunnel.mouths) lasting_mouths.emplace(mouth, ret);
+		} else {
+			TileIndex last = INVALID_TILE;
+			for (OrthogonalOrDiagonalTileIterator it(tile, start_tile, diagonal); *it != INVALID_TILE; ++it) {
+				if (tunnel.mouths.contains(*it)) last = *it;
+			}
+			last_mouths.emplace(last, &tunnel);
+		}
+	}
+
 	OrthogonalOrDiagonalTileIterator iter(tile, start_tile, diagonal);
 	for (; *iter != INVALID_TILE; ++iter) {
 		TileIndex t = *iter;
-		CommandCost ret = Command<Commands::LandscapeClear>::Do(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), t);
+		if (auto lasting = lasting_mouths.find(t); lasting != lasting_mouths.end()) {
+			last_error = lasting->second;
+			continue;
+		}
+		CommandCost ret = Command<Commands::LandscapeClear>::Do(test_flags, t);
 		if (ret.Failed()) {
 			last_error = std::move(ret);
 
 			/* We may not clear more tiles. */
 			if (c != nullptr && GB(c->clear_limit, 16, 16) < 1) break;
 			continue;
+		}
+
+		const auto last_mouth = last_mouths.find(t);
+		if (last_mouth != last_mouths.end()) {
+			/* What has gone before can have changed something, such as the way of a train. */
+			const CommandCost inside = ClearBuriedPlaces(test_flags, last_mouth->second->places, true);
+			if (inside.Failed()) {
+				last_error = inside;
+				continue;
+			}
+			ret.AddCost(inside.GetCost());
 		}
 
 		had_success = true;
@@ -709,6 +745,7 @@ CommandCost CmdClearArea(DoCommandFlags flags, TileIndex tile, TileIndex start_t
 				cost.SetAdditionalCashRequired(ret.GetCost());
 				return cost;
 			}
+			if (last_mouth != last_mouths.end()) ClearBuriedPlaces(flags, last_mouth->second->places, true);
 			Command<Commands::LandscapeClear>::Do(flags, t);
 
 			/* draw explosion animation...

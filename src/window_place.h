@@ -17,8 +17,10 @@
 #include <span>
 
 bool IsSingleWindow(WindowClass cls);
+bool IsToolWindow(WindowClass cls);
 
 Point MoveOntoScreen(Point place, const Dimension &size, const Rect &screen, const std::optional<Rect> &toolbar, const std::optional<Rect> &statusbar);
+Point MoveClearOf(const Rect &bar, Point place, const Dimension &size, std::span<const Rect> others, const Rect &area, bool rtl);
 std::optional<Point> FindPlaceAtParent(const Rect &parent, std::span<const Rect> siblings, const Dimension &size, const Rect &area, bool rtl);
 
 #endif /* WINDOW_PLACE_H */

@@ -13,8 +13,7 @@ click 16 30
 press "Autorail"
 drag 8 30 15 30
 press "Surface"
-# Back on the surface no tool is chosen any more
-press "Autorail"
+# Back on the surface the tool is still in the hand
 click 6 30
 drag 17 30 19 30
 click 20.2 30.2

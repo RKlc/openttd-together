@@ -282,6 +282,66 @@ inline void DeserialiseBlueprintItem(DeserialisationBuffer &buffer, BlueprintTun
 	buffer.Recv_generic_seq(settings, data.level, data.before, data.after);
 }
 
+inline void SerialiseBlueprintItem(BufferSerialisationRef buffer, const BlueprintRailMouth &data)
+{
+	SerialiseBlueprintOffset(buffer, data.offset);
+	buffer.Send_generic_seq(data.level, data.uphill, data.railtype, data.tunnel);
+}
+
+inline void DeserialiseBlueprintItem(DeserialisationBuffer &buffer, BlueprintRailMouth &data, StringValidationSettings settings)
+{
+	DeserialiseBlueprintOffset(buffer, data.offset, settings);
+	buffer.Recv_generic_seq(settings, data.level, data.uphill, data.railtype, data.tunnel);
+}
+
+inline void SerialiseBlueprintItem(BufferSerialisationRef buffer, const BlueprintTunnelRail &data)
+{
+	SerialiseBlueprintOffset(buffer, data.offset);
+	buffer.Send_generic_seq(data.level, data.tracks, data.railtype, data.uphill, data.cut_above, data.tunnel);
+}
+
+inline void DeserialiseBlueprintItem(DeserialisationBuffer &buffer, BlueprintTunnelRail &data, StringValidationSettings settings)
+{
+	DeserialiseBlueprintOffset(buffer, data.offset, settings);
+	buffer.Recv_generic_seq(settings, data.level, data.tracks, data.railtype, data.uphill, data.cut_above, data.tunnel);
+}
+
+inline void SerialiseBlueprintItem(BufferSerialisationRef buffer, const BlueprintTunnelSignal &data)
+{
+	SerialiseBlueprintItem(buffer, data.signal);
+	buffer.Send_generic_seq(data.level, data.tunnel);
+}
+
+inline void DeserialiseBlueprintItem(DeserialisationBuffer &buffer, BlueprintTunnelSignal &data, StringValidationSettings settings)
+{
+	DeserialiseBlueprintItem(buffer, data.signal, settings);
+	buffer.Recv_generic_seq(settings, data.level, data.tunnel);
+}
+
+inline void SerialiseBlueprintItem(BufferSerialisationRef buffer, const BlueprintTunnelRailDepot &data)
+{
+	SerialiseBlueprintItem(buffer, data.depot);
+	buffer.Send_generic_seq(data.depot.design, data.level, data.tunnel);
+}
+
+inline void DeserialiseBlueprintItem(DeserialisationBuffer &buffer, BlueprintTunnelRailDepot &data, StringValidationSettings settings)
+{
+	DeserialiseBlueprintItem(buffer, data.depot, settings);
+	buffer.Recv_generic_seq(settings, data.depot.design, data.level, data.tunnel);
+}
+
+inline void SerialiseBlueprintItem(BufferSerialisationRef buffer, const BlueprintTunnelPlatform &data)
+{
+	SerialiseBlueprintItem(buffer, data.platform);
+	buffer.Send_generic_seq(data.platform.diagonal_track, data.level, data.tunnel);
+}
+
+inline void DeserialiseBlueprintItem(DeserialisationBuffer &buffer, BlueprintTunnelPlatform &data, StringValidationSettings settings)
+{
+	DeserialiseBlueprintItem(buffer, data.platform, settings);
+	buffer.Recv_generic_seq(settings, data.platform.diagonal_track, data.level, data.tunnel);
+}
+
 inline void SerialiseBlueprintItem(BufferSerialisationRef buffer, const BlueprintBridgeStation &data)
 {
 	SerialiseBlueprintOffset(buffer, data.offset);
@@ -433,7 +493,8 @@ inline void DeserialiseBlueprintItem(DeserialisationBuffer &buffer, BlueprintAir
 inline void SerialiseBlueprint(BufferSerialisationRef buffer, const Blueprint &data)
 {
 	/* Keep the previous formats for blueprints that do not need the new fields. */
-	const bool with_tunnels = data.HasTunnels();
+	const bool with_rail_tunnels = data.HasRailTunnels();
+	const bool with_tunnels = with_rail_tunnels || data.HasTunnels();
 	const bool with_depot_designs = with_tunnels || std::ranges::any_of(data.rail_depots, [](const BlueprintRailDepot &depot) { return depot.design != DepotDesign::Track || depot.replaced != TRACK_BIT_NONE; });
 	const bool with_bridge_stations = with_depot_designs || !data.bridge_stations.empty();
 	const bool with_road_directions = with_bridge_stations || std::ranges::any_of(data.roads, [](const BlueprintRoad &road) {
@@ -441,7 +502,7 @@ inline void SerialiseBlueprint(BufferSerialisationRef buffer, const Blueprint &d
 	});
 	/* An impossible width distinguishes styled blueprints from legacy data,
 	 * including when several blueprints are nested in a slot set. */
-	buffer.Send_generic(static_cast<uint16_t>(UINT16_MAX - (with_tunnels ? 9 : with_depot_designs ? 8 : with_bridge_stations ? 7 : with_road_directions ? 6 : 5))); // Version 13, 12, 11, 10 or 9.
+	buffer.Send_generic(static_cast<uint16_t>(UINT16_MAX - (with_rail_tunnels ? 10 : with_tunnels ? 9 : with_depot_designs ? 8 : with_bridge_stations ? 7 : with_road_directions ? 6 : 5))); // Version 14, 13, 12, 11, 10 or 9.
 	buffer.Send_generic_seq(data.width, data.height, data.name);
 	WriteBlueprintVector(buffer, data.rail_tracks);
 	WriteBlueprintVector(buffer, data.signals);
@@ -487,12 +548,20 @@ inline void SerialiseBlueprint(BufferSerialisationRef buffer, const Blueprint &d
 		WriteBlueprintVector(buffer, data.tunnel_depots);
 		WriteBlueprintVector(buffer, data.tunnel_corners);
 	}
+	if (with_rail_tunnels) {
+		WriteBlueprintVector(buffer, data.rail_mouths);
+		WriteBlueprintVector(buffer, data.tunnel_rails);
+		WriteBlueprintVector(buffer, data.tunnel_signals);
+		WriteBlueprintVector(buffer, data.tunnel_rail_depots);
+		WriteBlueprintVector(buffer, data.tunnel_platforms);
+	}
 }
 
 inline bool DeserialiseBlueprint(DeserialisationBuffer &buffer, Blueprint &data, StringValidationSettings settings)
 {
 	buffer.Recv_generic(data.width);
-	const bool with_tunnels = data.width == UINT16_MAX - 9;
+	const bool with_rail_tunnels = data.width == UINT16_MAX - 10;
+	const bool with_tunnels = data.width == UINT16_MAX - 9 || with_rail_tunnels;
 	const bool with_depot_designs = data.width == UINT16_MAX - 8 || with_tunnels;
 	const bool with_bridge_stations = data.width == UINT16_MAX - 7 || with_depot_designs;
 	const bool with_road_directions = data.width == UINT16_MAX - 6 || with_bridge_stations;
@@ -572,8 +641,19 @@ inline bool DeserialiseBlueprint(DeserialisationBuffer &buffer, Blueprint &data,
 	if (with_tunnels && ok) {
 		ok = ReadBlueprintVector(buffer, data.tunnel_mouths, settings) && ReadBlueprintVector(buffer, data.tunnel_roads, settings) &&
 				ReadBlueprintVector(buffer, data.tunnel_stops, settings) && ReadBlueprintVector(buffer, data.tunnel_depots, settings) &&
-				ReadBlueprintVector(buffer, data.tunnel_corners, settings) && BlueprintTunnelsValid(data);
+				ReadBlueprintVector(buffer, data.tunnel_corners, settings);
 	}
+	data.rail_mouths.clear();
+	data.tunnel_rails.clear();
+	data.tunnel_signals.clear();
+	data.tunnel_rail_depots.clear();
+	data.tunnel_platforms.clear();
+	if (with_rail_tunnels && ok) {
+		ok = ReadBlueprintVector(buffer, data.rail_mouths, settings) && ReadBlueprintVector(buffer, data.tunnel_rails, settings) &&
+				ReadBlueprintVector(buffer, data.tunnel_signals, settings) && ReadBlueprintVector(buffer, data.tunnel_rail_depots, settings) &&
+				ReadBlueprintVector(buffer, data.tunnel_platforms, settings);
+	}
+	if (with_tunnels && ok) ok = BlueprintTunnelsValid(data);
 	return ok && !buffer.error;
 }
 

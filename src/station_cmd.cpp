@@ -89,6 +89,7 @@ extern CommandCost RemoveAirport(TileIndex tile, DoCommandFlags flags);
 #include "rail_cmd.h"
 #include "tile_cmd.h"
 #include "road_layout_func.h"
+#include "whole_tunnel.h"
 
 #include "widgets/station_widget.h"
 #include "widgets/misc_widget.h"
@@ -2250,41 +2251,60 @@ CommandCost CmdRemoveBuriedRailDepot(DoCommandFlags flags, TileIndex tile, int16
 CommandCost CmdClearBuriedArea(DoCommandFlags flags, TileIndex end, TileIndex start, int16_t level, bool diagonal)
 {
 	if (!IsValidTile(start) || !IsValidTile(end) || !Company::IsValidID(_current_company) || level < -16 || level > _settings_game.construction.map_height_limit) return CMD_ERROR;
-	std::vector<std::pair<int, TileIndex>> tiles;
-	std::vector<TileIndex> roads;
+	std::set<BuriedPlace> places;
+	for (OrthogonalOrDiagonalTileIterator it(start, end, diagonal); *it != INVALID_TILE; ++it) {
+		if (int(GetTileMaxZ(*it)) <= level) return CommandCost(STR_UNDERGROUND_CLEAR_MIXED);
+		places.insert({*it, level});
+	}
+	return ClearBuriedPlaces(flags, places, false);
+}
+
+/**
+ * Bulldoze what lies in some places below the ground, including each touched rail station's whole level.
+ * @param flags Type of operation.
+ * @param places The tiles, each with the plane on which it is looked at.
+ * @param whole Whether all of it has to go, or nothing. Otherwise a road that cannot go stays.
+ * @return The cost, or why it cannot be done.
+ */
+CommandCost ClearBuriedPlaces(DoCommandFlags flags, const std::set<BuriedPlace> &places, bool whole)
+{
+	std::vector<std::pair<BuriedTrackMap::key_type, int16_t>> tiles; ///< Each with its plane.
+	std::vector<BuriedPlace> roads;
 	std::set<TileIndex> mouths;
 	std::map<std::pair<StationID, int16_t>, BuriedPlatformSelection> stations;
 	CommandCost cost(ExpensesType::Construction);
 	CommandCost road_error(STR_ERROR_THERE_IS_NO_ROAD); // If a road is there and cannot go, the reason for that.
 	bool road_only = true;
-	for (OrthogonalOrDiagonalTileIterator it(start, end, diagonal); *it != INVALID_TILE; ++it) {
-		const TileIndex t = *it;
-		if (int(GetTileMaxZ(t)) <= level) return CommandCost(STR_UNDERGROUND_CLEAR_MIXED);
+	for (const auto &[t, level] : places) {
 		const int z = GetUndergroundGround(level, t).second;
 		const auto rail = FindBuriedTile(z, t);
 		if (rail == _buried_tracks.end() || rail->second.bits == 0) {
 			/* Buried road shares the bulldozer with railway; a tile holds either of the two. */
 			auto ret = ClearBuriedRoadAt({}, t, level);
 			if (ret.Failed()) {
+				if (whole) return ret;
 				if (road_error.GetErrorMessage() == STR_ERROR_THERE_IS_NO_ROAD) road_error = std::move(ret);
 				continue;
 			}
 			cost.AddCost(ret.GetCost());
-			roads.push_back(t);
+			roads.push_back({t, level});
 			continue;
 		}
 		road_only = false;
 		const auto &piece = rail->second;
 		if (auto owner = CheckOwnership(static_cast<Owner>(piece.owner)); owner.Failed()) return owner;
 		const StationID facility{piece.facility};
+		TrackBits tracks = static_cast<TrackBits>(piece.bits);
 		if (Station::IsValidID(facility) && GetBuriedPlatformTrackBits(piece) != TRACK_BIT_NONE) {
 			stations.try_emplace({facility, piece.level});
-			continue;
+			/* A track beside a diagonal platform stays, unless all of a tunnel goes. */
+			tracks &= ~GetBuriedPlatformTrackBits(piece);
+			if (!whole || tracks == TRACK_BIT_NONE) continue;
 		}
 		/* Ordinary tracks and waypoints keep the tile-by-tile bulldozer behavior. */
 		for (const auto &[id, claim] : _underground_reservations.Claims()) {
-			if (std::any_of(claim.route.begin() + claim.first, claim.route.end(), [&](const auto &step) {
-				return step.tile == t && std::min(step.entry_level, step.exit_level) == piece.level;
+			if (std::any_of(claim.route.begin() + claim.first, claim.route.end(), [&, tile = t](const auto &step) {
+				return step.tile == tile && std::min(step.entry_level, step.exit_level) == piece.level;
 			})) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
 		}
 		if (auto mouth = FindLaidTunnelAt(t, piece.level); mouth != INVALID_TILE) mouths.insert(mouth);
@@ -2295,13 +2315,13 @@ CommandCost CmdClearBuriedArea(DoCommandFlags flags, TileIndex end, TileIndex st
 				if (part->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) && part->z_pos == piece.level * int(TILE_HEIGHT)) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
 			}
 			cost.AddCost(_price[Price::ClearDepotTrain]);
-		} else if (piece.facility != UINT16_MAX) {
+		} else if (piece.facility != UINT16_MAX && tracks == piece.bits) {
 			auto ret = RemoveBuriedFacility({}, BaseStation::GetIfValid(facility), piece.level, {{t, GetBuriedPlatformTrackBits(piece)}}, true);
 			if (ret.Failed()) return ret;
 			cost.AddCost(ret.GetCost());
 		}
-		cost.AddCost(CountBits(piece.bits) * _price[Price::ClearRail] + CountBits(piece.signals) * _price[Price::ClearSignals]);
-		tiles.push_back(rail->first);
+		cost.AddCost(CountBits(tracks) * _price[Price::ClearRail] + CountBits(static_cast<TrackdirBits>(piece.signals & TrackBitsToTrackdirBits(tracks))) * _price[Price::ClearSignals]);
+		tiles.emplace_back(rail->first, level);
 	}
 	if (tiles.empty() && roads.empty() && stations.empty()) return road_only ? road_error : CommandCost(STR_ERROR_THERE_IS_NO_RAILROAD_TRACK);
 
@@ -2336,7 +2356,7 @@ CommandCost CmdClearBuriedArea(DoCommandFlags flags, TileIndex end, TileIndex st
 			const auto [id, station_level] = key;
 			RemoveBuriedFacility(flags, Station::Get(id), station_level, removed, false);
 		}
-		for (const auto &key : tiles) {
+		for (const auto &[key, level] : tiles) {
 			auto it = _buried_tracks.find(key);
 			auto &piece = it->second;
 			for (Track tr = TRACK_BEGIN; tr < TRACK_END; ++tr) RemoveBuriedSignalProgram(piece, tr);
@@ -2354,7 +2374,7 @@ CommandCost CmdClearBuriedArea(DoCommandFlags flags, TileIndex end, TileIndex st
 			}
 			MarkTileDirtyByTile(key.second);
 		}
-		for (const TileIndex t : roads) ClearBuriedRoadAt(flags, t, level);
+		for (const auto &[t, level] : roads) ClearBuriedRoadAt(flags, t, level);
 		NotifyBuriedTrackLayoutChange();
 		MarkAllViewportMapLandscapesDirty();
 	}

@@ -1703,10 +1703,11 @@ Window *ShowBuildRailToolbar(RailType railtype)
 		return w;
 	}
 
+	const bool linked = ReleaseUndergroundView();
 	CloseWindowByClass(WindowClass::BuildToolbar);
 	_remove_button_clicked = false;
 	w = new BuildRailToolbarWindow(_build_rail_desc, railtype);
-	ShowUndergroundView(false);
+	ShowUndergroundView(false, linked);
 	return w;
 }
 
@@ -1755,8 +1756,7 @@ struct UndergroundViewWindow : Window {
 
 	void Close(int = 0) override
 	{
-		if (this->picking_height) ResetObjectToPlace();
-		if (_underground_rail_view) ResetObjectToPlace();
+		this->StopPicking();
 		SetUndergroundRailView(false, _rail_slice_level);
 		this->Window::Close();
 	}
@@ -1766,6 +1766,12 @@ struct UndergroundViewWindow : Window {
 		Point pt = GetToolbarAlignedWindowPosition(sm_width);
 		if (FindWindowByClass(WindowClass::BuildToolbar) != nullptr && !_settings_client.gui.link_terraform_toolbar) pt.y += sm_height;
 		return pt;
+	}
+
+	/** Put away the tool that picks a height. Every other tool works at all heights and stays in the hand when the view changes. */
+	void StopPicking()
+	{
+		if (this->picking_height) ResetObjectToPlace();
 	}
 
 	std::string GetWidgetString(WidgetID widget, StringID id) const override
@@ -1779,12 +1785,12 @@ struct UndergroundViewWindow : Window {
 	{
 		if (widget == WID_RAT_VIEW_SURFACE) {
 			if (!_underground_rail_view) return;
-			ResetObjectToPlace();
+			this->StopPicking();
 			SetUndergroundRailView(false, _rail_slice_level);
 		} else if (widget == WID_RAT_SLICE_INPUT) {
 			ShowQueryString(std::to_string(_rail_slice_level * TILE_HEIGHT_STEP), STR_RAIL_SLICE_PROMPT, 8, this, CS_NUMERAL_SIGNED, QueryStringFlag::AcceptUnchanged);
 		} else if (widget == WID_RAT_SLICE_DOWN || widget == WID_RAT_SLICE_UP) {
-			ResetObjectToPlace();
+			this->StopPicking();
 			const int level = std::clamp(_rail_slice_level + (widget == WID_RAT_SLICE_UP ? 1 : -1), -16, int(_settings_game.construction.map_height_limit));
 			SetUndergroundRailView(true, level);
 		} else if (widget == WID_RAT_PICK_HEIGHT) {
@@ -1833,7 +1839,7 @@ struct UndergroundViewWindow : Window {
 			ShowErrorMessage(GetEncodedString(STR_RAIL_SLICE_INVALID), {}, WarningLevel::Error);
 			return;
 		}
-		ResetObjectToPlace();
+		this->StopPicking();
 		SetUndergroundRailView(true, metres / TILE_HEIGHT_STEP);
 	}
 
@@ -1857,7 +1863,12 @@ static constexpr std::initializer_list<NWidgetPart> _underground_view_widgets = 
 static WindowDesc _underground_view_desc(__FILE__, __LINE__, WindowPosition::Manual, "toolbar_underground", 0, 0,
 	WindowClass::UndergroundView, WindowClass::None, {}, _underground_view_widgets);
 
-void ShowUndergroundView(bool activate)
+/**
+ * Open the bar for the view below the ground, if it is not open yet.
+ * @param activate Whether to go below the ground at once.
+ * @param linked Whether an open bar is to close together with the construction toolbar.
+ */
+void ShowUndergroundView(bool activate, bool linked)
 {
 	auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0));
 	if (w == nullptr) {
@@ -1913,7 +1924,19 @@ void ShowUndergroundView(bool activate)
 		BringWindowToFrontById(WindowClass::UndergroundView, 0);
 		w->linked = false;
 		w->Activate();
+	} else if (linked) {
+		w->linked = true;
 	}
+}
+
+/**
+ * Another construction toolbar takes the place of the open one. The bar for the view below the ground stays where it is meanwhile, and the view as it is.
+ * @return Whether the bar was to close together with the toolbar.
+ */
+bool ReleaseUndergroundView()
+{
+	auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0));
+	return w != nullptr && std::exchange(w->linked, false);
 }
 
 void CloseLinkedUndergroundView()

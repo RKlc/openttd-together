@@ -758,6 +758,8 @@ add_files(
     waypoint_cmd.h
     waypoint_func.h
     waypoint_gui.cpp
+    whole_tunnel.cpp
+    whole_tunnel.h
     widget.cpp
     widget_type.h
     window.cpp

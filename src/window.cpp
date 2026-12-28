@@ -2333,6 +2333,26 @@ void Window::Settle()
 	} else if (const std::optional<Point> place = GetPlaceAtParent(this->window_desc, Dimension(this->width, this->height), this->window_number); place.has_value()) {
 		this->MoveTo(*place);
 	}
+	this->KeepUndergroundViewInSight();
+}
+
+/**
+ * The bar for the view below the ground has the way back to the surface. It stays where it is and in sight, and the tools that are opened later stand beside it.
+ */
+void Window::KeepUndergroundViewInSight()
+{
+	if (!IsToolWindow(this->window_desc.cls)) return;
+	const Window *bar = FindWindowById(WindowClass::UndergroundView, 0);
+	if (bar == nullptr) return;
+
+	std::vector<Rect> others;
+	for (const Window *w : Window::IterateFromBack()) {
+		if (w != this && IsToolWindow(w->window_desc.cls)) others.push_back(GetWindowRect(w));
+	}
+	const Rect area{0, GetMainViewTop(), _screen.width - 1, GetMainViewBottom() - 1};
+	const Point here{this->left, this->top};
+	const Point place = MoveClearOf(GetWindowRect(bar), here, Dimension(this->width, this->height), others, area, _current_text_dir == TD_RTL);
+	if (place != here) this->MoveTo(place);
 }
 
 /**
@@ -2366,6 +2386,7 @@ void Window::FinishInitNested(WindowNumber window_number)
 	this->FindWindowPlacementAndResize(size.width, size.height, true);
 	if (placed) this->MoveToPlace({prefs.pref_left, prefs.pref_top});
 	if (placed || this->window_desc.parent_cls != WindowClass::None) this->flags.Set(WindowFlag::Settling);
+	this->KeepUndergroundViewInSight();
 	this->ProcessScheduledResize();
 }
 
