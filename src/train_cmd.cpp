@@ -3839,14 +3839,15 @@ static void RestoreTrainBackup(TrainList &list)
  * multi-part unit.
  *
  * Membership comes from unit_main, which is the only thing that distinguishes
- * two adjacent units. Chain order alone cannot: an articulated base and the base
- * of the next unit are both art == 0, so a walk over the articulated flag merges
- * them. unit_main identifies the unit exactly, and members of one unit are
- * always contiguous, so the run is the maximal neighbourhood of v agreeing on
- * unit_main.
+ * two adjacent units. Chain order alone cannot: an ordinary wagon behind an
+ * articulated one has articulated parts in front of it, and they are not its
+ * own. Members of one unit are always contiguous, so the run is the maximal
+ * neighbourhood of v agreeing on unit_main.
  *
- * The base itself also carries unit_main (self-referencing), so a base-first and
- * a part-first layout both resolve to the same run.
+ * The base itself also carries unit_main (self-referencing) or none, which
+ * means the same, so a base-first and a part-first layout both resolve to the
+ * same run. An ordinary wagon and each half of a dual-headed locomotive are a
+ * run of their own: neither ever has articulated parts.
  *
  * @param v The vehicle to resolve.
  * @param[out] first Set to the first chain member of the run.
@@ -3854,37 +3855,17 @@ static void RestoreTrainBackup(TrainList &list)
  */
 static void GetChainUnitRun(Train *v, Train *&first, Train *&last)
 {
-	first = v;
-	last = v;
+	first = v->GetUnitChainFront();
+	last = v->GetUnitChainLast();
 
-	/* Dual-headed halves keep vanilla one-part semantics, exactly like
-	 * GetFirstEnginePart()/GetLastEnginePart(): the rear half is not an
-	 * articulated part. Folding both halves into one unit would resolve every
-	 * insertion point to the rear half and keep free wagons outside the
-	 * dual-head block, whereas vanilla places them between the two halves. */
-	if (v->IsMultiheaded()) {
-		while (first->Previous() != nullptr && first->Previous()->IsArticulatedPart()) first = Train::From(first->Previous());
-		while (last->Next() != nullptr && last->Next()->IsArticulatedPart()) last = Train::From(last->Next());
-		return;
+	/* Parts that name no base (an old save, or a freshly split block) belong to
+	 * the vehicle in front of them, as in the original game. */
+	auto nameless = [](const Train *t) { return t != nullptr && t->IsArticulatedPart() && !t->HasUnitMain(); };
+	while (nameless(first) && first->Previous() != nullptr && (nameless(first->Previous()) || !first->Previous()->IsArticulatedPart())) {
+		first = Train::From(first->Previous());
 	}
-
-	if (v->HasUnitMain()) {
-		const Vehicle *main = v->GetUnitMain();
-		while (first->Previous() != nullptr && first->Previous()->HasUnitMain() &&
-				first->Previous()->GetUnitMain() == main) {
-			first = Train::From(first->Previous());
-		}
-		while (last->Next() != nullptr && last->Next()->HasUnitMain() &&
-				last->Next()->GetUnitMain() == main) {
-			last = Train::From(last->Next());
-		}
-		return;
-	}
-
-	/* Unresolved unit (old save, or a freshly split block): fall back to the
-	 * articulated run around v, which is what vanilla uses. */
-	while (first->Previous() != nullptr && first->Previous()->IsArticulatedPart()) first = Train::From(first->Previous());
-	while (last->Next() != nullptr && last->Next()->IsArticulatedPart()) last = Train::From(last->Next());
+	if (v->IsMultiheaded()) return;
+	while (nameless(last->Next())) last = Train::From(last->Next());
 }
 
 /**
@@ -3953,8 +3934,9 @@ static void RemoveFromConsist(Train *part, bool chain = false, Train *block_last
 	/* Removing (or moving) any member of a multi-part unit removes the complete
 	 * unit. A reversed unit stores its base at the tail, so the run has to be
 	 * resolved in chain order; walking only towards the tail from the selected
-	 * vehicle would leave the other members behind. */
-	if (!chain && part->HasUnitMain()) {
+	 * vehicle would leave the other members behind. An ordinary wagon goes the
+	 * same way: the articulated parts next to it are those of its neighbour. */
+	if (!chain) {
 		Train *first;
 		Train *last;
 		GetChainUnitRun(part, first, last);
@@ -3967,16 +3949,9 @@ static void RemoveFromConsist(Train *part, bool chain = false, Train *block_last
 		return;
 	}
 
-	Train *tail;
-
-	if (chain) {
-		/* We're moving several vehicles, find the last one in the chain. */
-		tail = part;
-		while (tail->Next() != nullptr) tail = tail->Next();
-	} else {
-		/* We're just moving one vehicle, but make sure we get all the articulated parts. */
-		tail = part->GetLastEnginePart();
-	}
+	/* We're moving several vehicles, find the last one in the chain. */
+	Train *tail = part;
+	while (tail->Next() != nullptr) tail = tail->Next();
 
 	/* Unlink at the front, but make it point to the next
 	 * vehicle after the to be remove part. */
@@ -4306,7 +4281,7 @@ static void ArrangeTrains(Train **dst_head, Train *dst, Train **src_head, Train 
 		 * that is followed by a rear multihead we do not want to include that. */
 		*src_head = move_chain ? nullptr :
 				(dual_block_last != nullptr ? dual_block_last->Next() :
-					(src->IsMultiheaded() ? src->GetNextUnit() : src->GetNextVehicle()));
+					(src->IsMultiheaded() ? src->GetNextUnit() : block_last->Next()));
 	}
 
 	/* Now it's just simply removing the part that we are going to move from the
@@ -5024,7 +4999,9 @@ CommandCost CmdSellRailWagon(DoCommandFlags flags, Vehicle *t, bool sell_chain, 
 	/* A rear-first complete consist is a legal whole-chain sale, but a rear
 	 * half cannot be sold independently of its purchased front half. */
 	if (clicked->IsRearDualheaded() && (!sell_chain || clicked != clicked->First())) return CommandCost(STR_ERROR_REAR_ENGINE_FOLLOW_FRONT);
-	Train *v = clicked->IsMultiheaded() ? clicked : clicked->GetUnitChainFront();
+	Train *v;
+	Train *unit_last;
+	GetChainUnitRun(clicked, v, unit_last);
 	Train *first = v->First();
 	Train *primary = first->Primary();
 	const bool original_primary_vehicle = primary->IsPrimaryVehicle();
@@ -5037,12 +5014,18 @@ CommandCost CmdSellRailWagon(DoCommandFlags flags, Vehicle *t, bool sell_chain, 
 	if (sell_chain) {
 		for (Train *part = v; part != nullptr; part = part->Next()) selected.insert(part);
 	} else {
-		const Vehicle *main = clicked->GetUnitMain();
-		for (Train *part : original) if (part->GetUnitMain() == main) selected.insert(part);
+		/* The other half of a dual-headed engine follows below. */
+		for (Train *part = v; ; part = part->Next()) {
+			selected.insert(part);
+			if (part == unit_last) break;
+		}
 	}
 	for (Train *part : original) {
 		const Train *main = Train::From(part->GetUnitMain());
-		if (main->First() != first || (part->IsArticulatedPart() && (main == part || main->IsArticulatedPart() || main->IsRearDualheaded()))) return CMD_ERROR;
+		if (main->First() != first) return CMD_ERROR;
+		/* A part that names no base goes with the vehicle in front of it. Earlier programs could tear an
+		 * articulated vehicle apart, and what they left in a saved game has to be saleable. */
+		if (part->IsArticulatedPart() && part->HasUnitMain() && (main == part || main->IsArticulatedPart() || main->IsRearDualheaded())) return CMD_ERROR;
 		if (!part->IsMultiheaded()) continue;
 		Train *other = part->other_multiheaded_part;
 		if (other == nullptr || other->First() != first || other->other_multiheaded_part != part) return CMD_ERROR;

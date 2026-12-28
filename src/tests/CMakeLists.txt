@@ -42,6 +42,7 @@ add_test_files(
     tilearea.cpp
     toolbar_icons.cpp
     train_decouple.cpp
+    train_depot_move.cpp
     underground_conversion.cpp
     underground_reservations.cpp
     underground_road_mouth.cpp
