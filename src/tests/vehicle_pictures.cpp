@@ -127,10 +127,10 @@ TEST_CASE_METHOD(PictureFixture, "Vehicle pictures - where the set has none at a
 
 TEST_CASE_METHOD(PictureFixture, "Vehicle pictures - other sets are asked anew")
 {
-	CHECK(this->GetPicture(CT_IRON_ORE, true) == WITH_COAL);
 	this->choice->ranges.clear();
 	CHECK(this->GetPicture(CT_IRON_ORE, true) == 0);
 	this->choice->ranges.push_back({ResultSpriteGroup::Create(WITH_UNKNOWN, 8), 1, 1});
+	CHECK(this->GetPicture(CT_IRON_ORE, true) == 0); // It is known that there is none.
 	ResetVehicleSpritesOfOtherLoads();
 	CHECK(this->GetPicture(CT_IRON_ORE, true) == WITH_UNKNOWN);
 }

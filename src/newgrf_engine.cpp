@@ -1403,7 +1403,7 @@ void GetCustomVehicleSprite(const Vehicle *v, Direction direction, EngineImageTy
 	GetCustomEngineSprite(v->engine_type, v, direction, image_type, result);
 }
 
-/** Which other load gives a picture to a vehicle that has none with its own: by engine, load, direction and place. Without a value there is none at all. */
+/** Which other load gives a picture to a vehicle that has none with its own: by engine, load, direction, place and the engine in front. Without a value there is none at all. */
 static robin_hood::unordered_flat_map<uint64_t, std::optional<SetLoad>> _sprites_of_other_loads;
 
 /** The graphics sets are about to change. */
@@ -1456,7 +1456,8 @@ bool GetCustomVehicleSpriteOfOtherLoad(const Vehicle *v, Direction direction, En
 	if (v->GetEngine()->GetGRF() == nullptr || !IsValidCargoType(v->cargo_type)) return false;
 
 	const uint64_t key = static_cast<uint64_t>(v->engine_type.base()) | static_cast<uint64_t>(to_underlying(v->cargo_type)) << 16 | static_cast<uint64_t>(to_underlying(image_type)) << 24 |
-			static_cast<uint64_t>(to_underlying(direction)) << 32 | static_cast<uint64_t>(v->cargo.StoredCount() != 0 ? 1 : 0) << 40;
+			static_cast<uint64_t>(to_underlying(direction)) << 32 | static_cast<uint64_t>(v->cargo.StoredCount() != 0 ? 1 : 0) << 40 |
+			static_cast<uint64_t>((v->IsGroundVehicle() ? v->GetGroundVehicleCache()->first_engine : EngineID::Invalid()).base()) << 41;
 	auto known = _sprites_of_other_loads.find(key);
 	if (known != _sprites_of_other_loads.end()) {
 		if (!known->second.has_value()) return false;
