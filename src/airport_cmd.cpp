@@ -1511,7 +1511,12 @@ CommandCost RemoveAirportTiles(DoCommandFlags flags, TileIndex start_tile, TileI
 	return cost;
 }
 
-TileIndex GetAnAirportTile(Station* st)
+/**
+ * Find a tile that a company has built of an airport.
+ * @param st The station, or \c nullptr.
+ * @return One of its tiles. #INVALID_TILE if there is none, as at an oil rig, whose landing place is a part of the industry.
+ */
+static TileIndex GetAnAirportTile(const Station *st)
 {
 	if (st == nullptr || st->airport.tile == INVALID_TILE) return INVALID_TILE;
 
@@ -1540,6 +1545,7 @@ static CommandCost CheckFlatLandAirport(BitmapTileArea tile_area, DoCommandFlags
 
 	if (st != nullptr && st->facilities.Test(StationFacility::Airport)) {
 		TileIndex tile = GetAnAirportTile(st);
+		if (tile == INVALID_TILE) return CommandCost(STR_ERROR_TOO_CLOSE_TO_ANOTHER_AIRPORT); // The landing place of an oil rig stays alone.
 		auto [tileh, z] = GetTileSlopeZ(tile);
 		allowed_z = z + GetSlopeMaxZ(tileh);
 	}
