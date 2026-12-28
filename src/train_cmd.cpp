@@ -7085,6 +7085,8 @@ static bool ReleaseUnsignalledCrossing(const Train *v, TileIndex &tile, Trackdir
 /** Resolve a physical reservation anchor without guessing a different track on a stale vehicle tile. */
 static Trackdir GetTrainReservationAnchor(const Train *part)
 {
+	/* A train that has left a depot below the ground still has the tile of that depot, and what lies on the surface there is not its own. */
+	if (IsTrainInUndergroundLayer(part)) return INVALID_TRACKDIR;
 	const TileIndex tile = part->tile;
 	if (!IsValidTile(tile)) return INVALID_TRACKDIR;
 	if (part->track == TRACK_BIT_DEPOT) return IsRailDepotTile(tile) ? part->GetVehicleTrackdir() : INVALID_TRACKDIR;
@@ -7426,7 +7428,7 @@ static void HoldWaitingTrainBody(Train *consist, const TrainHoldReservation *bef
 
 	/* Keep every physical body tile held, even if the forward path was ambiguous. */
 	for (Train *u = consist->First(); u != nullptr; u = u->Next()) {
-		if (u->IsVirtualOrCarried() || !IsValidTile(u->tile) || (u->track & (TRACK_BIT_WORMHOLE | TRACK_BIT_DEPOT)) != TRACK_BIT_NONE) continue;
+		if (u->IsVirtualOrCarried() || !IsValidTile(u->tile) || IsTrainInUndergroundLayer(u) || (u->track & (TRACK_BIT_WORMHOLE | TRACK_BIT_DEPOT)) != TRACK_BIT_NONE) continue;
 		const Trackdir td = u->GetVehicleTrackdir();
 		if (!IsValidTrackdir(td)) continue;
 		const Track track = TrackdirToTrack(td);
