@@ -47,6 +47,7 @@
 #include "../roadveh.h"
 #include "../signal_func.h"
 #include "../station_cmd.h"
+#include "../station_func.h"
 #include "../town.h"
 #include "../tunnel_map.h"
 #include "../tunnelbridge_cmd.h"
@@ -2573,6 +2574,35 @@ protected:
 		return bp;
 	}
 };
+
+TEST_CASE_METHOD(PasteTestFixture, "A dock forgets a place beside a track when the land there is raised", "[dock]")
+{
+	/* A shore beside the end of the dock, with the far corner raised. */
+	const TileIndex shore = TileXY(21, 19), land = TileXY(22, 20);
+	SetTileHeight(shore, 1);
+	MakeShore(shore);
+	Station *st = Station::Create(land);
+	st->owner = _current_company;
+	MakeDock(land, st->owner, st->index, DiagDirection::NE, WaterClass::Sea);
+	st->ship_station = TileArea(TileXY(21, 20), land);
+	UpdateStationDockingTiles(st);
+	REQUIRE(IsDockingTile(shore));
+	const DoCommandFlags flags = DoCommandFlag::Execute;
+	REQUIRE(Command<Commands::BuildRail>::Do(flags, shore, RAILTYPE_RAIL, TRACK_UPPER, BuildRailTrackFlags{}).Succeeded());
+	REQUIRE(IsDockingTile(shore));
+	REQUIRE(st->docking_station.Contains(shore));
+
+	/* Raised at another corner, the ground beside the track is no water any more. */
+	REQUIRE(Command<Commands::TerraformLand>::Do(flags, TileXY(22, 19), SLOPE_N, true).Succeeded());
+	CHECK_FALSE(IsPossibleDockingTile(shore));
+	CHECK_FALSE(IsDockingTile(shore));
+	CHECK_FALSE(st->docking_station.Contains(shore));
+	const TileArea known = st->docking_station;
+	UpdateStationDockingTiles(st);
+	CHECK(known.tile == st->docking_station.tile);
+	CHECK(known.w == st->docking_station.w);
+	CHECK(known.h == st->docking_station.h);
+}
 
 TEST_CASE_METHOD(PasteTestFixture, "Blueprint - the test of a paste tells the price that is paid and what does not fit, and leaves no trace", "[blueprint][paste-test]")
 {

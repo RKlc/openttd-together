@@ -5985,6 +5985,22 @@ static VehicleEnterTileStates VehicleEnterTile_Rail(Vehicle *u, TileIndex tile, 
 }
 
 /**
+ * Leave bare earth around a track. If there was water beside it, that is gone, and no ship can dock there any more.
+ * @param tile The tile with the track.
+ */
+static void MakeRailGroundBare(TileIndex tile)
+{
+	const bool was_water = GetRailGroundType(tile) == RailGroundType::HalfTileWater;
+	SetRailGroundType(tile, RailGroundType::Barren);
+	if (!was_water) return;
+	if (IsDockingTile(tile)) {
+		SetDockingTile(tile, false);
+		RemoveDockingTile(tile);
+	}
+	InvalidateWaterRegion(tile);
+}
+
+/**
  * Tests if autoslope is allowed.
  *
  * @param tile The tile.
@@ -6033,7 +6049,7 @@ static CommandCost TestAutoslopeOnRailTile(TileIndex tile, DoCommandFlags flags,
 			if (_game_mode != GameMode::Editor && !_settings_game.construction.enable_remove_water && !flags.Test(DoCommandFlag::AllowRemoveWater)) return CommandCost(STR_ERROR_CAN_T_BUILD_ON_WATER);
 			cost.AddCost(_price[Price::ClearWater]);
 		}
-		if (flags.Test(DoCommandFlag::Execute)) SetRailGroundType(tile, RailGroundType::Barren);
+		if (flags.Test(DoCommandFlag::Execute)) MakeRailGroundBare(tile);
 	}
 	return  cost;
 }
@@ -6079,7 +6095,7 @@ static CommandCost TerraformTile_Rail(TileIndex tile, DoCommandFlags flags, int 
 		}
 
 		/* Make the ground dirty */
-		if (flags.Test(DoCommandFlag::Execute)) SetRailGroundType(tile, RailGroundType::Barren);
+		if (flags.Test(DoCommandFlag::Execute)) MakeRailGroundBare(tile);
 
 		/* allow terraforming */
 		return CommandCost(ExpensesType::Construction, was_water ? _price[Price::ClearWater] : (Money)0);
