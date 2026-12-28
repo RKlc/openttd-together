@@ -9587,8 +9587,14 @@ TEST_CASE_METHOD(AutomaticYieldFixture, "Drive-through buried depots between bac
 	slow->flags.Set(VehicleRailFlag::Reversed);
 	slow->current_order.MakeGoToWaypoint(behind->index);
 	DeleteVehicleOrders(slow);
-	slow->orders = OrderList::Create(Order(slow->current_order), slow);
+	/* It has come here to keep its distance to others with the same orders: the time of its departure has to be noted, as on the surface. */
+	Order keep_distance;
+	keep_distance.MakeGoToDepot(a->index, {OrderDepotTypeFlag::PartOfOrders}, ONSF_NO_STOP_AT_INTERMEDIATE_STATIONS, ODATFB_UNBUNCH);
+	slow->orders = OrderList::Create(std::vector<Order>{keep_distance, slow->current_order}, slow);
 	slow->primary_order = slow->orders->index;
+	slow->cur_real_order_index = slow->cur_implicit_order_index = 1;
+	slow->unbunch_state.reset();
+	slow->flags.Set(VehicleRailFlag::Reversing); // It was told to turn round while it drove in.
 	auto order_cleanup = scope_guard([&] { DeleteVehicleOrders(slow); });
 	slow->gcache.cached_power = 1000;
 	slow->gcache.cached_weight = 100;
@@ -9599,6 +9605,9 @@ TEST_CASE_METHOD(AutomaticYieldFixture, "Drive-through buried depots between bac
 	}
 	CHECK(slow->tile == tile_b);
 	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot));
+	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::Reversing));
+	REQUIRE(slow->unbunch_state != nullptr);
+	CHECK(slow->unbunch_state->depot_unbunching_last_departure == _state_ticks);
 }
 
 TEST_CASE_METHOD(AutomaticYieldFixture, "Template replacement reuses stock only on the incoming depot layer", "[buried-depot-replacement]")

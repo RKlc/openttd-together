@@ -47,6 +47,7 @@ add_test_files(
     underground_reservations.cpp
     underground_road_mouth.cpp
     underground_undo.cpp
+    underground_vehicles.cpp
     undo_price.cpp
     undo_price.h
     utf8.cpp
