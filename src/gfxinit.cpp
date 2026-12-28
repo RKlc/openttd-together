@@ -12,7 +12,9 @@
 #include "newgrf.h"
 #include "3rdparty/md5/md5.h"
 #include "fontcache.h"
+#include "fileio_func.h"
 #include "gfx_func.h"
+#include "loading_screen.h"
 #include "spritecache.h"
 #include "transparency.h"
 #include "blitter/factory.hpp"
@@ -46,6 +48,18 @@ static constexpr std::span<const std::pair<SpriteID, SpriteID>> _landscape_sprit
 };
 
 /**
+ * Get the size of a file of the base graphics, for the bar of the loading screen.
+ * @param filename Its name.
+ * @return The size, or 0 if there is no such file.
+ */
+static uint64_t GetBaseFileSize(const std::string &filename)
+{
+	size_t size = 0;
+	if (!filename.empty()) FioFOpenFile(filename, "rb", Subdirectory::Baseset, &size);
+	return size;
+}
+
+/**
  * Load an old fashioned GRF file.
  * @param filename   The name of the file to open.
  * @param load_index The offset of the first sprite.
@@ -57,6 +71,7 @@ static SpriteFile &LoadGrfFile(const std::string &filename, SpriteID load_index,
 
 	SpriteFile &file = OpenCachedSpriteFile(filename, Subdirectory::Baseset, needs_palette_remap);
 
+	StartLoadingFile(GetCachedSpriteFileSize(filename));
 	Debug(sprite, 2, "Reading grf-file '{}'", filename);
 
 	uint8_t container_ver = file.GetContainerVersion();
@@ -185,6 +200,14 @@ static std::unique_ptr<GRFConfig> GetBasesetExtraGRFConfig()
 static void LoadSpriteTables()
 {
 	const GraphicsSet *used_set = BaseGraphics::GetUsedSet();
+
+	if (IsLoadingScreenShown()) {
+		uint64_t size = GetBaseFileSize("toolbar_icons.grf");
+		for (GraphicsFileType type : {GraphicsFileType::Base, GraphicsFileType::Logos, GraphicsFileType::Extra}) {
+			size += GetBaseFileSize(used_set->files[to_underlying(type)].filename);
+		}
+		StartLoadingFiles(LoadingWork::Graphics, 2 * size); // What comes after the files takes as long.
+	}
 
 	SpriteFile &baseset_file = LoadGrfFile(used_set->files[to_underlying(GraphicsFileType::Base)].filename, 0, PaletteType::DOS != used_set->palette);
 	if (used_set->name.starts_with("original_")) {
@@ -315,10 +338,15 @@ static void LoadSpriteTables()
 }
 
 
-static void RealChangeBlitter(std::string_view repl_blitter)
+/**
+ * Change the blitter. Only the main thread may do that.
+ * @param repl_blitter The name of the new one.
+ * @return \c true if it has changed.
+ */
+static bool ChangeBlitter(std::string_view repl_blitter)
 {
 	std::string_view cur_blitter = BlitterFactory::GetCurrentBlitter()->GetName();
-	if (cur_blitter == repl_blitter) return;
+	if (cur_blitter == repl_blitter) return false;
 
 	Debug(driver, 1, "Switching blitter from '{}' to '{}'... ", cur_blitter, repl_blitter);
 	Blitter *new_blitter = BlitterFactory::SelectBlitter(repl_blitter);
@@ -331,6 +359,12 @@ static void RealChangeBlitter(std::string_view repl_blitter)
 	}
 
 	SessionLog(fmt::format("blitter {} from now on", BlitterFactory::GetCurrentBlitter()->GetName()));
+	return true;
+}
+
+static void RealChangeBlitter(std::string_view repl_blitter)
+{
+	if (!ChangeBlitter(repl_blitter)) return;
 
 	/* Clear caches that might have sprites for another blitter. */
 	VideoDriver::GetInstance()->ClearSystemSprites();
@@ -341,9 +375,10 @@ static void RealChangeBlitter(std::string_view repl_blitter)
 
 /**
  * Check blitter needed by NewGRF config and switch if needed.
+ * @param at_once Whether to switch now, which only the main thread may do, and only before there is a sprite. Otherwise it does that as soon as possible.
  * @return False when nothing changed, true otherwise.
  */
-static bool SwitchNewGRFBlitter()
+static bool SwitchNewGRFBlitter(bool at_once = false)
 {
 	/* Never switch if the blitter was specified by the user. */
 	if (!_blitter_autodetected) return false;
@@ -402,12 +437,23 @@ static bool SwitchNewGRFBlitter()
 		}
 		if (BlitterFactory::GetBlitterFactory(replacement_blitter.name) == nullptr) continue;
 
+		if (at_once) {
+			ChangeBlitter(replacement_blitter.name);
+			break;
+		}
+
 		/* Inform the video driver we want to switch blitter as soon as possible. */
 		VideoDriver::GetInstance()->QueueOnMainThread(std::bind(&RealChangeBlitter, replacement_blitter.name));
 		break;
 	}
 
 	return true;
+}
+
+/** Switch to the blitter that the base graphics need before the first of them is read, so that it does not change in the middle of that. Only for the main thread, before there is another one. */
+void ChooseFirstBlitter()
+{
+	if (SwitchNewGRFBlitter(true)) FontCache::ClearFontCaches(FONTSIZES_ALL); // The width of the letters is known already, so there may be some for the other blitter.
 }
 
 /** Check whether we still use the right blitter, or use another (better) one. */
@@ -519,6 +565,7 @@ void GfxLoadSprites()
 	LoadSpriteTables();
 	GfxClearSpriteCacheLoadIndex();
 	GfxDetermineMainColours();
+	SetLoadingProgress(LoadingWork::Graphics, 8, 10);
 
 	extern void UpdateRouteStepSpriteSize();
 	UpdateRouteStepSpriteSize();

@@ -415,10 +415,11 @@ void DrawRoundedMask(const Rect &r, Colour colour, int radius)
  * Draw a picture that is given by its pixels.
  * @param r The place of the picture.
  * @param pixels The pixels, row by row, exactly as many as this place has.
+ * @param dpi Where to draw. Nothing means where everything else is drawn now.
  */
-void DrawPixels(const Rect &r, std::span<const Colour> pixels)
+void DrawPixels(const Rect &r, std::span<const Colour> pixels, const DrawPixelInfo *dpi)
 {
-	const DrawPixelInfo *dpi = _cur_dpi;
+	if (dpi == nullptr) dpi = _cur_dpi;
 	const int left = std::max(r.left, dpi->left);
 	const int top = std::max(r.top, dpi->top);
 	const int right = std::min(r.right, dpi->left + dpi->width - 1);
@@ -763,6 +764,27 @@ bool HasLightFrame(const Window *w)
 }
 
 /**
+ * Is this one of the windows with a bar that shows how far something is: a new world, the way into the game of somebody else, a search or a download?
+ * @param w The window.
+ * @return \c true if it is.
+ */
+bool HasProgressBar(const Window *w)
+{
+	return w->window_class == WindowClass::ModalProgress || w->window_class == WindowClass::NetworkStatus;
+}
+
+/**
+ * Get the colour that a window has in the light look. The windows with a bar stand before or in place of the main menu, so they are brown as it is; in the traditional look they are grey.
+ * @param w The window.
+ * @param colour The colour it has in the traditional look.
+ * @return The colour to use.
+ */
+Colours GetLightWindowColour(const Window *w, Colours colour)
+{
+	return HasProgressBar(w) ? Colours::Brown : colour;
+}
+
+/**
  * Get the colour of a window.
  * @param w The window.
  * @return The colour of its title bar, or else of its ground.
@@ -770,9 +792,9 @@ bool HasLightFrame(const Window *w)
 static Colours GetWindowColour(const Window *w)
 {
 	for (WidgetType type : {WWT_CAPTION, WWT_PANEL, WWT_IMGBTN, WWT_PUSHTXTBTN}) {
-		if (const NWidgetCore *widget = dynamic_cast<const NWidgetCore *>(w->nested_root->GetWidgetOfType(type)); widget != nullptr && widget->colour < Colours::End) return widget->colour;
+		if (const NWidgetCore *widget = dynamic_cast<const NWidgetCore *>(w->nested_root->GetWidgetOfType(type)); widget != nullptr && widget->colour < Colours::End) return GetLightWindowColour(w, widget->colour);
 	}
-	return Colours::Grey;
+	return GetLightWindowColour(w, Colours::Grey);
 }
 
 /**

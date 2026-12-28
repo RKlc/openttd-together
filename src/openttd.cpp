@@ -38,6 +38,7 @@
 #include "news_func.h"
 #include "fios.h"
 #include "load_check.h"
+#include "gfxinit.h"
 #include "loading_screen.h"
 #include "aircraft.h"
 #include "roadveh.h"
@@ -502,6 +503,7 @@ static void ShutdownGame()
 static const std::string INTRO_GAME_WITH_NEWGRFS = "opntitle_together.dat";
 
 bool _intro_game_may_use_newgrfs = false; ///< Whether the world that is being loaded for the main menu may use NewGRFs.
+static bool _first_world_is_coming = false; ///< Whether the thread of the game has to make the first world, which reads the base graphics.
 static bool _intro_game_is_coming = false; ///< Whether there is no world behind the main menu yet, because the NewGRFs are still being looked for.
 
 /**
@@ -566,6 +568,13 @@ static void LoadIntroGame(bool load_newgrfs = true, bool offer_last_game = true)
 		SetLoadingProgress(LoadingWork::World, 1, 1);
 		EndLoadingScreen();
 	}
+}
+
+/** Make the first world when the program starts. This reads the base graphics, so it takes from half a second to two seconds. */
+static void MakeFirstWorld()
+{
+	GenerateWorld(GWM_EMPTY, 64, 64); // Make the viewport initialization happy
+	LoadIntroGame(false);
 }
 
 void MakeNewgameSettingsLive()
@@ -729,6 +738,7 @@ static std::vector<OptionData> CreateOptions()
  */
 int openttd_main(std::span<char * const> arguments)
 {
+	NoteTimeOfStart("program");
 	SetSelfAsMainThread();
 	PerThreadSetup(false);
 	SlXvSetStaticCurrentVersions();
@@ -1031,6 +1041,13 @@ int openttd_main(std::span<char * const> arguments)
 
 	/* The video driver is now selected, now initialise GUI zoom */
 	AdjustGUIZoom(AGZM_STARTUP);
+	NoteTimeOfStart("window");
+
+	/* From here on a player sees how far the program is. */
+	if (BaseGraphics::GetUsedSet() != nullptr) {
+		ChooseFirstBlitter();
+		StartLoadingScreen();
+	}
 
 	SocialIntegration::Initialize();
 	NetworkStartUp(); // initialize network-core
@@ -1045,7 +1062,11 @@ int openttd_main(std::span<char * const> arguments)
 	GetAutoSaveFiosNumberedSaveName();
 #endif
 
-	VideoDriver::GetInstance()->ClaimMousePointer();
+	if (!IsLoadingScreenShown()) { // The graphics had to be downloaded first, or nobody looks at a screen.
+		ChooseFirstBlitter();
+		StartLoadingScreen();
+	}
+	if (!IsLoadingScreenShown()) TakeOverPointer(); // Otherwise this is done as soon as the pointer has got a picture.
 
 	BaseSounds::FindSets();
 	if (sounds_set.empty() && !BaseSounds::ini_set.empty()) sounds_set = BaseSounds::ini_set;
@@ -1088,8 +1109,12 @@ int openttd_main(std::span<char * const> arguments)
 		InitMusicDriver(false);
 	}
 
-	GenerateWorld(GWM_EMPTY, 64, 64); // Make the viewport initialization happy
-	LoadIntroGame(false);
+	NoteTimeOfStart("sound");
+	if (IsLoadingScreenShown() && VideoDriver::GetInstance()->IsGameThreaded()) {
+		_first_world_is_coming = true; // The thread of the game does that, and meanwhile this one draws.
+	} else {
+		MakeFirstWorld();
+	}
 
 	/* ScanNewGRFFiles now has control over the scanner. */
 	RequestNewGRFScan(scanner.release());
@@ -1397,6 +1422,9 @@ void SwitchToMode(SwitchMode new_mode)
 			"a new game on a heightmap", "a heightmap in the editor", "the same heightmap again", "a game of somebody else"};
 	SessionLog(fmt::format("the program goes to: {}", to_underlying(new_mode) < std::size(names) ? names[to_underlying(new_mode)] : "?"));
 
+	/* Every other world reads all graphics sets anew. A player sees how far that is, instead of the old world that stands still. */
+	if (new_mode != SwitchMode::SaveGame && new_mode != SwitchMode::SaveHeightmap) StartLoadingScreen();
+
 	/* If we are saving something, the network stays in its current state */
 	if (new_mode != SwitchMode::SaveGame) {
 		/* If the network is active, make it not-active */
@@ -1585,7 +1613,6 @@ void SwitchToMode(SwitchMode new_mode)
 		default: NOT_REACHED();
 	}
 
-	/* If the program was started with a saved game, a player has seen until now how far that is. */
 	SetLoadingProgress(LoadingWork::World, 1, 1);
 	EndLoadingScreen();
 
@@ -1890,6 +1917,12 @@ void GameLoop()
 		/* Check for UDP stuff */
 		if (_network_available) NetworkBackgroundLoop();
 		return;
+	}
+
+	if (_first_world_is_coming) {
+		_first_world_is_coming = false;
+		MakeFirstWorld();
+		if (_exit_game) return;
 	}
 
 	if (_request_newgrf_scan) {

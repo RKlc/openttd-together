@@ -321,6 +321,8 @@ add_files(
     library_loader.h
     livery.h
     load_check.h
+    loading_pictures.cpp
+    loading_pictures.h
     loading_screen.cpp
     loading_screen.h
     main_gui.cpp

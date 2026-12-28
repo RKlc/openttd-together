@@ -14,6 +14,7 @@
 #include "core/backup_type.hpp"
 #include "core/geometry_func.hpp"
 #include "gfx_func.h"
+#include "loading_pictures.h"
 #include "querystring_gui.h"
 #include "settings_gui.h"
 #include "spritecache.h"
@@ -65,7 +66,7 @@ void DrawLightTitleGround(const Window *w)
 	if (title == nullptr) return;
 
 	_light_window.title_height = title->current_y;
-	_light_window.colour = title->colour < Colours::End ? title->colour : Colours::LightBlue;
+	_light_window.colour = GetLightWindowColour(w, title->colour < Colours::End ? title->colour : Colours::LightBlue);
 	_light_window.title = &GetLightShades(w->owner < MAX_COMPANIES ? _company_colours[w->owner] : _light_window.colour);
 	GfxBlendRect({0, 0, w->width - 1, _light_window.title_height - 1}, _light_window.title->title);
 	GfxBlendRect({0, _light_window.title_height, w->width - 1, w->height - 1}, GetLightShades(_light_window.colour).ground); // Buttons do not fill all of their place.
@@ -80,6 +81,7 @@ void DrawLightTitleGround(const Window *w)
 static Colours GetWidgetColour(const Window *w, Colours colour)
 {
 	if (w != _light_window.window || _light_window.colour == Colours::Invalid) return colour;
+	if (colour == Colours::White && HasProgressBar(w)) return _light_window.colour;
 	return colour == Colours::Grey || colour >= Colours::End ? _light_window.colour : GetLightButtonColour(colour);
 }
 
@@ -769,21 +771,50 @@ void DrawHeadingGround(const Rect &r, Colours colour, Shade traditional)
 	}
 }
 
+/** Height of the train on a bar in a window, at the normal size of the interface. */
+static constexpr int TRAIN_ON_BAR = 26;
+
 /**
- * Draw a bar that grows until something is done.
- * @param r The place of the bar.
- * @param percent How much is done.
+ * Make the place of a bar large enough for the train that runs on it.
+ * @param[in,out] size The room that the words on the bar need.
  */
-void DrawProgressBar(const Rect &r, uint percent)
+void MakeRoomForTrain(Dimension &size)
 {
-	DrawFrameRect(r, Colours::Grey, {FrameFlag::BorderOnly, FrameFlag::Lowered});
-	const Rect ir = r.Shrink(HasLightLook() ? RectPadding{static_cast<uint8_t>(GetLightHairWidth()), static_cast<uint8_t>(GetLightHairWidth()), static_cast<uint8_t>(GetLightHairWidth()), static_cast<uint8_t>(GetLightHairWidth())} : WidgetDimensions::scaled.bevel);
-	const Rect bar = ir.WithWidth(ir.Width() * std::min(percent, 100U) / 100, _current_text_dir == TD_RTL);
-	if (!HasLightLook()) {
-		DrawFrameRect(bar, Colours::Mauve, {});
-	} else if (bar.Width() > 0) {
-		DrawRoundedRect(bar, GetLightShades(Colours::Mauve).pressed, GetLightButtonRadius() - GetLightHairWidth());
+	if (!HasLightLook()) return;
+
+	size.width = std::max<uint>(size.width, ScaleGUITrad(250));
+	size.height = GetCharacterHeight(FontSize::Normal) + ScaleGUITrad(6);
+	if (HasLoadingTrain()) size.height += GetTrainBarHeadroom(ScaleGUITrad(TRAIN_ON_BAR));
+}
+
+/**
+ * Draw a bar that grows until something is done. In the light look a small train runs on it.
+ * @param r The place of the bar and of the train.
+ * @param progress How much is done, in thousandths.
+ * @param text What stands on the bar.
+ * @param motion Moves the train.
+ */
+void DrawProgressBar(const Rect &r, uint progress, std::string_view text, TrainMotion &motion)
+{
+	Rect bar = r;
+	if (HasLightLook()) {
+		bar = r.WithHeight(std::min(r.Height(), GetCharacterHeight(FontSize::Normal) + ScaleGUITrad(6)), true);
+
+		TrainBar b{};
+		b.bar = bar;
+		b.train = HasLoadingTrain() ? ScaleGUITrad(TRAIN_ON_BAR) : 0;
+		b.line = std::max(1, bar.Height() / 24);
+		b.progress = motion.MoveTo(progress);
+		b.ground = GetLightShades(_light_window.colour).ground;
+		b.frame = {186, 134, 52};
+		b.empty = {255, 251, 243};
+		DrawTrainBar(*_cur_dpi, b);
+	} else {
+		DrawFrameRect(r, Colours::Grey, {FrameFlag::BorderOnly, FrameFlag::Lowered});
+		const Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
+		DrawFrameRect(ir.WithWidth(ir.Width() * std::min(progress / 10, 100U) / 100, _current_text_dir == TD_RTL), Colours::Mauve, {});
 	}
+	DrawString(bar.Shrink(WidgetDimensions::scaled.bevel).CentreToHeight(GetCharacterHeight(FontSize::Normal)), text, TextColour::FromString, AlignmentH::Centre);
 }
 
 /**

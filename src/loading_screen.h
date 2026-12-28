@@ -12,11 +12,12 @@
 
 /** The work that the bar shows, in this order. */
 enum class LoadingWork : uint8_t {
-	Search, ///< The graphics sets are searched.
-	Read,   ///< The files of those that are needed are read for the first time. After the computer was switched on, this takes nearly all of the time.
-	Apply,  ///< They are read once more and put to work.
-	World,  ///< The world behind the main menu is loaded, or that of the game.
-	End,    ///< End marker.
+	Graphics, ///< The base graphics are read.
+	Search,   ///< The graphics sets are searched.
+	Read,     ///< The files of those that are needed are read for the first time. After the computer was switched on, this takes nearly all of the time.
+	Apply,    ///< They are read once more and put to work.
+	World,    ///< The world behind the main menu is loaded, or that of the game.
+	End,      ///< End marker.
 };
 
 void StartLoadingScreen();
@@ -27,6 +28,9 @@ void StartLoadingFiles(LoadingWork work, uint64_t size);
 void StartLoadingFile(uint64_t size);
 void SetPositionInLoadingFile(uint64_t position);
 void DrawLoadingScreen();
+void DrawLoadingTrain();
 void PostponeRelocationOfWindows();
+void TakeOverPointer();
+void NoteTimeOfStart(std::string_view what);
 
 #endif /* LOADING_SCREEN_H */

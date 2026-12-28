@@ -10,6 +10,7 @@
 #include "../stdafx.h"
 #include "../strings_func.h"
 #include "../light_look.h"
+#include "../loading_pictures.h"
 #include "../date_func.h"
 #include "../fios.h"
 #include "network_client.h"
@@ -44,7 +45,9 @@
 #include "../sprite.h"
 #include "../settings_internal.h"
 #include "../textfile_gui.h"
+#include "../timer/timer.h"
 #include "../timer/timer_game_tick.h"
+#include "../timer/timer_window.h"
 #include "../stringfilter_type.h"
 #include "../core/string_consumer.hpp"
 
@@ -2260,6 +2263,12 @@ uint32_t _network_join_bytes_total;     ///< The total number of bytes to downlo
 /** Window showing the progress during joining. */
 struct NetworkJoinStatusWindow : Window {
 	std::shared_ptr<NetworkAuthenticationPasswordRequest> request{}; ///< Callback to send the password request result to.
+	mutable TrainMotion train{}; ///< The train that runs on the bar.
+
+	/** The train and its smoke move on, also while the bar stands still. */
+	const IntervalTimer<TimerWindow> train_interval = {TimerWindow::TPeriod(TRAIN_INTERVAL.count()), [this](auto) {
+		if (HasLightLook()) this->SetDirty();
+	}};
 
 	/**
 	 * Create the window.
@@ -2276,29 +2285,27 @@ struct NetworkJoinStatusWindow : Window {
 		switch (widget) {
 			case WID_NJS_PROGRESS_BAR: {
 				/* Draw the % complete with a bar and a text */
-				const Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
-				uint8_t progress; // used for progress bar
+				uint progress; // used for progress bar, in thousandths
 				switch (_network_join_status) {
 					case NetworkJoinStatus::Connecting:
 					case NetworkJoinStatus::Authorizing:
-						progress = 10; // first two stages 10%
+						progress = 100; // first two stages 10%
 						break;
 					case NetworkJoinStatus::Waiting:
-						progress = 15; // third stage is 15%
+						progress = 150; // third stage is 15%
 						break;
 					case NetworkJoinStatus::Downloading:
 						if (_network_join_bytes_total == 0) {
-							progress = 15; // We don't have the final size yet; the server is still compressing!
+							progress = 150; // We don't have the final size yet; the server is still compressing!
 							break;
 						}
 						[[fallthrough]];
 
 					default: // Waiting is 15%, so the remaining downloading of the map is maximum 70%
-						progress = 15 + _network_join_bytes * (100 - 15) / _network_join_bytes_total;
+						progress = 150 + static_cast<uint>(static_cast<uint64_t>(_network_join_bytes) * (1000 - 150) / std::max(_network_join_bytes_total, 1U));
 						break;
 				}
-				DrawProgressBar(r, progress);
-				DrawString(ir.left, ir.right, CentreBounds(ir.top, ir.bottom, GetCharacterHeight(FontSize::Normal)), STR_NETWORK_CONNECTING_1 + to_underlying(_network_join_status), TextColour::FromString, AlignmentH::Centre);
+				DrawProgressBar(r, progress, GetString(STR_NETWORK_CONNECTING_1 + to_underlying(_network_join_status)), this->train);
 				break;
 			}
 
@@ -2336,6 +2343,7 @@ struct NetworkJoinStatusWindow : Window {
 				/* We need some spacing for the 'border' */
 				size.height += WidgetDimensions::scaled.frametext.Horizontal();
 				size.width  += WidgetDimensions::scaled.frametext.Vertical();
+				MakeRoomForTrain(size);
 				break;
 
 			case WID_NJS_PROGRESS_TEXT: {

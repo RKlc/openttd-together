@@ -35,6 +35,7 @@ set(BASESET_OTHER_SOURCE_FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/CZTR_Rails_depots.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/CZTR_Rails_hall_end.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/toolbar_icons.grf
+        ${CMAKE_CURRENT_SOURCE_DIR}/loading_screen.dat
         ${CMAKE_CURRENT_SOURCE_DIR}/tracerestrict.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/misc_gui.grf
 )

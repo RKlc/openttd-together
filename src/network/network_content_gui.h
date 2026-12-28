@@ -13,6 +13,10 @@
 #include <map>
 #include <set>
 #include "network_content.h"
+#include "../light_look.h"
+#include "../loading_pictures.h"
+#include "../timer/timer.h"
+#include "../timer/timer_window.h"
 #include "../window_gui.h"
 #include "../widgets/network_content_widget.h"
 
@@ -27,6 +31,12 @@ protected:
 	std::map<ContentID, uint> file_downloaded{}; ///< Number of bytes downloaded per file
 	std::map<ContentID, std::string> downloading_files{}; ///< The files that are currently being downloaded
 	std::set<ContentID> completed_files{}; ///< The files that have finished downloading
+	mutable TrainMotion train{}; ///< The train that runs on the bar.
+
+	/** The train and its smoke move on, also while the bar stands still. */
+	const IntervalTimer<TimerWindow> train_interval = {TimerWindow::TPeriod(TRAIN_INTERVAL.count()), [this](auto) {
+		if (HasLightLook()) this->SetDirty();
+	}};
 
 public:
 	/**

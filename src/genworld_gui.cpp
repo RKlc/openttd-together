@@ -14,6 +14,7 @@
 #include "network/network.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "loading_pictures.h"
 #include "window_func.h"
 #include "date_func.h"
 #include "sound_func.h"
@@ -36,6 +37,8 @@
 #include "ai/ai_gui.hpp"
 #include "game/game_gui.hpp"
 #include "core/string_consumer.hpp"
+#include "timer/timer.h"
+#include "timer/timer_window.h"
 
 #include "widgets/genworld_widget.h"
 
@@ -1541,6 +1544,7 @@ static WindowDesc _generate_progress_desc(__FILE__, __LINE__,
 
 struct GenWorldStatus {
 	static inline uint percent;
+	static inline uint thousandths; ///< The same in smaller steps, for the train on the bar.
 	static inline StringID cls;
 	static inline uint current;
 	static inline uint total;
@@ -1575,6 +1579,12 @@ static void AbortGeneratingWorldCallback(Window *, bool confirmed)
 }
 
 struct GenerateProgressWindow : public Window {
+	mutable TrainMotion train{}; ///< The train that runs on the bar.
+
+	/** The train and its smoke move on, also while the bar stands still. */
+	const IntervalTimer<TimerWindow> train_interval = {TimerWindow::TPeriod(TRAIN_INTERVAL.count()), [this](auto) {
+		if (HasLightLook()) this->SetDirty();
+	}};
 
 	GenerateProgressWindow() : Window(_generate_progress_desc)
 	{
@@ -1604,6 +1614,7 @@ struct GenerateProgressWindow : public Window {
 				/* We need some spacing for the 'border' */
 				size.height += WidgetDimensions::scaled.frametext.Horizontal();
 				size.width  += WidgetDimensions::scaled.frametext.Vertical();
+				MakeRoomForTrain(size);
 				break;
 			}
 
@@ -1619,13 +1630,10 @@ struct GenerateProgressWindow : public Window {
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		switch (widget) {
-			case WID_GP_PROGRESS_BAR: {
+			case WID_GP_PROGRESS_BAR:
 				/* Draw the % complete with a bar and a text */
-				Rect br = r.Shrink(WidgetDimensions::scaled.bevel);
-				DrawProgressBar(r, GenWorldStatus::percent);
-				DrawString(br.CentreToHeight(GetCharacterHeight(FontSize::Normal)), GetString(STR_GENERATION_PROGRESS, GenWorldStatus::percent), TextColour::FromString, AlignmentH::Centre);
+				DrawProgressBar(r, GenWorldStatus::thousandths, GetString(STR_GENERATION_PROGRESS, GenWorldStatus::percent), this->train);
 				break;
-			}
 
 			case WID_GP_PROGRESS_TEXT:
 				/* Tell which class we are generating */
@@ -1647,6 +1655,7 @@ void PrepareGenerateWorldProgress(bool single_section_mode)
 	GenWorldStatus::current = 0;
 	GenWorldStatus::total = 0;
 	GenWorldStatus::percent = 0;
+	GenWorldStatus::thousandths = 0;
 	GenWorldStatus::single_section = single_section_mode;
 }
 
@@ -1684,16 +1693,17 @@ static void _SetGeneratingWorldProgress(GenWorldProgress cls, uint progress, uin
 		GenWorldStatus::cls     = _generation_class_table[cls];
 		GenWorldStatus::current = progress;
 		GenWorldStatus::total   = total;
-		GenWorldStatus::percent = percent_table[to_underlying(cls)];
 	}
 
 	/* Percentage is about the number of completed tasks, so 'current - 1' */
+	const uint64_t completed = GenWorldStatus::current == 0 ? 0 : GenWorldStatus::current - 1;
 	if (GenWorldStatus::single_section) {
-		GenWorldStatus::percent = (100 * (GenWorldStatus::current == 0 ? 0 : GenWorldStatus::current - 1)) / GenWorldStatus::total;
+		GenWorldStatus::thousandths = static_cast<uint>(1000 * completed / GenWorldStatus::total);
 	} else {
 		const auto clsnum = to_underlying(cls);
-		GenWorldStatus::percent = percent_table[clsnum] + (percent_table[clsnum + 1] - percent_table[clsnum]) * (GenWorldStatus::current == 0 ? 0 : GenWorldStatus::current - 1) / GenWorldStatus::total;
+		GenWorldStatus::thousandths = static_cast<uint>(10 * percent_table[clsnum] + 10 * (percent_table[clsnum + 1] - percent_table[clsnum]) * completed / GenWorldStatus::total);
 	}
+	GenWorldStatus::percent = GenWorldStatus::thousandths / 10;
 
 	if (_network_dedicated) {
 		static uint last_percent = 0;

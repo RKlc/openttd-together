@@ -13,6 +13,7 @@
 #include "newgrf.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "loading_pictures.h"
 #include "loading_screen.h"
 #include "window_func.h"
 #include "gamelog.h"
@@ -32,6 +33,8 @@
 #include "tilehighlight_func.h"
 #include "fios.h"
 #include "guitimer_func.h"
+#include "timer/timer.h"
+#include "timer/timer_window.h"
 #include "zoom_func.h"
 #include "core/string_consumer.hpp"
 
@@ -2256,6 +2259,12 @@ static WindowDesc _scan_progress_desc(__FILE__, __LINE__,
 struct ScanProgressWindow : public Window {
 	std::string last_name{}; ///< The name of the last 'seen' NewGRF.
 	int scanned = 0; ///< The number of NewGRFs that we have seen.
+	mutable TrainMotion train{}; ///< The train that runs on the bar.
+
+	/** The train and its smoke move on, also while the bar stands still. */
+	const IntervalTimer<TimerWindow> train_interval = {TimerWindow::TPeriod(TRAIN_INTERVAL.count()), [this](auto) {
+		if (HasLightLook()) this->SetDirty();
+	}};
 
 	/** Create the window. */
 	ScanProgressWindow() : Window(_scan_progress_desc)
@@ -2271,6 +2280,7 @@ struct ScanProgressWindow : public Window {
 				/* We need some spacing for the 'border' */
 				size.height += WidgetDimensions::scaled.frametext.Horizontal();
 				size.width  += WidgetDimensions::scaled.frametext.Vertical();
+				MakeRoomForTrain(size);
 				break;
 
 			case WID_SP_PROGRESS_TEXT: {
@@ -2289,10 +2299,8 @@ struct ScanProgressWindow : public Window {
 		switch (widget) {
 			case WID_SP_PROGRESS_BAR: {
 				/* Draw the % complete with a bar and a text */
-				const Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
-				uint percent = scanned * 100 / std::max(1U, _settings_client.gui.last_newgrf_count);
-				DrawProgressBar(r, percent);
-				DrawString(ir.left, ir.right, CentreBounds(ir.top, ir.bottom, GetCharacterHeight(FontSize::Normal)), GetString(STR_GENERATION_PROGRESS, percent), TextColour::FromString, AlignmentH::Centre);
+				const uint thousandths = scanned * 1000 / std::max(1U, _settings_client.gui.last_newgrf_count);
+				DrawProgressBar(r, thousandths, GetString(STR_GENERATION_PROGRESS, thousandths / 10), this->train);
 				break;
 			}
 

@@ -370,13 +370,16 @@ void GenerateWorld(GenWorldMode mode, uint size_x, uint size_y, bool reset_setti
 
 	/* Create toolbars */
 	SetupColoursAndInitialWindow();
+	if (_game_mode != GameMode::Menu) { // A window tells from now on how far the new world is.
+		SetLoadingProgress(LoadingWork::World, 1, 1);
+		EndLoadingScreen();
+	}
 	SetObjectToPlace(SPR_CURSOR_ZZZ, PAL_NONE, HT_NONE, WindowClass::MainWindow, 0);
 
 	UnshowCriticalError();
 	CloseAllNonVitalWindows();
 	HideVitalWindows();
 
-	if (_game_mode != GameMode::Menu) EndLoadingScreen(); // The program was started straight into a new world, which shows by itself how far it is.
 	ShowGenerateWorldProgress();
 
 	/* Centre the view on the map */

@@ -48,6 +48,14 @@ public:
 
 	void GameLoopPause();
 
+	/** Will the game have a thread of its own once the main loop runs? @return \c true if it will. */
+	bool IsGameThreaded() const { return this->is_game_threaded; }
+
+	/** Is there a thread of the game now? @return \c true if there is one. */
+	bool HasGameThread() const { return this->game_thread.joinable(); }
+
+	void DrawLoadingScreenNow(bool only_train = false);
+
 	/**
 	 * Get the currently active instance of the video driver.
 	 * @return The instance.
@@ -225,6 +233,8 @@ private:
 
 	void GameLoop();
 	void GameThread();
+	void DrawWhileLoading();
+	static void MarkOperational();
 };
 
 #endif /* VIDEO_VIDEO_DRIVER_HPP */

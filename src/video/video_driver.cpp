@@ -122,6 +122,76 @@ void VideoDriver::StopGameThread()
 	this->game_thread.join();
 }
 
+/**
+ * Draw the loading screen at once. For the time before the main loop runs, and for a game without a thread of its own: then the thread that is at work calls this in between.
+ * @param only_train Whether only the train moves on. While the base graphics are read there is no picture for the pointer.
+ */
+void VideoDriver::DrawLoadingScreenNow(bool only_train)
+{
+	if (this->HasGameThread()) return;
+
+	const bool unlock = this->LockVideoBuffer();
+	if (!only_train) {
+		::DrawLoadingScreen();
+		this->PopulateSystemSprites();
+	}
+	::DrawLoadingTrain();
+	this->CheckPaletteAnim();
+	this->Paint();
+	if (unlock) this->UnlockVideoBuffer();
+}
+
+/**
+ * Draw the loading screen while the thread of the game is at work. The train moves on whatever that thread does. Events of the window, the pointer and a whole new picture need the state of the game,
+ * so they come whenever the thread of the game makes a pause, and nobody waits long for that.
+ */
+void VideoDriver::DrawWhileLoading()
+{
+	const auto now = std::chrono::steady_clock::now();
+	this->next_draw_tick = std::max(this->next_draw_tick + this->GetDrawInterval(), now);
+
+	/* Locking video buffer can block (especially with vsync enabled), do it before taking game state lock. */
+	this->LockVideoBuffer();
+
+	{
+		/* Tell the game-thread to stop so we can have a go. */
+		std::unique_lock<std::mutex> lock_wait(this->game_thread_wait_mutex);
+		std::unique_lock<std::recursive_mutex> lock_state(this->game_state_mutex, std::try_to_lock);
+		for (uint tries = 0; !lock_state.owns_lock() && tries < 12; tries++) {
+			CSleep(1);
+			(void)lock_state.try_lock();
+		}
+
+		if (lock_state.owns_lock() && IsLoadingScreenShown()) {
+			/* What is queued for this thread waits until the windows are shown again. It may lay out all of them anew, and in the middle of a change from one world to another they cannot bear that. */
+			while (this->PollEvent()) {}
+			::InputLoop();
+			::DrawLoadingScreen();
+			this->PopulateSystemSprites();
+		}
+	}
+	if (IsLoadingScreenShown()) ::DrawLoadingTrain();
+
+	{
+		extern std::mutex _cur_palette_mutex;
+		std::lock_guard<std::mutex> lock_state(_cur_palette_mutex);
+		this->CheckPaletteAnim();
+	}
+
+	this->Paint();
+	this->UnlockVideoBuffer();
+}
+
+/* static */ void VideoDriver::MarkOperational()
+{
+	/* Wait till the first successful drawing tick before marking the driver as operational. */
+	static bool first_draw_tick = true;
+	if (first_draw_tick) {
+		first_draw_tick = false;
+		DriverFactoryBase::MarkVideoDriverOperational();
+	}
+}
+
 void VideoDriver::Tick()
 {
 	if (!this->is_game_threaded && std::chrono::steady_clock::now() >= this->next_game_tick) {
@@ -137,6 +207,13 @@ void VideoDriver::Tick()
 
 	auto now = std::chrono::steady_clock::now();
 	if (this->HasGUI() && now >= this->next_draw_tick) {
+		/* While the loading screen is shown, there are no windows that could be drawn or clicked on, and the world is only half there. */
+		if (IsLoadingScreenShown()) {
+			this->DrawWhileLoading();
+			MarkOperational();
+			return;
+		}
+
 		std::optional<std::chrono::steady_clock::time_point> window_update;
 		/* Locking video buffer can block (especially with vsync enabled), do it before taking game state lock. */
 		this->LockVideoBuffer();
@@ -150,8 +227,7 @@ void VideoDriver::Tick()
 			/* Avoid next_draw_tick getting behind more and more if it cannot keep up. */
 			if (this->next_draw_tick < now - ALLOWED_DRIFT * this->GetDrawInterval()) this->next_draw_tick = now;
 
-			/* While the loading screen is shown, there are no windows that could be drawn or clicked on, and the world is only half there. */
-			const bool loading = IsLoadingScreenShown();
+			const bool loading = IsLoadingScreenShown(); // The thread of the game may have begun with that just now.
 
 			if (!loading) this->InputLoop();
 
@@ -171,14 +247,14 @@ void VideoDriver::Tick()
 			 * new values when-ever we can. */
 			InteractiveRandom();
 
-			if (!loading || _switch_mode == SwitchMode::None) this->DrainCommandQueue();
+			if (!loading) this->DrainCommandQueue();
 
 			while (this->PollEvent()) {}
 			::InputLoop();
 
 			/* Prevent drawing when switching mode, as windows can be removed when they should still appear. */
 			if (loading) {
-				DrawLoadingScreen();
+				::DrawLoadingScreen();
 			} else if (_game_mode == GameMode::Bootstrap || _switch_mode == SwitchMode::None || HasModalProgress()) {
 				window_update = std::chrono::steady_clock::now();
 				::UpdateWindows();
@@ -206,12 +282,7 @@ void VideoDriver::Tick()
 			if (this->next_draw_tick < earliest) std::this_thread::sleep_until(earliest);
 		}
 
-		/* Wait till the first successful drawing tick before marking the driver as operational. */
-		static bool first_draw_tick = true;
-		if (first_draw_tick) {
-			first_draw_tick = false;
-			DriverFactoryBase::MarkVideoDriverOperational();
-		}
+		MarkOperational();
 	}
 }
 

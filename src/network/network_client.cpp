@@ -27,6 +27,7 @@
 #include "../map_func.h"
 #include "../error.h"
 #include "../last_game.h"
+#include "../loading_screen.h"
 #include "../rev.h"
 #include "network.h"
 #include "network_base.h"
@@ -1181,9 +1182,12 @@ NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerMapDone(Packet &)
 	/* Set the abstract filetype. This is read during savegame load. */
 	_file_to_saveload.SetMode(FIOS_TYPE_FILE, SaveLoadOperation::Load);
 
+	StartLoadingScreen();
 	std::string error_detail;
 	bool load_success = SafeLoad({}, SaveLoadOperation::Load, DetailedFileType::GameFile, GameMode::Normal, Subdirectory::None, std::move(this->savegame), &error_detail);
 	this->savegame = nullptr;
+	SetLoadingProgress(LoadingWork::World, 1, 1);
+	EndLoadingScreen();
 
 	/* Long savegame loads shouldn't affect the lag calculation! */
 	this->last_packet = std::chrono::steady_clock::now();

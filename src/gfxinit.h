@@ -11,5 +11,6 @@
 #define GFXINIT_H
 
 void GfxLoadSprites();
+void ChooseFirstBlitter();
 
 #endif /* GFXINIT_H */

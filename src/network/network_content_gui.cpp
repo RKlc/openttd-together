@@ -150,6 +150,7 @@ void BaseNetworkContentDownloadStatusWindow::UpdateWidgetSize(WidgetID widget, D
 			/* We need some spacing for the 'border' */
 			size.height += WidgetDimensions::scaled.frametext.Horizontal();
 			size.width  += WidgetDimensions::scaled.frametext.Vertical();
+			MakeRoomForTrain(size);
 			break;
 		}
 
@@ -163,15 +164,11 @@ void BaseNetworkContentDownloadStatusWindow::UpdateWidgetSize(WidgetID widget, D
 void BaseNetworkContentDownloadStatusWindow::DrawWidget(const Rect &r, WidgetID widget) const
 {
 	switch (widget) {
-		case WID_NCDS_PROGRESS_BAR: {
+		case WID_NCDS_PROGRESS_BAR:
 			/* Draw the % complete with a bar and a text */
-			const Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
-			DrawProgressBar(r, static_cast<uint>(this->downloaded_bytes * 100LL / this->total_bytes));
-			DrawString(ir.left, ir.right, CentreBounds(ir.top, ir.bottom, GetCharacterHeight(FontSize::Normal)),
-				GetString(STR_CONTENT_DOWNLOAD_PROGRESS_SIZE, this->downloaded_bytes, this->total_bytes, this->downloaded_bytes * 100LL / this->total_bytes),
-				TextColour::FromString, AlignmentH::Centre);
+			DrawProgressBar(r, static_cast<uint>(this->downloaded_bytes * 1000LL / this->total_bytes),
+				GetString(STR_CONTENT_DOWNLOAD_PROGRESS_SIZE, this->downloaded_bytes, this->total_bytes, this->downloaded_bytes * 100LL / this->total_bytes), this->train);
 			break;
-		}
 
 		case WID_NCDS_PROGRESS_TEXT:
 			if (this->downloaded_bytes == this->total_bytes) {

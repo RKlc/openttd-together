@@ -2044,9 +2044,10 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 
 		_cur_gps.stage = stage;
 
-		/* In these two stages the whole files are read. */
-		const bool show_loading = IsLoadingScreenShown() && (stage == GrfLoadingStage::Init || stage == GrfLoadingStage::Activation);
-		if (show_loading) {
+		/* In these two stages the whole files are read. Those of the base graphics have been counted together with its other ones. */
+		const bool only_baseset = _grfconfig.size() <= num_baseset;
+		const bool show_loading = IsLoadingScreenShown() && (stage == GrfLoadingStage::Init || (stage == GrfLoadingStage::Activation && !only_baseset));
+		if (show_loading && !only_baseset) {
 			uint64_t size = 0;
 			for (const auto &c : _grfconfig) size += GetCachedSpriteFileSize(c->filename);
 			StartLoadingFiles(stage == GrfLoadingStage::Init ? LoadingWork::Read : LoadingWork::Apply, size);
@@ -2096,7 +2097,7 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 	}
 
 	/* We've finished reading files. */
-	StartLoadingFiles(LoadingWork::World, 0);
+	StartLoadingFiles(_grfconfig.size() > num_baseset ? LoadingWork::World : LoadingWork::Graphics, 0);
 	_cur_gps.grfconfig = nullptr;
 	_cur_gps.grffile = nullptr;
 

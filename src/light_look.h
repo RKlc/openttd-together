@@ -13,6 +13,8 @@
 #include "palette_func.h"
 #include "window_gui.h"
 
+class TrainMotion;
+
 /** What a window of one of the sixteen colours is drawn with. */
 struct LightShades {
 	Colour ground;          ///< Ground of the window.
@@ -88,7 +90,7 @@ void DrawRoundedBox(const Rect &r, Colour colour, Colour line, int width, int ra
 void DrawRoundedFrame(const Rect &r, Colour line, int width, int radius, RectCorners corners = ALL_RECT_CORNERS);
 
 void DrawRoundedMask(const Rect &r, Colour colour, int radius);
-void DrawPixels(const Rect &r, std::span<const Colour> pixels);
+void DrawPixels(const Rect &r, std::span<const Colour> pixels, const DrawPixelInfo *dpi = nullptr);
 void DrawSmoothLine(std::span<const Point> points, Colour colour, int width, int dash);
 void DrawGoldenStar(const Rect &r);
 PicturePixels ReadPicture(SpriteID sprite);
@@ -108,6 +110,8 @@ void DrawLightTitleGround(const Window *w);
 std::optional<Dimension> GetLightPictureButtonSize(SpriteID sprite);
 Rect GetLightButtonRect(const Window *w, const Rect &r);
 Colours GetLightButtonColour(Colours colour);
+bool HasProgressBar(const Window *w);
+Colours GetLightWindowColour(const Window *w, Colours colour);
 Colours GetLightListColour(const Window *parent, Colours colour);
 void DrawLightDisabledWidget(const Window *w, const Rect &r, Colours colour);
 void DrawLightWidget(const Window *w, const NWidgetLeaf *widget, const Rect &r, const std::string &text);
@@ -118,7 +122,9 @@ void DrawChosenRow(const Rect &row, std::optional<PixelColour> traditional = std
 void DrawChosenLine(int left, int right, int y);
 void DrawListGround(const Rect &r, PixelColour traditional);
 void DrawHeadingGround(const Rect &r, Colours colour, Shade traditional);
-void DrawProgressBar(const Rect &r, uint percent);
+
+void MakeRoomForTrain(Dimension &size);
+void DrawProgressBar(const Rect &r, uint progress, std::string_view text, TrainMotion &motion);
 void DrawColourPatch(const Rect &r, Colours colour);
 void DrawLightWarning(const Rect &r);
 
