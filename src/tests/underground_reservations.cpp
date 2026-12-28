@@ -7,6 +7,7 @@
 #include "../company_func.h"
 #include "../core/backup_type.hpp"
 #include "../economy_func.h"
+#include "../infrastructure_func.h"
 #include "../map_func.h"
 #include "../newgrf_newsignals.h"
 #include "../rail.h"
@@ -481,6 +482,34 @@ TEST_CASE_METHOD(PortalSignalFixture, "A plan that was dropped stays dropped in 
 	_underground_reservations.ClearSuffixDiscarded(train);
 	SlXvSetCurrentState();
 	CHECK(_sl_xv_feature_versions[XSLFI_UNDERGROUND_RAIL] < 24);
+}
+
+TEST_CASE_METHOD(PortalSignalFixture, "A way below the ground ends where the track of a company ends that goes", "[underground-reservations]")
+{
+	AutoRestoreBackup sharing(_settings_game.economy.infrastructure_sharing[to_underlying(VehicleType::Train)], true);
+	AutoRestoreBackup<uint8_t> braking(_settings_game.vehicle.train_braking_model, TBM_ORIGINAL);
+	const auto facing = TrackToTrackdir(TRACK_X);
+	const CompanyID other = Company::Create()->index;
+	Train *v = Train::Create();
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); });
+	v->owner = _current_company;
+	v->track = TRACK_BIT_X;
+	v->SetFrontEngine();
+	v->x_pos = 15 * TILE_SIZE + 8;
+	v->y_pos = 10 * TILE_SIZE + 8;
+	std::vector<UndergroundRouteStep> route;
+	for (uint x = 13; x <= 16; x++) route.push_back({TileXY(x, 10), facing, 0, 0});
+	/* What of the way goes with the other company, and how much of it was booked. */
+	struct Case { uint from, to, booked; size_t first, left; bool planned_anew; };
+	const Case c = GENERATE(Case{17, 17, 2, 0, 4, false}, Case{15, 16, 2, 0, 2, true}, Case{16, 16, 4, 0, 3, false}, Case{13, 13, 4, 1, 4, false}, Case{13, 14, 4, 2, 4, false});
+	CAPTURE(c.from, c.to, c.booked);
+	for (uint x = c.from; x <= c.to; x++) for (auto &[key, rail] : _buried_tracks) if (key.second == TileXY(x, 10)) rail.owner = other.base();
+	REQUIRE(_underground_reservations.Restore(v->index, route, 0, c.booked));
+	CHECK_FALSE(HandleRemovedWayBelowGround(*v, other));
+	const auto &claim = _underground_reservations.Claims().at(v->index);
+	CHECK(claim.first == c.first);
+	CHECK(claim.route.size() == c.left);
+	CHECK(claim.suffix_discarded == c.planned_anew);
 }
 
 TEST_CASE_METHOD(PortalSignalFixture, "Buried signal edits use the selected track and layer", "[buried-signals]")

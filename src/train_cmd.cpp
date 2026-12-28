@@ -17535,7 +17535,7 @@ void DeleteVisibleTrain(Train *v)
 	const bool sheltered = front->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot);
 	const bool underground = IsTrainOnBuriedRail(front);
 	/* Only a joined exit can lead from a buried train onto a surface reservation. */
-	Train *leader = v->Primary(); // It has booked the way, and it need not be the first vehicle.
+	Train *leader = v->Primary()->IsPrimaryVehicle() ? v->Primary() : v; // It has booked the way, and it need not be the first vehicle.
 	const auto claim = _underground_reservations.Claims().find(leader->index);
 	if (!sheltered && (!underground || (claim != _underground_reservations.Claims().end() && claim->second.joined_exit != INVALID_TILE))) {
 		FreeTrainTrackReservation(leader);
