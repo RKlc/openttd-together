@@ -315,7 +315,7 @@ void TestSendAnyCommand()
 	if (sent) counts[what].first++;
 	static CalTime::Year year{0};
 	static uint orders = 0;
-	if (year != CalTime::CurYear() || ++orders % 5000 == 0) {
+	if (year != CalTime::CurYear() || ++orders % 500 == 0) {
 		year = CalTime::CurYear();
 		std::string line; uint sum = 0;
 		for (const auto &[key, n] : counts) { line += fmt::format(" {}:{}/{}", key, n.first, n.second); sum += n.first; }
