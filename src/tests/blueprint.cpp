@@ -10,6 +10,7 @@
 #include "../stdafx.h"
 
 #include "../3rdparty/catch2/catch.hpp"
+#include "undo_price.h"
 
 #include "../air_map.h"
 #include "../airport_cmd.h"
@@ -483,7 +484,7 @@ protected:
 		DeserialisationBuffer reader(bytes.data(), bytes.size());
 		BlueprintUndoData decoded;
 		REQUIRE(decoded.Deserialise(reader, {}));
-		const auto result = Command<Commands::UndoBlueprintPaste>::Do(DoCommandFlag::Execute, record.origin, decoded);
+		const auto result = UndoForAnnouncedPrice(record.origin, decoded);
 		CAPTURE(result.GetErrorMessage().base());
 		REQUIRE(result.Succeeded());
 	}
@@ -2637,6 +2638,14 @@ TEST_CASE_METHOD(PasteTestFixture, "Blueprint - the test of a paste tells the pr
 	if (fit.misfits == 0) CHECK(std::ranges::find(fit.blocked, true) == fit.blocked.end());
 	const CommandCost paid_again = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
 	CHECK((paid_again.Succeeded() ? paid_again.GetCost() : Money{0}) == again.cost);
+
+	/* The undo says its price too, with the land as it was before and without it. */
+	BlueprintUndoData undo;
+	const BlueprintUndoRecord record = GetBlueprintUndoStack().front();
+	undo.built = record.built;
+	undo.portals = record.portals;
+	undo.restore_terrain = seed % 2 == 0;
+	UndoForAnnouncedPrice(record.origin, undo);
 	if (options.terraform_mode == BlueprintTerraformMode::None && seed == 0) CHECK(fit.misfits > 0);
 }
 

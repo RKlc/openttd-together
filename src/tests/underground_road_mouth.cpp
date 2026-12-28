@@ -6,6 +6,8 @@
 
 #include "../3rdparty/catch2/catch.hpp"
 
+#include "undo_price.h"
+
 #include "../blueprint_cmd.h"
 #include "../command_func.h"
 #include "../company_base.h"
@@ -159,7 +161,7 @@ protected:
 		data.built = record->built;
 		data.underground_level = record->underground_level;
 		data.portals = record->portals;
-		REQUIRE(Command<Commands::UndoBlueprintPaste>::Do(DoCommandFlag::Execute, record->origin, data).Succeeded());
+		REQUIRE(UndoForAnnouncedPrice(record->origin, data).Succeeded());
 		ConsumeBlueprintUndoRecord(BlueprintUndoRecord(*record), {});
 	}
 };

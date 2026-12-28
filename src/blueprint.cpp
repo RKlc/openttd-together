@@ -18,6 +18,7 @@
 #include "buried_rail_depot.h"
 #include "depot_base.h"
 #include "command_func.h"
+#include "company_base.h"
 #include "company_func.h"
 #include "core/backup_type.hpp"
 #include "core/math_func.hpp"
@@ -4609,9 +4610,13 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 	/* Undoing is not itself an action to be undone. Without this the terraforming
 	 * below reports into the open group and every land undo pushes a fresh record
 	 * of its own, which then sits at the top of the history. */
-	AbandonBlueprintUndoGroup();
+	if (flags.Test(DoCommandFlag::Execute)) AbandonBlueprintUndoGroup();
 
 	BlueprintCommandState state{GetAvailableMoneyForCommand()};
+	/* A test takes each part away before it looks at the next one, as the undo does. Otherwise the land would be tested with everything still on it, and what
+	 * stands there would be paid for twice. */
+	std::optional<MapTrial> map_trial;
+	if (!flags.Test(DoCommandFlag::Execute)) state.trial = &map_trial.emplace();
 
 	/* Is the tile at this offset (still) on the map? */
 	auto tile_valid = [&](TileIndexDiffC offset) {
@@ -4628,7 +4633,7 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 		TileIndex tile = target_tile(portal.offset);
 		if (portal.level == INT16_MIN) {
 			if ((!_unfinished_portals.contains(tile) && !_unfinished_road_portals.contains(tile)) || !IsTileOwner(tile, _current_company)) continue;
-			BlueprintDoCommand<CMD_LANDSCAPE_CLEAR>(state, flags, tile);
+			if (BlueprintDoCommand<CMD_LANDSCAPE_CLEAR>(state, flags, tile) && state.trial != nullptr) state.trial->TakePortal(tile);
 			continue;
 		}
 		auto it = FindBuriedTile(portal.level, tile);
@@ -4639,6 +4644,9 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 			NotifyBuriedTrackLayoutChange();
 			MarkTileDirtyByTile(tile);
 			MarkWholeScreenDirty();
+		} else {
+			state.trial->KeepRecord(_buried_tracks, it->first);
+			it->second.portal_mouth = false;
 		}
 		if (!state.any_success) state.any_success = true;
 		state.total.AddCost(_price[Price::ClearTunnel]);
@@ -4844,10 +4852,11 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 		if (tile_valid(v.offset) && GetUndergroundCorner(v.level, target_tile(v.offset)) == v.after) tunnel_corners[v.level][target_tile(v.offset)] = v.before;
 	}
 	for (const auto &[level, corners] : tunnel_corners) {
-		BlueprintDoPart(state, flags, [&](DoCommandFlags child_flags) {
-			std::vector<UndergroundCornerChange> changes;
-			return ShapeUndergroundCorners(child_flags, level, corners, changes);
-		});
+		std::vector<UndergroundCornerChange> changes;
+		const bool shaped = BlueprintDoPart(state, flags, [&](DoCommandFlags child_flags) { return ShapeUndergroundCorners(child_flags, level, corners, changes); });
+		if (!shaped || state.trial == nullptr) continue;
+		for (const UndergroundCornerChange &change : changes) state.trial->MoveUndergroundCorner(level, change.tile, change.after);
+		if (Company *c = Company::GetIfValid(_current_company); c != nullptr) c->terraform_limit -= static_cast<uint32_t>(changes.size()) << 16;
 	}
 
 	/* A bridge with a deck facility cannot be cleared by normal gameplay.
@@ -4897,7 +4906,7 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 			continue;
 		}
 		if (!HasSignalOnTrack(tile, sig.track) || !IsTileOwner(tile, _current_company)) continue;
-		BlueprintDoCommand<CMD_REMOVE_SINGLE_SIGNAL>(state, flags, tile, sig.track, RemoveSignalFlags{});
+		if (BlueprintDoCommand<CMD_REMOVE_SINGLE_SIGNAL>(state, flags, tile, sig.track, RemoveSignalFlags{}) && state.trial != nullptr) state.trial->TakeSignal(tile, sig.track);
 	}
 
 	for (const BlueprintRailTrack &rt : bp.rail_tracks) {
@@ -4915,7 +4924,7 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 				if (GetCrossingRailTrack(tile) != rt.track) continue;
 			} else if (!IsPlainRailTile(tile) || !HasTrack(tile, rt.track)) continue;
 			if (!IsTileOwner(tile, _current_company)) continue;
-			BlueprintDoCommand<CMD_REMOVE_SINGLE_RAIL>(state, flags, tile, rt.track);
+			if (BlueprintDoCommand<CMD_REMOVE_SINGLE_RAIL>(state, flags, tile, rt.track) && state.trial != nullptr) state.trial->TakeTrack(tile, rt.track);
 		}
 	}
 
@@ -4974,7 +4983,10 @@ CommandCost CmdUndoBlueprintPaste(DoCommandFlags flags, TileIndex origin, const 
 		}
 	}
 
-	if (state.any_success) return state.total;
+	if (state.any_success) {
+		if (map_trial.has_value()) map_trial->HandOver(); // Whoever looks at several undos at once finds the land as this one leaves it.
+		return state.total;
+	}
 	if (!state.tried) return CommandCost(STR_BLUEPRINT_UNDONE_NOTHING); // See IsBlueprintUndoRecordGone().
 	return state.first_error.Failed() ? state.first_error : CMD_ERROR;
 }

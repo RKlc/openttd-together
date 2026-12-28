@@ -32,6 +32,7 @@
 #include "station_base.h"
 #include "rail_platform_geometry.h"
 #include "landscape.h"
+#include "map_trial.h"
 #include "station_kdtree.h"
 #include "roadstop_base.h"
 #include "industry.h"
@@ -102,6 +103,7 @@ Station::Station(StationID index, TileIndex tile) :
 /** The track on a bridge is addressed by its ramps, its platform graphics by deck tile. */
 static std::map<TileIndex, std::map<TileIndex, Station *>> _bridge_platform_ramps;
 static std::map<TileIndex, Station *> _bridge_platform_tiles;
+static std::map<TileIndex, TileArea> _bridge_platform_areas;
 
 static std::map<TileIndex, BridgeRoadStopEntry> _bridge_road_stop_tiles;
 static std::set<TileIndex> _bridge_road_stop_ramps;
@@ -110,7 +112,7 @@ BridgeRoadStopEntry GetBridgeRoadStop(TileIndex tile)
 {
 	static const BridgeRoadStopEntry none{nullptr, nullptr, RoadStopType::Bus};
 	const auto it = _bridge_road_stop_tiles.find(tile);
-	return it == _bridge_road_stop_tiles.end() ? none : it->second;
+	return it == _bridge_road_stop_tiles.end() || MapTrial::IsDeckTaken(tile) ? none : it->second;
 }
 
 /**
@@ -136,7 +138,13 @@ BridgeRoadStopEntry GetBridgeRoadStopFromRamp(TileIndex ramp, const Station *st)
 /** Whether either end of this ramp leads onto a bridge that carries road stops. */
 bool BridgeHasRoadStop(TileIndex ramp)
 {
-	return _bridge_road_stop_ramps.contains(ramp);
+	if (!_bridge_road_stop_ramps.contains(ramp)) return false;
+	if (!MapTrial::AreDecksTaken()) return true;
+	return std::ranges::any_of(_bridge_road_stop_tiles, [ramp](const auto &stop) {
+		if (MapTrial::IsDeckTaken(stop.first)) return false;
+		const TileIndex north = GetNorthernBridgeEnd(stop.first);
+		return north == ramp || GetOtherBridgeEnd(north) == ramp;
+	});
 }
 
 void Station::IndexBridgeRoadStop(bool add)
@@ -183,7 +191,7 @@ static btree::btree_set<StationID> _layered_catchment_stations;
 Station *GetBridgePlatform(TileIndex tile)
 {
 	auto it = _bridge_platform_tiles.find(tile);
-	return it == _bridge_platform_tiles.end() ? nullptr : it->second;
+	return it == _bridge_platform_tiles.end() || MapTrial::IsDeckTaken(tile) ? nullptr : it->second;
 }
 
 Station *GetBridgePlatformByRamp(TileIndex ramp)
@@ -191,6 +199,15 @@ Station *GetBridgePlatformByRamp(TileIndex ramp)
 	auto it = _bridge_platform_ramps.find(ramp);
 	if (it == _bridge_platform_ramps.end()) return nullptr;
 	const auto &platforms = it->second;
+	if (MapTrial::AreDecksTaken()) {
+		/* Whichever is left: a bridge can be cleared when there is none. */
+		for (const auto &[first, station] : platforms) {
+			for (TileIndex tile : _bridge_platform_areas.at(first)) {
+				if (!MapTrial::IsDeckTaken(tile)) return station;
+			}
+		}
+		return nullptr;
+	}
 	return ramp < platforms.begin()->first ? platforms.begin()->second : platforms.rbegin()->second;
 }
 
@@ -205,8 +222,6 @@ std::vector<Station *> GetBridgePlatformsByRamp(TileIndex ramp)
 	}
 	return stations;
 }
-
-static std::map<TileIndex, TileArea> _bridge_platform_areas;
 
 TileArea GetBridgePlatformArea(TileIndex tile, const Station *st)
 {

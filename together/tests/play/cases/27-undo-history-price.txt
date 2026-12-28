@@ -1,0 +1,25 @@
+# In the undo history Shift and a click says what everything that is chosen costs, and it stays chosen: the next click takes it back.
+start --players 1 --save meadow.sav
+press "Build road"
+choose "2. class road - city (55"
+press "Build road section using the Autoroad mode"
+drag 40 40 44 40
+drag 40 44 43 44
+close "2. class road"
+press "Show the undo toolbar"
+press "Show the undo history"
+expect button "Undo selected" disabled in "Undo history"
+row "5 pieces of road" in "Undo history"
+row "4 pieces of road" in "Undo history" ctrl
+expect no error
+press "Undo selected" in "Undo history" shift
+expect error "Estimated" within 2
+look price
+expect button "Undo selected" enabled in "Undo history"
+expect text "5 pieces of road" in "Undo history"
+expect text "4 pieces of road" in "Undo history"
+press "Undo selected" in "Undo history"
+expect label "Undone: 2 steps" within 3
+expect no text "pieces of road" in "Undo history"
+expect button "Undo selected" disabled in "Undo history"
+expect no error

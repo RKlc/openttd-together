@@ -769,6 +769,14 @@ static CommandCost RemoveRoad(TileIndex tile, DoCommandFlags flags, RoadBits pie
 					UpdateRoadCachedOneWayStatesAroundTile(tile);
 					UpdateRoadCachedOneWayStatesAroundTile(other_end);
 				}
+			} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+				trial->Later([=](MapTrial &trial) {
+					for (const auto &[end, bits] : {std::pair{tile, existing & ~pieces}, std::pair{other_end, other_end_existing & ~other_end_pieces}}) {
+						trial.Keep(end);
+						if (bits == ROAD_NONE) SetRoadType(end, rtt, INVALID_ROADTYPE);
+						if (IsBridge(end)) SetCustomBridgeHeadRoadBits(end, rtt, bits);
+					}
+				});
 			}
 		} else {
 			assert_tile(IsDriveThroughStopTile(tile), tile);
@@ -785,6 +793,11 @@ static CommandCost RemoveRoad(TileIndex tile, DoCommandFlags flags, RoadBits pie
 				if (rtt == RoadTramType::Road) {
 					UpdateRoadCachedOneWayStatesAroundTile(tile);
 				}
+			} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+				trial->Later([tile, rtt](MapTrial &trial) {
+					trial.Keep(tile);
+					SetRoadType(tile, rtt, INVALID_ROADTYPE);
+				});
 			}
 		}
 		return cost;
@@ -868,6 +881,17 @@ static CommandCost RemoveRoad(TileIndex tile, DoCommandFlags flags, RoadBits pie
 				if (rtt == RoadTramType::Road) {
 					UpdateRoadCachedOneWayStatesAroundTile(tile);
 				}
+			} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+				trial->Later([tile, rtt, present](MapTrial &trial) {
+					if (present.None() && (GetRoadType(tile, OtherRoadTramType(rtt)) == INVALID_ROADTYPE || GetRoadBits(tile, OtherRoadTramType(rtt)).None())) {
+						trial.Bare(tile);
+						return;
+					}
+					trial.Keep(tile);
+					if (rtt == RoadTramType::Road) SetDisallowedRoadDirections(tile, {});
+					SetRoadBits(tile, present, rtt);
+					if (present.None()) SetRoadType(tile, rtt, INVALID_ROADTYPE);
+				});
 			}
 
 			CommandCost cost(ExpensesType::Construction, CountBits(pieces) * RoadClearCost(existing_rt));
@@ -918,6 +942,15 @@ static CommandCost RemoveRoad(TileIndex tile, DoCommandFlags flags, RoadBits pie
 				if (rtt == RoadTramType::Road) {
 					UpdateRoadCachedOneWayStatesAroundTile(tile);
 				}
+			} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+				trial->Later([tile, rtt](MapTrial &trial) {
+					trial.Keep(tile);
+					if (GetRoadType(tile, OtherRoadTramType(rtt)) == INVALID_ROADTYPE) {
+						MakeRailNormal(tile, GetTileOwner(tile), GetCrossingRailBits(tile), GetRailType(tile));
+					} else {
+						SetRoadType(tile, rtt, INVALID_ROADTYPE);
+					}
+				});
 			}
 			return CommandCost(ExpensesType::Construction, RoadClearCost(existing_rt) * 2);
 		}

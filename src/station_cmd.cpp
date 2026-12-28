@@ -76,6 +76,7 @@ extern CommandCost RemoveAirport(TileIndex tile, DoCommandFlags flags);
 #include "table/airporttile_ids.h"
 #include "newgrf_airporttiles.h"
 #include "order_backup.h"
+#include "map_trial.h"
 #include "newgrf_house.h"
 #include "company_gui.h"
 #include "linkgraph/linkgraph_base.h"
@@ -1940,6 +1941,12 @@ CommandCost CmdBridgeRoadStop(DoCommandFlags flags, TileIndex tile, uint8_t leng
 			st->AfterStationTileSetChange(true, truck ? StationType::Truck : StationType::Bus);
 		}
 		for (TileIndex part : area) MarkTileDirtyByTile(part, {}, GetBridgeHeight(ramp) - TileHeight(part));
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && remove) {
+		trial->Later([area, stop_type, st](MapTrial &trial) {
+			for (TileIndex part : area) {
+				if (const BridgeRoadStopEntry entry = GetBridgeRoadStop(part); entry.rs != nullptr && entry.type == stop_type && entry.st == st) trial.TakeDeck(part);
+			}
+		});
 	}
 	const Price price = truck ? (remove ? Price::ClearStationTruck : Price::BuildStationTruck) : (remove ? Price::ClearStationBus : Price::BuildStationBus);
 	return CommandCost(ExpensesType::Construction, _price[price] * changed);
@@ -1996,6 +2003,31 @@ static void DestroyBuriedDepotIdentity(DepotID id)
 	CloseWindowById(WindowClass::VehicleDepot, BuriedDepotWindowNumber(d->index));
 	CloseWindowById(WindowClass::BuildVehicle, BuriedDepotWindowNumber(d->index));
 	delete d;
+}
+
+/** On trial, take the rails of a tile below the ground away with their signals, and the tile itself if nothing is left in it. */
+static void TryWithoutBuriedRails(BuriedTrackMap::iterator it, TrackBits tracks)
+{
+	BuriedTrack &rail = it->second;
+	rail.signals &= ~TrackBitsToTrackdirBits(tracks);
+	rail.bits &= ~tracks;
+	if (rail.bits == 0) _buried_tracks.erase(it);
+}
+
+/** On trial, take platforms below the ground away. The station keeps what it knows of them. */
+static void TryWithoutBuriedPlatforms(MapTrial &trial, const BuriedTrackMap::key_type &key, TrackBits tracks, bool keep_rail)
+{
+	const auto it = _buried_tracks.find(key);
+	if (it == _buried_tracks.end()) return;
+	trial.KeepRecord(_buried_tracks, key);
+	BuriedTrack &rail = it->second;
+	const TrackBits platforms_left = GetBuriedPlatformTrackBits(rail) & ~tracks;
+	if (platforms_left == TRACK_BIT_NONE) {
+		rail.facility = UINT16_MAX;
+		rail.style = 0;
+	}
+	rail.platform_bits = platforms_left;
+	if (!keep_rail) TryWithoutBuriedRails(it, tracks);
 }
 
 static CommandCost RemoveBuriedFacility(DoCommandFlags flags, BaseStation *st, int16_t level, const BuriedPlatformSelection &removed, bool keep_rail)
@@ -2184,6 +2216,12 @@ CommandCost CmdRemoveBuriedFacility(DoCommandFlags flags, TileIndex tile, int16_
 		NotifyBuriedTrackLayoutChange();
 		MarkAllViewportMapLandscapesDirty();
 		if (_underground_rail_view) MarkWholeNonMapViewportsDirty();
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+		trial->Later([affected, level, keep_rail](MapTrial &trial) {
+			for (const auto &[id, removed] : affected) {
+				for (const auto &[tile, tracks] : removed) TryWithoutBuriedPlatforms(trial, {level, tile}, tracks, keep_rail);
+			}
+		});
 	}
 	return cost;
 }
@@ -2216,7 +2254,21 @@ static CommandCost RemoveBuriedRailDepotImpl(DoCommandFlags flags, TileIndex til
 		cost.AddCost(_price[Price::ClearRail] * CountBits(tracks));
 		cost.AddCost(_price[Price::ClearSignals] * CountBits(static_cast<TrackdirBits>(it->second.signals & TrackBitsToTrackdirBits(tracks))));
 	}
-	if (!flags.Test(DoCommandFlag::Execute)) return cost;
+	if (!flags.Test(DoCommandFlag::Execute)) {
+		if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+			trial->Later([key = it->first, tracks, keep_rail](MapTrial &trial) {
+				const auto it = _buried_tracks.find(key);
+				if (it == _buried_tracks.end()) return;
+				trial.KeepRecord(_buried_tracks, key);
+				it->second.depot = UINT16_MAX;
+				it->second.depot_facing = DiagDirection::Invalid;
+				it->second.facility = UINT16_MAX;
+				it->second.style = 0;
+				if (!keep_rail) TryWithoutBuriedRails(it, tracks);
+			});
+		}
+		return cost;
+	}
 
 	auto &rail = it->second;
 	DestroyBuriedDepotIdentity(id);
@@ -3194,6 +3246,10 @@ CommandCost CmdBridgePlatform(DoCommandFlags flags, TileIndex tile, uint8_t leng
 			}
 			for (TileIndex t : area) MarkTileDirtyByTile(t);
 		}
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && remove) {
+		trial->Later([area](MapTrial &trial) {
+			for (TileIndex part : area) trial.TakeDeck(part);
+		});
 	}
 	return CommandCost(ExpensesType::Construction, (remove ? _price[Price::ClearStationRail] :
 			_price[Price::BuildStationRail] + _price[Price::BuildStationRailLength]) * area.w * area.h);
@@ -3505,7 +3561,8 @@ struct PlatformSideSignal {
 		}
 	}
 
-	void Restore(TileIndex tile) const
+	/** Put the signal back on the tile. Nothing else hears of it. */
+	void Put(TileIndex tile) const
 	{
 		if (this->track == INVALID_TRACK) return;
 		SetHasSignals(tile, true);
@@ -3518,6 +3575,13 @@ struct PlatformSideSignal {
 		SetSignalAlwaysReserveThrough(tile, this->track, this->reserve_through);
 		SetSignalSpecialPropagationFlag(tile, this->track, this->special);
 		SetRestrictedSignal(tile, this->restricted);
+	}
+
+	/** Put the signal back, and let the trains and the other signals know. */
+	void Restore(TileIndex tile) const
+	{
+		if (this->track == INVALID_TRACK) return;
+		this->Put(tile);
 		AddTrackToSignalBuffer(tile, this->track, GetTileOwner(tile));
 		YapfNotifyTrackLayoutChange(tile, this->track);
 	}
@@ -3805,6 +3869,31 @@ static void RemoveDiagonalRailPlatforms(Station *st, TileIndex tile, TrackBits r
 	DirtyCompanyInfrastructureWindows(owner);
 }
 
+/** On trial, take the platforms at tracks of a tile away. The station keeps what it knows of them. */
+static void TryWithoutDiagonalRailPlatforms(MapTrial &trial, TileIndex tile, TrackBits removed, bool keep_rail)
+{
+	const TrackBits platforms = GetRailStationPlatformBits(tile) & ~removed;
+	const TrackBits tracks = GetRailStationTrackBits(tile) & ~(keep_rail ? TRACK_BIT_NONE : removed);
+	if (tracks == TRACK_BIT_NONE) {
+		trial.Bare(tile);
+		return;
+	}
+	trial.Keep(tile);
+	const RailType primary = GetRailType(tile);
+	const RailType secondary = GetSecondaryRailType(tile);
+	if (platforms != TRACK_BIT_NONE) {
+		if ((tracks & TRACK_BIT_RT_1) == TRACK_BIT_NONE) SetRailType(tile, secondary);
+		SetDiagonalRailStationTracks(tile, tracks, platforms);
+		return;
+	}
+	const TrackBits reserved = GetStationReservationTrackBits(tile) & tracks;
+	const PlatformSideSignal signal(tile, tracks);
+	MakeRailNormal(tile, GetTileOwner(tile), tracks, (tracks & TRACK_BIT_RT_1) != TRACK_BIT_NONE ? primary : secondary);
+	SetSecondaryRailType(tile, secondary);
+	SetTrackReservation(tile, reserved);
+	signal.Put(tile);
+}
+
 CommandCost CmdRemoveDiagonalRailStation(DoCommandFlags flags, TileIndex start, TileIndex end, Track track, bool keep_rail)
 {
 	const auto pieces = GetDiagonalStationDrag(start, end, track);
@@ -3834,6 +3923,10 @@ CommandCost CmdRemoveDiagonalRailStation(DoCommandFlags flags, TileIndex start, 
 			st->AfterStationTileSetChange(false, StationType::Rail);
 		}
 		for (Train *v : affected) RestoreTrainReservation(v);
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+		trial->Later([remove, keep_rail](MapTrial &trial) {
+			for (auto p : remove) TryWithoutDiagonalRailPlatforms(trial, p.tile, TrackToTrackBits(p.GetTrack()), keep_rail);
+		});
 	}
 	const int count = static_cast<int>(remove.size());
 	const Money platform_cost = (_price[Price::ClearStationRail] - _price[Price::ClearRail]) * count / 2;
@@ -3903,6 +3996,8 @@ CommandCost RemoveFromRailBaseStation(TileArea ta, std::vector<T *> &affected_st
 					for (Train *v : affected) FreeTrainReservation(v);
 					RemoveDiagonalRailPlatforms(st, tile, platforms, keep_rail);
 					for (Train *v : affected) RestoreTrainReservation(v);
+				} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+					trial->Later([tile, platforms, keep_rail](MapTrial &trial) { TryWithoutDiagonalRailPlatforms(trial, tile, platforms, keep_rail); });
 				}
 				const int count = CountBits(platforms);
 				half_platforms += count;
@@ -3958,6 +4053,11 @@ CommandCost RemoveFromRailBaseStation(TileArea ta, std::vector<T *> &affected_st
 			DeallocateSpecFromStation(st, specindex);
 
 			if (v != nullptr) RestoreTrainReservation(v);
+		} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+			trial->Later([tile, track, owner = GetTileOwner(tile), rt = GetRailType(tile), build_rail = keep_rail && !IsStationTileBlocked(tile)](MapTrial &trial) {
+				trial.Bare(tile);
+				if (build_rail) MakeRailNormal(tile, owner, TrackToTrackBits(track), rt);
+			});
 		}
 	}
 
@@ -4597,7 +4697,17 @@ static CommandCost RemoveGenericRoadStop(DoCommandFlags flags, const TileArea &r
 			UpdateCompanyRoadInfrastructure(road_type[RoadTramType::Road], road_owner[RoadTramType::Road], count);
 			UpdateCompanyRoadInfrastructure(road_type[RoadTramType::Tram], road_owner[RoadTramType::Tram], count);
 		}
-		if (flags.Test(DoCommandFlag::Execute)) UpdateRoadCachedOneWayStatesAroundTile(cur_tile);
+		if (flags.Test(DoCommandFlag::Execute)) {
+			UpdateRoadCachedOneWayStatesAroundTile(cur_tile);
+		} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+			trial->Later([=](MapTrial &trial) {
+				trial.Bare(cur_tile);
+				if (road_type[RoadTramType::Road] == INVALID_ROADTYPE && road_type[RoadTramType::Tram] == INVALID_ROADTYPE) return;
+				MakeRoadNormal(cur_tile, road_bits, road_type[RoadTramType::Road], road_type[RoadTramType::Tram], ClosestTownFromTile(cur_tile, UINT_MAX)->index,
+						road_owner[RoadTramType::Road], road_owner[RoadTramType::Tram]);
+				if (drd != DRD_NONE) SetDisallowedRoadDirections(cur_tile, drd);
+			});
+		}
 	}
 
 	return had_success ? cost : last_error;
@@ -4942,7 +5052,7 @@ void ClearDockingTilesCheckingNeighbours(TileIndex tile)
  * @param t Dock tile to find land part of
  * @return tile of land part of dock
  */
-static TileIndex FindDockLandPart(TileIndex t)
+TileIndex FindDockLandPart(TileIndex t)
 {
 	assert(IsDockTile(t));
 

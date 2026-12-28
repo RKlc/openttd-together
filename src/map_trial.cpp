@@ -19,6 +19,7 @@
 #include "object_map.h"
 #include "rail_map.h"
 #include "station_base.h"
+#include "station_func.h"
 #include "station_map.h"
 #include "town.h"
 #include "town_map.h"
@@ -100,7 +101,7 @@ void MapTrial::LeaveWater(TileIndex tile)
 	const WaterClass wc = HasTileWaterClass(tile) ? GetWaterClass(tile) : WaterClass::Invalid;
 	const Owner owner = IsTileType(tile, TileType::Industry) ? OWNER_WATER : GetTileOwner(tile);
 	this->Bare(tile);
-	if (!IsTileFlat(tile)) return;
+	if (const Slope slope = GetTileSlope(tile); slope != SLOPE_FLAT && (wc != WaterClass::River || GetInclinedSlopeDirection(slope) == DiagDirection::Invalid)) return;
 	switch (wc) {
 		case WaterClass::Sea:
 			if (GetTileZ(tile) == 0) {
@@ -112,6 +113,107 @@ void MapTrial::LeaveWater(TileIndex tile)
 		case WaterClass::Canal: MakeCanal(tile, owner, 0); break;
 		case WaterClass::River: MakeRiver(tile, 0); break;
 		default: break;
+	}
+}
+
+/**
+ * Take the signals of a track away, as the command does that removes them.
+ * @param tile Tile with the track.
+ * @param track Which one.
+ */
+void MapTrial::TakeSignal(TileIndex tile, Track track)
+{
+	if ((!IsPlainRailTile(tile) && !IsDiagonalRailStationTile(tile)) || !HasSignalOnTrack(tile, track)) return;
+	this->Keep(tile);
+	SetPresentSignals(tile, GetPresentSignals(tile) & ~SignalOnTrack(track));
+	if (GetPresentSignals(tile) != 0) return;
+	SetSignalStates(tile, 0);
+	SetHasSignals(tile, false);
+}
+
+/**
+ * Take a piece of track away, as the command does that removes it. Its signals go with it.
+ * @param tile Tile with the track.
+ * @param track Which one.
+ */
+void MapTrial::TakeTrack(TileIndex tile, Track track)
+{
+	this->TakeSignal(tile, track);
+	if (IsLevelCrossingTile(tile)) {
+		this->Keep(tile);
+		MakeRoadNormal(tile, GetCrossingRoadBits(tile), GetRoadTypeRoad(tile), GetRoadTypeTram(tile), GetTownIndex(tile), GetRoadOwner(tile, RoadTramType::Road), GetRoadOwner(tile, RoadTramType::Tram));
+	} else if (IsDiagonalRailStationTile(tile)) {
+		const TrackBits left = GetRailStationTrackBits(tile) & ~TrackToTrackBits(track);
+		const RailType type = GetTileRailTypeByTrackBit(tile, left);
+		this->Keep(tile);
+		SetRailStationReservation(tile, track, false);
+		SetDiagonalRailStationTracks(tile, left, GetRailStationPlatformBits(tile));
+		SetRailType(tile, type);
+		SetSecondaryRailType(tile, type);
+	} else if (IsPlainRailTile(tile)) {
+		const TrackBits present = GetTrackBits(tile);
+		const TrackBits left = present & ~TrackToTrackBits(track);
+		if (left == TRACK_BIT_NONE) {
+			this->ClearTile(tile);
+			return;
+		}
+		this->Keep(tile);
+		if (present == TRACK_BIT_HORZ || present == TRACK_BIT_VERT) SetRailType(tile, GetTileRailTypeByTrackBit(tile, left)); // The other one can be of another kind.
+		SetTrackBits(tile, left);
+		SetTrackReservation(tile, GetRailReservationTrackBits(tile) & left);
+		if (left == TRACK_BIT_HORZ || left == TRACK_BIT_VERT) SetSecondaryRailType(tile, GetRailType(tile));
+	}
+}
+
+/**
+ * Take the mouth of a tunnel away, as it goes when its tile is cleared.
+ * @param tile The tile of the mouth.
+ */
+void MapTrial::TakePortal(TileIndex tile)
+{
+	const std::pair<int, TileIndex> below{GetTileZ(tile), tile};
+	if (_unfinished_road_portals.contains(tile)) {
+		this->KeepRecord(_unfinished_road_portals, tile);
+		_unfinished_road_portals.erase(tile);
+		if (const auto road = _buried_roads.find(below); road != _buried_roads.end()) {
+			this->KeepRecord(_buried_roads, below);
+			road->second.portal_mouth = false;
+		}
+	}
+	if (_unfinished_portals.contains(tile)) {
+		this->KeepRecord(_unfinished_portals, tile);
+		_unfinished_portals.erase(tile);
+		if (_buried_tracks.contains(below)) {
+			this->KeepRecord(_buried_tracks, below);
+			_buried_tracks.erase(below);
+		}
+	}
+	this->LeaveWater(tile);
+}
+
+/**
+ * Take a platform or a stop on a bridge away. The bridge itself can be cleared then.
+ * @param tile The tile below it.
+ */
+void MapTrial::TakeDeck(TileIndex tile)
+{
+	if (MapTrial::taken_decks.insert(tile).second) this->TakeBack([tile] { MapTrial::taken_decks.erase(tile); });
+}
+
+/**
+ * Move a corner of a plane below the ground.
+ * @param level The plane.
+ * @param tile The corner.
+ * @param height Its new height.
+ */
+void MapTrial::MoveUndergroundCorner(int16_t level, TileIndex tile, int16_t height)
+{
+	const std::pair<int, TileIndex> key{level, tile};
+	this->KeepRecord(_underground_corners, key);
+	if (height == level) {
+		_underground_corners.erase(key);
+	} else {
+		_underground_corners[key] = height;
 	}
 }
 
@@ -165,6 +267,15 @@ void MapTrial::ClearTile(TileIndex tile)
 			const StationType type = GetStationType(tile);
 			if (IsAnyRoadStopTile(tile)) {
 				this->Bare(tile);
+				break;
+			}
+			if (type == StationType::Dock) {
+				/* A station can have several of them. */
+				const TileIndex land = FindDockLandPart(tile);
+				if (land == INVALID_TILE) break;
+				const TileIndex water = land + TileOffsByDiagDir(GetDockDirection(land));
+				this->Bare(land);
+				this->LeaveWater(water);
 				break;
 			}
 			const StationID station = GetStationIndex(tile);

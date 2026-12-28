@@ -1681,6 +1681,14 @@ static CommandCost CmdBuriedSignalImpl(DoCommandFlags flags, TileIndex end, Tile
 		}
 		InvalidateAutoYieldAreas();
 		MarkWholeScreenDirty();
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && remove) {
+		trial->Later([changes](MapTrial &trial) {
+			for (const auto &[rail, dir] : changes) {
+				trial.KeepRecord(_buried_tracks, {rail->level, rail->tile});
+				ClrBit(rail->signals, dir);
+				ClrBit(rail->signals, ReverseTrackdir(dir));
+			}
+		});
 	}
 	return total_cost;
 }
@@ -1815,6 +1823,19 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 					trial.TakeBack([key] { _buried_tracks.erase(key); });
 					_buried_tracks[key] = {t, static_cast<int16_t>(z), label, bits, static_cast<uint8_t>(owner.base()), GetInclinedSlopeDirection(slope)};
 				}
+			}
+		});
+	} else if (trial != nullptr) {
+		trial->Later([changes, level](MapTrial &trial) {
+			for (auto [t, bits, added_track] : changes) {
+				const auto [slope, z] = GetUndergroundGround(level, t);
+				const auto it = FindBuriedTile(z, t);
+				if (it == _buried_tracks.end()) continue;
+				trial.KeepRecord(_buried_tracks, it->first);
+				it->second.bits = bits;
+				if (bits != 0) continue;
+				it->second.portal_mouth = false;
+				if (it->second.uphill == DiagDirection::Invalid || (it->second.level == z && it->second.uphill == GetInclinedSlopeDirection(slope))) _buried_tracks.erase(it);
 			}
 		});
 	}

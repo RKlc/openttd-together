@@ -47,6 +47,7 @@ void DeleteBuiltInHeliport(TileIndex t);
 void DeleteOldBuiltInHeliport(TileIndex t);
 void UpdateStationDockingTiles(Station *st);
 void RemoveDockingTile(TileIndex t);
+TileIndex FindDockLandPart(TileIndex t);
 void ClearDockingTilesCheckingNeighbours(TileIndex tile);
 
 void UpdateAirportsNoise();

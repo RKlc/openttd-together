@@ -3214,6 +3214,8 @@ STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}{COMMA} of
 STR_BLUEPRINT_UNDO_LIST_TRAM                                    :{COMMA} piece{P "" s} of tram track
 STR_BLUEPRINT_UNDO_LIST_TRAM_DEPOT                              :{COMMA} tram depot{P "" s}
 STR_BLUEPRINT_UNDO_LIST_TRAM_STOP                               :{COMMA} tram stop{P "" s}
+STR_BLUEPRINT_UNDO_STEPS                                        :{NUM} steps
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Undo: {RAW_STRING}{}{RAW_STRING}{}{}{STRING}
 STR_BLUEPRINT_UNDONE                                            :Undone: {RAW_STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Undone: {NUM} steps
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nothing left to undo. What was demolished does not come back.

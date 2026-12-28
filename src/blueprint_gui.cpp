@@ -22,8 +22,10 @@
 #include "error.h"
 #include "fileio_func.h"
 #include "gfx_func.h"
+#include "gui.h"
 #include "hotkeys.h"
 #include "map_func.h"
+#include "map_trial.h"
 #include "palette_func.h"
 #include "zoom_func.h"
 #include "network/network.h"
@@ -46,6 +48,7 @@
 #include "road_func.h"
 #include "sound_func.h"
 #include "station_cmd.h"
+#include "string_func.h"
 #include "strings_func.h"
 #include "light_look.h"
 #include "tile_map.h"
@@ -587,19 +590,14 @@ static struct {
 } _started_undos;
 
 /**
- * Post an undo command for one record.
- *
- * Takes a copy rather than a reference into the stack: in single player the
- * command runs and its callback consumes the record before this returns, which
- * would leave a reference dangling for a caller undoing several at once.
- *
+ * Put together what an undo of one record takes back, with what the player leaves out.
  * @param record What to undo.
- * @return Whether a command was posted.
+ * @return The data of the command, or nothing if nothing is left to do.
  */
-static bool PostBlueprintUndo(const BlueprintUndoRecord record)
+static std::optional<BlueprintUndoData> GetBlueprintUndoData(const BlueprintUndoRecord &record)
 {
-	BlueprintUndoFilters filters = GetBlueprintUndoFilters();
-	if (filters.None()) return false;
+	const BlueprintUndoFilters filters = GetBlueprintUndoFilters();
+	if (filters.None()) return std::nullopt;
 
 	BlueprintUndoData data;
 	data.built = record.built;
@@ -616,8 +614,26 @@ static bool PostBlueprintUndo(const BlueprintUndoRecord record)
 	 * heights are context rather than content. For an undo record they can be the
 	 * whole of it, so an action that only moved land has to be asked about
 	 * separately or it looks like there is nothing to undo. */
-	bool restores_land = data.restore_terrain && !data.built.corner_heights.empty();
-	if (data.built.IsEmpty() && data.portals.empty() && !restores_land) return false;
+	const bool restores_land = data.restore_terrain && !data.built.corner_heights.empty();
+	if (data.built.IsEmpty() && data.portals.empty() && !restores_land) return std::nullopt;
+	return data;
+}
+
+/**
+ * Post an undo command for one record.
+ *
+ * Takes a copy rather than a reference into the stack: in single player the
+ * command runs and its callback consumes the record before this returns, which
+ * would leave a reference dangling for a caller undoing several at once.
+ *
+ * @param record What to undo.
+ * @return Whether a command was posted.
+ */
+static bool PostBlueprintUndo(const BlueprintUndoRecord record)
+{
+	const std::optional<BlueprintUndoData> undo = GetBlueprintUndoData(record);
+	if (!undo.has_value()) return false;
+	const BlueprintUndoData &data = *undo;
 
 	if (_networking && GetBlueprintSerialisedSize(data) > MAX_BLUEPRINT_COMMAND_SIZE) {
 		ShowErrorMessage(GetEncodedString(STR_BLUEPRINT_ERROR_UNDO_TOO_LARGE), {}, WarningLevel::Info);
@@ -631,7 +647,7 @@ static bool PostBlueprintUndo(const BlueprintUndoRecord record)
 	data.Serialise(BufferSerialisationRef(payload));
 	/* A server can refuse a command without a word, so an old one may still be here. */
 	if (_posted_undos.size() >= 2 * MAX_BLUEPRINT_UNDO_DEPTH) _posted_undos.erase(_posted_undos.begin());
-	_posted_undos.push_back({record, filters, std::move(payload)});
+	_posted_undos.push_back({record, GetBlueprintUndoFilters(), std::move(payload)});
 	_started_undos.waiting++;
 	const bool posted = Command<Commands::UndoBlueprintPaste>::Post(STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE, CommandCallback::UndoBlueprintPaste, record.origin, data);
 	if (!posted && _networking) { // It was refused here already, so it never gets as far as the callback.
@@ -756,6 +772,55 @@ static std::string DescribeBlueprintUndoRecord(const Blueprint &built, const Blu
 		text += GetString(STR_BLUEPRINT_UNDO_LIST_LAND);
 	}
 	return text;
+}
+
+/** What an undo of several records costs, and what it takes back. */
+struct UndoPrice {
+	Money cost = 0;   ///< What is paid, or got if it is negative.
+	uint steps = 0;   ///< How many of the records give something back.
+	std::string what; ///< What the last of them takes back.
+};
+
+/**
+ * Find out what an undo costs, without doing it.
+ * @param records What would be undone, the newest first. Each is looked at in the land as the ones before it leave it.
+ * @return The price of all of them together, also if the company does not have that much money. No steps if nothing can be undone.
+ */
+static UndoPrice GetUndoPrice(std::span<const BlueprintUndoRecord> records)
+{
+	UndoPrice price;
+	AutoRestoreBackup cur_company(_current_company, _local_company);
+	MapTrial trial;
+	for (const BlueprintUndoRecord &record : records) {
+		const std::optional<BlueprintUndoData> data = GetBlueprintUndoData(record);
+		if (!data.has_value()) continue;
+		const CommandCost ret = Command<Commands::UndoBlueprintPaste>::Do(DoCommandFlag::QueryCost, record.origin, *data);
+		if (ret.Failed()) continue;
+		price.cost += ret.GetCost();
+		Blueprint built = record.built;
+		if (!_settings_client.gui.blueprint_undo_terrain) built.corner_heights.clear();
+		price.what = DescribeBlueprintUndoRecord(built, GetBlueprintUndoFilters(), record.portals);
+		price.steps++;
+	}
+	return price;
+}
+
+/**
+ * Say at a button what a click on it takes back, and what that costs.
+ * @param parent The window of the button.
+ * @param records What would be undone, the newest first.
+ * @param text What the button is for.
+ * @param close_cond When the label goes again.
+ * @return Whether there is anything to say. If not, the button has its usual label.
+ */
+static bool ShowUndoPrice(Window *parent, std::span<const BlueprintUndoRecord> records, StringID text, TooltipCloseCondition close_cond)
+{
+	const auto [cost, steps, undone] = GetUndoPrice(records);
+	if (steps == 0) return false;
+	const std::string what = steps > 1 ? GetString(STR_BLUEPRINT_UNDO_STEPS, steps) : undone;
+	const std::string price = StrMakeValid(cost < 0 ? GetString(STR_MESSAGE_ESTIMATED_INCOME, -cost) : GetString(STR_MESSAGE_ESTIMATED_COST, cost), {}); // Without the white of these messages, which nobody could read on a yellow label.
+	GuiShowTooltips(parent, GetEncodedString(STR_BLUEPRINT_TOOLTIP_UNDO_PRICE, what, price, text), close_cond);
+	return true;
 }
 
 /** One of the undos that were started together is through. After the last of them a label at the mouse says for two seconds what was undone. */
@@ -2438,6 +2503,13 @@ struct BlueprintUndoToolbarWindow : Window {
 		this->SetDirty();
 	}
 
+	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
+	{
+		if (widget != WID_BUT_UNDO) return false;
+		const BlueprintUndoRecord *record = GetBlueprintUndoRecord();
+		return record != nullptr && ShowUndoPrice(this, {record, 1}, STR_BLUEPRINT_TOOLTIP_UNDO, close_cond);
+	}
+
 	static EventState BlueprintUndoToolbarGlobalHotkeys(int hotkey)
 	{
 		if (_game_mode != GameMode::Normal) return EventState::NotHandled;
@@ -2683,12 +2755,18 @@ struct BlueprintUndoListWindow : Window {
 
 			case WID_BUL_UNDO_SELECTED: {
 				/* Copy first: each undo consumes its record, which renumbers the
-				 * stack under us. Newest first, so that later work comes off
-				 * before what it was built on. */
-				const std::vector<BlueprintUndoRecord> &stack = GetBlueprintUndoStack();
-				std::vector<BlueprintUndoRecord> chosen;
-				for (auto it = this->selected.rbegin(); it != this->selected.rend(); ++it) {
-					if (*it < stack.size()) chosen.push_back(stack[*it]);
+				 * stack under us. */
+				const std::vector<BlueprintUndoRecord> chosen = this->GetChosen();
+
+				if (_shift_pressed) {
+					/* Only the price of all of them is told. Nothing is undone, so they stay chosen. */
+					const UndoPrice price = GetUndoPrice(chosen);
+					if (price.steps > 0) {
+						ShowEstimatedCostOrIncome(price.cost, TileX(chosen.front().origin) * TILE_SIZE, TileY(chosen.front().origin) * TILE_SIZE);
+					} else if (chosen.empty() || !PostBlueprintUndo(chosen.front())) { // It says why it cannot be undone.
+						ShowNothingToUndo();
+					}
+					return;
 				}
 
 				this->selected.clear();
@@ -2715,6 +2793,22 @@ struct BlueprintUndoListWindow : Window {
 
 			default: return;
 		}
+	}
+
+	/** What is selected, newest first, so that later work comes off before what it was built on. */
+	std::vector<BlueprintUndoRecord> GetChosen() const
+	{
+		const std::vector<BlueprintUndoRecord> &stack = GetBlueprintUndoStack();
+		std::vector<BlueprintUndoRecord> chosen;
+		for (auto it = this->selected.rbegin(); it != this->selected.rend(); ++it) {
+			if (*it < stack.size()) chosen.push_back(stack[*it]);
+		}
+		return chosen;
+	}
+
+	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
+	{
+		return widget == WID_BUL_UNDO_SELECTED && ShowUndoPrice(this, this->GetChosen(), STR_BLUEPRINT_TOOLTIP_UNDO_LIST_UNDO_SELECTED, close_cond);
 	}
 
 	void OnInvalidateData([[maybe_unused]] int data = 0, [[maybe_unused]] bool gui_scope = true) override

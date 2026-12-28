@@ -33,6 +33,7 @@
 #include "newgrf_airport.h"
 #include "newgrf_airporttiles.h"
 #include "order_backup.h"
+#include "map_trial.h"
 #include "pathfinder/yapf/yapf_cache.h"
 #include "sound_func.h"
 #include "zoning.h"
@@ -1501,6 +1502,10 @@ CommandCost RemoveAirportTiles(DoCommandFlags flags, TileIndex start_tile, TileI
 			st->MarkTilesDirty(false);
 			UpdateAircraftOnUpdatedAirport(st);
 		}
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+		trial->Later([removed_tiles](MapTrial &trial) {
+			for (TileIndex tile : removed_tiles) trial.LeaveWater(tile);
+		});
 	}
 
 	return cost;
@@ -1514,7 +1519,7 @@ TileIndex GetAnAirportTile(Station* st)
 		if (st->TileBelongsToAirport(tile)) return tile;
 	}
 
-	NOT_REACHED();
+	return INVALID_TILE;
 }
 
 /**

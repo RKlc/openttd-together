@@ -17,6 +17,7 @@
 #include "underground_reservation.h"
 #include "underground_road.h"
 #include "legacy_tunnel_migration.h"
+#include "map_trial.h"
 #include "underground_detector.h"
 #include "viewport_func.h"
 #include "signal_func.h"
@@ -191,12 +192,18 @@ TileIndex GetOtherTunnelEnd(TileIndex tile)
 	return Tunnel::GetByTile(tile)->GetOtherEnd(tile);
 }
 
+/** While a command is tried, a tunnel that an earlier part has cleared is still known, but its mouths are gone. */
+static inline bool IsClearedOnTrial(const Tunnel *t)
+{
+	return MapTrial::Get() != nullptr && !IsTunnelTile(t->tile_n);
+}
+
 static inline bool IsTunnelInWaySingleAxis(TileIndex tile, int z, IsTunnelInWayFlags flags, bool y_axis, TileIndexDiff tile_diff, const Tunnel *except)
 {
 	const auto key = GetTunnelAxisHeightCacheKey(tile, z, y_axis);
 	for (auto it = _tunnel_axis_height_index.lower_bound(key); it != _tunnel_axis_height_index.end() && it->first == key; ++it) {
 		const Tunnel *t = it->second;
-		if (t == except || t->tile_n > tile || tile > t->tile_s) continue;
+		if (t == except || t->tile_n > tile || tile > t->tile_s || IsClearedOnTrial(t)) continue;
 
 		if (!t->is_chunnel && (flags & ITIWF_CHUNNEL_ONLY)) {
 			continue;
@@ -227,7 +234,7 @@ bool IsTunnelInWay(TileIndex tile, int z, IsTunnelInWayFlags flags, const Tunnel
 		if (!(flags & ITIWF_IGNORE_BURIED_ROAD) && !_buried_roads.empty() && FindBuriedRoadTile(z, tile) != _buried_roads.end()) return true;
 	}
 	auto it = _bent_tunnels.find((uint64_t(z) << 32) | tile.base());
-	if (it != _bent_tunnels.end() && it->second != except && !(flags & ITIWF_CHUNNEL_ONLY)) return true;
+	if (it != _bent_tunnels.end() && it->second != except && !(flags & ITIWF_CHUNNEL_ONLY) && !IsClearedOnTrial(it->second)) return true;
 	if (z < 0 || z > 255) return false;
 	return IsTunnelInWaySingleAxis(tile, z, flags, false, 1, except) ||
 			IsTunnelInWaySingleAxis(tile, z, flags, true, TileOffsByDiagDir(DiagDirection::SE), except);

@@ -54,6 +54,7 @@
 #include "widgets/station_widget.h"
 #include "company_gui.h"
 #include "blueprint.h"
+#include "map_trial.h"
 #include "station_cmd.h"
 #include "road_cmd.h"
 #include "depot_base.h"
@@ -598,7 +599,19 @@ CommandCost CmdRemoveBuriedRoadDepot(DoCommandFlags flags, TileIndex tile, int16
 		cost.AddCost(CountBits(it->second.bits) * _price[Price::ClearRoad]);
 		cost.AddCost(_price[Price::ClearTunnel]);
 	}
-	if (!flags.Test(DoCommandFlag::Execute)) return cost;
+	if (!flags.Test(DoCommandFlag::Execute)) {
+		if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+			trial->Later([key = it->first, keep_road](MapTrial &trial) {
+				const auto it = _buried_roads.find(key);
+				if (it == _buried_roads.end()) return;
+				trial.KeepRecord(_buried_roads, key);
+				it->second.depot = UINT16_MAX;
+				it->second.depot_facing = DiagDirection::Invalid;
+				if (!keep_road) _buried_roads.erase(it);
+			});
+		}
+		return cost;
+	}
 
 	CloseBuriedDepotVehicleList(*d);
 	CloseAllWindowsById(WindowClass::DepartureBoard, BuriedDepotBoardNumber(d->index));
@@ -788,6 +801,18 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 			if (!remove) RecordBlueprintUndoBuriedRoad(tile, level, rt, added, old_one_way, restrictions);
 		}
 		NotifyBuriedRoadLayoutChange();
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && remove) {
+		trial->Later([changes](MapTrial &trial) {
+			for (const Change &change : changes) {
+				const BuriedRoadMap::key_type key{change.z, change.tile};
+				const auto it = _buried_roads.find(key);
+				if (it == _buried_roads.end()) continue;
+				trial.KeepRecord(_buried_roads, key);
+				it->second.bits = change.bits.base();
+				it->second.one_way = change.one_way;
+				if (change.bits.None()) _buried_roads.erase(it);
+			}
+		});
 	}
 	CommandCost cost(ExpensesType::Construction, (remove ? _price[Price::ClearRoad] : RoadBuildCost(rt)) * static_cast<int>(changed_pieces));
 	if (remove) {
@@ -1213,6 +1238,19 @@ static void ClearBuriedRoadStop(BuriedRoad &road)
 	road.bay_dir = DiagDirection::Invalid;
 }
 
+/** If this is a test with a trial of the map, take the record of a stop below the ground away. */
+static void TryWithoutBuriedRoadStop(const BuriedRoadMap::key_type &key)
+{
+	MapTrial *trial = MapTrial::Get();
+	if (trial == nullptr) return;
+	trial->Later([key](MapTrial &trial) {
+		const auto it = _buried_roads.find(key);
+		if (it == _buried_roads.end()) return;
+		trial.KeepRecord(_buried_roads, key);
+		ClearBuriedRoadStop(it->second);
+	});
+}
+
 /** Take a level below the ground from a station that has no stop there any more, and none of its platforms either. The same as loading finds. */
 static void ForgetBuriedRoadLevel(BaseStation *st, int16_t level)
 {
@@ -1265,10 +1303,15 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 		Station *st = rs == nullptr ? nullptr : Station::GetIfValid(StationID{road->second.facility});
 		if (rs == nullptr || st == nullptr) {
 			/* Nothing but the record is left: drop it. */
-			if (flags.Test(DoCommandFlag::Execute)) ClearBuriedRoadStop(road->second);
+			if (flags.Test(DoCommandFlag::Execute)) {
+				ClearBuriedRoadStop(road->second);
+			} else {
+				TryWithoutBuriedRoadStop(road->first);
+			}
 			return cost;
 		}
 		if (auto free = EnsureNoVehicleOnBuriedRoad(road->second); free.Failed()) return free;
+		if (!flags.Test(DoCommandFlag::Execute)) TryWithoutBuriedRoadStop(road->first);
 		if (flags.Test(DoCommandFlag::Execute)) {
 			const bool is_truck = road->second.stop_type == static_cast<uint8_t>(RoadStopType::Truck);
 			RoadStop **primary = is_truck ? &st->truck_stops : &st->bus_stops;

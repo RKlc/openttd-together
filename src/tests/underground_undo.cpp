@@ -6,6 +6,8 @@
 
 #include "../3rdparty/catch2/catch.hpp"
 
+#include "undo_price.h"
+
 #include <array>
 
 #include "../blueprint_cmd.h"
@@ -90,7 +92,7 @@ protected:
 		BlueprintUndoData data;
 		data.built = action.built;
 		data.underground_level = action.underground_level;
-		REQUIRE(Command<Commands::UndoBlueprintPaste>::Do(DoCommandFlag::Execute, action.origin, data).Succeeded());
+		REQUIRE(UndoForAnnouncedPrice(action.origin, data).Succeeded());
 		CHECK(GetBlueprintUndoStack().size() == 1);
 	}
 };

@@ -12,8 +12,10 @@
 
 #include "map_func.h"
 #include "company_type.h"
+#include "track_type.h"
 
 #include <functional>
+#include <set>
 #include <vector>
 
 /**
@@ -45,7 +47,34 @@ public:
 	void HandOver();
 
 	void Keep(TileIndex tile);
+	void Bare(TileIndex tile);
+	void LeaveWater(TileIndex tile);
 	void ClearTile(TileIndex tile);
+	void TakeSignal(TileIndex tile, Track track);
+	void TakeTrack(TileIndex tile, Track track);
+	void TakePortal(TileIndex tile);
+	void TakeDeck(TileIndex tile);
+	void MoveUndergroundCorner(int16_t level, TileIndex tile, int16_t height);
+
+	/** Have platforms or stops on bridges been taken away? */
+	static bool AreDecksTaken() { return !MapTrial::taken_decks.empty(); }
+	/** Has the platform or the stop on the bridge above this tile been taken away? */
+	static bool IsDeckTaken(TileIndex tile) { return AreDecksTaken() && MapTrial::taken_decks.contains(tile); }
+
+	/**
+	 * Remember a record of what lies below the ground. This has to come before each change of it.
+	 * @param records All records of its kind.
+	 * @param key Its key. There need not be a record yet.
+	 */
+	template <class T>
+	void KeepRecord(T &records, const typename T::key_type &key)
+	{
+		if (const auto it = records.find(key); it != records.end()) {
+			this->TakeBack([&records, key, before = it->second] { records.insert_or_assign(key, before); });
+		} else {
+			this->TakeBack([&records, key] { records.erase(key); });
+		}
+	}
 
 	/** Say how to take back a change of something that is no tile. */
 	void TakeBack(std::function<void()> undo) { this->others.push_back(std::move(undo)); }
@@ -59,6 +88,7 @@ private:
 	};
 
 	static inline MapTrial *running = nullptr;
+	static inline std::set<TileIndex> taken_decks; ///< The tiles below platforms and stops on bridges that are gone. The stations still know them.
 	MapTrial *outer;                           ///< The trial that goes on when this one ends.
 	std::vector<Change> waiting;               ///< What the current part would change.
 	std::vector<KeptTile> kept;                ///< Every tile that was changed, once for each change.
@@ -66,9 +96,6 @@ private:
 	CompanyID company;                         ///< The company whose limits are counted down as in earnest.
 	uint32_t terraform_limit = 0;
 	uint32_t clear_limit = 0;
-
-	void Bare(TileIndex tile);
-	void LeaveWater(TileIndex tile);
 };
 
 #endif /* MAP_TRIAL_H */

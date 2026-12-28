@@ -1629,25 +1629,6 @@ CommandCost CmdUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t t
 	return clear;
 }
 
-/** Move a corner of a plane below the ground for as long as the trial lives. */
-static void MoveUndergroundCorner(MapTrial &trial, int16_t level, const UndergroundCornerChange &change)
-{
-	const std::pair<int, TileIndex> key{level, change.tile};
-	const auto it = _underground_corners.find(key);
-	trial.TakeBack([key, before = it == _underground_corners.end() ? std::nullopt : std::optional{it->second}] {
-		if (before.has_value()) {
-			_underground_corners[key] = *before;
-		} else {
-			_underground_corners.erase(key);
-		}
-	});
-	if (change.after == level) {
-		_underground_corners.erase(key);
-	} else {
-		_underground_corners[key] = change.after;
-	}
-}
-
 /**
  * Build a railway below the ground with all its mouths and ramps, or nothing of it.
  * @param flags Type of operation.
@@ -1707,7 +1688,7 @@ CommandCost BuildRailTunnel(DoCommandFlags flags, const RailTunnelPlan &plan)
 		moved += changes.size();
 		for (const auto &change : changes) {
 			if (trial != nullptr) {
-				MoveUndergroundCorner(*trial, level, change);
+				trial->MoveUndergroundCorner(level, change.tile, change.after);
 			} else {
 				RecordBlueprintUndoUndergroundCorner(change.tile, level, change.before, change.after, true);
 			}
