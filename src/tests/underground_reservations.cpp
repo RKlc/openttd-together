@@ -27,6 +27,17 @@ static UndergroundRouteStep StraightPiece(uint x, int16_t level = -2)
 	return {TileXY(x, 10), TRACKDIR_X_SW, level, level};
 }
 
+/** Every kind of track on the tiles that the pieces of these tests lie on: only what is there can be booked. */
+static void LayTracks()
+{
+	REQUIRE(_buried_tracks.empty());
+	for (int16_t level : {-2, -1}) {
+		for (uint x = 9; x <= 21; x++) for (uint y = 8; y <= 12; y++) {
+			_buried_tracks.emplace(std::pair{level, TileXY(x, y)}, BuriedTrack{TileXY(x, y), level, 0, TRACK_BIT_ALL, 0});
+		}
+	}
+}
+
 TEST_CASE("Underground cut shares one exact physical piece", "[underground-reservations]")
 {
 	AllocateMap(64, 64);
@@ -104,7 +115,8 @@ TEST_CASE("Underground split and merge reject outside reservations without chang
 TEST_CASE("A blocked underground redirect retains the shared cut and old continuation", "[underground-reservations]")
 {
 	AllocateMap(64, 64);
-	auto cleanup = scope_guard([] { DeallocateMap(); });
+	LayTracks();
+	auto cleanup = scope_guard([] { _buried_tracks.clear(); DeallocateMap(); });
 	UndergroundReservations reservations;
 	const VehicleID rear{1}, front{2}, third{3};
 	const std::vector path{StraightPiece(10), StraightPiece(11), StraightPiece(12), StraightPiece(13), StraightPiece(14)};
@@ -141,7 +153,8 @@ TEST_CASE("A blocked underground redirect retains the shared cut and old continu
 TEST_CASE("Underground coupling only shares the selected final piece", "[underground-reservations]")
 {
 	AllocateMap(64, 64);
-	auto cleanup = scope_guard([] { DeallocateMap(); });
+	LayTracks();
+	auto cleanup = scope_guard([] { _buried_tracks.clear(); DeallocateMap(); });
 	UndergroundReservations reservations;
 	const VehicleID moving{1}, waiting{2}, third{3};
 	const auto start = StraightPiece(10), next = StraightPiece(11), goal = StraightPiece(12), beyond = StraightPiece(13);
@@ -175,7 +188,8 @@ TEST_CASE("Underground coupling only shares the selected final piece", "[undergr
 TEST_CASE("Buried continuation does not treat an opposing plan as a reservation", "[underground-reservations]")
 {
 	AllocateMap(64, 64);
-	auto cleanup = scope_guard([] { DeallocateMap(); });
+	LayTracks();
+	auto cleanup = scope_guard([] { _buried_tracks.clear(); DeallocateMap(); });
 	UndergroundReservations reservations;
 	const VehicleID a{1}, b{2};
 	const std::vector suffix{StraightPiece(11), StraightPiece(12)};
@@ -224,7 +238,8 @@ TEST_CASE("Underground batch restore rejects undeclared or malformed overlaps", 
 TEST_CASE("Underground coupling contact survives a batch restore", "[underground-reservations]")
 {
 	AllocateMap(64, 64);
-	auto cleanup = scope_guard([] { DeallocateMap(); });
+	LayTracks();
+	auto cleanup = scope_guard([] { _buried_tracks.clear(); DeallocateMap(); });
 	UndergroundReservations reservations;
 	const VehicleID moving{1}, waiting{2};
 	const auto start = StraightPiece(10), goal = StraightPiece(11);
@@ -429,6 +444,24 @@ TEST_CASE_METHOD(PortalSignalFixture, "Buried signal edits ignore planned rail b
 	REQUIRE(_underground_reservations.ExtendAtSignal(train));
 	CHECK(_underground_reservations.IsDirectionReserved(tile, 0, against));
 	CHECK(edit({}, SignalType::PathOneWay).GetErrorMessage() == STR_ERROR_TRAIN_IN_THE_WAY);
+}
+
+TEST_CASE_METHOD(PortalSignalFixture, "Track that a train has only planned can be taken away, and then it is not booked", "[buried-signals]")
+{
+	const auto facing = TrackToTrackdir(TRACK_X);
+	const auto step = [facing](uint x) { return UndergroundRouteStep{TileXY(x, 10), facing, 0, 0}; };
+	/* The signal at 14 is the end of what is booked. */
+	REQUIRE(Command<Commands::BuriedSignal>::Do(DoCommandFlag::Execute, TileXY(14, 10), TileXY(14, 10), 0, TRACK_X, to_underlying(SignalType::Path),
+			to_underlying(SignalVariant::Electric), 1, false, 0, false, SignalDragFlags{}).Succeeded());
+	const VehicleID train{42};
+	REQUIRE(_underground_reservations.Restore(train, {step(13), step(14), step(15), step(16)}, 0, 1));
+	const auto remove = [](uint x) { return CmdBuriedTrack(DoCommandFlag::Execute, TileXY(x, 10), TileXY(x, 10), RAILTYPE_RAIL, TRACK_X, 0, true); };
+	const uint gone = GENERATE(0u, 15u, 16u);
+	CAPTURE(gone);
+	CHECK(remove(13).GetErrorMessage() == STR_ERROR_UNDERGROUND_TRACK_RESERVED);
+	if (gone != 0) REQUIRE(remove(gone).Succeeded());
+	CHECK(_underground_reservations.ExtendAtSignal(train) == (gone == 0));
+	CHECK(_underground_reservations.Claims().at(train).end == (gone == 0 ? 4 : 1));
 }
 
 TEST_CASE_METHOD(PortalSignalFixture, "Buried signal edits use the selected track and layer", "[buried-signals]")
