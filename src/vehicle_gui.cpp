@@ -2499,7 +2499,7 @@ void BaseVehicleListWindow::DrawVehicleListItems(VehicleID selected_vehicle, int
 
 				case VST_VALUE: {
 					Money total_value = 0;
-					for (const Vehicle *u = v; u != nullptr; u = u->GetNextVehicle()) {
+					for (const Vehicle *u = v; u != nullptr; u = u->Next()) {
 						total_value += u->value;
 					}
 					str = STR_VEHICLE_LIST_VALUE;
@@ -5687,6 +5687,8 @@ void SetMouseCursorVehicle(const Vehicle *v, EngineImageType image_type)
 	int y_offset = 0;
 	bool rotor_seq = false; // Whether to draw the rotor of the vehicle in this step.
 	bool is_ground_vehicle = v->IsGroundVehicle();
+	/* The click can be on any part of an articulated vehicle, and all of it is dragged. */
+	if (v->type == VehicleType::Train) v = Train::From(v)->GetUnitChainFront();
 
 	while (v != nullptr) {
 		if (total_width >= ScaleSpriteTrad(2 * (int)VEHICLEINFO_FULL_VEHICLE_WIDTH)) break;

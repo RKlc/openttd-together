@@ -355,12 +355,13 @@ bool Vehicle::NeedsServicing() const
 
 	for (const Vehicle *v = this; v != nullptr; v = (v->type == VehicleType::Train) ? Train::From(v)->GetNextUnit() : nullptr) {
 		bool replace_when_old = false;
-		EngineID new_engine = EngineReplacementForCompany(c, v->engine_type, v->group_id, &replace_when_old);
+		/* A vehicle that was turned round begins with one of its parts; what it is, its base says. */
+		EngineID new_engine = EngineReplacementForCompany(c, v->GetUnitMain()->engine_type, v->group_id, &replace_when_old);
 
 		/* Check engine availability */
 		if (new_engine == EngineID::Invalid() || !Engine::Get(new_engine)->company_avail.Test(v->owner)) continue;
 		/* Is the vehicle old if we are not always replacing? */
-		if (replace_when_old && !v->NeedsAutorenewing(c, false)) continue;
+		if (replace_when_old && !v->GetUnitMain()->NeedsAutorenewing(c, false)) continue;
 
 		/* Check refittability */
 		CargoTypes available_cargo_types, union_mask;
@@ -5827,7 +5828,7 @@ bool VehiclesHaveSameEngineList(const Vehicle *v1, const Vehicle *v2)
 	while (true) {
 		if (v1 == nullptr && v2 == nullptr) return true;
 		if (v1 == nullptr || v2 == nullptr) return false;
-		if (v1->GetEngine() != v2->GetEngine()) return false;
+		if (v1->GetUnitMain()->GetEngine() != v2->GetUnitMain()->GetEngine()) return false;
 		v1 = v1->GetNextVehicle();
 		v2 = v2->GetNextVehicle();
 	}

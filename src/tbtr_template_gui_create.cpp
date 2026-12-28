@@ -313,8 +313,10 @@ public:
 					Money buy_cost = 0;
 					RailTypes types = static_cast<RailTypes>(UINT64_MAX);
 					for (const Train *train = this->virtual_train; train != nullptr; train = train->GetNextUnit()) {
-						const Engine *e = Engine::Get(train->engine_type);
-						if (!IsEngineBuildable(train->engine_type, VehicleType::Train, train->owner)) {
+						/* A vehicle that was turned round begins with one of its parts. */
+						const EngineID engine = train->GetUnitMain()->engine_type;
+						const Engine *e = Engine::Get(engine);
+						if (!IsEngineBuildable(engine, VehicleType::Train, train->owner)) {
 							buildable = false;
 						} else {
 							types &= GetAllCompatibleRailTypes(e->VehInfo<RailVehicleInfo>().railtypes);
@@ -574,7 +576,7 @@ public:
 			for (Train *train = this->virtual_train; train != nullptr; train = train->GetNextUnit()) {
 				width += train->GetDisplayImageWidth();
 				cargo_caps[train->cargo_type] += train->cargo_cap;
-				if (!IsEngineBuildable(train->engine_type, VehicleType::Train, train->owner)) buildable = false;
+				if (!IsEngineBuildable(train->GetUnitMain()->engine_type, VehicleType::Train, train->owner)) buildable = false;
 				full_cargo_weight += train->GetCargoWeight(train->cargo_cap);
 			}
 			if (!buildable) height += GetCharacterHeight(FontSize::Normal);
