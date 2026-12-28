@@ -3484,7 +3484,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Waterind
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Ontwikkeling van onverplaatsbare objecten
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Bosplaatsing
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Spel wordt geconfigureerd
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Bezig met tile-loop
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Het land komt tot leven
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Script loopt
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Voorbereiden spel
 

@@ -46,6 +46,22 @@ STR_SETTINGS_MENU_ZONING                                        :Zóny
 
 STR_SETTINGS_MENU_MONEY_TEXT_EFFECTS                            :Zobrazení příjmů a výdajů
 STR_SETTINGS_MENU_SHOW_HIDDEN_SIGNS                             :Zobrazení skrytých popisků a názvů
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Nastavení
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Herní skript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Možnosti
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Pískoviště
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Průhlednost
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Jména na mapě
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Města
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stanice
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Směrování
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Popisky
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :I od protivníků
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :I skryté
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Obraz
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Příjmy / náklady na mapě
 
 STR_MAP_MENU_PLAN_LIST                                          :Seznam plánů
 
@@ -2072,9 +2088,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Tato voz
 STR_BLUEPRINT_UNDONE                                            :Vráceno: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Vráceno: {NUM} {P krok kroky kroků}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Už není co vrátit. Co bylo zbořeno, se nevrátí.
+STR_BLUEPRINT_UNDO_STEPS                                        :Kroky: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Zpět: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Načítání ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Silnice pod zemí je tu jiného typu
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Koleje pod zemí jsou tu jiného typu
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Protější ústí leží o {HEIGHT} výše. Koleje nebo silnice pod zemí se k němu dostanou jen přes svah.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Protější ústí leží o {HEIGHT} níže. Koleje nebo silnice pod zemí se k němu dostanou jen přes svah.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nevejde se sem: {COMMA} z {COMMA} dílů
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel nebyl vložen...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... svahy pro jeho konce neleží ve stejných výškách jako v kopii

@@ -3485,7 +3485,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Wasserin
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Unbewegliche Objekte werden erzeugt
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Bäume werden erzeugt
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Spiel wird vorbereitet
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Spielfeld wird belebt
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Das Land erwacht zum Leben
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Führe Skript aus
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Spiel wird vorbereitet
 

@@ -170,9 +170,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Negalima
 STR_BLUEPRINT_UNDONE                                            :Atšaukta: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Atšaukta: {NUM} žingsn{P is iai ių}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nebėra ką atšaukti. Tai, kas nugriauta, negrįžta.
+STR_BLUEPRINT_UNDO_STEPS                                        :Žingsniai: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Atšaukti: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Įkeliama ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Kelias po žeme čia yra kito tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Bėgiai po žeme čia yra kito tipo
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Priešinga anga yra {HEIGHT} aukščiau. Bėgiai ar kelias po žeme ją pasiekia tik šlaitu.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Priešinga anga yra {HEIGHT} žemiau. Bėgiai ar kelias po žeme ją pasiekia tik šlaitu.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Čia netelpa: {COMMA} iš {COMMA} dalių
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelis nebuvo įklijuotas...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... šlaitai jo galams nėra tokiame pat aukštyje kaip kopijoje
@@ -208,6 +212,22 @@ STR_TRANSPARENCY_CATENARY                                       :Kontaktinis tin
 STR_TRANSPARENCY_LOADING                                        :Krovimas virš žemėlapio
 STR_TRANSPARENCY_TUNNELS                                        :Transporto priemonės tuneliuose
 STR_SETTINGS_MENU_ZONING                                        :Zonos
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Nustatymai
+STR_SETTINGS_MENU_SHORT_AI                                      :DI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Žaidimo skriptas
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Parinktys
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Smėlio dėžė
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Skaidrumas
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Pavadinimai žemėlapyje
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Miestai
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stotelės
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Tarpinės stotelės
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Ženklai
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Ir varžovų
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Ir paslėpti
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Vaizdas
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Pajamos / išlaidos žemėlapyje
 STR_ZONING_TOOLBAR                                              :{WHITE}Zonų įrankių juosta
 STR_ZONING_OUTER                                                :{BLACK}Išoriniai langelių kraštai:
 STR_ZONING_INNER                                                :{BLACK}Vidiniai langelių kraštai:

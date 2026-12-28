@@ -3545,7 +3545,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Teollisu
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Siirtämättömän luominen
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Puiden luominen
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Valmistellaan peliä
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Ajetaan tile-loop
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Maisema herää eloon
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Suoritetaan skriptiä
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Valmistellaan peliä
 

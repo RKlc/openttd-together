@@ -173,9 +173,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Немо
 STR_BLUEPRINT_UNDONE                                            :Скасовано: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Скасовано: {NUM} {P крок кроки кроків}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Більше нічого скасовувати. Знесене не повертається.
+STR_BLUEPRINT_UNDO_STEPS                                        :Кроків: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Скасування: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Завантаження ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Дорога під землею тут іншого типу
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Колії під землею тут іншого типу
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Вхід навпроти лежить на {HEIGHT} вище. Колії чи дорога під землею ведуть до нього лише схилом.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Вхід навпроти лежить на {HEIGHT} нижче. Колії чи дорога під землею ведуть до нього лише схилом.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не вміщується тут: {COMMA} з {COMMA} частин
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Тунель не вставлено...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... схили для його кінців лежать не на тих самих висотах, що в копії
@@ -211,6 +215,22 @@ STR_TRANSPARENCY_CATENARY                                       :Контакт�
 STR_TRANSPARENCY_LOADING                                        :Завантаження над картою
 STR_TRANSPARENCY_TUNNELS                                        :Транспорт у тунелях
 STR_SETTINGS_MENU_ZONING                                        :Зони
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Налаштування
+STR_SETTINGS_MENU_SHORT_AI                                      :ШІ
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Ігровий скрипт
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Параметри
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Пісочниця
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Прозорість
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Назви на карті
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Міста
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Станції
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Точки маршруту
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Позначки
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :І конкурентів
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :І приховані
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Зображення
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Доходи / витрати на карті
 STR_ZONING_TOOLBAR                                              :{WHITE}Панель зон
 STR_ZONING_OUTER                                                :{BLACK}Зовнішні межі клітинок:
 STR_ZONING_INNER                                                :{BLACK}Внутрішні межі клітинок:

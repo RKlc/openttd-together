@@ -3596,7 +3596,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Vee tö�
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Objekti tekitamine
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Puude tekitamine
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Mängu seadistamine
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Ruudustiku töötlemine
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Maa ärkab ellu
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Täitmisel olev skript
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Mängu ettevalmistamine
 

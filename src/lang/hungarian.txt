@@ -3609,7 +3609,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Vízi ip
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Mozgathatatlan létesítmények létrehozása
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Fák generálása
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Játék beállítása
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Mezők véglegesítése
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}A táj életre kel
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Futó szkript
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Játék előkészítése
 

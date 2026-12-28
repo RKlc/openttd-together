@@ -179,9 +179,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Kan deze
 STR_BLUEPRINT_UNDONE                                            :Ongedaan gemaakt: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Ongedaan gemaakt: {NUM} stap{P "" pen}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Niets meer om ongedaan te maken. Wat gesloopt is, komt niet terug.
+STR_BLUEPRINT_UNDO_STEPS                                        :Stappen: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Ongedaan maken: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Laden ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}De weg onder de grond is hier van een ander type
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Het spoor onder de grond is hier van een ander type
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}De mond aan de overkant ligt {HEIGHT} hoger. Spoor of weg onder de grond bereikt die alleen over een helling.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}De mond aan de overkant ligt {HEIGHT} lager. Spoor of weg onder de grond bereikt die alleen over een helling.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Past hier niet: {COMMA} van {COMMA} delen
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}De tunnel is niet geplakt...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... de hellingen voor de uiteinden liggen niet op dezelfde hoogten als in de kopie
@@ -217,6 +221,22 @@ STR_TRANSPARENCY_CATENARY                                       :Bovenleiding
 STR_TRANSPARENCY_LOADING                                        :Laden boven de kaart
 STR_TRANSPARENCY_TUNNELS                                        :Voertuigen in tunnels
 STR_SETTINGS_MENU_ZONING                                        :Zones
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Instellingen
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Spelscript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Opties
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Zandbak
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Doorzichtigheid
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Namen op de kaart
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Plaatsen
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stations
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Routepunten
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Borden
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Ook van tegenstanders
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Ook verborgen
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Beeld
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Inkomsten / kosten op de kaart
 STR_ZONING_TOOLBAR                                              :{WHITE}Werkbalk zones
 STR_ZONING_OUTER                                                :{BLACK}Buitenranden van tegels:
 STR_ZONING_INNER                                                :{BLACK}Binnenranden van tegels:

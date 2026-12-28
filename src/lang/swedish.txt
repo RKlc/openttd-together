@@ -3545,7 +3545,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Genereri
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Generera objekt
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Generera Träd
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Ställer in spel
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Kör tile-loop
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Landskapet vaknar till liv
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Kör skript
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Förbereder spel
 

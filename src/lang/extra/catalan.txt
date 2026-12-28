@@ -179,9 +179,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}No es po
 STR_BLUEPRINT_UNDONE                                            :Desfet: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Desfet: {NUM} {P pas passos}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :No queda res per desfer. El que s'ha enderrocat no torna.
+STR_BLUEPRINT_UNDO_STEPS                                        :Passos: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Desfés: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Carregant ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterrània aquí és d'un altre tipus
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La via subterrània aquí és d'un altre tipus
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}La boca de l'altre costat és {HEIGHT} més amunt. Les vies o carreteres sota terra només hi arriben per un pendent.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}La boca de l'altre costat és {HEIGHT} més avall. Les vies o carreteres sota terra només hi arriben per un pendent.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}No hi caben: {COMMA} de {COMMA} peces
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}No s'ha enganxat el túnel...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... els pendents per als seus extrems no són a les mateixes alçades que a la còpia
@@ -217,6 +221,22 @@ STR_TRANSPARENCY_CATENARY                                       :Catenària
 STR_TRANSPARENCY_LOADING                                        :Càrrega sobre el mapa
 STR_TRANSPARENCY_TUNNELS                                        :Vehicles en túnels
 STR_SETTINGS_MENU_ZONING                                        :Zones
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Configuració
+STR_SETTINGS_MENU_SHORT_AI                                      :IA
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Script de partida
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Opcions
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Mode lliure
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Transparència
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Noms al mapa
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Poblacions
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Estacions
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Punts de pas
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Senyals
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :També dels competidors
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :També els ocults
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Imatge
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Ingressos / costos al mapa
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zones
 STR_ZONING_OUTER                                                :{BLACK}Vores exteriors de les caselles:
 STR_ZONING_INNER                                                :{BLACK}Vores interiors de les caselles:

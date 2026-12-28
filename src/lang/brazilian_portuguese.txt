@@ -3546,7 +3546,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Geraçã
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Geração de objetos
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Geração de árvores
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Configurando o jogo
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Preparando o terreno
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}A paisagem ganha vida
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Executando o script
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Preparando o jogo
 

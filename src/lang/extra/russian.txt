@@ -53,6 +53,22 @@ STR_SETTINGS_MENU_ZONING                                        :Зониров�
 
 STR_SETTINGS_MENU_MONEY_TEXT_EFFECTS                            :Отображение текстов о доходах/расходах
 STR_SETTINGS_MENU_SHOW_HIDDEN_SIGNS                             :Скрытые знаки и отображаемые имена
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Настройки
+STR_SETTINGS_MENU_SHORT_AI                                      :ИИ
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Игровой скрипт
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Параметры
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Песочница
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Прозрачность
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Названия на карте
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Города
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Станции
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Маршрутные точки
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Метки
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :И конкурентов
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :И скрытые
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Изображение
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Доходы / расходы на карте
 
 STR_MAP_MENU_PLAN_LIST                                          :Список планов
 
@@ -2360,9 +2376,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Нево
 STR_BLUEPRINT_UNDONE                                            :Отменено: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Отменено: {NUM} {P шаг шага шагов}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Отменять больше нечего. Снесённое не возвращается.
+STR_BLUEPRINT_UNDO_STEPS                                        :Шагов: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Отмена: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Загрузка ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Дорога под землёй здесь другого типа
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Рельсы под землёй здесь другого типа
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Вход напротив лежит на {HEIGHT} выше. Пути или дорога под землёй ведут к нему только по склону.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Вход напротив лежит на {HEIGHT} ниже. Пути или дорога под землёй ведут к нему только по склону.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не помещается здесь: {COMMA} из {COMMA} частей
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Туннель не вставлен...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... склоны для его концов лежат не на тех же высотах, что в копии

@@ -3474,7 +3474,7 @@ STR_GENERATION_CLEARING_TILES                                   :{BLACK}Generazi
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Generazione oggetti inamovibili
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Generazione alberi
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Impostazione partita
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Generazione caselle del terreno
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Il territorio prende vita
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Esecuzione script
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Preparazione della partita
 

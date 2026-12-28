@@ -174,9 +174,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Aceste v
 STR_BLUEPRINT_UNDONE                                            :Anulat: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Anulat: {NUM} {P pas pași "de pași"}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nu mai e nimic de anulat. Ce a fost demolat nu revine.
+STR_BLUEPRINT_UNDO_STEPS                                        :Pași: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Anulare: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Se încarcă ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Drumul de sub pământ este aici de alt tip
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Șina de sub pământ este aici de alt tip
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Gura opusă se află cu {HEIGHT} mai sus. Calea ferată sau drumul de sub pământ ajunge la ea doar pe o pantă.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Gura opusă se află cu {HEIGHT} mai jos. Calea ferată sau drumul de sub pământ ajunge la ea doar pe o pantă.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nu încap aici: {COMMA} din {COMMA} piese
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelul nu a fost lipit...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... pantele pentru capetele lui nu sunt la aceleași înălțimi ca în copie
@@ -212,6 +216,22 @@ STR_TRANSPARENCY_CATENARY                                       :Catenare
 STR_TRANSPARENCY_LOADING                                        :Încărcare peste hartă
 STR_TRANSPARENCY_TUNNELS                                        :Vehicule în tuneluri
 STR_SETTINGS_MENU_ZONING                                        :Zone
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Setări
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Script de joc
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Opțiuni
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandbox
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Transparență
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nume pe hartă
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Orașe
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stații
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Puncte de tranzit
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Semne
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Și ale competitorilor
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Și cele ascunse
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Imagine
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Venituri / costuri pe hartă
 STR_ZONING_TOOLBAR                                              :{WHITE}Bara de zone
 STR_ZONING_OUTER                                                :{BLACK}Marginile exterioare ale câmpurilor:
 STR_ZONING_INNER                                                :{BLACK}Marginile interioare ale câmpurilor:

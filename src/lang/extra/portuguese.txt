@@ -179,9 +179,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Não é 
 STR_BLUEPRINT_UNDONE                                            :Anulado: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Anulado: {NUM} passo{P "" s}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nada mais para anular. O que foi demolido não volta.
+STR_BLUEPRINT_UNDO_STEPS                                        :Passos: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Anular: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :A carregar ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A estrada subterrânea aqui é de outro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}O carril subterrâneo aqui é de outro tipo
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}A boca do lado oposto fica {HEIGHT} mais acima. Carris ou estradas debaixo da terra só a alcançam por uma rampa.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}A boca do lado oposto fica {HEIGHT} mais abaixo. Carris ou estradas debaixo da terra só a alcançam por uma rampa.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Peças que não cabem aqui: {COMMA} de {COMMA}
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}O túnel não foi colado...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... as encostas para as suas extremidades não estão às mesmas alturas que na cópia
@@ -217,6 +221,22 @@ STR_TRANSPARENCY_CATENARY                                       :Catenária
 STR_TRANSPARENCY_LOADING                                        :Carregamento sobre o mapa
 STR_TRANSPARENCY_TUNNELS                                        :Veículos em túneis
 STR_SETTINGS_MENU_ZONING                                        :Zonas
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Definições
+STR_SETTINGS_MENU_SHORT_AI                                      :IA
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Script de jogo
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Opções
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Simulação livre
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Transparência
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nomes no mapa
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Localidades
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Estações
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Pontos de controlo
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Sinais
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Também dos oponentes
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Também os ocultos
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Imagem
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Receitas / custos no mapa
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zonas
 STR_ZONING_OUTER                                                :{BLACK}Bordas exteriores dos quadrados:
 STR_ZONING_INNER                                                :{BLACK}Bordas interiores dos quadrados:

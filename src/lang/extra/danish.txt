@@ -7,6 +7,22 @@ STR_UNIT_NAME_VELOCITY_GAMEUNITS_WALLCLOCK                      :fliser/sek.
 STR_BUTTON_RENAME                                               :{BLACK}Omdøb
 
 STR_SETTINGS_MENU_ZONING                                        :Zoning
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Indstillinger
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Spilscript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Valgmuligheder
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandkasse
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Gennemsigtighed
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Navne på kortet
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Byer
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stationer
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Rutepunkter
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Skilte
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Også modstanderes
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Også skjulte
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Billede
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Indtægter / udgifter på kortet
 
 STR_VEHICLE_TYPE_TRAINS                                         :Toge
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Vejkøretøjer
@@ -178,9 +194,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Kan ikke
 STR_BLUEPRINT_UNDONE                                            :Fortrudt: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Fortrudt: {NUM} trin
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Intet mere at fortryde. Det nedrevne kommer ikke tilbage.
+STR_BLUEPRINT_UNDO_STEPS                                        :Trin: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Fortryd: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Indlæser ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vejen under jorden er af en anden type her
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Sporet under jorden er af en anden type her
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Mundingen overfor ligger {HEIGHT} højere. Spor eller vej under jorden når den kun over en skråning.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Mundingen overfor ligger {HEIGHT} lavere. Spor eller vej under jorden når den kun over en skråning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passer ikke her: {COMMA} af {COMMA} dele
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelen blev ikke indsat...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... skråningerne til dens ender ligger ikke i samme højder som i kopien

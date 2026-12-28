@@ -3527,7 +3527,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Généra
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Création des objets inamovibles
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Création des arbres
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Configuration du jeu
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Rafraîchissement du terrain
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Le paysage prend vie
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Exécution du script
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Préparation du jeu
 

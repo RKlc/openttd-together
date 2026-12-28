@@ -2967,7 +2967,7 @@ STR_GENERATION_CLEARING_TILES                                   :{BLACK}Generira
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Ustvarjanje zgradbe
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Ustvarjanje dreves
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Nastavljanje igre
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Zagnano ponavljanje polj
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Pokrajina oživi
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Poganjam skripto
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Priprave igre
 

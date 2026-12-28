@@ -183,9 +183,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Impossib
 STR_BLUEPRINT_UNDONE                                            :Annulé{NBSP}: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Annulé{NBSP}: {NUM} étape{P "" s}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Plus rien à annuler. Ce qui a été démoli ne revient pas.
+STR_BLUEPRINT_UNDO_STEPS                                        :Étapes{NBSP}: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Annuler{NBSP}: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Chargement ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La route souterraine est ici d'un autre type
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La voie souterraine est ici d'un autre type
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}L'entrée d'en face se trouve {HEIGHT} plus haut. Une voie ou une route sous terre ne l'atteint que par une pente.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}L'entrée d'en face se trouve {HEIGHT} plus bas. Une voie ou une route sous terre ne l'atteint que par une pente.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Éléments qui ne tiennent pas ici{NBSP}: {COMMA} sur {COMMA}
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Le tunnel n'a pas été collé...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... les pentes pour ses extrémités ne sont pas aux mêmes hauteurs que dans la copie
@@ -221,6 +225,22 @@ STR_TRANSPARENCY_CATENARY                                       :Caténaires
 STR_TRANSPARENCY_LOADING                                        :Chargement sur la carte
 STR_TRANSPARENCY_TUNNELS                                        :Véhicules dans les tunnels
 STR_SETTINGS_MENU_ZONING                                        :Zones
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Paramètres
+STR_SETTINGS_MENU_SHORT_AI                                      :IA
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Script de jeu
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Options
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Bac à sable
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Transparence
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Noms sur la carte
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Villes
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stations
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Points de passage
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Panneaux
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Aussi des concurrents
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Aussi les cachés
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Image
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Revenus / coûts sur la carte
 STR_ZONING_TOOLBAR                                              :{WHITE}Barre des zones
 STR_ZONING_OUTER                                                :{BLACK}Bords extérieurs des cases :
 STR_ZONING_INNER                                                :{BLACK}Bords intérieurs des cases :

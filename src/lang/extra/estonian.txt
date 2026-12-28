@@ -173,9 +173,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Neid sõ
 STR_BLUEPRINT_UNDONE                                            :Tagasi võetud: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Tagasi võetud: {NUM} samm{P "" u}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Pole enam midagi tagasi võtta. Lammutatu ei tule tagasi.
+STR_BLUEPRINT_UNDO_STEPS                                        :Sammud: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Võta tagasi: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Laadimine ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maa-alune tee on siin teist tüüpi
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maa-alused rööpad on siin teist tüüpi
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Vastasolev suue on {HEIGHT} kõrgemal. Maa-alune rööbastee või tee jõuab selleni ainult kallakut mööda.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Vastasolev suue on {HEIGHT} madalamal. Maa-alune rööbastee või tee jõuab selleni ainult kallakut mööda.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Siia ei mahu: {COMMA} / {COMMA} osa
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelit ei kleebitud...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... selle otste nõlvad ei ole samadel kõrgustel kui koopias
@@ -211,6 +215,22 @@ STR_TRANSPARENCY_CATENARY                                       :Õhuliinid
 STR_TRANSPARENCY_LOADING                                        :Laadimise tekstid
 STR_TRANSPARENCY_TUNNELS                                        :Sõidukid tunnelites
 STR_SETTINGS_MENU_ZONING                                        :Tsoonid
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Seaded
+STR_SETTINGS_MENU_SHORT_AI                                      :TI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Mänguskript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Valikud
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Liivakast
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Läbipaistvus
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nimed kaardil
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Asustused
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Jaamad
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Meldepunktid
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Sildid
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Ka konkurentide omad
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Ka peidetud
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Pilt
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Tulud / kulud kaardil
 STR_ZONING_TOOLBAR                                              :{WHITE}Tsoonide tööriistariba
 STR_ZONING_OUTER                                                :{BLACK}Ruutude välisservad:
 STR_ZONING_INNER                                                :{BLACK}Ruutude siseservad:

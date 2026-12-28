@@ -163,9 +163,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Тези
 STR_BLUEPRINT_UNDONE                                            :Отменено: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Отменено: {NUM} стъпк{P а и}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Няма какво повече да се отмени. Разрушеното не се връща.
+STR_BLUEPRINT_UNDO_STEPS                                        :Стъпки: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Отмяна: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Зареждане ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Пътят под земята тук е от друг вид
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Релсите под земята тук са от друг вид
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Отсрещният вход е с {HEIGHT} по-високо. Релси или път под земята стигат до него само по наклон.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Отсрещният вход е с {HEIGHT} по-ниско. Релси или път под земята стигат до него само по наклон.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не се побират тук: {COMMA} от {COMMA} части
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Тунелът не беше поставен...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... склоновете за краищата му не са на същите височини като в копието
@@ -201,6 +205,22 @@ STR_TRANSPARENCY_CATENARY                                       :Контакт�
 STR_TRANSPARENCY_LOADING                                        :Товарене над картата
 STR_TRANSPARENCY_TUNNELS                                        :Превозни средства в тунели
 STR_SETTINGS_MENU_ZONING                                        :Зони
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Настройки
+STR_SETTINGS_MENU_SHORT_AI                                      :ИИ
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Скрипт на играта
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Опции
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Чийтове
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Прозрачност
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Имена на картата
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Градове
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Станции
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Междинни пунктове
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Табели
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :И на конкурентите
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :И скритите
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Изображение
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Приходи / разходи на картата
 STR_ZONING_TOOLBAR                                              :{WHITE}Лента за зони
 STR_ZONING_OUTER                                                :{BLACK}Външни граници на полетата:
 STR_ZONING_INNER                                                :{BLACK}Вътрешни граници на полетата:

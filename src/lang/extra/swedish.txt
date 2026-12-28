@@ -174,9 +174,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Kan inte
 STR_BLUEPRINT_UNDONE                                            :Ångrat: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Ångrat: {NUM} steg
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Inget mer att ångra. Det som rivits kommer inte tillbaka.
+STR_BLUEPRINT_UNDO_STEPS                                        :Steg: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Ångra: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Laddar ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vägen under marken är av en annan typ här
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Spåret under marken är av en annan typ här
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Mynningen mittemot ligger {HEIGHT} högre. Spår eller väg under marken når den bara över en sluttning.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Mynningen mittemot ligger {HEIGHT} lägre. Spår eller väg under marken når den bara över en sluttning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passar inte här: {COMMA} av {COMMA} delar
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunneln klistrades inte in...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sluttningarna för dess ändar ligger inte på samma höjder som i kopian
@@ -212,6 +216,22 @@ STR_TRANSPARENCY_CATENARY                                       :Kontaktledninga
 STR_TRANSPARENCY_LOADING                                        :Texter om lastning
 STR_TRANSPARENCY_TUNNELS                                        :Fordon i tunnlar
 STR_SETTINGS_MENU_ZONING                                        :Zoner
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Inställningar
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Spelskript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Alternativ
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandlåda
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Genomskinlighet
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Namn på kartan
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Städer
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stationer
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Riktmärken
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Skyltar
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Även motståndares
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Även dolda
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Bild
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Inkomster / kostnader på kartan
 STR_ZONING_TOOLBAR                                              :{WHITE}Verktygsfält för zoner
 STR_ZONING_OUTER                                                :{BLACK}Rutornas ytterkant:
 STR_ZONING_INNER                                                :{BLACK}Rutornas innerkant:

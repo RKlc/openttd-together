@@ -182,9 +182,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Nie moż
 STR_BLUEPRINT_UNDONE                                            :Cofnięto: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Cofnięto: {NUM} {P krok kroki kroków}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nie ma już czego cofać. To, co zburzono, nie wraca.
+STR_BLUEPRINT_UNDO_STEPS                                        :Kroki: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Cofnij: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Wczytywanie ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Droga pod ziemią jest tu innego typu
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Tory pod ziemią są tu innego typu
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Wylot naprzeciwko leży {HEIGHT} wyżej. Tory lub droga pod ziemią docierają do niego tylko po zboczu.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Wylot naprzeciwko leży {HEIGHT} niżej. Tory lub droga pod ziemią docierają do niego tylko po zboczu.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nie mieści się tu: {COMMA} z {COMMA} części
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel nie został wklejony...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... zbocza na jego końce nie leżą na tych samych wysokościach co w kopii
@@ -220,6 +224,22 @@ STR_TRANSPARENCY_CATENARY                                       :Linie trakcyjne
 STR_TRANSPARENCY_LOADING                                        :Ładowanie nad mapą
 STR_TRANSPARENCY_TUNNELS                                        :Pojazdy w tunelach
 STR_SETTINGS_MENU_ZONING                                        :Strefy
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Ustawienia
+STR_SETTINGS_MENU_SHORT_AI                                      :SI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Skrypt gry
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Opcje
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Swobodna rozgrywka
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Przezroczystość
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nazwy na mapie
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Miasta
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stacje
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Posterunki
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Napisy
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Także rywali
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Także ukryte
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Obraz
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Przychody / koszty na mapie
 STR_ZONING_TOOLBAR                                              :{WHITE}Pasek stref
 STR_ZONING_OUTER                                                :{BLACK}Zewnętrzne krawędzie pól:
 STR_ZONING_INNER                                                :{BLACK}Wewnętrzne krawędzie pól:

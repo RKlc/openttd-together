@@ -3507,7 +3507,7 @@ STR_GENERATION_TOWN_GENERATION                                  :{BLACK}Miestų 
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Nejudinama generacija
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Medžių generacija
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Sukurti zaidima
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Paleidžiamas tile-loop
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Žemė atgyja
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Veikiantis scenarijus
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Ruošiamas žaidimas
 

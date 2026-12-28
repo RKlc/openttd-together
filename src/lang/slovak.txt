@@ -3847,7 +3847,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Tvorba p
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Generovanie objektov
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Generovanie stromov
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Nastavovanie hry
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Spúšťanie políčkového cyklu
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Krajina ožíva
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Spúšťanie skriptu
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Pripravovanie hry
 STR_TOWN_DATA_ERROR_LOAD_FAILED                                 :Údaje o mestách sa nepodarilo načítať

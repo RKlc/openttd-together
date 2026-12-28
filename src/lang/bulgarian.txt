@@ -3404,7 +3404,7 @@ STR_GENERATION_TOWN_GENERATION                                  :{BLACK}Гене
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Генериране на обекти
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Генериране на дървета
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Настройване на играта
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Изпълняване цикъл на полетата
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Земята оживява
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Активен скрипт
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Подготвяне на играта
 

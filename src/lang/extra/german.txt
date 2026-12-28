@@ -43,6 +43,22 @@ STR_SETTINGS_MENU_ZONING                                        :Bereiche anzeig
 
 STR_SETTINGS_MENU_MONEY_TEXT_EFFECTS                            :Text für Einnahmen/Kosten anzeigen
 STR_SETTINGS_MENU_SHOW_HIDDEN_SIGNS                             :Verborgene Schilder und Namen anzeigen
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Einstellungen
+STR_SETTINGS_MENU_SHORT_AI                                      :KI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Spielskript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Optionen
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandkasten
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Transparenz
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Namen auf der Karte
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Städte
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stationen
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Wegpunkte
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Schilder
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Auch die von anderen
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Auch versteckte
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Bild
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Einnahmen / Kosten auf der Karte
 
 STR_MAP_MENU_PLAN_LIST                                          :Planliste
 
@@ -1768,9 +1784,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Diese Fa
 STR_BLUEPRINT_UNDONE                                            :Rückgängig: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Rückgängig: {NUM} Schritt{P "" e}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nichts mehr rückgängig zu machen. Abgerissenes kommt nicht zurück.
+STR_BLUEPRINT_UNDO_STEPS                                        :Schritte: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Rückgängig: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Lade ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Die Straße unter der Erde ist hier von anderem Typ
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Das Gleis unter der Erde ist hier von anderem Typ
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Die Öffnung gegenüber liegt {HEIGHT} höher. Gleis oder Straße unter der Erde erreicht sie nur über einen Hang.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Die Öffnung gegenüber liegt {HEIGHT} tiefer. Gleis oder Straße unter der Erde erreicht sie nur über einen Hang.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passt hier nicht: {COMMA} von {COMMA} Teilen
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Der Tunnel wurde nicht eingefügt ...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... die Hänge für seine Enden liegen nicht auf denselben Höhen wie in der Kopie

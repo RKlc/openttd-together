@@ -3523,7 +3523,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Ūdens n
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Objekta radīšana
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Koka radīšana
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Iestatīt spēli
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Skrejošs nosaukums
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Zeme atdzīvojas
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Strādājošs skripts
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Sagatavo spēli
 

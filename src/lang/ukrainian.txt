@@ -3637,7 +3637,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Ство
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Генерація нерухомості
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Насадження дерев
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Налаштування гри
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Виконуємо цикл
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Земля оживає
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Виконується скрипт
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Генерується гра
 

@@ -177,9 +177,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Ezeket a
 STR_BLUEPRINT_UNDONE                                            :Visszavonva: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Visszavonva: {NUM} lépés
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nincs több visszavonható. Amit leromboltak, nem tér vissza.
+STR_BLUEPRINT_UNDO_STEPS                                        :Lépések: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Visszavonás: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Betöltés ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A föld alatti út itt más típusú
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}A föld alatti vágány itt más típusú
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}A szemközti alagútszáj magasabban van ({HEIGHT}). Föld alatti vágány vagy út csak lejtőn át éri el.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}A szemközti alagútszáj alacsonyabban van ({HEIGHT}). Föld alatti vágány vagy út csak lejtőn át éri el.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nem fér el itt: {COMMA} / {COMMA} elem
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Az alagút nem lett beillesztve...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... a végeihez szükséges lejtők nincsenek ugyanolyan magasan, mint a másolatban
@@ -215,6 +219,22 @@ STR_TRANSPARENCY_CATENARY                                       :Felsővezetéke
 STR_TRANSPARENCY_LOADING                                        :Rakodási feliratok
 STR_TRANSPARENCY_TUNNELS                                        :Járművek az alagutakban
 STR_SETTINGS_MENU_ZONING                                        :Zónák
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Beállítások
+STR_SETTINGS_MENU_SHORT_AI                                      :MI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Játékszkript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Lehetőségek
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Homokozó
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Átlátszóság
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nevek a térképen
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Városok
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Állomások
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Ellenőrző pontok
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Feliratok
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Az ellenfeleké is
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :A rejtettek is
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Kép
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Bevételek / költségek a térképen
 STR_ZONING_TOOLBAR                                              :{WHITE}Zónák eszköztára
 STR_ZONING_OUTER                                                :{BLACK}Mezők külső szegélye:
 STR_ZONING_INNER                                                :{BLACK}Mezők belső szegélye:

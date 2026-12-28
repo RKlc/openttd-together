@@ -3546,7 +3546,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Generaci
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Generació inamovible
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Generació d'arbres
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Configurant la partida
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Passant el bucle de cel·les
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}El terreny cobra vida
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Executant l'script
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Preparant la partida
 

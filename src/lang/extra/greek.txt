@@ -173,9 +173,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Δεν �
 STR_BLUEPRINT_UNDONE                                            :Αναίρεση: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Αναίρεση: {NUM} βήμα{P "" τα}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Δεν υπάρχει τίποτα άλλο για αναίρεση. Ό,τι κατεδαφίστηκε δεν επιστρέφει.
+STR_BLUEPRINT_UNDO_STEPS                                        :Βήματα: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Αναίρεση: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Φόρτωση ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Ο υπόγειος δρόμος εδώ είναι άλλου τύπου
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Η υπόγεια γραμμή εδώ είναι άλλου τύπου
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Το απέναντι στόμιο βρίσκεται {HEIGHT} ψηλότερα. Γραμμή ή δρόμος κάτω από το έδαφος φτάνει εκεί μόνο με κλίση.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Το απέναντι στόμιο βρίσκεται {HEIGHT} χαμηλότερα. Γραμμή ή δρόμος κάτω από το έδαφος φτάνει εκεί μόνο με κλίση.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Δεν χωρούν εδώ: {COMMA} από {COMMA} κομμάτια
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Η σήραγγα δεν επικολλήθηκε...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... οι πλαγιές για τα άκρα της δεν βρίσκονται στα ίδια ύψη όπως στο αντίγραφο
@@ -211,6 +215,22 @@ STR_TRANSPARENCY_CATENARY                                       :Εναέρια 
 STR_TRANSPARENCY_LOADING                                        :Φόρτωση πάνω στον χάρτη
 STR_TRANSPARENCY_TUNNELS                                        :Οχήματα σε σήραγγες
 STR_SETTINGS_MENU_ZONING                                        :Ζώνες
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Ρυθμίσεις
+STR_SETTINGS_MENU_SHORT_AI                                      :ΤΝ
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Σενάριο παιχνιδιού
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Επιλογές
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Πεδίο δοκιμών
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Διαφάνεια
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Ονόματα στον χάρτη
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Πόλεις
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Σταθμοί
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Σημεία καθοδήγησης
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Πινακίδες
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Και των ανταγωνιστών
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Και τα κρυφά
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Εικόνα
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Έσοδα / έξοδα στον χάρτη
 STR_ZONING_TOOLBAR                                              :{WHITE}Γραμμή εργαλείων ζωνών
 STR_ZONING_OUTER                                                :{BLACK}Εξωτερικά όρια τετραγώνων:
 STR_ZONING_INNER                                                :{BLACK}Εσωτερικά όρια τετραγώνων:

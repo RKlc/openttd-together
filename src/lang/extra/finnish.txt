@@ -176,9 +176,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Näitä 
 STR_BLUEPRINT_UNDONE                                            :Kumottu: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Kumottu: {NUM} askel{P "" ta}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Ei enää kumottavaa. Purettu ei palaa.
+STR_BLUEPRINT_UNDO_STEPS                                        :Vaiheet: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Kumoa: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Ladataan ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maanalainen tie on tässä toista tyyppiä
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maanalainen rata on tässä toista tyyppiä
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Vastapäinen suuaukko on {HEIGHT} korkeammalla. Maanalainen rata tai tie pääsee sinne vain rinnettä pitkin.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Vastapäinen suuaukko on {HEIGHT} matalammalla. Maanalainen rata tai tie pääsee sinne vain rinnettä pitkin.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ei mahdu tähän: {COMMA} / {COMMA} osaa
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelia ei liitetty…
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sen päiden rinteet eivät ole samoilla korkeuksilla kuin kopiossa
@@ -214,6 +218,22 @@ STR_TRANSPARENCY_CATENARY                                       :Sähköratarake
 STR_TRANSPARENCY_LOADING                                        :Lastaustekstit
 STR_TRANSPARENCY_TUNNELS                                        :Ajoneuvot tunneleissa
 STR_SETTINGS_MENU_ZONING                                        :Vyöhykkeet
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Asetukset
+STR_SETTINGS_MENU_SHORT_AI                                      :Tekoäly
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Peliskripti
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Valinnat
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Hiekkalaatikko
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Läpinäkyvyys
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nimet kartalla
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Kunnat
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Asemat
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Reittipisteet
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Kyltit
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Myös vastustajien
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Myös piilotetut
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Kuva
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Tulot / menot kartalla
 STR_ZONING_TOOLBAR                                              :{WHITE}Vyöhykepalkki
 STR_ZONING_OUTER                                                :{BLACK}Ruutujen ulkoreunat:
 STR_ZONING_INNER                                                :{BLACK}Ruutujen sisäreunat:

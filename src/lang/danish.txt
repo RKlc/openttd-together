@@ -3520,7 +3520,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Genereri
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Ikke-flytbar generering
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Trægenerering
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Klargør spil
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Kører felt-løkken
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Landskabet vågner til live
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Kørende script
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Forbereder spil
 

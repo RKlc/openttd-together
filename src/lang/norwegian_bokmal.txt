@@ -3547,7 +3547,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Vannindu
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Objektgenerering
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Tregenerering
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Klargjør spillet
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Kjører ruteløkke
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Landskapet våkner til liv
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Kjører skript
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Gjør klart spillet
 

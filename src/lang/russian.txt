@@ -3720,7 +3720,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Созд
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Создание объектов
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Высадка лесов
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Настройка
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Подготовка к запуску...
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Земля оживает
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Выполняется скрипт
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Подготовка игры
 

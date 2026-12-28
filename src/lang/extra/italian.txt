@@ -179,9 +179,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Impossib
 STR_BLUEPRINT_UNDONE                                            :Annullato: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Annullato: {NUM} pass{P o i}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Niente più da annullare. Ciò che è stato demolito non torna.
+STR_BLUEPRINT_UNDO_STEPS                                        :Passi: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Annulla: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Caricamento ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Qui la strada sotterranea è di un altro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Qui il binario sotterraneo è di un altro tipo
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}L'imbocco opposto si trova {HEIGHT} più in alto. Binari o strade sotterranei lo raggiungono solo con una pendenza.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}L'imbocco opposto si trova {HEIGHT} più in basso. Binari o strade sotterranei lo raggiungono solo con una pendenza.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Pezzi che non entrano qui: {COMMA} su {COMMA}
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}La galleria non è stata incollata...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... i pendii per le sue estremità non sono alle stesse altezze della copia
@@ -217,6 +221,22 @@ STR_TRANSPARENCY_CATENARY                                       :Catenarie
 STR_TRANSPARENCY_LOADING                                        :Caricamento sulla mappa
 STR_TRANSPARENCY_TUNNELS                                        :Veicoli nelle gallerie
 STR_SETTINGS_MENU_ZONING                                        :Zone
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Impostazioni
+STR_SETTINGS_MENU_SHORT_AI                                      :IA
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Script di gioco
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Opzioni
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandbox
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Trasparenza
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nomi sulla mappa
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Città
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stazioni
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Waypoint
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Cartelli
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Anche degli avversari
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Anche quelli nascosti
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Immagine
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Entrate / costi sulla mappa
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra delle zone
 STR_ZONING_OUTER                                                :{BLACK}Bordi esterni delle caselle:
 STR_ZONING_INNER                                                :{BLACK}Bordi interni delle caselle:

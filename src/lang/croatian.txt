@@ -3051,7 +3051,7 @@ STR_GENERATION_CLEARING_TILES                                   :{BLACK}Generira
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Nepomično generiranje
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Generiranje drveća
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Pripremam igru
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Izvršavam tile-petlju
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Krajolik oživljava
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Izvođenje skripte u tijeku
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Pripremam igru
 

@@ -162,9 +162,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Nije mog
 STR_BLUEPRINT_UNDONE                                            :Poništeno: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Poništeno: {NUM} korak{P "" a a}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nema više ničega za poništiti. Srušeno se ne vraća.
+STR_BLUEPRINT_UNDO_STEPS                                        :Koraci: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Poništi: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Učitavanje ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Cesta ispod zemlje ovdje je druge vrste
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Tračnice ispod zemlje ovdje su druge vrste
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Ulaz nasuprot leži {HEIGHT} više. Tračnice ili cesta pod zemljom stižu do njega samo preko nagiba.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Ulaz nasuprot leži {HEIGHT} niže. Tračnice ili cesta pod zemljom stižu do njega samo preko nagiba.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ne stane ovdje: {COMMA} od {COMMA} dijelova
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel nije zalijepljen...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... padine za njegove krajeve nisu na istim visinama kao u kopiji
@@ -200,6 +204,22 @@ STR_TRANSPARENCY_CATENARY                                       :Kontaktna mrež
 STR_TRANSPARENCY_LOADING                                        :Utovar iznad karte
 STR_TRANSPARENCY_TUNNELS                                        :Vozila u tunelima
 STR_SETTINGS_MENU_ZONING                                        :Zone
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Postavke
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Skripta igre
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Opcije
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Pješčanik
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Prozirnost
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Imena na karti
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Gradovi
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Postaje
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Čvorišta
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Znakovi
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :I od konkurenata
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :I skriveni
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Slika
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Prihodi / troškovi na karti
 STR_ZONING_TOOLBAR                                              :{WHITE}Alatna traka zona
 STR_ZONING_OUTER                                                :{BLACK}Vanjski rubovi polja:
 STR_ZONING_INNER                                                :{BLACK}Unutarnji rubovi polja:

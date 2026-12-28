@@ -174,9 +174,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Šos tra
 STR_BLUEPRINT_UNDONE                                            :Atsaukts: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Atsaukts: {NUM} {P solis soļi soļu}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Vairs nav ko atsaukt. Nojauktais neatgriežas.
+STR_BLUEPRINT_UNDO_STEPS                                        :Soļi: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Atsaukt: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Ielāde ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Pazemes ceļš šeit ir cita veida
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Pazemes sliedes šeit ir cita veida
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Pretējā ieeja atrodas {HEIGHT} augstāk. Sliedes vai ceļš zem zemes to sasniedz tikai pa nogāzi.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Pretējā ieeja atrodas {HEIGHT} zemāk. Sliedes vai ceļš zem zemes to sasniedz tikai pa nogāzi.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Šeit neietilpst: {COMMA} no {COMMA} daļām
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelis netika ielīmēts...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... nogāzes tā galiem nav tajos pašos augstumos kā kopijā
@@ -212,6 +216,22 @@ STR_TRANSPARENCY_CATENARY                                       :Kontakttīkls
 STR_TRANSPARENCY_LOADING                                        :Iekraušana virs kartes
 STR_TRANSPARENCY_TUNNELS                                        :Transportlīdzekļi tuneļos
 STR_SETTINGS_MENU_ZONING                                        :Zonas
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Iestatījumi
+STR_SETTINGS_MENU_SHORT_AI                                      :MI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Spēles skripts
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Iespējas
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Smilškaste
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Caurspīdība
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Nosaukumi kartē
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Pilsētas
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stacijas
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Pieturas punkti
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Zīmes
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Arī sāncenšu
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Arī paslēptie
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Attēls
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Ieņēmumi / izmaksas kartē
 STR_ZONING_TOOLBAR                                              :{WHITE}Zonu rīkjosla
 STR_ZONING_OUTER                                                :{BLACK}Lauciņu ārējās malas:
 STR_ZONING_INNER                                                :{BLACK}Lauciņu iekšējās malas:

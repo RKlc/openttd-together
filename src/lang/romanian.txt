@@ -3420,7 +3420,7 @@ STR_GENERATION_TOWN_GENERATION                                  :{BLACK}Generare
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Generare fixă
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Generare arbori
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Se configurează jocul
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Initializez ciclul dalelor
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Ținutul prinde viață
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Se rulează script-ul
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Pregătesc jocul
 

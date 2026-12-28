@@ -1486,6 +1486,8 @@ STR_UNDERGROUND_GRADE_ERROR                                     :Na zdvihnutie �
 STR_UNDERGROUND_CLEAR_MIXED                                     :Povrch a podzemnú železnicu vyberajte zvlášť
 STR_UNDERGROUND_MIXED_ROAD                                      :Cestu na povrchu a pod zemou klaďte zvlášť, s portálom na prechode.
 STR_UNDERGROUND_MIXED_TRACK                                     :Trať na povrchu a pod zemou klaďte zvlášť, s portálom na prechode.
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Portál oproti leží o {HEIGHT} vyššie. Trať alebo cesta pod zemou sa k nemu dostane len po svahu.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Portál oproti leží o {HEIGHT} nižšie. Trať alebo cesta pod zemou sa k nemu dostane len po svahu.
 STR_UNDERGROUND_BRIDGE_HEIGHT                                   :Oba konce mosta musia byť na odkrytej zemi vo vybranej úrovni alebo nižšie.
 STR_UNDERGROUND_GRADE_PREVIEW                                   :{BLACK}Podzemný sklon: {NUM} m -> {NUM} m
 STR_UNDERGROUND_MODE                                            :Stavba pod zemou
@@ -1886,12 +1888,14 @@ STR_PASSENGER_JOURNEY_TIE                                       :Podobné časy 
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS                              :Svetlé okná so zaoblenými rohmi
 STR_GAME_OPTIONS_GUI_LIGHT_WINDOWS_TOOLTIP                      :Svetlé pozadie, tenké čiary a tmavé písmo. Vypnutím sa vráti pôvodný vzhľad
 STR_BLUEPRINT_TOOLTIP_UNDO                                      :{BLACK}Vráti, čo ste postavili naposledy, ručne aj vložením, za bežné ceny za odstránenie. Čo bolo zbúrané, sa nevráti. Úkony sa po hodine a pri novom spustení hry zabudnú
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Vrátiť: {STRING}{}{STRING}{}{}{STRING}
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Zbúra sa aj tunel pod týmto územím a s ním stanica alebo depo, ktoré je v ňom. Naozaj chcete pokračovať?
 STR_BLUEPRINT_PASTE_ERROR                                       :{RED}{STRING}
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}{COMMA} z {COMMA} diel{P 1 u ov ov} tu nejde postaviť
 STR_BLUEPRINT_UNDO_LIST_TRAM                                    :{COMMA} električkov{P á é ých} tra{P ť te tí}
 STR_BLUEPRINT_UNDO_LIST_TRAM_DEPOT                              :{COMMA} električkov{P á é ých} garáž{P "" e í}
 STR_BLUEPRINT_UNDO_LIST_TRAM_STOP                               :{COMMA} električkov{P á é ých} zastáv{P ka ky ok}
+STR_BLUEPRINT_UNDO_STEPS                                        :{NUM} krok{P "" y ov}
 STR_BLUEPRINT_UNDONE                                            :Vrátené späť: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Vrátené späť: {NUM} krok{P "" y ov}
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Už nie je čo vrátiť. Čo bolo zbúrané, sa nevráti.

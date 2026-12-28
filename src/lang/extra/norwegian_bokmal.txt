@@ -173,9 +173,13 @@ STR_ERROR_CAN_T_HIDE_VEHICLES                                   :{WHITE}Kan ikke
 STR_BLUEPRINT_UNDONE                                            :Angret: {STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Angret: {NUM} trinn
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Ingenting mer å angre. Det som er revet, kommer ikke tilbake.
+STR_BLUEPRINT_UNDO_STEPS                                        :Trinn: {NUM}
+STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Angre: {STRING}{}{STRING}{}{}{STRING}
 STR_LOADING_SCREEN                                              :Laster ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Veien under bakken er av en annen type her
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Sporet under bakken er av en annen type her
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Munningen på den andre siden ligger {HEIGHT} høyere. Spor eller vei under bakken når den bare over en skråning.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Munningen på den andre siden ligger {HEIGHT} lavere. Spor eller vei under bakken når den bare over en skråning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passer ikke her: {COMMA} av {COMMA} deler
 STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelen ble ikke limt inn...
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... skråningene til endene ligger ikke i samme høyder som i kopien
@@ -211,6 +215,22 @@ STR_TRANSPARENCY_CATENARY                                       :Kontaktledninge
 STR_TRANSPARENCY_LOADING                                        :Tekster om lasting
 STR_TRANSPARENCY_TUNNELS                                        :Kjøretøy i tunneler
 STR_SETTINGS_MENU_ZONING                                        :Soner
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Innstillinger
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Spillskript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Alternativer
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandkasse
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Gjennomsiktighet
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Navn på kartet
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Byer
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stasjoner
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Veipunkter
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Skilt
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Også konkurrenters
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Også skjulte
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Bilde
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Inntekter / kostnader på kartet
 STR_ZONING_TOOLBAR                                              :{WHITE}Verktøylinje for soner
 STR_ZONING_OUTER                                                :{BLACK}Rutenes ytterkant:
 STR_ZONING_INNER                                                :{BLACK}Rutenes innerkant:

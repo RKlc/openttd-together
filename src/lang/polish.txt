@@ -3925,7 +3925,7 @@ STR_GENERATION_WATER_INDUSTRY_GENERATION                        :{BLACK}Tworzeni
 STR_GENERATION_OBJECT_GENERATION                                :{BLACK}Rozmieszczanie obiektów
 STR_GENERATION_TREE_GENERATION                                  :{BLACK}Rozmieszczanie drzew
 STR_GENERATION_SETTINGUP_GAME                                   :{BLACK}Konfigurowanie rozgrywki
-STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Uaktywnianie pól
+STR_GENERATION_PREPARING_TILELOOP                               :{BLACK}Krajobraz ożywa
 STR_GENERATION_PREPARING_SCRIPT                                 :{BLACK}Uruchamianie skryptu
 STR_GENERATION_PREPARING_GAME                                   :{BLACK}Przygotowywanie gry
 
