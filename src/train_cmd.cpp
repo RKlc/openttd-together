@@ -5905,9 +5905,9 @@ static void ReverseTrainDirection(Train *consist, bool during_split)
 		}
 		return;
 	}
-	if (IsRailDepotTile(moving_front->tile)) {
+	if (IsRailDepotTile(moving_front->tile) || moving_front->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot)) {
 		if (IsWholeTrainInsideDepot(first)) return;
-		InvalidateWindowData(WindowClass::VehicleDepot, moving_front->tile.base());
+		InvalidateVehicleDepotWindow(moving_front);
 	}
 
 	if (_local_company == consist->owner && (consist->current_order.IsType(OT_LOADING_ADVANCE) || moving_front->flags.Test(VehicleRailFlag::BeyondPlatformEnd))) {
@@ -6247,7 +6247,7 @@ CommandCost CmdReverseTrainDirection(DoCommandFlags flags, VehicleID veh_id, boo
 			v->flags.Flip(VehicleRailFlag::Flipped);
 
 			front->ConsistChanged(CCF_ARRANGE);
-			SetWindowDirty(WindowClass::VehicleDepot, front->tile.base());
+			SetWindowDirty(WindowClass::VehicleDepot, VehicleDepotWindowNumber(front));
 			SetWindowDirty(WindowClass::VehicleDetails, front->index);
 			SetWindowDirty(WindowClass::VehicleView, front->index);
 			DirtyVehicleListWindowForVehicle(front);
@@ -6259,6 +6259,10 @@ CommandCost CmdReverseTrainDirection(DoCommandFlags flags, VehicleID veh_id, boo
 			const bool front_inside = IsTrainInsideRailTunnel(v->GetMovingFront());
 			const bool rear_inside = IsTrainInsideRailTunnel(v->GetMovingBack());
 			if (front_inside != rear_inside) return CommandCost(STR_UNDERGROUND_REVERSE_STRADDLING_PORTAL);
+			/* One that is on its way into a depot or out of it goes on, too. */
+			const bool front_sheltered = v->GetMovingFront()->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot);
+			const bool rear_sheltered = v->GetMovingBack()->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot);
+			if (front_sheltered != rear_sheltered) return CommandCost(STR_UNDERGROUND_REVERSE_STRADDLING_PORTAL);
 		}
 		if (v->vehstatus.Test(VehState::Crashed) || v->flags.Test(VehicleRailFlag::BreakdownStopped)) return CMD_ERROR;
 
@@ -15966,10 +15970,10 @@ static void DeleteLastWagon(Train *v)
 		 * If v == first, then it is updated in PreDestructor(). */
 
 		if (first->track == TRACK_BIT_DEPOT) {
-			SetWindowDirty(WindowClass::VehicleDepot, first->tile.base());
+			SetWindowDirty(WindowClass::VehicleDepot, VehicleDepotWindowNumber(first));
 		}
 		if (v->track == TRACK_BIT_DEPOT) {
-			SetWindowDirty(WindowClass::VehicleDepot, v->tile.base());
+			SetWindowDirty(WindowClass::VehicleDepot, VehicleDepotWindowNumber(v));
 		}
 		v->last_station_visited = first->last_station_visited; // for PreDestructor
 	}
@@ -16596,6 +16600,11 @@ static bool StayInBuriedWorkshop(Train &train, bool mode)
 		train.SetLastSpeed();
 		return true;
 	}
+	/* It was told to turn round while it drove in. Now the whole train is inside, and there is nothing left to turn. */
+	if (train.flags.Test(VehicleRailFlag::Reversing)) {
+		train.flags.Reset(VehicleRailFlag::Reversing);
+		SetWindowWidgetDirty(WindowClass::VehicleView, train.index, WID_VV_START_STOP);
+	}
 	if (train.gcache.cached_power == 0 || train.IsWaitingForUnbunching()) return true;
 	/* Advance orders and coupling holds only once per tick. Both halves
 	 * count towards the native departure interval once a route is ready. */
@@ -16629,6 +16638,9 @@ static bool StayInBuriedWorkshop(Train &train, bool mode)
 		return true;
 	}
 	if (!_underground_reservations.TryReserveDepotDeparture(train, tile, level)) return true;
+	VehicleServiceInDepot(&train);
+	train.LeaveUnbunchingDepot();
+	DirtyVehicleListWindowForVehicle(&train);
 	LeaveBuriedWorkshop(*front, _underground_reservations.Claims().at(train.index).route.front());
 	train.wait_counter = 0;
 	train.progress = 0;

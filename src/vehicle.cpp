@@ -472,7 +472,7 @@ uint Vehicle::Crash(bool)
 	InvalidateVehicleListWindows(this->type);
 	SetWindowWidgetDirty(WindowClass::VehicleView, this->index, WID_VV_START_STOP);
 	SetWindowDirty(WindowClass::VehicleDetails, this->index);
-	SetWindowDirty(WindowClass::VehicleDepot, this->GetMovingFront()->tile.base());
+	SetWindowDirty(WindowClass::VehicleDepot, VehicleDepotWindowNumber(this->GetMovingFront()));
 
 	delete this->cargo_payment;
 	assert(this->cargo_payment == nullptr); // cleared by ~CargoPayment
@@ -4827,7 +4827,7 @@ CommandCost Vehicle::SendToDepot(DoCommandFlags flags, DepotCommandFlags command
 				IsInfraTileUsageAllowed(this->type, this->owner, specific_depot))) {
 			return CommandCost(no_depot[this->type]);
 		}
-		if ((this->type == VehicleType::Road && (GetPresentRoadTypes(tile) & RoadVehicle::From(this)->compatible_roadtypes).None()) ||
+		if ((this->type == VehicleType::Road && (GetPresentRoadTypes(specific_depot) & RoadVehicle::From(this)->compatible_roadtypes).None()) ||
 				(this->type == VehicleType::Train && !Train::From(this)->compatible_railtypes.Test(GetRailType(specific_depot)))) {
 			return CommandCost(no_depot[this->type]);
 		}

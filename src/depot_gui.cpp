@@ -1505,10 +1505,11 @@ void ShowBuriedDepotWindow(const Depot &depot)
 }
 
 /**
- * Removes the highlight of a vehicle in a depot window
- * @param *v Vehicle to remove all highlights from
+ * The window of the depot in which a vehicle stands: one below the ground has a window of its own, whatever lies above it.
+ * @param v The vehicle.
+ * @return The number of the window.
  */
-static WindowNumber VehicleDepotWindowNumber(const Vehicle *v)
+uint32_t VehicleDepotWindowNumber(const Vehicle *v)
 {
 	if (v->type == VehicleType::Train) {
 		if (const auto *depot = GetShelteredBuriedRailDepot(*Train::From(v))) return BuriedDepotWindowNumber(depot->index);

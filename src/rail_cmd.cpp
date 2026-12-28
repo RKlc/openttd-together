@@ -3340,8 +3340,21 @@ static CommandCost CheckBuriedRailConversionOccupancy(TileIndex tile, int floor,
 	return CommandCost();
 }
 
-/** Handle a layered piece, or remap a native span's selected interior to its mouth. */
-static std::optional<CommandCost> ConvertSelectedLayeredRail(DoCommandFlags flags, TileIndex &tile, Track &track, RailType to_type, int16_t level)
+/** The trains in a depot below the ground. They have booked nothing, so no claim names them. */
+static TrainList TrainsInBuriedDepot(TileIndex tile, int floor)
+{
+	TrainList trains;
+	for (Train *part : VehiclesOnTile<VehicleType::Train>(tile)) {
+		if (part->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) && part->z_pos == floor * static_cast<int>(TILE_HEIGHT)) include(trains, part->First());
+	}
+	return trains;
+}
+
+/**
+ * Handle a layered piece, or remap a native span's selected interior to its mouth.
+ * @param[in,out] affected_trains Gets the trains that stand in a depot whose track becomes another kind.
+ */
+static std::optional<CommandCost> ConvertSelectedLayeredRail(DoCommandFlags flags, TileIndex &tile, Track &track, RailType to_type, int16_t level, TrainList &affected_trains)
 {
 	const bool surface = IsSurfaceTileVisibleAtLevel(tile, level);
 	const auto mouth = surface ? _unfinished_portals.find(tile) : _unfinished_portals.end();
@@ -3381,6 +3394,13 @@ static std::optional<CommandCost> ConvertSelectedLayeredRail(DoCommandFlags flag
 	if (auto ret = CheckOwnership(owner, tile); ret.Failed()) return ret;
 	const int physical_floor = surface ? floor : rail->level;
 	if (auto ret = CheckBuriedRailConversionOccupancy(tile, physical_floor, bits, from_type, to_type); ret.Failed()) return ret;
+	const DepotID depot = rail != nullptr && rail->IsDepot() ? DepotID{rail->depot} : DepotID::Invalid();
+	if (depot != DepotID::Invalid()) {
+		/* As on the surface: the depot keeps its kind of track while something stands in it that could not use the new one. */
+		const TrainList inside = TrainsInBuriedDepot(tile, physical_floor);
+		if (std::ranges::any_of(inside, [to_type](const Train *v) { return !v->compatible_railtypes.Test(to_type); })) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
+		if (flags.Test(DoCommandFlag::Execute)) for (Train *v : inside) include(affected_trains, v);
+	}
 	if (surface) {
 		for (const Train *part : VehiclesOnTile<VehicleType::Train>(tile)) {
 			if (TileVirtXY(part->x_pos, part->y_pos) == tile && part->z_pos == floor * int(TILE_HEIGHT) && !CanTrainUseConvertedRail(part->Primary(), from_type, to_type)) {
@@ -3393,6 +3413,10 @@ static std::optional<CommandCost> ConvertSelectedLayeredRail(DoCommandFlags flag
 		if (surface) mouth->second = label;
 		if (rail != nullptr) rail->label = label;
 		MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE, 0, physical_floor);
+		if (depot != DepotID::Invalid()) {
+			InvalidateWindowData(WindowClass::VehicleDepot, BuriedDepotWindowNumber(depot));
+			InvalidateWindowData(WindowClass::BuildVehicle, BuriedDepotWindowNumber(depot));
+		}
 	}
 	return CommandCost(ExpensesType::Construction, CountBits(bits) * RailConvertCost(from_type, to_type));
 }
@@ -3470,9 +3494,10 @@ static std::optional<CommandCost> ConvertPassageBelowGround(DoCommandFlags flags
 	const auto convert = [&](DoCommandFlags what) -> CommandCost {
 		CommandCost cost(ExpensesType::Construction);
 		bool changes = false;
+		TrainList in_depots; // Stays empty, for there is no depot in a passage.
 		for (TileIndex tile : {mouth, line->other}) {
 			Track track = INVALID_TRACK;
-			const auto ret = ConvertSelectedLayeredRail(what, tile, track, to_type, INT16_MIN);
+			const auto ret = ConvertSelectedLayeredRail(what, tile, track, to_type, INT16_MIN, in_depots);
 			if (!ret.has_value()) return CMD_ERROR;
 			if (ret->Failed()) {
 				if (ret->GetErrorMessage() == STR_ERROR_NO_SUITABLE_RAILROAD_TRACK) continue; // It is of that kind already.
@@ -3587,7 +3612,7 @@ static CommandCost ConvertRailArea(DoCommandFlags flags, TileIndex tile, TileInd
 		Track any_track = INVALID_TRACK;
 		std::optional<CommandCost> layered;
 		if (level == INT16_MIN && _unfinished_portals.contains(tile)) layered = ConvertPassageBelowGround(flags, tile, totype, passages, crossed);
-		if (!layered.has_value()) layered = ConvertSelectedLayeredRail(flags, tile, any_track, totype, level);
+		if (!layered.has_value()) layered = ConvertSelectedLayeredRail(flags, tile, any_track, totype, level, affected_trains);
 		if (layered.has_value()) {
 			if (layered->Succeeded()) {
 				found_convertible_track = changed_layered_rail = true;
@@ -3925,7 +3950,7 @@ static CommandCost ConvertRailStretch(DoCommandFlags flags, TileIndex end_tile, 
 			const auto dir = GetInclinedSlopeDirection(GetTileSlope(tile));
 			if (dir != DiagDirection::Invalid && DiagDirToDiagTrack(dir) == track) converted = ConvertPassageBelowGround(flags, tile, totype, passages, crossed);
 		}
-		if (!converted.has_value()) converted = ConvertSelectedLayeredRail(flags, tile, track, totype, level);
+		if (!converted.has_value()) converted = ConvertSelectedLayeredRail(flags, tile, track, totype, level, affected_trains);
 		if (converted.has_value()) {
 			if (converted->Succeeded()) {
 				found_convertible_track = changed_layered_rail = true;
