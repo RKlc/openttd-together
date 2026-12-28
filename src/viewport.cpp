@@ -3008,6 +3008,63 @@ static void DrawNamePlate(const Rect &r, Colours colour, std::string_view name, 
 	}
 }
 
+/**
+ * Get the width of the frame around the name of a city outside the map.
+ * @return The width in pixels.
+ */
+static int GetNameFrameWidth()
+{
+	return std::max(1, (17 * _gui_scale + 500) / 1000);
+}
+
+/**
+ * Get the size of the name of a city outside the map, as it stands at the edge of the map: that of the name of a town, and a frame around it.
+ * @param name The name.
+ * @param zoom The zoom level. Names have small letters from far away.
+ * @return The size in pixels.
+ */
+Dimension GetFramedNameSize(std::string_view name, ZoomLevel zoom)
+{
+	const bool small = zoom >= ZoomLevel::Out4x;
+	const uint frame = 2 * GetNameFrameWidth();
+	return {GetStringBoundingBox(name, small ? FontSize::Small : FontSize::Normal).width + 2 * GetNamePlateGap(small) + frame, GetViewportSignHeight(small) + frame};
+}
+
+/**
+ * Draw the name of a city outside the map: letters as those of a town, and a frame. Dark glass tells it from the towns on the map, whose glass is light.
+ * @param r Where it stands, as large as #GetFramedNameSize says.
+ * @param frame The colour of the frame.
+ * @param name The name.
+ * @param zoom The zoom level.
+ * @param glass Whether there is glass behind the name.
+ */
+void DrawFramedName(const Rect &r, Colour frame, std::string_view name, ZoomLevel zoom, bool glass)
+{
+	const bool small = zoom >= ZoomLevel::Out4x;
+	const FontSize fs = small ? FontSize::Small : FontSize::Normal;
+	const int width = GetNameFrameWidth();
+	const int radius = ScaleGUITrad(3) / 2 + width;
+	if (glass) {
+		DrawRoundedRect(r.Shrink(width), Colour{24, 30, 40, 170}, radius - width);
+	} else {
+		/* The frame has a shade, as the letters have one. */
+		const int shift = std::max(1, ScaleGUITrad(1));
+		DrawRoundedFrame(r.Translate(shift, shift), Colour{0, 0, 0, 110}, width, radius);
+	}
+	DrawRoundedFrame(r, frame, width, radius);
+
+	AutoRestoreBackup light_ground(_light_ground, false);
+	const Rect text = r.Shrink(width, 0, width, 0);
+	int top = CentreBounds(r.top, r.bottom + 1, GetCharacterHeight(fs));
+	if (small && !glass) {
+		/* Small letters have no shade of their own. */
+		const int shade = WidgetDimensions::scaled.fullbevel.top;
+		DrawString(text.left + shade, text.right + shade, top, name, ExtendedTextColour{TextColour::Black, ExtendedTextColourFlag::Forced}, AlignmentH::Centre, false, fs);
+		top -= shade;
+	}
+	DrawString(text.left, text.right, top, name, TextColour::White, AlignmentH::Centre, false, fs);
+}
+
 static void ViewportDrawStrings(ViewportDrawerDynamic *vdd, ZoomLevel zoom, const StringSpriteToDrawVector *sstdv)
 {
 	for (const StringSpriteToDraw &ss : *sstdv) {
@@ -6393,7 +6450,7 @@ HandleViewportClickedResult HandleViewportClicked(const Viewport *vp, int x, int
 
 	if (vp->zoom >= ZoomLevel::DrawMap) return HVCR_SCROLL_ONLY;
 
-	if (CheckClickOnViewportSign(vp, x, y)) return HVCR_DENY;
+	if (CheckClickOnViewportSign(vp, x, y) || ClickExternalCityName(vp, {x, y})) return HVCR_DENY;
 	if (v == nullptr && ClickExternalFlightBeacon(vp, {x, y})) return HVCR_DENY;
 	bool result = CheckClickOnLandscape(vp, x, y);
 

@@ -197,6 +197,9 @@ bool IsViewportMouseHoverActive();
 
 void UpdateRouteStepSpriteSize();
 
+Dimension GetFramedNameSize(std::string_view name, ZoomLevel zoom);
+void DrawFramedName(const Rect &r, Colour frame, std::string_view name, ZoomLevel zoom, bool glass);
+
 /** A label box drawn by SetViewportClientRoute() above a stop. */
 struct ViewportRouteLabel {
 	StationID station = StationID::Invalid();

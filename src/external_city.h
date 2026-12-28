@@ -115,6 +115,7 @@ TileIndex GetExternalFlightGateway(const ExternalBoundary &region);
 struct Viewport;
 void DrawExternalFlightBeacons();
 bool ClickExternalFlightBeacon(const Viewport *viewport, Point point);
+bool ClickExternalCityName(const Viewport *viewport, Point point);
 struct Vehicle;
 void ServiceExternalCityVehicle(Vehicle *train, bool arrival);
 bool ExternalCityVehicleNeedsFullLoad(const Vehicle *train);

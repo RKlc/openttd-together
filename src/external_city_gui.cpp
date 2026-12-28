@@ -464,7 +464,7 @@ static void AddExternalCityLabelMark(const Viewport *vp, const Rect &rect)
 }
 static std::optional<ExternalCityLabel> GetExternalCityLabel(const Viewport *vp, const ExternalBoundary *region)
 {
- if (IsInvisibilitySet(TransparencyOption::Signs)) return std::nullopt;
+ if (IsInvisibilitySet(TransparencyOption::Signs) || !_display_opt.Test(DisplayOption::ShowTownNames)) return std::nullopt;
  auto *window = dynamic_cast<ExternalCityWindow *>(FindWindowById(WindowClass::ExternalCity, 0));
  const bool detailed = window != nullptr && window->show_boundaries;
  const int view_left = UnScaleByZoom(vp->virtual_left, vp->zoom);
@@ -494,20 +494,45 @@ static std::optional<ExternalCityLabel> GetExternalCityLabel(const Viewport *vp,
   const Point middle=project(region->edge,(visible_first+visible_last)/2);
   if (middle.y<view_top-30||middle.y>view_bottom+30) return std::nullopt;
   const std::string text=selected?GetString(STR_EXTERNAL_BOUNDARY_LABEL,region->first,region->last,city->name):std::string(city->name);
-  const Dimension size=GetStringBoundingBox(text,FontSize::Small);
-  const int width=std::min<int>(size.width+10,std::max(1,vp->width-8));
-  const int x=std::clamp(middle.x-width/2,view_left+3,std::max(view_left+3,view_right-width-3));
-  int label_y = middle.y - 18;
+  const Dimension size=GetFramedNameSize(text,vp->zoom);
+  const int width=std::min<int>(size.width,std::max(1,vp->width-8));
+  int label_x = middle.x;
+  int label_y = middle.y + 3 - int(size.height);
   if (GetExternalFlightGateway(*region) != INVALID_TILE && !IsInvisibilitySet(TransparencyOption::Structures)) {
    const auto beacon = FlightBeaconPosition(*region);
    Point top = RemapCoords(beacon.x, beacon.y, beacon.z);
    top.y += GetSprite(SPR_AIRPORT_RADAR_1, SpriteType::Normal, LowZoomMask(vp->zoom))->y_offs;
    const int beacon_x = UnScaleByZoom(top.x, vp->zoom);
-   if (beacon_x >= x - 20 && beacon_x <= x + width + 20) label_y = std::min(label_y, UnScaleByZoom(top.y, vp->zoom) - int(size.height) - 7);
+   /* The name stands above the radar, as that of a town stands above its middle. It leaves this place only where a part of the section is out of sight. */
+   const int tile_width = UnScaleByZoom(TILE_PIXELS * ZOOM_BASE, vp->zoom) + 1;
+   const int away = middle.x - beacon_x;
+   label_x = beacon_x + (away > tile_width ? away - tile_width : away < -tile_width ? away + tile_width : 0);
+   if (std::abs(label_x - beacon_x) < width / 2 + tile_width) label_y = std::min(label_y, UnScaleByZoom(top.y, vp->zoom) - int(size.height) - 2);
   }
-  const int y=std::clamp(label_y,view_top+3,std::max(view_top+3,view_bottom-int(size.height)-7));
-  return ExternalCityLabel{{x-1,y-1,x+width,y+int(size.height)+4},text,selected,PC_BLACK};
+  const int x=std::clamp(label_x-width/2,view_left+3,std::max(view_left+3,view_right-width-3));
+  const int y=std::clamp(label_y,view_top+3,std::max(view_top+3,view_bottom-int(size.height)-3));
+  return ExternalCityLabel{{x,y,x+width-1,y+int(size.height)-1},text,selected,PC_BLACK};
 }
+/**
+ * Open the window of a city outside the map if its name has been clicked, as that of a town opens.
+ * @param vp The viewport.
+ * @param point The place of the click on the screen.
+ * @return Whether there is a name.
+ */
+bool ClickExternalCityName(const Viewport *vp, Point point)
+{
+ if (!external_city_names_visible || !_settings_game.vehicle.external_connections) return false;
+ point.x += UnScaleByZoom(vp->virtual_left, vp->zoom) - vp->left;
+ point.y += UnScaleByZoom(vp->virtual_top, vp->zoom) - vp->top;
+ for (const auto *region : ExternalBoundary::Iterate()) {
+  const auto label = GetExternalCityLabel(vp, region);
+  if (!label || !label->rect.Contains(point)) continue;
+  ShowExternalCityEconomyWindow(region->city);
+  return true;
+ }
+ return false;
+}
+
 std::string GetExternalConnectionCityName(TileIndex tile, DiagDirection inward)
 {
  uint coordinate;
@@ -646,15 +671,7 @@ void DrawExternalCityBoundaries(const Viewport *vp, DrawPixelInfo *dpi)
 		placed.push_back(label.rect);
 	}
 	for (const auto &label : labels) {
-		const int x = label.rect.left + 1, y = label.rect.top + 1;
-		const int width = label.rect.right - x;
-		const auto &text = label.text;
-		const Dimension size = GetStringBoundingBox(text, FontSize::Small);
-		if (!IsTransparencySet(TransparencyOption::Signs)) {
-			GfxFillRect(blitter,dpi,x-1,y-1,x+width,y+size.height+4,label.selected?PC_WHITE:label.colour);
-			GfxFillRect(blitter,dpi,x,y,x+width-1,y+size.height+3,PC_BLACK);
-		}
-		DrawString(x+4,x+width-4,y+2,text,TextColour::White,AlignmentH::Centre,false,FontSize::Small);
+		DrawFramedName(label.rect, _cur_palette.palette[(label.selected ? PC_WHITE : label.colour).p], label.text, vp->zoom, !IsTransparencySet(TransparencyOption::Signs));
 		AddExternalCityLabelMark(vp, label.rect);
 	}
 	if (window!=nullptr && window->placing&&window->first.has_value()) {
