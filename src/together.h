@@ -22,6 +22,12 @@ static constexpr std::string_view TOGETHER_NAME = "OpenTTD Together 5.7";
 static constexpr std::string_view TOGETHER_TAG = "together-5.7";
 
 /**
+ * Which program of this version this is. The package of a version can be made anew with a repair in it, under the same name and number.
+ * Only the very same program may join a network game, so the second one tells other programs that it is another.
+ */
+static constexpr uint TOGETHER_PROGRAM = 2;
+
+/**
  * The name of this program: name and version of the edition, and for every other build than the package's own also its revision.
  * @return The name.
  */

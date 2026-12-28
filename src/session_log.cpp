@@ -12,7 +12,7 @@
 #include "core/format.hpp"
 #include "fileio_func.h"
 #include "fileio_type.h"
-#include "rev.h"
+#include "network/core/network_game_info.h"
 #include "string_func.h"
 #include "thread.h"
 #include "together.h"
@@ -116,7 +116,7 @@ void StartSessionLog()
 		_session_log = FileHandle::Open(_personal_dir + (second ? "session-second.log" : "session.log"), "wb");
 		_session_log_size = 0;
 	}
-	SessionLog(fmt::format("{} ({}) begins", TOGETHER_NAME, _openttd_revision));
+	SessionLog(fmt::format("{} ({}) begins", TOGETHER_NAME, GetNetworkRevisionString()));
 }
 
 /** Say in the log that the program ends the way it should. A log without this line belongs to a session that did not. */

@@ -19,6 +19,7 @@
 #include "../../settings_type.h"
 #include "../../string_func.h"
 #include "../../rev.h"
+#include "../../together.h"
 #include "../../core/format.hpp"
 #include "../network_func.h"
 #include "../network.h"
@@ -62,6 +63,7 @@ std::string_view GetNetworkRevisionString()
 		const bool local_source_changes = _openttd_revision_simulation_hash[0] != '\0';
 		if (_openttd_revision_tagged && !local_source_changes) {
 			/* Tagged; do not mangle further, though ensure it's not too long. */
+			if constexpr (TOGETHER_PROGRAM > 1) network_revision += fmt::format("-{}", TOGETHER_PROGRAM);
 			if (network_revision.size() >= NETWORK_REVISION_LENGTH) network_revision.resize(NETWORK_REVISION_LENGTH - 1);
 		} else {
 			/* Not tagged; add the githash suffix while ensuring the string does not become too long. */
