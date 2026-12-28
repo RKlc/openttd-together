@@ -228,7 +228,10 @@ CommandCost CmdClearOrderBackup(DoCommandFlags flags, TileIndex tile, ClientID u
 		/* If it's not for our chosen tile either, ignore it. */
 		if (t != INVALID_TILE && (t != ob->tile || ob->workshop != workshop)) continue;
 
-		if (from_gui) {
+		if (from_gui && IsCommandRunning()) {
+			/* Another command has closed the window, for example the end of the company. This one waits for it. */
+			EnqueueDoCommandP<Commands::ClearOrderBackup>(ob->tile, CmdPayload<Commands::ClearOrderBackup>::Make(static_cast<ClientID>(user)), (StringID)0);
+		} else if (from_gui) {
 			/* We need to circumvent the "prevention" from this command being executed
 			 * while the game is paused, so use the internal method. Nor do we want
 			 * this command to get its cost estimated when shift is pressed. */

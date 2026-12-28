@@ -191,6 +191,12 @@ inline DoCommandFlags CommandFlagsToDCFlags(CommandFlags cmd_flags)
 void ExecuteCommandQueue();
 void ClearCommandQueue();
 
+/**
+ * Whether a command is being carried out. A window that is closed or told of a change meanwhile cannot give an order of its own: that has to wait, see EnqueueDoCommandP().
+ * @return Whether one is.
+ */
+bool IsCommandRunning();
+
 template <Commands Tcmd>
 void EnqueueDoCommandP(TileIndex tile, const CmdPayload<Tcmd> &payload, StringID error_msg, CommandCallback callback = CommandCallback::None, CallbackParameter callback_param = 0, DoCommandIntlFlag intl_flags = DCIF_NONE)
 {

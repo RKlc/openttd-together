@@ -407,8 +407,10 @@ static void AppendCommandLogEntry(const CommandCost &res, TileIndex tile, Comman
 	cmd_log.count++;
 }
 
+void EnqueueDoCommandPImplementation(Commands cmd, TileIndex tile, const CommandPayloadBase &payload, StringID error_msg, CommandCallback callback, CallbackParameter callback_param, DoCommandIntlFlag intl_flags);
+
 /**
- * Toplevel network safe docommand function for the current company. Must not be called recursively.
+ * Toplevel network safe docommand function for the current company. Called while another command is carried out, it waits for the end of that one.
  * The callback is called when the command succeeded or failed.
  *
  * @param cmd The command-id to execute (a value of the CMD_* enums)
@@ -436,6 +438,12 @@ bool DoCommandPImplementation(Commands cmd, TileIndex tile, const CommandPayload
 	if ((intl_flags & DCIF_TYPE_CHECKED) == 0) {
 		if (!IsCorrectCommandPayloadType(cmd, orig_payload)) return false;
 		intl_flags |= DCIF_TYPE_CHECKED;
+	}
+
+	/* Whoever gives an order while another one is being carried out has to wait for its end, such as a window that is closed by that one and tidies up. */
+	if (IsCommandRunning() && !(intl_flags & DCIF_NETWORK_COMMAND)) {
+		EnqueueDoCommandPImplementation(cmd, tile, orig_payload, error_msg, callback, callback_param, intl_flags);
+		return true;
 	}
 
 	if (!(intl_flags & DCIF_NETWORK_COMMAND) && IsCommandRefusedByPlayback()) return false;
@@ -563,16 +571,23 @@ void ClearCommandQueue()
 	_command_queue.clear();
 }
 
+bool IsCommandRunning()
+{
+	return _docommand_recursive != 0;
+}
+
 void EnqueueDoCommandPImplementation(Commands cmd, TileIndex tile, const CommandPayloadBase &payload, StringID error_msg, CommandCallback callback, CallbackParameter callback_param, DoCommandIntlFlag intl_flags)
 {
 	/* Do not execute immediately if we are already in DoCommand context or there have already been multiple client commands sent this tick. */
-	if (_docommand_recursive == 0 || _network_client_commands_sent >= 2) {
-		DoCommandPImplementation(cmd, tile, payload, error_msg, callback, callback_param, intl_flags);
-	} else {
+	if (IsCommandRunning() || _network_client_commands_sent >= 2) {
 		CommandQueueItem &item = _command_queue.emplace_back();
 		item.cmd = DynCommandContainer(cmd, error_msg, tile, payload.Clone(), callback, callback_param);
-		item.company = _current_company;
-		item.intl_flags = intl_flags;
+		/* The running command can be one of another company, and nobody may give an order in its name. */
+		item.company = IsCommandRunning() ? _local_company : _current_company;
+		/* It is given by a window, so the player who holds Shift when its turn comes has not asked for its price. */
+		item.intl_flags = IsCommandRunning() ? intl_flags | DCIF_NO_ESTIMATE : intl_flags;
+	} else {
+		DoCommandPImplementation(cmd, tile, payload, error_msg, callback, callback_param, intl_flags);
 	}
 }
 

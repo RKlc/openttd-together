@@ -171,16 +171,26 @@ public:
 
 	void Close(int data = 0) override
 	{
-		if (this->virtual_train != nullptr) {
-			Command<Commands::DeleteVirtualTrain>::Post(this->virtual_train->index);
-			this->virtual_train = nullptr;
-		}
+		this->DiscardVirtualTrain();
 
 		/* more cleanup */
 		*this->create_window_open = false;
 		CloseWindowById(WindowClass::BuildVirtualTrain, this->window_number);
 		InvalidateWindowClassesData(WindowClass::TemplateReplacementGuiMain);
 		this->Window::Close();
+	}
+
+	/** Give up the train that was put together here. It can have gone already together with its company, and what is left of the pointer then says nothing. */
+	void DiscardVirtualTrain()
+	{
+		const Train *train = std::exchange(this->virtual_train, nullptr);
+		if (train == nullptr) return;
+		for (const Train *v : Train::Iterate()) {
+			if (v != train) continue;
+			/* Another command can have closed this window, for example that of a colleague who deletes the template. This one waits for it. */
+			if (v->IsVirtual() && v->owner == _local_company) EnqueueDoCommandP<Commands::DeleteVirtualTrain>({}, CmdPayload<Commands::DeleteVirtualTrain>::Make(v->index), (StringID)0);
+			return;
+		}
 	}
 
 	void SetVirtualTrain(Train *train)
@@ -208,6 +218,8 @@ public:
 
 	virtual void OnInvalidateData(int data = 0, bool gui_scope = true) override
 	{
+		if (!gui_scope) return; // The window hears of it once more, when it may close and give orders.
+
 		if (this->template_index != INVALID_TEMPLATE) {
 			if (TemplateVehicle::GetIfValid(this->template_index) == nullptr) {
 				this->Close();
@@ -215,7 +227,6 @@ public:
 			}
 		}
 
-		if (!gui_scope) return;
 		UpdateButtonState();
 	}
 
