@@ -10,6 +10,7 @@ Without a graphics card SDL shows the window of the game through a renderer that
 | `playback.sh`, `playback.md` | a recording that a player has sent: the same game played again without a screen, or in the window up to the moment in question; and how the recording itself is tried |
 | `net.py`, `series.sh`, `two.sh` | one world played over the network by several programs, each player giving random orders of every kind: do they stay in step? |
 | `track.sh` | a robot presses the buttons of trains at random on long lines without signals. Does track stay booked for nobody, does a train lack a part of its way, does one stand still for good? |
+| `depots.sh` | a player who does nothing but work in the train depots of a saved world, on the surface and below the ground: buys, drags, sells, turns, copies, refits, replaces. After every order every train of the world is looked at, and the clicked wagons must have gone where they were dropped, and nothing else may have moved. With `TRAINS=2` it also compares what the game keeps ready with a fresh count. The same player works over the network when `PX_DEPOTS` is set for `net.py` |
 | `recount.sh` | one world alone: after every order, the tracks and roads of every company are counted anew |
 | `fresh.sh`, `fresh.py` | which start values were forgotten: all new memory is filled with one byte |
 | `pair.sh`, `pair-game.sh`, `monkey.sh` | two Windows installations of the package under Wine: host, search, join, chat, build with mouse and keyboard for as long as wanted, leave, continue together, and play on |
