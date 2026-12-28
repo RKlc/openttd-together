@@ -2610,7 +2610,42 @@ TEST_CASE_METHOD(PasteTestFixture, "Blueprint - the test of a paste tells the pr
 	if (options.terraform_mode == BlueprintTerraformMode::None && seed == 0) CHECK(fit.misfits > 0);
 }
 
-TEST_CASE_METHOD(PasteTestFixture, "Blueprint - on empty flat land everything fits, and in the sea nothing but what belongs there", "[blueprint][paste-test]")
+TEST_CASE_METHOD(PasteTestFixture, "Blueprint - in the sea nothing is built but what belongs there", "[blueprint][paste-test]")
+{
+	const Blueprint bp = BuildOriginal();
+	const BlueprintPasteData data = PrepareBlueprintPaste(bp, BlueprintPasteOptions{}, INVALID_RAILTYPE);
+	const TileIndex target = TileXY(38, 8);
+	const TileArea area(target, bp.width, bp.height);
+	for (TileIndex tile : TileArea(TileXY(36, 6), bp.width + 4, bp.height + 4)) MakeSea(tile);
+
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	const CommandCost paid = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
+	CHECK((paid.Succeeded() ? paid.GetCost() : Money{0}) == fit.cost);
+	/* The sea would wash everything else away within seconds. */
+	for (TileIndex tile : area) {
+		const TileIndexDiffC offset{static_cast<int16_t>(TileX(tile) - TileX(target)), static_cast<int16_t>(TileY(tile) - TileY(target))};
+		CAPTURE(offset.x, offset.y, to_underlying(GetTileType(tile)));
+		CHECK((IsTileType(tile, TileType::Water) || IsBuoyTile(tile)));
+		CHECK(IsTileOnWater(tile));
+	}
+	CHECK(fit.misfits == bp.CountItems() - bp.canals.size() - bp.ship_depots.size() - bp.buoys.size()); // For a canal the water is there already.
+
+	/* Where the land is raised out of the sea for it, it stands. */
+	BlueprintPasteOptions raised;
+	raised.terraform_mode = BlueprintTerraformMode::Full;
+	raised.height_offset = 1;
+	const BlueprintPasteData above = PrepareBlueprintPaste(bp, raised, INVALID_RAILTYPE);
+	const BlueprintFit dry = TestBlueprintPaste(target, above);
+	CHECK(dry.misfits <= bp.ship_depots.size() + bp.buoys.size());
+	const CommandCost paid_dry = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, above);
+	CHECK(paid_dry.GetCost() == dry.cost);
+	Blueprint copy;
+	CopyAreaToBlueprint(area, copy);
+	CHECK(copy.rail_tracks.size() == bp.rail_tracks.size());
+	CHECK(copy.station_tiles.size() == bp.station_tiles.size());
+}
+
+TEST_CASE_METHOD(PasteTestFixture, "Blueprint - on empty flat land everything fits", "[blueprint][paste-test]")
 {
 	const Blueprint bp = BuildOriginal();
 	BlueprintPasteOptions options;

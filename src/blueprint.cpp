@@ -3002,6 +3002,8 @@ static bool BlueprintDoPart(BlueprintCommandState &state, DoCommandFlags flags, 
 template <Commands Tcmd, typename... Targs>
 static bool BlueprintDoCommand(BlueprintCommandState &state, DoCommandFlags flags, Targs... args)
 {
+	extern bool _sea_stays_for_blueprint;
+	AutoRestoreBackup sea_stays(_sea_stays_for_blueprint, GetCommandFlags<Tcmd>().Test(CommandFlag::NoWater));
 	return BlueprintDoPart(state, flags, [&](DoCommandFlags child_flags) { return Command<Tcmd>::Do(child_flags, args...); });
 }
 
