@@ -5274,7 +5274,8 @@ public:
 		}
 	}
 
-	virtual void OnPaint() override
+	/** Make both lists anew if they have to be. Also before a click counts: a slot or a vehicle can have gone since they were drawn. */
+	void UpdateLists()
 	{
 		this->BuildSlotList(this->owner);
 
@@ -5285,6 +5286,11 @@ public:
 
 		this->slot_sb->SetCount(static_cast<uint>(this->slots.size()));
 		this->vscroll->SetCount(static_cast<uint>(this->vehgroups.size()));
+	}
+
+	virtual void OnPaint() override
+	{
+		this->UpdateLists();
 
 		/* Disable the slot specific function when we select all vehicles */
 		this->SetWidgetsDisabledState(this->slot_sel.type != SlotItemType::Slot || _local_company != this->vli.company,
@@ -5362,6 +5368,8 @@ public:
 
 	virtual void OnClick(Point pt, WidgetID widget, int click_count) override
 	{
+		this->UpdateLists();
+
 		switch (widget) {
 			case WID_TRSL_SORT_BY_ORDER: // Flip sorting method ascending/descending
 				this->vehgroups.ToggleSortOrder();
@@ -5582,6 +5590,8 @@ public:
 
 	virtual void OnDragDrop(Point pt, WidgetID widget) override
 	{
+		this->UpdateLists();
+
 		if (this->vehicle_sel != VehicleID::Invalid()) OnDragDrop_Vehicle(pt, widget);
 		if (!this->slot_drag.IsNone()) OnDragDrop_Slot(pt, widget);
 

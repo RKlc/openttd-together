@@ -3002,11 +3002,14 @@ public:
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
+		/* A vehicle can have gone since the list was drawn. */
+		this->BuildVehicleList();
+		this->SortVehicleList();
+
 		switch (widget) {
 			case WID_VL_ORDER_VIEW: // Open the shared orders window
 				assert(this->vli.type == VehicleListType::VehicleSharedOrders);
-				assert(!this->vehicles.empty());
-				ShowOrdersWindow(this->vehicles[0]);
+				if (!this->vehicles.empty()) ShowOrdersWindow(this->vehicles[0]);
 				break;
 
 			case WID_VL_SORT_ORDER: // Flip sorting method ascending/descending

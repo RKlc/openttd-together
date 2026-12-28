@@ -568,6 +568,15 @@ private:
 		if (recalculate_totals) this->RecalculateInfoTotals();
 	}
 
+	/** Make both lists anew if they have to be. Also before a click counts: a group or a vehicle can have gone since they were drawn. */
+	void UpdateLists()
+	{
+		this->BuildGroupList(this->owner);
+		this->UpdateVehicleLists();
+		this->group_sb->SetCount(this->groups.size());
+		this->vscroll->SetCount(this->vehgroups.size());
+	}
+
 public:
 	VehicleGroupWindow(WindowDesc &desc, WindowNumber window_number, const VehicleListIdentifier &vli) : BaseVehicleListWindow(desc, vli)
 	{
@@ -726,10 +735,7 @@ public:
 
 		/* If we select the all vehicles, this->list will contain all vehicles of the owner
 		 * else this->list will contain all vehicles which belong to the selected group */
-		this->UpdateVehicleLists();
-
-		this->group_sb->SetCount(this->groups.size());
-		this->vscroll->SetCount(this->vehgroups.size());
+		this->UpdateLists();
 
 		/* The drop down menu is out, *but* it may not be used, retract it. */
 		if (!this->ShouldShowActionDropdownList() && this->IsWidgetLowered(WID_GL_MANAGE_VEHICLES_DROPDOWN)) {
@@ -873,6 +879,8 @@ public:
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
+		this->UpdateLists();
+
 		switch (widget) {
 			case WID_GL_SORT_BY_ORDER: // Flip sorting method ascending/descending
 				this->vehgroups.ToggleSortOrder();
@@ -1180,10 +1188,11 @@ public:
 			}
 
 			case WID_GL_CREATE_GROUP: { // make new group with auto generated vehicle specific name and add vehicle
-				const Vehicle *v = Vehicle::Get(vehicle_sel);
+				const Vehicle *v = Vehicle::GetIfValid(this->vehicle_sel);
 				this->vehicle_sel = VehicleID::Invalid();
 				this->group_over = GroupID::Invalid();
 				this->SetDirty();
+				if (v == nullptr) break;
 
 				std::string name = GenerateAutoNameForVehicleGroup(v);
 
@@ -1201,6 +1210,8 @@ public:
 
 	void OnDragDrop(Point pt, WidgetID widget) override
 	{
+		this->UpdateLists();
+
 		if (this->vehicle_sel != VehicleID::Invalid()) OnDragDrop_Vehicle(pt, widget);
 		if (this->group_sel != GroupID::Invalid()) OnDragDrop_Group(pt, widget);
 
