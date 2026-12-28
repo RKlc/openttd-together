@@ -99,7 +99,7 @@ struct RoadVehPathCache {
 	std::array<TileIndex, RV_PATH_CACHE_SEGMENTS> tile;
 	std::array<Trackdir, RV_PATH_CACHE_SEGMENTS> td;
 	/** Cut plane of each cached tile; INT16_MIN on the surface. */
-	std::array<int16_t, RV_PATH_CACHE_SEGMENTS> level;
+	std::array<int16_t, RV_PATH_CACHE_SEGMENTS> level = [] { std::array<int16_t, RV_PATH_CACHE_SEGMENTS> surface; surface.fill(INT16_MIN); return surface; }();
 	uint32_t layout_ctr = 0;
 	uint8_t start = 0;
 	uint8_t count = 0;

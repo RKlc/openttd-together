@@ -15,6 +15,7 @@
 #include "../scope.h"
 #include "../settings_type.h"
 #include "../signal_func.h"
+#include "../sl/extended_ver_sl.h"
 #include "../table/strings.h"
 #include "../train.h"
 #include "../tunnelbridge_cmd.h"
@@ -462,6 +463,24 @@ TEST_CASE_METHOD(PortalSignalFixture, "Track that a train has only planned can b
 	if (gone != 0) REQUIRE(remove(gone).Succeeded());
 	CHECK(_underground_reservations.ExtendAtSignal(train) == (gone == 0));
 	CHECK(_underground_reservations.Claims().at(train).end == (gone == 0 ? 4 : 1));
+}
+
+TEST_CASE_METHOD(PortalSignalFixture, "A plan that was dropped stays dropped in a saved world", "[underground-reservations]")
+{
+	const auto facing = TrackToTrackdir(TRACK_X);
+	const VehicleID train{42};
+	REQUIRE(_underground_reservations.Restore(train, {{TileXY(13, 10), facing, 0, 0}, {TileXY(14, 10), facing, 0, 0}}, 0, 1));
+	const auto versions = _sl_xv_feature_versions;
+	auto restore = scope_guard([&] { _sl_xv_feature_versions = versions; });
+	SlXvSetCurrentState();
+	CHECK(_sl_xv_feature_versions[XSLFI_UNDERGROUND_RAIL] < 24);
+	REQUIRE(_underground_reservations.DiscardUnreservedSuffix(train, 1));
+	REQUIRE(_underground_reservations.Claims().at(train).suffix_discarded);
+	SlXvSetCurrentState();
+	CHECK(_sl_xv_feature_versions[XSLFI_UNDERGROUND_RAIL] == 24);
+	_underground_reservations.ClearSuffixDiscarded(train);
+	SlXvSetCurrentState();
+	CHECK(_sl_xv_feature_versions[XSLFI_UNDERGROUND_RAIL] < 24);
 }
 
 TEST_CASE_METHOD(PortalSignalFixture, "Buried signal edits use the selected track and layer", "[buried-signals]")
