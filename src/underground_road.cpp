@@ -616,10 +616,7 @@ CommandCost CmdRemoveBuriedRoadDepot(DoCommandFlags flags, TileIndex tile, int16
 		return cost;
 	}
 
-	CloseBuriedDepotVehicleList(*d);
-	CloseAllWindowsById(WindowClass::DepartureBoard, BuriedDepotBoardNumber(d->index));
-	CloseWindowById(WindowClass::VehicleDepot, BuriedDepotWindowNumber(d->index));
-	CloseWindowById(WindowClass::BuildVehicle, BuriedDepotWindowNumber(d->index));
+	CloseWindowsOfBuriedDepot(*d);
 	delete d;
 	it->second.depot = UINT16_MAX;
 	it->second.depot_facing = DiagDirection::Invalid;
@@ -1626,10 +1623,7 @@ void ChangeOwnerOfBuriedRoads(Owner old_owner, Owner new_owner)
 				if (it->second.depot != UINT16_MAX) {
 					Depot *d = Depot::GetIfValid(DepotID{it->second.depot});
 					if (d != nullptr && d->IsBuried()) {
-						CloseBuriedDepotVehicleList(*d);
-						CloseAllWindowsById(WindowClass::DepartureBoard, BuriedDepotBoardNumber(d->index));
-						CloseWindowById(WindowClass::VehicleDepot, BuriedDepotWindowNumber(d->index));
-						CloseWindowById(WindowClass::BuildVehicle, BuriedDepotWindowNumber(d->index));
+						CloseWindowsOfBuriedDepot(*d);
 						delete d;
 					}
 				}

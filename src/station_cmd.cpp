@@ -1998,10 +1998,7 @@ static void DestroyBuriedDepotIdentity(DepotID id)
 {
 	Depot *d = Depot::GetIfValid(id);
 	if (d == nullptr || !d->IsBuried()) return;
-	CloseBuriedDepotVehicleList(*d);
-	CloseAllWindowsById(WindowClass::DepartureBoard, BuriedDepotBoardNumber(d->index));
-	CloseWindowById(WindowClass::VehicleDepot, BuriedDepotWindowNumber(d->index));
-	CloseWindowById(WindowClass::BuildVehicle, BuriedDepotWindowNumber(d->index));
+	CloseWindowsOfBuriedDepot(*d);
 	delete d;
 }
 
