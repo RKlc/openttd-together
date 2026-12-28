@@ -7077,6 +7077,7 @@ static inline void ShowMeasurementTooltips(EncodedString &&text, TooltipCloseCon
 
 static void HideMeasurementTooltips()
 {
+	if (IsTimedTooltipShown()) return; // A tool that has nothing to measure does not take away what was just said.
 	CloseWindowById(WindowClass::ToolTips, 0);
 }
 

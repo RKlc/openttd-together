@@ -14,6 +14,7 @@
 #include "rail_type.h"
 #include "dropdown_type.h"
 
+void ShowHeightOfMouthOpposite(TileIndex tile, bool road);
 struct Window *ShowBuildRailToolbar(RailType railtype);
 void ShowUndergroundView(bool activate = true, bool linked = false);
 bool ReleaseUndergroundView();

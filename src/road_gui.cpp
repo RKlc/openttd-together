@@ -1385,6 +1385,7 @@ void CcBuildRoadUndergroundPortal(const CommandCost &result, TileIndex tile, [[m
 	const int height = level == INT16_MIN ? int(GetTileZ(tile)) : int(level);
 	SetUndergroundRailView(true, std::clamp(height, -16, int(_settings_game.construction.map_height_limit)));
 	ShowUndergroundView(true);
+	ShowHeightOfMouthOpposite(tile, true);
 }
 
 /**

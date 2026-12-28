@@ -74,6 +74,7 @@
 #include <variant>
 
 #include "underground_rail.h"
+#include "underground_road.h"
 #include "buried_rail_depot.h"
 #include "safeguards.h"
 
@@ -664,6 +665,29 @@ static void EnterUndergroundViewAt(int level)
 	ShowUndergroundView(true);
 }
 
+/**
+ * If a new mouth faces another one from a different height, say so at the mouse: what is laid below the ground from one of them does not meet the other.
+ * @param tile The new mouth.
+ * @param road Whether it is one for a road.
+ */
+void ShowHeightOfMouthOpposite(TileIndex tile, bool road)
+{
+	const auto is_mouth = [road](TileIndex t) { return road ? _unfinished_road_portals.contains(t) : _unfinished_portals.contains(t); };
+	const DiagDirection uphill = GetInclinedSlopeDirection(GetTileSlope(tile));
+	if (uphill == DiagDirection::Invalid) return;
+	TileIndex other = tile;
+	for (uint i = 0; i <= _settings_game.construction.max_tunnel_length; i++) {
+		other = AddTileIndexDiffCWrap(other, TileIndexDiffCByDiagDir(uphill));
+		if (other == INVALID_TILE) return;
+		if (!is_mouth(other) || GetInclinedSlopeDirection(GetTileSlope(other)) != ReverseDiagDir(uphill)) continue;
+		const int levels = GetTileZ(other) - GetTileZ(tile);
+		if (levels == 0) return;
+		const StringID text = levels > 0 ? STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER : STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER;
+		GuiShowTooltips(GetMainWindow(), GetEncodedString(text, std::abs(levels) * TILE_HEIGHT_STEP), TooltipCloseCondition::Timed);
+		return;
+	}
+}
+
 /** Command callback for adding an underground portal. */
 void CcBuildUndergroundPortal(const CommandCost &result, TileIndex tile, [[maybe_unused]] uint8_t type, int16_t level)
 {
@@ -671,6 +695,7 @@ void CcBuildUndergroundPortal(const CommandCost &result, TileIndex tile, [[maybe
 	if (!_settings_client.gui.persistent_buildingtools) ResetObjectToPlace();
 	/* A surface portal continues at the elevation of its sloped tile. */
 	EnterUndergroundViewAt(level == INT16_MIN ? int(GetTileZ(tile)) : int(level));
+	ShowHeightOfMouthOpposite(tile, false);
 }
 
 /**

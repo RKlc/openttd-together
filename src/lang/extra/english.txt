@@ -3410,6 +3410,8 @@ STR_UNDERGROUND_CLEAR_MIXED :Select exposed ground and underground railway separ
 STR_UNDERGROUND_MIXED_ROAD :Lay surface and buried road separately, with a portal at the transition.
 STR_UNDERGROUND_MIXED_TRACK :Lay surface and buried track separately, with a portal at the transition.
 STR_UNDERGROUND_BRIDGE_HEIGHT :Place both ends of the bridge on exposed ground at or below the selected level.
+STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}The mouth opposite lies {HEIGHT} higher. Track or road below the ground reaches it only over a slope.
+STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}The mouth opposite lies {HEIGHT} lower. Track or road below the ground reaches it only over a slope.
 STR_UNDERGROUND_GRADE_PREVIEW :{BLACK}Underground slope: {NUM} m -> {NUM} m
 STR_UNDERGROUND_MODE :Underground construction
 STR_UNDERGROUND_TRACK_TYPE :Track type
