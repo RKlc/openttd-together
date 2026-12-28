@@ -51,6 +51,7 @@
 #include "economy_func.h"
 #include "maintenance_func.h"
 #include "tile_cmd.h"
+#include "map_trial.h"
 #include "road_layout_func.h"
 #include "debug.h"
 
@@ -928,6 +929,21 @@ static CommandCost RemoveRoad(TileIndex tile, DoCommandFlags flags, RoadBits pie
 }
 
 
+static CommandCost CheckRoadSlope(Slope tileh, RoadBits *pieces, RoadBits existing, RoadBits other);
+
+/**
+ * Get what it costs that a road of its own kind stands on this slope, next to the one that is there already.
+ * @param tileh The slope of the tile.
+ * @param axis Along which axis the road runs.
+ * @return The cost of the foundation, if it needs one.
+ */
+Money GetSecondRoadSlopeCost(Slope tileh, Axis axis)
+{
+	RoadBits pieces = AxisToRoadBits(axis);
+	const CommandCost ret = CheckRoadSlope(tileh, &pieces, ROAD_NONE, ROAD_NONE);
+	return ret.Succeeded() ? ret.GetCost() : Money{0};
+}
+
 /**
  * Calculate the costs for roads on slopes
  *  Aside modify the RoadBits to fit on the slopes
@@ -1213,6 +1229,11 @@ CommandCost CmdBuildRoad(DoCommandFlags flags, TileIndex tile, RoadBits pieces, 
 				}
 				MarkTileDirtyByTile(tile);
 				RecordBlueprintUndoRoad(tile, GetCrossingRoadBits(tile), rt);
+			} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+				trial->Later([=](MapTrial &trial) {
+					trial.Keep(tile);
+					MakeRoadCrossing(tile, company, company, GetTileOwner(tile), roaddir, GetRailType(tile), rtt == RoadTramType::Road ? rt : INVALID_ROADTYPE, (rtt == RoadTramType::Tram) ? rt : INVALID_ROADTYPE, town_id);
+				});
 			}
 			return CommandCost(ExpensesType::Construction, 2 * RoadBuildCost(rt));
 		}
@@ -1433,6 +1454,19 @@ CommandCost CmdBuildRoad(DoCommandFlags flags, TileIndex tile, RoadBits pieces, 
 						UpdateRoadCachedOneWayStatesAroundTile(other_end);
 					}
 					DirtyAllCompanyInfrastructureWindows();
+				} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+					trial->Later([=](MapTrial &trial) {
+						trial.Keep(tile);
+						trial.Keep(other_end);
+						SetRoadType(tile, rtt, rt);
+						if (existing.None()) SetRoadOwner(tile, rtt, company);
+						SetCustomBridgeHeadRoadBits(tile, rtt, existing | pieces);
+						if (other_end_added_pieces.Any() || existing.Any(entrance_piece)) SetRoadType(other_end, rtt, rt);
+						if (other_end_added_pieces.Any()) {
+							if (other_end_existing.None()) SetRoadOwner(other_end, rtt, company);
+							SetCustomBridgeHeadRoadBits(other_end, rtt, other_end_existing | other_end_added_pieces);
+						}
+					});
 				}
 
 				return cost;
@@ -1586,6 +1620,19 @@ do_clear:;
 
 		MarkTileDirtyByTile(tile);
 		RecordBlueprintUndoRoad(tile, GetAnyRoadBits(tile, rtt) & ~undo_bits_before, rt);
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+		trial->Later([=](MapTrial &trial) {
+			if (IsTileType(tile, TileType::Road)) {
+				const bool crossing = IsLevelCrossing(tile);
+				trial.Keep(tile);
+				SetRoadType(tile, rtt, rt);
+				if (existing.None() || crossing) SetRoadOwner(tile, rtt, company);
+				if (!crossing) SetRoadBits(tile, existing | pieces, rtt);
+			} else if (need_to_clear) {
+				trial.Keep(tile);
+				MakeRoadNormal(tile, pieces, (rtt == RoadTramType::Road) ? rt : INVALID_ROADTYPE, (rtt == RoadTramType::Tram) ? rt : INVALID_ROADTYPE, town_id, company, company);
+			}
+		});
 	}
 	return cost;
 }

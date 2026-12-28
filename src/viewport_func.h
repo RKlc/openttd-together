@@ -111,6 +111,8 @@ enum HandleViewportClickedResult {
 bool HandleViewportDoubleClicked(Window *w, int x, int y);
 HandleViewportClickedResult HandleViewportClicked(const Viewport *vp, int x, int y, bool double_click);
 void SetRedErrorSquare(TileIndex tile);
+void RedrawSelection();
+TileIndex GetSelectionOrigin();
 void SetTileSelectSize(int w, int h);
 void SetTileSelectBigSize(int ox, int oy, int sx, int sy);
 

@@ -51,6 +51,7 @@
 #include "object_map.h"
 #include "newgrf_object.h"
 #include "tile_cmd.h"
+#include "map_trial.h"
 #include "tile_track_func.h"
 #include "script/api/script_event_types.hpp"
 
@@ -627,6 +628,11 @@ CommandCost CmdBuildCanal(DoCommandFlags flags, TileIndex tile, TileIndex start_
 			MarkTileDirtyByTile(current_tile);
 			MarkCanalsAndRiversAroundDirty(current_tile);
 			CheckForDockingTile(current_tile);
+		} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && wc == WaterClass::Canal) {
+			trial->Later([current_tile, owner = Owner{_current_company}](MapTrial &trial) {
+				trial.Keep(current_tile);
+				MakeCanal(current_tile, owner, 0);
+			});
 		}
 
 		cost.AddCost(_price[Price::BuildCanal]);

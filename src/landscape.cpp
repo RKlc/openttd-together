@@ -37,6 +37,7 @@
 #include "sl/saveload_func.h"
 #include "framerate_type.h"
 #include "tile_cmd.h"
+#include "map_trial.h"
 #include "town.h"
 #include "terraform_cmd.h"
 #include "scope_info.h"
@@ -657,6 +658,12 @@ CommandCost CmdLandscapeClear(DoCommandFlags flags, TileIndex tile)
 	if (flags.Test(DoCommandFlag::Execute)) {
 		if (c != nullptr) c->clear_limit -= 1 << 16;
 		if (do_clear) ForceClearWaterTile(tile);
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && cost.Succeeded()) {
+		trial->Later([tile, c, do_clear](MapTrial &trial) {
+			if (c != nullptr) c->clear_limit -= 1 << 16;
+			trial.ClearTile(tile);
+			if (do_clear) trial.ClearTile(tile); // Now the water that it stood on.
+		});
 	}
 	return cost;
 }

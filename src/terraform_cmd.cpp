@@ -25,6 +25,7 @@
 #include "tracerestrict.h"
 #include "roadveh.h"
 #include "tile_cmd.h"
+#include "map_trial.h"
 #include "core/backup_type.hpp"
 
 #include "table/strings.h"
@@ -329,6 +330,14 @@ CommandCost CmdTerraformLand(DoCommandFlags flags, TileIndex tile, Slope slope, 
 		}
 
 		if (c != nullptr) c->terraform_limit -= (uint32_t)ts.tile_to_new_height.size() << 16;
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+		trial->Later([heights = std::move(ts.tile_to_new_height), c](MapTrial &trial) {
+			for (const auto &[t, height] : heights) {
+				trial.Keep(t);
+				SetTileHeight(t, height);
+			}
+			if (c != nullptr) c->terraform_limit -= static_cast<uint32_t>(heights.size()) << 16;
+		});
 	}
 	return total_cost;
 }

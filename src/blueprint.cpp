@@ -23,6 +23,7 @@
 #include "core/math_func.hpp"
 #include "direction_func.h"
 #include "landscape_cmd.h"
+#include "map_trial.h"
 #include "newgrf_airport.h"
 #include "newgrf.h"
 #include "newgrf_airporttiles.h"
@@ -54,6 +55,7 @@
 #include "tracerestrict.h"
 #include "vehicle_func.h"
 #include "tunnel_map.h"
+#include "tunnelbridge.h"
 #include "tunnelbridge_cmd.h"
 #include "tunnelbridge_map.h"
 #include "underground_rail.h"
@@ -2588,20 +2590,17 @@ static void TrimBlueprintUndoRecord(BlueprintUndoRecord &record)
  * being stranded: undoing only the rail of a mixed action must not throw the
  * road away with it.
  *
- * Matched on the origin rather than simply taking the newest entry, because an
- * action performed between posting an undo and that undo coming back would
- * otherwise be the one consumed.
- *
- * @param origin Origin of the record that was undone.
+ * @param record The record that was undone, or a copy of it. It need not be the newest: something can have been built while the undo was on its way,
+ *               and any step can be chosen from the history.
  * @param filters Kinds the undo was allowed to remove.
  */
-void ConsumeBlueprintUndoRecord(TileIndex origin, const BlueprintUndoFilters &filters)
+void ConsumeBlueprintUndoRecord(const BlueprintUndoRecord &record, const BlueprintUndoFilters &filters)
 {
 	if (_local_company.base() >= MAX_COMPANIES) return;
 
 	std::vector<BlueprintUndoRecord> &stack = _blueprint_undo_stacks[_local_company.base()];
 	for (auto it = stack.rbegin(); it != stack.rend(); ++it) {
-		if (it->origin != origin) continue;
+		if (!it->IsSameStep(record)) continue;
 
 		auto forward = std::next(it).base();
 
@@ -2635,7 +2634,49 @@ struct BlueprintCommandState {
 	bool any_success = false;                 ///< Whether any part could be handled.
 	bool tried = false;                       ///< Whether there was any part to handle.
 	CommandCost first_error;                  ///< Why the first of the parts that could not be handled could not.
+	StringID last_error = STR_NULL;           ///< Why the last part could not be handled, or #STR_NULL.
+	MapTrial *trial = nullptr;                ///< In a test: lets a part find what the parts before it would have built.
+	BlueprintFit *fit = nullptr;              ///< In a test for the player who aims: what cannot be built, and where.
+
+	/** Is what the last part was to build there now, or was it there before? */
+	bool IsLastThere() const { return this->last_error == STR_NULL || this->last_error == STR_ERROR_ALREADY_BUILT; }
+
+	/** Take down the last part of the blueprint, if it cannot be built. */
+	void NoteLast(TileIndexDiffC offset, uint w = 1, uint h = 1)
+	{
+		if (this->fit == nullptr || this->IsLastThere()) return;
+		for (uint y = 0; y < h; ++y) {
+			for (uint x = 0; x < w; ++x) this->fit->AddMisfit({static_cast<int16_t>(offset.x + x), static_cast<int16_t>(offset.y + y)});
+		}
+	}
+
+	/** Mark one more tile of the last part, if it cannot be built. */
+	void MarkLast(TileIndexDiffC offset)
+	{
+		if (this->fit != nullptr && !this->IsLastThere()) this->fit->AddMisfit(offset, 0);
+	}
+
+	/** Something cannot be built, and no command needs to be asked: it lies outside of the map, or what it needs is missing. */
+	void NoteMisfit(TileIndexDiffC offset, uint pieces = 1, uint w = 1, uint h = 1)
+	{
+		if (this->fit == nullptr) return;
+		for (uint y = 0; y < h; ++y) {
+			for (uint x = 0; x < w; ++x) this->fit->AddMisfit({static_cast<int16_t>(offset.x + x), static_cast<int16_t>(offset.y + y)}, x == 0 && y == 0 ? pieces : 0);
+		}
+	}
 };
+
+/**
+ * Count something that cannot be built.
+ * @param offset One of the tiles where it would be.
+ * @param pieces How many pieces of the blueprint this is.
+ */
+void BlueprintFit::AddMisfit(TileIndexDiffC offset, uint pieces)
+{
+	this->misfits += pieces;
+	const size_t index = static_cast<size_t>(offset.y) * this->width + offset.x;
+	if (offset.x >= 0 && offset.y >= 0 && offset.x < this->width && index < this->blocked.size()) this->blocked[index] = true;
+}
 
 /** Get the #CommandCost from a command result that may carry additional return values. */
 template <typename T>
@@ -2658,22 +2699,27 @@ template <typename Build>
 static bool BlueprintDoPart(BlueprintCommandState &state, DoCommandFlags flags, Build build)
 {
 	state.tried = true;
+	state.last_error = STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY;
 	if (state.out_of_money) return false;
 	const auto failed = [&state](const CommandCost &why) {
 		if (state.first_error.Succeeded()) state.first_error = why;
+		state.last_error = why.GetErrorMessage();
 		return false;
 	};
 
 	/* Each part is an order of its own. An object that the test of another part has only pretended to clear is still there: a track would
 	 * be laid into it, and disappear uncounted when yet another part clears the object. */
-	if (flags.Test(DoCommandFlag::Execute)) _cleared_object_areas.clear();
+	if (flags.Test(DoCommandFlag::Execute) || state.trial != nullptr) _cleared_object_areas.clear();
+	if (state.trial != nullptr) state.trial->StartPart();
 	auto test_result = build(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute));
 	const CommandCost &test_cost = BlueprintCmdCost(test_result);
 	if (test_cost.Failed()) return failed(test_cost);
 
 	if (!flags.Test(DoCommandFlag::Execute)) {
+		if (state.trial != nullptr) state.trial->FinishPart();
 		state.total.AddCost(test_cost.GetCost());
 		state.any_success = true;
+		state.last_error = STR_NULL;
 		return true;
 	}
 
@@ -2690,6 +2736,7 @@ static bool BlueprintDoPart(BlueprintCommandState &state, DoCommandFlags flags, 
 	state.money -= cost.GetCost();
 	state.total.AddCost(cost.GetCost());
 	state.any_success = true;
+	state.last_error = STR_NULL;
 	return true;
 }
 
@@ -2848,6 +2895,7 @@ static void PasteBlueprintBuriedStations(BlueprintCommandState &state, DoCommand
 		const auto &part = parts[i];
 		const auto it = station_ids.find(part.original);
 		const StationID built = PasteBlueprintBuriedStationPart(state, flags, level, part, it == station_ids.end() ? NEW_STATION : it->second);
+		state.NoteLast(TileIndexToTileIndexDiffC(part.area.tile, origin), part.area.w, part.area.h);
 		if (built != NEW_STATION && has_source(part.original)) station_ids.try_emplace(part.original, built);
 	}
 }
@@ -2878,13 +2926,19 @@ static void PasteBlueprintBridgeStations(BlueprintCommandState &state, DoCommand
 	std::map<int, Blueprint> rail_by_height;
 	for (const auto &st : bp.bridge_stations) {
 		const TileIndex tile = GetBlueprintDeckTile(origin, st, _current_company);
-		if (tile == INVALID_TILE) continue;
+		if (tile == INVALID_TILE) {
+			state.NoteMisfit(st.offset);
+			continue;
+		}
 		const TileIndex ramp = GetNorthernBridgeEnd(tile);
 		const auto &bridge = *GetBlueprintSupportingBridge(spans, st);
 		const bool rail = st.type == StationType::Rail;
 		if (rail ? GetRailType(ramp) != bridge.railtype :
 				(bridge.roadtype != INVALID_ROADTYPE && GetRoadTypeRoad(ramp) != bridge.roadtype) ||
-				(bridge.tramtype != INVALID_ROADTYPE && GetRoadTypeTram(ramp) != bridge.tramtype)) continue;
+				(bridge.tramtype != INVALID_ROADTYPE && GetRoadTypeTram(ramp) != bridge.tramtype)) {
+			state.NoteMisfit(st.offset);
+			continue;
+		}
 
 		if (const Station *existing = GetBlueprintDeckStation(tile, ramp, st.type); existing != nullptr) {
 			/* Reuse a matching platform, but do not overwrite or record it for undo. */
@@ -2894,7 +2948,10 @@ static void PasteBlueprintBridgeStations(BlueprintCommandState &state, DoCommand
 			}
 			continue;
 		}
-		if (rail ? GetBridgeWaypoint(tile) != nullptr : GetBridgeRoadStop(tile).rs != nullptr) continue;
+		if (rail ? GetBridgeWaypoint(tile) != nullptr : GetBridgeRoadStop(tile).rs != nullptr) {
+			state.NoteMisfit(st.offset);
+			continue;
+		}
 		pending.emplace(tile, &st);
 		if (rail) {
 			/* Group parallel platforms only at the same deck height. The bridge
@@ -2954,6 +3011,7 @@ static void PasteBlueprintBridgeStations(BlueprintCommandState &state, DoCommand
 				built = BlueprintDoCommand<Commands::BridgeRoadStop>(state, flags, tile, length, false, type, join, true,
 						spec == nullptr ? ROADSTOP_CLASS_DFLT : spec->class_index, spec == nullptr ? uint16_t{0} : spec->index);
 			}
+			state.NoteLast(TileIndexToTileIndexDiffC(tile, origin), part.area.w, part.area.h);
 			if (!built || !flags.Test(DoCommandFlag::Execute)) continue;
 			const Station *station = GetBlueprintDeckStation(tile, GetNorthernBridgeEnd(tile), part.type);
 			if (station == nullptr) continue;
@@ -3003,14 +3061,6 @@ static std::set<uint16_t> GetBlueprintTunnels(const Blueprint &bp)
 struct BlueprintTunnelTarget {
 	RoadTunnelPlan plan;
 	int shift = 0; ///< How much higher it lies than in the copy.
-
-	/** Lift the whole tunnel. */
-	void Lift(int by)
-	{
-		this->shift += by;
-		for (auto &mouth : this->plan.mouths) mouth.level += by;
-		for (auto &piece : this->plan.pieces) piece.level += by;
-	}
 };
 
 /** Put one tunnel of a blueprint to its place. Its first mouth decides at which height it lies. */
@@ -3049,39 +3099,15 @@ static CommandCost PlaceBlueprintTunnel(TileIndex origin, const BlueprintPasteDa
  * @param origin Northern tile of the target area.
  * @param data What is pasted.
  * @param tunnel Which of its tunnels.
- * @param land_follows The land still gets its shape, so the price is worked out without looking at it.
  * @param[out] target The tunnel at its place.
  * @param[out] trial Holds what would be built.
  */
-static CommandCost TestBlueprintTunnel(DoCommandFlags flags, TileIndex origin, const BlueprintPasteData &data, uint16_t tunnel, bool land_follows,
+static CommandCost TestBlueprintTunnel(DoCommandFlags flags, TileIndex origin, const BlueprintPasteData &data, uint16_t tunnel,
 		BlueprintTunnelTarget &target, RoadTunnelTrial &trial)
 {
 	target = {};
 	if (auto ret = PlaceBlueprintTunnel(origin, data, tunnel, target); ret.Failed()) return ret;
-	auto ret = BuildRoadTunnel(flags, target.plan, &trial);
-	if (ret.Succeeded()) return ret;
-	trial.Withdraw();
-	if (!land_follows || data.blueprint.corner_heights.empty()) return ret;
-	const StringID reason = ret.GetErrorMessage();
-	if (reason != STR_ERROR_UNDERGROUND_PORTALS && reason != STR_ERROR_LAND_SLOPED_IN_WRONG_DIRECTION &&
-			reason != STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS && reason != STR_ERROR_UNDERGROUND_COVER) return ret;
-
-	target.Lift(static_cast<int>(TileHeight(origin)) + data.height_offset - data.blueprint.corner_heights[0] - target.shift);
-	for (const auto &mouth : target.plan.mouths) trial.AddMouth(mouth);
-	for (const auto &piece : target.plan.pieces) trial.AddPiece(piece);
-	return CommandCost(ExpensesType::Construction, EstimateRoadTunnel(target.plan));
-}
-
-/** The tunnels of a blueprint that cannot be built here. */
-std::vector<uint16_t> GetUnbuildableBlueprintTunnels(TileIndex origin, const BlueprintPasteData &data)
-{
-	std::vector<uint16_t> result;
-	for (uint16_t tunnel : GetBlueprintTunnels(data.blueprint)) {
-		BlueprintTunnelTarget target;
-		RoadTunnelTrial trial;
-		if (TestBlueprintTunnel({}, origin, data, tunnel, data.terraform_mode != BlueprintTerraformMode::None, target, trial).Failed()) result.push_back(tunnel);
-	}
-	return result;
+	return BuildRoadTunnel(flags, target.plan, &trial);
 }
 
 /** The tunnels that a test of a paste has gone through. What comes after them is tested as if they were there. */
@@ -3093,6 +3119,65 @@ struct BlueprintTunnelTrials {
 		while (!this->trials.empty()) this->trials.pop_back();
 	}
 };
+
+/* A piece of a copy that is there already, of the same kind and in the same position, is left alone. For a track or a road the command itself says so. */
+
+static bool IsBlueprintStationThere(TileIndex start, const BlueprintStationRect &rect)
+{
+	if (rect.diagonal_track != INVALID_TRACK) return false; // The command itself says so.
+	const TileIndex end = TileAddWrap(start, rect.w - 1, rect.h - 1);
+	if (!IsValidTile(end)) return false;
+	for (TileIndex tile : TileArea(start, end)) {
+		if (!(rect.is_waypoint ? IsRailWaypointTile(tile) : IsRailStationTile(tile)) || !IsTileOwner(tile, _current_company) || IsDiagonalRailStationTile(tile)) return false;
+		if (GetRailStationAxis(tile) != rect.axis || GetRailType(tile) != rect.railtype || GetStationIndex(tile) != GetStationIndex(start)) return false;
+		const StationSpec *spec = GetStationSpec(tile);
+		if (rect.spec != (spec == nullptr ? BlueprintSpecRef{} : BlueprintSpecRef{spec->grf_prop.grfid, spec->grf_prop.local_id})) return false;
+	}
+	return true;
+}
+
+static bool IsBlueprintRoadStopThere(TileIndex tile, const BlueprintRoadStop &stop)
+{
+	if (!IsAnyRoadStopTile(tile) || !IsTileOwner(tile, _current_company) || GetStationType(tile) != stop.type || IsDriveThroughStopTile(tile) != stop.drive_through) return false;
+	if (stop.drive_through ? GetDriveThroughStopAxis(tile) != stop.axis : GetBayRoadStopDir(tile) != stop.dir) return false;
+	const RoadStopSpec *spec = GetRoadStopSpec(tile);
+	return GetRoadTypeRoad(tile) == stop.roadtype && GetRoadTypeTram(tile) == stop.tramtype &&
+			stop.spec == (spec == nullptr ? BlueprintSpecRef{} : BlueprintSpecRef{spec->grf_prop.grfid, spec->grf_prop.local_id});
+}
+
+static bool IsBlueprintAirportThere(TileIndex origin, TileIndex tile, const BlueprintAirport &airport)
+{
+	if (!airport.tiles.empty()) {
+		return std::ranges::all_of(airport.tiles, [&](const BlueprintAirportTile &apt) {
+			const TileIndex part = TileAddWrap(origin, apt.offset.x, apt.offset.y);
+			return IsValidTile(part) && IsAirportTile(part) && IsTileOwner(part, _current_company) && Tile(part).m5() == apt.m5;
+		});
+	}
+	if (!IsAirportTile(tile) || !IsTileOwner(tile, _current_company)) return false;
+	const Station *st = Station::GetByTile(tile);
+	return st->airport.tile == tile && st->airport.type == ResolveBlueprintAirportType(airport) && st->airport.layout == airport.layout;
+}
+
+/** Where the test of a paste puts down what fits, while #TestBlueprintPaste runs it. */
+static BlueprintFit *_blueprint_fit = nullptr;
+
+/**
+ * Find out what a paste would cost and what of it cannot be built.
+ * @param origin Northern tile of the target area.
+ * @param data What is pasted.
+ * @return What fits. Nothing on the map has changed.
+ */
+BlueprintFit TestBlueprintPaste(TileIndex origin, const BlueprintPasteData &data)
+{
+	BlueprintFit fit;
+	fit.width = data.blueprint.width;
+	fit.pieces = data.blueprint.CountItems();
+	fit.blocked.assign(static_cast<size_t>(data.blueprint.width) * data.blueprint.height, false);
+	AutoRestoreBackup backup(_blueprint_fit, &fit);
+	const CommandCost ret = Command<Commands::PasteBlueprint>::Do({}, origin, data);
+	if (!fit.tested) fit.error = ret.GetErrorMessage();
+	return fit;
+}
 
 /**
  * Paste a blueprint onto the map.
@@ -3176,7 +3261,15 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	}
 	std::vector<BlueprintStationRect> station_rects = GroupStationTiles(bp);
 
+	const bool execute = flags.Test(DoCommandFlag::Execute);
 	BlueprintCommandState state{GetAvailableMoneyForCommand()};
+	/* A test takes the parts one after another too. Each finds the land shaped and the parts before it built, so it can tell the price and what does not fit. */
+	std::optional<MapTrial> map_trial;
+	if (!execute) {
+		state.trial = &map_trial.emplace();
+		state.fit = _blueprint_fit;
+		if (state.fit != nullptr) state.fit->tested = true;
+	}
 	SetBlueprintUndoGroupLevel(data.underground_level);
 
 	/* Is the tile at this offset (still) on the map? */
@@ -3194,8 +3287,39 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	auto paste_road = [&](TileIndexDiffC offset, RoadBits bits, RoadType roadtype) {
 		return BlueprintDoCommand<CMD_BUILD_ROAD>(state, flags, target_tile(offset), bits, roadtype, DRD_NONE, TownID::Invalid(), BuildRoadFlags{});
 	};
+	/* Where a depot, a bridge or a tunnel stands, the command for a track takes that away and does nothing else. Then the track still has to be laid. */
+	auto paste_rail = [&](TileIndex tile, RailType railtype, Track track) {
+		for (uint attempt = 0; attempt < 2; ++attempt) {
+			if (!BlueprintDoCommand<CMD_BUILD_SINGLE_RAIL>(state, flags, tile, railtype, track, BuildRailTrackFlags{})) return false;
+			if (!IsTileType(tile, TileType::Clear)) break;
+		}
+		return true;
+	};
+	/* The test of a second type of road where the first one has just been tested. A stop or a tunnel is not there for it, but its price is known. */
+	auto paste_second_road = [&](TileIndexDiffC offset, Axis axis, RoadType roadtype, uint length) {
+		if (execute) {
+			RoadBits pieces = AxisToRoadBits(axis);
+			/* A bridge or a tunnel takes it at its outer side. For any other piece the command would tear it down again, to lay the piece on the ground. */
+			const TileIndex tile = target_tile(offset);
+			if (IsTunnelTile(tile) || (IsBridgeTile(tile) && !HasBridgeFlatRamp(GetTileSlope(tile), axis))) {
+				pieces = DiagDirToRoadBits(ReverseDiagDir(GetTunnelBridgeDirection(tile)));
+			}
+			return paste_road(offset, pieces, roadtype);
+		}
+		return BlueprintDoPart(state, flags, [&](DoCommandFlags) {
+			if (!ValParamRoadType(roadtype)) return CMD_ERROR;
+			/* A stop on a slope pays for the foundation once more. The ends of bridges and tunnels do not. */
+			const Money slope = length == 1 ? GetSecondRoadSlopeCost(GetTileSlope(target_tile(offset)), axis) : Money{0};
+			return CommandCost(ExpensesType::Construction, 2 * length * RoadBuildCost(roadtype) + slope);
+		});
+	};
 
-	if (data.terraform_mode != BlueprintTerraformMode::None) {
+	/* Tunnels that cannot be built here, whatever is done to the land. */
+	std::set<uint16_t> lost_tunnels;
+	std::set<const BlueprintTunnelBridge *> lost_native_tunnels;
+
+	auto shape_land = [&](BlueprintCommandState &state, DoCommandFlags flags) {
+		if (data.terraform_mode == BlueprintTerraformMode::None) return;
 		/* Determine which corners to terraform. */
 		std::vector<bool> terraform_corner(static_cast<size_t>(bp.width + 1) * (bp.height + 1), data.terraform_mode == BlueprintTerraformMode::Full);
 		if (data.terraform_mode == BlueprintTerraformMode::Minimal) {
@@ -3228,10 +3352,13 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			}
 			for (const BlueprintTunnelBridge &tb : bp.tunnel_bridges) {
 				/* Only the two end tiles matter; the span stays untouched. */
+				if (lost_native_tunnels.contains(&tb)) continue;
 				touch(tb.offset.x, tb.offset.y);
 				touch(tb.other_end.x, tb.other_end.y);
 			}
-			for (const BlueprintTunnelMouth &mouth : bp.tunnel_mouths) touch(mouth.offset.x, mouth.offset.y);
+			for (const BlueprintTunnelMouth &mouth : bp.tunnel_mouths) {
+				if (!lost_tunnels.contains(mouth.tunnel)) touch(mouth.offset.x, mouth.offset.y);
+			}
 			for (const BlueprintStationRect &rect : station_rects) {
 				for (uint dy = 0; dy < rect.h; dy++) {
 					for (uint dx = 0; dx < rect.w; dx++) touch(rect.offset.x + dx, rect.offset.y + dy);
@@ -3275,35 +3402,80 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			}
 			if (!changed) break;
 		}
+	};
+
+	/* The land is shaped under a tunnel only if the tunnel can be built then. A trial finds that out. When one is left out, the land around it can
+	 * turn out differently, so the others are tried again. */
+	const bool has_native_tunnel = std::ranges::any_of(bp.tunnel_bridges, [](const BlueprintTunnelBridge &tb) { return !tb.is_bridge; });
+	if (data.terraform_mode == BlueprintTerraformMode::Minimal && (!bp.tunnel_mouths.empty() || has_native_tunnel)) {
+		const DoCommandFlags test_flags = DoCommandFlags{flags}.Reset(DoCommandFlag::Execute);
+		size_t known;
+		do {
+			known = lost_tunnels.size() + lost_native_tunnels.size();
+			MapTrial trial;
+			BlueprintCommandState shaping{state.money};
+			shaping.trial = &trial;
+			shape_land(shaping, test_flags);
+			trial.StartPart();
+			for (uint16_t tunnel : GetBlueprintTunnels(bp)) {
+				if (lost_tunnels.contains(tunnel)) continue;
+				BlueprintTunnelTarget target;
+				RoadTunnelTrial tunnel_trial;
+				if (TestBlueprintTunnel(test_flags, origin, data, tunnel, target, tunnel_trial).Failed()) lost_tunnels.insert(tunnel);
+			}
+			for (const BlueprintTunnelBridge &tb : bp.tunnel_bridges) {
+				if (tb.is_bridge || lost_native_tunnels.contains(&tb)) continue;
+				const uint8_t type = tb.transport == TransportType::Rail ? tb.railtype : tb.roadtype != INVALID_ROADTYPE ? tb.roadtype : tb.tramtype;
+				if (!tile_valid(tb.offset) || !tile_valid(tb.other_end) ||
+						Command<CMD_BUILD_TUNNEL>::Do(test_flags, target_tile(tb.offset), tb.transport, type).Failed()) lost_native_tunnels.insert(&tb);
+			}
+		} while (lost_tunnels.size() + lost_native_tunnels.size() > known);
 	}
+	shape_land(state, flags);
 
 	/* Build everything; parts that do not fit are skipped without error spam.
 	 * Water before rail/road (locks and canals form the bed for ship depots),
 	 * tracks before signals, stations and airports last. */
+	auto inside = [&](TileIndexDiffC offset) {
+		if (tile_valid(offset)) return true;
+		state.NoteMisfit(offset);
+		return false;
+	};
 	for (const BlueprintCanal &canal : bp.canals) {
-		if (!tile_valid(canal.offset)) continue;
+		if (!inside(canal.offset)) continue;
 		BlueprintDoCommand<CMD_BUILD_CANAL>(state, flags, target_tile(canal.offset), target_tile(canal.offset), WaterClass::Canal, false);
+		state.NoteLast(canal.offset);
 	}
+	const auto is_ours = [](TileIndex tile) { return IsTileOwner(tile, _current_company); };
 	for (const BlueprintLock &lock : bp.locks) {
-		if (!tile_valid(lock.offset)) continue;
+		if (!inside(lock.offset)) continue;
+		if (const TileIndex tile = target_tile(lock.offset); IsTileType(tile, TileType::Water) && IsLock(tile) && GetLockPart(tile) == LockPart::Middle && is_ours(tile)) continue;
 		BlueprintDoCommand<CMD_BUILD_LOCK>(state, flags, target_tile(lock.offset));
+		state.NoteLast(lock.offset);
+		const TileIndexDiffC d = TileIndexDiffCByDiagDir(lock.dir);
+		state.MarkLast({static_cast<int16_t>(lock.offset.x - d.x), static_cast<int16_t>(lock.offset.y - d.y)});
+		state.MarkLast({static_cast<int16_t>(lock.offset.x + d.x), static_cast<int16_t>(lock.offset.y + d.y)});
 	}
 	for (const BlueprintShipDepot &depot : bp.ship_depots) {
-		if (!tile_valid(depot.offset)) continue;
+		if (!inside(depot.offset)) continue;
+		if (const TileIndex tile = target_tile(depot.offset); IsShipDepotTile(tile) && GetShipDepotPart(tile) == DepotPart::North && GetShipDepotAxis(tile) == depot.axis && is_ours(tile)) continue;
 		BlueprintDoCommand<CMD_BUILD_SHIP_DEPOT>(state, flags, target_tile(depot.offset), depot.axis, false);
+		state.NoteLast(depot.offset);
+		state.MarkLast({static_cast<int16_t>(depot.offset.x + (depot.axis == Axis::X ? 1 : 0)), static_cast<int16_t>(depot.offset.y + (depot.axis == Axis::Y ? 1 : 0))});
 	}
 
 	for (const BlueprintRailTrack &rt : bp.rail_tracks) {
-		if (!tile_valid(rt.offset)) continue;
+		if (!inside(rt.offset)) continue;
 		TileIndex tile = target_tile(rt.offset);
 		if (buried_target(tile)) {
 			BlueprintDoCommand<Commands::BuriedTrack>(state, flags, tile, tile, rt.railtype, rt.track, data.underground_level, false);
 		} else {
-			BlueprintDoCommand<CMD_BUILD_SINGLE_RAIL>(state, flags, tile, rt.railtype, rt.track, BuildRailTrackFlags{});
+			paste_rail(tile, rt.railtype, rt.track);
 		}
+		state.NoteLast(rt.offset);
 	}
 	for (const BlueprintSignal &sig : bp.signals) {
-		if (!tile_valid(sig.offset)) continue;
+		if (!inside(sig.offset)) continue;
 		Trackdir td = TrackToTrackdir(sig.track);
 		uint8_t signals_copy = (sig.along ? SignalAlongTrackdir(td) : 0) | (sig.against ? SignalAgainstTrackdir(td) : 0);
 		if (signals_copy == 0) continue;
@@ -3312,15 +3484,21 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		if (buried_target(signal_tile)) {
 			BlueprintDoCommand<Commands::BuriedSignal>(state, flags, signal_tile, signal_tile, data.underground_level, sig.track,
 					to_underlying(sig.type), to_underlying(sig.variant), 1, false, *ResolveBlueprintSignalStyle(sig.spec), false, SignalDragFlags{});
+			state.NoteLast(sig.offset);
 			continue;
 		}
 		/* No Convert flag: the paste lays the track first, so there is never an
 		 * existing signal to convert and Convert would be rejected as "no signals". */
 		BlueprintDoCommand<CMD_BUILD_SINGLE_SIGNAL>(state, flags, signal_tile, sig.track, sig.type, sig.variant,
 				*ResolveBlueprintSignalStyle(sig.spec), 1, BuildSignalFlags::None, SignalCycleGroups{}, 0, signals_copy);
+		state.NoteLast(sig.offset);
 	}
 	for (const BlueprintTunnelBridge &tb : bp.tunnel_bridges) {
-		if (!tile_valid(tb.offset) || !tile_valid(tb.other_end)) continue;
+		if (!tile_valid(tb.offset) || !tile_valid(tb.other_end)) {
+			state.NoteMisfit(tb.offset);
+			state.NoteMisfit(tb.other_end, 0);
+			continue;
+		}
 
 		uint8_t road_rail_type = 0;
 		switch (tb.transport) {
@@ -3335,17 +3513,17 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		} else {
 			built = BlueprintDoCommand<CMD_BUILD_TUNNEL>(state, flags, target_tile(tb.offset), tb.transport, road_rail_type);
 		}
+		state.NoteLast(tb.offset);
+		state.MarkLast(tb.other_end);
 
 		/* Bridges/tunnels carrying both road and tram: add the second type across the span. */
 		if (built && tb.transport == TransportType::Road && tb.roadtype != INVALID_ROADTYPE && tb.tramtype != INVALID_ROADTYPE) {
-			Axis axis = tb.offset.x == tb.other_end.x ? Axis::Y : Axis::X;
-			paste_road(tb.offset, AxisToRoadBits(axis), tb.tramtype);
+			paste_second_road(tb.offset, tb.offset.x == tb.other_end.x ? Axis::Y : Axis::X, tb.tramtype, GetTunnelBridgeLength(target_tile(tb.offset), target_tile(tb.other_end)) + 2);
 		}
 	}
 
 	/* A road below the ground is one part with its mouths and ramps: all of it is built, or nothing. Before the roads
 	 * on the surface, which bring their own way to the mouth. */
-	const bool execute = flags.Test(DoCommandFlag::Execute);
 	CommandCost tunnel_error;
 	std::map<uint16_t, int> tunnel_shifts;
 	BlueprintTunnelTrials tunnel_trials;
@@ -3358,18 +3536,24 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 				return BuildRoadTunnel(child_flags, target.plan, nullptr);
 			}
 			auto trial = std::make_unique<RoadTunnelTrial>();
-			auto ret = TestBlueprintTunnel(child_flags, origin, data, tunnel, !execute && data.terraform_mode != BlueprintTerraformMode::None, target, *trial);
+			auto ret = TestBlueprintTunnel(child_flags, origin, data, tunnel, target, *trial);
 			price = ret;
 			if (ret.Succeeded() && !execute) tunnel_trials.trials.push_back(std::move(trial));
 			return ret;
 		});
+		if (!built && state.fit != nullptr) {
+			for (const auto &v : bp.tunnel_mouths) if (v.tunnel == tunnel) state.NoteMisfit(v.offset);
+			for (const auto &v : bp.tunnel_roads) if (v.tunnel == tunnel) state.NoteMisfit(v.offset);
+			for (const auto &v : bp.tunnel_stops) if (v.tunnel == tunnel) state.NoteMisfit(v.stop.offset);
+			for (const auto &v : bp.tunnel_depots) if (v.tunnel == tunnel) state.NoteMisfit(v.depot.offset);
+		}
 		if (built) {
 			tunnel_shifts[tunnel] = target.shift;
 		} else if (tunnel_error.Succeeded()) {
 			if (!price.has_value()) {
 				/* The money was gone before it was its turn. */
 				RoadTunnelTrial trial;
-				price = TestBlueprintTunnel(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), origin, data, tunnel, false, target, trial);
+				price = TestBlueprintTunnel(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), origin, data, tunnel, target, trial);
 			}
 			if (price->Failed()) {
 				tunnel_error = *price;
@@ -3382,19 +3566,21 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	if (execute) _blueprint_tunnel_error = tunnel_error;
 
 	for (const BlueprintRailDepot &depot : bp.rail_depots) {
-		if (!tile_valid(depot.offset)) continue;
+		if (!inside(depot.offset)) continue;
 		TileIndex tile = target_tile(depot.offset);
 		if (buried_target(tile)) {
 			BlueprintDoCommand<Commands::BuildBuriedRailDepot>(state, flags, tile, data.underground_level, depot.railtype, depot.dir, depot.design);
 		} else {
 			BlueprintDoCommand<CMD_BUILD_TRAIN_DEPOT>(state, flags, tile, depot.railtype, depot.dir, depot.design, BuildRailDepotFlags::None);
 		}
+		state.NoteLast(depot.offset);
 	}
 	for (const BlueprintRoad &road : bp.roads) {
-		if (!tile_valid(road.offset) || road.bits.None()) continue;
+		if (road.bits.None() || !inside(road.offset)) continue;
 		const TileIndex tile = target_tile(road.offset);
 		if (!buried_target(tile) || RoadTypeIsTram(road.roadtype)) {
 			paste_road(road.offset, road.bits, road.roadtype);
+			state.NoteLast(road.offset);
 			continue;
 		}
 		const auto existing = FindBlueprintBuriedRoad(data.underground_level, tile);
@@ -3403,23 +3589,29 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		const auto toggle = road.one_way.Any() ? one_way ^ road.one_way : DRD_NONE;
 		BlueprintDoCommand<Commands::BuriedRoad>(state, flags, tile, tile, static_cast<uint8_t>(road.roadtype),
 				road.bits.base(), data.underground_level, false, toggle);
+		state.NoteLast(road.offset);
 	}
 	for (const BlueprintRoadDepot &depot : bp.road_depots) {
-		if (!tile_valid(depot.offset)) continue;
+		if (!inside(depot.offset)) continue;
 		TileIndex tile = target_tile(depot.offset);
 		if (buried_target(tile)) {
-			if (RoadTypeIsTram(depot.roadtype)) continue;
+			if (RoadTypeIsTram(depot.roadtype)) {
+				state.NoteMisfit(depot.offset);
+				continue;
+			}
 			BlueprintDoCommand<Commands::BuildBuriedRoadDepot>(state, flags, tile, data.underground_level, depot.roadtype, depot.dir);
 		} else {
 			BlueprintDoCommand<CMD_BUILD_ROAD_DEPOT>(state, flags, tile, depot.roadtype, depot.dir);
 		}
+		state.NoteLast(depot.offset);
 	}
 
 	for (const BlueprintTunnelDepot &v : bp.tunnel_depots) {
 		const auto shift = tunnel_shifts.find(v.tunnel);
-		if (shift == tunnel_shifts.end() || !tile_valid(v.depot.offset)) continue;
+		if (shift == tunnel_shifts.end() || !inside(v.depot.offset)) continue;
 		auto recording = RecordBlueprintUndoTunnel();
 		BlueprintDoCommand<Commands::BuildBuriedRoadDepot>(state, flags, target_tile(v.depot.offset), static_cast<int16_t>(v.level + shift->second), v.depot.roadtype, v.depot.dir);
+		state.NoteLast(v.depot.offset);
 	}
 
 	/* Parts of one original station are joined into one new station again. */
@@ -3430,7 +3622,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	PasteBlueprintBuriedStations(state, flags, origin, data.underground_level, station_rects, buried_rects, bp.road_stops, new_station_ids);
 	for (const BlueprintTunnelStop &v : bp.tunnel_stops) {
 		const auto shift = tunnel_shifts.find(v.tunnel);
-		if (shift == tunnel_shifts.end() || !tile_valid(v.stop.offset)) continue;
+		if (shift == tunnel_shifts.end() || !inside(v.stop.offset)) continue;
 		auto recording = RecordBlueprintUndoTunnel();
 		const int16_t level = static_cast<int16_t>(v.level + shift->second);
 		const BlueprintBuriedStationPart part{TileArea(target_tile(v.stop.offset), 1, 1), v.stop.station, nullptr, &v.stop};
@@ -3438,6 +3630,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		StationID built = PasteBlueprintBuriedStationPart(state, flags, level, part, known == new_station_ids.end() ? NEW_STATION : known->second);
 		/* As on the surface: what cannot be joined becomes a station of its own. */
 		if (execute && built == NEW_STATION && known != new_station_ids.end()) built = PasteBlueprintBuriedStationPart(state, flags, level, part, NEW_STATION);
+		state.NoteLast(v.stop.offset);
 		if (built != NEW_STATION) new_station_ids.try_emplace(v.stop.station, built);
 	}
 	std::set<StationID> deck_groups;
@@ -3449,10 +3642,14 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		auto it = new_station_ids.find(original);
 		return it == new_station_ids.end() ? NEW_STATION : it->second;
 	};
-	auto register_new_station = [&](StationID original, TileIndexDiffC offset) {
-		if (!flags.Test(DoCommandFlag::Execute) || new_station_ids.contains(original)) return;
+	/* A station that was there before the paste is known to a test too. */
+	auto register_station = [&](StationID original, TileIndexDiffC offset) {
+		if (new_station_ids.contains(original)) return;
 		TileIndex tile = target_tile(offset);
 		if (IsTileType(tile, TileType::Station)) new_station_ids[original] = GetStationIndex(tile);
+	};
+	auto register_new_station = [&](StationID original, TileIndexDiffC offset) {
+		if (flags.Test(DoCommandFlag::Execute)) register_station(original, offset);
 	};
 
 	/* Visit touching parts of a copied rail station from an existing overlap,
@@ -3481,7 +3678,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 						GetRailTypeByTrack(tile, rect.diagonal_track) == rect.railtype :
 				!IsDiagonalRailStationTile(tile) && GetRailStationAxis(tile) == rect.axis && GetRailType(tile) == rect.railtype) {
 			rail_station_ids[index] = GetStationIndex(tile);
-			register_new_station(rect.station, rect.offset);
+			register_station(rect.station, rect.offset);
 			enqueue(index);
 		}
 	}
@@ -3511,6 +3708,10 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	for (size_t index : station_order) {
 		const BlueprintStationRect &rect = station_rects[index];
 		if (buried_rects[index] != false) continue;
+		if (tile_valid(rect.offset) && IsBlueprintStationThere(target_tile(rect.offset), rect)) {
+			register_station(rect.station, rect.offset);
+			continue;
+		}
 		StationClassID station_class = rect.is_waypoint ? STAT_CLASS_WAYP : STAT_CLASS_DFLT;
 		uint16_t station_type = 0;
 		if (rect.spec.grfid != GrfID{}) {
@@ -3543,14 +3744,21 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			register_new_station(rect.station, rect.offset);
 		};
 		if (rect.diagonal_track != INVALID_TRACK) {
+			if (!inside(rect.offset)) continue;
 			TileIndex tile = target_tile(rect.offset);
-			if (GetTileRailTypeByTrack(tile, rect.diagonal_track) != rect.railtype) continue;
+			if (GetTileRailTypeByTrack(tile, rect.diagonal_track) != rect.railtype) {
+				state.NoteMisfit(rect.offset);
+				continue;
+			}
 			/* On an occupied tile use the normal local extension command. This
 			 * also works when distant station joining is disabled. */
 			if (IsDiagonalRailStationTile(tile)) {
 				const StationID existing = GetStationIndex(tile);
 				if (std::ranges::find(targets, existing) == targets.end() &&
-						!(_settings_game.station.distant_join_stations && targets.front() == NEW_STATION)) continue;
+						!(_settings_game.station.distant_join_stations && targets.front() == NEW_STATION)) {
+					state.NoteMisfit(rect.offset);
+					continue;
+				}
 				if (BlueprintDoCommand<Commands::BuildDiagonalRailStation>(state, flags, tile, tile, rect.diagonal_track, NEW_STATION, false)) {
 					register_rail_station();
 				}
@@ -3561,6 +3769,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 					break;
 				}
 			}
+			state.NoteLast(rect.offset);
 		} else if (rect.is_waypoint) {
 			/* Waypoints can only be placed on existing straight tracks; lay those first. */
 			Track track = AxisToTrack(rect.axis);
@@ -3568,7 +3777,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 				for (uint dx = 0; dx < rect.w; dx++) {
 					TileIndexDiffC tile_offset = {static_cast<int16_t>(rect.offset.x + dx), static_cast<int16_t>(rect.offset.y + dy)};
 					if (!tile_valid(tile_offset)) continue;
-					BlueprintDoCommand<CMD_BUILD_SINGLE_RAIL>(state, flags, target_tile(tile_offset), rect.railtype, track, BuildRailTrackFlags{});
+					paste_rail(target_tile(tile_offset), rect.railtype, track);
 				}
 			}
 
@@ -3580,7 +3789,10 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			for (uint i = 0; i < slices; i++) {
 				TileIndexDiffC slice = {static_cast<int16_t>(rect.offset.x + (rect.axis == Axis::X ? i : 0)),
 						static_cast<int16_t>(rect.offset.y + (rect.axis == Axis::X ? 0 : i))};
-				if (!tile_valid(slice)) continue;
+				if (!tile_valid(slice)) {
+					state.NoteMisfit(slice, slice_w * slice_h);
+					continue;
+				}
 				StationID join = join_target(rect.station);
 				bool built = BlueprintDoCommand<CMD_BUILD_RAIL_WAYPOINT>(state, flags, target_tile(slice), rect.axis, slice_w, slice_h,
 						station_class, station_type, join, true);
@@ -3589,6 +3801,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 					built = BlueprintDoCommand<CMD_BUILD_RAIL_WAYPOINT>(state, flags, target_tile(slice), rect.axis, slice_w, slice_h,
 							station_class, station_type, NEW_STATION, true);
 				}
+				state.NoteLast(slice, slice_w, slice_h);
 				if (built) register_new_station(rect.station, slice);
 			}
 		} else {
@@ -3600,11 +3813,16 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 				register_rail_station();
 				break;
 			}
+			state.NoteLast(rect.offset, rect.w, rect.h);
 		}
 	}
 
 	for (const BlueprintRoadStop &stop : bp.road_stops) {
-		if (!tile_valid(stop.offset) || buried_target(target_tile(stop.offset))) continue;
+		if (!inside(stop.offset) || buried_target(target_tile(stop.offset))) continue;
+		if (IsBlueprintRoadStopThere(target_tile(stop.offset), stop)) {
+			register_station(stop.station, stop.offset);
+			continue;
+		}
 		RoadStopClassID stop_class = stop.type == StationType::RoadWaypoint ? ROADSTOP_CLASS_WAYP : ROADSTOP_CLASS_DFLT;
 		uint16_t stop_type_index = 0;
 		if (stop.spec.grfid != GrfID{}) {
@@ -3632,6 +3850,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 				built = BlueprintDoCommand<CMD_BUILD_ROAD_WAYPOINT>(state, flags, target_tile(stop.offset), stop.axis, 1, 1,
 						stop_class, stop_type_index, NEW_STATION, true);
 			}
+			state.NoteLast(stop.offset);
 		} else {
 			if (!IsValidDiagDirection(ddir)) continue;
 			RoadStopType stop_type = stop.type == StationType::Truck ? RoadStopType::Truck : RoadStopType::Bus;
@@ -3642,31 +3861,44 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 				built = BlueprintDoCommand<CMD_BUILD_ROAD_STOP>(state, flags, stop_tile, 1, 1, stop_type, stop.drive_through,
 						ddir, rt, stop_class, stop_type_index, NEW_STATION, true);
 			}
+			state.NoteLast(stop.offset);
 			/* Drive-through stops carrying both road and tram: add the second type. */
 			if (built && stop.drive_through && stop.roadtype != INVALID_ROADTYPE && stop.tramtype != INVALID_ROADTYPE) {
-				paste_road(stop.offset, AxisToRoadBits(stop.axis), stop.tramtype);
+				paste_second_road(stop.offset, stop.axis, stop.tramtype, 1);
 			}
 		}
 		if (built) register_new_station(stop.station, stop.offset);
 	}
 
 	for (const BlueprintDock &dock : bp.docks) {
-		if (!tile_valid(dock.offset)) continue;
+		if (!inside(dock.offset)) continue;
+		if (const TileIndex tile = target_tile(dock.offset); IsDockTile(tile) && GetStationGfx(tile) < GFX_DOCK_BASE_WATER_PART && GetDockDirection(tile) == dock.dir && is_ours(tile)) {
+			register_station(dock.station, dock.offset);
+			continue;
+		}
 		StationID join = join_target(dock.station);
 		bool built = BlueprintDoCommand<CMD_BUILD_DOCK>(state, flags, target_tile(dock.offset), join, true);
 		if (!built && join != NEW_STATION) {
 			built = BlueprintDoCommand<CMD_BUILD_DOCK>(state, flags, target_tile(dock.offset), NEW_STATION, true);
 		}
+		state.NoteLast(dock.offset);
+		const TileIndexDiffC d = TileIndexDiffCByDiagDir(dock.dir);
+		state.MarkLast({static_cast<int16_t>(dock.offset.x + d.x), static_cast<int16_t>(dock.offset.y + d.y)});
 		if (built) register_new_station(dock.station, dock.offset);
 	}
 	for (const BlueprintBuoy &buoy : bp.buoys) {
-		if (!tile_valid(buoy.offset)) continue;
+		if (!inside(buoy.offset) || IsBuoyTile(target_tile(buoy.offset))) continue;
 		BlueprintDoCommand<CMD_BUILD_BUOY>(state, flags, target_tile(buoy.offset));
+		state.NoteLast(buoy.offset);
 	}
 
 	AirType fallback_airtype = _sorted_airtypes.empty() ? AIRTYPE_BEGIN : _sorted_airtypes.front();
 	for (const BlueprintAirport &airport : bp.airports) {
-		if (!tile_valid(airport.offset)) continue;
+		if (!inside(airport.offset)) continue;
+		if (IsBlueprintAirportThere(origin, target_tile(airport.offset), airport)) {
+			if (IsTileType(target_tile(airport.offset), TileType::Station)) register_station(airport.station, airport.offset);
+			continue;
+		}
 		StationID join = join_target(airport.station);
 
 		if (!airport.tiles.empty()) {
@@ -3701,14 +3933,22 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			bool built = true;
 			StationID station = airport_join;
 			for (const BlueprintAirportTile &apt : ordered) {
-				if (!tile_valid(apt.offset)) { built = false; continue; }
+				if (!tile_valid(apt.offset)) {
+					state.NoteMisfit(apt.offset, built ? 1 : 0); // The whole airport is one piece.
+					built = false;
+					continue;
+				}
 				TileIndex tile = target_tile(apt.offset);
 				bool ok = build_tile(tile, station);
 				if (!ok && station != StationID::Invalid()) {
 					/* Distant join refused (setting off); fall back to adjacency/new station. */
 					ok = build_tile(tile, StationID::Invalid());
 				}
-				if (!ok) { built = false; continue; }
+				if (!ok) {
+					state.NoteMisfit(apt.offset, built ? 1 : 0);
+					built = false;
+					continue;
+				}
 				/* The first tile creates the station; join the rest onto it. */
 				if (flags.Test(DoCommandFlag::Execute) && station == StationID::Invalid() && IsAirportTile(tile)) {
 					station = GetStationIndex(tile);
@@ -3768,16 +4008,22 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		if (!built && airport_join != StationID::Invalid()) {
 			built = BlueprintDoCommand<CMD_BUILD_AIRPORT>(state, flags, target_tile(airport.offset), airport_type, airport.layout, airtype, rotation, StationID::Invalid(), true);
 		}
+		if (!built) state.NoteMisfit(airport.offset, 1, airport.w, airport.h);
 		if (built) register_new_station(airport.station, airport.offset);
 	}
 
 	for (const BlueprintObject &v : bp.objects) {
 		if (!tile_valid(v.offset) || TileX(origin) + v.offset.x + v.w - 1 > Map::MaxX() ||
-				TileY(origin) + v.offset.y + v.h - 1 > Map::MaxY()) continue;
+				TileY(origin) + v.offset.y + v.h - 1 > Map::MaxY()) {
+			state.NoteMisfit(v.offset, 1, v.w, v.h);
+			continue;
+		}
+		if (BlueprintObjectMatches(target_tile(v.offset), v)) continue;
 		const ObjectSpec *spec = ResolveBlueprintObject(v.spec);
-		BlueprintDoCommand<Commands::BuildObject>(state, flags, target_tile(v.offset), static_cast<ObjectType>(spec->Index()), v.view);
+		if (!BlueprintDoCommand<Commands::BuildObject>(state, flags, target_tile(v.offset), static_cast<ObjectType>(spec->Index()), v.view)) state.NoteMisfit(v.offset, 1, v.w, v.h);
 	}
 
+	if (state.fit != nullptr) state.fit->cost = state.total.GetCost();
 	if (!state.any_success) return tunnel_error.Failed() ? tunnel_error : CMD_ERROR;
 	return state.total;
 }
@@ -4242,5 +4488,5 @@ bool IsBlueprintUndoRecordGone(const BlueprintUndoRecord &record)
 void DropBlueprintUndoRecord(const BlueprintUndoRecord &record)
 {
 	if (_local_company.base() >= MAX_COMPANIES) return;
-	std::erase_if(_blueprint_undo_stacks[_local_company.base()], [origin = record.origin, when = record.when](const BlueprintUndoRecord &r) { return r.origin == origin && r.when == when; });
+	std::erase_if(_blueprint_undo_stacks[_local_company.base()], [step = BlueprintUndoRecord(record)](const BlueprintUndoRecord &r) { return r.IsSameStep(step); });
 }

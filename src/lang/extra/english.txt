@@ -3191,6 +3191,11 @@ STR_PASSENGER_JOURNEY_TIE                                       :Similar arrival
 ##end-after
 
 ##after STR_BLUEPRINT_TOOLTIP_UNDO_LIST_UNDO_SELECTED
+STR_BLUEPRINT_PASTE_ERROR                                       :{RED}{STRING}
+STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}{COMMA} of {COMMA} piece{P "" s} {P 0 does do} not fit here
+STR_BLUEPRINT_UNDO_LIST_TRAM                                    :{COMMA} piece{P "" s} of tram track
+STR_BLUEPRINT_UNDO_LIST_TRAM_DEPOT                              :{COMMA} tram depot{P "" s}
+STR_BLUEPRINT_UNDO_LIST_TRAM_STOP                               :{COMMA} tram stop{P "" s}
 STR_BLUEPRINT_UNDONE                                            :Undone: {RAW_STRING}
 STR_BLUEPRINT_UNDONE_SEVERAL                                    :Undone: {NUM} steps
 STR_BLUEPRINT_UNDONE_NOTHING                                    :Nothing left to undo. What was demolished does not come back.

@@ -29,6 +29,12 @@
 #include "../company_base.h"
 #include "../command_func.h"
 #include "../landscape_cmd.h"
+#include "../clear_map.h"
+#include "../terraform_cmd.h"
+#include "../tree_map.h"
+#include "../water_cmd.h"
+#include "../water_map.h"
+#include "../waypoint_cmd.h"
 #include "../network/network.h"
 #include "../newgrf_roadstop.h"
 #include "../newgrf_station.h"
@@ -42,6 +48,7 @@
 #include "../signal_func.h"
 #include "../station_cmd.h"
 #include "../town.h"
+#include "../tunnel_map.h"
 #include "../tunnelbridge_cmd.h"
 #include "../underground_rail.h"
 #include "../underground_road.h"
@@ -58,6 +65,8 @@
 #include "../core/backup_type.hpp"
 #include "../scope.h"
 #include "../table/strings.h"
+
+#include <source_location>
 
 #include "../safeguards.h"
 
@@ -2405,14 +2414,14 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - a track on a level crossing tha
 	Undo(track);
 	CHECK(IsTileType(TileXY(20, 19), TileType::Clear));
 	REQUIRE(IsLevelCrossingTile(middle));
-	ConsumeBlueprintUndoRecord(track.origin, BlueprintUndoFilters{});
+	ConsumeBlueprintUndoRecord(track, BlueprintUndoFilters{});
 	REQUIRE(GetBlueprintUndoStack().size() == 2);
 	CHECK(GetBlueprintUndoRecord()->built.rail_tracks.size() == 1);
 
 	UpdateVehicleTileHash(v, true);
 	Undo(*GetBlueprintUndoRecord());
 	CHECK(IsNormalRoadTile(middle));
-	ConsumeBlueprintUndoRecord(track.origin, BlueprintUndoFilters{});
+	ConsumeBlueprintUndoRecord(track, BlueprintUndoFilters{});
 	CHECK(GetBlueprintUndoStack().size() == 1);
 }
 
@@ -2447,4 +2456,273 @@ TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - what was demolished since is no
 	for (uint x = 18; x <= 22; x++) SetRoadOwner(TileXY(x, 20), RoadTramType::Road, company->index);
 	Undo(record);
 	CHECK(IsTileType(TileXY(20, 20), TileType::Clear));
+}
+
+/* == What a test of a paste says before the click == */
+
+/** Every tile of the map as it is, to find out whether anything has touched one. */
+struct WholeMap {
+	std::vector<uint8_t> bytes;
+
+	WholeMap()
+	{
+		const auto add = [this](const auto *first) {
+			const uint8_t *begin = reinterpret_cast<const uint8_t *>(first);
+			this->bytes.insert(this->bytes.end(), begin, begin + sizeof(*first) * Map::Size());
+		};
+		add(&_m[TileIndex{0}]);
+		add(&_me[TileIndex{0}]);
+	}
+
+	bool operator==(const WholeMap &) const = default;
+};
+
+/** A land with hills, trees, rocks and a sea, and prices that all differ, so that no mistake can hide behind another one. */
+class PasteTestFixture : public BridgeBlueprintFixture {
+protected:
+	AutoRestoreBackup<Prices> prices{_price, AutoRestoreBackupNoNewValueTag{}};
+	AutoRestoreBackup<uint8_t> height_limit{_settings_game.construction.map_height_limit, uint8_t{15}};
+	AutoRestoreBackup<bool> water{_settings_game.construction.enable_remove_water, true};
+	AutoRestoreBackup<bool> autoslope{_settings_game.construction.autoslope, true};
+	AutoRestoreBackup<bool> joining{_settings_game.station.distant_join_stations, true};
+	AutoRestoreBackup<uint16_t> styles{_enabled_new_signal_styles_mask, uint16_t{1}};
+
+	PasteTestFixture()
+	{
+		int64_t price = 1009;
+		for (uint i = 0; i < to_underlying(Price::End); ++i) {
+			_price[static_cast<Price>(i)] = price;
+			price += 64 + 8 * i;
+		}
+		company->money = INT64_MAX / 4;
+		company->terraform_limit = company->clear_limit = UINT32_MAX;
+		company->avail_roadtypes.Set(ROADTYPE_TRAM);
+	}
+
+	~PasteTestFixture()
+	{
+		_depot_pool.CleanPool();
+	}
+
+	/** Make another land for each seed. The place for the copy lies in its middle. */
+	static void MakeLand(uint seed)
+	{
+		Randomizer random;
+		random.SetSeed(seed);
+		const DoCommandFlags flags = DoCommandFlag::Execute;
+		for (uint i = 0; i < 260; ++i) {
+			Command<Commands::TerraformLand>::Do(flags, TileXY(34 + random.Next(24), 4 + random.Next(24)), SLOPE_N, true);
+		}
+		for (TileIndex tile : TileArea(TileXY(32, 2), 28, 28)) {
+			switch (random.Next(9)) {
+				case 0: MakeTree(tile, TREE_TEMPERATE, 1 + random.Next(3), TreeGrowthStage::Grown, TreeGround::Grass, 0); break;
+				case 1: MakeClear(tile, ClearGround::Rocks, 3); break;
+				case 2: MakeClear(tile, ClearGround::Rough, 3); break;
+				case 3: if (IsTileFlat(tile) && TileHeight(tile) == 0) MakeSea(tile); break;
+				case 4: if (IsTileFlat(tile)) MakeRailNormal(tile, _current_company, random.Next(2) == 0 ? TRACK_BIT_X : TRACK_BIT_Y, RAILTYPE_RAIL); break;
+				case 5: if (IsTileFlat(tile)) MakeRoadNormal(tile, random.Next(2) == 0 ? ROAD_X : ROAD_Y, ROADTYPE_ROAD, INVALID_ROADTYPE, TownID::Invalid(), _current_company, _current_company); break;
+				default: break;
+			}
+		}
+	}
+
+	/** Build a little of everything that can be copied, north of the land. */
+	static Blueprint BuildOriginal()
+	{
+		const auto build = [](const CommandCost &ret, std::source_location where = std::source_location::current()) {
+			CAPTURE(where.line(), ret.GetErrorMessage().base());
+			REQUIRE(ret.Succeeded());
+		};
+		const DoCommandFlags flags = DoCommandFlag::Execute;
+		const auto at = [](uint x, uint y) { return TileXY(4 + x, 4 + y); };
+		/* Two tracks with a curve, signals and a depot. */
+		build(Command<Commands::BuildRailLong>::Do(flags, at(9, 1), at(0, 1), RAILTYPE_RAIL, TRACK_X, BuildRailTrackFlags{}, false));
+		build(Command<Commands::BuildRailLong>::Do(flags, at(3, 3), at(3, 0), RAILTYPE_RAIL, TRACK_Y, BuildRailTrackFlags{}, false));
+		build(Command<Commands::BuildRail>::Do(flags, at(5, 2), RAILTYPE_RAIL, TRACK_UPPER, BuildRailTrackFlags{}));
+		build(Command<Commands::BuildRail>::Do(flags, at(5, 2), RAILTYPE_RAIL, TRACK_LOWER, BuildRailTrackFlags{}));
+		for (Track track : {TRACK_UPPER, TRACK_LOWER}) {
+			build(Command<Commands::BuildSignal>::Do(flags, at(5, 2), track, SignalType::Path, SignalVariant::Electric, 0, 1, BuildSignalFlags::None, SignalCycleGroups{}, 0, 0));
+		}
+		build(Command<Commands::BuildRailDepot>::Do(flags, at(7, 2), RAILTYPE_RAIL, DiagDirection::NW, DepotDesign::Track, BuildRailDepotFlags::None));
+		/* A road with a level crossing, a tram track over it, a stop for both, a depot. */
+		build(Command<Commands::BuildRoadLong>::Do(flags, at(8, 5), at(8, 0), ROADTYPE_ROAD, Axis::Y, DisallowedRoadDirections{}, false, true, false));
+		build(Command<Commands::BuildRoadLong>::Do(flags, at(8, 5), at(8, 3), ROADTYPE_TRAM, Axis::Y, DisallowedRoadDirections{}, false, true, false));
+		build(Command<Commands::BuildRoadStop>::Do(flags, at(8, 5), 1, 1, RoadStopType::Bus, true, DiagDirection::SE, ROADTYPE_ROAD, ROADSTOP_CLASS_DFLT, 0, NEW_STATION, true));
+		build(Command<Commands::BuildRoadDepot>::Do(flags, at(9, 4), ROADTYPE_ROAD, DiagDirection::NE));
+		/* A station of two tracks. */
+		build(Command<Commands::BuildRailStation>::Do(flags, at(0, 5), RAILTYPE_RAIL, Axis::X, 2, 3, STAT_CLASS_DFLT, 0, NEW_STATION, true));
+		/* A canal with a depot for ships and a buoy. */
+		build(Command<Commands::BuildCanal>::Do(flags, at(5, 9), at(0, 9), WaterClass::Canal, false));
+		build(Command<Commands::BuildShipDepot>::Do(flags, at(0, 9), Axis::X, false));
+		build(Command<Commands::BuildBuoy>::Do(flags, at(4, 9)));
+		/* A bridge on slopes for a road and a tram track. */
+		RaiseRamps(at(11, 3), at(11, 8));
+		BuildBridge(at(11, 3), at(11, 8), TransportType::Road);
+		build(Command<Commands::BuildRoad>::Do(flags, at(11, 3), ROAD_NW, ROADTYPE_TRAM, DisallowedRoadDirections{}, TownID::Invalid(), BuildRoadFlags{}));
+
+		Blueprint bp;
+		REQUIRE(CopyAreaToBlueprint(TileArea(at(0, 0), 13, 11), bp) > 0);
+		CHECK(bp.rail_tracks.size() == 16);
+		CHECK(bp.signals.size() == 2);
+		CHECK(bp.station_tiles.size() == 6);
+		CHECK(bp.canals.size() == 3); // Below the depot and the buoy the canal is not told of.
+		CHECK(bp.ship_depots.size() == 1);
+		CHECK(bp.buoys.size() == 1);
+		REQUIRE(bp.tunnel_bridges.size() == 1);
+		CHECK(bp.tunnel_bridges.front().tramtype == ROADTYPE_TRAM);
+		return bp;
+	}
+};
+
+TEST_CASE_METHOD(PasteTestFixture, "Blueprint - the test of a paste tells the price that is paid and what does not fit, and leaves no trace", "[blueprint][paste-test]")
+{
+	const Blueprint bp = BuildOriginal();
+	const uint seed = GENERATE(range(0U, 12U));
+	BlueprintPasteOptions options;
+	options.terraform_mode = GENERATE(BlueprintTerraformMode::None, BlueprintTerraformMode::Minimal, BlueprintTerraformMode::Full);
+	options.rotation = seed % 4;
+	options.height_offset = seed % 3;
+	CAPTURE(seed, options.terraform_mode);
+	MakeLand(seed);
+
+	const BlueprintPasteData data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	const TileIndex target = TileXY(38, 8);
+	const uint32_t terraform_limit = company->terraform_limit, clear_limit = company->clear_limit;
+	const WholeMap before;
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	REQUIRE(fit.tested);
+	CHECK(fit.pieces == data.blueprint.CountItems());
+	CHECK(before == WholeMap());
+	CHECK(company->terraform_limit == terraform_limit);
+	CHECK(company->clear_limit == clear_limit);
+	CHECK(_cleared_object_areas.empty());
+
+	const CommandCost paid = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
+	CHECK(paid.GetCost() == fit.cost);
+	CHECK_FALSE(before == WholeMap());
+
+	/* Tested once more in the same place, what fitted is there already and what did not fit still does not. */
+	const BlueprintFit again = TestBlueprintPaste(target, data);
+	CHECK(again.misfits <= fit.misfits);
+	if (fit.misfits == 0) CHECK(std::ranges::find(fit.blocked, true) == fit.blocked.end());
+	const CommandCost paid_again = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
+	CHECK((paid_again.Succeeded() ? paid_again.GetCost() : Money{0}) == again.cost);
+	if (options.terraform_mode == BlueprintTerraformMode::None && seed == 0) CHECK(fit.misfits > 0);
+}
+
+TEST_CASE_METHOD(PasteTestFixture, "Blueprint - on empty flat land everything fits, and in the sea nothing but what belongs there", "[blueprint][paste-test]")
+{
+	const Blueprint bp = BuildOriginal();
+	BlueprintPasteOptions options;
+	options.terraform_mode = GENERATE(BlueprintTerraformMode::None, BlueprintTerraformMode::Full);
+	const BlueprintPasteData data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	const TileIndex target = TileXY(38, 8);
+	if (options.terraform_mode == BlueprintTerraformMode::None) RaiseRamps(TileAddXY(target, 11, 3), TileAddXY(target, 11, 8));
+	/* A depot for ships and a buoy need water that the copy does not bring along. */
+	const BlueprintFit dry = TestBlueprintPaste(target, data);
+	CHECK(dry.misfits == 2);
+	for (const TileIndexDiffC offset : {bp.ship_depots[0].offset, bp.buoys[0].offset}) CHECK(dry.blocked[offset.y * bp.width + offset.x]);
+	for (const TileIndexDiffC offset : {bp.ship_depots[0].offset, TileIndexDiffC{int16_t(bp.ship_depots[0].offset.x + 1), bp.ship_depots[0].offset.y}, bp.buoys[0].offset}) {
+		MakeCanal(TileAddXY(target, offset.x, offset.y), company->index, 0);
+	}
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	CHECK(fit.misfits == 0);
+	CHECK(std::ranges::find(fit.blocked, true) == fit.blocked.end());
+	const CommandCost paid = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
+	CHECK(paid.GetCost() == fit.cost);
+	Blueprint copy;
+	CopyAreaToBlueprint(TileArea(target, bp.width, bp.height), copy);
+	CHECK(copy.CountItems() == bp.CountItems());
+	const BlueprintFit again = TestBlueprintPaste(target, data);
+	CHECK(again.misfits == 0);
+	CHECK(again.cost == 0);
+	REQUIRE(copy.tunnel_bridges.size() == 1);
+	CHECK(copy.tunnel_bridges.front().tramtype == ROADTYPE_TRAM);
+
+	/* At the edge of the map a part has no land at all. */
+	const BlueprintFit outside = TestBlueprintPaste(TileXY(Map::MaxX() - 4, 40), data);
+	CHECK(outside.misfits > 0);
+	CHECK(outside.misfits < outside.pieces);
+}
+
+TEST_CASE_METHOD(PasteTestFixture, "Blueprint - a tunnel keeps its road and its tram track", "[blueprint][paste-test]")
+{
+	AutoRestoreBackup<uint16_t> length{_settings_game.construction.max_tunnel_length, uint16_t{64}};
+	const TileIndex first = TileXY(20, 20), target = TileXY(20, 30);
+	for (TileIndex north : {first, target}) {
+		for (uint x = 1; x <= 4; ++x) for (uint y = 0; y <= 1; ++y) SetTileHeight(TileAddXY(north, x, y), 1);
+	}
+	REQUIRE(Command<Commands::BuildTunnel>::Do(DoCommandFlag::Execute, first, TransportType::Road, ROADTYPE_ROAD).Succeeded());
+	REQUIRE(Command<Commands::BuildRoad>::Do(DoCommandFlag::Execute, first, ROAD_NE, ROADTYPE_TRAM, DisallowedRoadDirections{}, TownID::Invalid(), BuildRoadFlags{}).Succeeded());
+	Blueprint bp;
+	REQUIRE(CopyAreaToBlueprint(TileArea(first, 5, 1), bp) == 1);
+	const BlueprintPasteData data = PrepareBlueprintPaste(bp, {}, INVALID_RAILTYPE);
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	CHECK(fit.misfits == 0);
+	CHECK(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data).GetCost() == fit.cost);
+	REQUIRE(IsTunnelTile(target));
+	for (TileIndex end : {target, GetOtherTunnelEnd(target)}) {
+		CHECK(GetRoadTypeRoad(end) == ROADTYPE_ROAD);
+		CHECK(GetRoadTypeTram(end) == ROADTYPE_TRAM);
+	}
+}
+
+TEST_CASE_METHOD(PasteTestFixture, "Blueprint - a track takes the place of a depot", "[blueprint][paste-test]")
+{
+	const TileIndex tile = TileXY(20, 20);
+	REQUIRE(Command<Commands::BuildRailDepot>::Do(DoCommandFlag::Execute, tile, RAILTYPE_RAIL, DiagDirection::NE, DepotDesign::Track, BuildRailDepotFlags::None).Succeeded());
+	BlueprintPasteData paste;
+	paste.blueprint.width = paste.blueprint.height = 1;
+	paste.blueprint.corner_heights.assign(4, 0);
+	paste.blueprint.rail_tracks.push_back({{0, 0}, TRACK_X, RAILTYPE_RAIL});
+	const BlueprintFit fit = TestBlueprintPaste(tile, paste);
+	CHECK(fit.misfits == 0);
+	REQUIRE(IsRailDepotTile(tile));
+	CHECK(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, tile, paste).GetCost() == fit.cost);
+	REQUIRE(IsPlainRailTile(tile));
+	CHECK(GetTrackBits(tile) == TRACK_BIT_X);
+}
+
+TEST_CASE_METHOD(PasteTestFixture, "Blueprint - what cannot be built is marked where it is, and what is there already is no misfit", "[blueprint][paste-test]")
+{
+	const TileIndex origin = TileXY(20, 20);
+	BlueprintPasteData paste;
+	paste.blueprint.width = 5;
+	paste.blueprint.height = 2;
+	paste.blueprint.corner_heights.assign(6 * 3, 0);
+	for (int16_t x = 0; x < 5; ++x) paste.blueprint.rail_tracks.push_back({{x, 1}, TRACK_X, RAILTYPE_RAIL});
+	const CompanyID other = Company::Create()->index;
+	MakeRailNormal(TileAddXY(origin, 2, 1), other, TRACK_BIT_X, RAILTYPE_RAIL);
+	MakeRailNormal(TileAddXY(origin, 4, 1), company->index, TRACK_BIT_X, RAILTYPE_RAIL);
+
+	const BlueprintFit fit = TestBlueprintPaste(origin, paste);
+	CHECK(fit.pieces == 5);
+	CHECK(fit.misfits == 1);
+	CHECK(fit.cost == 3 * RailBuildCost(RAILTYPE_RAIL));
+	for (size_t i = 0; i < fit.blocked.size(); ++i) CHECK(fit.blocked[i] == (i == 5 + 2));
+
+	/* Without a style that the copy needs, nothing is looked at. */
+	paste.blueprint.objects.push_back({{0, 0}, {TEST_GRFID_DEAD, 12}, 0, 1, 1, 1});
+	const BlueprintFit missing = TestBlueprintPaste(origin, paste);
+	CHECK_FALSE(missing.tested);
+	CHECK(missing.error == STR_BLUEPRINT_ERROR_MISSING_OBJECT);
+}
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Undo - of two steps that begin at the same tile only the right one is taken out of the history", "[blueprint][undo]")
+{
+	const TileIndex tile = TileXY(20, 20);
+	REQUIRE(Command<Commands::BuildRailLong>::Do(DoCommandFlag::Execute, TileXY(23, 20), tile, RAILTYPE_RAIL, TRACK_X, BuildRailTrackFlags{}, false).Succeeded());
+	REQUIRE(Command<Commands::BuildRailLong>::Do(DoCommandFlag::Execute, TileXY(20, 23), tile, RAILTYPE_RAIL, TRACK_Y, BuildRailTrackFlags{}, false).Succeeded());
+	REQUIRE(GetBlueprintUndoStack().size() == 2);
+	const BlueprintUndoRecord older = GetBlueprintUndoStack()[0], newer = GetBlueprintUndoStack()[1];
+	REQUIRE(older.origin == newer.origin);
+	Undo(older);
+	ConsumeBlueprintUndoRecord(older, {});
+	REQUIRE(GetBlueprintUndoStack().size() == 1);
+	CHECK(GetBlueprintUndoRecord()->IsSameStep(newer));
+	CHECK(GetBlueprintUndoRecord()->built.rail_tracks.size() == 4);
+	Undo(newer);
+	ConsumeBlueprintUndoRecord(newer, {});
+	CHECK(GetBlueprintUndoStack().empty());
+	CHECK(IsTileType(tile, TileType::Clear));
 }

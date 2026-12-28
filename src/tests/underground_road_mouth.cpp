@@ -152,9 +152,8 @@ protected:
 		data.built = record->built;
 		data.underground_level = record->underground_level;
 		data.portals = record->portals;
-		const TileIndex origin = record->origin;
-		REQUIRE(Command<Commands::UndoBlueprintPaste>::Do(DoCommandFlag::Execute, origin, data).Succeeded());
-		ConsumeBlueprintUndoRecord(origin, {});
+		REQUIRE(Command<Commands::UndoBlueprintPaste>::Do(DoCommandFlag::Execute, record->origin, data).Succeeded());
+		ConsumeBlueprintUndoRecord(BlueprintUndoRecord(*record), {});
 	}
 };
 
@@ -467,7 +466,7 @@ protected:
 		ClearBlueprintUndoStack();
 		const CommandCost built = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, sent);
 		CHECK(built.Succeeded() == estimate.Succeeded());
-		if (data.terraform_mode == BlueprintTerraformMode::None) CHECK(built.GetCost() == estimate.GetCost());
+		CHECK(built.GetCost() == estimate.GetCost());
 		return built;
 	}
 };
@@ -643,7 +642,7 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - a tunnel that cannot be bui
 	}
 
 	const BelowGround before;
-	CHECK(GetUnbuildableBlueprintTunnels(target, data).size() == (reason == STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY ? 0 : 1));
+	CHECK((TestBlueprintPaste(target, data).misfits == 0) == (reason == STR_ERROR_NOT_ENOUGH_CASH_REQUIRES_CURRENCY));
 	const CommandCost estimate = Command<Commands::PasteBlueprint>::Do({}, target, data);
 	ClearBlueprintUndoStack();
 	const CommandCost built = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
@@ -775,11 +774,52 @@ TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - land that is shaped for the
 	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
 	const Money price = 6 * (_price[Price::BuildTunnel] + RoadBuildCost(ROADTYPE_ROAD));
 	CHECK(Command<Commands::PasteBlueprint>::Do({}, target, data).GetCost() >= price);
-	CHECK(GetUnbuildableBlueprintTunnels(target, data).empty());
+	CHECK(TestBlueprintPaste(target, data).misfits == 0);
 	REQUIRE(Paste(data).Succeeded());
 	CHECK(TakeBlueprintTunnelError().Succeeded());
 	for (const auto &mouth : bp.tunnel_mouths) CHECK(_unfinished_road_portals.contains(TileAddXY(target, mouth.offset.x, mouth.offset.y)));
 	for (const auto &road : bp.tunnel_roads) CHECK(_buried_roads.contains({options.height_offset, TileAddXY(target, road.offset.x, road.offset.y)}));
+}
+
+TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - a tunnel that cannot be built costs nothing and leaves the land as it was", "[blueprint][underground][road-mouth]")
+{
+	BuildLine();
+	const Blueprint bp = Copy();
+	BlueprintPasteOptions options;
+	options.terraform_mode = BlueprintTerraformMode::Minimal;
+	const auto data = PrepareBlueprintPaste(bp, options, INVALID_RAILTYPE);
+	const uint tunnel_pieces = static_cast<uint>(bp.tunnel_mouths.size() + bp.tunnel_roads.size());
+
+	/* The slopes for the two ends could be made, but there is no hill between them. */
+	const bool hill = GENERATE(false, true);
+	if (hill) {
+		ShapeTarget(bp, 0);
+		/* Now only the slope of the first mouth has to be made. */
+		const auto &mouth = bp.tunnel_mouths[0];
+		for (int y = 0; y <= 1; ++y) SetTileHeight(TileAddXY(target, mouth.offset.x + (mouth.uphill == DiagDirection::SW), mouth.offset.y + y), 0);
+	}
+	std::vector<uint> heights;
+	for (TileIndex tile(0); tile < Map::Size(); ++tile) heights.push_back(TileHeight(tile));
+
+	const BlueprintFit fit = TestBlueprintPaste(target, data);
+	const CommandCost built = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, data);
+	CHECK(built.GetCost() == fit.cost);
+	if (hill) {
+		CHECK(fit.misfits == 0);
+		CHECK(TakeBlueprintTunnelError().Succeeded());
+		for (const auto &mouth : bp.tunnel_mouths) CHECK(_unfinished_road_portals.contains(TileAddXY(target, mouth.offset.x, mouth.offset.y)));
+		CHECK(fit.cost >= 2 * _price[Price::Terraform]);
+		return;
+	}
+	CHECK(fit.misfits == tunnel_pieces);
+	CHECK(TakeBlueprintTunnelError().Failed());
+	for (TileIndex tile(0); tile < Map::Size(); ++tile) {
+		if (TileHeight(tile) != heights[tile.base()]) FAIL("The land was shaped at " << TileX(tile) << " x " << TileY(tile));
+	}
+	uint road_bits = 0;
+	for (const auto &road : bp.roads) road_bits += CountBits(road.bits.base());
+	CHECK(fit.cost == road_bits * RoadBuildCost(ROADTYPE_ROAD));
+	for (const auto &mouth : bp.tunnel_mouths) CHECK(fit.blocked[mouth.offset.y * bp.width + mouth.offset.x]);
 }
 
 TEST_CASE_METHOD(RoadTunnelCopyFixture, "Blueprint - only our tunnels that open in the area are copied", "[blueprint][underground][road-mouth]")

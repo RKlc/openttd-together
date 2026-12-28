@@ -1766,8 +1766,9 @@ static bool DrawBlueprintPastePreview(const TileInfo *ti)
 	/* A blueprint's area is a rectangle but its contents rarely fill it. Tiles
 	 * that receive nothing are left unmarked rather than outlined along with the
 	 * rest, so the ghost shows what would actually be built. */
-	if (overlay == 0 && !(index < preview->blocked.size() && preview->blocked[index])) return true;
-	if (index < preview->blocked.size() && preview->blocked[index]) {
+	const bool blocked = index < preview->blocked.size() && preview->blocked[index];
+	if (overlay == 0 && !blocked) return true;
+	if (blocked) {
 		/* This part cannot be built at the current position. */
 		DrawTileSelectionRect(ti, PALETTE_SEL_TILE_RED);
 	} else if (HasBit(overlay, BLUEPRINT_PREVIEW_HIGHLIGHT_BIT) || HasBit(overlay, BLUEPRINT_PREVIEW_DECK_BIT)) {
@@ -1779,10 +1780,10 @@ static bool DrawBlueprintPastePreview(const TileInfo *ti)
 	static_assert(TRACK_UPPER == HT_DIR_HU && TRACK_LOWER == HT_DIR_HL);
 	static_assert(TRACK_LEFT == HT_DIR_VL && TRACK_RIGHT == HT_DIR_VR);
 	for (Track track : SetTrackBitIterator(static_cast<TrackBits>(GB(overlay, 0, 6)))) {
-		DrawAutorailSelection(ti, static_cast<HighLightStyle>(track), HasBit(overlay >> BLUEPRINT_PREVIEW_PLATFORM_SHIFT, track) ? PALETTE_SEL_TILE_BLUE : (PaletteID)-1);
+		DrawAutorailSelection(ti, static_cast<HighLightStyle>(track), blocked ? PALETTE_SEL_TILE_RED :
+				HasBit(overlay >> BLUEPRINT_PREVIEW_PLATFORM_SHIFT, track) ? PALETTE_SEL_TILE_BLUE : (PaletteID)-1);
 	}
-	/* The white square of the selection would cover the red one. */
-	return index < preview->no_tunnel.size() && preview->no_tunnel[index];
+	return blocked; // The white square of the selection would cover the red one.
 }
 
 /** Types of tile highlight. */
@@ -6013,6 +6014,21 @@ static void SetSelectionTilesDirty()
 	}
 }
 
+
+/** Draw the selected tiles again, because something else is to be seen on them now. */
+void RedrawSelection()
+{
+	if ((_thd.drawstyle & HT_DRAG_MASK) != HT_NONE) SetSelectionTilesDirty();
+}
+
+/**
+ * Get the tile at which the selected rectangle begins.
+ * @return The northern tile of it, or #INVALID_TILE if no rectangle is selected.
+ */
+TileIndex GetSelectionOrigin()
+{
+	return (_thd.drawstyle & HT_DRAG_MASK) == HT_RECT ? TileVirtXY(_thd.pos.x, _thd.pos.y) : INVALID_TILE;
+}
 
 void SetSelectionRed(bool b)
 {

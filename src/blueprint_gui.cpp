@@ -16,6 +16,7 @@
 #include "command_func.h"
 #include "company_base.h"
 #include "company_func.h"
+#include "core/backup_type.hpp"
 #include "core/math_func.hpp"
 #include "dropdown_func.h"
 #include "error.h"
@@ -60,6 +61,7 @@
 #include "window_gui.h"
 
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 
 #include "widgets/blueprint_widget.h"
@@ -569,6 +571,14 @@ static BlueprintUndoFilters GetBlueprintUndoFilters()
 	return {g.blueprint_undo_rail, g.blueprint_undo_road, g.blueprint_undo_water, g.blueprint_undo_air, _blueprint_undo_objects};
 }
 
+/** An undo on its way. When it is through, the command that comes back tells which one it was, by what it takes back. */
+struct PostedBlueprintUndo {
+	BlueprintUndoRecord record;   ///< The step.
+	BlueprintUndoFilters filters; ///< What the player let it take back.
+	std::vector<uint8_t> payload; ///< The command as it was sent.
+};
+static std::vector<PostedBlueprintUndo> _posted_undos;
+
 /** The undos that a player has started together. One label tells about all of them, as soon as the last one is through. */
 static struct {
 	uint waiting = 0;    ///< How many of them have not been carried out yet.
@@ -617,9 +627,17 @@ static bool PostBlueprintUndo(const BlueprintUndoRecord record)
 	/* The record is consumed by #CcUndoBlueprintPaste once the undo has really
 	 * run, not here: in a network game the command still has to reach the server,
 	 * and an undo that fails for want of money should stay retryable. */
+	std::vector<uint8_t> payload;
+	data.Serialise(BufferSerialisationRef(payload));
+	/* A server can refuse a command without a word, so an old one may still be here. */
+	if (_posted_undos.size() >= 2 * MAX_BLUEPRINT_UNDO_DEPTH) _posted_undos.erase(_posted_undos.begin());
+	_posted_undos.push_back({record, filters, std::move(payload)});
 	_started_undos.waiting++;
 	const bool posted = Command<Commands::UndoBlueprintPaste>::Post(STR_ERROR_CAN_T_UNDO_BLUEPRINT_PASTE, CommandCallback::UndoBlueprintPaste, record.origin, data);
-	if (!posted && _networking) _started_undos.waiting--; // It was refused here already, so it never gets as far as the callback.
+	if (!posted && _networking) { // It was refused here already, so it never gets as far as the callback.
+		_started_undos.waiting--;
+		_posted_undos.pop_back();
+	}
 	return true;
 }
 
@@ -704,9 +722,15 @@ static std::string DescribeBlueprintUndoRecord(const Blueprint &built, const Blu
 	add(STR_BLUEPRINT_UNDO_LIST_RAIL_DEPOT, rail(built.rail_depots.size()));
 	add(STR_BLUEPRINT_UNDO_LIST_STATION, rail(stations));
 	add(STR_BLUEPRINT_UNDO_LIST_WAYPOINT, rail(waypoints));
-	add(STR_BLUEPRINT_UNDO_LIST_ROAD, road(built.roads.size() + built.tunnel_roads.size()));
-	add(STR_BLUEPRINT_UNDO_LIST_ROAD_DEPOT, road(built.road_depots.size() + built.tunnel_depots.size()));
-	add(STR_BLUEPRINT_UNDO_LIST_ROAD_STOP, road(built.road_stops.size() + built.tunnel_stops.size()));
+	const size_t tram_tracks = std::ranges::count_if(built.roads, [](const BlueprintRoad &v) { return RoadTypeIsTram(v.roadtype); });
+	const size_t tram_depots = std::ranges::count_if(built.road_depots, [](const BlueprintRoadDepot &v) { return RoadTypeIsTram(v.roadtype); });
+	const size_t tram_stops = std::ranges::count_if(built.road_stops, [](const BlueprintRoadStop &v) { return v.roadtype == INVALID_ROADTYPE; });
+	add(STR_BLUEPRINT_UNDO_LIST_ROAD, road(built.roads.size() - tram_tracks + built.tunnel_roads.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_TRAM, road(tram_tracks));
+	add(STR_BLUEPRINT_UNDO_LIST_ROAD_DEPOT, road(built.road_depots.size() - tram_depots + built.tunnel_depots.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_TRAM_DEPOT, road(tram_depots));
+	add(STR_BLUEPRINT_UNDO_LIST_ROAD_STOP, road(built.road_stops.size() - tram_stops + built.tunnel_stops.size()));
+	add(STR_BLUEPRINT_UNDO_LIST_TRAM_STOP, road(tram_stops));
 	add(STR_BLUEPRINT_UNDO_LIST_BRIDGE, bridges);
 	add(STR_BLUEPRINT_UNDO_LIST_TUNNEL, tunnels);
 	add(STR_BLUEPRINT_UNDO_LIST_CANAL, water(built.canals.size()));
@@ -735,22 +759,18 @@ static void FinishStartedUndo()
 
 /**
  * An undo has been carried out: remember what it was, and go there if the place is not in the picture.
- * @param origin The place that the undo command was called with. Its record still has to be there.
+ * @param record What has been undone.
+ * @param filters What of it.
  */
-static void ShowUndonePlace(TileIndex origin)
+static void ShowUndonePlace(const BlueprintUndoRecord &record, const BlueprintUndoFilters &filters)
 {
-	const std::vector<BlueprintUndoRecord> &stack = GetBlueprintUndoStack();
-	auto record = std::find_if(stack.rbegin(), stack.rend(), [origin](const BlueprintUndoRecord &record) { return record.origin == origin; });
-	if (record == stack.rend()) return;
-
-	const BlueprintUndoFilters filters = GetBlueprintUndoFilters();
-	Blueprint built = record->built;
+	Blueprint built = record.built;
 	if (!_settings_client.gui.blueprint_undo_terrain) built.corner_heights.clear();
-	_started_undos.undone = DescribeBlueprintUndoRecord(built, filters, record->portals);
+	_started_undos.undone = DescribeBlueprintUndoRecord(built, filters, record.portals);
 	_started_undos.done++;
 
 	std::vector<TileIndex> tiles;
-	CollectBlueprintUndoTiles(*record, filters, tiles);
+	CollectBlueprintUndoTiles(record, filters, tiles);
 	const Window *w = GetMainWindow();
 	if (tiles.empty() || w == nullptr || w->viewport == nullptr) return;
 
@@ -770,7 +790,11 @@ static BlueprintPastePreview _paste_preview;
 static bool _paste_preview_dirty = true;
 static BlueprintPasteData _paste_preview_data;         ///< Prepared paste data matching #_paste_preview.
 static TileIndex _paste_preview_origin = INVALID_TILE; ///< Origin the blocked mask of #_paste_preview was computed for.
-static Money _paste_preview_cost = 0;                  ///< Estimated cost of pasting at #_paste_preview_origin; 0 when unknown.
+static BlueprintFit _paste_preview_fit;                ///< What a paste at #_paste_preview_origin would cost, and what does not fit there.
+static bool _paste_preview_told = true;                ///< Whether the label at the mouse says so already.
+static std::chrono::microseconds _paste_preview_took;  ///< How long it took to find that out.
+static TileIndex _paste_preview_next = INVALID_TILE;   ///< The place that is looked at as soon as the mouse rests.
+static uint _paste_preview_rest = 0;                   ///< For how many milliseconds it has rested there.
 
 /** Rebuild #_paste_preview from the active slot, transformation and filters. */
 static void RebuildPastePreview()
@@ -785,7 +809,6 @@ static void RebuildPastePreview()
 	_paste_preview.height = bp.height;
 	_paste_preview.tiles.assign(static_cast<size_t>(bp.width) * bp.height, 0);
 	_paste_preview.blocked.assign(static_cast<size_t>(bp.width) * bp.height, false);
-	_paste_preview.no_tunnel.assign(static_cast<size_t>(bp.width) * bp.height, false);
 
 	auto mark = [&](int x, int y, uint16_t bits) {
 		if (x < 0 || y < 0 || x >= bp.width || y >= bp.height) return;
@@ -853,303 +876,67 @@ static void RebuildPastePreview()
 	}
 
 	for (const BlueprintTunnelMouth &mouth : bp.tunnel_mouths) highlight(mouth.offset.x, mouth.offset.y);
-	/* Last, because what is built below the ground needs no room above it. */
-	auto below = [&](int x, int y, uint16_t bits) {
-		if (x >= bp.width || y >= bp.height) return;
-		if (_paste_preview.tiles[static_cast<size_t>(y) * bp.width + x] == 0) bits |= 1 << BLUEPRINT_PREVIEW_BELOW_BIT;
-		mark(x, y, bits);
-	};
 	for (const BlueprintTunnelRoad &road : bp.tunnel_roads) {
-		below(road.offset.x, road.offset.y, road.bits == ROAD_X ? TRACK_BIT_X : road.bits == ROAD_Y ? TRACK_BIT_Y : 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
+		mark(road.offset.x, road.offset.y, road.bits == ROAD_X ? TRACK_BIT_X : road.bits == ROAD_Y ? TRACK_BIT_Y : 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
 	}
 	for (const BlueprintTunnelStop &v : bp.tunnel_stops) mark(v.stop.offset.x, v.stop.offset.y, 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
-	for (const BlueprintTunnelDepot &v : bp.tunnel_depots) below(v.depot.offset.x, v.depot.offset.y, 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
+	for (const BlueprintTunnelDepot &v : bp.tunnel_depots) mark(v.depot.offset.x, v.depot.offset.y, 1 << BLUEPRINT_PREVIEW_HIGHLIGHT_BIT);
 }
 
 /**
- * Would this tile block the paste even with terraforming?
- * @param tile Target tile.
- * @param wants_track Whether the pasted element on this tile carries tracks or roads.
- * @return True when a hard obstacle occupies the tile.
- */
-static bool BlueprintTileBlocked(TileIndex tile, bool wants_track)
-{
-	switch (GetTileType(tile)) {
-		case TileType::Clear:
-		case TileType::Trees:
-			return false;
-
-		case TileType::Water:
-			return wants_track;
-
-		case TileType::Railway:
-		case TileType::Road:
-		case TileType::Station:
-		case TileType::TunnelBridge: {
-			Owner owner = GetTileOwner(tile);
-			return owner != _local_company && owner != OWNER_NONE && owner != OWNER_TOWN;
-		}
-
-		default: /* Houses, industries, objects, void, ... */
-			return true;
-	}
-}
-
-/** Test-run a build command for the paste preview; only success matters. */
-template <Commands Tcmd, typename... Targs>
-static bool PreviewTest(Targs... args)
-{
-	auto result = Command<Tcmd>::Do(DoCommandFlags{}, args...);
-	if constexpr (std::is_same_v<std::decay_t<decltype(result)>, CommandCost>) {
-		return result.Succeeded();
-	} else {
-		return std::get<0>(result).Succeeded();
-	}
-}
-
-/**
- * Recompute the blocked mask of #_paste_preview for a new target position.
- *
- * With terraforming enabled the paste flattens the land first, so only hard
- * obstacles are marked. Without terraforming the actual build commands are
- * test-run on the current landscape; parts whose success depends on other
- * parts of the same paste (signals, waypoint surfaces, ship depots on
- * to-be-built canals) are left optimistic.
+ * Find out what a paste at a new place would cost and what of it does not fit there: a test of the very command that a click gives.
  * @param origin Northern tile of the target area.
  */
 static void RecomputePasteBlocked(TileIndex origin)
 {
+	const auto start = std::chrono::steady_clock::now();
 	_paste_preview_origin = origin;
+	_paste_preview_told = false;
+	_paste_preview_fit = TestBlueprintPaste(origin, _paste_preview_data);
+	const std::vector<bool> before = std::exchange(_paste_preview.blocked, _paste_preview_fit.blocked);
+	if (!_paste_preview_fit.tested) {
+		for (size_t i = 0; i < _paste_preview.tiles.size(); ++i) _paste_preview.blocked[i] = _paste_preview.tiles[i] != 0;
+	}
+	if (_paste_preview.blocked != before) RedrawSelection();
+	_paste_preview_took = std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now() - start);
+}
 
-	/* Estimated cost of the whole paste at this origin: a test run of the real
-	 * command, so terraforming and skipped parts are priced exactly like the
-	 * eventual click. Shown as a hover tooltip by the toolbar window. */
-	_paste_preview_cost = 0;
-	if (_settings_client.gui.measure_tooltip) {
-		CommandCost cost = Command<Commands::PasteBlueprint>::Do(DoCommandFlags{}, origin, _paste_preview_data);
-		if (cost.Succeeded()) _paste_preview_cost = cost.GetCost();
-	}
+/**
+ * Look at the place under the mouse, if it was not yet done. The test changes the map for a moment, so this must never happen while the map is drawn.
+ * @param delta_ms Time that has passed since the last time.
+ */
+static void UpdatePastePreview(uint delta_ms)
+{
+	const TileIndex origin = GetSelectionOrigin();
+	if (origin >= Map::Size() || ActiveBlueprint().IsEmpty()) return;
+	if (_paste_preview_dirty) RebuildPastePreview();
+	if (_paste_preview_origin == origin) return;
 
-	const Blueprint &bp = _paste_preview_data.blueprint;
-	_paste_preview.blocked.assign(_paste_preview.tiles.size(), false);
-	_paste_preview.no_tunnel.assign(_paste_preview.tiles.size(), false);
+	/* A very large copy takes its time. It is looked at when the mouse rests, so that the picture does not stick while it moves. */
+	if (_paste_preview_took > std::chrono::milliseconds{12}) {
+		if (std::exchange(_paste_preview_next, origin) != origin) _paste_preview_rest = 0;
+		_paste_preview_rest += delta_ms;
+		if (_paste_preview_rest < 100) return;
+	}
+	_paste_preview_rest = 0;
+	RecomputePasteBlocked(origin);
+}
 
-	auto block = [&](int x, int y) {
-		if (x < 0 || y < 0 || x >= bp.width || y >= bp.height) return;
-		_paste_preview.blocked[static_cast<size_t>(y) * bp.width + x] = true;
-	};
-	auto tile_valid = [&](TileIndexDiffC offset) {
-		return TileX(origin) + offset.x <= Map::MaxX() && TileY(origin) + offset.y <= Map::MaxY();
-	};
-	auto target = [&](TileIndexDiffC offset) {
-		return TileAddXY(origin, offset.x, offset.y);
-	};
-
-	/* A tunnel is built as a whole or not at all, and all of it shows this. */
-	const std::vector<uint16_t> unbuildable = GetUnbuildableBlueprintTunnels(origin, _paste_preview_data);
-	if (!unbuildable.empty()) {
-		auto block_tunnel = [&](uint16_t tunnel, TileIndexDiffC offset) {
-			if (std::ranges::find(unbuildable, tunnel) == unbuildable.end()) return;
-			block(offset.x, offset.y);
-			_paste_preview.no_tunnel[static_cast<size_t>(offset.y) * bp.width + offset.x] = true;
-		};
-		for (const BlueprintTunnelMouth &v : bp.tunnel_mouths) block_tunnel(v.tunnel, v.offset);
-		for (const BlueprintTunnelRoad &v : bp.tunnel_roads) block_tunnel(v.tunnel, v.offset);
-		for (const BlueprintTunnelDepot &v : bp.tunnel_depots) block_tunnel(v.tunnel, v.depot.offset);
+/** What the label at the mouse says about the place: the price, and how much does not fit. */
+static std::string DescribePasteFit(const BlueprintFit &fit)
+{
+	if (!fit.tested) return fit.error == STR_NULL || fit.error == INVALID_STRING_ID ? std::string{} : GetString(STR_BLUEPRINT_PASTE_ERROR, fit.error);
+	std::string text;
+	if (fit.cost > 0) {
+		text = GetString(STR_MESSAGE_ESTIMATED_COST, fit.cost);
+	} else if (fit.cost < 0) {
+		text = GetString(STR_MESSAGE_ESTIMATED_INCOME, -fit.cost);
 	}
-
-	if (_paste_preview_data.terraform_mode != BlueprintTerraformMode::None) {
-		/* The land will be flattened first; only hard obstacles block the paste. */
-		for (uint y = 0; y < bp.height; y++) {
-			for (uint x = 0; x < bp.width; x++) {
-				uint16_t overlay = _paste_preview.tiles[static_cast<size_t>(y) * bp.width + x];
-				if (overlay == 0) continue;
-				TileIndexDiffC offset = {static_cast<int16_t>(x), static_cast<int16_t>(y)};
-				/* A deck-only footprint does not touch the ground below the bridge. */
-				const auto ground_overlay = HasBit(overlay, BLUEPRINT_PREVIEW_BELOW_BIT) ? 0 : overlay & ~(1 << BLUEPRINT_PREVIEW_DECK_BIT);
-				if (!tile_valid(offset) || (ground_overlay != 0 && BlueprintTileBlocked(target(offset), GB(ground_overlay, 0, 6) != 0))) block(x, y);
-			}
-		}
-		return;
+	if (fit.misfits != 0) {
+		if (!text.empty()) text += '\n';
+		text += GetString(STR_BLUEPRINT_PASTE_MISFITS, fit.misfits, fit.pieces);
 	}
-
-	/* No terraforming: test-run the build commands on the current landscape. */
-	for (const BlueprintCanal &canal : bp.canals) {
-		if (!tile_valid(canal.offset)) { block(canal.offset.x, canal.offset.y); continue; }
-		if (!PreviewTest<CMD_BUILD_CANAL>(target(canal.offset), target(canal.offset), WaterClass::Canal, false)) block(canal.offset.x, canal.offset.y);
-	}
-	for (const BlueprintLock &lock : bp.locks) {
-		TileIndexDiffC d = TileIndexDiffCByDiagDir(lock.dir);
-		if (tile_valid(lock.offset) && PreviewTest<CMD_BUILD_LOCK>(target(lock.offset))) continue;
-		block(lock.offset.x - d.x, lock.offset.y - d.y);
-		block(lock.offset.x, lock.offset.y);
-		block(lock.offset.x + d.x, lock.offset.y + d.y);
-	}
-	if (bp.canals.empty() && bp.locks.empty()) {
-		/* Only meaningful when the depot does not sit on water built by the same paste. */
-		for (const BlueprintShipDepot &depot : bp.ship_depots) {
-			if (tile_valid(depot.offset) && PreviewTest<CMD_BUILD_SHIP_DEPOT>(target(depot.offset), depot.axis, false)) continue;
-			block(depot.offset.x, depot.offset.y);
-			block(depot.offset.x + (depot.axis == Axis::X ? 1 : 0), depot.offset.y + (depot.axis == Axis::Y ? 1 : 0));
-		}
-	}
-	std::map<TileIndex, TrackBits> planned_tracks;
-	for (const BlueprintRailTrack &rt : bp.rail_tracks) {
-		if (tile_valid(rt.offset)) {
-			TileIndex tile = target(rt.offset);
-			if (((IsPlainRailTile(tile) && HasTrack(tile, rt.track)) ||
-					(IsDiagonalRailStationTile(tile) && HasBit(GetRailStationTrackBits(tile), rt.track))) &&
-					IsTileOwner(tile, _local_company) && GetRailTypeByTrack(tile, rt.track) == rt.railtype) continue;
-			if (PreviewTest<CMD_BUILD_SINGLE_RAIL>(tile, rt.railtype, rt.track, BuildRailTrackFlags{})) {
-				planned_tracks[tile] |= TrackToTrackBits(rt.track);
-				continue;
-			}
-		}
-		block(rt.offset.x, rt.offset.y);
-	}
-	for (const BlueprintRailDepot &depot : bp.rail_depots) {
-		if (!tile_valid(depot.offset)) {
-			block(depot.offset.x, depot.offset.y);
-			continue;
-		}
-		const TileIndex tile = target(depot.offset);
-		const int16_t level = _paste_preview_data.underground_level;
-		const bool buried = level != INT16_MIN && GetTileMaxZ(tile) > level;
-		const bool ok = buried ?
-				PreviewTest<Commands::BuildBuriedRailDepot>(tile, level, depot.railtype, depot.dir, depot.design) :
-				PreviewTest<CMD_BUILD_TRAIN_DEPOT>(tile, depot.railtype, depot.dir, depot.design, BuildRailDepotFlags::None);
-		if (!ok) block(depot.offset.x, depot.offset.y);
-	}
-	for (const BlueprintTunnelBridge &tb : bp.tunnel_bridges) {
-		uint8_t road_rail_type = 0;
-		switch (tb.transport) {
-			case TransportType::Rail: road_rail_type = tb.railtype; break;
-			case TransportType::Road: road_rail_type = tb.roadtype != INVALID_ROADTYPE ? tb.roadtype : tb.tramtype; break;
-			default: break;
-		}
-		if (tile_valid(tb.offset) && tile_valid(tb.other_end)) {
-			bool ok = tb.is_bridge ?
-					PreviewTest<CMD_BUILD_BRIDGE>(target(tb.other_end), target(tb.offset), tb.transport, tb.bridge_type, road_rail_type, BuildBridgeFlags{}) :
-					PreviewTest<CMD_BUILD_TUNNEL>(target(tb.offset), tb.transport, road_rail_type);
-			if (ok) continue;
-		}
-		block(tb.offset.x, tb.offset.y);
-		block(tb.other_end.x, tb.other_end.y);
-	}
-	for (const BlueprintRoad &road : bp.roads) {
-		if (tile_valid(road.offset) && PreviewTest<CMD_BUILD_ROAD>(target(road.offset), road.bits, road.roadtype, DisallowedRoadDirections{}, TownID::Invalid(), BuildRoadFlags{})) continue;
-		block(road.offset.x, road.offset.y);
-	}
-	for (const BlueprintRoadDepot &depot : bp.road_depots) {
-		if (!tile_valid(depot.offset)) {
-			block(depot.offset.x, depot.offset.y);
-			continue;
-		}
-		const TileIndex tile = target(depot.offset);
-		const int16_t level = _paste_preview_data.underground_level;
-		const bool buried = level != INT16_MIN && GetTileMaxZ(tile) > level;
-		const bool ok = buried ?
-				(RoadTypeIsTram(depot.roadtype) ? false : PreviewTest<Commands::BuildBuriedRoadDepot>(tile, level, depot.roadtype, depot.dir)) :
-				PreviewTest<CMD_BUILD_ROAD_DEPOT>(tile, depot.roadtype, depot.dir);
-		if (!ok) block(depot.offset.x, depot.offset.y);
-	}
-	for (const BlueprintStationRect &rect : GroupStationTiles(bp)) {
-		bool ok;
-		if (rect.diagonal_track != INVALID_TRACK) {
-			/* The track can be supplied by the same paste, as for waypoints. */
-			if (tile_valid(rect.offset)) {
-				TileIndex tile = target(rect.offset);
-				const bool station = IsDiagonalRailStationTile(tile);
-				const Track track = rect.diagonal_track;
-				const TrackBits platforms = GetRailStationPlatformBits(tile);
-				const TrackBits existing = station ? GetRailStationTrackBits(tile) : (IsPlainRailTile(tile) ? GetTrackBits(tile) : TRACK_BIT_NONE);
-				if (HasBit(existing, track)) {
-					if (GetRailTypeByTrack(tile, track) == rect.railtype &&
-							((IsTileOwner(tile, _local_company) && HasBit(platforms, track)) ||
-							PreviewTest<Commands::BuildDiagonalRailStation>(tile, tile, track, NEW_STATION, !station))) continue;
-				} else if (auto planned = planned_tracks.find(tile); planned != planned_tracks.end() && HasBit(planned->second, track)) {
-					const TrackBits tracks = existing | planned->second;
-					const TrackBits parallel = HasBit(TRACK_BIT_HORZ, track) ? TRACK_BIT_HORZ : TRACK_BIT_VERT;
-					const Slope slope = GetTileSlope(tile);
-					const bool half_water = IsPlainRailTile(tile) ? GetRailGroundType(tile) == RailGroundType::HalfTileWater :
-							IsSlopeWithOneCornerRaised(slope) && (IsTileType(tile, TileType::Water) ||
-							(IsTileType(tile, TileType::Object) && WouldObjectLeaveWaterBehind(tile)));
-					if (!half_water && (station || slope == SLOPE_FLAT || _settings_game.construction.build_on_slopes) &&
-							(tracks & ~parallel) == TRACK_BIT_NONE && GetRailFoundation(slope, tracks) != Foundation::Invalid &&
-							CheckDiagonalPlatformBridgeAbove(tile, tracks, platforms | TrackToTrackBits(track)).Succeeded()) continue;
-				}
-			}
-			block(rect.offset.x, rect.offset.y);
-			continue;
-		}
-		if (rect.is_waypoint) {
-			/* Test the tracks the waypoint will sit on; the waypoint itself follows them. */
-			Track track = AxisToTrack(rect.axis);
-			for (uint dy = 0; dy < rect.h; dy++) {
-				for (uint dx = 0; dx < rect.w; dx++) {
-					TileIndexDiffC offset = {static_cast<int16_t>(rect.offset.x + dx), static_cast<int16_t>(rect.offset.y + dy)};
-					if (tile_valid(offset) && PreviewTest<CMD_BUILD_SINGLE_RAIL>(target(offset), rect.railtype, track, BuildRailTrackFlags{})) continue;
-					block(offset.x, offset.y);
-				}
-			}
-			continue;
-		}
-		uint8_t numtracks = static_cast<uint8_t>(rect.axis == Axis::X ? rect.h : rect.w);
-		uint8_t plat_len = static_cast<uint8_t>(rect.axis == Axis::X ? rect.w : rect.h);
-		ok = tile_valid(rect.offset) && PreviewTest<CMD_BUILD_RAIL_STATION>(target(rect.offset), rect.railtype, rect.axis, numtracks, plat_len,
-				STAT_CLASS_DFLT, 0, NEW_STATION, true);
-		if (ok) continue;
-		for (uint dy = 0; dy < rect.h; dy++) {
-			for (uint dx = 0; dx < rect.w; dx++) block(rect.offset.x + dx, rect.offset.y + dy);
-		}
-	}
-	for (const BlueprintRoadStop &stop : bp.road_stops) {
-		RoadType rt = stop.roadtype != INVALID_ROADTYPE ? stop.roadtype : stop.tramtype;
-		DiagDirection ddir = stop.drive_through ? AxisToDiagDir(stop.axis) : stop.dir;
-		bool ok = false;
-		if (tile_valid(stop.offset)) {
-			if (stop.type == StationType::RoadWaypoint) {
-				/* Test the road the waypoint will sit on; the waypoint itself follows it. */
-				ok = PreviewTest<CMD_BUILD_ROAD>(target(stop.offset), AxisToRoadBits(stop.axis), rt, DisallowedRoadDirections{}, TownID::Invalid(), BuildRoadFlags{});
-			} else if (IsValidDiagDirection(ddir)) {
-				RoadStopType stop_type = stop.type == StationType::Truck ? RoadStopType::Truck : RoadStopType::Bus;
-				ok = PreviewTest<CMD_BUILD_ROAD_STOP>(target(stop.offset), 1, 1, stop_type, stop.drive_through,
-						ddir, rt, ROADSTOP_CLASS_DFLT, 0, NEW_STATION, true);
-			}
-		}
-		if (!ok) block(stop.offset.x, stop.offset.y);
-	}
-	for (const BlueprintObject &v : bp.objects) {
-		const ObjectSpec *spec = ResolveBlueprintObject(v.spec);
-		if (spec != nullptr && tile_valid(v.offset) && PreviewTest<Commands::BuildObject>(target(v.offset), static_cast<ObjectType>(spec->Index()), v.view)) continue;
-		for (uint y = 0; y < v.h; ++y) for (uint x = 0; x < v.w; ++x) block(v.offset.x + x, v.offset.y + y);
-	}
-	for (const BlueprintDock &dock : bp.docks) {
-		TileIndexDiffC d = TileIndexDiffCByDiagDir(dock.dir);
-		if (tile_valid(dock.offset) && PreviewTest<CMD_BUILD_DOCK>(target(dock.offset), NEW_STATION, true)) continue;
-		block(dock.offset.x, dock.offset.y);
-		block(dock.offset.x + d.x, dock.offset.y + d.y);
-	}
-	for (const BlueprintBuoy &buoy : bp.buoys) {
-		if (tile_valid(buoy.offset) && PreviewTest<CMD_BUILD_BUOY>(target(buoy.offset))) continue;
-		block(buoy.offset.x, buoy.offset.y);
-	}
-	for (const BlueprintAirport &airport : bp.airports) {
-		if (!airport.tiles.empty()) {
-			AirType airtype = ValParamAirType(static_cast<AirType>(airport.air_type)) ? static_cast<AirType>(airport.air_type) : (_sorted_airtypes.empty() ? AIRTYPE_BEGIN : _sorted_airtypes.front());
-			for (const BlueprintAirportTile &apt : airport.tiles) {
-				if (tile_valid(apt.offset) && PreviewTest<Commands::AddRemoveAirportTiles>(target(apt.offset), target(apt.offset), true, airtype, StationID::Invalid(), false)) continue;
-				block(apt.offset.x, apt.offset.y);
-			}
-			continue;
-		}
-		AirType airtype = ValParamAirType(static_cast<AirType>(airport.air_type)) ? static_cast<AirType>(airport.air_type) : (_sorted_airtypes.empty() ? AIRTYPE_BEGIN : _sorted_airtypes.front());
-		const auto airport_type = ResolveBlueprintAirportType(airport);
-		if (airport_type && tile_valid(airport.offset) && PreviewTest<CMD_BUILD_AIRPORT>(target(airport.offset), *airport_type, airport.layout, airtype, static_cast<DiagDirection>(airport.rotation % 4), StationID::Invalid(), true)) continue;
-		for (uint dy = 0; dy < airport.h; dy++) {
-			for (uint dx = 0; dx < airport.w; dx++) block(airport.offset.x + dx, airport.offset.y + dy);
-		}
-	}
+	return text;
 }
 
 /** Tile categories of the hover preview schematic, in increasing draw priority. */
@@ -2362,25 +2149,25 @@ struct BlueprintToolbarWindow : Window {
 		}
 	}
 
-	TileIndex last_cost_origin = INVALID_TILE; ///< Origin the paste cost tooltip was last shown for.
-
 	void OnPlaceObjectAbort() override
 	{
 		this->RaiseWidget(WID_BT_COPY);
 		this->RaiseWidget(WID_BT_PASTE);
-		this->last_cost_origin = INVALID_TILE;
+		_paste_preview_origin = INVALID_TILE;
 		this->SetDirty();
 	}
 
-	void OnRealtimeTick([[maybe_unused]] uint delta_ms) override
+	void OnRealtimeTick(uint delta_ms) override
 	{
-		/* Show the estimated paste cost (computed with the blocked mask during
-		 * viewport drawing) as a hover tooltip, like the drag measurement tooltips. */
-		if (!_settings_client.gui.measure_tooltip || !this->IsWidgetLowered(WID_BT_PASTE)) return;
-		if (_paste_preview_origin == INVALID_TILE || _paste_preview_origin == this->last_cost_origin) return;
-		this->last_cost_origin = _paste_preview_origin;
-		if (_paste_preview_cost <= 0) return;
-		GuiShowTooltips(this, GetEncodedString(STR_MESSAGE_ESTIMATED_COST, _paste_preview_cost), TooltipCloseCondition::ExitViewport);
+		if (!this->IsWidgetLowered(WID_BT_PASTE)) return;
+		UpdatePastePreview(delta_ms);
+
+		/* Say what a paste costs here and what does not fit, like the labels that measure while dragging. */
+		if (!_settings_client.gui.measure_tooltip || _paste_preview_origin == INVALID_TILE || _paste_preview_told) return;
+		if (IsTimedTooltipShown()) return; // What has just been undone can be read first.
+		_paste_preview_told = true;
+		const std::string text = DescribePasteFit(_paste_preview_fit);
+		GuiShowTooltips(this, text.empty() ? EncodedString{} : GetEncodedRawString(text), TooltipCloseCondition::ExitViewport);
 	}
 
 	static EventState BlueprintToolbarGlobalHotkeys(int hotkey)
@@ -2769,17 +2556,41 @@ struct BlueprintUndoListWindow : Window {
 		SetBlueprintUndoHighlight(std::move(tiles));
 	}
 
-	/** Stack index shown on a display row; the newest record is at the top. */
-	size_t RowToIndex(size_t row) const
+	/** What a record says, and whether the filters let the undo take anything of it. */
+	static std::pair<std::string, bool> GetRowText(const BlueprintUndoRecord &record)
 	{
-		size_t count = GetBlueprintUndoStack().size();
-		return count - 1 - row;
+		std::string text = DescribeBlueprintUndoRecord(record.built, GetBlueprintUndoFilters(), record.portals);
+		if (!text.empty()) return {std::move(text), true};
+		/* The filters exclude everything this entry holds, so undoing it would do nothing. Say what it holds rather than leaving a blank row, greyed
+		 * to show that it is out of reach until a filter is turned back on. */
+		return {DescribeBlueprintUndoRecord(record.built, BlueprintUndoFilters{}, record.portals), false};
+	}
+
+	/** How many lines a record takes in the list: a long one goes on below. */
+	uint CountRowLines(const BlueprintUndoRecord &record) const
+	{
+		const int width = static_cast<int>(this->GetWidget<NWidgetBase>(WID_BUL_LIST)->current_x) - static_cast<int>(WidgetDimensions::scaled.matrix.Horizontal());
+		return static_cast<uint>(std::max(1, GetStringLineCount(GetRowText(record).first, std::max(width, 1))));
+	}
+
+	/** Which record stands in a line of the list; the newest is at the top. */
+	std::optional<size_t> LineToIndex(uint line) const
+	{
+		const std::vector<BlueprintUndoRecord> &stack = GetBlueprintUndoStack();
+		for (size_t index = stack.size(); index-- > 0;) {
+			const uint lines = this->CountRowLines(stack[index]);
+			if (line < lines) return index;
+			line -= lines;
+		}
+		return std::nullopt;
 	}
 
 	void OnPaint() override
 	{
 		const std::vector<BlueprintUndoRecord> &stack = GetBlueprintUndoStack();
-		this->vscroll->SetCount(stack.size());
+		size_t lines = 0;
+		for (const BlueprintUndoRecord &record : stack) lines += this->CountRowLines(record);
+		this->vscroll->SetCount(lines);
 
 		/* The stack changes underneath this window as actions are taken and
 		 * records expire, and a stale index would select the wrong row. */
@@ -2800,26 +2611,23 @@ struct BlueprintUndoListWindow : Window {
 		if (widget != WID_BUL_LIST) return;
 
 		const std::vector<BlueprintUndoRecord> &stack = GetBlueprintUndoStack();
-		BlueprintUndoFilters filters = GetBlueprintUndoFilters();
-		Rect ir = r.WithHeight(this->resize.step_height).Shrink(WidgetDimensions::scaled.matrix);
+		DrawPixelInfo tmp_dpi;
+		if (!FillDrawPixelInfo(&tmp_dpi, r)) return;
+		AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
 
-		size_t first = this->vscroll->GetPosition();
-		size_t last = std::min(first + this->vscroll->GetCapacity(), stack.size());
-		for (size_t row = first; row < last; row++) {
-			size_t index = this->RowToIndex(row);
-			bool chosen = this->selected.contains(index);
-			if (chosen) DrawChosenRow({ir.left - 2, ir.top - 1, ir.right + 2, ir.bottom + 1}, PC_DARK_BLUE);
-			std::string text = DescribeBlueprintUndoRecord(stack[index].built, filters, stack[index].portals);
-			TextColour colour = chosen ? TextColour::White : TextColour::Black;
-			if (text.empty()) {
-				/* The filters exclude everything this entry holds, so undoing it would do
-				 * nothing. Say what it holds rather than leaving a blank row, greyed to
-				 * show it is out of reach until a filter is turned back on. */
-				text = DescribeBlueprintUndoRecord(stack[index].built, BlueprintUndoFilters{}, stack[index].portals);
-				colour = chosen ? TextColour::Silver : TextColour::Grey;
+		/* From here on the coordinates begin at the corner of the list. The first record can begin above it. */
+		const int line_height = this->resize.step_height;
+		int y = -static_cast<int>(this->vscroll->GetPosition()) * line_height;
+		for (size_t index = stack.size(); index-- > 0 && y < r.Height();) {
+			const int height = this->CountRowLines(stack[index]) * line_height;
+			if (y + height > 0) {
+				const Rect ir = Rect{0, y, r.Width() - 1, y + height - 1}.Shrink(WidgetDimensions::scaled.matrix);
+				const bool chosen = this->selected.contains(index);
+				if (chosen) DrawChosenRow({ir.left - 2, ir.top - 1, ir.right + 2, ir.bottom + 1}, PC_DARK_BLUE);
+				const auto [text, in_reach] = GetRowText(stack[index]);
+				DrawStringMultiLine(ir, text, chosen ? (in_reach ? TextColour::White : TextColour::Silver) : (in_reach ? TextColour::Black : TextColour::Grey));
 			}
-			DrawString(ir.left, ir.right, ir.top, text, colour);
-			ir = ir.Translate(0, this->resize.step_height);
+			y += height;
 		}
 	}
 
@@ -2827,9 +2635,11 @@ struct BlueprintUndoListWindow : Window {
 	{
 		switch (widget) {
 			case WID_BUL_LIST: {
-				int32_t row = this->vscroll->GetScrolledRowFromWidget(pt.y, this, WID_BUL_LIST);
-				if (row == INT32_MAX) return;
-				size_t index = this->RowToIndex(static_cast<size_t>(row));
+				const int32_t line = this->vscroll->GetScrolledRowFromWidget(pt.y, this, WID_BUL_LIST);
+				if (line == INT32_MAX) return;
+				const std::optional<size_t> clicked = this->LineToIndex(line);
+				if (!clicked) return;
+				const size_t index = *clicked;
 
 				if (_shift_pressed && !this->selected.empty()) {
 					/* Extend from wherever the last plain or Ctrl click landed. */
@@ -2937,6 +2747,7 @@ void CcPasteBlueprint(const CommandCost &result, TileIndex tile)
 	if (result.Succeeded() && tunnel.Failed()) ShowErrorMessage(GetEncodedString(STR_BLUEPRINT_ERROR_TUNNEL), TileX(tile) * TILE_SIZE, TileY(tile) * TILE_SIZE, tunnel);
 	CcPlaySound_CONSTRUCTION_OTHER(result, tile);
 	InvalidateBlueprintUndoToolbars();
+	_paste_preview_origin = INVALID_TILE; // The place under the mouse is another one now.
 }
 
 /**
@@ -2950,14 +2761,24 @@ void CcPasteBlueprint(const CommandCost &result, TileIndex tile)
  *
  * @param result Result of the undo command.
  * @param tile Origin of the paste that was undone.
+ * @param payload What the command has taken back.
  */
-void CcUndoBlueprintPaste(const CommandCost &result, TileIndex tile)
+void CcUndoBlueprintPaste(const CommandCost &result, Commands, TileIndex tile, const CommandPayloadBase &payload, CallbackParameter)
 {
+	std::vector<uint8_t> undone;
+	payload.Serialise(BufferSerialisationRef(undone));
+	const auto posted = std::ranges::find_if(_posted_undos, [&](const PostedBlueprintUndo &v) { return v.record.origin == tile && v.payload == undone; });
+	if (posted != _posted_undos.end()) {
+		if (result.Succeeded()) {
+			ShowUndonePlace(posted->record, posted->filters);
+			ConsumeBlueprintUndoRecord(posted->record, posted->filters);
+		}
+		_posted_undos.erase(posted);
+	}
 	if (result.Succeeded()) {
-		ShowUndonePlace(tile);
-		ConsumeBlueprintUndoRecord(tile, GetBlueprintUndoFilters());
 		CcPlaySound_CONSTRUCTION_OTHER(result, tile);
 		InvalidateBlueprintUndoToolbars();
+		_paste_preview_origin = INVALID_TILE; // What does not fit can be another thing now.
 	}
 	FinishStartedUndo();
 }
@@ -3018,6 +2839,7 @@ const BlueprintPastePreview *GetBlueprintPastePreview(TileIndex origin)
 	if (w == nullptr || !w->IsWidgetLowered(WID_BT_PASTE)) return nullptr;
 	if (ActiveBlueprint().IsEmpty()) return nullptr;
 	if (_paste_preview_dirty) RebuildPastePreview();
-	if (_paste_preview_origin != origin && origin < Map::Size()) RecomputePasteBlocked(origin);
+	/* What does not fit at this place is found out in a moment (UpdatePastePreview). Until then nothing is said about it. */
+	if (_paste_preview_origin != origin) _paste_preview.blocked.assign(_paste_preview.tiles.size(), false);
 	return &_paste_preview;
 }

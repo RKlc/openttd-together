@@ -73,6 +73,7 @@
 #include "underground_reservation.h"
 #include <set>
 #include "object_base.h"
+#include "map_trial.h"
 #include "tunnelbridge_cmd.h"
 #include "safeguards.h"
 
@@ -431,6 +432,17 @@ struct CheckTrackCombinationRailTypeChanges {
 		if (this->primary != INVALID_RAILTYPE) SetRailType(tile, this->primary);
 		if (this->secondary != INVALID_RAILTYPE) SetSecondaryRailType(tile, this->secondary);
 	}
+
+	/** Change nothing but the tile, for a trial of the map. */
+	void Try(TileIndex tile) const
+	{
+		if (this->convert_to != INVALID_RAILTYPE) {
+			SetRailType(tile, this->convert_to);
+			SetSecondaryRailType(tile, this->convert_to);
+		}
+		if (this->primary != INVALID_RAILTYPE) SetRailType(tile, this->primary);
+		if (this->secondary != INVALID_RAILTYPE) SetSecondaryRailType(tile, this->secondary);
+	}
 };
 
 /**
@@ -761,6 +773,9 @@ CommandCost CmdBuildSingleRail(DoCommandFlags flags, TileIndex tile, RailType ra
 	Slope tileh = GetTileSlope(tile);
 	TrackBits trackbit = TrackToTrackBits(track);
 
+	/* What a trial of the map does with the tile, as below when it is done in earnest. */
+	std::function<void()> try_it;
+
 	switch (GetTileType(tile)) {
 		case TileType::Railway: {
 			CommandCost ret = CheckTileOwnership(tile);
@@ -817,6 +832,10 @@ CommandCost CmdBuildSingleRail(DoCommandFlags flags, TileIndex tile, RailType ra
 				}
 				DirtyCompanyInfrastructureWindows(GetTileOwner(tile));
 			}
+			try_it = [=] {
+				changes.Try(tile);
+				SetTrackBits(tile, GetTrackBits(tile) | trackbit);
+			};
 			break;
 		}
 
@@ -879,6 +898,10 @@ CommandCost CmdBuildSingleRail(DoCommandFlags flags, TileIndex tile, RailType ra
 				AddRailTunnelBridgeInfrastructure(tile, other_end);
 				DirtyCompanyInfrastructureWindows(_current_company);
 			}
+			try_it = [=] {
+				SetCustomBridgeHeadTrackBits(tile, future);
+				if (secondary_piece) SetSecondaryRailType(tile, railtype);
+			};
 
 			break;
 		}
@@ -949,6 +972,9 @@ CommandCost CmdBuildSingleRail(DoCommandFlags flags, TileIndex tile, RailType ra
 						}
 						UpdateRoadCachedOneWayStatesAroundTile(tile);
 					}
+					try_it = [=, owner = Owner{_current_company}] {
+						MakeRoadCrossing(tile, road_owner, tram_owner, owner, (track == TRACK_X ? Axis::Y : Axis::X), railtype, roadtype_road, roadtype_tram, GetTownIndex(tile));
+					};
 					break;
 				}
 			}
@@ -989,6 +1015,10 @@ CommandCost CmdBuildSingleRail(DoCommandFlags flags, TileIndex tile, RailType ra
 					++Company::Get(_current_company)->infrastructure.rail[GetTileRailTypeByTrack(tile, track)];
 					DirtyCompanyInfrastructureWindows(_current_company);
 				}
+				try_it = [=] {
+					changes.Try(tile);
+					SetDiagonalRailStationTracks(tile, future, GetRailStationPlatformBits(tile));
+				};
 				break;
 			}
 			[[fallthrough]];
@@ -1020,6 +1050,10 @@ CommandCost CmdBuildSingleRail(DoCommandFlags flags, TileIndex tile, RailType ra
 				Company::Get(_current_company)->infrastructure.rail[railtype]++;
 				DirtyCompanyInfrastructureWindows(_current_company);
 			}
+			try_it = [=, owner = Owner{_current_company}] {
+				MakeRailNormal(tile, owner, trackbit, railtype);
+				if (water_ground) SetRailGroundType(tile, RailGroundType::HalfTileWater);
+			};
 			break;
 		}
 	}
@@ -1029,6 +1063,11 @@ CommandCost CmdBuildSingleRail(DoCommandFlags flags, TileIndex tile, RailType ra
 		AddTrackToSignalBuffer(tile, track, _current_company);
 		YapfNotifyTrackLayoutChange(tile, track);
 		RecordBlueprintUndoRailTrack(tile, track, railtype);
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+		trial->Later([tile, try_it = std::move(try_it)](MapTrial &trial) {
+			trial.Keep(tile);
+			try_it();
+		});
 	}
 
 	cost.AddCost(RailBuildCost(railtype));
@@ -1739,6 +1778,21 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 		InvalidateAutoYieldAreas();
 		MarkAllViewportMapLandscapesDirty();
 		MarkWholeScreenDirty();
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && !remove) {
+		trial->Later([changes, level, label, owner = Owner{_current_company}](MapTrial &trial) {
+			for (auto [t, bits, added_track] : changes) {
+				const auto [slope, z] = GetUndergroundGround(level, t);
+				if (const auto it = FindBuriedTile(z, t); it != _buried_tracks.end()) {
+					trial.TakeBack([key = it->first, before = it->second] { _buried_tracks[key] = before; });
+					it->second.bits = bits;
+					it->second.label = label;
+				} else {
+					const BuriedTrackMap::key_type key{z, t};
+					trial.TakeBack([key] { _buried_tracks.erase(key); });
+					_buried_tracks[key] = {t, static_cast<int16_t>(z), label, bits, static_cast<uint8_t>(owner.base()), GetInclinedSlopeDirection(slope)};
+				}
+			}
+		});
 	}
 	CommandCost cost(ExpensesType::Construction, (remove ? _price[Price::ClearRail] : RailBuildCost(rt)) * static_cast<int>(changes.size()));
 	if (remove) {

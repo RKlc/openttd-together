@@ -182,7 +182,6 @@ private:
 };
 
 CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, RoadTunnelTrial *trial);
-Money EstimateRoadTunnel(const RoadTunnelPlan &plan);
 
 CommandCost CmdBuriedRoadStation(DoCommandFlags flags, TileIndex end, TileIndex start, int16_t level,
 		uint8_t kind, uint8_t type, uint8_t stop_type, uint8_t direction, bool remove,

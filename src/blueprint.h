@@ -19,6 +19,7 @@
 #include "bridge.h"
 #include "depot_type.h"
 #include "direction_type.h"
+#include "economy_type.h"
 #include "map_type.h"
 #include "rail_type.h"
 #include "road_type.h"
@@ -475,21 +476,37 @@ struct BlueprintUndoRecord {
 
 	std::chrono::steady_clock::time_point when; ///< Real time of the paste, for the expiry. Client-side only, never serialised.
 
+	/** Is this the same step? The place alone does not tell: two steps can begin at the same tile. */
+	bool IsSameStep(const BlueprintUndoRecord &other) const { return this->origin == other.origin && this->when == other.when; }
+
 	/** Is there anything here to undo? */
 	bool IsEmpty() const { return this->built.IsEmpty() && this->built.corner_heights.empty() && this->portals.empty(); }
+};
+
+/** What a test of a paste has found out about the place. */
+struct BlueprintFit {
+	uint16_t width = 0;        ///< Size of the pasted area along the X axis.
+	uint pieces = 0;           ///< How many pieces the blueprint has.
+	uint misfits = 0;          ///< How many of them cannot be built here.
+	std::vector<bool> blocked; ///< Per tile of the area: whether something cannot be built there.
+	Money cost = 0;            ///< What everything else costs, with the land that is shaped for it.
+	bool tested = false;       ///< Whether the pieces were looked at. If not, the blueprint cannot be built anywhere.
+	StringID error = STR_NULL; ///< The reason for that, such as a missing NewGRF.
+
+	void AddMisfit(TileIndexDiffC offset, uint pieces = 1);
 };
 
 Blueprint &GetBlueprint(uint slot);
 bool BlueprintBridgeStationOffsetsValid(const Blueprint &blueprint);
 bool BlueprintTunnelsValid(const Blueprint &blueprint);
-std::vector<uint16_t> GetUnbuildableBlueprintTunnels(TileIndex origin, const BlueprintPasteData &data);
+BlueprintFit TestBlueprintPaste(TileIndex origin, const BlueprintPasteData &data);
 class CommandCost TakeBlueprintTunnelError();
 uint CopyAreaToBlueprint(TileArea area, Blueprint &blueprint);
 void ClearBlueprintUndoStack();
 const BlueprintUndoRecord *GetBlueprintUndoRecord();
 const std::vector<BlueprintUndoRecord> &GetBlueprintUndoStack();
 void CollectBlueprintUndoTiles(const BlueprintUndoRecord &record, const BlueprintUndoFilters &filters, std::vector<TileIndex> &tiles);
-void ConsumeBlueprintUndoRecord(TileIndex origin, const BlueprintUndoFilters &filters);
+void ConsumeBlueprintUndoRecord(const BlueprintUndoRecord &record, const BlueprintUndoFilters &filters);
 bool IsBlueprintUndoRecordGone(const BlueprintUndoRecord &record);
 void DropBlueprintUndoRecord(const BlueprintUndoRecord &record);
 void FilterBlueprintUndoData(Blueprint &built, const BlueprintUndoFilters &filters);

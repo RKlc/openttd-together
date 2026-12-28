@@ -327,6 +327,8 @@ add_files(
     maintenance_func.h
     map.cpp
     map_func.h
+    map_trial.cpp
+    map_trial.h
     map_type.h
     misc.cpp
     misc_cmd.cpp

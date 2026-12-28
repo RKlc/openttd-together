@@ -83,6 +83,7 @@
 #include "underground_road.h"
 #include "underground_reservation.h"
 #include "legacy_tunnel_migration.h"
+#include "map_trial.h"
 #include "safeguards.h"
 
 
@@ -951,6 +952,11 @@ CommandCost CmdBuildBridge(DoCommandFlags flags, TileIndex tile_end, TileIndex t
 				 * type calling SetBridgeMiddle isn't needed. After all, the
 				 * tile already has the has_bridge_above bits set. */
 				SetBridgeMiddle(tile, direction);
+			} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr) {
+				trial->Later([tile, direction](MapTrial &trial) {
+					trial.Keep(tile);
+					SetBridgeMiddle(tile, direction);
+				});
 			}
 		}
 
@@ -1041,6 +1047,20 @@ CommandCost CmdBuildBridge(DoCommandFlags flags, TileIndex tile_end, TileIndex t
 		DirtyCompanyInfrastructureWindows(company);
 
 		if (!is_upgrade) RecordBlueprintUndoTunnelBridge(tile_start, tile_end, true, transport_type);
+	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && !is_upgrade) {
+		trial->Later([=](MapTrial &trial) {
+			const DiagDirection dir = AxisToDiagDir(direction);
+			for (const auto &[tile, ramp_dir] : {std::pair{tile_start, dir}, std::pair{tile_end, ReverseDiagDir(dir)}}) {
+				trial.Keep(tile);
+				switch (transport_type) {
+					case TransportType::Rail: MakeRailBridgeRamp(tile, owner, bridge_type, ramp_dir, railtype, false); break;
+					case TransportType::Road:
+						MakeRoadBridgeRamp(tile, owner, company, company, bridge_type, ramp_dir, RoadTypeIsRoad(roadtype) ? roadtype : INVALID_ROADTYPE, RoadTypeIsTram(roadtype) ? roadtype : INVALID_ROADTYPE);
+						break;
+					default: MakeAqueductBridgeRamp(tile, owner, ramp_dir); break;
+				}
+			}
+		});
 	}
 
 	if (flags.Test(DoCommandFlag::Execute) && transport_type == TransportType::Rail) {

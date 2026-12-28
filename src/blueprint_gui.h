@@ -23,16 +23,12 @@ static constexpr uint BLUEPRINT_PREVIEW_PLATFORM_SHIFT = 8;
 /** Footprint on a bridge deck; the ground tile does not have to be buildable. */
 static constexpr uint BLUEPRINT_PREVIEW_DECK_BIT = 14;
 
-/** Only something below the ground is built here; what stands on the tile is not in its way. */
-static constexpr uint BLUEPRINT_PREVIEW_BELOW_BIT = 15;
-
 /** Per-tile overlays shown in the viewport while the paste tool is active. */
 struct BlueprintPastePreview {
 	uint16_t width = 0;               ///< Size of the paste area along the X axis.
 	uint16_t height = 0;              ///< Size of the paste area along the Y axis.
-	std::vector<uint16_t> tiles;       ///< Per tile: bits 0..5 = #TrackBits overlay, bit 7 = footprint, bits 8..13 = platforms, bit 14 = deck, bit 15 = below the ground only.
+	std::vector<uint16_t> tiles;       ///< Per tile: bits 0..5 = #TrackBits overlay, bit 7 = footprint, bits 8..13 = platforms, bit 14 = deck.
 	std::vector<bool> blocked;        ///< Per tile: whether this part cannot be built at the current position.
-	std::vector<bool> no_tunnel;      ///< Per tile: part of a tunnel that cannot be built here; shown in red alone.
 };
 
 Window *ShowBlueprintToolbar();

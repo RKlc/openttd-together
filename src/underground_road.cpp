@@ -1207,18 +1207,6 @@ CommandCost BuildRoadTunnel(DoCommandFlags flags, const RoadTunnelPlan &plan, Ro
 	return total;
 }
 
-/** What a road below the ground costs in land that does not have its shape yet. */
-Money EstimateRoadTunnel(const RoadTunnelPlan &plan)
-{
-	Money cost = 0;
-	for (const auto &mouth : plan.mouths) cost += _price[Price::BuildTunnel] + RoadBuildCost(mouth.roadtype);
-	for (const auto &piece : plan.pieces) {
-		cost += _price[Price::BuildTunnel] + RoadBuildCost(piece.roadtype);
-		if (piece.uphill != DiagDirection::Invalid) cost += 2 * _price[Price::Terraform];
-	}
-	return cost;
-}
-
 /** Forget the stop record of a buried tile; the road underneath stays. */
 static void ClearBuriedRoadStop(BuriedRoad &road)
 {

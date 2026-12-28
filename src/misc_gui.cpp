@@ -818,6 +818,13 @@ struct TooltipsWindow : public Window
 	}
 };
 
+/** Is there a label that stays for its two seconds, whatever the mouse does? */
+bool IsTimedTooltipShown()
+{
+	const TooltipsWindow *shown = dynamic_cast<const TooltipsWindow *>(FindWindowById(WindowClass::ToolTips, 0));
+	return shown != nullptr && shown->close_cond == TooltipCloseCondition::Timed;
+}
+
 /**
  * Shows a tooltip
  * @param parent The window this tooltip is related to.
@@ -827,10 +834,7 @@ struct TooltipsWindow : public Window
 void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip)
 {
 	/* The mouse has come to rest on something that has nothing to say. That is no reason to take away what a key has just shown. */
-	if (text.empty()) {
-		const TooltipsWindow *shown = dynamic_cast<const TooltipsWindow *>(FindWindowById(WindowClass::ToolTips, 0));
-		if (shown != nullptr && shown->close_cond == TooltipCloseCondition::Timed) return;
-	}
+	if (text.empty() && IsTimedTooltipShown()) return;
 	CloseWindowById(WindowClass::ToolTips, 0);
 
 	if (text.empty() || !_cursor.in_window) return;

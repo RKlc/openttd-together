@@ -129,6 +129,7 @@ bool IsCrossingOccupiedByRoadVehicle(TileIndex t);
 
 void UpdateRoadCachedOneWayStatesAroundTile(TileIndex tile);
 void UpdateCompanyRoadInfrastructure(RoadType rt, Owner o, int count);
+Money GetSecondRoadSlopeCost(Slope tileh, Axis axis);
 Money RoadMaintenanceCost(RoadType roadtype, uint32_t num, uint32_t total_num);
 
 struct TileInfo;
