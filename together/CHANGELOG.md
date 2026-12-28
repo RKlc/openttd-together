@@ -2,6 +2,24 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.7 — 28 December 2026
+
+- **A small train shows how long you have to wait.** It drives along the bar, and its smoke drifts away behind it: at the start, on the way into a new world, a saved game or the game of somebody else, while the game looks for graphics sets, and in downloads. The first picture is there at once, where the screen stayed black for up to two seconds before. And a game that you load no longer stands still without a word.
+- **The name of a town says again what the town thinks of you:** red when it is angry, orange in between, green when it is happy. Near, the number of inhabitants has the colour, from far away the whole name. On the light glass most of these colours had got lost.
+- ***Invisible* means every name.** When the signs are set to *Invisible* in the transparency options, the names of the towns disappear as well, and a click goes to the map below them.
+- **The stops of a train are marked with light glass.** A station has only its number; a depot, a waypoint and a station that is only passed have a small picture beside it.
+- **The menu of the gear is in groups:** *Settings*, *Options*, *Names on the map* and *Picture*. Five small pictures choose which stations show their names: those for trains, lorries, buses, ships and aircraft.
+- **Undo says its price before you click,** also for several steps that you choose in the history, and it is the price that you pay.
+- **Orange letters warn again:** a train that waits for a free way, an industry that is going to close, a paused game, the rating of a station, a graphics set in another version.
+- **The search in the windows for buying reads what they show:** with *Basic* the names, with *Normal* also the manufacturer and the other short facts, with *Full* the whole text.
+- **The last windows that looked old are light now:** the chain of the industries, the overview of the cities outside the map, the line for writing to the other players, and *Land Generation* in the scenario editor.
+- **The cities outside the map,** an experiment of the PX patch, have names like the towns, on dark glass and with a frame in their colour. A click on one opens the window of the city.
+- **The old depot for trains stands on the ground that is there,** desert or snow, and no longer on a lawn of its own.
+- **Below the ground:** the second mouth of a tunnel says at once when it lies higher or lower than the one opposite.
+- **Repaired:** while you write the text of a sign and somebody else takes that sign away, your letters no longer open windows.
+- **Repaired:** building an airport on to the landing place of an oil rig ended the game. Now it is refused.
+- **Repaired:** a road vehicle that was replaced with a load on board was too light until its next stop.
+
 ## 5.6 — 28 December 2026
 
 - **The lists of trains, road vehicles, ships and aircraft get narrow.** They open with less of the screen, only as wide as the names of your groups and the texts of the buttons need, and can be made narrower still. The groups on the left and the vehicles on the right are always both there: the buttons go into more rows, with their whole texts, and the list keeps its height. A list opens again with the size that you gave it.
