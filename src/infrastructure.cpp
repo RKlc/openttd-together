@@ -221,7 +221,7 @@ static void RemoveAndSellVehicle(Vehicle *v, bool give_money)
 	}
 
 	/* take special measures for trains, but not when sharing is disabled or when the train is a free wagon chain */
-	if (IsInfrastructureSharingEnabled(VehicleType::Train) && v->type == VehicleType::Train && Train::From(v)->IsFrontEngine() && !Train::From(v)->IsVirtual()) {
+	if (IsInfrastructureSharingEnabled(VehicleType::Train) && v->type == VehicleType::Train && v->IsPrimaryVehicle() && !Train::From(v)->IsVirtual()) {
  		DeleteVisibleTrain(Train::From(v));
 	} else {
 		delete v;
