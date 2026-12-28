@@ -203,9 +203,12 @@ static TileIndex BoundaryTile(DiagDirection edge, uint coordinate)
   default: return INVALID_TILE;
  }
 }
+static constexpr int OVERVIEW_BESIDE = 40; ///< Light look: room at the left and the right of the map.
+static constexpr int OVERVIEW_GAP = 6;     ///< Light look: distance of a text from the edge and from the map.
+
 static Point BoundaryOverviewPoint(const Rect &rect, DiagDirection edge, uint coordinate)
 {
- const int beside = HasLightLook() ? ScaleGUITrad(40) : 55; ///< Room at the left and the right.
+ const int beside = HasLightLook() ? ScaleGUITrad(OVERVIEW_BESIDE) : 55; ///< Room at the left and the right.
  const int above = HasLightLook() ? GetCharacterHeight(FontSize::Normal) + ScaleGUITrad(10) : 16; ///< Room for the heading.
  const int below = HasLightLook() ? ScaleGUITrad(10) : 16;
  const int cx = (rect.left + rect.right) / 2, cy = (rect.top + above + rect.bottom - below) / 2;
@@ -316,7 +319,7 @@ struct ExternalCityWindow : Window {
   for (const auto *region : ExternalBoundary::Iterate()) if (region->index != region_id) draw(region);
   if (const auto *region = ExternalBoundary::GetIfValid(region_id)) draw(region);
 
-  const int gap = ScaleGUITrad(6), height = GetCharacterHeight(FontSize::Normal);
+  const int gap = ScaleGUITrad(OVERVIEW_GAP), height = GetCharacterHeight(FontSize::Normal);
   DrawString(rect.left + gap, rect.right - gap, rect.top + gap, STR_EXTERNAL_BOUNDARY_OVERVIEW, TextColour::Black, AlignmentH::Centre);
   for (uint e = 0; e < 4; ++e) {
    const Point middle = BoundaryOverviewPoint(rect, DiagDirection(e), GetExternalBoundaryLength(DiagDirection(e)) / 2);
@@ -324,6 +327,13 @@ struct ExternalCityWindow : Window {
    const int y = over ? middle.y - gap / 2 - height : middle.y + gap / 2;
    DrawString(at_left ? rect.left + gap : middle.x + gap, at_left ? middle.x - gap : rect.right - gap, y, edge_names[e], TextColour::Black, at_left ? AlignmentH::ForceRight : AlignmentH::ForceLeft);
   }
+ }
+ void UpdateWidgetSize(WidgetID widget, Dimension &size, const Dimension &, Dimension &, Dimension &) override {
+  if (widget != EC_OVERVIEW || !HasLightLook()) return;
+  /* The name of a side ends at its middle: a quarter of the width and half of the room beside the map away from the edge. */
+  uint width = 0;
+  for (StringID name : edge_names) width = std::max(width, GetStringBoundingBox(name).width);
+  size.width = std::max<uint>(size.width, 4 * (width + 2 * ScaleGUITrad(OVERVIEW_GAP) - ScaleGUITrad(OVERVIEW_BESIDE) / 2 + 1));
  }
  void DrawWidget(const Rect &rect, WidgetID widget) const override {
   if (widget != EC_OVERVIEW) return;
