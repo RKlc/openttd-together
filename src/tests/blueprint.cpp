@@ -2690,6 +2690,8 @@ TEST_CASE_METHOD(PasteTestFixture, "Blueprint - on empty flat land everything fi
 	for (const TileIndexDiffC offset : {bp.ship_depots[0].offset, TileIndexDiffC{int16_t(bp.ship_depots[0].offset.x + 1), bp.ship_depots[0].offset.y}, bp.buoys[0].offset}) {
 		MakeCanal(TileAddXY(target, offset.x, offset.y), company->index, 0);
 	}
+	/* A river in the way is filled in, it does not come back as the sea does. */
+	MakeRiver(TileAddXY(target, bp.station_tiles[0].offset.x, bp.station_tiles[0].offset.y), 0);
 	const BlueprintFit fit = TestBlueprintPaste(target, data);
 	CHECK(fit.misfits == 0);
 	CHECK(std::ranges::find(fit.blocked, true) == fit.blocked.end());

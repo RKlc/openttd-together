@@ -2,6 +2,20 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.6 — 28 December 2026
+
+- **The lists of trains, road vehicles, ships and aircraft get narrow.** They open with less of the screen, only as wide as the names of your groups and the texts of the buttons need, and can be made narrower still. The groups on the left and the vehicles on the right are always both there: the buttons go into more rows, with their whole texts, and the list keeps its height. A list opens again with the size that you gave it.
+- **A tunnel is one thing.** An area that you copy brings its railway tunnels along, as road tunnels before: with ramps, signals, depots, stations and waypoints, turned and mirrored too, and also when you copy in the view below the ground. One drag of the bulldozer over a hill takes a tunnel away with everything inside. If a station or a depot lies in it, the game asks first.
+- **Building below the ground:** the bar *Underground construction* stays where it is, and the bars that you open later no longer cover it. *Surface* and the arrows change the view and leave the tool in your hand.
+- **Paste says what fits before you click.** What cannot be built is red, only that, and the label at the mouse says how many pieces do not fit. The price beside it is what you pay, also when the copy shapes the land. What stands there already costs nothing. If a tunnel cannot be built, nothing of it is: no money is lost, and no holes stay in the hill. And a station or a road is no longer pasted into the open sea, which took it away again within seconds.
+- **Undo:** *Undone: ...* can be read for two seconds, also with a copy in your hand. The history calls a tram track a tram track and shows long lines whole, and taking back an older step no longer loses a newer one.
+- **A wagon is chosen by its load again.** The right half of the window for buying trains has the field for the cargo back in place of the filter, and a wagon that you buy is ready for that load. Everything else for sale keeps its filter.
+- **The marks for steam, diesel and electric are gone** from the lists of vehicles. The coloured line at an engine says it already. The filter keeps its three signs, and the one for steam is a steam locomotive now.
+- ***Replace vehicles* has the button *View* too:** *Basic*, *Normal* or *Full*.
+- **Repaired:** the wagon of a tram looked like a bus in the depot. A few vehicles have no picture for some of their loads, and the game showed a vehicle of the original game instead. Now it takes the picture with the most similar load.
+- **Repaired:** an electric train that drove out of a depot below the ground could lose its power at the mouth of the tunnel and stay there for good. If one stands there in your world, start it again.
+- **Repaired:** a pasted bridge or tunnel with a road and a tram track on it fell down again at once.
+
 ## 5.5 — 27 December 2026
 
 - **Buying a vehicle is clear at a glance.** The button *View* says how much the window tells about a vehicle: *Basic* what counts for the game, *Normal* also the short facts of its graphics set, such as the manufacturer, *Full* also the long text that its authors wrote. The list of vehicles gets the space that becomes free.
