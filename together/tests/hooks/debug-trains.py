@@ -18,6 +18,13 @@ PX_DEPOTS=<n>        a player who does nothing but work in the train depots of t
                      Every sixth order goes to a depot for road vehicles or trams, above or below the ground: buy, sell, copy, refit, replace, start, stop, turn, send there, all of them.
 PX_DEPOTS_WINDOWS=<n> every n-th order is somebody at the windows instead, while the trains change under them: opens windows of trains and depots, clicks and drags in any window that is open, with and
                      without Ctrl, now and then holds what is dragged while others give their orders, closes windows. For a program without a screen too: -v null:until_exit lets the windows work.
+PX_DEPOTS_ROUGH=<n>  every n-th order is something that nobody does every day: a depot is taken away with trains in it or on their way there, and is built again; the track or road under it gets another
+                     kind; a train crashes; once, late in the run, a company is gone. Vehicles break down and need service. Not in a network game.
+PX_DEPOTS_EVERY=<n>  gives its orders in every n-th step only, so that the vehicles get somewhere meanwhile.
+PX_DEPOTS_LOOPS=<n>  before anything else, n rings of road are laid below the ground, each with a depot, with stops behind its bends and in rows, and a side road into a stop; vehicles drive round in them,
+                     from stop to stop, as long as the game runs. Not in a network game: save such a world first.
+PX_TRIALS=<n>        around every n-th order the game is compared before and after it only tried it out: a trial must not change the world, for it runs on one computer alone. Now and then somebody asks what a
+                     vehicle with another cargo would cost, in any depot. What is compared is what a joining player compares with the host.
 PX_SEED=<n>          another series of orders.
 PX_DEPOT_KINDS=<list> only these orders, by their numbers in TestDepots(), such as 6,7,8.
 PX_DEPOTS_END=<n>    after so many orders the game says how many of each kind there were and ends.
@@ -43,6 +50,21 @@ sub("src/command.cpp", '''	EndBlueprintUndoGroup(res2.Succeeded());
 	/* Only real, executed route edits affect journey choices on all peers.
 ''')
 
+sub("src/command.cpp", '''	CommandCost res = command.exec({ tile, flags, payload });
+	BasePersistentStorageArray::SwitchMode(PSM_LEAVE_TESTMODE);
+	SetTownRatingTestMode(false);
+
+	if (!random_state.Check()) {
+''', '''	extern void TestTrial(std::string_view what, bool after, bool always); // PXTRAINS
+	TestTrial(GetCommandName(cmd), false, false);
+	CommandCost res = command.exec({ tile, flags, payload });
+	BasePersistentStorageArray::SwitchMode(PSM_LEAVE_TESTMODE);
+	SetTownRatingTestMode(false);
+	TestTrial(GetCommandName(cmd), true, false);
+
+	if (!random_state.Check()) {
+''')
+
 sub("src/order_backup.h", '''	friend NamedSaveLoadTable GetOrderBackupDescription();''', '''	friend void TestTrains(std::string_view after); // PXTRAINS
 	friend NamedSaveLoadTable GetOrderBackupDescription();''')
 
@@ -51,6 +73,8 @@ append("src/train_cmd.cpp", '''
 #include "debug_desync.h"
 #include "order_backup.h"
 #include "road_map.h"
+#include "road_func.h"
+#include "roadstop_base.h"
 #include "underground_road.h"
 #include "underground_road_cmd.h"
 #include <functional>
@@ -102,6 +126,7 @@ void TestTrains(std::string_view after)
 		if (steps >= 4000) { tell(v, "goes round in a ring"); continue; }
 		if (v->First() != front) tell(v, fmt::format("says that {} is the first, and it is {}", v->First()->index, front->index));
 		if (v->Last() != back) tell(v, fmt::format("says that {} is the last, and it is {}", v->Last()->index, back->index));
+		if (!Company::IsValidID(v->owner)) tell(v, fmt::format("belongs to company {}, which is gone", v->owner));
 		const Train *leader = v->Primary();
 		if (leader != front->Primary()) tell(v, fmt::format("says that {} leads, and the first says {}", leader->index, front->Primary()->index));
 		if (leader->First() != front) tell(v, fmt::format("is led by {}, which is in another train", leader->index));
@@ -133,6 +158,7 @@ void TestTrains(std::string_view after)
 	std::map<std::pair<Owner, uint>, const RoadVehicle *> road_numbers;
 	for (const RoadVehicle *v : RoadVehicle::Iterate()) {
 		if (v->Next() != nullptr && v->Next()->Previous() != v) tell(v, "the next part does not know it");
+		if (!Company::IsValidID(v->owner)) tell(v, fmt::format("belongs to company {}, which is gone", v->owner));
 		const RoadVehicle *front = v, *back = v;
 		uint steps = 0;
 		while (front->Previous() != nullptr && ++steps < 4000) front = front->Previous();
@@ -147,6 +173,26 @@ void TestTrains(std::string_view after)
 			if (v->unitnumber != 0) tell(v, "is a part and has a number");
 			if (v->state != front->state && (v->IsInDepot() && v->vehstatus.Test(VehState::Hidden)) && front->IsStoppedInDepot()) tell(v, "is not where its first part is");
 		}
+	}
+	{ // What is counted in a stop below the ground or on a bridge is what stands in it. Whoever joins a network game counts in this way.
+		std::map<const RoadStop *, std::array<int, 2>> inside;
+		for (const RoadVehicle *v : RoadVehicle::Iterate()) {
+			if (!v->IsPrimaryVehicle() || v->vehstatus.Test(VehState::Crashed)) continue;
+			if (v->buried_level != INT16_MIN ? !IsInsideMM(v->state, RVSB_IN_DT_ROAD_STOP, RVSB_IN_DT_ROAD_STOP_END) : v->state != RVSB_WORMHOLE || (!v->current_order.IsAnyLoadingType() && !v->current_order.IsType(OT_LEAVESTATION))) continue;
+			const RoadStop *rs = GetRoadStopForVehicle(v);
+			if (rs == nullptr || (!rs->IsBuried() && !rs->IsDeckStop()) || !rs->IsDriveThroughStop()) continue;
+			inside[rs][&rs->GetEntry(v) == &rs->GetEntry(DiagDirection::NE) ? 0 : 1] += v->gcache.cached_total_length;
+		}
+		for (const RoadStop *rs : RoadStop::Iterate()) {
+			if ((!rs->IsBuried() && !rs->IsDeckStop()) || !rs->IsDriveThroughStop() || !rs->status.Test(RoadStop::RoadStopStatusFlag::BaseEntry)) continue;
+			const auto &there = inside[rs];
+			const int east = rs->GetEntry(DiagDirection::NE).GetOccupied(), west = rs->GetEntry(DiagDirection::NW).GetOccupied();
+			if (east != there[0] || west != there[1]) tell(nullptr, fmt::format("the stop at {} x {} level {} counts {} and {}, and {} and {} stand in it", TileX(rs->xy), TileY(rs->xy), rs->level, east, west, there[0], there[1]));
+		}
+	}
+	for (const Train *v : Train::Iterate()) {
+		if (v->Previous() != nullptr || !v->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) || !v->Primary()->IsPrimaryVehicle() || v->compatible_railtypes.None()) continue;
+		if (!v->compatible_railtypes.Test(v->GetUndergroundRunningRailType())) tell(v, "stands in a depot on track that it cannot use");
 	}
 	std::set<const Vehicle *> alive;
 	for (const Vehicle *v : Vehicle::Iterate()) alive.insert(v);
@@ -196,6 +242,136 @@ void TestTrains(std::string_view after)
 #include "group.h"
 #include <numeric>
 std::string _test_depot_action;
+#include "derived_state_digest.h"
+#include "depot_cmd.h"
+#include "order_cmd.h"
+#include "newgrf_roadstop.h"
+#include "underground_road_cmd.h"
+static uint _trials = 0, _trials_wrong = 0;
+/** Whoever only asks must not change the world. */
+void TestTrial(std::string_view what, bool after, bool always)
+{
+	static const uint every = [] { uint n = 0; for (const char *c = std::getenv("PX_TRIALS"); c != nullptr && *c != 0; c++) n = n * 10 + (*c - '0'); return n; }();
+	static uint n = 0;
+	static bool looks = false;
+	static DerivedStateDigest before;
+	if (every == 0) return;
+	if (!after) {
+		looks = always || ++n % every == 0;
+		if (looks) before = ComputeDerivedStateDigest();
+		return;
+	}
+	if (!looks) return;
+	looks = false;
+	_trials++;
+	const DerivedStateDigest now = ComputeDerivedStateDigest();
+	if (now == before) return;
+	if (++_trials_wrong <= 40) Debug(misc, 0, "TRAINS after a trial of {}: it changed the world: {}; {}", what, before.DifferenceSummary(now), _test_depot_action);
+}
+/** Somebody looks at a vehicle in the window for buying, with a cargo chosen for which it has to be refitted. */
+static void TestAsking(const std::function<uint(uint)> &rnd)
+{
+	std::vector<const Depot *> depots;
+	for (const Depot *d : Depot::Iterate()) if (!d->is_external_connection && GetDepotVehicleType(*d) != VehicleType::Invalid && Company::IsValidID(GetDepotOwner(*d))) depots.push_back(d);
+	if (depots.empty()) return;
+	const Depot *d = depots[rnd(static_cast<uint>(depots.size()))];
+	const VehicleType type = GetDepotVehicleType(*d);
+	AutoRestoreBackup company(_current_company, GetDepotOwner(*d));
+	AutoRestoreBackup local(_local_company, GetDepotOwner(*d));
+	std::vector<EngineID> engines;
+	for (const Engine *e : Engine::IterateType(type)) if (e->IsEnabled() && IsEngineBuildable(e->index, type, _current_company)) engines.push_back(e->index);
+	if (engines.empty()) return;
+	for (uint i = 0; i < 4; i++) {
+		const EngineID engine = engines[rnd(static_cast<uint>(engines.size()))];
+		const CargoType cargo = static_cast<CargoType>(rnd(NUM_CARGO));
+		_test_depot_action = fmt::format("what does engine {} cost with cargo {} in a depot of kind {}", engine, cargo, to_underlying(type));
+		TestTrial("a purchase", false, true);
+		if (!d->IsBuried()) Command<Commands::BuildVehicle>::Do(DoCommandFlag::QueryCost, d->xy, engine, true, cargo, ClientID::Invalid);
+		else if (type == VehicleType::Road) Command<Commands::BuildBuriedRoadVehicle>::Do(DoCommandFlag::QueryCost, d->xy, d->buried_level, d->index, engine, true, cargo, ClientID::Invalid);
+		else Command<Commands::BuildBuriedRailVehicle>::Do(DoCommandFlag::QueryCost, d->xy, d->buried_level, d->index, engine, true, cargo, ClientID::Invalid);
+		TestTrial("a purchase", true, true);
+	}
+}
+/** Rings of road below the ground, each with a depot, and vehicles that drive round in them from stop to stop. */
+static void TestBusLoops(const std::function<uint(uint)> &rnd, uint wanted)
+{
+	uint built = 0, stops = 0, vehicles = 0;
+	std::vector<CompanyID> companies;
+	for (const Company *c : Company::Iterate()) companies.push_back(c->index);
+	for (uint tries = 0; tries < 20000 && built < wanted; tries++) {
+		const uint w = 3 + rnd(5), h = 3 + rnd(5);
+		const TileIndex at = TileXY(12 + rnd(Map::MaxX() - 26 - w), 12 + rnd(Map::MaxY() - 26 - h));
+		int low = INT_MAX;
+		for (uint y = 0; y <= h + 2; y++) for (uint x = 0; x <= w + 2; x++) low = std::min<int>(low, TileHeight(TileAddXY(at, int(x) - 1, int(y) - 1)));
+		const int16_t level = static_cast<int16_t>(low - 2 - int(rnd(2)));
+		if (level < -16) continue;
+		bool free = true;
+		for (uint y = 0; y <= h + 2; y++) for (uint x = 0; x <= w + 2; x++) { const TileIndex t = TileAddXY(at, int(x) - 1, int(y) - 1); for (int z = -1; z < 2; z++) if (_buried_roads.contains({static_cast<int16_t>(level + z), t}) || _buried_tracks.contains({static_cast<int16_t>(level + z), t})) free = false; }
+		if (!free) continue;
+		const CompanyID company = companies[rnd(static_cast<uint>(companies.size()))];
+		AutoRestoreBackup current(_current_company, company);
+		AutoRestoreBackup local(_local_company, company);
+		if (Company::Get(company)->money < 100000000) Company::Get(company)->money = 1000000000;
+		std::vector<EngineID> engines;
+		for (const Engine *e : Engine::IterateType(VehicleType::Road)) if (e->IsEnabled() && IsEngineBuildable(e->index, VehicleType::Road, company) && !RoadTypeIsTram(e->VehInfo<RoadVehicleInfo>().roadtype)) engines.push_back(e->index);
+		if (engines.empty()) continue;
+		const RoadType road = Engine::Get(engines[rnd(static_cast<uint>(engines.size()))])->VehInfo<RoadVehicleInfo>().roadtype;
+		/* The ring, one tile after the other. */
+		std::vector<TileIndex> ring;
+		for (uint x = 0; x < w; x++) ring.push_back(TileAddXY(at, x, 0));
+		for (uint y = 0; y < h; y++) ring.push_back(TileAddXY(at, w, y));
+		for (uint x = w; x > 0; x--) ring.push_back(TileAddXY(at, x, h));
+		for (uint y = h; y > 0; y--) ring.push_back(TileAddXY(at, 0, y));
+		const auto bits_of = [&](TileIndex t) { RoadBits bits{}; for (DiagDirection d = DiagDirection::Begin; d < DiagDirection::End; d++) if (std::ranges::find(ring, TileAddByDiagDir(t, d)) != ring.end()) bits |= DiagDirToRoadBits(d); return bits; };
+		const TileIndex depot_tile = TileAddXY(at, 1 + rnd(w - 1), -1), door = TileAddByDiagDir(depot_tile, DiagDirection::SE);
+		const TileIndex side = TileAddXY(at, 1 + rnd(w - 1), h + 1), beside = TileAddByDiagDir(side, DiagDirection::NW); // a road that ends in the side of a stop
+		bool good = true;
+		for (TileIndex t : ring) {
+			RoadBits bits = bits_of(t);
+			if (t == door) bits |= DiagDirToRoadBits(DiagDirection::NW);
+			if (t == beside) bits |= DiagDirToRoadBits(DiagDirection::SE);
+			good = good && Command<Commands::BuriedRoad>::Post(t, t, to_underlying(road), bits.base(), level, false, DisallowedRoadDirections{});
+		}
+		good = good && Command<Commands::BuildBuriedRoadDepot>::Post(depot_tile, level, road, DiagDirection::SE);
+		if (!good) continue;
+		Command<Commands::BuriedRoad>::Post(side, side, to_underlying(road), AxisToRoadBits(Axis::Y).base(), level, false, DisallowedRoadDirections{});
+		const RoadStopType kind = rnd(3) == 0 ? RoadStopType::Truck : RoadStopType::Bus;
+		std::set<StationID> stations;
+		for (size_t i = 0; i < ring.size(); i++) {
+			const TileIndex t = ring[i];
+			const RoadBits bits = bits_of(t);
+			if (t == door || (bits != AxisToRoadBits(Axis::X) && bits != AxisToRoadBits(Axis::Y)) || rnd(3) == 0) continue;
+			const DiagDirection along = bits == AxisToRoadBits(Axis::X) ? DiagDirection::SW : DiagDirection::SE;
+			if (!Command<Commands::BuriedRoadStation>::Post(t, t, level, 1, to_underlying(road), to_underlying(kind), to_underlying(rnd(2) == 0 ? along : ReverseDiagDir(along)), false, ROADSTOP_CLASS_DFLT, 0, NEW_STATION)) continue;
+			stops++;
+			stations.insert(StationID{_buried_roads.at({level, t}).facility});
+		}
+		const Depot *depot = FindBuriedRoadDepot(depot_tile, level);
+		if (depot == nullptr || stations.size() < 2) continue;
+		built++;
+		const std::vector<StationID> to(stations.begin(), stations.end());
+		for (uint i = 0, n = 3 + rnd(6); i < n; i++) {
+			for (uint j = 0; j < 40; j++) {
+				const Engine *e = Engine::Get(engines[rnd(static_cast<uint>(engines.size()))]);
+				if (!HasPowerOnRoad(e->VehInfo<RoadVehicleInfo>().roadtype, road) || !Command<Commands::BuildBuriedRoadVehicle>::Post(depot_tile, level, depot->index, e->index, true, INVALID_CARGO, ClientID::Invalid)) continue;
+				RoadVehicle *bus = nullptr;
+				for (RoadVehicle *v : RoadVehicle::Iterate()) if (v->IsPrimaryVehicle() && v->IsStoppedInDepot() && GetShelteredBuriedRoadDepot(*v) == depot && v->GetNumOrders() == 0) bus = v;
+				if (bus == nullptr) break;
+				if (bus->IsBus() != (kind == RoadStopType::Bus)) { Command<Commands::SellVehicle>::Post(depot_tile, bus->index, SellVehicleFlags::SellChain, ClientID::Invalid); continue; }
+				for (uint k = 0, orders = 2 + rnd(4); k < orders; k++) {
+					Order order;
+					order.MakeGoToStation(to[rnd(static_cast<uint>(to.size()))]);
+					if (rnd(2) == 0) order.SetNonStopType(ONSF_NO_STOP_AT_INTERMEDIATE_STATIONS);
+					DoCommandP<Commands::InsertOrder>(depot_tile, InsertOrderCmdData(bus->index, bus->GetNumOrders(), order), STR_ERROR_CAN_T_INSERT_NEW_ORDER);
+				}
+				Command<Commands::StartStopVehicle>::Post(depot_tile, bus->index, false);
+				vehicles++;
+				break;
+			}
+		}
+	}
+	Debug(misc, 0, "LOOPS {} rings below the ground, {} stops, {} vehicles that drive round in them", built, stops, vehicles);
+}
 /** A player who works in the depots for road vehicles and trams. */
 static void TestRoadDepots(const std::function<uint(uint)> &rnd, bool last)
 {
@@ -302,6 +478,103 @@ static void TestRoadDepots(const std::function<uint(uint)> &rnd, bool last)
 	(done ? counts[what].first : counts[what].second)++;
 	places[below ? 1 : 0]++;
 }
+#include "company_cmd.h"
+#include "landscape_cmd.h"
+#include "station_cmd.h"
+#include "rail_cmd.h"
+#include "road_cmd.h"
+#include "tunnelbridge_cmd.h"
+#include "underground_rail.h"
+/** What nobody does every day to a depot and to those who stand in it or are on their way. Without a depot it only says at the end how often. */
+static void TestRoughly(const std::function<uint(uint)> &rnd, const Depot *depot, Owner owner, uint order, uint last)
+{
+	static const char *names[] = {"take the depot away", "take the depot away after everything in it is sold", "build it again", "another kind of track or road", "a crash", "a company goes"};
+	static std::array<std::pair<uint, uint>, std::size(names)> counts{}; // done, refused
+	if (depot == nullptr) {
+		std::string t;
+		for (uint i = 0; i < std::size(names); i++) t += fmt::format("{}{} {} ({})", t.empty() ? "" : ", ", names[i], counts[i].first, counts[i].second);
+		Debug(misc, 0, "DEPOTS rough: {}", t);
+		return;
+	}
+	const auto count = [&](uint which, bool done) { (done ? counts[which].first : counts[which].second)++; return done; };
+	_settings_game.difficulty.vehicle_breakdowns = VehicleBreakdowns::Normal;
+	const TileIndex tile = depot->xy;
+	const int16_t level = depot->buried_level;
+	const bool below = depot->IsBuried(), rail = below ? FindBuriedRailDepot(tile, level) == depot : IsRailDepotTile(tile);
+	const DepotID id = depot->index;
+	const DepotDesign design = depot->design;
+	const std::string where = fmt::format(" at {} x {} level {}", TileX(tile), TileY(tile), below ? level : -9999);
+	uint what = rnd(20);
+	if (static bool gone = false; !gone && last != 0 && order > last / 2) {
+		gone = true;
+		if (Company::GetNumItems() > 1) {
+			for (const Company *c : Company::Iterate()) {
+				if (c->index == (*Company::Iterate().begin())->index) continue;
+				_test_depot_action = fmt::format("company {} goes", c->index);
+				count(5, Command<Commands::CompanyControl>::Post(CompanyCtrlAction::Delete, c->index, CompanyRemoveReason::Bankrupt, ClientID::Invalid, CompanyID::Invalid()));
+				return;
+			}
+		}
+	}
+	uint left = 0;
+	for (const Depot *d : Depot::Iterate()) if (d->IsBuried() ? FindBuriedRailDepot(d->xy, d->buried_level) == d : IsRailDepotTile(d->xy) && !d->is_external_connection) left++;
+	if (what < 10 && rail && left <= 4) what = 10;
+	if (what < 10) {
+		const bool sell = what >= 5;
+		if (sell) {
+			_test_depot_action = "sell all, before the depot goes" + where;
+			if (rail) below ? Command<Commands::BuriedDepotSellAll>::Post(tile, level, id) : Command<Commands::DepotMassSell>::Post(tile, VehicleType::Train);
+			else below ? Command<Commands::BuriedRoadDepotSellAll>::Post(tile, level, id) : Command<Commands::DepotMassSell>::Post(tile, VehicleType::Road);
+		}
+		DiagDirection dir = DiagDirection::Invalid;
+		RailType rt = INVALID_RAILTYPE;
+		if (rail && below) {
+			const auto it = _buried_tracks.find({level, tile});
+			dir = it->second.depot_facing;
+			for (RailType r{}; r < RAILTYPE_END; r = static_cast<RailType>(to_underlying(r) + 1)) if (FlattenNewGRFLabel(GetRailTypeInfo(r)->label) == it->second.label) { rt = r; break; }
+		} else if (rail) {
+			dir = GetRailDepotDirection(tile);
+			rt = GetRailType(tile);
+		}
+		_test_depot_action = names[sell ? 1 : 0] + where;
+		bool done;
+		if (below) done = rail ? Command<Commands::RemoveBuriedRailDepot>::Post(tile, level, rnd(2) == 0) : Command<Commands::RemoveBuriedRoadDepot>::Post(tile, level, rnd(2) == 0);
+		else done = Command<Commands::LandscapeClear>::Post(tile);
+		if (!count(sell ? 1 : 0, done) || !rail || rnd(4) == 0) return;
+		_test_depot_action = names[2] + where;
+		count(2, below ? Command<Commands::BuildBuriedRailDepot>::Post(tile, level, rt, dir, design) : Command<Commands::BuildRailDepot>::Post(tile, rt, dir, design, BuildRailDepotFlags{}));
+		return;
+	}
+	if (what < 17) {
+		_test_depot_action = names[3] + where;
+		const TileIndex from = TileXY(std::max<int>(1, TileX(tile) - int(rnd(6))), std::max<int>(1, TileY(tile) - int(rnd(6)))), to = TileXY(std::min<uint>(Map::MaxX() - 1, TileX(tile) + rnd(6)), std::min<uint>(Map::MaxY() - 1, TileY(tile) + rnd(6)));
+		bool done = false;
+		if (rail) {
+			std::vector<RailType> types;
+			for (RailType r{}; r < RAILTYPE_END; r = static_cast<RailType>(to_underlying(r) + 1)) if (HasRailTypeAvail(owner, r)) types.push_back(r);
+			if (types.empty()) return;
+			const RailType r = types[rnd(static_cast<uint>(types.size()))];
+			done = below ? Command<Commands::ConvertBuriedRail>::Post(to, from, to_underlying(r), level, INVALID_TRACK, false) : Command<Commands::ConvertRail>::Post(to, from, r, false);
+		} else {
+			std::vector<RoadType> types;
+			for (RoadType r{}; r < ROADTYPE_END; r = static_cast<RoadType>(to_underlying(r) + 1)) if (HasRoadTypeAvail(owner, r)) types.push_back(r);
+			if (types.empty()) return;
+			const RoadType r = types[rnd(static_cast<uint>(types.size()))];
+			done = below ? Command<Commands::ConvertRoadAtLevel>::Post(to, from, r, false, level) : Command<Commands::ConvertRoad>::Post(to, from, r, false);
+		}
+		count(3, done);
+		return;
+	}
+	if (rnd(6) != 0) return; // Else there would soon be no train left.
+	std::vector<Train *> running;
+	for (Train *t : Train::Iterate()) if (t->Previous() == nullptr && !t->IsVirtual() && !t->vehstatus.Test(VehState::Crashed) && !t->IsStoppedInDepot() && t->Primary()->IsPrimaryVehicle()) running.push_back(t);
+	if (running.empty()) return;
+	Train *t = running[rnd(static_cast<uint>(running.size()))];
+	_test_depot_action = fmt::format("train {} crashes at {} x {}", t->Primary()->unitnumber, TileX(t->tile), TileY(t->tile));
+	t->Crash();
+	count(4, true);
+	TestTrains("a crash");
+}
 #include "window_gui.h"
 #include "window_func.h"
 #include "gfx_func.h"
@@ -403,7 +676,7 @@ static void TestDepotWindows(const std::function<uint(uint)> &rnd, const Depot *
 void TestDepots()
 {
 	auto number = [](const char *name) { uint n = 0; for (const char *c = std::getenv(name); c != nullptr && *c >= '0' && *c <= '9'; c++) n = n * 10 + (*c - '0'); return n; };
-	static const uint each_step = number("PX_DEPOTS"), last = number("PX_DEPOTS_END"), windows = number("PX_DEPOTS_WINDOWS");
+	static const uint each_step = number("PX_DEPOTS"), last = number("PX_DEPOTS_END"), windows = number("PX_DEPOTS_WINDOWS"), rough = number("PX_DEPOTS_ROUGH");
 	if (each_step == 0 || _game_mode != GameMode::Normal) return;
 	if (static const bool rich = std::getenv("PX_DEPOTS_RICH") != nullptr; rich) {
 		for (Company *c : Company::Iterate()) if (c->money < 100000000) c->money = 1000000000;
@@ -412,8 +685,13 @@ void TestDepots()
 	if (!_networking) _pause_mode = {}; // in a paused world every order is refused
 	if (_networking) for (Company *c : Company::Iterate()) if (c->money < 100000000) c->money = 1000000000;
 	if (_networking && !_network_server) return;
+	static const uint loops = number("PX_DEPOTS_LOOPS");
+	static const bool trials = number("PX_TRIALS") != 0;
 	static uint32_t seed = 11 + 1000 * number("PX_SEED"); // Of its own: the game's random numbers stay as they would be.
 	const auto rnd = [&](uint n) -> uint { seed = seed * 1664525 + 1013904223; return n == 0 ? 0 : (seed >> 8) % n; };
+	if (static bool laid = false; loops != 0 && !laid && !_networking) { laid = true; TestBusLoops(rnd, loops); }
+	static const uint every = number("PX_DEPOTS_EVERY");
+	if (static uint step = 0; every > 1 && ++step % every != 0) return;
 	static const std::vector<uint> kinds = [&]() { std::vector<uint> l; const char *c = std::getenv("PX_DEPOT_KINDS"); while (c != nullptr && *c != 0) { uint n = 0; while (*c >= '0' && *c <= '9') n = n * 10 + (*c++ - '0'); l.push_back(n); while (*c == ',') c++; } return l; }();
 	static const char *names[] = {"buy a wagon", "buy an engine", "drag one", "drag with all behind", "sell one", "sell with all behind", "turn a train", "turn one wagon", "start or stop", "copy", "refit", "send to the depot",
 			"replace", "template", "sell all", "start or stop all", "a train as a template would build it"};
@@ -424,6 +702,7 @@ void TestDepots()
 
 	for (uint n = 0; n < each_step; n++) {
 		if (kinds.empty() && rnd(6) == 0) { TestRoadDepots(rnd, false); continue; }
+		if (trials && !_networking && rnd(60) == 0) { TestAsking(rnd); continue; }
 		if (rnd(300) == 0 || place.first == INVALID_TILE) {
 			std::vector<const Depot *> depots, buried;
 			for (const Depot *d : Depot::Iterate()) {
@@ -456,6 +735,16 @@ void TestDepots()
 			for (Train *u = t; u != nullptr; u = u->Next()) parts.push_back(u);
 		}
 		if (windows != 0 && rnd(windows) == 0) { TestDepotWindows(rnd, depot, heads, owner); continue; }
+		if (rough != 0 && !_networking && rnd(rough) == 0) {
+			const Depot *which = depot;
+			if (rnd(3) == 0) { // one for road vehicles
+				std::vector<const Depot *> roads;
+				for (const Depot *d : Depot::Iterate()) if (!d->is_external_connection && GetDepotOwner(*d) == owner && (d->IsBuried() ? FindBuriedRoadDepot(d->xy, d->buried_level) == d : IsRoadDepotTile(d->xy))) roads.push_back(d);
+				if (!roads.empty()) which = roads[rnd(static_cast<uint>(roads.size()))];
+			}
+			TestRoughly(rnd, which, owner, orders, last);
+			continue;
+		}
 		uint what = kinds.empty() ? rnd(100) : 0;
 		if (!kinds.empty()) what = kinds[rnd(static_cast<uint>(kinds.size()))];
 		else if (what < 18) what = parts.size() > 160 ? 14 : 0;
@@ -566,7 +855,14 @@ void TestDepots()
 				}
 				done = Command<Commands::SellVehicle>::Post(tile, v->index, all ? SellVehicleFlags::SellChain : rnd(3) == 0 ? SellVehicleFlags::BackupOrder : SellVehicleFlags::None, ClientID::Invalid);
 			} break;
-			case 6: if (head != nullptr) {
+			case 6: if (rnd(2) == 0) {
+				std::vector<const Train *> away;
+				for (const Train *t : Train::Iterate()) if (t->owner == owner && t == t->Primary() && t->IsPrimaryVehicle() && !t->IsVirtual() && !t->IsStoppedInDepot() && !t->vehstatus.Test(VehState::Crashed)) for (uint k = t->current_order.IsType(OT_GOTO_DEPOT) ? 6 : 1; k > 0; k--) away.push_back(t);
+				if (away.empty()) break;
+				const Train *t = away[rnd(static_cast<uint>(away.size()))];
+				_test_depot_action += fmt::format(": train on its way{}", text(chain(t)));
+				done = Command<Commands::ReverseTrainDirection>::Post(t->tile, t->index, false);
+			} else if (head != nullptr) {
 				_test_depot_action += fmt::format(": train{}", text(chain(head)));
 				done = Command<Commands::ReverseTrainDirection>::Post(tile, head->Primary()->index, false);
 			} break;
@@ -654,7 +950,9 @@ void TestDepots()
 		for (uint i = 0; i < std::size(names); i++) if (counts[i].first + counts[i].second != 0) t += fmt::format("{} {}{}", t.empty() ? "" : ", ", names[i], counts[i].first) + fmt::format(" ({})", counts[i].second);
 		Debug(misc, 0, "DEPOTS the end: {} orders, {} of them compared part by part, {} times something else moved. Done (refused): {}", orders, strict, faults, t);
 		TestRoadDepots(rnd, true);
+		if (trials) Debug(misc, 0, "TRIALS {} looked at, {} changed the world; {} answers of ticket offices were kept in it", _trials, _trials_wrong, [] { size_t n = 0; for (const Station *st : Station::Iterate()) n += st->passenger_misses.size(); return n; }());
 		if (windows != 0) TestDepotWindows(rnd, nullptr, {}, owner);
+		if (rough != 0) TestRoughly(rnd, nullptr, owner, orders, last);
 		_exit_game = true;
 	}
 }
