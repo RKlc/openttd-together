@@ -523,6 +523,32 @@ TEST_CASE_METHOD(BuriedStopFixture, "A bus crosses a stop below the ground that 
 	}
 }
 
+TEST_CASE_METHOD(BuriedStopFixture, "A road that ends in the side of a stop below the ground does not lead into it", "[underground][road-stop]")
+{
+	const DiagDirection dir = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	CAPTURE(dir);
+	const DiagDirection along = ChangeDiagDir(dir, DiagDirDiff::Right90);
+	const TileIndex stop = TileXY(20, 20), side = TileAddByDiagDir(stop, ReverseDiagDir(dir)), before = TileAddByDiagDir(stop, ReverseDiagDir(along)), behind = TileAddByDiagDir(stop, along);
+	Road(side, AxisToRoadBits(DiagDirToAxis(dir)));
+	Road(stop, AxisToRoadBits(DiagDirToAxis(along)) | DiagDirToRoadBits(ReverseDiagDir(dir)));
+	Stop(stop, along);
+	Road(before, AxisToRoadBits(DiagDirToAxis(along)));
+	Road(behind, AxisToRoadBits(DiagDirToAxis(along)));
+	/* Nobody could turn into the way of the stop: it is driven through straight on. */
+	PutBus(side, dir);
+	for (uint step = 0; step < 200; step++) {
+		IndividualRoadVehicleController(bus, nullptr);
+		REQUIRE(bus->tile == side);
+		REQUIRE(bus->buried_level == LEVEL);
+	}
+	/* And who drives through it does not turn out of it. */
+	for (uint n = 0; n < 20; n++) {
+		PutBus(before, along);
+		REQUIRE(NextTile() == stop);
+		REQUIRE(NextTile() == behind);
+	}
+}
+
 TEST_CASE_METHOD(BuriedStopFixture, "A bus that cannot leave a stop below the ground turns round in it, as often as it has to", "[underground][road-stop]")
 {
 	const DiagDirection dir = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);

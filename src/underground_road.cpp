@@ -200,7 +200,10 @@ static TrackdirBits GetBuriedRoadTrackdirs(const BuriedRoad &piece, const RoadVe
 	if (piece.uphill != DiagDirection::Invalid) bits &= AxisToRoadBits(DiagDirToAxis(piece.uphill));
 	const uint multiplier = (piece.one_way.Test(DisallowedRoadDirection::Southbound) ? 0 : 1) |
 			(piece.one_way.Test(DisallowedRoadDirection::Northbound) ? 0 : 0x100);
-	return static_cast<TrackdirBits>(static_cast<uint>(_road_trackbits[bits.base()]) * multiplier);
+	auto trackdirs = static_cast<TrackdirBits>(static_cast<uint>(_road_trackbits[bits.base()]) * multiplier);
+	/* A stop is driven through straight on, also where it lies on a junction. Nobody can turn in it, so no way may lead round a corner there. */
+	if (piece.stop_kind == 1) trackdirs &= TRACKDIR_BIT_X_NE | TRACKDIR_BIT_X_SW | TRACKDIR_BIT_Y_SE | TRACKDIR_BIT_Y_NW;
+	return trackdirs;
 }
 
 TrackdirBits GetBuriedRoadTrackdirs(const RoadVehicle *v, TileIndex tile, int16_t level)
