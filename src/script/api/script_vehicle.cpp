@@ -472,7 +472,7 @@ static const Train *GetScriptTrainUnit(const Train *train, SQInteger wagon)
 	const Vehicle *v = ::Vehicle::Get(vehicle_id);
 	switch (v->type) {
 		case ::VehicleType::Road: return ::RoadVehicle::From(v)->HasArticulatedPart();
-		case ::VehicleType::Train: return ::Train::From(v)->GetUnitChainFront()->HasArticulatedPart();
+		case ::VehicleType::Train: return ::Train::From(v)->GetUnitChainFront() != ::Train::From(v)->GetUnitChainLast();
 		default: NOT_REACHED();
 	}
 }

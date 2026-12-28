@@ -5687,8 +5687,12 @@ void SetMouseCursorVehicle(const Vehicle *v, EngineImageType image_type)
 	int y_offset = 0;
 	bool rotor_seq = false; // Whether to draw the rotor of the vehicle in this step.
 	bool is_ground_vehicle = v->IsGroundVehicle();
-	/* The click can be on any part of an articulated vehicle, and all of it is dragged. */
-	if (v->type == VehicleType::Train) v = Train::From(v)->GetUnitChainFront();
+	/* The click can be on any part of an articulated vehicle, and all of it is dragged. Its base can be the last one. */
+	const Vehicle *unit_last = nullptr;
+	if (v->type == VehicleType::Train) {
+		unit_last = Train::From(v)->GetUnitChainLast();
+		v = Train::From(v)->GetUnitChainFront();
+	}
 
 	while (v != nullptr) {
 		if (total_width >= ScaleSpriteTrad(2 * (int)VEHICLEINFO_FULL_VEHICLE_WIDTH)) break;
@@ -5717,7 +5721,11 @@ void SetMouseCursorVehicle(const Vehicle *v, EngineImageType image_type)
 			rotor_seq = true;
 		} else {
 			total_width += GetSingleVehicleWidth(v, image_type);
-			v = v->HasArticulatedPart() ? v->GetNextArticulatedPart() : nullptr;
+			if (unit_last != nullptr) {
+				v = v == unit_last ? nullptr : v->Next();
+			} else {
+				v = v->HasArticulatedPart() ? v->GetNextArticulatedPart() : nullptr;
+			}
 		}
 	}
 
