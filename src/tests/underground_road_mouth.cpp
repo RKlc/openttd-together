@@ -523,6 +523,45 @@ TEST_CASE_METHOD(BuriedStopFixture, "A bus crosses a stop below the ground that 
 	}
 }
 
+TEST_CASE_METHOD(BuriedStopFixture, "No stop is built below the ground under a road vehicle", "[underground][road-stop]")
+{
+	/* A road, a bend and a crossing; the stop can need a piece of road more than there is. */
+	const RoadBits bits = GENERATE(ROAD_X, ROAD_SW | ROAD_SE, ROAD_ALL, ROAD_NE);
+	const uint8_t kind = GENERATE(1, 2);
+	const TileIndex tile = TileXY(20, 20), next = TileXY(21, 20);
+	CAPTURE(bits.base(), kind);
+	Road(tile, bits);
+	Road(next, ROAD_X);
+	const auto build = [&]() {
+		return Command<Commands::BuriedRoadStation>::Do(DoCommandFlag::Execute, tile, tile, LEVEL, kind, to_underlying(ROADTYPE_ROAD),
+				to_underlying(RoadStopType::Bus), to_underlying(DiagDirection::SW), false, ROADSTOP_CLASS_DFLT, 0, NEW_STATION);
+	};
+	PutBus(tile, DiagDirection::SW);
+	/* Its rear part counts as well. */
+	RoadVehicle *rear = RoadVehicle::Create();
+	rear->owner = ours;
+	rear->SetArticulatedPart();
+	rear->buried_level = LEVEL;
+	bus->SetNext(rear);
+	for (const auto &[front_tile, rear_tile] : std::initializer_list<std::pair<TileIndex, TileIndex>>{{tile, tile}, {next, tile}}) {
+		bus->tile = front_tile;
+		bus->x_pos = TileX(front_tile) * TILE_SIZE + TILE_SIZE / 2;
+		bus->UpdatePosition();
+		rear->tile = rear_tile;
+		rear->x_pos = TileX(rear_tile) * TILE_SIZE + TILE_SIZE / 2;
+		rear->y_pos = TileY(rear_tile) * TILE_SIZE + TILE_SIZE / 2;
+		rear->UpdatePosition();
+		CHECK(build().GetErrorMessage() == STR_ERROR_ROAD_VEHICLE_IN_THE_WAY);
+		CHECK(GetBuriedRoadStop(tile, LEVEL) == nullptr);
+		CHECK(_buried_roads.at({LEVEL, tile}).bits == bits.base());
+	}
+	rear->tile = next;
+	rear->x_pos = TileX(next) * TILE_SIZE + TILE_SIZE / 2;
+	rear->UpdatePosition();
+	CHECK(build().Succeeded());
+	CHECK(GetBuriedRoadStop(tile, LEVEL) != nullptr);
+}
+
 TEST_CASE_METHOD(BuriedStopFixture, "A road that ends in the side of a stop below the ground does not lead into it", "[underground][road-stop]")
 {
 	const DiagDirection dir = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
