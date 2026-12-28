@@ -205,8 +205,11 @@ static TileIndex BoundaryTile(DiagDirection edge, uint coordinate)
 }
 static Point BoundaryOverviewPoint(const Rect &rect, DiagDirection edge, uint coordinate)
 {
- const int cx = (rect.left + rect.right) / 2, cy = (rect.top + rect.bottom) / 2;
- const Point top{cx, rect.top + 16}, right{rect.right - 55, cy}, bottom{cx, rect.bottom - 16}, left{rect.left + 55, cy};
+ const int beside = HasLightLook() ? ScaleGUITrad(40) : 55; ///< Room at the left and the right.
+ const int above = HasLightLook() ? GetCharacterHeight(FontSize::Normal) + ScaleGUITrad(10) : 16; ///< Room for the heading.
+ const int below = HasLightLook() ? ScaleGUITrad(10) : 16;
+ const int cx = (rect.left + rect.right) / 2, cy = (rect.top + above + rect.bottom - below) / 2;
+ const Point top{cx, rect.top + above}, right{rect.right - beside, cy}, bottom{cx, rect.bottom - below}, left{rect.left + beside, cy};
  const std::pair<Point, Point> ends[] = {{top, right}, {right, bottom}, {left, bottom}, {top, left}};
  const auto &[a, b] = ends[uint(edge)];
  const uint length = GetExternalBoundaryLength(edge);
@@ -269,7 +272,7 @@ struct ExternalCityWindow : Window {
  }
  std::string RegionText(const ExternalBoundary *region) const {
   const auto *city = ExternalCity::GetIfValid(region->city);
-  return GetString(edge_names[uint(region->edge)]) + " 路 " + GetString(STR_EXTERNAL_BOUNDARY_LABEL, region->first, region->last, city == nullptr ? std::string{} : std::string(city->name));
+  return GetString(edge_names[uint(region->edge)]) + " · " + GetString(STR_EXTERNAL_BOUNDARY_LABEL, region->first, region->last, city == nullptr ? std::string{} : std::string(city->name));
  }
  std::string GetWidgetString(WidgetID widget, StringID stringid) const override {
   const auto *city = City();
@@ -281,8 +284,50 @@ struct ExternalCityWindow : Window {
   if (widget == EC_HINT) return GetString(placing ? (first.has_value() ? STR_EXTERNAL_BOUNDARY_SECOND : STR_EXTERNAL_BOUNDARY_FIRST) : STR_EXTERNAL_BOUNDARY_HELP);
   return this->Window::GetWidgetString(widget, stringid);
  }
+ /** The overview in the light look: the map is a green field, its sides are smooth lines, and their names stand beside them. */
+ void DrawLightOverview(const Rect &rect) const {
+  static constexpr Colour FIELD{200, 221, 178}; ///< The map.
+  static constexpr Colour SIDE{150, 164, 142};  ///< A side of it without a city.
+  DrawListGround(rect, PC_BLACK);
+
+  const Point left = BoundaryOverviewPoint(rect, DiagDirection::NW, GetExternalBoundaryLength(DiagDirection::NW)), right = BoundaryOverviewPoint(rect, DiagDirection::NE, GetExternalBoundaryLength(DiagDirection::NE));
+  const Point top = BoundaryOverviewPoint(rect, DiagDirection::NE, 0), bottom = BoundaryOverviewPoint(rect, DiagDirection::SE, GetExternalBoundaryLength(DiagDirection::SE));
+  const Rect map{left.x, top.y, right.x, bottom.y};
+  if (map.Width() > 2 && map.Height() > 2) {
+   const double half_width = map.Width() / 2.0, half_height = map.Height() / 2.0, slope = std::hypot(1 / half_width, 1 / half_height);
+   std::vector<uint8_t> inside;
+   inside.reserve(size_t(map.Width()) * map.Height());
+   for (int y = 0; y < map.Height(); ++y) for (int x = 0; x < map.Width(); ++x) {
+    const double from_side = (1 - std::abs(x + 0.5 - half_width) / half_width - std::abs(y + 0.5 - half_height) / half_height) / slope;
+    inside.push_back(uint8_t(std::clamp(from_side + 0.5, 0.0, 1.0) * 255));
+   }
+   GfxBlendRect(map, FIELD, inside.data());
+  }
+  auto line = [](Point a, Point b, Colour colour, int width) { const Point points[] = {a, b}; DrawSmoothLine(points, colour, ScaleGUITrad(width * 10), 0); };
+  for (uint e = 0; e < 4; ++e) {
+   const auto side = DiagDirection(e);
+   line(BoundaryOverviewPoint(rect, side, 0), BoundaryOverviewPoint(rect, side, GetExternalBoundaryLength(side)), SIDE, 2);
+  }
+  auto draw = [&](const ExternalBoundary *region) {
+   const auto a = BoundaryOverviewPoint(rect, region->edge, region->first), b = BoundaryOverviewPoint(rect, region->edge, uint(region->last) + 1);
+   if (region->index == region_id) line(a, b, LIGHT_INK, 7);
+   line(a, b, _cur_palette.palette[GetColourOnPaper(_colour_value[BoundaryColour(region->city)]).p], 4);
+  };
+  for (const auto *region : ExternalBoundary::Iterate()) if (region->index != region_id) draw(region);
+  if (const auto *region = ExternalBoundary::GetIfValid(region_id)) draw(region);
+
+  const int gap = ScaleGUITrad(6), height = GetCharacterHeight(FontSize::Normal);
+  DrawString(rect.left + gap, rect.right - gap, rect.top + gap, STR_EXTERNAL_BOUNDARY_OVERVIEW, TextColour::Black, AlignmentH::Centre);
+  for (uint e = 0; e < 4; ++e) {
+   const Point middle = BoundaryOverviewPoint(rect, DiagDirection(e), GetExternalBoundaryLength(DiagDirection(e)) / 2);
+   const bool at_left = e >= 2, over = e == 0 || e == 3; // North-east, south-east, south-west, north-west.
+   const int y = over ? middle.y - gap / 2 - height : middle.y + gap / 2;
+   DrawString(at_left ? rect.left + gap : middle.x + gap, at_left ? middle.x - gap : rect.right - gap, y, edge_names[e], TextColour::Black, at_left ? AlignmentH::ForceRight : AlignmentH::ForceLeft);
+  }
+ }
  void DrawWidget(const Rect &rect, WidgetID widget) const override {
   if (widget != EC_OVERVIEW) return;
+  if (HasLightLook()) { DrawLightOverview(rect); return; }
   GfxFillRect(rect.Shrink(2), PC_BLACK);
   AutoRestoreBackup light_ground(_light_ground, false); // The map is black in the light look as well.
   for (uint e = 0; e < 4; ++e) {

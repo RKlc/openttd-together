@@ -40,6 +40,7 @@
 #include "terraform_gui.h"
 #include "cheat_func.h"
 #include "zoom_func.h"
+#include "light_look.h"
 #include "road_gui.h"
 #include "town.h"
 #include "terraform_cmd.h"
@@ -944,7 +945,14 @@ struct ScenarioEditorLandscapeGenerationWindow : Window {
 
 		assert_fatal(n != 0);
 		do {
-			DrawSprite(SPR_WHITE_POINT, PAL_NONE, center_x + ScaleGUITrad(coords[0]), center_y + ScaleGUITrad(coords[1]));
+			const int x = center_x + ScaleGUITrad(coords[0]);
+			const int y = center_y + ScaleGUITrad(coords[1]);
+			if (HasLightLook()) {
+				const int size = std::max(3, ScaleGUITrad(3));
+				DrawRoundedRect(Rect{0, 0, size - 1, size - 1}.Translate(x - size / 2, y - size / 2), GetLightShades(Colours::DarkGreen).line, size / 2);
+			} else {
+				DrawSprite(SPR_WHITE_POINT, PAL_NONE, x, y);
+			}
 			coords += 2;
 		} while (--n);
 	}

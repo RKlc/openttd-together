@@ -30,6 +30,7 @@
 #include "network/network.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "palette_func.h"
 #include "company_func.h"
 #include "tilehighlight_func.h"
 #include "string_func.h"
@@ -2227,7 +2228,11 @@ struct CargoesField {
 				int ypos1 = ypos + vert_inter_industry_space / 2;
 				int ypos2 = ypos + normal_height - 1 - vert_inter_industry_space / 2;
 				int xpos2 = xpos + industry_width - 1;
-				DrawRectOutline({xpos, ypos1, xpos2, ypos2}, GetLineColour());
+				if (HasLightLook()) {
+					DrawLightButton({xpos, ypos1, xpos2, ypos2}, Colours::Brown, false);
+				} else {
+					DrawRectOutline({xpos, ypos1, xpos2, ypos2}, GetLineColour());
+				}
 				ypos += (normal_height - GetCharacterHeight(FontSize::Normal)) / 2;
 				if (this->u.industry.ind_type < NUM_INDUSTRYTYPES) {
 					const IndustrySpec *indsp = GetIndustrySpec(this->u.industry.ind_type);
@@ -2242,8 +2247,14 @@ struct CargoesField {
 						blob_left  = xpos + blob_distance;
 						blob_right = blob_left + CargoesField::legend.width;
 					}
-					GfxFillRect(blob_left,     ypos2 - blob_distance - CargoesField::legend.height,     blob_right,     ypos2 - blob_distance,     PC_BLACK); // Border
-					GfxFillRect(blob_left + 1, ypos2 - blob_distance - CargoesField::legend.height + 1, blob_right - 1, ypos2 - blob_distance - 1, indsp->map_colour);
+					const Rect blob{blob_left, ypos2 - blob_distance - CargoesField::legend.height, blob_right, ypos2 - blob_distance};
+					if (HasLightLook()) {
+						const Colour colour = _cur_palette.palette[indsp->map_colour.p];
+						DrawRoundedBox(blob, colour, MixColours(colour, LIGHT_INK, 40), GetLightHairWidth(), GetLightButtonRadius());
+					} else {
+						GfxFillRect(blob, PC_BLACK); // Border
+						GfxFillRect(blob.Shrink(1), indsp->map_colour);
+					}
 				} else {
 					DrawString(xpos, xpos2, ypos, STR_INDUSTRY_CARGOES_HOUSES, TextColour::FromString, AlignmentH::Centre);
 				}
@@ -2263,13 +2274,13 @@ struct CargoesField {
 						const CargoSpec *csp = CargoSpec::Get(other_right[i]);
 						int xp = xpos + industry_width + CargoesField::cargo_stub.width;
 						DrawHorConnection(xpos + industry_width, xp - 1, ypos1, csp);
-						GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, GetLineColour());
+						if (!HasLightLook()) GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, GetLineColour());
 					}
 					if (other_left[i] != INVALID_CARGO) {
 						const CargoSpec *csp = CargoSpec::Get(other_left[i]);
 						int xp = xpos - CargoesField::cargo_stub.width;
 						DrawHorConnection(xp + 1, xpos - 1, ypos1, csp);
-						GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, GetLineColour());
+						if (!HasLightLook()) GfxDrawLine(xp, ypos1, xp, ypos1 + CargoesField::cargo_line.height - 1, GetLineColour());
 					}
 					ypos1 += GetCharacterHeight(FontSize::Normal) + CargoesField::cargo_space.height;
 				}
@@ -2282,6 +2293,14 @@ struct CargoesField {
 				int bot = ypos - (this->u.cargo.bottom_end ? vert_inter_industry_space / 2 + 1 : 0) + normal_height - 1;
 				int colpos = cargo_base;
 				for (int i = 0; i < this->u.cargo.num_cargoes; i++) {
+					if (HasLightLook()) { // No edges, and round where it ends.
+						RectCorners corners{};
+						if (this->u.cargo.top_end) corners.Set({RectCorner::TopLeft, RectCorner::TopRight});
+						if (this->u.cargo.bottom_end) corners.Set({RectCorner::BottomLeft, RectCorner::BottomRight});
+						DrawRoundedRect({colpos, top, colpos + static_cast<int>(CargoesField::cargo_line.width) - 1, bot}, GetCargoLineColour(CargoSpec::Get(this->u.cargo.vertical_cargoes[i])), CargoesField::cargo_line.width / 2, corners);
+						colpos += CargoesField::cargo_line.width + CargoesField::cargo_space.width;
+						continue;
+					}
 					if (this->u.cargo.top_end) GfxDrawLine(colpos, top - 1, colpos + CargoesField::cargo_line.width - 1, top - 1, GetLineColour());
 					if (this->u.cargo.bottom_end) GfxDrawLine(colpos, bot + 1, colpos + CargoesField::cargo_line.width - 1, bot + 1, GetLineColour());
 					GfxDrawLine(colpos, top, colpos, bot, GetLineColour());
@@ -2429,6 +2448,13 @@ struct CargoesField {
 
 private:
 	/**
+	 * Get the colour of the line of a cargo in the light look, which has no edges around it.
+	 * @param csp The cargo.
+	 * @return Its colour, darker where it could not be seen on a light ground.
+	 */
+	static Colour GetCargoLineColour(const CargoSpec *csp) { return _cur_palette.palette[GetColourOnPaper(csp->legend_colour).p]; }
+
+	/**
 	 * Draw a horizontal cargo connection.
 	 * @param left  Left-most coordinate to draw.
 	 * @param right Right-most coordinate to draw.
@@ -2437,6 +2463,10 @@ private:
 	 */
 	static void DrawHorConnection(int left, int right, int top, const CargoSpec *csp)
 	{
+		if (HasLightLook()) {
+			GfxBlendRect({left, top, right, top + static_cast<int>(CargoesField::cargo_line.height) - 1}, GetCargoLineColour(csp));
+			return;
+		}
 		GfxDrawLine(left, top, right, top, GetLineColour());
 		GfxFillRect(left, top + 1, right, top + CargoesField::cargo_line.height - 2, csp->legend_colour, FillRectMode::Opaque);
 		GfxDrawLine(left, top + CargoesField::cargo_line.height - 1, right, top + CargoesField::cargo_line.height - 1, GetLineColour());
@@ -2632,7 +2662,6 @@ struct IndustryCargoesWindow : public Window {
 
 		/* Size of cargo lines. */
 		CargoesField::cargo_line.width = ScaleGUITrad(6);
-		CargoesField::cargo_line.height = CargoesField::cargo_line.width;
 
 		/* Size of border between cargo lines and industry boxes. */
 		CargoesField::cargo_border.width = CargoesField::cargo_line.width * 3 / 2;
@@ -2640,10 +2669,18 @@ struct IndustryCargoesWindow : public Window {
 
 		/* Size of space between cargo lines. */
 		CargoesField::cargo_space.width = CargoesField::cargo_line.width / 2;
-		CargoesField::cargo_space.height = CargoesField::cargo_line.height / 2;
+		CargoesField::cargo_space.height = CargoesField::cargo_line.width / 2;
 
 		/* Size of cargo stub (unconnected cargo line.) */
 		CargoesField::cargo_stub.width = CargoesField::cargo_line.width / 2;
+
+		/* Without edges a line needs less width, and lines side by side need more space between them. */
+		if (HasLightLook()) {
+			CargoesField::cargo_line.width = ScaleGUITrad(4);
+			CargoesField::cargo_space.width = ScaleGUITrad(5);
+			CargoesField::cargo_stub.width = ScaleGUITrad(6);
+		}
+		CargoesField::cargo_line.height = CargoesField::cargo_line.width;
 		CargoesField::cargo_stub.height = CargoesField::cargo_line.height; /* Unused */
 
 		CargoesField::vert_inter_industry_space = WidgetDimensions::scaled.vsep_wide;
