@@ -1101,6 +1101,14 @@ struct DepotWindow : Window {
 		/* Display info for single (articulated) vehicle, or for whole chain starting with selected vehicle */
 		bool whole_chain = (this->type == VehicleType::Train && _ctrl_pressed);
 
+		/* A click can be on any part of an articulated vehicle, and what is told is about all of it.
+		 * In a train that was turned round the parts stand in front of their own vehicle. */
+		const Vehicle *unit_last = nullptr;
+		if (this->type == VehicleType::Train) {
+			unit_last = Train::From(v)->GetUnitChainLast();
+			v = Train::From(v)->GetUnitChainFront();
+		}
+
 		/* loop through vehicle chain and collect cargoes */
 		uint num = 0;
 		for (const Vehicle *w = v; w != nullptr; w = w->Next()) {
@@ -1109,9 +1117,10 @@ struct DepotWindow : Window {
 				loaded  [w->cargo_type] += RVTransportGetPartCargoAmount(w);
 			}
 
-			if (w->type == VehicleType::Train && !w->HasArticulatedPart()) {
+			if (w == unit_last) {
 				num++;
 				if (!whole_chain) break;
+				if (w->Next() != nullptr) unit_last = Train::From(w->Next())->GetUnitChainLast();
 			}
 		}
 
@@ -1134,7 +1143,7 @@ struct DepotWindow : Window {
 		if (whole_chain) {
 			GuiShowTooltips(this, GetEncodedString(STR_DEPOT_VEHICLE_TOOLTIP_CHAIN, num, details), TooltipCloseCondition::RightClick);
 		} else {
-			GuiShowTooltips(this, GetEncodedString(STR_DEPOT_VEHICLE_TOOLTIP, v->engine_type, details), TooltipCloseCondition::RightClick);
+			GuiShowTooltips(this, GetEncodedString(STR_DEPOT_VEHICLE_TOOLTIP, v->GetUnitMain()->engine_type, details), TooltipCloseCondition::RightClick);
 		}
 
 		return true;

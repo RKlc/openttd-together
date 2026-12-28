@@ -116,7 +116,8 @@ static void TrainDepotMoveVehicle(const Vehicle *wagon, VehicleID sel, const Veh
 	if (wagon == nullptr) {
 		if (head != nullptr) wagon = head->Last();
 	} else {
-		wagon = wagon->Previous();
+		/* In a train that was turned round the parts of an articulated vehicle stand in front of it. */
+		wagon = Train::From(wagon)->GetUnitChainFront()->Previous();
 		if (wagon == nullptr) return;
 	}
 
