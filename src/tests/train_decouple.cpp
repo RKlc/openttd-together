@@ -10095,8 +10095,7 @@ protected:
 		for (uint x = 1; x <= END; ++x) if (x < IN || x > OUT) MakeRailNormal(TileXY(x, ROW), _current_company, TRACK_BIT_X, RAILTYPE_RAIL);
 		for (uint x = IN + 1; x <= OUT; ++x) for (uint y : {ROW, ROW + 1}) SetTileHeight(TileXY(x, y), 1);
 		for (uint x : {IN, OUT}) _unfinished_portals.emplace(TileXY(x, ROW), 0);
-		std::vector<UndergroundRouteStep> passage;
-		for (uint x = IN; x <= OUT; ++x) passage.push_back({TileXY(x, ROW), TRACKDIR_X_SW, 0, 0});
+		const auto passage = Passage();
 		REQUIRE(IsBuriedPortal(passage.front()));
 		REQUIRE_FALSE(IsBuriedPortalExit(passage.front()));
 		REQUIRE(IsBuriedPortalExit(passage.back()));
@@ -10108,6 +10107,28 @@ protected:
 	}
 
 	~PassageFixture() { _unfinished_portals.clear(); }
+
+	/** The way below ground, from its entrance to its exit. */
+	static std::vector<UndergroundRouteStep> Passage(uint to = OUT)
+	{
+		std::vector<UndergroundRouteStep> passage;
+		for (uint x = IN; x <= to; ++x) passage.push_back({TileXY(x, ROW), TRACKDIR_X_SW, 0, 0});
+		return passage;
+	}
+
+	/** The passage is booked only up to a signal in it, so it has no way out yet, and nothing behind it is the train's. */
+	void BookUpToSignal()
+	{
+		REQUIRE(_underground_reservations.ReleaseThrough(slow->index, OUT - IN + 1));
+		REQUIRE(_underground_reservations.Restore(slow->index, Passage(), 0, 3));
+	}
+
+	void GoBelow(Train *v, uint x)
+	{
+		this->Place(v, x, ROW);
+		v->vehstatus.Set(VehState::Hidden);
+		v->flags.Set(VehicleRailFlag::OnBuriedTrack);
+	}
 
 	/** How many pieces are booked between two tiles of the line. */
 	static uint Booked(uint from, uint to)
@@ -10133,6 +10154,49 @@ TEST_CASE_METHOD(PassageFixture, "Booked way - what lies behind some place is gi
 	FreeTrainTrackReservation(slow, TileXY(before ? 7 : 25, ROW), TRACKDIR_X_SW);
 	CHECK(Booked(1, END) == (before ? 3 : 15));
 	CHECK(_underground_reservations.Claims().contains(slow->index) != before);
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - a passage that is booked only up to a signal in it goes with the way to it")
+{
+	this->BookUpToSignal();
+	for (uint x = OUT + 1; x <= END; ++x) UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
+	const uint place = GENERATE(as<uint>{}, 7, 9);
+	FreeTrainTrackReservation(slow, TileXY(place, ROW), TRACKDIR_X_SW);
+	CHECK(Booked(1, END) == place - 4);
+	CHECK(_underground_reservations.Claims().contains(slow->index) == (place == IN - 1));
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - a train in the first of two passages that lie mouth to mouth keeps both")
+{
+	static constexpr uint OUT_2 = 20;
+	REQUIRE(_underground_reservations.ReleaseThrough(slow->index, OUT - IN + 1));
+	for (uint x = OUT + 1; x <= OUT_2; ++x) {
+		UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
+		MakeClear(TileXY(x, ROW), ClearGround::Grass, 3);
+		if (x > OUT + 1) for (uint y : {ROW, ROW + 1}) SetTileHeight(TileXY(x, y), 1);
+	}
+	for (uint x : {OUT + 1, OUT_2}) _unfinished_portals.emplace(TileXY(x, ROW), 0);
+	const auto passages = Passage(OUT_2);
+	for (uint x : {IN, OUT + 1}) REQUIRE((IsBuriedPortal(passages[x - IN]) && !IsBuriedPortalExit(passages[x - IN])));
+	for (uint x : {OUT, OUT_2}) REQUIRE(IsBuriedPortalExit(passages[x - IN]));
+	REQUIRE(_underground_reservations.Restore(slow->index, passages, 0));
+	_underground_reservations.SetJoinedExit(slow->index, TileXY(OUT_2, ROW));
+
+	this->GoBelow(slow, 12);
+	FreeTrainTrackReservation(slow);
+	CHECK(Booked(OUT_2 + 1, END) == 0);
+	REQUIRE(_underground_reservations.Claims().contains(slow->index));
+	CHECK(_underground_reservations.Claims().at(slow->index).end == passages.size());
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - a train below ground keeps its hands off the surface above the depot it came from")
+{
+	this->BookUpToSignal();
+	this->GoBelow(slow, 12);
+	slow->tile = TileXY(25, ROW);
+	const uint booked = Booked(1, END);
+	FreeTrainTrackReservation(slow);
+	CHECK(Booked(1, END) == booked);
 }
 
 TEST_CASE_METHOD(PassageFixture, "Booked way - its pieces and their distances, with a passage below ground between them")

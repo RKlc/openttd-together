@@ -7149,7 +7149,8 @@ static size_t GetFirstPassageAhead(const Train *consist)
 		from = std::max<size_t>(from, piece - path.route.begin());
 	}
 	if (!inside) return from;
-	while (from < path.end && !IsBuriedPortalExit(path.route[from])) ++from;
+	/* Where two passages lie mouth to mouth, a train that has to stop between them would stand in both. */
+	while (from < path.end && (!IsBuriedPortalExit(path.route[from]) || IsChainedBuriedPortalExit(path.route, from))) ++from;
 	return std::min(from + 1, path.end);
 }
 
@@ -7296,6 +7297,7 @@ void FreeTrainTrackReservation(Train *consist, TileIndex origin, Trackdir orig_t
 	/* The passages below ground that the way leads through are given back at the end. Until then only
 	 * they say where it goes on: without them all that is booked behind a passage would stay so for good. */
 	size_t passed = SIZE_MAX;
+	bool freed_any = false;
 	const auto pass_through = [&](TileIndex exit) {
 		const auto owned = _underground_reservations.Claims().find(consist->index);
 		if (owned == _underground_reservations.Claims().end()) return;
@@ -7365,6 +7367,7 @@ void FreeTrainTrackReservation(Train *consist, TileIndex origin, Trackdir orig_t
 		/* Don't free first station/bridge/tunnel if we are on it. */
 		if (free_tile || (!(ft.is_station && GetStationIndex(ft.new_tile) == station_id) && !ft.is_tunnel && !ft.is_bridge)) {
 			ClearPathReservation(consist, tile, td);
+			freed_any = true;
 			if (ft.is_bridge) release_cancelled_approach(tile, td);
 		}
 		if (update_signal) {
@@ -7375,8 +7378,21 @@ void FreeTrainTrackReservation(Train *consist, TileIndex origin, Trackdir orig_t
 		free_tile = true;
 	}
 
+	const auto owned = _underground_reservations.Claims().find(consist->index);
+	if (owned == _underground_reservations.Claims().end()) return;
+	/* What the train is in stays, whatever is given back. */
+	const size_t ahead = GetFirstPassageAhead(consist);
 	/* If all of the way is given back, there is no passage left ahead of the train either. */
-	if (_underground_reservations.Claims().contains(consist->index)) ReleasePassagesFrom(consist, all ? GetFirstPassageAhead(consist) : passed);
+	if (all) passed = ahead;
+	/* A passage that is booked only up to a signal in it has no way out yet, so the walk ends in front of its mouth. Without the way to that mouth it is of no use. */
+	if (freed_any && !HasReservedTracks(tile, TrackToTrackBits(TrackdirToTrack(td)))) {
+		const TileIndex mouth = TileAddByDiagDir(tile, TrackdirToExitdir(td));
+		const auto &path = owned->second;
+		for (size_t i = ahead; i < std::min(path.end, passed); ++i) {
+			if (path.route[i].tile == mouth && IsBuriedPortal(path.route[i]) && !IsBuriedPortalExit(path.route[i])) passed = i;
+		}
+	}
+	if (passed != SIZE_MAX) ReleasePassagesFrom(consist, std::max(passed, ahead));
 }
 
 static Train *GetValidCoupleClaimant(const Train *carrier);
