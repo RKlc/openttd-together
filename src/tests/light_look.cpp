@@ -11,6 +11,7 @@
 
 #include "../3rdparty/catch2/catch.hpp"
 
+#include "../core/backup_type.hpp"
 #include "../core/enum_type.hpp"
 #include "../light_look.h"
 #include "../palette_func.h"
@@ -18,6 +19,7 @@
 #include "../table/letter_colours.h"
 
 #include <cmath>
+#include <set>
 
 #include "../safeguards.h"
 

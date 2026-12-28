@@ -384,7 +384,6 @@ struct ViewportDrawerDynamic {
 };
 
 static void MarkRouteStepDirty(RouteStepsMap::const_iterator cit);
-static void MarkRouteStepDirty(const TileIndex tile, uint order_nr);
 static void HideMeasurementTooltips();
 static void ViewportDrawPlans(const Viewport *vp, Blitter *blitter, DrawPixelInfo *plan_dpi);
 
@@ -3303,6 +3302,215 @@ static void ViewportDrawVehicleRoutePath(const Viewport *vp, ViewportDrawerDynam
 	}
 }
 
+/** One line of a marker of the light look at a stop. */
+struct StopMarkerLine {
+	std::string text; ///< The number of the order, or what else there is to say.
+	MarkerPicture picture = MarkerPicture::None; ///< The picture behind it.
+	int width = 0; ///< Width of the text in pixels.
+};
+
+/** A marker of the light look: a box of light glass with a pointer to a stop on the map. */
+struct StopMarker {
+	std::vector<StopMarkerLine> lines; ///< The lines, from top to bottom.
+	bool centred = false; ///< Each line stands in the middle. Otherwise the numbers end below each other, and the pictures stand below each other.
+	int text_width = 0; ///< Width of the widest text in pixels.
+	int picture_width = 0; ///< Width of the room for the pictures, with the gap before them, or 0 if there are none.
+	int width = 0; ///< Width of the box in pixels.
+	int height = 0; ///< Height of the box in pixels.
+
+	/**
+	 * Add a line.
+	 * @param text The text.
+	 * @param picture The picture behind it.
+	 */
+	void AddLine(std::string text, MarkerPicture picture = MarkerPicture::None)
+	{
+		const int width = GetStringBoundingBox(text, FontSize::Normal).width;
+		this->lines.push_back({std::move(text), picture, width});
+	}
+
+	void Measure();
+};
+
+/**
+ * Get the height of the pictures on the markers, which is about that of a digit.
+ * @return The height in pixels.
+ */
+static int GetStopMarkerPictureHeight()
+{
+	return std::max(6, GetCharacterHeight(FontSize::Normal) * 62 / 100);
+}
+
+/**
+ * Get the room between a number on a marker and the picture behind it.
+ * @return The width in pixels.
+ */
+static int GetStopMarkerPictureGap()
+{
+	return std::max(2, GetCharacterHeight(FontSize::Normal) / 4);
+}
+
+/**
+ * Get the height of the pointer below a marker.
+ * @return The height in pixels.
+ */
+static int GetStopMarkerPointer()
+{
+	return ScaleGUITrad(6);
+}
+
+/**
+ * Get the height of a marker.
+ * @param lines How many lines it has.
+ * @return The height of its box in pixels.
+ */
+static int GetStopMarkerHeight(size_t lines)
+{
+	const int step = GetCharacterHeight(FontSize::Normal) + (lines > 1 ? ScaleGUITrad(1) : 0);
+	return static_cast<int>(lines) * step + 2 * std::max(1, ScaleGUITrad(1));
+}
+
+/** Work out the size of the box from its lines. */
+void StopMarker::Measure()
+{
+	for (const StopMarkerLine &line : this->lines) {
+		this->text_width = std::max(this->text_width, line.width);
+		if (line.picture != MarkerPicture::None) this->picture_width = GetStopMarkerPictureGap() + GetMarkerPictureWidth(GetStopMarkerPictureHeight());
+	}
+	this->width = std::max(this->text_width + this->picture_width + 2 * ScaleGUITrad(4), ScaleGUITrad(22));
+	this->height = GetStopMarkerHeight(this->lines.size());
+}
+
+/**
+ * Get how many lines the marker at a stop has.
+ * @param list The orders that lead to this stop.
+ * @return The number of lines. Too many orders are only counted, in a single line.
+ */
+static size_t GetRouteStepLines(const RankOrderTypeList &list)
+{
+	return list.size() > max_rank_order_type_count ? 1 : list.size();
+}
+
+/**
+ * Make the marker of the light look for a stop of a vehicle.
+ * @param list The orders that lead to this stop.
+ * @return The marker.
+ */
+static StopMarker MakeStopMarker(const RankOrderTypeList &list)
+{
+	StopMarker marker;
+	if (list.size() > max_rank_order_type_count) {
+		marker.AddLine(GetString(STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP_OVERFLOW, list.size()));
+	} else {
+		for (const auto &[rank, type] : list) {
+			switch (type) {
+				case RSOT_WAYPOINT: marker.AddLine(GetString(STR_JUST_INT, rank), MarkerPicture::Waypoint); break;
+				case RSOT_DEPOT: marker.AddLine(GetString(STR_JUST_INT, rank), MarkerPicture::Depot); break;
+				case RSOT_VIA_STATION: marker.AddLine(GetString(STR_JUST_INT, rank), MarkerPicture::Passed); break;
+				case RSOT_IMPLICIT: marker.AddLine(GetString(STR_JUST_INT, rank), MarkerPicture::NotOrdered); break;
+				case RSOT_EXTERNAL: marker.AddLine(GetString(STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP, rank, STR_VIEWPORT_SHOW_VEHICLE_ROUTE_STEP_EXTERNAL)); break;
+				default: marker.AddLine(GetString(STR_JUST_INT, rank)); break; // A stop at a station is the usual case and needs no picture.
+			}
+		}
+	}
+	marker.Measure();
+	return marker;
+}
+
+/**
+ * Get where the tip of a marker is.
+ * @param tile The tile that the marker points to.
+ * @param zoom How near the map is.
+ * @return The place in pixels, counted from where the map begins.
+ */
+static Point GetStopMarkerTip(TileIndex tile, ZoomLevel zoom)
+{
+	const Point pt = RemapCoords2(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2);
+	return {UnScaleByZoomLower(pt.x, zoom), UnScaleByZoomLower(pt.y, zoom)};
+}
+
+/**
+ * Get where the box of a marker stands.
+ * @param marker The marker.
+ * @param tip The tip of its pointer.
+ * @return The place of the box, without pointer and shadow.
+ */
+static Rect GetStopMarkerBox(const StopMarker &marker, Point tip)
+{
+	const int left = tip.x - marker.width / 2;
+	const int bottom = tip.y - GetStopMarkerPointer() - 1;
+	return {left, bottom - marker.height + 1, left + marker.width - 1, bottom};
+}
+
+/**
+ * Get all that a marker covers, with its pointer and its shadow.
+ * @param marker The marker.
+ * @param tip The tip of its pointer.
+ * @return The area.
+ */
+static Rect GetStopMarkerArea(const StopMarker &marker, Point tip)
+{
+	Rect r = GetStopMarkerBox(marker, tip);
+	r.bottom += GetStopMarkerPointer();
+	return r.Expand(GetMarkerMargin());
+}
+
+/**
+ * Can something of a marker be seen in the part of the map that is drawn now, as far as its height says it?
+ * @param tip The tip of its pointer.
+ * @param lines How many lines it has.
+ * @param dpi The part of the map.
+ * @return \c false if it is above or below this part. Then nobody has to measure its texts.
+ */
+static bool IsStopMarkerInRows(Point tip, size_t lines, const DrawPixelInfo &dpi)
+{
+	const int margin = GetMarkerMargin();
+	return tip.y + margin >= dpi.top && tip.y - GetStopMarkerPointer() - GetStopMarkerHeight(lines) - margin < dpi.top + dpi.height;
+}
+
+/**
+ * Draw a marker of the light look.
+ * @param marker The marker.
+ * @param tip The tip of its pointer.
+ * @param colour The colour of the way that it belongs to. White is the usual one, and its markers have a dark line.
+ * @param dpi The part of the map that is drawn now.
+ */
+static void DrawStopMarker(const StopMarker &marker, Point tip, Colours colour, DrawPixelInfo &dpi)
+{
+	static constexpr Colour GLASS{252, 252, 252, 215};
+	static constexpr Colour LINE{64, 74, 92};
+	static constexpr Colour PICTURE{58, 68, 86};
+	static constexpr Colour PALE_PICTURE{112, 120, 134}; // For places where no order says that the vehicle stops.
+
+	const Rect area = GetStopMarkerArea(marker, tip);
+	if (area.right < dpi.left || area.left >= dpi.left + dpi.width || area.bottom < dpi.top || area.top >= dpi.top + dpi.height) return;
+
+	AutoRestoreBackup dpi_backup(_cur_dpi, &dpi);
+	AutoRestoreBackup light_ground(_light_ground, true);
+
+	/* A line in the colour of the way is a little wider, so that the colour can be told. */
+	const bool coloured = colour != Colours::White;
+	const Rect r = GetStopMarkerBox(marker, tip);
+	DrawMarkerBox(r, GetStopMarkerPointer(), GLASS, coloured ? _cur_palette.palette[_colour_value[colour].p] : LINE, std::max(1.0f, _gui_scale * (coloured ? 0.013f : 0.009f)));
+
+	const int step = (marker.height - 2 * std::max(1, ScaleGUITrad(1))) / static_cast<int>(marker.lines.size());
+	const int picture_height = GetStopMarkerPictureHeight();
+	const int ascender = FontCache::Get(FontSize::Normal)->GetAscender();
+	const bool rtl = _current_text_dir == TD_RTL;
+	const int content = r.left + (marker.width - marker.text_width - marker.picture_width) / 2;
+	const int text_left = rtl ? content + marker.picture_width : content;
+	const int picture_left = rtl ? content : content + marker.text_width + GetStopMarkerPictureGap();
+	int y = r.top + std::max(1, ScaleGUITrad(1));
+	for (const StopMarkerLine &line : marker.lines) {
+		const int room = marker.text_width - line.width;
+		const int x = text_left + (marker.centred ? room / 2 : room);
+		DrawString(x, x + line.width - 1, y, line.text, ExtendedTextColour{TextColour::Black, ExtendedTextColourFlag::Forced}, AlignmentH::Start, false, FontSize::Normal);
+		const bool pale = line.picture == MarkerPicture::Passed || line.picture == MarkerPicture::NotOrdered;
+		DrawMarkerPicture(line.picture, picture_left, y + ascender - picture_height, picture_height, pale ? PALE_PICTURE : PICTURE);
+		y += step;
+	}
+}
+
 static void DrawRouteStep(const Viewport * const vp, const TileIndex tile, const RankOrderTypeList &list, std::array<uint8_t, 256> *palette = nullptr)
 {
 	if (tile == INVALID_TILE) return;
@@ -3497,6 +3705,15 @@ void ViewportRouteOverlay::DrawVehicleRouteSteps(const Viewport *vp)
 		}
 		palette[15] = _colour_value[this->line_colour].p;
 		use_palette = &palette;
+	}
+
+	if (HasLightLook()) {
+		DrawPixelInfo dpi = _vdd->MakeDPIForText();
+		for (const auto &[tile, list] : this->route_steps) {
+			const Point tip = GetStopMarkerTip(tile, vp->zoom);
+			if (IsStopMarkerInRows(tip, GetRouteStepLines(list), dpi)) DrawStopMarker(MakeStopMarker(list), tip, this->line_colour, dpi);
+		}
+		return;
 	}
 
 	for (const auto &cit : this->route_steps) {
@@ -5492,22 +5709,31 @@ void MarkAllViewportsDirty(int left, int top, int right, int bottom, ViewportMar
 	}
 }
 
+/**
+ * Mark the place of the marker at a stop to be drawn anew, in every view of the map.
+ * @param cit The tile of the stop, and the orders that lead there.
+ */
 static void MarkRouteStepDirty(RouteStepsMap::const_iterator cit)
 {
-	const uint size = cit->second.size() > max_rank_order_type_count ? 1 : (uint)cit->second.size();
-	MarkRouteStepDirty(cit->first, size);
-}
-
-static void MarkRouteStepDirty(const TileIndex tile, uint order_nr)
-{
+	const TileIndex tile = cit->first;
 	dbg_assert(tile != INVALID_TILE);
+
+	if (HasLightLook()) {
+		const StopMarker marker = MakeStopMarker(cit->second);
+		for (Viewport * const vp : _viewport_window_cache) {
+			const Rect r = GetStopMarkerArea(marker, GetStopMarkerTip(tile, vp->zoom)).Expand(1); // A view may begin between two pixels.
+			MarkViewportDirty(vp, ScaleByZoom(r.left, vp->zoom), ScaleByZoom(r.top, vp->zoom), ScaleByZoom(r.right + 1, vp->zoom), ScaleByZoom(r.bottom + 1, vp->zoom), VMDF_NOT_LANDSCAPE);
+		}
+		return;
+	}
+
 	const Point pt = RemapCoords2(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2);
 	const int char_height = GetCharacterHeight(FontSize::Small) + 1;
 	const int max_width = _vp_route_step_base_width + _vp_route_step_string_width[3];
 	const int half_width_base = (max_width / 2) + 1;
 	for (Viewport * const vp : _viewport_window_cache) {
 		const int half_width = ScaleByZoom(half_width_base, vp->zoom);
-		const int height = ScaleByZoom(_vp_route_step_height_top + char_height * order_nr + _vp_route_step_height_bottom, vp->zoom);
+		const int height = ScaleByZoom(_vp_route_step_height_top + char_height * static_cast<int>(GetRouteStepLines(cit->second)) + _vp_route_step_height_bottom, vp->zoom);
 		MarkViewportDirty(vp, pt.x - half_width, pt.y - height, pt.x + half_width, pt.y, VMDF_NOT_LANDSCAPE);
 	}
 }
@@ -5806,6 +6032,19 @@ static Point GetClientRouteLabelSize(const ClientRouteLabel &label)
 static void DrawClientRouteLabel(const Viewport * const vp, ViewportDrawerDynamic *vdd, const ClientRouteLabel &label)
 {
 	if (label.tile == INVALID_TILE || label.lines.empty()) return;
+
+	if (HasLightLook()) {
+		DrawPixelInfo dpi = vdd->MakeDPIForText();
+		const Point tip = GetStopMarkerTip(label.tile, vp->zoom);
+		if (!IsStopMarkerInRows(tip, label.lines.size(), dpi)) return;
+		StopMarker marker;
+		marker.centred = true;
+		for (const std::string &line : label.lines) marker.AddLine(line);
+		marker.Measure();
+		DrawStopMarker(marker, tip, label.colour, dpi);
+		return;
+	}
+
 	const int x_pos = TileX(label.tile) * TILE_SIZE + TILE_SIZE / 2;
 	const int y_pos = TileY(label.tile) * TILE_SIZE + TILE_SIZE / 2;
 	Point pt = RemapCoords(x_pos, y_pos, 0);

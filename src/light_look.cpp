@@ -680,6 +680,200 @@ void DrawNameVehicle(uint number, int x, int y, Colour colour, Colour line)
 	DrawShape(sprite, x, y, colour);
 }
 
+static constexpr float MARKER_SHADOW_REACH = 0.025f; ///< How far the shadow of a marker reaches, in pixels for each percent of the interface size.
+static constexpr float MARKER_SHADOW_DROP = 0.01f;   ///< How far below the marker its shadow lies, in the same unit.
+
+/**
+ * Get the room that the shadow of a marker needs on every side.
+ * @return The room in pixels.
+ */
+int GetMarkerMargin()
+{
+	return static_cast<int>(std::ceil((MARKER_SHADOW_REACH + MARKER_SHADOW_DROP) * _gui_scale)) + 1;
+}
+
+/**
+ * Work out the shape of a marker: a box with round corners, and a pointer below the middle of it.
+ * @param width The width of the box in pixels.
+ * @param height The height of the box in pixels.
+ * @param pointer The height of the pointer in pixels.
+ * @param line_width The width of the line around the marker in pixels.
+ * @return How much of each pixel is covered.
+ */
+MarkerShape MakeMarkerShape(int width, int height, int pointer, float line_width)
+{
+	MarkerShape shape;
+	shape.margin = GetMarkerMargin();
+	shape.width = width + 2 * shape.margin;
+	shape.height = height + pointer + 2 * shape.margin;
+	const size_t size = static_cast<size_t>(shape.width) * shape.height;
+	shape.glass.resize(size);
+	shape.line.resize(size);
+	shape.shadow.resize(size);
+
+	const float radius = std::min({_gui_scale * 0.03f, width / 2.0f, height / 2.0f});
+	const float half = std::min(_gui_scale * 0.05f, width / 2.0f); // Half the width of the pointer where it leaves the box.
+	const float inside = std::min(_gui_scale * 0.02f, height / 2.0f); // How far the pointer goes on inside of the box, so that no line runs between them.
+	const float tip_x = width / 2 + 0.5f;
+	const float tip_y = height + pointer;
+	const float side = std::hypot(half, static_cast<float>(pointer));
+
+	/* How far a point is from the edge of the marker, less than nothing inside of it. */
+	auto distance = [&](float x, float y) {
+		const float dx = std::abs(x - width / 2.0f) - (width / 2.0f - radius);
+		const float dy = std::abs(y - height / 2.0f) - (height / 2.0f - radius);
+		const float box = std::hypot(std::max(dx, 0.0f), std::max(dy, 0.0f)) + std::min(std::max(dx, dy), 0.0f) - radius;
+		const float from_tip = std::abs(x - tip_x);
+		const bool beyond_tip = from_tip * half + (tip_y - y) * pointer < 0.0f;
+		const float sides = beyond_tip ? std::hypot(from_tip, y - tip_y) : (from_tip * pointer + (y - tip_y) * half) / side;
+		return std::min(box, std::max(sides, height - inside - y));
+	};
+
+	size_t i = 0;
+	for (int row = 0; row < shape.height; row++) {
+		for (int column = 0; column < shape.width; column++, i++) {
+			const float x = column - shape.margin + 0.5f;
+			const float y = row - shape.margin + 0.5f;
+			const float d = distance(x, y);
+			const float all = std::clamp(0.5f - d, 0.0f, 1.0f);
+			const float glass = std::clamp(0.5f - d - line_width, 0.0f, 1.0f);
+			const float shadow = std::clamp(1.0f - distance(x, y - MARKER_SHADOW_DROP * _gui_scale) / (MARKER_SHADOW_REACH * _gui_scale), 0.0f, 1.0f);
+			shape.glass[i] = static_cast<uint8_t>(glass * 0xFF);
+			shape.line[i] = static_cast<uint8_t>((all - glass) * 0xFF);
+			shape.shadow[i] = static_cast<uint8_t>((1.0f - all) * shadow * 0xFF);
+		}
+	}
+	return shape;
+}
+
+/**
+ * Draw the box of a marker on the map, with its pointer and a soft shadow around both.
+ * @param r The place of the box. The pointer begins below it, and its tip is below the pixel at half of the width.
+ * @param pointer The height of the pointer in pixels.
+ * @param glass The colour of the ground.
+ * @param line The colour of the line around it.
+ * @param line_width The width of this line in pixels.
+ */
+void DrawMarkerBox(const Rect &r, int pointer, Colour glass, Colour line, float line_width)
+{
+	static constexpr Colour SHADOW{0, 0, 0, 60};
+	static constexpr size_t MAX_SHAPES = 64;
+
+	/* The map is drawn in small pieces and often, and most markers have one of a few sizes. */
+	static std::map<std::tuple<int, int, int, int, float>, MarkerShape> shapes;
+	const std::tuple key{_gui_scale, r.Width(), r.Height(), pointer, line_width};
+	auto it = shapes.find(key);
+	if (it == shapes.end()) {
+		if (shapes.size() >= MAX_SHAPES) shapes.clear();
+		it = shapes.emplace(key, MakeMarkerShape(r.Width(), r.Height(), pointer, line_width)).first;
+	}
+
+	const MarkerShape &shape = it->second;
+	const Rect area = Rect{r.left, r.top, r.right, r.bottom + pointer}.Expand(shape.margin);
+	GfxBlendRect(area, SHADOW, shape.shadow.data());
+	GfxBlendRect(area, glass, shape.glass.data());
+	GfxBlendRect(area, line, shape.line.data());
+}
+
+/**
+ * Get the width of a small picture on a marker.
+ * @param height The height of the picture in pixels.
+ * @return The width in pixels.
+ */
+int GetMarkerPictureWidth(int height)
+{
+	return CeilDiv(height * 10, 9);
+}
+
+/**
+ * Work out a small picture for a marker. It is made of a few straight lines, so it is sharp in every size.
+ * @param picture The picture.
+ * @param height The height in pixels.
+ * @return How much of each pixel is covered, row by row, #GetMarkerPictureWidth pixels in each.
+ */
+std::vector<uint8_t> MakeMarkerPicture(MarkerPicture picture, int height)
+{
+	static constexpr int SAMPLES = 8; // In each direction of a pixel.
+	using Corners = std::vector<std::pair<float, float>>;
+
+	/* The pictures are 10 units wide and 9 units high. A second outline inside of the first one is a hole. */
+	std::vector<Corners> outlines;
+	auto add_ring = [&outlines](float radius) {
+		static constexpr int CORNERS = 24;
+		Corners &ring = outlines.emplace_back();
+		for (int i = 0; i < CORNERS; i++) {
+			const float angle = i * 2.0f * 3.14159265f / CORNERS;
+			ring.emplace_back(5.0f + radius * std::cos(angle), 4.5f + radius * std::sin(angle));
+		}
+	};
+	switch (picture) {
+		case MarkerPicture::Waypoint:
+			outlines = {{{1.6f, 0.0f}, {3.0f, 0.0f}, {3.0f, 0.3f}, {9.2f, 2.7f}, {3.0f, 5.1f}, {3.0f, 9.0f}, {1.6f, 9.0f}}};
+			break;
+
+		case MarkerPicture::Depot:
+			outlines = {{{0.0f, 3.4f}, {5.0f, 0.0f}, {10.0f, 3.4f}, {10.0f, 9.0f}, {7.7f, 9.0f}, {7.7f, 4.8f}, {2.3f, 4.8f}, {2.3f, 9.0f}, {0.0f, 9.0f}}};
+			break;
+
+		case MarkerPicture::Passed:
+			outlines = {{{0.0f, 3.6f}, {5.4f, 3.6f}, {5.4f, 1.0f}, {10.0f, 4.5f}, {5.4f, 8.0f}, {5.4f, 5.4f}, {0.0f, 5.4f}}};
+			break;
+
+		case MarkerPicture::NotOrdered:
+			add_ring(3.2f);
+			add_ring(1.7f);
+			break;
+
+		default:
+			break;
+	}
+
+	auto is_covered = [&outlines](float x, float y) {
+		bool covered = false;
+		for (const Corners &corners : outlines) {
+			for (size_t i = 0, j = corners.size() - 1; i < corners.size(); j = i++) {
+				const auto &[x0, y0] = corners[i];
+				const auto &[x1, y1] = corners[j];
+				if ((y0 > y) != (y1 > y) && x < (x1 - x0) * (y - y0) / (y1 - y0) + x0) covered = !covered;
+			}
+		}
+		return covered;
+	};
+
+	const int width = GetMarkerPictureWidth(height);
+	const float unit = height / 9.0f;
+	std::vector<uint8_t> coverage;
+	coverage.reserve(static_cast<size_t>(width) * height);
+	for (int y = 0; y < height; y++) {
+		for (int x = 0; x < width; x++) {
+			int covered = 0;
+			for (int i = 0; i < SAMPLES * SAMPLES; i++) {
+				covered += is_covered((x + (i % SAMPLES + 0.5f) / SAMPLES) / unit, (y + (i / SAMPLES + 0.5f) / SAMPLES) / unit);
+			}
+			coverage.push_back(static_cast<uint8_t>(covered * 0xFF / (SAMPLES * SAMPLES)));
+		}
+	}
+	return coverage;
+}
+
+/**
+ * Draw a small picture on a marker.
+ * @param picture The picture.
+ * @param x The left side of the picture.
+ * @param y The top of the picture.
+ * @param height The height of the picture in pixels.
+ * @param colour The colour.
+ */
+void DrawMarkerPicture(MarkerPicture picture, int x, int y, int height, Colour colour)
+{
+	if (picture == MarkerPicture::None || height <= 0) return;
+
+	static std::map<std::pair<MarkerPicture, int>, std::vector<uint8_t>> pictures;
+	auto [it, unknown] = pictures.try_emplace({picture, height});
+	if (unknown) it->second = MakeMarkerPicture(picture, height);
+	GfxBlendRect({x, y, x + GetMarkerPictureWidth(height) - 1, y + height - 1}, colour, it->second.data());
+}
+
 /**
  * Draw a button without anything on it.
  * @param r The place of the button.

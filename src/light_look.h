@@ -66,6 +66,27 @@ struct PicturePixels {
 	int height = 0; ///< Height of the picture in pixels.
 };
 
+/** The small pictures that say what kind of stop a marker on the map stands for. */
+enum class MarkerPicture : uint8_t {
+	None,       ///< No picture.
+	Waypoint,   ///< A flag.
+	Depot,      ///< A shed with an open door.
+	Passed,     ///< An arrow: the vehicle goes through without a stop.
+	NotOrdered, ///< A ring: the vehicle stops, though its orders do not say so.
+
+	End, ///< End marker.
+};
+
+/** What a marker on the map covers: a box with round corners, a pointer below the middle of it, and the shadow of both. */
+struct MarkerShape {
+	int margin = 0; ///< How far the shadow reaches beyond the box, and beyond the tip of the pointer, in pixels.
+	int width = 0; ///< Width of all of it in pixels.
+	int height = 0; ///< Height of all of it in pixels.
+	std::vector<uint8_t> glass{}; ///< How much of each pixel is inside of the line, from 0 to 255, row by row.
+	std::vector<uint8_t> line{}; ///< How much of each pixel the line covers.
+	std::vector<uint8_t> shadow{}; ///< How dark the shadow is in each pixel.
+};
+
 extern bool _light_ground; ///< Letters are drawn on a light ground now, so they have to be dark.
 extern bool _telling_colours; ///< The colour of the letters that are drawn now says something, such as a warning. So orange, gold and yellow become an orange on a light ground, and not a colour that is nearly black.
 extern bool _town_name_on_glass; ///< The text that is drawn now is the name of a town on its light glass, where its rating of the company has colours of its own.
@@ -99,6 +120,13 @@ PicturePixels ReadPicture(SpriteID sprite);
 std::pair<int, int> GetVisibleColumns(SpriteID sprite);
 void DrawShape(SpriteID sprite, int x, int y, Colour colour);
 void DrawNameVehicle(uint number, int x, int y, Colour colour, Colour line);
+
+int GetMarkerMargin();
+MarkerShape MakeMarkerShape(int width, int height, int pointer, float line_width);
+void DrawMarkerBox(const Rect &r, int pointer, Colour glass, Colour line, float line_width);
+int GetMarkerPictureWidth(int height);
+std::vector<uint8_t> MakeMarkerPicture(MarkerPicture picture, int height);
+void DrawMarkerPicture(MarkerPicture picture, int x, int y, int height, Colour colour);
 
 void DrawLightText(const Rect &r, ExtendedTextColour colour, std::string_view str, Alignment align, FontSize fs = FontSize::Normal);
 void DrawLightButton(const Rect &r, Colours colour, bool pressed);
