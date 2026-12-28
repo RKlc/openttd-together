@@ -10,6 +10,8 @@ the console command  storm <steps>   fourteen times a second something happens t
                      the language change. storm.sh beside it adds a mouse that clicks everywhere. Each step is written to the log before it is done.
 PX_CONTRAST=<file>   writes down every line of text that is hard to read on what lies behind it: the class of the window, the contrast after the rules of WCAG 2 (1 to 21), both colours and
                      the text, each once. PX_CONTRAST_MIN=<ratio>  how much contrast is enough, 4.5 if nothing is said.
+PX_CUT=<file>        writes down every text that has too little room, each once: the class of the window, the size of the interface, the pixels it needs and those it has, and the text. A text in one
+                     line loses its end, one in several lines loses the lines that do not fit, and nobody hears of either.
 """
 import sys
 undo = "undo" in sys.argv; root = sys.argv[1]
@@ -379,5 +381,42 @@ sub("src/gfx.cpp", '''	GfxBlitterCtx ctx(_cur_dpi);
 	struct ContrastEnd { ContrastTest &test; const ParagraphLayouter::Line &line; ~ContrastEnd() { test.Compare(line); } } contrast_end{contrast_test, line};
 
 	const uint shadow_offset = ScaleGUITrad(1);
+''')
+sub("src/gfx.cpp", '''int DrawString(int left, int right, int top, std::string_view str, ExtendedTextColour colour, Alignment align, bool underline, FontSize fontsize)
+{
+''', '''/** PX_CUT: writes down a text that has too little room. */
+static void NoteCutText(std::string_view str, int needs, int has, std::string_view what)
+{
+	static const char *file = std::getenv("PX_CUT");
+	if (file == nullptr || needs <= has || _cur_dpi->zoom != ZoomLevel::Min) return;
+	std::string text;
+	for (size_t i = 0; i < str.size();) { // Without the codes for colours and the like.
+		const uint8_t a = str[i];
+		const size_t bytes = a < 0x80 ? 1 : a < 0xE0 ? 2 : a < 0xF0 ? 3 : 4;
+		const bool code = a < 32 || (bytes == 3 && i + 1 < str.size() && (a == 0xEE || (a == 0xEF && static_cast<uint8_t>(str[i + 1]) < 0xA4)));
+		text += code ? std::string_view{" "} : str.substr(i, bytes);
+		i += bytes;
+	}
+	static std::set<std::string> known;
+	if (!known.insert(fmt::format("{} {} {}", _contrast_window, _gui_scale, text)).second) return;
+	if (FILE *f = fopen(file, "a"); f != nullptr) { fmt::print(f, "class {} at {} {} {} of {} text {}\\n", _contrast_window, _gui_scale, what, has, needs, text); fclose(f); }
+}
+
+int DrawString(int left, int right, int top, std::string_view str, ExtendedTextColour colour, Alignment align, bool underline, FontSize fontsize)
+{
+''')
+sub("src/gfx.cpp", '''	Layouter layout(str, INT32_MAX, fontsize);
+	if (layout.empty()) return 0;
+
+	return DrawLayoutLine(*layout.front(), top, left, right, align, underline, true, colour);
+''', '''	Layouter layout(str, INT32_MAX, fontsize);
+	if (!layout.empty()) NoteCutText(str, layout.front()->GetWidth(), right - left + 1, "wide");
+	if (layout.empty()) return 0;
+
+	return DrawLayoutLine(*layout.front(), top, left, right, align, underline, true, colour);
+''') # debug-play.py waits at the last three of these lines.
+sub("src/gfx.cpp", '''	int total_height = layout.GetBounds().height;
+''', '''	int total_height = layout.GetBounds().height;
+	NoteCutText(str, total_height, maxh, "high");
 ''')
 print("undone" if undo else "done")
