@@ -48,11 +48,13 @@
 #include "../underground_reservation.h"
 #include "../underground_road.h"
 #include "../underground_road_cmd.h"
+#include "../vehicle_func.h"
 #include "../whole_tunnel.h"
 
 #include "../table/strings.h"
 
 #include <array>
+#include <functional>
 
 #include "../safeguards.h"
 
@@ -379,6 +381,176 @@ TEST_CASE_METHOD(RoadMouthFixture, "A vehicle below the ground drives on the roa
 	v->tile = first;
 	CHECK(v->GetRunningRoadType() == ROADTYPE_TRAM);
 	_unfinished_road_portals.at(first) = to_underlying(ROADTYPE_ROAD);
+}
+
+extern bool IndividualRoadVehicleController(RoadVehicle *v, const RoadVehicle *prev);
+
+/** A bus that is driven over roads and stops below the ground, step by step. */
+class BuriedStopFixture : public RoadMouthFixture {
+protected:
+	AutoRestoreBackup<uint8_t> spread{_settings_game.station.station_spread, 12};
+	AutoRestoreBackup<RoadVehicleDrivingSide> side{_settings_game.vehicle.road_side, _settings_game.vehicle.road_side};
+	static constexpr int16_t LEVEL = 0;
+	static constexpr uint8_t BUS_LENGTH = 8;
+	RoadVehicle *bus = nullptr;
+
+	BuriedStopFixture()
+	{
+		ResetVehicleHash();
+		for (uint y = 12; y < 32; y++) for (uint x = 12; x < 32; x++) SetTileHeight(TileXY(x, y), 3);
+	}
+
+	~BuriedStopFixture()
+	{
+		_vehicle_pool.CleanPool();
+		ResetVehicleHash();
+	}
+
+	static void Road(TileIndex tile, RoadBits bits)
+	{
+		REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, tile, tile, to_underlying(ROADTYPE_ROAD), bits.base(), LEVEL, false).Succeeded());
+	}
+
+	static void Stop(TileIndex tile, DiagDirection dir)
+	{
+		REQUIRE(Command<Commands::BuriedRoadStation>::Do(DoCommandFlag::Execute, tile, tile, LEVEL, 1, to_underlying(ROADTYPE_ROAD),
+				to_underlying(RoadStopType::Bus), to_underlying(dir), false, ROADSTOP_CLASS_DFLT, 0, NEW_STATION).Succeeded());
+	}
+
+	void PutBus(TileIndex tile, DiagDirection heading)
+	{
+		if (bus == nullptr) bus = RoadVehicle::Create();
+		bus->owner = ours;
+		bus->SetFrontEngine();
+		bus->roadtype = ROADTYPE_ROAD;
+		bus->compatible_roadtypes.Set(ROADTYPE_ROAD);
+		bus->tile = tile;
+		bus->buried_level = LEVEL;
+		bus->direction = DiagDirToDir(heading);
+		bus->state = to_underlying(DiagDirToDiagTrackdir(heading));
+		bus->frame = 0;
+		bus->gcache.cached_veh_length = bus->gcache.cached_total_length = BUS_LENGTH;
+		bus->x_pos = TileX(tile) * TILE_SIZE + TILE_SIZE / 2;
+		bus->y_pos = TileY(tile) * TILE_SIZE + TILE_SIZE / 2;
+		bus->z_pos = LEVEL * TILE_HEIGHT;
+		bus->UpdatePosition();
+	}
+
+	/** How much of a stop is taken on the side on which one drives into this direction. */
+	static int Taken(TileIndex tile, DiagDirection dir)
+	{
+		return GetBuriedRoadStop(tile, LEVEL)->GetEntry(dir).GetOccupied();
+	}
+
+	/** One tile further, with a look at the bus and at the stop after every step. */
+	TileIndex NextTile(std::function<void()> look = {})
+	{
+		const TileIndex from = bus->tile;
+		for (uint step = 0; step < 100 && bus->tile == from; step++) {
+			IndividualRoadVehicleController(bus, nullptr);
+			if (look && bus->tile == from) look();
+		}
+		return bus->tile;
+	}
+};
+
+TEST_CASE_METHOD(BuriedStopFixture, "A bus drives a stop below the ground through to its far end, whatever bend it comes from", "[underground][road-stop]")
+{
+	_settings_game.vehicle.road_side = GENERATE(RoadVehicleDrivingSide::Left, RoadVehicleDrivingSide::Right);
+	const DiagDirection in = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	const DiagDirection out = ChangeDiagDir(in, GENERATE(DiagDirDiff::Left90, DiagDirDiff::Right90, DiagDirDiff::Same));
+	CAPTURE(in, out);
+	const TileIndex bend = TileXY(20, 20), before = TileAddByDiagDir(bend, ReverseDiagDir(in)), stop = TileAddByDiagDir(bend, out), behind = TileAddByDiagDir(stop, out);
+	Road(before, AxisToRoadBits(DiagDirToAxis(in)));
+	Road(bend, DiagDirToRoadBits(ReverseDiagDir(in)) | DiagDirToRoadBits(out));
+	Stop(stop, out);
+	Road(behind, AxisToRoadBits(DiagDirToAxis(out)));
+
+	PutBus(before, in);
+	REQUIRE(NextTile() == bend);
+	REQUIRE(NextTile() == stop);
+	const auto look = [&]() {
+		CHECK(bus->state == (RVSB_IN_DT_ROAD_STOP | to_underlying(DiagDirToDiagTrackdir(out))));
+		CHECK(DirToDiagDir(bus->direction) == out);
+		CHECK(Taken(stop, out) == BUS_LENGTH);
+		CHECK(Taken(stop, ReverseDiagDir(out)) == 0);
+	};
+	look();
+	REQUIRE(NextTile(look) == behind);
+	CHECK(bus->state == to_underlying(DiagDirToDiagTrackdir(out)));
+	CHECK(Taken(stop, out) == 0);
+	CHECK(Taken(stop, ReverseDiagDir(out)) == 0);
+}
+
+TEST_CASE_METHOD(BuriedStopFixture, "A bus is counted once in every stop of a row below the ground", "[underground][road-stop]")
+{
+	const DiagDirection dir = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	const bool stopped = GENERATE(false, true); // Whether it has loaded in the first one.
+	CAPTURE(dir, stopped);
+	std::array<TileIndex, 5> row{TileXY(20, 20)};
+	for (size_t i = 1; i < row.size(); i++) row[i] = TileAddByDiagDir(row[i - 1], dir);
+	Road(row.front(), AxisToRoadBits(DiagDirToAxis(dir)));
+	for (size_t i = 1; i < 4; i++) Stop(row[i], dir);
+	Road(row.back(), AxisToRoadBits(DiagDirToAxis(dir)));
+
+	PutBus(row.front(), dir);
+	for (size_t i = 1; i < 4; i++) {
+		REQUIRE(NextTile() == row[i]);
+		if (stopped && i == 1) SetBit(bus->state, RVS_ENTERED_STOP);
+		for (size_t j = 1; j < 4; j++) CHECK(Taken(row[j], dir) == (i == j ? BUS_LENGTH : 0));
+	}
+	REQUIRE(NextTile() == row.back());
+	for (size_t j = 1; j < 4; j++) CHECK(Taken(row[j], dir) == 0);
+}
+
+TEST_CASE_METHOD(BuriedStopFixture, "A bus crosses a stop below the ground that lies on a crossing", "[underground][road-stop]")
+{
+	const DiagDirection dir = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	CAPTURE(dir);
+	const DiagDirection across = ChangeDiagDir(dir, DiagDirDiff::Right90);
+	const TileIndex stop = TileXY(20, 20), before = TileAddByDiagDir(stop, ReverseDiagDir(dir)), behind = TileAddByDiagDir(stop, dir);
+	Road(before, AxisToRoadBits(DiagDirToAxis(dir)));
+	Road(behind, AxisToRoadBits(DiagDirToAxis(dir)));
+	Road(stop, ROAD_ALL);
+	Stop(stop, across);
+	/* Many times, because it picks one of the ways by chance. */
+	for (uint n = 0; n < 20; n++) {
+		PutBus(before, dir);
+		REQUIRE(NextTile() == stop);
+		CHECK(bus->state == (RVSB_IN_DT_ROAD_STOP | to_underlying(DiagDirToDiagTrackdir(dir))));
+		CHECK(NextTile() == behind);
+		for (DiagDirection d : {dir, across, ReverseDiagDir(dir), ReverseDiagDir(across)}) CHECK(Taken(stop, d) == 0);
+	}
+}
+
+TEST_CASE_METHOD(BuriedStopFixture, "A bus that cannot leave a stop below the ground turns round in it, as often as it has to", "[underground][road-stop]")
+{
+	const DiagDirection dir = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	const bool way_back = GENERATE(true, false);
+	CAPTURE(dir, way_back);
+	const TileIndex stop = TileXY(20, 20), before = TileAddByDiagDir(stop, ReverseDiagDir(dir));
+	Road(before, AxisToRoadBits(DiagDirToAxis(dir)));
+	Stop(stop, dir);
+	PutBus(before, dir);
+	REQUIRE(NextTile() == stop);
+	if (way_back) {
+		CHECK(NextTile() == before);
+		CHECK(DirToDiagDir(bus->direction) == ReverseDiagDir(dir));
+	} else {
+		/* Somebody takes the road away behind it. */
+		_buried_roads.erase({LEVEL, before});
+		for (uint step = 0; step < 400; step++) {
+			IndividualRoadVehicleController(bus, nullptr);
+			REQUIRE(bus->tile == stop);
+			REQUIRE(bus->buried_level == LEVEL);
+			REQUIRE(Taken(stop, dir) + Taken(stop, ReverseDiagDir(dir)) <= BUS_LENGTH);
+		}
+		Road(before, AxisToRoadBits(DiagDirToAxis(dir)));
+		for (uint i = 0; i < 3 && bus->tile == stop; i++) NextTile();
+		CHECK(bus->tile == before);
+	}
+	CHECK(Taken(stop, dir) == 0);
+	CHECK(Taken(stop, ReverseDiagDir(dir)) == 0);
 }
 
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")
