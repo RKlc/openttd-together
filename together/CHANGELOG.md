@@ -20,6 +20,12 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **Repaired:** building an airport on to the landing place of an oil rig ended the game. Now it is refused.
 - **Repaired:** a road vehicle that was replaced with a load on board was too light until its next stop.
 
+**The second package of 5.7, of the same evening,** has these repairs as well. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
+
+- **Repaired:** a plain wagon that stood right beside an articulated one, a wagon made of several parts, took parts of its neighbour along when it was dragged in a depot. After that the depot could show the same train twice, with the same number, and *Sell all* could end the game. A player who joined again then fell out at once.
+- **Repaired:** replacing a train that is led by a wagon could end the game.
+- **Repaired:** the names of the four sides of the map are whole in the window *External cities*.
+
 ## 5.6 — 28 December 2026
 
 - **The lists of trains, road vehicles, ships and aircraft get narrow.** They open with less of the screen, only as wide as the names of your groups and the texts of the buttons need, and can be made narrower still. The groups on the left and the vehicles on the right are always both there: the buttons go into more rows, with their whole texts, and the list keeps its height. A list opens again with the size that you gave it.
