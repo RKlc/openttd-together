@@ -16634,6 +16634,7 @@ static bool StayInBuriedWorkshop(Train &train, bool mode)
 		depot = through;
 		tile = depot->xy;
 		level = depot->buried_level;
+		front = train.GetMovingFront(); // It leaves through the other door, so its other end can go first now.
 	}
 	/* Reaching the ordered buried workshop through a connected pair completes
 	 * arrival here, mirroring the surface re-enter path for the depot tile. */

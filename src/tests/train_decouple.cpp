@@ -9580,9 +9580,27 @@ TEST_CASE_METHOD(AutomaticYieldFixture, "Drive-through buried depots between bac
 	CHECK(ChooseThroughBuriedRailDepot(*slow, *a) == a);
 	CHECK(slow->tile == tile_a);
 
-	/* Full tick run through the pair. */
+	/* Full tick run through the pair. A train that may not flip over goes out with the end first that came in last, and the rest of it has to follow. */
+	const bool longer = GENERATE(false, true);
+	if (longer) {
+		_settings_game.difficulty.train_flip_reverse_allowed = TrainFlipReversingAllowed::None;
+		slow->SetNext(medium);
+		medium->ClearFrontEngine();
+		for (Train *u : {slow, medium}) u->gcache.cached_veh_length = VEHICLE_LENGTH;
+		slow->gcache.cached_total_length = 2 * VEHICLE_LENGTH;
+	}
 	_settings_game.vehicle.drive_through_train_depot = true;
 	set_sheltered(*a);
+	if (longer) {
+		medium->tile = slow->tile;
+		medium->flags.Set(VehicleRailFlag::ShelteredInBuriedDepot);
+		medium->track = TRACK_BIT_DEPOT;
+		medium->vehstatus.Set(VehState::Hidden);
+		medium->vehicle_flags.Set(VehicleFlag::DrivingBackwards);
+		medium->x_pos = slow->x_pos;
+		medium->y_pos = slow->y_pos;
+		medium->UpdatePosition();
+	}
 	slow->vehicle_flags.Set(VehicleFlag::DrivingBackwards);
 	slow->flags.Set(VehicleRailFlag::Reversed);
 	slow->current_order.MakeGoToWaypoint(behind->index);
@@ -9600,8 +9618,16 @@ TEST_CASE_METHOD(AutomaticYieldFixture, "Drive-through buried depots between bac
 	slow->gcache.cached_weight = 100;
 	slow->vehstatus.Reset(VehState::Stopped);
 	BindTrainPrimary(slow, slow);
+	if (longer) REQUIRE(slow->GetMovingFront() == medium);
 	for (int i = 0; i < 100 && slow->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot); ++i) {
 		REQUIRE(slow->Tick());
+	}
+	if (longer) {
+		CHECK(slow->GetMovingFront() == slow);
+		CHECK(medium->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot));
+		for (int i = 0; i < 100 && medium->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot); ++i) REQUIRE(slow->Tick());
+		CHECK_FALSE(medium->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot));
+		CHECK(medium->tile == tile_b);
 	}
 	CHECK(slow->tile == tile_b);
 	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot));
