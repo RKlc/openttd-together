@@ -11,7 +11,7 @@ start) alive && { echo "it runs already"; exit 0; }; W=${SIZE:-1920x1080}; H=${W
 	printf '\n[newgrf-static]\nAirport_Parts.grf = \n' >> "$run/openttd.cfg"      # as in the package: without it a turned airport has the coarse pictures of the original game
 	setsid nohup Xvfb :$S -screen 0 ${W}x${H}x24 +extension GLX -nolisten tcp > /dev/null 2>&1 & echo $! > "$run/xpid"; sleep 1
 	args=(-g "$run/save/world.sav"); [ "${MENU:-0}" = 1 ] && args=()
-	(cd "$run"; SDL_AUDIODRIVER=dummy setsid nohup "$prog/openttd" -c "$run/openttd.cfg" -x "${args[@]}" -r ${W}x${H} -v ${DRIVER:-sdl} -s null -m null -d misc=0,grf=0 > "$run/log" 2>&1 & echo $! > "$run/pid"); sleep ${WAIT:-3}
+	(cd "$run"; SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0 setsid nohup "$prog/openttd" -c "$run/openttd.cfg" -x "${args[@]}" -r ${W}x${H} -v ${DRIVER:-sdl} -s null -m null -d misc=0,grf=0 > "$run/log" 2>&1 & echo $! > "$run/pid"); sleep ${WAIT:-3}
 	for _ in $(seq 180); do alive || break; [ "$(import -window root -crop $((W / 2))x200+$((W / 4))+$((H / 2)) +repage -format %k info: 2>/dev/null || echo 0)" -gt 200 ] && [ "$(import -window root -crop 200x60+0+$((H - 160)) +repage -format %k info: 2>/dev/null || echo 0)" -gt 5 ] && break; sleep .5; done; sleep 1      # until the world is on the screen, and not the loading screen, which is black at its edges: what is typed before goes into the game as keys, and on a busy machine it takes long
 	alive && echo "the studio is open: ${W}x${H}, screen $S" || { echo "it ended:"; tail -5 "$run/log"; exit 1; } ;;
 con) xdotool key grave; sleep .3; for x in "$@"; do xdotool type --delay 5 -- "$x"; xdotool key Return; sleep .15; done; xdotool key grave; sleep .3 ;;

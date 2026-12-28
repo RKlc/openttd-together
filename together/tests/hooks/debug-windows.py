@@ -288,6 +288,10 @@ static bool ConPlaceTestWindow(std::span<std::string_view> argv)
 	for (Window *w : Window::IterateFromFront()) {
 		if (w->window_class == WindowClass::Console || w->window_class == WindowClass::MainWindow || w->window_class == WindowClass::MainToolbar || w->window_class == WindowClass::Statusbar || w->window_class == WindowClass::ToolTips || w->window_class == WindowClass::SelectGame) continue;
 		if (number(3) > 0) ResizeWindow(w, number(3) - w->width, number(4) - w->height, false, false);
+		if (w->viewport != nullptr) { // The view of a train or a town goes with its window.
+			w->viewport->left += number(1) - w->left;
+			w->viewport->top += number(2) - w->top;
+		}
 		w->left = number(1);
 		w->top = number(2);
 		MarkWholeScreenDirty();

@@ -1,0 +1,50 @@
+# The names of train stations are switched off with the small picture in the menu of the gear, and on again. The menu says what each picture stands for.
+start --save meadow.sav
+include rail.inc
+goto 47 57
+press "Build railway station"
+press "Select railway station orientation" 1st
+drag 54 62 57 62
+close "Concrete"
+expect no error
+away
+expect text "Neninghall (" in "MainWindow" within 3
+# Without the names of towns only that of the station is left. A click on an entry closes the menu
+press "Options and settings"
+expect button "Train stations" enabled in "DropdownMenu" within 2
+expect button "Lorry stops" enabled in "DropdownMenu"
+expect button "Ghost" enabled in "DropdownMenu"
+look menu
+choose "Towns"
+expect no window "DropdownMenu" within 2
+away
+expect no text "Neninghall (" in "MainWindow" within 3
+expect text "Neninghall" in "MainWindow"
+# A heading is no entry: nothing happens, and the menu stays
+press "Options and settings"
+choose "Names on the map"
+wait .5
+expect window "DropdownMenu"
+expect text "Neninghall" in "MainWindow"
+# The names of lorry stops: the station for trains keeps its name
+press "Lorry stops" in "DropdownMenu"
+expect no window "DropdownMenu" within 2
+away
+expect text "Neninghall" in "MainWindow" within 3
+# The names of train stations
+press "Options and settings"
+press "Train stations" in "DropdownMenu"
+expect no window "DropdownMenu" within 2
+away
+expect no text "Neninghall" in "MainWindow" within 3
+look hidden
+press "Options and settings"
+look switched-off
+press "Train stations" in "DropdownMenu"
+away
+expect text "Neninghall" in "MainWindow" within 3
+press "Options and settings"
+choose "Towns"
+away
+expect text "Neninghall (" in "MainWindow" within 3
+expect no error

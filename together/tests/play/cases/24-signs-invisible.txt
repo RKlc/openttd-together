@@ -1,0 +1,67 @@
+# Signs that are set to invisible: no name is left on the map, and a click where the name of a town was reaches the ground behind it. The rows Normal and See-through remember it, each for itself.
+start --save meadow.sav
+include rail.inc
+goto 47 57
+press "Build railway station"
+press "Select railway station orientation" 1st
+drag 54 62 57 62
+close "Concrete"
+press "Landscaping"
+press "Place sign"
+click 42 62
+expect window "Edit sign"
+type "Here"
+press "OK"
+expect no error
+away
+expect text "Neninghall (" in "MainWindow" within 3
+expect text "Neninghall" in "MainWindow"
+expect text "Here" in "MainWindow"
+# A click on the name opens the window of the town
+click 46.35 56.35
+expect window "TownView" within 2
+close "TownView"
+key ctrl+x
+expect window "Transparency Options" within 2
+# See-through: the letters stay, and so does the click
+press "Signs: solid"
+away
+expect text "Neninghall (" in "MainWindow" within 2
+click 46.35 56.35
+expect window "TownView" within 2
+close "TownView"
+# Invisible: neither town nor station nor sign
+press "Signs: see-through" 1st
+away
+expect no text "Neninghall" in "MainWindow" within 2
+expect no text "Here" in "MainWindow"
+look invisible
+click 46.35 56.35
+wait 1
+expect no window "TownView"
+# The label at the pointer gives the name of the town then
+con set gui.hover_delay_ms 250
+point 49 59
+expect label "Neninghall" within 3
+away
+# The same from far away
+zoom out 2
+expect no text "Neninghall" in "MainWindow" within 2
+zoom in 2
+# The other row still shows the names, until they are invisible there too
+key x
+expect text "Neninghall (" in "MainWindow" within 2
+press "Signs: see-through" 1st
+away
+expect no text "Neninghall" in "MainWindow" within 2
+key x
+expect no text "Neninghall" in "MainWindow" within 2
+press "Signs: invisible"
+away
+expect text "Neninghall (" in "MainWindow" within 2
+expect text "Here" in "MainWindow"
+# With the name on the map there is no such label
+point 49 59
+wait 1.5
+expect no label
+expect no error

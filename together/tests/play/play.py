@@ -58,7 +58,7 @@ class Player:
             while subprocess.run(["xdotool", "getmouselocation"], env=self.env, capture_output=True).returncode and time.time() - t < 10: time.sleep(.1)
         for f in ("play.in", "play.out"):
             if os.path.exists(self.dir + "/" + f): os.remove(self.dir + "/" + f)
-        g = subprocess.Popen([PROG + "/openttd", "-c", self.dir + "/openttd.cfg", "-x", *args, "-r", "%dx%d" % (W, H), "-v", "sdl", "-s", "null", "-m", "null", "-d", "net=1,misc=0,grf=0"], cwd=self.dir, env=dict(self.env, SDL_AUDIODRIVER="dummy"),
+        g = subprocess.Popen([PROG + "/openttd", "-c", self.dir + "/openttd.cfg", "-x", *args, "-r", "%dx%d" % (W, H), "-v", "sdl", "-s", "null", "-m", "null", "-d", "net=1,misc=0,grf=0"], cwd=self.dir, env=dict(self.env, SDL_AUDIODRIVER="dummy", SDL_FRAMEBUFFER_ACCELERATION="0"),
             stdin=subprocess.DEVNULL, stdout=open(self.dir + "/log", "a"), stderr=subprocess.STDOUT, start_new_session=True); open(self.dir + "/pid", "w").write(str(g.pid)); self.child = g
     def end(self, screen=True):
         p = self.pid()
@@ -328,7 +328,7 @@ class Player:
         w = list(words); within = 0
         if "within" in w: i = w.index("within"); within = float(w[i + 1]); w = w[:i]
         name = None
-        if "in" in w and w[0] in ("button", "size"): i = w.index("in"); name = " ".join(w[i + 1:]); w = w[:i]
+        if "in" in w and (w[0] in ("button", "size", "text") or w[:2] == ["no", "text"]): i = w.index("in"); name = " ".join(w[i + 1:]); w = w[:i]
         end = time.time() + within; first = None
         def every(test, no):
             while True:
@@ -364,7 +364,9 @@ class Player:
             def test():
                 got[0] = got[0] or " ".join(t[4] for x in self.json("ui")["windows"] if x["class"] == "ToolTips" for t in x["texts"]); return q in got[0].lower()
             every(test, lambda: "the label at the pointer says \"%s\", not \"%s\"" % (got[0], " ".join(w[1:])))
-        elif w[0] == "text": every(lambda: self.text(" ".join(w[1:])), "nowhere can be read \"%s\"" % " ".join(w[1:]))
+        elif w[:2] == ["no", "label"]: every(lambda: not any(x["class"] == "ToolTips" and x["texts"] for x in self.json("ui")["windows"]), "there is a label at the pointer")
+        elif w[0] == "text": every(lambda: self.text(" ".join(w[1:]), name), "nowhere can be read \"%s\"" % " ".join(w[1:]))
+        elif w[:2] == ["no", "text"]: every(lambda: not self.text(" ".join(w[2:]), name), "\"%s\" can be read" % " ".join(w[2:]))
         elif w[0] == "button":
             how = w.pop() if w[-1] in ("disabled", "enabled", "pressed", "released", "missing") else "there"; q = " ".join(w[1:]); got = [None]
             def test():

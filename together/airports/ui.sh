@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One game on a screen of its own, driven by mouse and keyboard, to look at the windows.
 # ui.sh start <scene> | do <click X Y | drag X Y X2 Y2 | con "..." | key K | wait S | shot NAME X Y W H>... | stop      one game on screen :62
-P=/opt/px; run=$P/runs/parts-ui; prog=${PROGRAM:-$P/dbg}; export DISPLAY=:62 SDL_AUDIODRIVER=dummy
+P=/opt/px; run=$P/runs/parts-ui; prog=${PROGRAM:-$P/dbg}; export DISPLAY=:62 SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0
 c=$1; shift
 case $c in
 start) rm -rf $run; mkdir -p $run/newgrf $run/scripts $run/ai $run/game; ln -s $P/setup/showcase/idle-ai $run/ai/idle; ln -s $P/setup/showcase/game $run/game/showcase; ln -s $prog/content_download $run/content_download; ln -s $P/dev/newgrf/CZTR* $run/newgrf/; cp $P/parts/Airport_Parts.grf $run/newgrf/; echo unpause > $run/scripts/game_start.scr

@@ -57,7 +57,7 @@ for l in re.findall(r"\[S\] (.*)", text)[:12]: print("script:", l[:200])
 for s in say:
     if s.startswith("FAIL"): print(s[:200])
 if a.no_shots or not os.path.exists(sav): sys.exit(0 if os.path.exists(sav) else 1)
-os.makedirs(out, exist_ok=True); env = dict(os.environ, DISPLAY=":%d" % a.screen, SDL_AUDIODRIVER="dummy")
+os.makedirs(out, exist_ok=True); env = dict(os.environ, DISPLAY=":%d" % a.screen, SDL_AUDIODRIVER="dummy", SDL_FRAMEBUFFER_ACCELERATION="0")
 x = subprocess.Popen(["Xvfb", ":%d" % a.screen, "-screen", "0", a.size + "x24", "-nolisten", "tcp"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 g = subprocess.Popen([a.game + "/openttd", "-c", run + "/openttd.cfg", "-x", "-g", sav, "-v", "sdl", "-r", a.size, "-s", "null", "-m", "null"], cwd=run, env=env,
                      stdout=open(run + "/screen.log", "w"), stderr=subprocess.STDOUT)

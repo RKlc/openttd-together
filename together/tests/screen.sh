@@ -14,7 +14,7 @@ running() { [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
 case $c in
   start) xdpyinfo >/dev/null 2>&1 || xdotool getmouselocation >/dev/null 2>&1 || { nohup Xvfb ":$N" -screen 0 "${SIZE:-1920x1080}x24" -nolisten tcp >/dev/null 2>&1 & sleep 1; }
          running && { echo "a game already runs on screen $N"; exit 1; }
-         cd "$GAME"; SDL_AUDIODRIVER=dummy nohup ./openttd -v sdl -r "${SIZE:-1920x1080}" "$@" > "$LOG" 2>&1 & echo $! > "$PID"; sleep "${WAIT:-8}"
+         cd "$GAME"; SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0 nohup ./openttd -v sdl -r "${SIZE:-1920x1080}" "$@" > "$LOG" 2>&1 & echo $! > "$PID"; sleep "${WAIT:-8}"
          running && echo "the game runs on screen $N" || { echo "the game ended:"; tail -20 "$LOG"; exit 1; } ;;
   shot) import -window root "$OUT/$1.png" ;;
   click) xdotool mousemove "$1" "$2"; sleep 0.15; xdotool click "${3:-1}"; sleep 0.3 ;;

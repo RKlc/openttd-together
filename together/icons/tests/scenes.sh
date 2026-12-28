@@ -7,7 +7,7 @@ rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save" "$run/bin"; printf "#!/bin/sh\
 sed -e '/^gui_scale *=/d' -e '/^language *=/d' -e "s/^\[misc\].*/&\ngui_scale = ${ZOOMGUI:-150}\nlanguage = ${LNG:-english}.lng/" -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
 put() { local k=${1%%=*}; sed -i -e "/^${k#*.} *=/d" -e "s/^\[${k%%.*}\].*/&\n${k#*.} = ${1#*=}/" "$run/openttd.cfg"; grep -q "^\[${k%%.*}\]" "$run/openttd.cfg" || printf '[%s]\n%s = %s\n' "${k%%.*}" "${k#*.}" "${1#*=}" >> "$run/openttd.cfg"; }
 [ -z "${SET:-}" ] || put "$SET"
-export DISPLAY=:$S SDL_AUDIODRIVER=dummy; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0; trap 'kill -9 $G 2>/dev/null; kill $X 2>/dev/null' EXIT
+export DISPLAY=:$S SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0; trap 'kill -9 $G 2>/dev/null; kill $X 2>/dev/null' EXIT
 start() { (cd "$run"; exec env PATH="$run/bin" "$prog/openttd" -c "$run/openttd.cfg" -x -g "$run/save/world.sav" -v sdl -r ${W}x${H} -s null -m null -d misc=0) > "$run/log" 2>&1 & G=$!; for i in $(seq 80); do sleep .5; [ "$(import -window root -crop $((W/2))x12+$((W/4))+3 +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep 1; }
 end() { kill -9 $G 2>/dev/null; wait $G 2>/dev/null; }
 con() { xdotool key grave; sleep .3; for c in "$@"; do xdotool type --delay 4 -- "$c"; xdotool key Return; sleep .15; done; xdotool key grave; sleep .3; }

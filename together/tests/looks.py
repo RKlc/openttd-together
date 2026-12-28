@@ -22,7 +22,7 @@ if not a.reuse:
 say = [re.sub(r"[^\x20-\x7e]", "", l).strip() for l in re.findall(r"\[I\] (.*)", open(run + "/log", errors="replace").read())]
 spots = [s.split()[1:] for s in say if s.startswith("SPOT airport-") and a.only in s]
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-env = dict(os.environ, DISPLAY=":%d" % a.screen, SDL_AUDIODRIVER="dummy")
+env = dict(os.environ, DISPLAY=":%d" % a.screen, SDL_AUDIODRIVER="dummy", SDL_FRAMEBUFFER_ACCELERATION="0")
 x = subprocess.Popen(["Xvfb", ":%d" % a.screen, "-screen", "0", "1920x1080x24", "-nolisten", "tcp"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 g = subprocess.Popen([a.game + "/openttd", "-c", run + "/openttd.cfg", "-x", "-g", run + "/save/show.sav", "-v", "sdl", "-r", "1920x1080", "-s", "null", "-m", "null", "-d", "misc=2"],
                      cwd=run, env=env, stdout=open(run + "/looks.log", "w"), stderr=subprocess.STDOUT)

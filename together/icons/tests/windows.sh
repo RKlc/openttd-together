@@ -6,7 +6,7 @@ set -u; P=/opt/px; out=$(readlink -m "$1"); I=$2; shift 2; want=" ${*:-all} "; c
 rm -rf "$run"; mkdir -p "$run/newgrf" "$run/ai" "$run/game"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; cp -f $P/parts/Airport_Parts.grf "$run/newgrf/"; ln -s $P/setup/showcase/idle-ai "$run/ai/idle"; ln -s $P/setup/showcase/game "$run/game/showcase"
 sed -e '/^gui_scale *=/d' -e '/^bigger_main_toolbar *=/d' -e "s/^\[misc\].*/&\ngui_scale = ${ZOOMGUI:--1}/" -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' "$(dirname "$save")/../openttd.cfg" > "$run/openttd.cfg"
 [ -z "${LNG:-}" ] || { sed -i '/^language *=/d' "$run/openttd.cfg"; sed -i "s/^\[misc\].*/&\nlanguage = $LNG.lng/" "$run/openttd.cfg"; }
-export DISPLAY=:$S SDL_AUDIODRIVER=dummy; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0; T=$(mktemp -d)
+export DISPLAY=:$S SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0; T=$(mktemp -d)
 start() { (cd "$run"; exec $prog/openttd -c "$run/openttd.cfg" -x "$@" -v sdl -r ${W}x${H} -s null -m null -d misc=0,grf=0) > "$run/log" 2>&1 & G=$!; for i in $(seq 60); do sleep .5; [ "$(import -window root -crop $((W/2))x${ROWS:-12}+$((W/4))+${TOP:-3} +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep .8; }
 end() { [ $G = 0 ] || { kill -9 $G 2>/dev/null; wait $G 2>/dev/null; }; G=0; }; trap 'end; kill $X 2>/dev/null; rm -rf "$run" "$T"' EXIT
 nap() { sleep "$(awk "BEGIN { print $1 * ${SLOW:-1} }")"; }                      # SLOW=2 on a busy machine

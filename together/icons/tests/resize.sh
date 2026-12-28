@@ -5,7 +5,7 @@
 set -u; P=/opt/px; cd $P/ribbon; S=${S:-79}; run=$P/runs/ribbon-$S; save=$P/runs/show-hero/save/show.sav; prog=${PROGRAM:-$P/dev}; bad=0; W=1920; H=1080
 rm -rf "$run"; mkdir -p "$run/newgrf" "$run/ai" "$run/game" shots; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; cp -f $P/parts/Airport_Parts.grf "$run/newgrf/"; ln -s $P/setup/showcase/idle-ai "$run/ai/idle"; ln -s $P/setup/showcase/game "$run/game/showcase"
 sed -e '/^gui_scale *=/d' -e '/^bigger_main_toolbar *=/d' -e "s/^\[misc\].*/&\ngui_scale = -1/" -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' "$(dirname "$save")/../openttd.cfg" > "$run/openttd.cfg"
-export DISPLAY=:$S SDL_AUDIODRIVER=dummy; Xvfb :$S -screen 0 3840x2160x24 -nolisten tcp > /dev/null 2>&1 & V=$!; sleep .7
+export DISPLAY=:$S SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0; Xvfb :$S -screen 0 3840x2160x24 -nolisten tcp > /dev/null 2>&1 & V=$!; sleep .7
 (cd "$run"; exec $prog/openttd -c "$run/openttd.cfg" -x -g "$save" -v sdl -r ${W}x${H} -s null -m null -d misc=0,grf=0) > "$run/log" 2>&1 & G=$!
 trap 'kill -9 $G 2>/dev/null; wait $G 2>/dev/null; kill $V 2>/dev/null; rm -rf "$run"' EXIT
 for i in $(seq 40); do sleep .5; id=$(xdotool search --onlyvisible --name OpenTTD 2>/dev/null | head -1); [ -n "$id" ] && [ "$(import -window "$id" -crop 900x12+500+3 +repage -format %k info: 2>/dev/null || echo 0)" -gt 20 ] && break; done; sleep .8

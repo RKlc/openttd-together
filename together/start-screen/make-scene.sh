@@ -22,7 +22,7 @@ d["game_scripts"] = ["StartScreen = "]; d.pop("ai_players", None)
 d["news_display"] = ["%s = off" % n for n in "arrival_player arrival_other accident accident_other company_info open close economy production_player production_other production_nobody advice new_vehicles acceptance subsidies general".split()]
 open(sys.argv[2], "w", encoding="utf-8").write("".join("[%s]\n%s\n\n" % (s, "\n".join(v)) for s, v in d.items()))
 Q
-export DISPLAY=:$D SDL_AUDIODRIVER=dummy; Xvfb :$D -screen 0 1920x1080x24 -nolisten tcp > /dev/null 2>&1 & X=$!; G=; trap '[ -n "$G" ] && kill -9 $G 2> /dev/null; kill $X 2> /dev/null' EXIT; sleep .8
+export DISPLAY=:$D SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0; Xvfb :$D -screen 0 1920x1080x24 -nolisten tcp > /dev/null 2>&1 & X=$!; G=; trap '[ -n "$G" ] && kill -9 $G 2> /dev/null; kill $X 2> /dev/null' EXIT; sleep .8
 con() { xdotool key grave; sleep .3; for c in "$@"; do xdotool type --delay 6 -- "$c"; xdotool key Return; sleep .15; done; xdotool key grave; sleep .3; }
 play() { (cd "$run"; exec "$prog/openttd" -c "$run/openttd.cfg" -x "$@" -v sdl -r 1920x1080 -s null -m null -d misc=0,script=4) > "$run/log$N" 2>&1 & G=$!; }
 end() { kill -9 $G; wait $G 2> /dev/null; G=; }

@@ -1,0 +1,44 @@
+# Two mouths face each other, and one of them lies higher: a label at the pointer says so as soon as the second one is built, for a road as for a railway, from below and from above.
+start --players 1 --save meadow.sav
+press "Landscaping"
+choose "Landscaping"
+press "Raise a corner of land"
+drag 34 44 45 56
+drag 37 44 41 56
+close "Landscaping"
+expect no error
+press "Build road"
+choose "2. class road - city (55"
+press "Build road tunnel"
+click 34 46
+expect no error
+expect no label
+press "Surface"
+click 42 46
+expect label "lower" within 2
+look road-from-above
+expect no error
+# The other way round, without going back to the surface in between
+wait 3
+expect no label
+click 42 48
+expect no error
+click 34 48
+expect label "higher" within 2
+look road-from-below
+close "2. class road"
+include rail.inc
+press "Build railway tunnel"
+click 34 50
+expect no error
+click 42 50
+expect label "lower" within 2
+look rail
+expect no error
+# Two mouths at the same height need no word
+press "Surface"
+click 46 52
+wait 3
+click 34 52
+expect no error
+expect no label

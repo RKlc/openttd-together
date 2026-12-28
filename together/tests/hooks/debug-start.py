@@ -69,8 +69,8 @@ sub("src/newgrf.cpp", '''		_cur_gps.stage = stage;
 sub("src/newgrf.cpp", '''	/* We've finished reading files. */
 ''', '''	''' + SAY % "all stages are done" + '''	/* We've finished reading files. */
 ''')
-sub("src/video/video_driver.cpp", '''		/* Wait till the first successful drawing tick before marking the driver as operational. */
-''', '''		static uint painted = 0;
-		if (painted++ < 40) { extern void SayStart(const char *what); SayStart("painted"); }
-		/* Wait till the first successful drawing tick before marking the driver as operational. */
+sub("src/video/video_driver.cpp", '''	/* Wait till the first successful drawing tick before marking the driver as operational. */
+''', '''	static uint painted = 0;
+	if (painted++ < 40) { extern void SayStart(const char *what); SayStart("painted"); }
+	/* Wait till the first successful drawing tick before marking the driver as operational. */
 ''')

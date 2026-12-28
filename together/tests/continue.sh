@@ -9,7 +9,7 @@ one() {
 	c=$1; S=$2; W=1920; H=1080; [ "$c" = small ] && { W=1024; H=768; }; run=$P/runs/continue-$c; rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/"
 	world=$prog/baseset/opntitle_together.dat; [ "$c" = nobody ] && world=$P/runs/show-hero/save/show.sav; cp "$world" "$run/world.sav"; lng=english; case $c in slovak) lng=slovak ;; arabic) lng=arabic_egypt ;; esac
 	sed -e "/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}" -e '/^language *=/d' -e "s/^\[misc\].*/&\nlanguage = $lng.lng/" $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
-	export DISPLAY=:$S SDL_AUDIODRIVER=dummy; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0
+	export DISPLAY=:$S SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0; Xvfb :$S -screen 0 ${W}x${H}x24 -nolisten tcp > /dev/null 2>&1 & X=$!; sleep .7; G=0
 	colours() { import -window root -crop "$1" +repage -format %k info: 2>/dev/null || echo 0; }
 	go() { (cd "$run"; exec env PATH=/nowhere "$prog/openttd" -c "$run/openttd.cfg" "$@" -v sdl -r ${W}x${H} -s null -m null -d misc=0) >> "$run/log" 2>&1 & G=$!; for i in $(seq 90); do sleep .5; kill -0 $G 2>/dev/null || return 1; [ "$(colours $((W / 2))x300+$((W / 4))+$((H * 2 / 5)))" -gt 200 ] && [ "$(colours 200x60+0+$((H - 160)))" -gt 5 ] && break; done; sleep 1.5; }      # the loading screen is black at its edges
 	say() { echo "$c: $1"; kill -9 $G 2>/dev/null; kill $X; }

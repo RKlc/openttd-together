@@ -1,0 +1,52 @@
+# A word that is typed over the list of vehicles is looked for in what the window tells: with another view the list changes at once. The window for a template does the same.
+start --players 1 --save meadow.sav
+press "Build railway"
+choose "(EL) Concrete ( - ) - MECH/SSSR"
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+close "Concrete"
+click 85 68
+press "New Vehicles"
+expect button "View: Normal" enabled in "Concrete"
+press "Enter one or more keywords" 1st in "Concrete"
+type "wiener"
+expect text "275.0 (ČSD)" in "Concrete" within 2
+look normal
+press "View: Normal" in "Concrete"
+choose "Basic"
+expect no text "275.0 (ČSD)" in "Concrete" within 2
+look basic
+press "View: Basic" in "Concrete"
+choose "Full"
+expect text "275.0 (ČSD)" in "Concrete" within 2
+press "View: Full" in "Concrete"
+choose "Normal"
+row "275.0 (ČSD)" in "Concrete"
+press "Buy Locomotive" in "Concrete"
+expect vehicles 1
+expect no error
+close "Concrete"
+# The same words over the lists for a new template
+press "Open list of company's trains"
+choose "(Company 1)"
+press "Manage list" in "Trains"
+choose "Template replacement"
+expect window "Template Replacement"
+press "New" in "Template Replacement"
+press "New Template Vehicle" in "Create/Edit Template Vehicle"
+press "Enter one or more keywords" 1st in "New Rail Vehicles"
+type "wiener"
+expect text "310.0 (ČSD)" in "New Rail Vehicles" within 2
+look template
+press "View: Normal" in "New Rail Vehicles"
+choose "Basic"
+expect no text "310.0 (ČSD)" in "New Rail Vehicles" within 2
+press "View: Basic" in "New Rail Vehicles"
+choose "Normal"
+expect text "310.0 (ČSD)" in "New Rail Vehicles" within 2
+expect no error
+# The same choice in the options, which this command stands for
+con set gui.purchase_view 0
+expect no text "310.0 (ČSD)" in "New Rail Vehicles" within 2
+expect no error

@@ -77,6 +77,12 @@ void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition
 {
 	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString(); return; }
 ''')
+sub("src/misc_gui.cpp", '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about)
+{
+''', '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about)
+{
+	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString(); return; }
+''')
 sub("src/blueprint_gui.cpp", '''static void ShowBlueprintPreview(Window *parent, const Blueprint &blueprint, TooltipCloseCondition close_cond)
 {
 ''', '''extern std::string *_px_pl_tip;
@@ -165,7 +171,7 @@ static void PxPlWidgets(Window *w, std::string &out)
 		if (n->GetIndex() >= 0 || n->GetToolTip() != STR_NULL) {
 			_px_pl_tip = &tip;
 			const Point pt{n->pos_x + static_cast<int>(n->current_x) / 2, n->pos_y + static_cast<int>(n->current_y) / 2};
-			if ((n->GetIndex() < 0 || !w->OnTooltip(pt, n->GetIndex(), TooltipCloseCondition::Hover)) && n->GetToolTip() != STR_NULL) tip = GetString(n->GetToolTip());
+			if ((n->GetIndex() < 0 || w->window_class == WindowClass::DropdownMenu || !w->OnTooltip(pt, n->GetIndex(), TooltipCloseCondition::Hover)) && n->GetToolTip() != STR_NULL) tip = GetString(n->GetToolTip());
 			_px_pl_tip = nullptr;
 		}
 		out += fmt::format("{}{{\\"i\\":{},\\"type\\":{},\\"r\\":[{},{},{},{}],\\"tip\\":{},\\"off\\":{},\\"on\\":{}}}", seen.size() == 1 ? "" : ",", n->GetIndex(), static_cast<uint>(n->type) & 0x7F,
@@ -174,6 +180,22 @@ static void PxPlWidgets(Window *w, std::string &out)
 	/* The tree has containers of many kinds, so ask as the mouse does: what is there? No button is smaller than this grid. */
 	if (w->nested_root == nullptr) return;
 	for (int y = 2; y < w->height; y += 5) for (int x = 2; x < w->width; x += 5) add(w->nested_root->GetWidgetFromPos(x, y));
+	if (w->window_class != WindowClass::DropdownMenu) return;
+
+	/* A row of a menu can hold several small pictures, each with a tooltip of its own. They are told as buttons with a picture (3), without a number. */
+	std::vector<std::pair<std::string, Rect>> parts;
+	for (int y = 2; y < w->height; y += 5) for (int x = 2; x < w->width; x += 5) {
+		const NWidgetCore *n = w->nested_root->GetWidgetFromPos(x, y);
+		std::string tip;
+		_px_pl_tip = &tip;
+		if (n != nullptr && n->GetIndex() >= 0) w->OnTooltip({x, y}, n->GetIndex(), TooltipCloseCondition::Hover);
+		_px_pl_tip = nullptr;
+		if (tip.empty()) continue;
+		auto it = std::ranges::find(parts, tip, &std::pair<std::string, Rect>::first);
+		if (it == parts.end()) { parts.emplace_back(tip, Rect{x, y, x, y}); continue; }
+		it->second = {std::min(it->second.left, x), std::min(it->second.top, y), std::max(it->second.right, x), std::max(it->second.bottom, y)};
+	}
+	for (const auto &[tip, r] : parts) out += fmt::format(",{{\\"i\\":-1,\\"type\\":3,\\"r\\":[{},{},{},{}],\\"tip\\":{},\\"off\\":0,\\"on\\":0}}", w->left + r.left, w->top + r.top, w->left + r.right, w->top + r.bottom, PxPlJson(tip));
 }
 
 static bool ConPxPlUi(std::span<std::string_view>)
