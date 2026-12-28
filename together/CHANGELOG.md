@@ -23,6 +23,8 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 **The second package of 5.7, of the same evening,** has these repairs as well. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
 
 - **Repaired:** a plain wagon that stood right beside an articulated one, a wagon made of several parts, took parts of its neighbour along when it was dragged in a depot. After that the depot could show the same train twice, with the same number, and *Sell all* could end the game. A player who joined again then fell out at once.
+- **Repaired:** the same could happen to a train with a double-headed locomotive, when you dragged one of its halves with *Ctrl* and everything behind it.
+- **Repaired:** worlds saved with such a torn train open, and what is left of it can be moved and sold.
 - **Repaired:** replacing a train that is led by a wagon could end the game.
 - **Repaired:** the names of the four sides of the map are whole in the window *External cities*.
 
