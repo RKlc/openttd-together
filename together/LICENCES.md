@@ -10,7 +10,7 @@ The program, and every script in this folder, is under the [GNU General Public L
 | `Airport_Parts.grf` | drawn for this edition | GNU GPL, version 2 |
 | `CZTR_Bridges_roads.grf` | *CZTR Bridges* 0.9.1, by the CZTR Team; two road bridges and two railway bridges finished with the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
 | [`OpenGFX2_depots.grf`](depots) | *OpenGFX2 High Def* 0.9; the train depot of the original game, and a longer one made out of it | [GPL v2](../COPYING.md) |
-| [`CZTR_Rails_depots.grf`](depots) | *CZTR Rails* 2.2.4, by the CZTR Team; the three train depots, each made complete on one tile out of the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
+| [`CZTR_Rails_depots.grf`](depots) | *CZTR Rails* 2.2.4, by the CZTR Team; the three train depots, each made complete on one tile out of the set's own pictures, the shed without the lawn around it | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
 | [`CZTR_Rails_hall_end.grf`](depots) | *CZTR Rails* 2.2.4, by the CZTR Team; the end of the large hall for trains, put together out of the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
 | `OpenTTD-Menu.ttf`, the letters of the main menu, and `OpenTTD-Clear.ttf`, `OpenTTD-ClearSmall.ttf` and `OpenTTD-ClearLarge.ttf`, those of the windows | *Overpass*, by The Overpass Project Authors; one weight each, other sizes and line heights, the symbols of the game added, other names | [SIL Open Font License 1.1](icons/font/OpenTTD-Menu-OFL.txt) |
 | the letters of the sign | *Archivo Black*, by The Archivo Black Project Authors | [SIL Open Font License 1.1](icons/logo/ArchivoBlack-OFL.txt) |

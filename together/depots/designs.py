@@ -12,6 +12,8 @@ north-west. src/depot_design.cpp knows this order.
 CZTR Rails draws one long building over two depots that stand back to back. A depot alone is therefore cut open at its rear. Here each half gets its end: the far end from the
 picture of the opposite direction, the near end from the building seen the other way round. The two halves of the hall as they are, are the long hall; those of the shed need a few
 strokes. The original depot was never meant to be longer. All its walls and roofs run along the track, so the piece between comes from the building itself.
+
+The set paints a lawn around the shed. It is taken out here, and only its shadow stays: a depot stands on the ground that the map has there. The other three bring no ground of their own.
 """
 import os, sys
 import numpy as np
@@ -91,7 +93,8 @@ def join_sheds(half):
     out = {}; nw, se, ne, sw = half["NW"][0], half["SE"][-1], half["NE"][0], half["SW"][-1]
     up = np.clip(65 + .5 * (X - 23) - 1.5 - Y, 0, None) / 1.35; top = Y < 17 + .47 * (X - 57) - 4; x0 = X - .7 * up      # the seam on the roof runs along the slope, on the wall upright, between two windows
     wall, lawn = Y > 65 + .5 * (X - 23) - 1.5, Y > 92.5 + .5 * X
-    out["SE"] = only(se, np.where(lawn, True, np.where(wall, X > -50, np.where(top, X > -14, x0 > -53)))); out["NW"] = only(nw, np.where(wall, X < 80, np.where(top, X < 128, x0 < 79)))
+    out["SE"] = only(se, np.where(lawn, True, np.where(wall, X > -50, np.where(top, X > -16 + 2 * (Y < -22), x0 > -53)))); out["NW"] = only(nw, np.where(wall, X < 80, np.where(top, X < 128, x0 < 79)))
+    down = Y - 105 - np.floor(.5 * (X - 23)); slit = (X >= -95) & (X <= -49) & (down >= -3) & (down < 1); out["SE"][slit] = np.roll(se, (-29, -58), (0, 1))[slit]      # the foot of the wall ends a little higher in the other half: two windows further on it is as it has to be
     out["SW"] = only(sw, ~((X >= 120) & (Y < -73.5 - .47 * (X - 121)))); ne = only(ne, ~((X > 12) & (X < 22) & (Y < -31 - .47 * (X - 17))))      # the end of a wire whose chimney stands further on
     a = move(only(ne, (X >= 17) | (Y > 92.5 - .5 * X + 2)), 4, 2); grass = a[..., 1] > a[..., 0].astype(int) + 8; a[(Y + .5 * np.abs(X) > 127.6) & (np.abs(X) < 200) & grass] = 0      # no grass on the tile before it
     strip, y = np.zeros_like(a), np.arange(-120, 130)
@@ -118,10 +121,61 @@ def join_originals(single):
         out[near] = out[near] + [f(only(long, s < border))]; out[far] = [f(move(only(long, s >= border), 128, 64))]
     return out
 
+def mean(a, where, n):
+    """The mean of the points around each point that are in a mask, in a square of n x n."""
+    def box(v): c = np.pad(v.astype(float), ((n // 2 + 1, n // 2), (n // 2 + 1, n // 2))).cumsum(0).cumsum(1); return c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]
+    return box(a * where) / np.maximum(box(where), 1)
+def around(m): m = np.pad(m, 1).astype(int); return sum(m[1 + dy:m.shape[0] - 1 + dy, 1 + dx:m.shape[1] - 1 + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx)
+def green(a, by): r, g, b = (a[..., k].astype(int) for k in range(3)); return (a[..., 3] > 0) & (g > r + by) & (g > b + by + 2)
+def as_earth(a, where):
+    """What is green in a mask gets the brown of the earth, as light as it was."""
+    out = a.copy(); m = where & green(a, 0); light = a[..., :3].astype(float).mean(2); out[m, :3] = (light[..., None] * (1.10, 1, .86)).round().clip(0, 255).astype(np.uint8)[m]; return out
+
+SHADE, GLASS, LIT, DARK = 122, 70, 62, 50                                                # how solid the shadow and the glass of a window are; the lawn is lighter than the third number in the sun and darker than the fourth in the shadow
+# Where the walls of the shed meet the ground: from x to x, the point of the corner, which way the line runs, and how far below it the ground begins. First for the shed alone, then for the long one and the one of the set
+LEFT, RIGHT, LEFT_END, RIGHT_END = (-77, 22, 23, 105, .5), (-9, 87, -10, 104, -.5), (-75, -12, -12, 104, .5), (23, 85, 23, 105, -.5)
+FEET = {"SE": (((*LEFT, 1),), ((-240, *LEFT[1:], 1),), ((-240, *LEFT[1:], 1),)), "SW": (((*RIGHT, -1),), ((-9, 239, *RIGHT[2:], -1),), ((-9, 239, *RIGHT[2:], -1),)),
+    "NW": (((*LEFT, 1), (*RIGHT_END, -1)), ((-81, 239, *LEFT[2:], 0),), ((-81, 239, *LEFT[2:], 0),)), "NE": (((*RIGHT, 0), (*LEFT_END, 1)), ((-30, 85, *RIGHT[2:], 0),), ((-30, 81, *RIGHT[2:], -4),))}
+def without_lawn(sheet, feet, window):
+    """The lawn around the shed becomes transparent, so that the ground of the map shows: grass, desert or snow. The shadow on it stays, as black that is half solid.
+    feet: where the walls end; none for the pictures of the gate behind the train, where the lawn is seen beside the leaf and, inside this strip of x, through the window"""
+    below, house, foot, sunny = np.zeros((S, S), bool), np.zeros((S, S), bool), np.zeros((S, S), bool), np.zeros((S, S), bool)
+    for x0, x1, cx, cy, way, v in feet:
+        here = (X >= x0) & (X <= x1); down = Y - cy - np.floor(way * (X - cx)); below |= here & (down >= v); house |= here & (down < v)
+        if way > 0: foot |= here & (down >= v) & (down < 7); sunny |= (x1 <= cx) & (X <= cx + 40) & (down >= v) & (X > cx + 1 - 1.9 * down)      # the sun comes from the right: the shadow begins at the corner and lies along the whole wall
+    seen, solid = ~house if feet else np.ones((S, S), bool), sheet[..., 3] > 0; glass = (X >= window[0]) & (X <= window[1]) & (Y < 60) & (not feet)
+    light = sheet[..., :3].astype(float).mean(2); excess = sheet[..., 1].astype(int) - np.maximum(sheet[..., 0], sheet[..., 2])
+    grass = seen & (green(sheet, 4) & (mean(excess, solid, 3) > 4) | green(sheet, 1) & (light < 50) & (excess > .06 * light) | green(sheet, 0) & (sheet[..., 3] < 128))
+    lawn = solid & below if feet else grass & (around(grass) > 3) & ~glass
+    while True:                                                                          # from there on over all that is green, and over single points between
+        more = solid & seen & ~glass & ~lawn & (grass & (around(lawn) > 0) | (around(lawn) > 4))
+        if not more.any(): break
+        lawn |= more
+    lawn |= grass & (sheet[..., 3] < 128) | solid & seen & ~glass & (around(solid & ~lawn) == 0) & (around(lawn) > 3)      # and single blades
+    out = as_earth(sheet, ~lawn & (around(around(lawn) > 0) > 0))
+    along = np.floor(.5 * X).astype(int) if any(f[4] > 0 for f in feet) else np.zeros((S, S), int); rows = Y + O[1]      # the edge of the shadow runs along the wall: the mean is taken in that direction
+    def lean(a, d): return a[(rows + d * along) % S, X + O[0]]
+    shadow = lean(mean(lean(light, 1), lean(lawn, 1), 7), -1); t = ((LIT - shadow) / (LIT - DARK)).clip(0, 1); t[foot] = 1; t[sunny] = 0
+    t = np.where(lawn, mean(t, lawn, 3), 0); there = sheet[..., 3] / 255; ground = lawn
+    if len(feet) == 2:                                                                   # a shed with a closed end: the shadow goes on where its lawn has a gap or ends before the border of the tile
+        ground = lawn | (sheet[..., 3] < 160) & (Y >= .5 * np.abs(X) - 1) & (Y + .5 * np.abs(X) < 127.6) & ~house; there = np.ones((S, S))
+        ends, step = ((X > -96) & (X < -77) & (Y < 57), -1) if feet[0][:5] == LEFT else ((X > -103) & (X < -60) & (Y > 60), 1)
+        for _ in range(9): t = np.where(ground & ends, np.maximum(t, np.roll(t, step, 0)), t)
+        there[(sheet[..., 3] < 40) & (t < .5)] = 0
+    if any(f[4] > 0 and f[1] > 128 for f in feet):                                       # the far half of a long one: the shadow goes on to the very border of the tile, where that of the near half begins
+        edge = Y + .5 * X; seam = (X > 0) & below & (edge >= 120) & (edge < 127) & ~solid; ground = ground | seam; there[seam] = 1
+        for _ in range(4): t = np.where(seam, np.maximum(t, np.roll(t, (1, 2), (0, 1))), t)
+    out[ground] = 0; out[ground, 3] = (SHADE * t * t * (3 - 2 * t) * there).round().astype(np.uint8)[ground]
+    pane = glass & (sheet[..., 3] > 200) & (excess > 2) & (sheet[..., 1] > 24); out[pane] = 0; out[pane, 3] = GLASS; return out
+def bare(shed, kind):
+    """kind: 0 the shed alone, 1 the long one, 2 the one of the set"""
+    return {way: [without_lawn(a, FEET[way][kind] if n == len(pictures) - 1 else (), (-69, -56) if way == "SW" else (56, 68)) for n, a in enumerate(pictures)] for way, pictures in shed.items()}
+
 def in_order(*buildings): return [(b[way][n], PLACES[way][n]) for b in buildings for way, n in ORDER]
 if __name__ == "__main__":
     cztr, base = Set(sys.argv[1], CZTR_RAILS), Set(sys.argv[2]); out = sys.argv[3]; os.makedirs(out, exist_ok=True)
     original = {way: [] for way in PLACES}
     for i, (way, n) in enumerate(ORDER): original[way].append(base.sheet(base.numbers[ORIGINAL + i], PLACES[way][n]))
     shed, hall, grey = cztr.depot(SHED), cztr.depot(HALL), cztr.depot(GREY, 2)
-    write(out + "/OpenGFX2_depots.grf", in_order(original, join_originals(original))); write(out + "/CZTR_Rails_depots.grf", in_order(finish_shed(shed), join_sheds(shed), shed, finish_hall(hall), hall, grey))
+    for way in ("SE", "SW"): grey[way][0] = as_earth(grey[way][0], Y > 40)               # a few blades of grass at the leaves of its gate
+    write(out + "/OpenGFX2_depots.grf", in_order(original, join_originals(original))); write(out + "/CZTR_Rails_depots.grf", in_order(bare(finish_shed(shed), 0), bare(join_sheds(shed), 1), bare(shed, 2), finish_hall(hall), hall, grey))
