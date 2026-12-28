@@ -283,6 +283,26 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - the track of a depot 
 	CHECK(CmdConvertBuriedRail(DoCommandFlag::Execute, tile, tile, RAILTYPE_MONO, LEVEL, INVALID_TRACK, false).GetErrorMessage() == STR_ERROR_TRAIN_IN_THE_WAY);
 }
 
+TEST_CASE_METHOD(VehiclesBelowFixture, "A train that is put together in the window for templates does not drive, whoever leads it", "[vehicles-below]")
+{
+	const std::string_view row = GENERATE("Ew", "wE", "ww");
+	CAPTURE(row);
+	const std::vector<Train *> v = MakeTrain(row, TileIndex{}, 0, true);
+	for (Train *u : v) {
+		u->SetVirtual();
+		u->track = TRACK_BIT_DEPOT;
+		u->vehstatus = u->IsEngine() ? VehStates{VehState::Hidden, VehState::Stopped} : VehStates{VehState::Hidden};
+	}
+	/* A row of wagons can be led by a wagon, when it was copied from one that still has the number of its train. */
+	v[0]->SetFrontWagon();
+	BindTrainPrimary(v[0], row == "ww" ? v[1] : nullptr);
+	REQUIRE(v[0]->Primary()->IsPrimaryVehicle());
+	CHECK(v[0]->Primary()->vehstatus.Test(VehState::Stopped));
+	v[0]->Primary()->vehstatus.Reset(VehState::Stopped);
+	for (uint i = 0; i < 20; i++) for (Train *u : v) REQUIRE(u->Tick());
+	for (const Train *u : v) CHECK(u->tile == TileIndex{});
+}
+
 TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - orders that lead to a depot there are copied and shared", "[underground][vehicles-below]")
 {
 	const Depot *depot = RoadDepotBelow(TileXY(20, 20)), *other = RoadDepotBelow(TileXY(24, 20));

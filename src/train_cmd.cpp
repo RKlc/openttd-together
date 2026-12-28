@@ -4361,6 +4361,8 @@ void BindTrainPrimary(Train *head, Train *primary)
 	}
 	if (primary->IsEngine()) primary->SetFrontEngine();
 	else if (wagon_identity) primary->SetFrontWagon();
+	/* An engine is built stopped, and a wagon is not. */
+	if (primary->IsVirtual() && primary->IsPrimaryVehicle()) primary->vehstatus.Set(VehState::Stopped);
 	/* Conservative catch-all for primary rebinding: any vehicle in the chain
 	 * in a depot or on a bridge (or an already-flagged primary) requires the
 	 * speed reduction until the next authoritative refresh. */
@@ -17297,6 +17299,9 @@ bool Train::Tick()
 	 * operations run on the chain's primary vehicle, which -- after a
 	 * no-swap couple/decouple -- may sit mid-chain instead of at the head. */
 	if (this != this->First()) return true;
+
+	/* One that is only put together in the window for templates stands nowhere, so there is nothing to drive. */
+	if (this->IsVirtual()) return true;
 
 	/* RoRo: end the "waiting to be transported" state when the vehicle was told to do something
 	 * else in the meantime (the player skipped the order, sent it to a depot, ...). */
