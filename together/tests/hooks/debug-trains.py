@@ -99,6 +99,7 @@ void TestTrains(std::string_view after)
 		if (v->IsDrivingBackwards() != front->IsDrivingBackwards()) tell(v, "drives the other way than the first of its train");
 		if (v->IsArticulatedPart() && !v->HasUnitMain() && !leader->vehstatus.Test(VehState::Crashed)) tell(v, "is a part and belongs to nothing");
 		if (v->HasUnitMain() && v->GetUnitMain()->First() != front) tell(v, fmt::format("belongs to {}, which is in another train", v->GetUnitMain()->index));
+		if (v->HasUnitMain() && !v->IsMultiheaded() && v->GetUnitMain()->First() == front && v->GetUnitMain() != v->GetUnitChainFront() && v->GetUnitMain() != v->GetUnitChainLast()) tell(v, fmt::format("does not stand beside {}, which it belongs to", v->GetUnitMain()->index));
 		if (v->IsMultiheaded()) {
 			const Train *other = v->other_multiheaded_part;
 			if (other == nullptr || other->other_multiheaded_part != v || other->First() != front) tell(v, "its other half is in another train");

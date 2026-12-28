@@ -25,6 +25,7 @@ def area(r): return (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
 
 LAST = {}      # by player and vehicle: the station that a case has asked for last. A train can have been at the next one already, while the case was busy with another train
 NOTED = {}      # where the windows were at "note", by player and name
+WAGONS = {}     # the numbers that "count" gave to the wagons in the depots, by player: vehicle -> (number, its parts)
 class Player:
     def __init__(self, n):
         self.n = n; self.dir = "%s/%d" % (BASE, n); self.env = dict(os.environ, DISPLAY=":%d" % (FIRST + n - 1)); self.pace = 1.0
@@ -275,6 +276,29 @@ class Player:
             q += ["sleep", ".12", "mouseup", 1]
             for m in mods: q += ["sleep", ".05", "keyup", m]
             self.x(*q); time.sleep(.3 * self.pace)
+        elif verb == "count":      # every wagon in the open windows of depots gets a number, in the order of reading; new ones the next free number
+            rows = self.json("wagons"); names = WAGONS.setdefault(self.n, {}); 
+            for row in rows:
+                for t in row["wagons"]: names.setdefault(t["id"], (len(names) + 1, sorted(t["parts"])))
+            print("    wagons: " + " / ".join("train %d: " % row["train"] * (row["train"] > 0) + ", ".join("%d %s%s" % (names[t["id"]][0], t["name"], " of %d parts" % len(t["parts"]) if len(t["parts"]) > 1 else "") for t in row["wagons"]) for row in rows if row["wagons"]))
+        elif verb == "pull":      # a wagon in the window of a depot:  pull 3 to 2 | pull 3 behind 5 | pull 3 aside | pull 3 to sell;  ctrl takes all that stand behind it along
+            ctrl = "ctrl" in w; w = [q for q in w if q != "ctrl"]; rows = self.json("wagons"); names = WAGONS.get(self.n, {})
+            def place(k):
+                for row in rows:
+                    for t in row["wagons"]:
+                        if names.get(t["id"], (0,))[0] == int(k): return (t["l"] + t["r"]) // 2, row["y"], row
+                raise Fault("no wagon %s to be seen; there are: %s" % (k, self.wagons(rows)))
+            x, y, row = place(w[0])
+            if w[1] == "to" and w[2] == "sell": b = self.find("Drag train vehicle", "Train Depot")["r"]; to = (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
+            elif w[1] == "to": to = place(w[2])[:2]
+            elif w[1] == "behind": q = place(w[2])[2]; to = min(q["wagons"][-1]["r"] + 40, q["right"] - 60), q["y"]
+            elif w[1] == "aside":
+                empty = [q for q in rows if not q["wagons"]]
+                if not empty: raise Fault("no empty row in the window")
+                to = x, empty[0]["y"]
+            else: raise Fault("pull <wagon> to|behind <wagon>, aside, to sell")
+            self.move(x, y); k = max(8, min(24, int(((x - to[0]) ** 2 + (y - to[1]) ** 2) ** .5 / 30)))
+            self.x(*(["keydown", "ctrl"] if ctrl else []), "mousedown", 1, "sleep", ".09", *[q for i in range(1, k + 1) for q in ("mousemove", round(x + (to[0] - x) * i / k), round(y + (to[1] - y) * i / k), "sleep", ".02")], "sleep", ".12", "mouseup", 1, *(["sleep", ".05", "keyup", "ctrl"] if ctrl else [])); time.sleep(.3 * self.pace)
         elif verb == "key":      # a key goes to the window under the pointer, there is no window manager
             self.x("key", "--clearmodifiers", *w); time.sleep(.15 * self.pace)
         elif verb == "type": self.x("type", "--delay", "45", "--", " ".join(w)); time.sleep(.15)
@@ -309,6 +333,9 @@ class Player:
         elif verb == "con": print("    " + "\n    ".join(self.ask(" ".join(w))[:12]))
         else: raise Fault("I don't know the word \"%s\"" % verb)
         if verb != "leave": self.news()
+    def wagons(self, rows=None):      # as "expect wagons" says it:  1 2 3 / 4      with a ! behind every wagon that has lost a part, or got one
+        names = WAGONS.get(self.n, {}); rows = rows or self.json("wagons")
+        return " / ".join(" ".join("%s%s" % (names[t["id"]][0], "" if names[t["id"]][1] == sorted(t["parts"]) else "!") if t["id"] in names else "?" for t in row["wagons"]) for row in rows if row["wagons"])
     def box(self, name):
         ws = self.windows(self.ui(), name)
         if not ws: raise Fault("no window \"%s\"; open are: %s" % (name, ", ".join('"%s"' % (x["title"] or x["class"]) for x in self.windows(self.last))))
@@ -365,6 +392,8 @@ class Player:
                 got[0] = got[0] or " ".join(t[4] for x in self.json("ui")["windows"] if x["class"] == "ToolTips" for t in x["texts"]); return q in got[0].lower()
             every(test, lambda: "the label at the pointer says \"%s\", not \"%s\"" % (got[0], " ".join(w[1:])))
         elif w[:2] == ["no", "label"]: every(lambda: not any(x["class"] == "ToolTips" and x["texts"] for x in self.json("ui")["windows"]), "there is a label at the pointer")
+        elif w[0] == "wagons":      # what stands in the open windows of depots, by the numbers of "count": 1 2 3 / 4
+            q = " ".join(w[1:]); got = [""]; every(lambda: got.__setitem__(0, self.wagons()) or got[0] == q, lambda: "in the depot stand: %s, and not: %s" % (got[0], q))
         elif w[0] == "text": every(lambda: self.text(" ".join(w[1:]), name), "nowhere can be read \"%s\"" % " ".join(w[1:]))
         elif w[:2] == ["no", "text"]: every(lambda: not self.text(" ".join(w[2:]), name), "\"%s\" can be read" % " ".join(w[2:]))
         elif w[0] == "button":

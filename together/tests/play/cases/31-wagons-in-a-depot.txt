@@ -1,0 +1,10 @@
+# The wagons of a train are put into another order with the mouse, in a depot on the surface and in one below the ground: a wagon goes where it is dropped, and its neighbours stay whole.
+start --save meadow.sav
+press "Build railway"
+choose "Concrete ( - ) - MECH/SSSR"
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+close "Concrete"
+click 85 68
+include wagons.inc

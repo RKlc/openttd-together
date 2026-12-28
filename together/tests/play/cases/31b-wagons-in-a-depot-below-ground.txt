@@ -1,0 +1,18 @@
+# The wagons of a train are put into another order with the mouse, in a depot below the ground: a wagon goes where it is dropped, and its neighbours stay whole.
+start --save meadow.sav
+press "Build railway"
+choose "Concrete ( - ) - MECH/SSSR"
+press "Build railway tunnel"
+click 7 30
+click 16 30
+press "Autorail"
+drag 8 30 15 30
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 11 31
+close "Concrete"
+expect no error
+press "Click ground or a portal"
+click 7 30
+click 11 31
+include wagons.inc

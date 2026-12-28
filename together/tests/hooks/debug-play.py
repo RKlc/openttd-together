@@ -11,6 +11,8 @@ behind the same number; nothing appears on the screen. New commands, each answer
   news                 errors, news and chat since the last question
   state                company, money, date, my vehicles, my stations
   land <x1> <y1> <x2> <y2>   the map as letters, to find a place for a case: . flat, / a slope, t trees, ~ water, H house, + road, = rail, S station, I industry, o object, B bridge or tunnel
+  wagons               every wagon and engine in the open windows of train depots: row by row, where it is on the screen, its engine's name and all its parts
+  wagons <words>       the wagons on sale whose name has these words, with the number of their parts; "" for all that have more than one
   pace <n>             the clock runs n times as fast; in a network game every player has to be told
 """
 import re, sys
@@ -136,6 +138,9 @@ sub("src/console_cmds.cpp", '''static bool ConScrollToTile(std::span<std::string
 #include "cargotype.h"
 #include "strings_func.h"
 #include "station_map.h"
+#include "engine_base.h"
+#include "engine_func.h"
+#include "articulated_vehicles.h"
 #include <chrono>
 struct PxPlText { int l, t, r, b; std::string s; };
 extern std::vector<PxPlText> *_px_pl_texts;
@@ -144,7 +149,7 @@ static std::vector<std::pair<std::string, std::string>> _px_pl_said;
 void PxPlSay(std::string_view kind, std::string text) { if (_px_pl_said.size() < 1000) _px_pl_said.emplace_back(kind, std::move(text)); }
 
 /** A text as JSON. The signs for colours and sizes go, pictures in the text as well. */
-static std::string PxPlJson(std::string_view s)
+std::string PxPlJson(std::string_view s)
 {
 	std::string out = "\\"";
 	for (char32_t c : Utf8View(s)) {
@@ -344,6 +349,25 @@ static bool ConPxPlLand(std::span<std::string_view> argv)
 	return true;
 }
 
+static bool ConPxPlWagons(std::span<std::string_view> argv)
+{
+	std::string out;
+	if (argv.size() < 2) {
+		extern void PxPlWagons(std::string &out);
+		PxPlWagons(out);
+	} else {
+		for (const Engine *e : Engine::IterateType(VehicleType::Train)) {
+			if (e->VehInfo<RailVehicleInfo>().railveh_type != RailVehicleType::Wagon || !IsEngineBuildable(e->index, VehicleType::Train, _local_company)) continue;
+			const std::string name = GetString(STR_ENGINE_NAME, e->index);
+			const uint parts = 1 + CountArticulatedParts(e->index);
+			if (argv[1].empty() ? parts > 1 : name.find(argv[1]) != std::string::npos) out += fmt::format("{}[{},{}]", out.empty() ? "[" : ",", PxPlJson(name), parts);
+		}
+		out += out.empty() ? "[]" : "]";
+	}
+	IConsolePrint(CC_DEFAULT, "{}", out);
+	return true;
+}
+
 static bool ConPxPlPace(std::span<std::string_view> argv)
 {
 	extern uint16_t _game_speed;
@@ -389,5 +413,51 @@ sub("src/console_cmds.cpp", '''	IConsole::CmdRegister("screenshot",             
 	IConsole::CmdRegister("state",                   ConPxPlState);
 	IConsole::CmdRegister("land",                    ConPxPlLand);
 	IConsole::CmdRegister("pace",                    ConPxPlPace);
+	IConsole::CmdRegister("wagons",                  ConPxPlWagons);
+''')
+sub("src/depot_gui.cpp", '''/**
+ * Opens a depot window
+ * @param tile The tile where the depot/hangar is located
+''', '''std::string PxPlJson(std::string_view s);
+/** For play.py: the trains in the open windows of depots, as they are drawn there. */
+void PxPlWagons(std::string &out)
+{
+	out += "[";
+	bool first_row = true;
+	for (Window *w : Window::IterateFromFront()) {
+		DepotWindow *d = dynamic_cast<DepotWindow *>(w);
+		if (d == nullptr || d->type != VehicleType::Train) continue;
+		const NWidgetCore *m = w->GetWidget<NWidgetCore>(WID_D_MATRIX);
+		for (int y = m->pos_y + static_cast<int>(w->resize.step_height) / 2; y < m->pos_y + static_cast<int>(m->current_y); y += w->resize.step_height) {
+			struct Unit { const Train *base; int left, right; };
+			std::vector<Unit> units;
+			uint number = 0;
+			for (int x = m->pos_x + 1; x < m->pos_x + static_cast<int>(m->current_x); x++) {
+				const auto got = d->GetVehicleFromDepotWndPt(x, y);
+				if (got.vehicle != nullptr) number = got.vehicle->Primary()->unitnumber;
+				if (got.action != DepotWindow::DepotGUIAction::DragVehicle || got.wagon == nullptr) continue;
+				const Train *base = Train::From(got.wagon)->GetUnitChainFront();
+				if (units.empty() || units.back().base != base) units.push_back({base, x, x});
+				units.back().right = x;
+			}
+			out += fmt::format("{}{{\\"window\\":{},\\"y\\":{},\\"right\\":{},\\"train\\":{},\\"wagons\\":[", first_row ? "" : ",", static_cast<int>(w->window_number), w->top + y, w->left + m->pos_x + static_cast<int>(m->current_x) - 1, number);
+			first_row = false;
+			for (size_t i = 0; i < units.size(); i++) {
+				const auto &[base, left, right] = units[i];
+				const Train *last = base->GetUnitChainLast();
+				std::string parts;
+				const Vehicle *main = base;
+				for (const Train *t = base; t != nullptr; t = t == last ? nullptr : t->Next()) { parts += fmt::format("{}{}", parts.empty() ? "" : ",", t->index.base()); if (!t->IsArticulatedPart()) main = t; }
+				out += fmt::format("{}{{\\"id\\":{},\\"l\\":{},\\"r\\":{},\\"name\\":{},\\"parts\\":[{}]}}", i == 0 ? "" : ",", main->index.base(), w->left + left, w->left + right, PxPlJson(GetString(STR_ENGINE_NAME, main->engine_type)), parts);
+			}
+			out += "]}";
+		}
+	}
+	out += "]";
+}
+
+/**
+ * Opens a depot window
+ * @param tile The tile where the depot/hangar is located
 ''')
 print("undone" if undo else "done")
