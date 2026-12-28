@@ -7,16 +7,21 @@ PX_TRAINS=1   after every order that is carried out, whoever gave it, every trai
               vehicle that is gone; a train that stands twice in the window of its depot.
 PX_TRAINS=2   does the same, and lets the game compare all that it keeps ready with a fresh count (CheckCaches). Slow.
 PX_TRAINS_TICK=<n>   looks after every n-th step as well.
+PX_TRAINS_KEPT=1     writes down, whenever they change, the orders that the game keeps from a sold vehicle for the next one bought there.
 With the first fault of an order come the parts of that train, before and after: the number of each, with E for an engine, a for a part of an articulated one, r for a rear half, < if it drives backwards,
+* for the one that leads, ~ for the first of a row that nobody leads,
 and in brackets the unit it belongs to, if that is another one.
 
 PX_DEPOTS=<n>        a player who does nothing but work in the train depots of the world, on the surface and below the ground, with n orders in each step: buys engines and wagons, drags one wagon or a
                      wagon with all behind it to any place, sells one, a part of a train or everything, turns a train, turns one wagon, starts, stops, copies, refits and replaces trains, sends them
                      to the depot, and makes templates out of them. After a drag and after a sale exactly the clicked wagons must have gone where they were dropped, and nothing else may have moved.
                      Every sixth order goes to a depot for road vehicles or trams, above or below the ground: buy, sell, copy, refit, replace, start, stop, turn, send there, all of them.
+PX_DEPOTS_WINDOWS=<n> every n-th order is somebody at the windows instead, while the trains change under them: opens windows of trains and depots, clicks and drags in any window that is open, with and
+                     without Ctrl, now and then holds what is dragged while others give their orders, closes windows. For a program without a screen too: -v null:until_exit lets the windows work.
 PX_SEED=<n>          another series of orders.
 PX_DEPOT_KINDS=<list> only these orders, by their numbers in TestDepots(), such as 6,7,8.
 PX_DEPOTS_END=<n>    after so many orders the game says how many of each kind there were and ends.
+PX_DEPOTS_RICH=1     gives no orders and only keeps the companies rich, as that player does in a network game: to play the recording of such a game again. Together with PX_DEPOTS=1.
 In a network game the server gives the orders, in the name of every company in turn. Every program of that game needs the same PX_DEPOTS: each keeps the companies rich, in the same step.
 """
 import sys
@@ -38,9 +43,13 @@ sub("src/command.cpp", '''	EndBlueprintUndoGroup(res2.Succeeded());
 	/* Only real, executed route edits affect journey choices on all peers.
 ''')
 
+sub("src/order_backup.h", '''	friend NamedSaveLoadTable GetOrderBackupDescription();''', '''	friend void TestTrains(std::string_view after); // PXTRAINS
+	friend NamedSaveLoadTable GetOrderBackupDescription();''')
+
 append("src/train_cmd.cpp", '''
 /*PXTRAINS*/
 #include "debug_desync.h"
+#include "order_backup.h"
 #include "road_map.h"
 #include "underground_road.h"
 #include "underground_road_cmd.h"
@@ -61,7 +70,7 @@ void TestTrains(std::string_view after)
 		std::string parts;
 		uint n = 0;
 		for (const Train *u = f; u != nullptr && ++n < 4000; u = u->Next()) {
-			parts += fmt::format(" {}{}{}{}{}", u->index, u->IsEngine() ? "E" : "", u->IsArticulatedPart() ? "a" : "", u->IsRearDualheaded() ? "r" : "", u->IsDrivingBackwards() ? "<" : "");
+			parts += fmt::format(" {}{}{}{}{}{}", u->index, u->IsEngine() ? "E" : "", u->IsArticulatedPart() ? "a" : "", u->IsRearDualheaded() ? "r" : "", u->IsDrivingBackwards() ? "<" : "", u == u->Primary() ? u->IsPrimaryVehicle() ? "*" : "~" : "");
 			if (u->HasUnitMain() && u->GetUnitMain() != u) parts += fmt::format("({})", u->GetUnitMain()->index);
 		}
 		n = 0;
@@ -98,6 +107,12 @@ void TestTrains(std::string_view after)
 		if (leader->First() != front) tell(v, fmt::format("is led by {}, which is in another train", leader->index));
 		if (v->IsDrivingBackwards() != front->IsDrivingBackwards()) tell(v, "drives the other way than the first of its train");
 		if (v->IsArticulatedPart() && !v->HasUnitMain() && !leader->vehstatus.Test(VehState::Crashed)) tell(v, "is a part and belongs to nothing");
+		if (v == front && !leader->vehstatus.Test(VehState::Crashed) && v->tcache.cached_max_curve_speed != v->GetCurveSpeedLimit()) { // The wagons of a crashed train turn at random.
+			std::string ways;
+			for (const Train *u = v; u != nullptr; u = u->Next()) ways += fmt::format(" {}{}", to_underlying(u->direction), u->track == TRACK_BIT_DEPOT ? "" : "!");
+			tell(v, fmt::format("has stored {} as its speed in curves, and that is {}; they face{}, ! is outside a depot; at {} x {}{}", v->tcache.cached_max_curve_speed, v->GetCurveSpeedLimit(), ways, TileX(v->tile), TileY(v->tile), v->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) ? ", below the ground" : ""));
+		}
+		if (v->track == TRACK_BIT_DEPOT && front->track == TRACK_BIT_DEPOT && v->tile == front->tile && v->direction != front->direction) tell(v, "faces another way than the first of its train, in the same depot");
 		if (v->HasUnitMain() && v->GetUnitMain()->First() != front) tell(v, fmt::format("belongs to {}, which is in another train", v->GetUnitMain()->index));
 		if (v->HasUnitMain() && !v->IsMultiheaded() && v->GetUnitMain()->First() == front && v->GetUnitMain() != v->GetUnitChainFront() && v->GetUnitMain() != v->GetUnitChainLast()) tell(v, fmt::format("does not stand beside {}, which it belongs to", v->GetUnitMain()->index));
 		if (v->IsMultiheaded()) {
@@ -110,7 +125,8 @@ void TestTrains(std::string_view after)
 			if (!only) tell(v, fmt::format("has the number of {}", it->second->index));
 		} else {
 			if (v->unitnumber != 0) tell(v, fmt::format("has the number {} and does not lead", v->unitnumber));
-			if (v->orders != nullptr) tell(v, "has orders and does not lead");
+			if (v->orders != nullptr) tell(v, fmt::format("has orders and does not lead: {} does, {}, with {}; {}{}{}{}, at {} x {}, it drives {}", leader->index, leader->IsPrimaryVehicle() ? "a real leader" : "no real leader", leader->orders == v->orders ? "the same orders" : leader->orders == nullptr ? "no orders" : "other orders",
+				v->IsOrderListShared() ? "shared with others" : "not shared", v->vehstatus.Test(VehState::Crashed) ? ", crashed" : "", v->IsFrontEngine() ? ", marked as front engine" : "", v->IsFrontWagon() ? ", marked as front wagon" : "", TileX(v->tile), TileY(v->tile), v->track == TRACK_BIT_DEPOT ? "not, it stands in a depot" : "outside"));
 		}
 		if (v->cargo_payment != nullptr && v->cargo_payment->front != v) tell(v, "holds a payment for another vehicle");
 	}
@@ -134,6 +150,22 @@ void TestTrains(std::string_view after)
 	}
 	std::set<const Vehicle *> alive;
 	for (const Vehicle *v : Vehicle::Iterate()) alive.insert(v);
+	if (static const bool kept = std::getenv("PX_TRAINS_KEPT") != nullptr; kept) {
+		static std::string last;
+		std::string all;
+		for (const OrderBackup *ob : OrderBackup::Iterate()) {
+			all += fmt::format(" [{} for {} at {} x {}: {} orders", ob->index, ob->user, TileX(ob->tile), TileY(ob->tile), ob->orders.size());
+			if (ob->clone != nullptr) all += alive.count(ob->clone) == 0 ? std::string(", shared with one that is gone") : fmt::format(", shared with {}, {}, first {}, next {}", ob->clone->index, ob->clone->IsPrimaryVehicle() && ob->clone == ob->clone->Primary() ? "which leads" : "which does not lead", ob->clone->FirstShared()->index, ob->clone->NextShared() == nullptr ? VehicleID::Invalid() : ob->clone->NextShared()->index);
+			all += "]";
+		}
+		if (all != last) Debug(misc, 0, "KEPT after {} (order {}):{}", after, looked, all);
+		last = all;
+	}
+	for (const OrderBackup *ob : OrderBackup::Iterate()) {
+		if (ob->clone == nullptr) continue;
+		if (alive.count(ob->clone) == 0) tell(nullptr, "the orders kept from a sold vehicle are shared with one that is gone");
+		else if (!ob->clone->IsPrimaryVehicle() || ob->clone->Primary() != ob->clone) tell(ob->clone, fmt::format("shares the orders kept from a sold vehicle and does not lead: {} does{}", ob->clone->Primary()->index, ob->clone->orders == nullptr ? "; it has no orders any more" : ""));
+	}
 	for (const CargoPayment *p : CargoPayment::Iterate()) {
 		if (alive.count(p->front) == 0) tell(nullptr, fmt::format("payment {} is for a vehicle that is gone", p->index));
 		else if (p->front->cargo_payment != p) tell(p->front, fmt::format("does not know its payment {}", p->index));
@@ -270,12 +302,113 @@ static void TestRoadDepots(const std::function<uint(uint)> &rnd, bool last)
 	(done ? counts[what].first : counts[what].second)++;
 	places[below ? 1 : 0]++;
 }
+#include "window_gui.h"
+#include "window_func.h"
+#include "gfx_func.h"
+extern void ShowVehicleViewWindow(const Vehicle *v);
+extern void ShowOrdersWindow(const Vehicle *v);
+extern void ShowTimetableWindow(const Vehicle *v);
+extern void ShowSchdispatchWindow(const Vehicle *v);
+extern void ShowVehicleRefitWindow(const Vehicle *v, VehicleOrderID order, Window *parent, bool auto_refit, bool is_virtual_train);
+extern void ShowDepotWindow(TileIndex tile, VehicleType type);
+extern void ShowBuriedDepotWindow(const Depot &depot);
+extern void ShowVehicleListWindow(const Vehicle *v);
+extern void ShowVehicleListWindow(CompanyID company, VehicleType vehicle_type);
+extern void ShowVehicleListWindow(CompanyID company, VehicleType vehicle_type, TileIndex depot_tile);
+extern void ShowBuriedDepotVehicleList(const Depot &depot);
+extern void ShowCompanyGroup(CompanyID company, VehicleType vehicle_type, GroupID group);
+extern void ShowBuildVehicleWindow(const TileIndex tile, const VehicleType type);
+extern void ShowTemplateReplaceWindow();
+extern void ShowReplaceGroupVehicleWindow(GroupID id_g, VehicleType vehicletype);
+/** Somebody at the windows, while the trains change under them. An empty depot only says at the end how often. */
+static void TestDepotWindows(const std::function<uint(uint)> &rnd, const Depot *depot, const std::vector<Train *> &heads, Owner owner)
+{
+	static uint opened = 0, clicked = 0, dragged = 0, held = 0, closed = 0;
+	static bool holding = false;
+	if (depot == nullptr) { Debug(misc, 0, "DEPOTS windows: {} opened, {} clicks, {} drags, {} of them held for a while, {} closed", opened, clicked, dragged, held, closed); return; }
+	const auto mouse = [](Point to, bool down) {
+		_cursor.delta = {to.x - _cursor.pos.x, to.y - _cursor.pos.y};
+		_cursor.pos = to;
+		_cursor.in_window = true;
+		_left_button_down = down;
+		if (!down) _left_button_clicked = false;
+		HandleMouseEvents();
+	};
+	std::vector<Window *> open;
+	for (Window *w : Window::Iterate()) {
+		if (w->window_class == WindowClass::SaveLoad) { w->Close(); return; }
+		if (w->window_class == WindowClass::MainWindow || w->window_class == WindowClass::MainToolbar || w->window_class == WindowClass::Statusbar || w->window_class == WindowClass::Console || w->window_class == WindowClass::News) continue;
+		open.push_back(w);
+	}
+	/* Somewhere in a window, where no other one lies above it. In a depot mostly among the trains. */
+	const auto anywhere = [&]() -> Point {
+		for (uint i = 0; i < 20 && !open.empty(); i++) {
+			const Window *w = open[rnd(static_cast<uint>(open.size()))];
+			Rect r{w->left, w->top, w->left + w->width - 1, w->top + w->height - 1};
+			if (w->window_class == WindowClass::VehicleDepot && rnd(4) != 0) {
+				if (const NWidgetBase *matrix = w->GetWidget<NWidgetBase>(6); matrix != nullptr) r = {w->left + matrix->pos_x, w->top + matrix->pos_y, w->left + matrix->pos_x + int(matrix->current_x) - 1, w->top + matrix->pos_y + int(matrix->current_y) - 1};
+			}
+			if (r.right <= r.left || r.bottom <= r.top) continue;
+			const Point pt{r.left + int(rnd(r.right - r.left + 1)), r.top + int(rnd(r.bottom - r.top + 1))};
+			if (FindWindowFromPt(pt.x, pt.y) == w) return pt;
+		}
+		return {-1, -1};
+	};
+	AutoRestoreBackup ctrl(_ctrl_pressed, rnd(4) == 0);
+	if (holding) {
+		if (rnd(3) != 0) return;
+		_test_depot_action = "somebody lets go at the windows what was held";
+		const Point to = anywhere();
+		mouse(to.x < 0 ? _cursor.pos : to, false);
+		holding = false;
+		return;
+	}
+	const uint what = open.size() < 5 ? 0 : rnd(12);
+	if (what < 3) {
+		Train *t = heads.empty() ? nullptr : Train::From(heads[rnd(static_cast<uint>(heads.size()))]->Primary());
+		const uint which = rnd(14);
+		_test_depot_action = fmt::format("somebody opens window {}", which);
+		opened++;
+		if (which < 7 && (t == nullptr || !t->IsPrimaryVehicle())) return;
+		switch (which) {
+			case 0: case 1: ShowVehicleViewWindow(t); break;
+			case 2: ShowOrdersWindow(t); break;
+			case 3: ShowTimetableWindow(t); break;
+			case 4: ShowSchdispatchWindow(t); break;
+			case 5: ShowVehicleRefitWindow(t, INVALID_VEH_ORDER_ID, FindWindowById(WindowClass::VehicleView, t->index), false, false); break;
+			case 6: ShowVehicleListWindow(t); break;
+			case 7: case 8: case 9: if (depot->IsBuried()) ShowBuriedDepotWindow(*depot); else ShowDepotWindow(depot->xy, VehicleType::Train); break;
+			case 10: if (depot->IsBuried()) ShowBuriedDepotVehicleList(*depot); else ShowVehicleListWindow(owner, VehicleType::Train, depot->xy); break;
+			case 11: if (rnd(2) == 0) ShowVehicleListWindow(owner, VehicleType::Train); else ShowCompanyGroup(owner, VehicleType::Train, t == nullptr ? ALL_GROUP : t->group_id); break;
+			case 12: if (!depot->IsBuried()) ShowBuildVehicleWindow(depot->xy, VehicleType::Train); break;
+			case 13: if (rnd(2) == 0) ShowTemplateReplaceWindow(); else ShowReplaceGroupVehicleWindow(ALL_GROUP, VehicleType::Train); break;
+		}
+		return;
+	}
+	if (what == 3 && open.size() > 12) { closed++; open[rnd(static_cast<uint>(open.size()))]->Close(); return; }
+	const Point from = anywhere();
+	if (from.x < 0) return;
+	const Window *w = FindWindowFromPt(from.x, from.y);
+	const Point to = what < 8 ? from : anywhere();
+	_test_depot_action = fmt::format("somebody {} in window {} at {} x {}{}", what < 8 ? "clicks" : "drags", to_underlying(w->window_class), from.x - w->left, from.y - w->top, _ctrl_pressed ? " with Ctrl" : "");
+	(what < 8 ? clicked : dragged)++;
+	mouse(from, false);
+	mouse(from, true);
+	if (what < 8 || to.x < 0) { mouse(from, false); return; }
+	if (rnd(4) == 0) { held++; holding = true; return; }
+	mouse(to, true);
+	mouse(to, false);
+}
 /** A player who works in depots. */
 void TestDepots()
 {
 	auto number = [](const char *name) { uint n = 0; for (const char *c = std::getenv(name); c != nullptr && *c >= '0' && *c <= '9'; c++) n = n * 10 + (*c - '0'); return n; };
-	static const uint each_step = number("PX_DEPOTS"), last = number("PX_DEPOTS_END");
+	static const uint each_step = number("PX_DEPOTS"), last = number("PX_DEPOTS_END"), windows = number("PX_DEPOTS_WINDOWS");
 	if (each_step == 0 || _game_mode != GameMode::Normal) return;
+	if (static const bool rich = std::getenv("PX_DEPOTS_RICH") != nullptr; rich) {
+		for (Company *c : Company::Iterate()) if (c->money < 100000000) c->money = 1000000000;
+		return;
+	}
 	if (!_networking) _pause_mode = {}; // in a paused world every order is refused
 	if (_networking) for (Company *c : Company::Iterate()) if (c->money < 100000000) c->money = 1000000000;
 	if (_networking && !_network_server) return;
@@ -302,6 +435,7 @@ void TestDepots()
 			const Depot *d = depots[rnd(static_cast<uint>(depots.size()))];
 			place = {d->xy, d->buried_level};
 			owner = GetDepotOwner(*d);
+			if (windows != 0 && !_networking && _local_company != owner) SetLocalCompany(owner);
 		}
 		const Depot *depot = nullptr;
 		for (const Depot *d : Depot::Iterate()) if (d->xy == place.first && d->buried_level == place.second) depot = d;
@@ -321,6 +455,7 @@ void TestDepots()
 			heads.push_back(t);
 			for (Train *u = t; u != nullptr; u = u->Next()) parts.push_back(u);
 		}
+		if (windows != 0 && rnd(windows) == 0) { TestDepotWindows(rnd, depot, heads, owner); continue; }
 		uint what = kinds.empty() ? rnd(100) : 0;
 		if (!kinds.empty()) what = kinds[rnd(static_cast<uint>(kinds.size()))];
 		else if (what < 18) what = parts.size() > 160 ? 14 : 0;
@@ -519,6 +654,7 @@ void TestDepots()
 		for (uint i = 0; i < std::size(names); i++) if (counts[i].first + counts[i].second != 0) t += fmt::format("{} {}{}", t.empty() ? "" : ", ", names[i], counts[i].first) + fmt::format(" ({})", counts[i].second);
 		Debug(misc, 0, "DEPOTS the end: {} orders, {} of them compared part by part, {} times something else moved. Done (refused): {}", orders, strict, faults, t);
 		TestRoadDepots(rnd, true);
+		if (windows != 0) TestDepotWindows(rnd, nullptr, {}, owner);
 		_exit_game = true;
 	}
 }
