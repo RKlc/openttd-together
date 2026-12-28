@@ -192,6 +192,8 @@ TEST_CASE("Window places - the place is written down and read again")
 	before.pref_left = -40;
 	before.pref_top = 1234;
 	before.pref_zoom = 0;
+	before.pref_last_width = 248;
+	before.pref_last_height = 311;
 
 	IniFile ini;
 	IniSaveWindowSettings(ini, "smallmap", &before);
@@ -201,6 +203,8 @@ TEST_CASE("Window places - the place is written down and read again")
 	CHECK(after.pref_left == -40);
 	CHECK(after.pref_top == 1234);
 	CHECK(after.pref_zoom == 0);
+	CHECK(after.pref_last_width == 248);
+	CHECK(after.pref_last_height == 311);
 	CHECK_FALSE(after.pref_sticky);
 	CHECK(after.pref_width == 0);
 
@@ -212,9 +216,16 @@ TEST_CASE("Window places - the place is written down and read again")
 	CHECK(from_old.pref_width == 500);
 	CHECK_FALSE(from_old.pref_placed);
 	CHECK(from_old.pref_zoom == WindowDescPreferences::NO_ZOOM);
+	CHECK(from_old.pref_last_width == 0);
 
 	after.pref_width = 700;
+	after.ForgetSize();
+	CHECK(after.pref_last_width == 0);
+	CHECK(after.pref_last_height == 0);
+	CHECK(after.pref_placed);
+	after.pref_last_width = 248;
 	after.ForgetPlace();
+	CHECK(after.pref_last_width == 0);
 	CHECK_FALSE(after.pref_placed);
 	CHECK(after.pref_zoom == WindowDescPreferences::NO_ZOOM);
 	CHECK(after.pref_width == 700); // The size has a button of its own.

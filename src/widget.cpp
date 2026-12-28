@@ -2136,7 +2136,7 @@ void NWidgetRows::SetupSmallestSize(Window *w)
 	this->resize_x = 1;
 	this->resize_y = 0;
 
-	uint width = w->width;
+	uint width = this->available != 0 ? this->available : w->width;
 	this->smallest_x = widest;
 	if (width == 0) {
 		for (const RowItem &item : this->items) width += item.stretches ? widest : item.width;
@@ -2146,14 +2146,20 @@ void NWidgetRows::SetupSmallestSize(Window *w)
 }
 
 /**
- * Get the smallest width with which everything stands in one row.
+ * Get the smallest width with which everything stands in so many rows.
+ * @param count The number of rows.
  * @return The width in pixels, after #SetupSmallestSize.
  */
-uint NWidgetRows::GetWidthForSingleRow() const
+uint NWidgetRows::GetWidthForRows(uint count) const
 {
 	uint width = 0;
-	for (const RowItem &item : this->items) width += item.width;
-	while (DivideIntoRows(this->items, width, this->flags.Test(NWidContainerFlag::EqualSize)).size() > 1) width++;
+	uint widest = 0;
+	for (const RowItem &item : this->items) {
+		width += item.width;
+		widest = std::max(widest, item.width);
+	}
+	width = std::max(width / count, widest);
+	while (DivideIntoRows(this->items, width, this->flags.Test(NWidContainerFlag::EqualSize)).size() > count) width++;
 	return width;
 }
 

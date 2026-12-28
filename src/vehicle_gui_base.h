@@ -111,10 +111,35 @@ public:
 	uint order_arrow_width = 0;                   ///< Width of the arrow in the small order list.
 	CargoTypes used_cargoes{};
 
+	static constexpr int NARROWEST_WIDTH = 248; ///< A list gets as narrow as the window of a vehicle.
+	static constexpr uint FEWEST_LINES = 2;     ///< Number of vehicles for which a list keeps room.
+
+	uint narrowest = 0;                           ///< Smallest width of the window.
+	uint narrowest_list = 0;                      ///< Smallest width of the list with its buttons, if the window shows something else beside it.
+	Dimension usual_size{};                       ///< Size that the window opens with, unless the player has stored another one.
+	int usual_scale = 0;                          ///< Size of the interface that #usual_size and #wanted_height are for.
+	int wanted_height = 0;                        ///< Height that the player has given the window. It is higher while its buttons need more room than that.
+	int fitted_width = 0;                         ///< Width that the window is laid out for, or 0 if that has to be done again.
+	uint lines = FEWEST_LINES;                    ///< Number of vehicles for which the list asks for room.
+	uint spare_height = 0;                        ///< What the list gets besides whole lines, so that the window keeps its height when its buttons take another row.
+	bool fitting = true;                          ///< Whether the window is being laid out by #OpenFitting or #FitWidgets. It stays so in a window that does not use them.
+
 	typedef GUIVehicleGroupList::SortFunction VehicleGroupSortFunction;
 	typedef GUIVehicleList::SortFunction VehicleIndividualSortFunction;
 
 	inline CargoType GetCargoFilter() const { return this->cargo_filter_criteria; }
+
+	/**
+	 * Get what a click into the list has hit. Below the last whole line there can be a strip that shows no vehicle.
+	 * @param y Where the mouse is.
+	 * @param widget The list.
+	 * @return The vehicle or the vehicles in that line, or the end of the list.
+	 */
+	auto GetItemAt(int y, WidgetID widget)
+	{
+		if (this->GetRowFromWidget(y, widget, 0) >= this->vscroll->GetCapacity()) return this->vehgroups.end();
+		return this->vscroll->GetScrolledItemFromWidget(this->vehgroups, y, this, widget);
+	}
 
 	enum ActionDropdownItem : uint8_t {
 		ADI_TEMPLATE_REPLACE,
@@ -145,6 +170,27 @@ public:
 	BaseVehicleListWindow(WindowDesc &desc, const VehicleListIdentifier &vli);
 
 	void OnInit() override;
+	Dimension GetDefaultSize() const override;
+	bool KeepsSize() const override { return this->usual_size.width != 0; }
+	Point OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number) override;
+
+	/**
+	 * Share the present width of the window, tell the rows of buttons how wide they are, and set #narrowest and the width of #usual_size.
+	 * For windows that open with #OpenFitting.
+	 */
+	virtual void PlaceWidgets() {}
+
+	uint GetNarrowestRows(std::initializer_list<class NWidgetRows *> rows);
+	void OpenFitting(WindowNumber number, uint usual_lines);
+	void ShareHeight();
+	void FitWidgets();
+	void FitAfterResize();
+
+	uint GetCaptionWidth(uint width) const;
+	Dimension GetSortLabelSize() const;
+	uint GetSorterNamesWidth() const;
+	uint GetCargoFilterWidth() const;
+	void UpdateListSize(Dimension &size, Dimension &fill, Dimension &resize, uint divisor) const;
 
 	void UpdateSortingInterval();
 	void UpdateSortingFromGrouping();

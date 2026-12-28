@@ -9,7 +9,7 @@ Needs the program with the hook debug-play.py (PROGRAM=/opt/px/54-play). The hoo
 """
 import glob, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 P = "/opt/px"; PROG = os.environ.get("PROGRAM", P + "/54-play"); HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.environ.get("PLAY", P + "/runs/play"); SHOTS = os.environ.get("SHOTS", P + "/shots/play")
-FIRST = int(os.environ.get("SCREEN", 71)); PORT = int(os.environ.get("PORT", 3870)); W, H = 1920, 1080
+FIRST = int(os.environ.get("SCREEN", 71)); PORT = int(os.environ.get("PORT", 3870)); W, H = (int(n) for n in os.environ.get("SIZE", "1920x1080").split("x"))
 CFG = {"misc.gui_scale": "100", "misc.language": "english.lng", "gui.autosave_interval": "0", "gui.hover_delay_ms": "0", "gui.show_track_reservation": "true", "gui.errmsg_duration": "3", "gui.fast_forward_speed_limit": "1000",
     "vehicle.never_expire_vehicles": "true", "difficulty.vehicle_breakdowns": "0", "difficulty.max_no_competitors": "0", "difficulty.disasters": "false", "economy.inflation": "false",
     "network.max_join_time": "32000", "network.max_download_time": "32000", "network.max_init_time": "32000", "network.max_lag_time": "32000", "network.pause_on_join": "true", "network.server_port": str(PORT), "network.server_game_type": "local", "network.max_companies": "8", "network.max_clients": "8"}
@@ -247,7 +247,7 @@ class Player:
         name = after = None; nth = 1
         if verb == "press" and re.fullmatch(r"[1-9](st|nd|rd|th)", w[-1]) and len(w) > 1 or verb == "press" and "in" in w and re.fullmatch(r"[1-9](st|nd|rd|th)", w[w.index("in") - 1]):
             i = next(i for i, q in enumerate(w) if i and re.fullmatch(r"[1-9](st|nd|rd|th)", q)); nth = int(w.pop(i)[0])
-        if verb in ("press", "row", "choose", "field") and "in" in w[1:]: i = w.index("in", 1); name = " ".join(w[i + 1:]); w = w[:i]
+        if verb in ("press", "row", "choose", "field", "size") and "in" in w[1:]: i = w.index("in", 1); name = " ".join(w[i + 1:]); w = w[:i]
         if verb == "press" and "after" in w[1:]: i = w.index("after", 1); after = " ".join(w[i + 1:]); w = w[:i]
         button = 3 if right else 1
         if verb == "press":
@@ -284,6 +284,11 @@ class Player:
         elif verb == "zoom":
             self.move(*self.free(), 3); n = int(w[1]) if len(w) > 1 else 1
             for _ in range(n): self.x("click", 4 if w[0] == "in" else 5); time.sleep(.15)
+        elif verb == "size":      # pulls the corner of a window until it is so large, or as far as the corner goes
+            box = self.box(name); b = [b["r"] for b in box["widgets"] if b["type"] == KIND["RESIZE"]]; r = box["r"]
+            if not b: raise Fault("\"%s\" has no corner to pull" % name)
+            x, y = (b[0][0] + b[0][2]) // 2, (b[0][1] + b[0][3]) // 2; to = [x + (int(w[0]) - (r[2] - r[0] + 1) if w[0] != "any" else 0), y + (int(w[1]) - (r[3] - r[1] + 1) if w[1] != "any" else 0)]
+            self.move(x, y); self.x("mousedown", 1, "sleep", ".08", *[q for i in range(1, 13) for q in ("mousemove", round(x + (to[0] - x) * i / 12), round(y + (to[1] - y) * i / 12), "sleep", ".03")], "sleep", ".1", "mouseup", 1); time.sleep(.3 * self.pace)
         elif verb == "wait": time.sleep(float(w[0]))
         elif verb == "close":
             ws = self.windows(self.ui(), " ".join(w))
@@ -300,6 +305,10 @@ class Player:
         elif verb == "con": print("    " + "\n    ".join(self.ask(" ".join(w))[:12]))
         else: raise Fault("I don't know the word \"%s\"" % verb)
         if verb != "leave": self.news()
+    def box(self, name):
+        ws = self.windows(self.ui(), name)
+        if not ws: raise Fault("no window \"%s\"; open are: %s" % (name, ", ".join('"%s"' % (x["title"] or x["class"]) for x in self.windows(self.last))))
+        return ws[0]
     def free(self):
         u = self.json("ui"); rects = [w["r"] for w in u["windows"] if w["class"] != "MainWindow"]
         for x, y in ((960, 560), (400, 800), (1500, 800), (1500, 400), (400, 400), (100, 900), (1800, 900), (960, 900), (960, 250)):
@@ -315,7 +324,7 @@ class Player:
         w = list(words); within = 0
         if "within" in w: i = w.index("within"); within = float(w[i + 1]); w = w[:i]
         name = None
-        if "in" in w and w[0] in ("button",): i = w.index("in"); name = " ".join(w[i + 1:]); w = w[:i]
+        if "in" in w and w[0] in ("button", "size"): i = w.index("in"); name = " ".join(w[i + 1:]); w = w[:i]
         end = time.time() + within; first = None
         def every(test, no):
             while True:
@@ -332,6 +341,12 @@ class Player:
             q = " ".join(w[1:]).lower(); every(lambda: self.news() is None or any(l.startswith(w[0] + "\t") and q in l.lower() for l in open(self.dir + "/said", encoding="utf-8")), "nobody said \"%s\"" % q)
         elif w[0] == "window": every(lambda: self.windows(self.ui(), " ".join(w[1:])), lambda: "no window \"%s\"; open are: %s" % (" ".join(w[1:]), ", ".join('"%s"' % (x["title"] or x["class"]) for x in self.windows(self.last))))
         elif w[:2] == ["no", "window"]: every(lambda: not self.windows(self.ui(), " ".join(w[2:])), "the window \"%s\" is open" % " ".join(w[2:]))
+        elif w[0] == "size":      # of a window: a number, two of them such as 248-300, or any
+            got = [0, 0]
+            def test():
+                r = self.box(name)["r"]; got[:] = r[2] - r[0] + 1, r[3] - r[1] + 1
+                return all(q == "any" or int(q.split("-")[0]) <= n <= int(q.split("-")[-1]) for q, n in zip(w[1:], got))
+            every(test, lambda: "\"%s\" is %d x %d, not %s" % (name, *got, " x ".join(w[1:])))
         elif w[0] == "label":      # the small one at the pointer, which goes again after a moment
             q = " ".join(w[1:]).lower(); got = [""]
             def test():

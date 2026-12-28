@@ -822,7 +822,7 @@ std::vector<uint> ShareWidth(std::span<const RowItem> row, uint available);
 /**
  * Container for buttons that stand side by side, and go on in another row where the window is too narrow for all of them.
  *
- * It takes the whole width of its window, and how high it is depends on that. All other widgets have one smallest height, whatever their width is, so a window with such a
+ * It takes the whole width of its window, unless #SetAvailableWidth says otherwise, and how high it is depends on that. All other widgets have one smallest height, whatever their width is, so a window with such a
  * container has to measure it again when its width changes, and to call Window::ReInit() if the container needs another height.
  * While a window has no width yet, the container asks for a single row in which all buttons are as wide as the widest of them.
  *
@@ -837,10 +837,18 @@ public:
 	void SetupSmallestSize(Window *w) override;
 	void AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl) override;
 
-	uint GetWidthForSingleRow() const;
+	uint GetWidthForRows(uint count) const;
+	uint GetWidthForSingleRow() const { return this->GetWidthForRows(1); }
+
+	/**
+	 * Tell the container how wide it is going to be, where it shares the width of the window with something else.
+	 * @param width The width in pixels, or 0 for that of the window.
+	 */
+	void SetAvailableWidth(uint width) { this->available = width; }
 
 private:
 	NWidContainerFlags flags{}; ///< Flags of the container.
+	uint available = 0;         ///< The width that the container is going to get, 0 for that of the window.
 	std::vector<RowItem> items{}; ///< What each child needs.
 	uint row_height = 0;        ///< The height of every row.
 };

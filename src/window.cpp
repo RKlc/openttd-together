@@ -181,6 +181,14 @@ void WindowDescPreferences::ForgetPlace()
 	this->pref_left = 0;
 	this->pref_top = 0;
 	this->pref_zoom = NO_ZOOM;
+	this->ForgetSize();
+}
+
+/** Forget which size the user gave the last window that keeps it. */
+void WindowDescPreferences::ForgetSize()
+{
+	this->pref_last_width = 0;
+	this->pref_last_height = 0;
 }
 
 /**
@@ -808,6 +816,7 @@ void Window::HandleButtonClick(WidgetID widget)
 static void StartWindowDrag(Window *w);
 static void EnsureVisibleCaption(Window *w, int nx, int ny);
 static void StartWindowSizing(Window *w, bool to_left);
+static void RememberWindowSize(Window *w);
 
 /**
  * Dispatch left mouse-button (possibly double) click in window.
@@ -921,6 +930,7 @@ static void DispatchLeftClickEvent(Window *w, int x, int y, int click_count)
 				if (w->resize.step_height > 1) dy -= dy % (int)w->resize.step_height;
 				ResizeWindow(w, 0, dy, false);
 			}
+			w->window_desc.GetPreferences().ForgetSize(); // The next one opens with its usual size as well.
 
 			nw->SetLowered(true);
 			nw->SetDirty(w);
@@ -2226,7 +2236,34 @@ static Point LocalGetWindowPlacement(const WindowDesc &desc, int16_t sm_width, i
 }
 
 /**
- * Get the size that the window opens with, and that the button in its title bar gives it back.
+ * Remember the size that the user has given a window, so that the next one of its kind opens with it.
+ * @param w The window.
+ */
+static void RememberWindowSize(Window *w)
+{
+	if (!_settings_client.gui.keep_window_places || !w->KeepsSize() || w->IsShaded()) return;
+	/* A click on the corner alone changes nothing. */
+	if (const Dimension size = w->GetOpeningSize(); static_cast<int>(size.width) == w->width && static_cast<int>(size.height) == w->height) return;
+
+	/* It is rounded up, so that what the window shows still fits when it opens. */
+	WindowDescPreferences &prefs = w->window_desc.GetPreferences();
+	prefs.pref_last_width = CeilDiv(w->width * 100, _gui_scale);
+	prefs.pref_last_height = CeilDiv(w->height * 100, _gui_scale);
+}
+
+/**
+ * Get the size that the window opens with.
+ * @return The size that the user gave the last window of its kind if they keep it, or else the usual one.
+ */
+Dimension Window::GetOpeningSize() const
+{
+	const WindowDescPreferences &prefs = this->window_desc.GetPreferences();
+	if (!_settings_client.gui.keep_window_places || !this->KeepsSize() || prefs.pref_last_width == 0) return this->GetDefaultSize();
+	return Dimension(ScaleGUITrad(prefs.pref_last_width), ScaleGUITrad(prefs.pref_last_height));
+}
+
+/**
+ * Get the usual size of the window, which the button in its title bar gives it back.
  * @return The size that the player has stored, or else the one from the description of the window.
  */
 /* virtual */ Dimension Window::GetDefaultSize() const
@@ -2325,7 +2362,7 @@ void Window::FinishInitNested(WindowNumber window_number)
 	/* It gets its size first. Near an edge of the screen it would become smaller, but it shall move. */
 	Point pt = placed ? Point{0, GetMainViewTop()} : this->OnInitialPosition(this->nested_root->smallest_x, this->nested_root->smallest_y, window_number);
 	this->InitializePositionSize(pt.x, pt.y, this->nested_root->smallest_x, this->nested_root->smallest_y);
-	const Dimension size = this->GetDefaultSize();
+	const Dimension size = this->GetOpeningSize();
 	this->FindWindowPlacementAndResize(size.width, size.height, true);
 	if (placed) this->MoveToPlace({prefs.pref_left, prefs.pref_top});
 	if (placed || this->window_desc.parent_cls != WindowClass::None) this->flags.Set(WindowFlag::Settling);
@@ -2827,6 +2864,7 @@ static EventState HandleWindowDragging()
 				w->flags.Reset(WindowFlag::SizingLeft);
 				w->flags.Reset(WindowFlag::SizingRight);
 				w->SetDirty();
+				RememberWindowSize(w);
 				break;
 			}
 

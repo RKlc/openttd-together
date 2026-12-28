@@ -196,10 +196,13 @@ struct WindowDescPreferences {
 	int16_t pref_left = 0;         ///< Where the user left its left edge.
 	int16_t pref_top = 0;          ///< Where the user left its top edge.
 	int8_t pref_zoom = NO_ZOOM;    ///< How far the user zoomed what the window shows of the world.
+	int16_t pref_last_width = 0;   ///< How wide the user made the last window that keeps its size, for an interface at 100 %. Zero if it has its usual size. @see Window::KeepsSize
+	int16_t pref_last_height = 0;  ///< How high the user made it.
 
 	static constexpr int8_t NO_ZOOM = -1; ///< The user did not zoom, or the window shows nothing of the world.
 
 	void ForgetPlace();
+	void ForgetSize();
 };
 
 /** A point of the world, remembered as long as this world is played. */
@@ -708,6 +711,14 @@ public:
 	 * @return Initial position of the top-left corner of the window.
 	 */
 	virtual Point OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number);
+
+	/**
+	 * Does a window of this kind open with the size that the user gave the last one? It does so as long as windows also open where they were left.
+	 * @return Whether it keeps its size.
+	 */
+	virtual bool KeepsSize() const { return false; }
+
+	Dimension GetOpeningSize() const;
 	virtual Dimension GetDefaultSize() const;
 
 	/**

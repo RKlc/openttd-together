@@ -1,0 +1,27 @@
+# The list of trains gets narrow, with both halves, and opens again as it was left.
+start --save meadow.sav
+press "Open list of company's trains"
+choose "(Company 1)"
+press "Click to create a group" in "Trains"
+type "Coal"
+key Return
+expect text "Coal" within 3
+size 200 any in "Trains"
+expect size 300-460 any in "Trains"
+expect button "Click to create a group" enabled in "Trains"
+expect button "Collapse all" in "Trains"
+expect button "Manage list" in "Trains"
+expect text "Coal"
+look narrow
+close "Trains"
+press "Open list of company's trains"
+choose "(Company 1)"
+expect size 300-460 any in "Trains"
+size 700 any in "Trains"
+expect size 700 any in "Trains"
+look wide
+close "Trains"
+press "Open list of company's trains"
+choose "(Company 1)"
+expect size 700 any in "Trains"
+expect no error

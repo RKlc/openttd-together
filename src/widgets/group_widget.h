@@ -37,6 +37,10 @@ enum GroupListWidgets : WidgetID {
 	WID_GL_EXPAND_ALL_GROUPS,        ///< Expand all groups button.
 	WID_GL_REPLACE_PROTECTION,       ///< Replace protection button.
 	WID_GL_INFO,                     ///< Group info.
+
+	WID_GL_ROWS_GROUPS,              ///< Rows of buttons below the groups.
+	WID_GL_ROWS_SORT,                ///< Rows of buttons above the list.
+	WID_GL_ROWS_LIST,                ///< Rows of buttons below the list.
 };
 
 #endif /* WIDGETS_GROUP_WIDGET_H */

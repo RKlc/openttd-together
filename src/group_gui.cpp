@@ -22,6 +22,7 @@
 #include "dropdown_func.h"
 #include "tilehighlight_func.h"
 #include "vehicle_gui_base.h"
+#include "core/backup_type.hpp"
 #include "core/geometry_func.hpp"
 #include "company_base.h"
 #include "company_gui.h"
@@ -53,7 +54,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_group_widgets = {
 		NWidget(WWT_STICKYBOX, Colours::Grey),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL),
-		/* left part */
+		/* The groups. */
 		NWidget(NWID_VERTICAL, NWidContainerFlag::BigFirst),
 			NWidget(WWT_PANEL, Colours::Grey, WID_GL_ALL_VEHICLES), SetFill(1, 0), EndContainer(),
 			NWidget(WWT_PANEL, Colours::Grey, WID_GL_DEFAULT_VEHICLES), SetFill(1, 0), EndContainer(),
@@ -63,59 +64,47 @@ static constexpr std::initializer_list<NWidgetPart> _nested_group_widgets = {
 				NWidget(NWID_VSCROLLBAR, Colours::Grey, WID_GL_LIST_GROUP_SCROLLBAR),
 			EndContainer(),
 			NWidget(WWT_PANEL, Colours::Grey, WID_GL_INFO), SetFill(1, 1), SetMinimalTextLines(3, WidgetDimensions::unscaled.framerect.Vertical()), EndContainer(),
-			NWidget(NWID_HORIZONTAL),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_CREATE_GROUP),
-						SetToolTip(STR_GROUP_CREATE_TOOLTIP),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_DELETE_GROUP),
-						SetToolTip(STR_GROUP_DELETE_TOOLTIP),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_RENAME_GROUP),
-						SetToolTip(STR_GROUP_RENAME_TOOLTIP),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_LIVERY_GROUP),
-						SetToolTip(STR_GROUP_LIVERY_TOOLTIP),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_COLLAPSE_ALL_GROUPS),
-						SetStringTip(STR_GROUP_COLLAPSE_ALL, STR_GROUP_COLLAPSE_ALL),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_EXPAND_ALL_GROUPS),
-						SetStringTip(STR_GROUP_EXPAND_ALL, STR_GROUP_EXPAND_ALL),
-				NWidget(WWT_PANEL, Colours::Grey), SetFill(1, 0), EndContainer(),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_REPLACE_PROTECTION),
-						SetToolTip(STR_GROUP_REPLACE_PROTECTION_TOOLTIP),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_GL_ROWS_GROUPS),
+				NWidget(NWID_HORIZONTAL),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_CREATE_GROUP), SetToolTip(STR_GROUP_CREATE_TOOLTIP),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_DELETE_GROUP), SetToolTip(STR_GROUP_DELETE_TOOLTIP),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_RENAME_GROUP), SetToolTip(STR_GROUP_RENAME_TOOLTIP),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_LIVERY_GROUP), SetToolTip(STR_GROUP_LIVERY_TOOLTIP),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_REPLACE_PROTECTION), SetToolTip(STR_GROUP_REPLACE_PROTECTION_TOOLTIP),
+					NWidget(WWT_PANEL, Colours::Grey), SetFill(1, 1), SetResize(1, 0), EndContainer(),
+				EndContainer(),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_COLLAPSE_ALL_GROUPS), SetResize(1, 0), SetStringTip(STR_GROUP_COLLAPSE_ALL, STR_GROUP_COLLAPSE_ALL),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_EXPAND_ALL_GROUPS), SetResize(1, 0), SetStringTip(STR_GROUP_EXPAND_ALL, STR_GROUP_EXPAND_ALL),
 			EndContainer(),
 		EndContainer(),
-		/* right part */
+		/* The vehicles. */
 		NWidget(NWID_VERTICAL),
-			NWidget(NWID_HORIZONTAL),
-				NWidget(NWID_VERTICAL, NWidContainerFlag::EqualSize),
-					NWidget(WWT_TEXTBTN, Colours::Grey, WID_GL_GROUP_BY_ORDER), SetFill(1, 1), SetMinimalSize(0, 12), SetStringTip(STR_STATION_VIEW_GROUP, STR_TOOLTIP_GROUP_ORDER),
-					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_SORT_BY_ORDER), SetFill(1, 1), SetMinimalSize(0, 12), SetStringTip(STR_BUTTON_SORT_BY, STR_TOOLTIP_SORT_ORDER),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_GL_ROWS_SORT),
+				NWidget(NWID_HORIZONTAL),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_GL_GROUP_BY_ORDER), SetFill(0, 1), SetStringTip(STR_STATION_VIEW_GROUP, STR_TOOLTIP_GROUP_ORDER),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_GROUP_BY_DROPDOWN), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_GROUP_ORDER),
 				EndContainer(),
-				NWidget(NWID_VERTICAL, NWidContainerFlag::EqualSize),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_GROUP_BY_DROPDOWN), SetFill(1, 1), SetMinimalSize(0, 12), SetToolTip(STR_TOOLTIP_GROUP_ORDER),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_SORT_BY_DROPDOWN), SetFill(1, 1), SetMinimalSize(0, 12), SetToolTip(STR_TOOLTIP_SORT_CRITERIA),
+				NWidget(NWID_HORIZONTAL),
+					NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_SORT_BY_ORDER), SetFill(0, 1), SetStringTip(STR_BUTTON_SORT_BY, STR_TOOLTIP_SORT_ORDER),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_SORT_BY_DROPDOWN), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_SORT_CRITERIA),
 				EndContainer(),
-				NWidget(NWID_VERTICAL, NWidContainerFlag::EqualSize),
-					NWidget(WWT_PANEL, Colours::Grey), SetMinimalTextLines(1, WidgetDimensions::unscaled.framerect.Vertical()), SetFill(0, 1), SetResize(1, 0), EndContainer(),
-					NWidget(NWID_HORIZONTAL),
-						NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_FILTER_BY_CARGO), SetMinimalSize(0, 12), SetFill(0, 1), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
-						NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(0, 12), SetFill(0, 1), SetResize(1, 0), EndContainer(),
-					EndContainer(),
-				EndContainer(),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_FILTER_BY_CARGO), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
 			EndContainer(),
 			NWidget(NWID_HORIZONTAL),
-				NWidget(WWT_MATRIX, Colours::Grey, WID_GL_LIST_VEHICLE), SetMinimalSize(248, 0), SetMatrixDataTip(1, 0), SetResize(1, 1), SetFill(1, 0), SetScrollbar(WID_GL_LIST_VEHICLE_SCROLLBAR),
+				NWidget(WWT_MATRIX, Colours::Grey, WID_GL_LIST_VEHICLE), SetMatrixDataTip(1, 0), SetResize(1, 1), SetFill(1, 0), SetScrollbar(WID_GL_LIST_VEHICLE_SCROLLBAR),
 				NWidget(NWID_VSCROLLBAR, Colours::Grey, WID_GL_LIST_VEHICLE_SCROLLBAR),
 			EndContainer(),
-			NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(1, 0), SetFill(1, 1), SetResize(1, 0), EndContainer(),
-			NWidget(NWID_HORIZONTAL),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_AVAILABLE_VEHICLES), SetMinimalSize(106, 12),
-						SetToolTip(STR_VEHICLE_LIST_AVAILABLE_ENGINES_TOOLTIP),
-				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(0, 12), SetFill(1, 0), SetResize(1, 0), EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_MANAGE_VEHICLES_DROPDOWN), SetMinimalSize(118, 12),
+			NWidget(NWID_ROWS, NWidContainerFlags{}, WID_GL_ROWS_LIST),
+				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_GL_AVAILABLE_VEHICLES), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_VEHICLE_LIST_AVAILABLE_ENGINES_TOOLTIP),
+				NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_MANAGE_VEHICLES_DROPDOWN), SetFill(1, 1), SetResize(1, 0),
 						SetStringTip(STR_VEHICLE_LIST_MANAGE_LIST, STR_VEHICLE_LIST_MANAGE_LIST_TOOLTIP),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_STOP_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG),
-						SetSpriteTip(SPR_FLAG_VEH_STOPPED, STR_VEHICLE_LIST_MASS_STOP_LIST_TOOLTIP),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_START_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG),
-						SetSpriteTip(SPR_FLAG_VEH_RUNNING, STR_VEHICLE_LIST_MASS_START_LIST_TOOLTIP),
-				NWidget(WWT_RESIZEBOX, Colours::Grey),
+				NWidget(NWID_HORIZONTAL),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_STOP_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG), SetFill(0, 1),
+							SetSpriteTip(SPR_FLAG_VEH_STOPPED, STR_VEHICLE_LIST_MASS_STOP_LIST_TOOLTIP),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_GL_START_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG), SetFill(0, 1),
+							SetSpriteTip(SPR_FLAG_VEH_RUNNING, STR_VEHICLE_LIST_MASS_START_LIST_TOOLTIP),
+					NWidget(WWT_RESIZEBOX, Colours::Grey), SetFill(0, 1),
+				EndContainer(),
 			EndContainer(),
 		EndContainer(),
 	EndContainer(),
@@ -231,6 +220,68 @@ private:
 	Money money_last_year;
 	uint32_t occupancy_ratio;
 
+	uint groups_width = 0;       ///< Width of the half with the groups.
+	uint groups_narrowest = 0;   ///< Smallest width that the list of groups and what is written below it need.
+	uint groups_usual = 0;       ///< Width with which the names of the groups can be read as well.
+	uint longest_name = 0;       ///< Width of the longest name in the list of groups, as it was built last.
+	bool groups_rebuilt = false; ///< Whether the list of groups has changed since these were measured.
+
+	/**
+	 * Find out how much room the groups need.
+	 * @return Whether that has changed.
+	 */
+	bool MeasureGroups()
+	{
+		const uint others = this->ComputeGroupInfoSize() - this->column_size[VGC_NAME].width + NWidgetScrollbar::GetVerticalDimension().width;
+		uint fixed_names = 0;
+		for (GroupID group : {ALL_GROUP, DEFAULT_GROUP}) fixed_names = std::max(fixed_names, GetStringBoundingBox(this->GetGroupNameString(group)).width);
+
+		/* The names that are always there have the place for the protection as well. */
+		const uint protection = this->column_size[VGC_PROTECT].width + WidgetDimensions::scaled.hsep_normal;
+		const uint narrowest = std::max(others + fixed_names - std::min(fixed_names, protection), this->GetInfoWidth(GetString(STR_JUST_CURRENCY_SHORT, GetParamMaxDigits(9))));
+		const uint usual = std::max({narrowest, others + this->column_size[VGC_NAME].width, this->GetInfoWidth(GetString(STR_JUST_CURRENCY_LONG, GetParamMaxDigits(9)))});
+		const bool changed = narrowest != this->groups_narrowest || usual != this->groups_usual;
+		this->groups_narrowest = narrowest;
+		this->groups_usual = usual;
+		return changed;
+	}
+
+	/**
+	 * Get the width of what is written below the list of groups.
+	 * @param amount The longest amount of money.
+	 * @return The width in pixels.
+	 */
+	uint GetInfoWidth(const std::string &amount) const
+	{
+		uint labels = 0;
+		for (StringID label : {STR_GROUP_PROFIT_THIS_YEAR, STR_GROUP_PROFIT_LAST_YEAR, STR_GROUP_OCCUPANCY}) labels = std::max(labels, GetStringBoundingBox(label).width);
+		const uint amounts = std::max(GetStringBoundingBox(GetString(STR_GROUP_OCCUPANCY_VALUE, GetParamMaxDigits(3))).width, GetStringBoundingBox(amount).width);
+		return labels + WidgetDimensions::scaled.hsep_wide + amounts + WidgetDimensions::scaled.framerect.Horizontal() + 2 * WidgetDimensions::scaled.vsep_wide;
+	}
+
+	/**
+	 * The groups stand beside the vehicles in every window. In a wide one they have as much room as their names need, and in a narrow one less: all buttons and all that the game itself
+	 * writes can be read there, but the names that the players have given are cut off.
+	 */
+	void PlaceWidgets() override
+	{
+		auto *sort_rows = this->GetWidget<NWidgetRows>(WID_GL_ROWS_SORT);
+		auto *list_rows = this->GetWidget<NWidgetRows>(WID_GL_ROWS_LIST);
+		auto *group_rows = this->GetWidget<NWidgetRows>(WID_GL_ROWS_GROUPS);
+
+		this->narrowest_list = std::max<uint>(ScaleGUITrad(NARROWEST_WIDTH), this->GetNarrowestRows({sort_rows, list_rows}));
+		const uint buttons = this->GetNarrowestRows({group_rows});
+		this->MeasureGroups();
+		const uint groups_narrowest = std::max(this->groups_narrowest, buttons);
+		const uint groups_usual = std::max(this->groups_usual, buttons);
+
+		this->narrowest = groups_narrowest + this->narrowest_list;
+		this->usual_size.width = groups_usual + this->narrowest_list;
+		this->groups_width = Clamp<int>(this->width - this->narrowest_list, groups_narrowest, groups_usual);
+		group_rows->SetAvailableWidth(this->groups_width);
+		for (NWidgetRows *rows : {sort_rows, list_rows}) rows->SetAvailableWidth(std::max<int>(this->width - this->groups_width, this->narrowest_list));
+	}
+
 	/**
 	 * (Re)Build the group list.
 	 *
@@ -261,6 +312,7 @@ private:
 		BuildGuiGroupList(this->groups, GroupFoldBits::GroupView, owner, this->vli.vtype);
 
 		this->groups.RebuildDone();
+		this->groups_rebuilt = true;
 
 		/* Change selection if group is currently hidden by fold */
 		const Group *g = Group::GetIfValid(this->vli.index);
@@ -283,7 +335,14 @@ private:
 		this->tiny_step_height = this->column_size[VGC_FOLD].height;
 
 		this->column_size[VGC_NAME] = maxdim(GetStringBoundingBox(STR_GROUP_DEFAULT_TRAINS + to_underlying(this->vli.vtype)), GetStringBoundingBox(STR_GROUP_ALL_TRAINS + to_underlying(this->vli.vtype)));
-		this->column_size[VGC_NAME].width = std::max((170u * GetCharacterHeight(FontSize::Normal)) / 10u, this->column_size[VGC_NAME].width) + WidgetDimensions::scaled.hsep_indent;
+		/* The column is as wide as the names need, but the longest of them are cut off. A list that has to be built anew may name groups that are gone. */
+		if (!this->groups.NeedRebuild()) {
+			this->longest_name = 0;
+			for (const GUIGroupListItem &item : this->groups) {
+				this->longest_name = std::max(this->longest_name, GetStringBoundingBox(this->GetGroupNameString(item.group->index)).width + item.indent * WidgetDimensions::scaled.hsep_indent);
+			}
+		}
+		this->column_size[VGC_NAME].width = std::max(std::min((170u * GetCharacterHeight(FontSize::Normal)) / 10u, this->longest_name), this->column_size[VGC_NAME].width) + WidgetDimensions::scaled.hsep_indent;
 		this->tiny_step_height = std::max(this->tiny_step_height, this->column_size[VGC_NAME].height);
 
 		this->column_size[VGC_PROTECT] = GetScaledSpriteSize(SPR_GROUP_REPLACE_PROTECT);
@@ -303,7 +362,10 @@ private:
 
 		int num_vehicle = GetGroupNumVehicle(this->vli.company, ALL_GROUP, this->vli.vtype);
 		uint64_t max_value = GetParamMaxValue(num_vehicle, 3, FontSize::Small);
-		this->column_size[VGC_NUMBER] = GetStringBoundingBox(GetString(STR_GROUP_COUNT_WITH_SUBGROUP, max_value, max_value));
+		/* The second number is there only for groups that have others below them. */
+		bool nested = false;
+		for (const Group *g : Group::Iterate()) nested |= g->owner == this->vli.company && g->vehicle_type == this->vli.vtype && g->parent != GroupID::Invalid();
+		this->column_size[VGC_NUMBER] = nested ? GetStringBoundingBox(GetString(STR_GROUP_COUNT_WITH_SUBGROUP, max_value, max_value)) : GetStringBoundingBox(GetString(STR_JUST_COMMA, max_value), FontSize::Small);
 		this->tiny_step_height = std::max(this->tiny_step_height, this->column_size[VGC_NUMBER].height);
 
 		this->tiny_step_height += WidgetDimensions::scaled.framerect.Vertical() + ScaleGUITrad(2);
@@ -415,8 +477,11 @@ private:
 			DrawSpriteIgnorePadding(Group::Get(g_id)->IsFolded(GroupFoldBits::GroupView) ? SPR_CIRCLE_FOLDED : SPR_CIRCLE_UNFOLDED, PAL_NONE, r.WithX(this->column_rects[VGC_FOLD]).Translate(indent * level_width, 0), {AlignmentH::Centre, AlignmentV::Middle});
 		}
 
-		/* draw group name */
-		DrawString(r.WithX(this->column_rects[VGC_NAME]).Indent(indent * WidgetDimensions::scaled.hsep_indent, rtl).CentreToHeight(this->column_size[VGC_NAME].height), this->GetGroupNameString(g_id), colour);
+		/* draw group name, which also has the place of the pictures that this group does not show */
+		Rect name = this->column_rects[VGC_NAME];
+		if (!protection) (rtl ? name.left : name.right) = rtl ? this->column_rects[VGC_PROTECT].left : this->column_rects[VGC_PROTECT].right;
+		if (!protection && !stats.autoreplace_defined) (rtl ? name.left : name.right) = rtl ? this->column_rects[VGC_AUTOREPLACE].left : this->column_rects[VGC_AUTOREPLACE].right;
+		DrawString(r.WithX(name).Indent(indent * WidgetDimensions::scaled.hsep_indent, rtl).CentreToHeight(this->column_size[VGC_NAME].height), this->GetGroupNameString(g_id), colour);
 
 		/* draw autoreplace protection */
 		if (protection) {
@@ -529,7 +594,7 @@ public:
 		this->GetWidget<NWidgetCore>(WID_GL_LIVERY_GROUP)->SetSprite(GetButtonPicture(ToolbarIcon::Paint, SPR_GROUP_LIVERY_TRAIN + to_underlying(this->vli.vtype)));
 		this->GetWidget<NWidgetCore>(WID_GL_REPLACE_PROTECTION)->SetSprite(SPR_GROUP_REPLACE_OFF_TRAIN + to_underlying(this->vli.vtype));
 
-		this->FinishInitNested(window_number);
+		this->OpenFitting(window_number, 4);
 		this->owner = vli.company;
 
 		this->BuildVehicleList();
@@ -546,36 +611,31 @@ public:
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		switch (widget) {
+			case WID_GL_CAPTION:
+				size.width = this->GetCaptionWidth(size.width);
+				break;
+
 			case WID_GL_LIST_GROUP:
-				size.width = this->ComputeGroupInfoSize();
+				this->ComputeGroupInfoSize();
+				size.width = this->groups_width - std::min(this->groups_width, NWidgetScrollbar::GetVerticalDimension().width);
 				fill.height = resize.height = this->tiny_step_height;
 				break;
 
 			case WID_GL_ALL_VEHICLES:
 			case WID_GL_DEFAULT_VEHICLES:
-				size.width = this->ComputeGroupInfoSize();
+				this->ComputeGroupInfoSize();
+				size.width = this->groups_width;
 				size.height = this->tiny_step_height;
 				break;
 
-			case WID_GL_INFO: {
-				uint left_side = 0;
-				for (const StringID &label : {STR_GROUP_PROFIT_THIS_PERIOD, STR_GROUP_PROFIT_THIS_YEAR, STR_GROUP_PROFIT_LAST_PERIOD, STR_GROUP_PROFIT_LAST_YEAR, STR_GROUP_OCCUPANCY}) {
-					left_side = std::max(left_side, GetStringBoundingBox(label).width);
-				}
-
-				/* Guestimate that 12 digits is reasonable*/
-				uint right_side = std::max(
-					GetStringBoundingBox(GetString(STR_GROUP_OCCUPANCY_VALUE, GetParamMaxDigits(3))).width,
-					GetStringBoundingBox(GetString(STR_JUST_CURRENCY_LONG, GetParamMaxDigits(12))).width
-				);
-
-				size.width = left_side + WidgetDimensions::scaled.hsep_wide + right_side + padding.width;
+			case WID_GL_INFO:
+				size.width = this->groups_width;
 				break;
-			}
 
+			case WID_GL_GROUP_BY_ORDER:
 			case WID_GL_SORT_BY_ORDER: {
-				Dimension d = GetStringBoundingBox(this->GetWidget<NWidgetCore>(widget)->GetString());
-				d.width += padding.width + Window::SortButtonWidth() * 2; // Doubled since the string is centred and it also looks better.
+				Dimension d = this->GetSortLabelSize();
+				d.width += padding.width;
 				d.height += padding.height;
 				size = maxdim(size, d);
 				break;
@@ -583,8 +643,7 @@ public:
 
 			case WID_GL_LIST_VEHICLE:
 				this->ComputeGroupInfoSize();
-				fill.height = resize.height = GetVehicleListHeight(this->vli.vtype, this->tiny_step_height);
-				size.height = 4 * resize.height;
+				this->UpdateListSize(size, fill, resize, this->tiny_step_height);
 				break;
 
 			case WID_GL_GROUP_BY_DROPDOWN:
@@ -592,22 +651,12 @@ public:
 				break;
 
 			case WID_GL_SORT_BY_DROPDOWN:
-				size.width = GetStringListWidth(EconTime::UsingWallclockUnits() ? this->vehicle_group_none_sorter_names_wallclock : this->vehicle_group_none_sorter_names_calendar);
-				size.width = std::max(size.width, GetStringListWidth(EconTime::UsingWallclockUnits() ? this->vehicle_group_shared_orders_sorter_names_wallclock : this->vehicle_group_shared_orders_sorter_names_calendar));
-				size.width += padding.width;
+				size.width = this->GetSorterNamesWidth() + padding.width;
 				break;
 
 			case WID_GL_FILTER_BY_CARGO:
-				size.width = std::max(size.width, GetDropDownListDimension(this->BuildCargoDropDownList(true)).width + padding.width);
+				size.width = std::max(size.width, this->GetCargoFilterWidth() + padding.width);
 				break;
-
-			case WID_GL_MANAGE_VEHICLES_DROPDOWN: {
-				Dimension d = this->GetActionDropdownSize(true, true, this->vli.vtype == VehicleType::Train);
-				d.height += padding.height;
-				d.width  += padding.width;
-				size = maxdim(size, d);
-				break;
-			}
 		}
 	}
 
@@ -669,6 +718,11 @@ public:
 	void OnPaint() override
 	{
 		this->BuildGroupList(this->owner);
+		if (std::exchange(this->groups_rebuilt, false) && this->MeasureGroups()) {
+			/* The names of the groups have a share in the width of their list. */
+			this->fitted_width = 0;
+			this->ScheduleResize();
+		}
 
 		/* If we select the all vehicles, this->list will contain all vehicles of the owner
 		 * else this->list will contain all vehicles which belong to the selected group */
@@ -736,13 +790,20 @@ public:
 				const int left  = r.left + WidgetDimensions::scaled.framerect.left + WidgetDimensions::scaled.vsep_wide;
 				const int right = r.right - WidgetDimensions::scaled.framerect.right - WidgetDimensions::scaled.vsep_wide;
 
+				/* An amount that has no room beside its label is told in thousands or millions. */
+				auto get_amount = [&](StringID label, Money amount) {
+					std::string text = GetString(STR_JUST_CURRENCY_LONG, amount);
+					const uint room = right - left + 1 - WidgetDimensions::scaled.hsep_normal;
+					return GetStringBoundingBox(label).width + GetStringBoundingBox(text).width <= room ? text : GetString(STR_JUST_CURRENCY_SHORT, amount);
+				};
+
 				int y = r.top + (1 + r.bottom - r.top - (3 * GetCharacterHeight(FontSize::Normal))) / 2;
 				DrawString(left, right, y, STR_GROUP_PROFIT_THIS_YEAR, TextColour::Black);
-				DrawString(left, right, y, GetString(STR_JUST_CURRENCY_LONG, this->money_this_year), TextColour::Black, AlignmentH::End);
+				DrawString(left, right, y, get_amount(STR_GROUP_PROFIT_THIS_YEAR, this->money_this_year), TextColour::Black, AlignmentH::End);
 
 				y += GetCharacterHeight(FontSize::Normal);
 				DrawString(left, right, y, STR_GROUP_PROFIT_LAST_YEAR, TextColour::Black);
-				DrawString(left, right, y, GetString(STR_JUST_CURRENCY_LONG, this->money_last_year), TextColour::Black, AlignmentH::End);
+				DrawString(left, right, y, get_amount(STR_GROUP_PROFIT_LAST_YEAR, this->money_last_year), TextColour::Black, AlignmentH::End);
 
 				y += GetCharacterHeight(FontSize::Normal);
 				DrawString(left, right, y, STR_GROUP_OCCUPANCY, TextColour::Black);
@@ -890,7 +951,7 @@ public:
 			}
 
 			case WID_GL_LIST_VEHICLE: { // Matrix Vehicle
-				auto it = this->vscroll->GetScrolledItemFromWidget(this->vehgroups, pt.y, this, WID_GL_LIST_VEHICLE);
+				auto it = this->GetItemAt(pt.y, WID_GL_LIST_VEHICLE);
 				if (it == this->vehgroups.end()) return; // click out of list bound
 
 				const GUIVehicleGroup &vehgroup = *it;
@@ -1085,7 +1146,7 @@ public:
 				this->group_over = GroupID::Invalid();
 				this->SetDirty();
 
-				auto it = this->vscroll->GetScrolledItemFromWidget(this->vehgroups, pt.y, this, WID_GL_LIST_VEHICLE);
+				auto it = this->GetItemAt(pt.y, WID_GL_LIST_VEHICLE);
 				if (it == this->vehgroups.end()) return; // click out of list bound
 
 				const GUIVehicleGroup &vehgroup = *it;
@@ -1157,6 +1218,7 @@ public:
 		this->group_sb->SetCapacityFromWidget(this, WID_GL_LIST_GROUP);
 		this->vscroll->SetCapacityFromWidget(this, WID_GL_LIST_VEHICLE);
 		this->UpdateColumnRects();
+		this->FitAfterResize();
 	}
 
 	void OnDropdownSelect(WidgetID widget, int index, int) override

@@ -38,6 +38,7 @@
 #include "dropdown_common_type.h"
 #include "timetable.h"
 #include "articulated_vehicles.h"
+#include "core/backup_type.hpp"
 #include "core/geometry_func.hpp"
 #include "core/container_func.hpp"
 #include "company_base.h"
@@ -255,6 +256,7 @@ BaseVehicleListWindow::BaseVehicleListWindow(WindowDesc &desc, const VehicleList
 	this->grouping = _grouping[vli.type][vli.vtype];
 	this->vehicle_sel = VehicleID::Invalid();
 	this->UpdateSortingFromGrouping();
+	this->SetCargoFilterArray();
 }
 
 std::span<const StringID> BaseVehicleListWindow::GetVehicleSorterNames() const
@@ -526,7 +528,184 @@ Dimension BaseVehicleListWindow::GetActionDropdownSize(bool show_autoreplace, bo
 void BaseVehicleListWindow::OnInit()
 {
 	this->order_arrow_width = std::max(GetStringBoundingBox(STR_JUST_LEFT_ARROW, FontSize::Small).width, GetStringBoundingBox(STR_JUST_RIGHT_ARROW, FontSize::Small).width);
-	this->SetCargoFilterArray();
+
+	if (this->fitting || this->IsShaded()) return;
+	/* The size of the interface, its letters or the language may have changed. The window gets its new size after this, so everything is measured for that. */
+	AutoRestoreBackup width_backup(this->width, this->width * _gui_scale / this->usual_scale);
+	this->usual_size.height = this->usual_size.height * _gui_scale / this->usual_scale;
+	this->wanted_height = this->wanted_height * _gui_scale / this->usual_scale;
+	this->usual_scale = _gui_scale;
+	this->fitted_width = 0;
+	this->PlaceWidgets();
+	this->ShareHeight();
+}
+
+Dimension BaseVehicleListWindow::GetDefaultSize() const
+{
+	const Dimension size = this->Window::GetDefaultSize();
+	if (this->window_desc.GetPreferences().pref_width != 0 || this->usual_size.width == 0) return size;
+	return {this->usual_size.width, std::max(size.height, this->usual_size.height)};
+}
+
+Point BaseVehicleListWindow::OnInitialPosition(int16_t sm_width, int16_t sm_height, int window_number)
+{
+	if (this->usual_size.width == 0) return this->Window::OnInitialPosition(sm_width, sm_height, window_number);
+	const Dimension size = this->GetOpeningSize();
+	return this->Window::OnInitialPosition(std::max<int>(sm_width, size.width), std::max<int>(sm_height, size.height), window_number);
+}
+
+/**
+ * Find out how narrow rows of buttons can get: what cannot stand in different rows decides that.
+ * @param rows The containers. How wide they are has to be said to them after this.
+ * @return The smallest width for all of them.
+ */
+uint BaseVehicleListWindow::GetNarrowestRows(std::initializer_list<NWidgetRows *> rows)
+{
+	uint width = 0;
+	for (NWidgetRows *nwid : rows) {
+		nwid->SetAvailableWidth(1);
+		nwid->SetupSmallestSize(this);
+		width = std::max(width, nwid->smallest_x);
+	}
+	return width;
+}
+
+/**
+ * Finish the widgets, and open the window with the size that the player has stored, or else with its usual one.
+ * @param number The number of the window.
+ * @param usual_lines Number of vehicles that the list has room for then.
+ */
+void BaseVehicleListWindow::OpenFitting(WindowNumber number, uint usual_lines)
+{
+	this->nested_root->AdjustPaddingForZoom();
+	this->OnInit();
+	this->nested_root->SetupSmallestSize(this);
+	this->usual_scale = _gui_scale;
+
+	/* Its usual width first, and then its height, which depends on that. */
+	this->width = 1;
+	this->PlaceWidgets();
+	this->width = this->usual_size.width;
+	this->PlaceWidgets();
+	this->lines = usual_lines;
+	this->nested_root->SetupSmallestSize(this);
+	this->usual_size.height = this->nested_root->smallest_y;
+	this->lines = FEWEST_LINES;
+
+	/* A stored width can be from another size of the interface. */
+	const Dimension size = this->GetOpeningSize();
+	this->fitted_width = this->width = std::max<int>(this->narrowest, std::min<int>(size.width, _screen.width));
+	this->wanted_height = size.height;
+	this->PlaceWidgets();
+	this->ShareHeight();
+	this->FinishInitNested(number);
+	this->fitting = false;
+	this->FitAfterResize();
+}
+
+/** Give the list what the buttons leave of the wanted height, even if that is not a whole line. */
+void BaseVehicleListWindow::ShareHeight()
+{
+	/* What stands beside the list can be higher. So this finds out how high the window would be without it: by a list that is higher than everything else. */
+	this->spare_height = UINT16_MAX;
+	this->nested_root->SetupSmallestSize(this);
+	const uint without_the_rest = this->nested_root->smallest_y - this->spare_height;
+	this->spare_height = 0;
+	this->nested_root->SetupSmallestSize(this);
+
+	const uint smallest = this->nested_root->smallest_y;
+	const uint spare = std::max(0, this->wanted_height - static_cast<int>(smallest)) % std::max(1U, this->nested_root->resize_y);
+	this->spare_height = smallest - without_the_rest + spare;
+}
+
+/**
+ * Lay the widgets out for the width of the window. If the buttons need another number of rows, the list gets shorter or longer.
+ * The window becomes higher only if the list is down to its last lines, and it gets its old height back as soon as it can.
+ */
+void BaseVehicleListWindow::FitWidgets()
+{
+	if (this->width == this->fitted_width) return;
+	AutoRestoreBackup fitting_backup(this->fitting, true);
+
+	this->PlaceWidgets();
+	this->ShareHeight();
+	const int old_width = this->width;
+	this->ReInit(0, this->wanted_height - this->height);
+	/* A window that is partly outside of the screen stays there. */
+	if (this->width < old_width) ResizeWindow(this, old_width - this->width, 0, false, false);
+	this->fitted_width = this->width;
+}
+
+/** The window has got another size, by the player or because something else has changed. */
+void BaseVehicleListWindow::FitAfterResize()
+{
+	if (this->fitting || this->IsShaded()) return;
+	/* What it is higher than that because of its buttons was not wanted. */
+	if (this->height < this->wanted_height || this->height > static_cast<int>(this->nested_root->smallest_y)) this->wanted_height = this->height;
+	this->FitWidgets();
+	/* What is beside the list now does not stay there when the window gets narrower. */
+	this->nested_root->smallest_x = std::min(this->nested_root->smallest_x, this->narrowest);
+}
+
+/**
+ * Get the room that the title asks for. It is cut off where it is too long.
+ * @param width The width of the whole title in pixels.
+ * @return The width of what can be read of it in the narrowest window.
+ */
+uint BaseVehicleListWindow::GetCaptionWidth(uint width) const
+{
+	uint boxes = 0;
+	for (WidgetType type : {WWT_CLOSEBOX, WWT_SHADEBOX, WWT_DEFSIZEBOX, WWT_STICKYBOX}) boxes += this->nested_root->GetWidgetOfType(type)->smallest_x;
+	return std::min(width, this->narrowest - std::min(this->narrowest, boxes));
+}
+
+/**
+ * Get the size of the texts before the ways to group and to sort the list, which are as wide as each other.
+ * @return The size of the texts, with the arrow for the order.
+ */
+Dimension BaseVehicleListWindow::GetSortLabelSize() const
+{
+	Dimension d = GetStringBoundingBox(STR_BUTTON_SORT_BY);
+	d.width += Window::SortButtonWidth() * 2; // Doubled since the string is centred and it also looks better.
+	return maxdim(d, GetStringBoundingBox(STR_STATION_VIEW_GROUP));
+}
+
+/**
+ * Get the width of the longest way to sort the list.
+ * @return The width in pixels.
+ */
+uint BaseVehicleListWindow::GetSorterNamesWidth() const
+{
+	const bool wallclock = EconTime::UsingWallclockUnits();
+	return std::max(GetStringListWidth(wallclock ? vehicle_group_none_sorter_names_wallclock : vehicle_group_none_sorter_names_calendar),
+			GetStringListWidth(wallclock ? vehicle_group_shared_orders_sorter_names_wallclock : vehicle_group_shared_orders_sorter_names_calendar));
+}
+
+/**
+ * Get the width of the longest text in the field for the loads.
+ * @return The width in pixels.
+ */
+uint BaseVehicleListWindow::GetCargoFilterWidth() const
+{
+	uint width = 0;
+	for (CargoType cargo_type : {CargoFilterCriteria::CF_ANY, CargoFilterCriteria::CF_FREIGHT, CargoFilterCriteria::CF_NONE}) width = std::max(width, GetStringBoundingBox(this->GetCargoFilterLabel(cargo_type)).width);
+	for (const CargoSpec *cs : _sorted_cargo_specs) width = std::max(width, GetStringBoundingBox(cs->name).width);
+	return width;
+}
+
+/**
+ * Get the size of the list itself, for Window::UpdateWidgetSize.
+ * @param[out] size The smallest size.
+ * @param[out] fill How it takes what is left while the smallest size of the window is worked out.
+ * @param[out] resize The steps in which it changes its size.
+ * @param divisor The height of a line is a multiple of this.
+ */
+void BaseVehicleListWindow::UpdateListSize(Dimension &size, Dimension &fill, Dimension &resize, uint divisor) const
+{
+	resize.height = GetVehicleListHeight(this->vli.vtype, divisor);
+	fill.height = 1;
+	size.width = this->narrowest_list - std::min(this->narrowest_list, NWidgetScrollbar::GetVerticalDimension().width);
+	size.height = this->lines * resize.height + this->spare_height;
 }
 
 StringID BaseVehicleListWindow::GetCargoFilterLabel(CargoType cargo_type) const
@@ -2090,48 +2269,46 @@ static constexpr std::initializer_list<NWidgetPart> _nested_vehicle_list = {
 		NWidget(WWT_STICKYBOX, Colours::Grey),
 	EndContainer(),
 
-	NWidget(NWID_HORIZONTAL),
-		NWidget(NWID_VERTICAL, NWidContainerFlag::EqualSize),
-			NWidget(WWT_TEXTBTN, Colours::Grey, WID_VL_GROUP_ORDER), SetMinimalSize(0, 12), SetFill(1, 1), SetStringTip(STR_STATION_VIEW_GROUP, STR_TOOLTIP_GROUP_ORDER),
-			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_VL_SORT_ORDER), SetMinimalSize(0, 12), SetFill(1, 1), SetStringTip(STR_BUTTON_SORT_BY, STR_TOOLTIP_SORT_ORDER),
+	NWidget(NWID_ROWS, NWidContainerFlags{}, WID_VL_ROWS_SORT),
+		NWidget(NWID_HORIZONTAL),
+			NWidget(WWT_TEXTBTN, Colours::Grey, WID_VL_GROUP_ORDER), SetFill(0, 1), SetStringTip(STR_STATION_VIEW_GROUP, STR_TOOLTIP_GROUP_ORDER),
+			NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_GROUP_BY_PULLDOWN), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_GROUP_ORDER),
 		EndContainer(),
-		NWidget(NWID_VERTICAL, NWidContainerFlag::EqualSize),
-			NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_GROUP_BY_PULLDOWN), SetMinimalSize(0, 12), SetFill(1, 1), SetToolTip(STR_TOOLTIP_GROUP_ORDER),
-			NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_SORT_BY_PULLDOWN), SetMinimalSize(0, 12), SetFill(1, 1), SetToolTip(STR_TOOLTIP_SORT_CRITERIA),
+		NWidget(NWID_HORIZONTAL),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_VL_SORT_ORDER), SetFill(0, 1), SetStringTip(STR_BUTTON_SORT_BY, STR_TOOLTIP_SORT_ORDER),
+			NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_SORT_BY_PULLDOWN), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_SORT_CRITERIA),
 		EndContainer(),
-		NWidget(NWID_VERTICAL, NWidContainerFlag::EqualSize),
-			NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(0, 12), SetFill(1, 1), SetResize(1, 0), EndContainer(),
-			NWidget(NWID_HORIZONTAL),
-				NWidget(NWID_SELECTION, Colours::Invalid, WID_VL_FILTER_BY_CARGO_SEL),
-					NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_FILTER_BY_CARGO), SetMinimalSize(0, 12), SetFill(0, 1), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
-				EndContainer(),
-				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(0, 12), SetFill(1, 1), SetResize(1, 0), EndContainer(),
-			EndContainer(),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_VL_FILTER_BY_CARGO_SEL),
+			NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_FILTER_BY_CARGO), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
 		EndContainer(),
 	EndContainer(),
 
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_MATRIX, Colours::Grey, WID_VL_LIST), SetMinimalSize(248, 0), SetFill(1, 0), SetResize(1, 1), SetMatrixDataTip(1, 0), SetScrollbar(WID_VL_SCROLLBAR),
+		NWidget(WWT_MATRIX, Colours::Grey, WID_VL_LIST), SetFill(1, 0), SetResize(1, 1), SetMatrixDataTip(1, 0), SetScrollbar(WID_VL_SCROLLBAR),
 		NWidget(NWID_VSCROLLBAR, Colours::Grey, WID_VL_SCROLLBAR),
 	EndContainer(),
 
-	NWidget(NWID_HORIZONTAL),
-		NWidget(NWID_SELECTION, Colours::Invalid, WID_VL_HIDE_BUTTONS),
-			NWidget(NWID_HORIZONTAL),
-				NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_VL_AVAILABLE_VEHICLES), SetMinimalSize(106, 12), SetFill(0, 1),
-								SetToolTip(STR_VEHICLE_LIST_AVAILABLE_ENGINES_TOOLTIP),
-				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(0, 12), SetResize(1, 0), SetFill(1, 1), EndContainer(),
-				NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_MANAGE_VEHICLES_DROPDOWN), SetMinimalSize(118, 12), SetFill(0, 1),
-								SetStringTip(STR_VEHICLE_LIST_MANAGE_LIST, STR_VEHICLE_LIST_MANAGE_LIST_TOOLTIP),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_VL_STOP_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG), SetFill(0, 1),
-								SetSpriteTip(SPR_FLAG_VEH_STOPPED, STR_VEHICLE_LIST_MASS_STOP_LIST_TOOLTIP),
-				NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_VL_START_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG), SetFill(0, 1),
-								SetSpriteTip(SPR_FLAG_VEH_RUNNING, STR_VEHICLE_LIST_MASS_START_LIST_TOOLTIP),
-			EndContainer(),
-			/* Widget to be shown for other companies hiding the previous 5 widgets. */
+	NWidget(NWID_ROWS, NWidContainerFlags{}, WID_VL_ROWS_LIST),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_VL_SEL_AVAILABLE),
+			NWidget(WWT_PUSHTXTBTN, Colours::Grey, WID_VL_AVAILABLE_VEHICLES), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_VEHICLE_LIST_AVAILABLE_ENGINES_TOOLTIP),
+		EndContainer(),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_VL_SEL_MANAGE),
+			NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_MANAGE_VEHICLES_DROPDOWN), SetFill(1, 1), SetResize(1, 0),
+							SetStringTip(STR_VEHICLE_LIST_MANAGE_LIST, STR_VEHICLE_LIST_MANAGE_LIST_TOOLTIP),
+			/* Shown for other companies, which have none of the buttons. */
 			NWidget(WWT_PANEL, Colours::Grey), SetFill(1, 1), SetResize(1, 0), EndContainer(),
 		EndContainer(),
-		NWidget(WWT_RESIZEBOX, Colours::Grey),
+		NWidget(NWID_HORIZONTAL),
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_VL_SEL_STOP_START),
+				NWidget(NWID_HORIZONTAL),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_VL_STOP_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG), SetFill(0, 1),
+									SetSpriteTip(SPR_FLAG_VEH_STOPPED, STR_VEHICLE_LIST_MASS_STOP_LIST_TOOLTIP),
+					NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_VL_START_ALL), SetAspect(WidgetDimensions::ASPECT_VEHICLE_FLAG), SetFill(0, 1),
+									SetSpriteTip(SPR_FLAG_VEH_RUNNING, STR_VEHICLE_LIST_MASS_START_LIST_TOOLTIP),
+				EndContainer(),
+			EndContainer(),
+			NWidget(WWT_RESIZEBOX, Colours::Grey), SetFill(0, 1),
+		EndContainer(),
 	EndContainer(),
 };
 
@@ -2609,11 +2786,32 @@ uint BaseVehicleListWindow::GetSorterDisableMask(VehicleType type) const
  */
 struct VehicleListWindow : public BaseVehicleListWindow {
 private:
-	/** Enumeration of planes of the button row at the bottom. */
-	enum ButtonPlanes : uint8_t {
-		BP_SHOW_BUTTONS, ///< Show the buttons.
-		BP_HIDE_BUTTONS, ///< Show the empty panel.
-	};
+	bool shows_buttons = true; ///< Whether the buttons below the list are there.
+
+	/**
+	 * Some of the windows contain actions that only fit for the owner.
+	 * @return Whether the buttons below the list belong into this window.
+	 */
+	bool NeedsButtons() const
+	{
+		return (this->vli.company != OWNER_NONE && this->vli.company == _local_company) || (_local_company != CompanyID::Invalid() && IsInfrastructureSharingEnabled(this->vli.vtype));
+	}
+
+	void PlaceWidgets() override
+	{
+		this->shows_buttons = this->NeedsButtons();
+		this->GetWidget<NWidgetStacked>(WID_VL_SEL_AVAILABLE)->SetDisplayedPlane(this->shows_buttons ? 0 : SZSP_NONE);
+		this->GetWidget<NWidgetStacked>(WID_VL_SEL_MANAGE)->independent_planes = true;
+		this->GetWidget<NWidgetStacked>(WID_VL_SEL_MANAGE)->SetDisplayedPlane(this->shows_buttons ? 0 : 1);
+		this->GetWidget<NWidgetStacked>(WID_VL_SEL_STOP_START)->SetDisplayedPlane(this->shows_buttons ? 0 : SZSP_NONE);
+
+		auto *sort_rows = this->GetWidget<NWidgetRows>(WID_VL_ROWS_SORT);
+		auto *list_rows = this->GetWidget<NWidgetRows>(WID_VL_ROWS_LIST);
+		this->narrowest = this->narrowest_list = std::max<uint>(ScaleGUITrad(NARROWEST_WIDTH), this->GetNarrowestRows({sort_rows, list_rows}));
+		this->usual_size.width = std::max(sort_rows->GetWidthForRows(2), list_rows->GetWidthForSingleRow());
+		sort_rows->SetAvailableWidth(this->width);
+		list_rows->SetAvailableWidth(this->width);
+	}
 
 	StringID GetChangeOrderStringID() const
 	{
@@ -2659,7 +2857,7 @@ public:
 			nwi->SetDisplayedPlane(BP_NORMAL);
 		}
 
-		this->FinishInitNested(window_number);
+		this->OpenFitting(window_number, this->vli.vtype == VehicleType::Train || this->vli.vtype == VehicleType::Road ? 6 : 4);
 		if (this->vli.company != OWNER_NONE) this->owner = this->vli.company;
 
 		this->BuildVehicleList();
@@ -2675,25 +2873,25 @@ public:
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		switch (widget) {
-			case WID_VL_LIST:
-				fill.height = resize.height = GetVehicleListHeight(this->vli.vtype, 1);
-
-				switch (this->vli.vtype) {
-					case VehicleType::Train:
-					case VehicleType::Road:
-						size.height = 6 * resize.height;
-						break;
-					case VehicleType::Ship:
-					case VehicleType::Aircraft:
-						size.height = 4 * resize.height;
-						break;
-					default: NOT_REACHED();
-				}
+			case WID_VL_CAPTION:
+				size.width = this->GetCaptionWidth(size.width);
 				break;
 
+			case WID_VL_CAPTION_SHARED_ORDERS: {
+				/* The button beside it stays whole. */
+				const uint button = this->GetWidget<NWidgetBase>(WID_VL_ORDER_VIEW)->smallest_x;
+				size.width = std::max(this->GetCaptionWidth(size.width + button), button) - button;
+				break;
+			}
+
+			case WID_VL_LIST:
+				this->UpdateListSize(size, fill, resize, 1);
+				break;
+
+			case WID_VL_GROUP_ORDER:
 			case WID_VL_SORT_ORDER: {
-				Dimension d = GetStringBoundingBox(this->GetWidget<NWidgetCore>(widget)->GetString());
-				d.width += padding.width + Window::SortButtonWidth() * 2; // Doubled since the string is centred and it also looks better.
+				Dimension d = this->GetSortLabelSize();
+				d.width += padding.width;
 				d.height += padding.height;
 				size = maxdim(size, d);
 				break;
@@ -2704,23 +2902,12 @@ public:
 				break;
 
 			case WID_VL_SORT_BY_PULLDOWN:
-				size.width = GetStringListWidth(EconTime::UsingWallclockUnits() ? this->vehicle_group_none_sorter_names_wallclock : this->vehicle_group_none_sorter_names_calendar);
-				size.width = std::max(size.width, GetStringListWidth(EconTime::UsingWallclockUnits() ? this->vehicle_group_shared_orders_sorter_names_wallclock : this->vehicle_group_shared_orders_sorter_names_calendar));
-				size.width += padding.width;
+				size.width = this->GetSorterNamesWidth() + padding.width;
 				break;
 
 			case WID_VL_FILTER_BY_CARGO:
-				size.width = std::max(size.width, GetDropDownListDimension(this->BuildCargoDropDownList(true)).width + padding.width);
+				size.width = std::max(size.width, this->GetCargoFilterWidth() + padding.width);
 				break;
-
-			case WID_VL_MANAGE_VEHICLES_DROPDOWN: {
-				Dimension d = this->GetActionDropdownSize(this->vli.type == VehicleListType::Company, false,
-						this->vli.vtype == VehicleType::Train, this->GetChangeOrderStringID());
-				d.height += padding.height;
-				d.width  += padding.width;
-				size = maxdim(size, d);
-				break;
-			}
 		}
 	}
 
@@ -2788,16 +2975,11 @@ public:
 			HideDropDownMenu(this);
 		}
 
-		/* Hide the widgets that we will not use in this window
-		 * Some windows contains actions only fit for the owner */
-		bool show_buttons = this->owner == _local_company || (_local_company != CompanyID::Invalid() && IsInfrastructureSharingEnabled(this->vli.vtype));
-		int plane_to_show = show_buttons ? BP_SHOW_BUTTONS : BP_HIDE_BUTTONS;
-		NWidgetStacked *nwi = this->GetWidget<NWidgetStacked>(WID_VL_HIDE_BUTTONS);
-		if (plane_to_show != nwi->shown_plane) {
-			nwi->SetDisplayedPlane(plane_to_show);
-			nwi->SetDirty(this);
+		if (this->NeedsButtons() != this->shows_buttons) {
+			this->fitted_width = 0;
+			this->ScheduleResize();
 		}
-		if (show_buttons) {
+		if (this->shows_buttons) {
 			this->SetWidgetDisabledState(WID_VL_AVAILABLE_VEHICLES, this->owner != _local_company || this->vli.type != VehicleListType::Company);
 			this->SetWidgetDisabledState(WID_VL_MANAGE_VEHICLES_DROPDOWN, !this->ShouldShowActionDropdownList());
 			this->SetWidgetsDisabledState(this->owner != _local_company || this->vehicles.empty() || (this->vli.type == VehicleListType::Company && _settings_client.gui.disable_top_veh_list_mass_actions),
@@ -2848,7 +3030,7 @@ public:
 			}
 
 			case WID_VL_LIST: { // Matrix to show vehicles
-				auto it = this->vscroll->GetScrolledItemFromWidget(this->vehgroups, pt.y, this, WID_VL_LIST);
+				auto it = this->GetItemAt(pt.y, WID_VL_LIST);
 				if (it == this->vehgroups.end()) return; // click out of list bound
 
 				const GUIVehicleGroup &vehgroup = *it;
@@ -3041,6 +3223,7 @@ public:
 	void OnResize() override
 	{
 		this->vscroll->SetCapacityFromWidget(this, WID_VL_LIST);
+		this->FitAfterResize();
 	}
 
 	/**

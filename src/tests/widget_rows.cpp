@@ -185,3 +185,47 @@ TEST_CASE_METHOD(WidgetRowsFixture, "Rows - a narrow window gets higher, and a w
 	w->Close();
 	Window::DeleteClosedWindows();
 }
+
+TEST_CASE_METHOD(WidgetRowsFixture, "Rows - a container that shares the width of its window with something else")
+{
+	static constexpr NWidgetPart widgets[] = {
+		NWidget(NWID_ROWS, NWidContainerFlags{}, 0),
+			NWidget(WWT_PANEL, Colours::Grey, 1), SetMinimalSize(180, 30), SetResize(1, 0), EndContainer(),
+			NWidget(WWT_PANEL, Colours::Grey, 2), SetMinimalSize(180, 30), SetResize(1, 0), EndContainer(),
+			NWidget(WWT_PANEL, Colours::Grey, 3), SetMinimalSize(180, 30), SetResize(1, 0), EndContainer(),
+			NWidget(WWT_PANEL, Colours::Grey, 4), SetMinimalSize(180, 30), SetResize(1, 0), EndContainer(),
+			NWidget(WWT_PANEL, Colours::Grey, 5), SetMinimalSize(21, 30), EndContainer(),
+		EndContainer(),
+	};
+	static WindowDesc desc(__FILE__, __LINE__, WindowPosition::Manual, nullptr, 10, 10, WindowClass::VehicleOrders, WindowClass::None, {}, widgets);
+	AutoRestoreBackup width_backup(_screen.width, 4000);
+	AutoRestoreBackup height_backup(_screen.height, 4000);
+	auto *w = new RowsTestWindow(desc, 0x7171);
+	auto *rows = w->GetWidget<NWidgetRows>(0);
+	const uint row = rows->current_y;
+	CHECK(w->width == 741);
+
+	/* How wide it has to be for so many rows. */
+	CHECK(rows->GetWidthForSingleRow() == 741);
+	CHECK(rows->GetWidthForRows(1) == 741);
+	CHECK(rows->GetWidthForRows(2) == 381);
+	CHECK(rows->GetWidthForRows(3) == 360);
+	CHECK(rows->GetWidthForRows(4) == 201);
+
+	/* The window stays as wide as it is, but there is less room for the container. */
+	for (uint count : {2, 3, 4}) {
+		CAPTURE(count);
+		rows->SetAvailableWidth(rows->GetWidthForRows(count));
+		rows->SetupSmallestSize(w);
+		CHECK(rows->smallest_y == count * row);
+		rows->SetAvailableWidth(rows->GetWidthForRows(count) - 1);
+		rows->SetupSmallestSize(w);
+		CHECK(rows->smallest_y > count * row);
+	}
+	rows->SetAvailableWidth(0);
+	rows->SetupSmallestSize(w);
+	CHECK(rows->smallest_y == row);
+
+	w->Close();
+	Window::DeleteClosedWindows();
+}

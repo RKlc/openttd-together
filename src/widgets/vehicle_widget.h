@@ -92,7 +92,11 @@ enum VehicleListWidgets : WidgetID {
 	WID_VL_FILTER_BY_CARGO,          ///< Cargo filter dropdown list
 	WID_VL_FILTER_BY_CARGO_SEL,      ///< Cargo filter dropdown list panel selector
 	WID_VL_SCROLLBAR,                ///< Scrollbar for the list.
-	WID_VL_HIDE_BUTTONS,             ///< Selection to hide the buttons.
+	WID_VL_ROWS_SORT,                ///< Rows of buttons above the list.
+	WID_VL_ROWS_LIST,                ///< Rows of buttons below the list.
+	WID_VL_SEL_AVAILABLE,            ///< Selection to hide #WID_VL_AVAILABLE_VEHICLES.
+	WID_VL_SEL_MANAGE,               ///< Selection to show an empty panel in place of #WID_VL_MANAGE_VEHICLES_DROPDOWN.
+	WID_VL_SEL_STOP_START,           ///< Selection to hide the buttons to stop and start all.
 	WID_VL_AVAILABLE_VEHICLES,       ///< Available vehicles.
 	WID_VL_MANAGE_VEHICLES_DROPDOWN, ///< Manage vehicles dropdown list.
 	WID_VL_STOP_ALL,                 ///< Stop all button.
