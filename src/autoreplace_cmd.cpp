@@ -621,7 +621,9 @@ CommandCost CopyHeadSpecificThings(Vehicle *old_head, Vehicle *new_head, DoComma
 	 * The provisional dry-run must not join shared orders or consume numbers. */
 	const bool train = old_head->type == VehicleType::Train;
 	const DoCommandFlags copy_flags = train ? DoCommandFlags{flags}.Reset(DoCommandFlag::Execute) : DoCommandFlags{DoCommandFlag::Execute};
-	if (cost.Succeeded() && old_head != new_head) cost.AddCost(Command<Commands::CloneOrder>::Do(copy_flags, CO_SHARE, new_head->index, old_head->index));
+	/* A vehicle without orders gets an empty list of them when it shares them, and it would keep that list after a trial, which runs on one computer alone. There the trial only asks. */
+	const DoCommandFlags share_flags = old_head->orders == nullptr && !flags.Test(DoCommandFlag::Execute) ? DoCommandFlags{} : copy_flags;
+	if (cost.Succeeded() && old_head != new_head) cost.AddCost(Command<Commands::CloneOrder>::Do(share_flags, CO_SHARE, new_head->index, old_head->index));
 	if (cost.Succeeded() && old_head != new_head) cost.AddCost(Command<Commands::AddVehicleToGroup>::Do(copy_flags, old_head->group_id, new_head->index, false));
 
 	/* Perform start/stop check whether the new vehicle suits newgrf restrictions etc. */

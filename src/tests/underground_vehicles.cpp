@@ -10,6 +10,7 @@
 #include "../stdafx.h"
 #include "../3rdparty/catch2/catch.hpp"
 #include "../map_func.h"
+#include "../autoreplace_cmd.h"
 #include "../buried_rail_depot.h"
 #include "../cargotype.h"
 #include "../command_func.h"
@@ -404,4 +405,55 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "A vehicle that is bought only to learn i
 	delete v;
 	BasePersistentStorageArray::SwitchMode(PSM_LEAVE_COMMAND);
 	CHECK(from->passenger_misses.empty());
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "A replacement that is only tried out leaves the old vehicle as it was, also without orders", "[vehicles-below]")
+{
+	const bool below = GENERATE(true, false), with_orders = GENERATE(true, false);
+	CAPTURE(below, with_orders);
+	const TileIndex tile = TileXY(20, 20);
+	const Depot *depot;
+	if (below) {
+		depot = RoadDepotBelow(tile);
+	} else {
+		depot = Depot::Create(tile);
+		MakeRoadDepot(tile, company->index, depot->index, DiagDirection::SW, ROADTYPE_ROAD);
+	}
+	Engine *newer = Engine::Create(VehicleType::Road, 1);
+	newer->flags = EngineFlag::Available;
+	newer->company_avail.Set(company->index);
+	newer->info.climates = LandscapeTypes{LandscapeType::Temperate};
+	newer->reliability = 10000;
+	newer->VehInfo<RoadVehicleInfo>().roadtype = ROADTYPE_ROAD;
+	const CargoType passengers = GetCargoTypeByLabel(CT_PASSENGERS);
+	for (Engine *e : {bus, newer}) {
+		e->info.cargo_type = passengers;
+		e->VehInfo<RoadVehicleInfo>().capacity = 30;
+	}
+	REQUIRE(CmdSetAutoReplace(DoCommandFlag::Execute, ALL_GROUP, bus->index, newer->index, false).Succeeded());
+
+	RoadVehicle *v = MakeBus(tile, below ? LEVEL : INT16_MIN, true);
+	v->cargo_type = passengers;
+	v->cargo_cap = 30;
+	v->unitnumber = 1;
+	if (with_orders) GiveOrders(v, {ToDepot(depot)});
+	GroupStatistics::UpdateAfterLoad();
+	const auto replace = [&](DoCommandFlags flags) {
+		return below ? CmdBuriedRoadDepotMassAutoReplace(flags, tile, LEVEL, depot->index) : CmdDepotMassAutoReplace(flags, tile, VehicleType::Road);
+	};
+	const OrderList *orders = v->orders;
+	const OrderListID home = v->primary_order;
+	const CommandCost price = replace({});
+	REQUIRE(price.Succeeded());
+	CHECK(OrderList::GetNumItems() == (with_orders ? 1u : 0u));
+	CHECK(v->orders == orders);
+	CHECK(v->primary_order == home);
+	CHECK(RoadVehicle::GetNumItems() == 1);
+
+	REQUIRE(replace(DoCommandFlag::Execute).Succeeded());
+	REQUIRE(RoadVehicle::GetNumItems() == 1);
+	for (const RoadVehicle *u : RoadVehicle::Iterate()) {
+		CHECK(u->engine_type == newer->index);
+		CHECK(u->GetNumOrders() == (with_orders ? 1 : 0));
+	}
 }
