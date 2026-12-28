@@ -28,6 +28,22 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **Repaired:** replacing a train that is led by a wagon could end the game.
 - **Repaired:** the names of the four sides of the map are whole in the window *External cities*.
 
+**The third package of 5.7** goes through everything below the ground once more. It, too, plays only with itself, so everybody who plays together needs this one.
+
+- **Repaired:** a bus or lorry that came out of a bend straight into a stop below the ground ended the game for everybody.
+- **Repaired:** the same could happen when a stop was built below the ground just where a long bus was driving round a bend. Now it is refused, as on the surface.
+- **Repaired:** looking at a road vehicle, a ship or an aircraft in the window for buying, with another cargo chosen, could put your computer out of step with the others some time later.
+- **Repaired:** whoever joined a game could fall out of it again when road vehicles were on their way through a tunnel, or when a train below the ground had to plan its way anew.
+- **Repaired:** when somebody deleted a template that another player was just editing, the game of that player ended. And a template of a train that is led by a wagon ended the game when it was edited.
+- **Repaired:** the orders that a depot keeps from a sold train went to a mere wagon now and then.
+- **Depots below the ground work like those on the surface:** orders that lead to one can be copied and shared, trains keep their distance to each other and get their service there, the track can become electric while trains stand on it, and the windows always show how things are.
+- **Repaired:** the sea and the small UFO no longer reach trains and road vehicles below the ground.
+- **Repaired:** a side road into a stop below the ground led buses into it sideways, where they turned back and forth.
+- **Repaired:** a train no longer drives on over track below the ground that somebody has just taken away.
+- **Repaired:** a train that went on through two depots standing back to back below the ground could get stuck there for good.
+- **Repaired:** a train that was sent to a depot on its way kept a passage below the ground booked that it no longer needed, and the others waited for it.
+- **Repaired:** a click into a list of vehicles could end the game when one of them had been sold at that very moment. So could a list that is sorted by the kind of timetable.
+
 ## 5.6 — 28 December 2026
 
 - **The lists of trains, road vehicles, ships and aircraft get narrow.** They open with less of the screen, only as wide as the names of your groups and the texts of the buttons need, and can be made narrower still. The groups on the left and the vehicles on the right are always both there: the buttons go into more rows, with their whole texts, and the list keeps its height. A list opens again with the size that you gave it.
