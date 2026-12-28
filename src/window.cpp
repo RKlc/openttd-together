@@ -83,6 +83,29 @@ uint64_t _window_update_number = 1;
  */
 Window *_focused_window;
 
+/** Set while a key or the mouse of the player is dealt with: a window that closes then was closed by the player. */
+static bool _player_acts = false;
+
+/**
+ * Until when no key is taken, unless there is a text field for it. It is set when a window in which the player was typing has gone by itself, as when another
+ * player deletes the sign whose name is written there. The rest of the name would open windows otherwise.
+ */
+static std::chrono::steady_clock::time_point _no_keys_until{};
+static constexpr std::chrono::milliseconds NO_KEYS_AFTER_CLOSE{2000}; ///< How long that is.
+static constexpr std::chrono::milliseconds NO_KEYS_AFTER_KEY{500};    ///< How long it goes on at least after each key: whoever types on has not looked yet.
+
+/**
+ * Was this key meant for a text field that has just gone?
+ * @return Whether it is to be ignored.
+ */
+static bool IsKeyForClosedWindow()
+{
+	const auto now = std::chrono::steady_clock::now();
+	if (now >= _no_keys_until) return false;
+	_no_keys_until = std::max(_no_keys_until, now + NO_KEYS_AFTER_KEY);
+	return true;
+}
+
 Point _cursorpos_drag_start;
 
 int _scrollbar_start_pos;
@@ -1351,6 +1374,9 @@ void Window::CloseChildWindowById(WindowClass wc, WindowNumber number) const
 void Window::Close([[maybe_unused]] int data)
 {
 	RememberInterfaceEvent(InterfaceEvent::Close, this->window_class, this->window_number, 0);
+	if (!_player_acts && _switch_mode == SwitchMode::None && _focused_window == this && this->window_class != WindowClass::Console && EditBoxInGlobalFocus()) { // Saving and going to another world are what the player wanted.
+		_no_keys_until = std::chrono::steady_clock::now() + NO_KEYS_AFTER_CLOSE;
+	}
 	if (_thd.window_token == this->window_token) {
 		ResetObjectToPlace();
 	} else if (_thd.window_token == WindowToken(0) &&
@@ -3343,6 +3369,9 @@ void HandleKeypress(uint keycode, char32_t key)
 	 */
 	if (key == 0 && keycode == 0) return;
 
+	if (!EditBoxInGlobalFocus() && IsKeyForClosedWindow()) return;
+	AutoRestoreBackup player_acts(_player_acts, true);
+
 	/* Check if the focused window has a focused editbox */
 	if (EditBoxInGlobalFocus()) {
 		/* All input will in this case go to the focused editbox */
@@ -3679,6 +3708,7 @@ void HandleMouseEvents()
 	/* World generation is multithreaded and messes with companies.
 	 * But there is no company related window open anyway, so _current_company is not used. */
 	ActForLocalCompany();
+	AutoRestoreBackup player_acts(_player_acts, true);
 
 	static std::chrono::steady_clock::time_point double_click_time = {};
 	static Point double_click_pos = {0, 0};
@@ -3699,6 +3729,8 @@ void HandleMouseEvents()
 		_right_button_clicked = false;
 		click = MouseClick::Right;
 	}
+
+	if (click != MouseClick::None) _no_keys_until = {}; // The player has seen what is there now.
 
 	int mousewheel = 0;
 	if (_cursor.wheel) {

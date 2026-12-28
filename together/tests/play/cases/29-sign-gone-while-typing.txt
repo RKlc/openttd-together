@@ -1,0 +1,22 @@
+# The other player deletes a sign while its name is typed. What is typed after that opens no window, and a moment later the keys work again.
+start --players 2 --save meadow.sav
+press "Landscaping"
+press "Place sign"
+click 46 40
+expect window "Edit sign"
+type "City"
+player 2: goto 46 40
+player 2: click 46.1 40.1
+player 2: expect window "Edit sign" within 3
+player 2: press "Delete"
+expect no window "Edit sign" within 5
+type "alley"
+look typed-on
+expect no window "Landscaping"
+expect no error
+wait 3
+away
+key l
+expect window "Landscaping" within 2
+expect no error
+expect everybody in sync

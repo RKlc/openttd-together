@@ -584,6 +584,7 @@ struct SignWindow : Window, SignList {
 
 			case WID_QES_DELETE:
 				this->new_sign = SignID::Invalid();
+				this->UnfocusFocusedWidget(); // Nothing more is typed here. In a network game the window goes a little later.
 				/* Only need to set the buffer to null, the rest is handled as the OK button */
 				RenameSign(this->cur_sign, {}, Colours::Invalid);
 				/* don't delete this, we are deleted in Sign::~Sign() -> DeleteRenameSignWindow() */
