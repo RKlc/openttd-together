@@ -195,7 +195,13 @@ void TestTrains(std::string_view after)
 	}
 	for (const Train *v : Train::Iterate()) {
 		if (v->Previous() != nullptr || !v->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) || !v->Primary()->IsPrimaryVehicle() || v->compatible_railtypes.None()) continue;
-		if (!v->compatible_railtypes.Test(v->GetUndergroundRunningRailType())) tell(v, "stands in a depot on track that it cannot use");
+		/* Between kinds that go together, such as rails with and without wires, a depot may change with everything in it, step by step. */
+		RailTypes near = v->compatible_railtypes;
+		for (RailTypes before{}; before != near;) {
+			before = near;
+			for (RailType rt : before) near.Set(GetRailTypeInfo(rt)->compatible_railtypes);
+		}
+		if (!near.Test(v->GetUndergroundRunningRailType())) tell(v, "stands in a depot on track that it cannot use");
 	}
 	std::set<const Vehicle *> alive;
 	for (const Vehicle *v : Vehicle::Iterate()) alive.insert(v);
