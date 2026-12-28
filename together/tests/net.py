@@ -38,7 +38,8 @@ def rev():   # what the program of these players calls itself in a network game,
     if a.rev: return a.rev
     t = open(a.windows + "/rev.cpp").read(); said = lambda what: re.search(r'%s\[\] = "([^"]*)"' % what, t).group(1); n = lambda what: int(re.search(r"%s = (\d+)" % what, t).group(1))      # build-windows.sh lays it beside the program
     name, print10 = said("_openttd_revision"), said("simulation_hash")[:10]
-    if n("_openttd_revision_tagged") and not print10: return name
+    again = re.search(r"TOGETHER_PROGRAM = (\d+)", t); again = int(again.group(1)) if again else 1      # the second program of one version, src/together.h
+    if n("_openttd_revision_tagged") and not print10: return name + ("-%d" % again if again > 1 else "")
     return (name[:name.rindex("-")] if "-" in name else name) + "-" + "gum"[n("_openttd_revision_modified")] + (print10 or said("_openttd_revision_hash")[:10])
 version = rev(); sd = folder("server", True); log = open(R + "/server.log", "w")
 env = dict(os.environ, MALLOC_PERTURB_="165"); srv = (a.server or "/opt/px/dev") + "/openttd"

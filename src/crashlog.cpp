@@ -15,6 +15,7 @@
 #include "date_func.h"
 #include "map_func.h"
 #include "rev.h"
+#include "together.h"
 #include "strings_func.h"
 #include "blitter/factory.hpp"
 #include "base_media_base.h"
@@ -199,7 +200,7 @@ void CrashLog::LogOpenTTDVersion(format_target_ctrl &buffer) const
 {
 	buffer.format(
 			"OpenTTD version:\n"
-			" Version:     {} ({})\n"
+			" Version:     {} ({}), program {}\n"
 			" Release ver: {}\n"
 			" NewGRF ver:  {:08x}\n"
 			" Bits:        {}\n"
@@ -209,6 +210,7 @@ void CrashLog::LogOpenTTDVersion(format_target_ctrl &buffer) const
 			" Defines:     {}\n\n",
 			_openttd_revision,
 			_openttd_revision_modified,
+			TOGETHER_PROGRAM,
 			_openttd_release_version,
 			_openttd_newgrf_version,
 #ifdef POINTER_IS_64BIT
