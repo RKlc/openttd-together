@@ -28,7 +28,9 @@ PX_TRIALS=<n>        around every n-th order the game is compared before and aft
 PX_SEED=<n>          another series of orders.
 PX_DEPOT_KINDS=<list> only these orders, by their numbers in TestDepots(), such as 6,7,8.
 PX_DEPOTS_END=<n>    after so many orders the game says how many of each kind there were and ends.
+PX_DEPOTS_SAVE=<name> then saves the world under this name into its folder save, for a network game that goes on from there.
 PX_DEPOTS_RICH=1     gives no orders and only keeps the companies rich, as that player does in a network game: to play the recording of such a game again. Together with PX_DEPOTS=1.
+Whoever joins a game compares more with the host than a player does: also the ways that road vehicles keep and those that trains have booked and planned below the ground.
 In a network game the server gives the orders, in the name of every company in turn. Every program of that game needs the same PX_DEPOTS: each keeps the companies rich, in the same step.
 """
 import sys
@@ -74,6 +76,7 @@ append("src/train_cmd.cpp", '''
 #include "order_backup.h"
 #include "road_map.h"
 #include "road_func.h"
+#include "sl/saveload_func.h"
 #include "roadstop_base.h"
 #include "underground_road.h"
 #include "underground_road_cmd.h"
@@ -953,9 +956,53 @@ void TestDepots()
 		if (trials) Debug(misc, 0, "TRIALS {} looked at, {} changed the world; {} answers of ticket offices were kept in it", _trials, _trials_wrong, [] { size_t n = 0; for (const Station *st : Station::Iterate()) n += st->passenger_misses.size(); return n; }());
 		if (windows != 0) TestDepotWindows(rnd, nullptr, {}, owner);
 		if (rough != 0) TestRoughly(rnd, nullptr, owner, orders, last);
+		if (const char *name = std::getenv("PX_DEPOTS_SAVE"); name != nullptr) {
+			SaveOrLoad(name, SaveLoadOperation::Save, DetailedFileType::GameFile, Subdirectory::Save, false);
+			Debug(misc, 0, "DEPOTS the world is saved as {}", name);
+		}
 		_exit_game = true;
 	}
 }
+''')
+sub("src/cachecheck.cpp", '''		cargo.Add(v->index.base());
+		cargo.Add(v->cargo.TotalCount());
+''', '''		if (v->type == VehicleType::Road) { // PXTRAINS
+			const RoadVehPathCache *path = RoadVehicle::From(v)->cached_path.get();
+			const uint steps = path == nullptr ? 0 : path->size();
+			vehicles.Add(steps);
+			if (steps != 0) vehicles.Add(path->layout_ctr);
+			for (uint i = 0; i < steps; i++) {
+				const uint at = (path->start + i) & RV_PATH_CACHE_SEGMENT_MASK;
+				vehicles.Add(path->tile[at]);
+				vehicles.Add(path->td[at]);
+				vehicles.AddSigned(path->level[at]);
+			}
+		}
+		cargo.Add(v->index.base());
+		cargo.Add(v->cargo.TotalCount());
+''')
+sub("src/cachecheck.cpp", '''	DerivedStateDigest digest;
+	digest.triggers = triggers.Finish();
+''', '''	for (const auto &[owner, claim] : _underground_reservations.Claims()) { // PXTRAINS
+		vehicles.Add(owner.base());
+		vehicles.Add(claim.end - claim.first);
+		vehicles.Add(claim.suffix_discarded);
+		vehicles.Add(claim.joined_exit);
+		for (size_t i = claim.first; i < claim.route.size(); i++) {
+			vehicles.Add(claim.route[i].tile);
+			vehicles.Add(claim.route[i].direction);
+			vehicles.AddSigned(claim.route[i].entry_level);
+			vehicles.AddSigned(claim.route[i].exit_level);
+		}
+	}
+	DerivedStateDigest digest;
+	digest.triggers = triggers.Finish();
+''')
+sub("src/cachecheck.cpp", '''#include "tunnelbridge.h"
+#include "vehicle_base.h"
+''', '''#include "tunnelbridge.h"
+#include "underground_reservation.h" // PXTRAINS
+#include "vehicle_base.h"
 ''')
 sub("src/openttd.cpp", '''	/* What is played back has these pauses in it. */
 ''', '''	{ // PXTRAINS
