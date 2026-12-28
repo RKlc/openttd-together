@@ -3859,9 +3859,12 @@ static void GetChainUnitRun(Train *v, Train *&first, Train *&last)
 	last = v->GetUnitChainLast();
 
 	/* Parts that name no base (an old save, or a freshly split block) belong to
-	 * the vehicle in front of them, as in the original game. */
+	 * the vehicle in front of them, as in the original game. Behind a unit that
+	 * stores its base last, or behind half of a dual-headed locomotive, they are
+	 * a run of their own: taking only that base along would tear its unit. */
 	auto nameless = [](const Train *t) { return t != nullptr && t->IsArticulatedPart() && !t->HasUnitMain(); };
-	while (nameless(first) && first->Previous() != nullptr && (nameless(first->Previous()) || !first->Previous()->IsArticulatedPart())) {
+	auto single = [](const Train *t) { return !t->IsArticulatedPart() && !t->IsMultiheaded() && t->GetUnitChainFront() == t; };
+	while (nameless(first) && first->Previous() != nullptr && (nameless(first->Previous()) || single(first->Previous()))) {
 		first = Train::From(first->Previous());
 	}
 	if (v->IsMultiheaded()) return;
@@ -3997,9 +4000,13 @@ static void InsertInConsist(Train *dst, Train *chain)
  *                          coupling: the absorbed consist's wagons belong
  *                          outside the block and pulling them in corrupts a
  *                          consist that is not safely stopped in a depot.
+ * @param other_head The head of the other train that is being arranged. The half that is
+ *                   missing here may lead that one; then the vehicle behind it does.
  */
-static void NormaliseDualHeads(Train *t, bool pull_in_free_cars)
+static void NormaliseDualHeads(Train *t, bool pull_in_free_cars, Train **other_head)
 {
+	/* An articulated engine that was turned round begins with its parts, and nothing goes in between them. */
+	auto starts_engine = [](const Train *v) { return v->IsEngine() || (v->IsArticulatedPart() && Train::From(v->GetUnitMain())->IsEngine()); };
 	for (; t != nullptr; t = t->GetNextVehicle()) {
 		if (!t->IsMultiheaded() || !t->IsEngine()) continue;
 		Train *other = t->other_multiheaded_part;
@@ -4032,13 +4039,15 @@ static void NormaliseDualHeads(Train *t, bool pull_in_free_cars)
 		 * the next locomotive and separates two dual-headed engines sharing a
 		 * consist. Only our own rear half may be crossed. */
 		Train *u;
-		for (u = t; u->Next() != nullptr && !u->Next()->IsEngine() &&
+		for (u = t; u->Next() != nullptr && !starts_engine(u->Next()) &&
 				(pull_in_free_cars
 					? (u->Next() == t->other_multiheaded_part || !u->Next()->IsMultiheaded())
 					: u->Next() != t->other_multiheaded_part);
 				u = u->Next()) {}
 
 		if (u == t->other_multiheaded_part) continue;
+
+		if (*other_head == t->other_multiheaded_part) *other_head = t->other_multiheaded_part->Next();
 
 		/* Remove the part from the 'wrong' train */
 		RemoveFromConsist(t->other_multiheaded_part);
@@ -4298,8 +4307,8 @@ static void ArrangeTrains(Train **dst_head, Train *dst, Train **src_head, Train 
 
 	/* Now normalise the dual heads, that is move the dual heads around in such
 	 * a way that the head and rear of a dual head are in the same train */
-	NormaliseDualHeads(*src_head, pull_in_free_cars);
-	NormaliseDualHeads(*dst_head, pull_in_free_cars);
+	NormaliseDualHeads(*src_head, pull_in_free_cars, dst_head);
+	NormaliseDualHeads(*dst_head, pull_in_free_cars, src_head);
 }
 
 /**
@@ -4853,6 +4862,18 @@ CommandCost CmdMoveRailVehicle(DoCommandFlags flags, VehicleID src_veh, VehicleI
 	if (dst_head != nullptr) dst_head = dst_head->First();
 	if (src_head != nullptr && dst_head != nullptr && src_head == dst_head) dst_head = nullptr;
 
+	/* Every vehicle has to stand in one of these two trains now. A row that neither of the heads
+	 * leads would never be normalised: its vehicles would go on naming a train that they have left. */
+	size_t arranged = 0;
+	for (const Train *head : {src_head, dst_head}) {
+		for (const Train *t = head; t != nullptr; t = t->Next()) arranged++;
+	}
+	if (arranged != original_src.size() + (original_dst_head != nullptr ? original_dst.size() : 0)) {
+		RestoreTrainBackup(original_src);
+		RestoreTrainBackup(original_dst);
+		return CommandCost(STR_ERROR_REAR_ENGINE_FOLLOW_FRONT);
+	}
+
 	if (!flags.Test(DoCommandFlag::AutoReplace)) {
 		/* If the autoreplace flag is set we do not need to test for the validity
 		 * because we are going to revert the train to its original state. As we
@@ -5034,6 +5055,10 @@ CommandCost CmdSellRailWagon(DoCommandFlags flags, Vehicle *t, bool sell_chain, 
 		 * with that engine; selecting the front half always sells both halves. */
 		if (selected.count(part) != 0) selected.insert(other);
 		else selected.erase(other);
+	}
+	/* A vehicle is sold with all its parts or not at all: a part that stays would go on naming a base that is gone. */
+	for (Train *part : original) {
+		if (selected.count(part) != selected.count(Train::From(part->GetUnitMain()))) return CMD_ERROR;
 	}
 	TrainList sold, remaining;
 	CommandCost cost(ExpensesType::NewVehicles);
