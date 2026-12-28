@@ -4406,11 +4406,11 @@ void MoveTrainIdentity(Train *old_primary, Train *new_primary)
 		new_primary->vehicle_flags.Set(VehicleFlag::HaveSlot);
 		old_primary->vehicle_flags.Reset(VehicleFlag::HaveSlot);
 	}
+	OrderBackup::ClearVehicle(old_primary); // While it still shares its orders with the new one.
 	DeleteVehicleOrders(old_primary);
 	old_primary->execute_schedule_stack.clear();
 	old_primary->dispatch_records.clear();
 	old_primary->vehicle_flags.Reset(VehicleFlag::ReplacementPending);
-	OrderBackup::ClearVehicle(old_primary);
 	SetTrainGroupID(new_primary, group);
 }
 
@@ -4928,6 +4928,7 @@ CommandCost CmdMoveRailVehicle(DoCommandFlags flags, VehicleID src_veh, VehicleI
 			if (src_primary != nullptr && src_primary->IsPrimaryVehicle() && src_primary->owner == original_src_primary->owner) {
 				MoveTrainIdentity(original_src_primary, src_primary);
 			} else {
+				OrderBackup::ClearVehicle(original_src_primary); // While it still shares its orders.
 				DeleteVehicleOrders(original_src_primary);
 				original_src_primary->ReleaseUnitNumber();
 				original_src_primary->dispatch_records.clear();
@@ -4935,7 +4936,6 @@ CommandCost CmdMoveRailVehicle(DoCommandFlags flags, VehicleID src_veh, VehicleI
 				if (original_src_primary->vehicle_flags.Test(VehicleFlag::HaveSlot)) TraceRestrictRemoveVehicleFromAllSlots(original_src_primary->index);
 				original_src_primary->vehicle_flags.Reset(VehicleFlag::HaveSlot);
 				original_src_primary->vehicle_flags.Reset(VehicleFlag::ReplacementPending);
-				OrderBackup::ClearVehicle(original_src_primary);
 			}
 			if (!_settings_game.vehicle.non_leading_engines_keep_name) original_src_primary->name.clear();
 			SetWindowDirty(WindowClass::Company, _current_company);
@@ -11852,6 +11852,7 @@ static void Couple(Train *v, Train *u, const Train *contact = nullptr)
 		DebugBuriedTrain(v, 1, "buried-couple: coupled to end={} target_unit={} target_company={} target_veh={}",
 				contact != nullptr ? contact->index : u->index, u->unitnumber, u->owner, u->index);
 	}
+	OrderBackup::ClearVehicle(u);
 	DeleteVehicleOrders(u);
 	/* Coupling frees the absorbed consist's order list and its schedule may be replaced. */
 	PassengerServices::ClearTickTimetable(false);
@@ -18123,6 +18124,7 @@ static CommandCost CmdTemplateReplaceVehicle(DoCommandFlags flags, Train *incomi
 	} else SetTrainGroupID(new_primary, new_primary->group_id);
 	for (Train *primary : counted_primaries) {
 		if (primary == new_primary) continue;
+		OrderBackup::ClearVehicle(primary);
 		DeleteVehicleOrders(primary); primary->ReleaseUnitNumber(); primary->name.clear();
 		primary->execute_schedule_stack.clear(); primary->dispatch_records.clear();
 		primary->profit_this_year = primary->profit_last_year = primary->profit_lifetime = 0;

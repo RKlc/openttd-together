@@ -18,6 +18,7 @@
 #include "../company_func.h"
 #include "../engine_base.h"
 #include "../group.h"
+#include "../order_backup.h"
 #include "../core/random_func.hpp"
 #include "../rail_map.h"
 #include "../core/backup_type.hpp"
@@ -58,7 +59,9 @@ protected:
 
 	~DepotRowFixture()
 	{
+		_order_backup_pool.CleanPool();
 		_vehicle_pool.CleanPool();
+		_orderlist_pool.CleanPool();
 		ResetVehicleHash();
 		_engine_pool.CleanPool();
 		_group_pool.CleanPool();
@@ -328,6 +331,39 @@ TEST_CASE_METHOD(DepotRowFixture, "Depot - half of a dual-headed engine does not
 	REQUIRE(CmdMoveRailVehicle(DoCommandFlag::Execute, other[2]->index, v[1]->index, MoveRailVehicleFlags::None).Succeeded());
 	CHECK(WhatIsTorn() == "");
 	CHECK(TextOf(v[0]) == "DdV");
+}
+
+TEST_CASE_METHOD(DepotRowFixture, "Depot - the orders kept from a sold train never go to a vehicle that leads no train")
+{
+	/* A sold train shares its orders with a partner, and perhaps with one more. Then the partner's engine leaves the lead, and an engine is bought. */
+	const bool one_more = GENERATE(false, true);
+	const bool merged = GENERATE(false, true); // Whether all of the partner goes into another train, or its other engine leads on.
+	CAPTURE(one_more, merged);
+	std::vector<Train *> sold = MakeRow("Ew"), partner = MakeRow(merged ? "Ew" : "EwE"), another = MakeRow("wE"), last = MakeRow("E");
+	GroupStatistics::UpdateAfterLoad();
+	REQUIRE(another[1]->Primary() == another[1]);
+	std::vector<Order> orders(2);
+	for (Order &order : orders) order.MakeDummy();
+	sold[0]->orders = OrderList::Create(std::move(orders), sold[0]);
+	sold[0]->primary_order = sold[0]->orders->index;
+	for (Train *v : {partner[0], last[0]}) {
+		if (v == last[0] && !one_more) continue;
+		v->orders = sold[0]->orders;
+		v->primary_order = v->orders->index;
+		v->AddToShared(sold[0]);
+	}
+	REQUIRE(CmdSellVehicle(DoCommandFlag::Execute, depot, sold[0]->index, SellVehicleFlags::SellChain | SellVehicleFlags::BackupOrder, ClientID::Server).Succeeded());
+	REQUIRE(OrderBackup::GetNumItems() == 1);
+	REQUIRE(CmdMoveRailVehicle(DoCommandFlag::Execute, partner[0]->index, another[1]->index, merged ? MoveRailVehicleFlags::MoveChain : MoveRailVehicleFlags::None).Succeeded());
+
+	Train *bought = MakeRow("E")[0];
+	OrderBackup::Restore(bought, ClientID::Server);
+	for (const Train *v : {another[0], another[1], partner[0]}) CHECK(v->orders == nullptr);
+	if (!merged) CHECK(partner[2]->orders != nullptr);
+	if (merged && !one_more) CHECK(bought->orders == nullptr);
+	if (!merged) CHECK(bought->orders == partner[2]->orders);
+	if (one_more) CHECK(bought->orders == last[0]->orders);
+	CHECK(OrderBackup::GetNumItems() == 0);
 }
 
 TEST_CASE_METHOD(DepotRowFixture, "Depot - whatever is dragged or sold, every train stays in one piece")
