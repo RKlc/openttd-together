@@ -405,9 +405,7 @@ bool HandleRemovedWayBelowGround(Vehicle &v, Owner owner)
 		Train::From(&v)->Primary()->lookahead.reset();
 
 		if (i >= claim.end) {
-			/* Merely planned: the train plans anew when it comes to the end of what it has booked. */
-			_underground_reservations.DiscardUnreservedSuffix(leader, claim.end);
-			if (IsBuriedPortalExit(claim.route.back())) _underground_reservations.ClearSuffixDiscarded(leader);
+			_underground_reservations.DropPlan(leader);
 			return false;
 		}
 		/* Physical occupants were handled by VehiclePositionIsAllowed. Ahead of the train,

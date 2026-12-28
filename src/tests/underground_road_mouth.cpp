@@ -526,7 +526,7 @@ TEST_CASE_METHOD(BuriedStopFixture, "A bus crosses a stop below the ground that 
 TEST_CASE_METHOD(BuriedStopFixture, "No stop is built below the ground under a road vehicle", "[underground][road-stop]")
 {
 	/* A road, a bend and a crossing; the stop can need a piece of road more than there is. */
-	const RoadBits bits = GENERATE(ROAD_X, ROAD_SW | ROAD_SE, ROAD_ALL, ROAD_NE);
+	const RoadBits bits = GENERATE(as<RoadBits>{}, ROAD_X, ROAD_SW | ROAD_SE, ROAD_ALL, ROAD_NE);
 	const uint8_t kind = GENERATE(1, 2);
 	const TileIndex tile = TileXY(20, 20), next = TileXY(21, 20);
 	CAPTURE(bits.base(), kind);

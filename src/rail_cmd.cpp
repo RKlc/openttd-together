@@ -1806,6 +1806,7 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 				RecordBlueprintUndoRailTrack(t, added_track, rt);
 			}
 		}
+		if (remove) _underground_reservations.DropPlansOverMissingRail();
 		NotifyBuriedTrackLayoutChange();
 		InvalidateAutoYieldAreas();
 		MarkAllViewportMapLandscapesDirty();

@@ -3877,6 +3877,11 @@ bool ReplanBlockedUndergroundSignal(const Train *train)
 	const auto &claim = _underground_reservations.Claims().at(train->index);
 	if (claim.end >= claim.route.size()) return false;
 	const auto pending = std::span(claim.route).subspan(claim.end);
+	/* Track that has gone does not come back by waiting for it. */
+	if (std::ranges::any_of(pending, IsBuriedRailMissing)) {
+		_underground_reservations.DropPlan(train->index);
+		return false;
+	}
 	const bool can_detour = train->cur_speed == 0 && (HasBuriedStationDestination(train) || train->current_order.IsType(OT_GOTO_DEPOT));
 	const bool opposing = can_detour && HasOpposingBuriedReservation(train, pending);
 	const bool wrong_way = can_detour && std::ranges::any_of(pending, IsWrongWayBuriedSignal);
@@ -6522,6 +6527,13 @@ bool IsBuriedPortalExit(const UndergroundRouteStep &step)
 {
 	return IsBuriedPortal(step) &&
 			GetInclinedSlopeDirection(GetTileSlope(step.tile)) == ReverseDiagDir(TrackdirToExitdir(step.direction));
+}
+
+bool IsBuriedRailMissing(const UndergroundRouteStep &step)
+{
+	if (IsBuriedPortal(step)) return false;
+	const auto rail = FindBuriedTile(std::min(step.entry_level, step.exit_level), step.tile);
+	return rail == _buried_tracks.end() || !(rail->second.bits & TrackToTrackBits(TrackdirToTrack(step.direction)));
 }
 
 std::optional<UndergroundRouteStep> GetBuriedRailPortal(TileIndex tile)

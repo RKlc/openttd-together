@@ -285,20 +285,23 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - the track of a depot 
 
 TEST_CASE_METHOD(VehiclesBelowFixture, "A train that is put together in the window for templates does not drive, whoever leads it", "[vehicles-below]")
 {
-	const std::string_view row = GENERATE("Ew", "wE", "ww");
-	CAPTURE(row);
-	const std::vector<Train *> v = MakeTrain(row, TileIndex{}, 0, true);
+	struct Case { std::string_view row; size_t leader; };
+	const Case c = GENERATE(Case{"Ew", 0}, Case{"wE", 1}, Case{"wE", 0}, Case{"ww", 0}, Case{"ww", 1});
+	CAPTURE(c.row, c.leader);
+	const std::vector<Train *> v = MakeTrain(c.row, TileIndex{}, 0, true);
 	for (Train *u : v) {
 		u->SetVirtual();
 		u->track = TRACK_BIT_DEPOT;
 		u->vehstatus = u->IsEngine() ? VehStates{VehState::Hidden, VehState::Stopped} : VehStates{VehState::Hidden};
 	}
-	/* A row of wagons can be led by a wagon, when it was copied from one that still has the number of its train. */
-	v[0]->SetFrontWagon();
-	BindTrainPrimary(v[0], row == "ww" ? v[1] : nullptr);
-	REQUIRE(v[0]->Primary()->IsPrimaryVehicle());
-	CHECK(v[0]->Primary()->vehstatus.Test(VehState::Stopped));
-	v[0]->Primary()->vehstatus.Reset(VehState::Stopped);
+	/* A wagon leads when the train was copied from one that has kept the number and the orders of an engine that was sold. */
+	if (!v[c.leader]->IsEngine()) v[c.leader]->SetFrontWagon();
+	BindTrainPrimary(v[0], v[c.leader]);
+	Train *leader = v[0]->Primary();
+	REQUIRE(leader == v[c.leader]);
+	REQUIRE(leader->IsPrimaryVehicle());
+	CHECK(leader->vehstatus.Test(VehState::Stopped));
+	leader->vehstatus.Reset(VehState::Stopped);
 	for (uint i = 0; i < 20; i++) for (Train *u : v) REQUIRE(u->Tick());
 	for (const Train *u : v) CHECK(u->tile == TileIndex{});
 }

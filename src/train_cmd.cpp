@@ -14170,16 +14170,10 @@ std::optional<UndergroundReservations::BlockPlan> UndergroundReservations::PlanB
 		this->DebugBlockRejection(owner, reason, route[index], index);
 		return std::nullopt;
 	};
-	/* Only what is booked is safe from its owner. What was merely planned can have been taken away meanwhile. */
-	const auto is_missing = [](const UndergroundRouteStep &piece) {
-		if (IsBuriedPortal(piece)) return false;
-		const auto rail = FindBuriedTile(std::min(piece.entry_level, piece.exit_level), piece.tile);
-		return rail == _buried_tracks.end() || !(rail->second.bits & TrackToTrackBits(TrackdirToTrack(piece.direction)));
-	};
 	size_t end = NextSignal(route, from);
 	if (!this->FreeForBlock(owner, route, from, end)) return std::nullopt;
 	for (size_t i = from; i < end; ++i) {
-		if (is_missing(route[i])) return reject("missing-track", i);
+		if (IsBuriedRailMissing(route[i])) return reject("missing-track", i);
 	}
 	while (end < route.size()) {
 		const auto &step = route[end];
@@ -14218,7 +14212,7 @@ std::optional<UndergroundReservations::BlockPlan> UndergroundReservations::PlanB
 				if (IsBuriedPortalExit(piece) && i + 1 < route.size() && !IsChainedBuriedPortalExit(route, i)) return reject("unprotected-outlet", i);
 				continue;
 			}
-			if (is_missing(piece)) return reject("missing-track", i);
+			if (IsBuriedRailMissing(piece)) return reject("missing-track", i);
 		}
 		if (!ReserveBuriedSignalProgram(owner, step)) return reject("signal-program", end);
 		end = next;
