@@ -99,6 +99,10 @@ TEST_CASE("Purchase window - the short facts of a text")
 
 	/* A value stands alone in a line of its own. */
 	CHECK(GetShortFacts(Encode("{PUSH}Manufacturer: {GOLD}Siemens{}Pars Nova{POP}")) == Encode("{BLACK}Manufacturer: {GOLD}Siemens{}{GOLD}Pars Nova"));
+
+	/* Who looks for a word finds what is told, not the words before it. */
+	CHECK(GetValuesOfFacts(GetShortFacts(Encode("{PUSH}Purpose: {GOLD}Express trains{BLACK}{}Units built: {GOLD}82 units{DKGREEN}{}The first Class 362 locomotive was created in 1990.{POP}"))) == "Express trains\n82 units");
+	CHECK(GetValuesOfFacts("").empty());
 }
 
 TEST_CASE("Purchase window - empty lines at the end of a text")

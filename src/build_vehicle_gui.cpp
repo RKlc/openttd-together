@@ -999,6 +999,22 @@ static std::optional<std::string> GetNewGRFAdditionalText(EngineID engine)
 }
 
 /**
+ * Does a vehicle have the words that the player has typed? They are looked for in its name, and in what the window tells of the texts of its graphics set.
+ * @param filter The words.
+ * @param e The vehicle.
+ * @return Whether they are there.
+ */
+static bool IsVehicleFound(StringFilter &filter, const Engine *e)
+{
+	filter.ResetState();
+	filter.AddLine(GetString(STR_ENGINE_NAME, PackEngineNameDParam(e->index, EngineNameContext::PurchaseList)));
+	const PurchaseView view = static_cast<PurchaseView>(_settings_client.gui.purchase_view);
+	if (view == PurchaseView::Basic) return filter.GetState();
+	if (auto text = GetNewGRFAdditionalText(e->index); text) filter.AddLine(view == PurchaseView::Normal ? GetValuesOfFacts(GetShortFacts(*text)) : *text);
+	return filter.GetState();
+}
+
+/**
  * Display additional text from NewGRF in the purchase information window
  * @param left   Left border of text bounding box
  * @param right  Right border of text bounding box
@@ -1996,15 +2012,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		/* Do not filter if the filter text box is empty */
 		if (this->string_filter.IsEmpty()) return true;
 
-		/* Filter engine name */
-		this->string_filter.ResetState();
-		this->string_filter.AddLine(GetString(STR_ENGINE_NAME, PackEngineNameDParam(e->index, EngineNameContext::PurchaseList)));
-
-		/* Filter NewGRF extra text */
-		auto text = GetNewGRFAdditionalText(e->index);
-		if (text) this->string_filter.AddLine(*text);
-
-		return this->string_filter.GetState();
+		return IsVehicleFound(this->string_filter, e);
 	}
 
 	/* Figure out what train EngineIDs to put in the list */
@@ -2964,15 +2972,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		/* Do not filter if the filter text box is empty */
 		if (state.string_filter.IsEmpty()) return true;
 
-		/* Filter engine name */
-		state.string_filter.ResetState();
-		state.string_filter.AddLine(GetString(STR_ENGINE_NAME, PackEngineNameDParam(e->index, EngineNameContext::PurchaseList)));
-
-		/* Filter NewGRF extra text */
-		auto text = GetNewGRFAdditionalText(e->index);
-		if (text) state.string_filter.AddLine(*text);
-
-		return state.string_filter.GetState();
+		return IsVehicleFound(state.string_filter, e);
 	}
 
 	/* Figure out what train EngineIDs to put in the list */

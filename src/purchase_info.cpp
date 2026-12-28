@@ -201,6 +201,27 @@ std::string GetShortFacts(std::string_view text)
 }
 
 /**
+ * Leave out the words before the short facts. They are the same for every vehicle, so nobody finds one by them.
+ * @param facts What #GetShortFacts has made.
+ * @return Only what is told, a line for each fact.
+ */
+std::string GetValuesOfFacts(std::string_view facts)
+{
+	std::string result;
+	char32_t colour = SCC_BLACK;
+	StringConsumer consumer{facts};
+	while (consumer.AnyBytesLeft()) {
+		const char32_t c = consumer.ReadUtf8();
+		if (IsInsideMM(c, SCC_BLUE, SCC_COLOUR)) {
+			colour = c;
+		} else if (c == '\n' || colour == SCC_GOLD) {
+			AppendUtf8(result, c);
+		}
+	}
+	return result;
+}
+
+/**
  * Take away the empty lines at the end of a text of a graphics set, which would leave an empty place in the window.
  * @param text The text, with its colours.
  * @return The text up to its last letter.

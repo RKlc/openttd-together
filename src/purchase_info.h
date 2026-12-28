@@ -56,6 +56,7 @@ StringID GetEngineDriveName(EngineDrive drive);
 SmallMark GetEngineDriveMark(EngineDrive drive);
 
 std::string GetShortFacts(std::string_view text);
+std::string GetValuesOfFacts(std::string_view facts);
 std::string_view TrimEmptyLines(std::string_view text);
 
 #endif /* PURCHASE_INFO_H */

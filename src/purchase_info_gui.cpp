@@ -61,8 +61,8 @@ void PurchaseInfoWindow::ShowViewMenu(WidgetID widget)
 void PurchaseInfoWindow::ChooseView(int view)
 {
 	_settings_client.gui.purchase_view = static_cast<uint8_t>(view);
-	SetWindowClassesDirty(WindowClass::BuildVehicle);
-	SetWindowClassesDirty(WindowClass::BuildVirtualTrain);
+	InvalidateWindowClassesData(WindowClass::BuildVehicle); // The words that are typed there are looked for in what is told.
+	InvalidateWindowClassesData(WindowClass::BuildVirtualTrain);
 	SetWindowClassesDirty(WindowClass::ReplaceVehicle);
 	SetWindowDirty(WindowClass::GameOptions, GameOptionsWindowNumber::GameOptions);
 }
