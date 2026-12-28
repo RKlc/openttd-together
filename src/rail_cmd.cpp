@@ -3396,9 +3396,9 @@ static std::optional<CommandCost> ConvertSelectedLayeredRail(DoCommandFlags flag
 	if (auto ret = CheckBuriedRailConversionOccupancy(tile, physical_floor, bits, from_type, to_type); ret.Failed()) return ret;
 	const DepotID depot = rail != nullptr && rail->IsDepot() ? DepotID{rail->depot} : DepotID::Invalid();
 	if (depot != DepotID::Invalid()) {
-		/* As on the surface: the depot keeps its kind of track while something stands in it that could not use the new one. */
+		/* As on the surface: from rails to wires and back everything may stay inside. For any other kind of track nothing may stand there that could not use it. */
 		const TrainList inside = TrainsInBuriedDepot(tile, physical_floor);
-		if (std::ranges::any_of(inside, [to_type](const Train *v) { return !v->compatible_railtypes.Test(to_type); })) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
+		if (!IsCompatibleRail(from_type, to_type) && std::ranges::any_of(inside, [to_type](const Train *v) { return !v->compatible_railtypes.Test(to_type); })) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
 		if (flags.Test(DoCommandFlag::Execute)) for (Train *v : inside) include(affected_trains, v);
 	}
 	if (surface) {

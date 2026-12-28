@@ -266,6 +266,21 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - the track of a depot 
 	CHECK(label() == FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_ELECTRIC)->label));
 	/* It has its power now, without having moved. */
 	if (inside) CHECK(v->gcache.cached_power == 1000);
+	/* And back again, as on the surface, where it loses its power. */
+	CHECK(convert(RAILTYPE_RAIL).Succeeded());
+	if (inside) CHECK(v->gcache.cached_power == 0);
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - the track of a depot becomes electric while wagons without an engine stand in it", "[underground][vehicles-below]")
+{
+	const TileIndex tile = TileXY(20, 20);
+	TrainDepotBelow(tile);
+	Train *v = MakeTrain("ww", tile, LEVEL, true)[0];
+	REQUIRE(v->IsFreeWagon());
+	v->ConsistChanged(CCF_ARRANGE);
+	CHECK(CmdConvertBuriedRail(DoCommandFlag::Execute, tile, tile, RAILTYPE_ELECTRIC, LEVEL, INVALID_TRACK, false).Succeeded());
+	CHECK(_buried_tracks.at({LEVEL, tile}).label == FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_ELECTRIC)->label));
+	CHECK(CmdConvertBuriedRail(DoCommandFlag::Execute, tile, tile, RAILTYPE_MONO, LEVEL, INVALID_TRACK, false).GetErrorMessage() == STR_ERROR_TRAIN_IN_THE_WAY);
 }
 
 TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - orders that lead to a depot there are copied and shared", "[underground][vehicles-below]")
