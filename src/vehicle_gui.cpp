@@ -2205,8 +2205,9 @@ static bool VehicleMaxSpeedLoadedSorter(const Vehicle * const &a, const Vehicle 
 /** Sort vehicles by timetable type */
 static bool VehicleTimetableTypeSorter(const Vehicle * const &a, const Vehicle * const &b)
 {
-	int r = GetVehicleTimetableTypeSortKey(a) - GetVehicleTimetableTypeSortKey(b);
-	return (r != 0) ? r < 0 : VehicleNumberSorter(a, b);
+	/* The keys use the highest bits too, so their difference says nothing about their order. */
+	const uint32_t key_a = GetVehicleTimetableTypeSortKey(a), key_b = GetVehicleTimetableTypeSortKey(b);
+	return (key_a != key_b) ? key_a < key_b : VehicleNumberSorter(a, b);
 }
 
 void InitializeGUI()
