@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "company_func.h"
 #include "train.h"
+#include "roadveh.h"
 #include "command_func.h"
 #include "engine_func.h"
 #include "vehicle_func.h"
@@ -199,6 +200,7 @@ static void TransferCargo(Vehicle *old_veh, Vehicle *new_head, bool part_of_chai
 
 	/* Update train weight etc., the old vehicle will be sold anyway */
 	if (part_of_chain && new_head->type == VehicleType::Train) Train::From(new_head)->First()->ConsistChanged(CCF_LOADUNLOAD);
+	if (part_of_chain && new_head->type == VehicleType::Road) RoadVehicle::From(new_head)->First()->CargoChanged();
 }
 
 /**
