@@ -1,0 +1,22 @@
+# A copy with a station over the open lake: all of it is red and it has no price. Nothing is built there, the water would take it away again within seconds.
+start --save meadow.sav
+include rail.inc
+press "Autorail"
+drag 30 44 39 44
+press "Build railway station"
+press "Select railway station orientation" 2nd
+drag 26 44 29 44
+close "Concrete"
+expect no error
+expect stations 1
+press "Show blueprint toolbar"
+press "Select an area of your own infrastructure"
+drag 26 44 39 44
+press "Paste the contents"
+point 58 42
+expect label "14 of 14 pieces do not fit here" within 3
+look all-in-the-lake
+click 58 42
+wait 2
+expect stations 1
+look nothing-built

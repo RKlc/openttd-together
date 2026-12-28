@@ -1,0 +1,39 @@
+# The bar for building below the ground stays where it is, whatever opens later, and nothing covers it. Its buttons change the view and leave the tool in the hand.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway tunnel"
+click 7 30
+click 16 30
+expect no error
+note "Underground construction"
+expect uncovered "Underground construction"
+press "Build railway station"
+expect uncovered "Underground construction"
+press "Show blueprint toolbar"
+expect uncovered "Underground construction"
+press "Show the undo toolbar"
+expect uncovered "Underground construction"
+press "Build airports"
+expect uncovered "Underground construction"
+press "Landscaping"
+expect uncovered "Underground construction"
+expect unmoved "Underground construction"
+look all-bars
+press "Build road"
+choose "2. class road - city (55"
+expect uncovered "Underground construction"
+expect unmoved "Underground construction"
+look road-bar
+close "2. class road"
+expect no error
+# The tool stays in the hand: laid below, laid above, without pressing it again
+include rail.inc
+press "Autorail"
+press "Click ground or a portal"
+click 7 30
+press "Autorail"
+drag 8 30 15 30
+press "Surface"
+drag 3 30 6 30
+expect no error
+look laid

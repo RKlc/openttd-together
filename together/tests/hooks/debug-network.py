@@ -303,7 +303,8 @@ void TestSendAnyCommand()
 				const BuriedTrack &r = std::next(_buried_tracks.begin(), rnd(static_cast<uint>(_buried_tracks.size())))->second;
 				const Axis along_track = (r.bits & static_cast<uint8_t>(TRACK_BIT_Y)) != 0 ? Axis::Y : Axis::X;
 				const TileIndex last = along(r.tile, along_track, rnd(4));
-				if (rnd(4) == 0) sent = Command<Commands::RemoveBuriedFacility>::Post(r.tile, r.level, false, last, rnd(2) == 0, INVALID_TRACK);
+				if (rnd(5) == 0) sent = Command<Commands::BuriedFacility>::Post(r.tile, r.tile, r.level, along_track, STAT_CLASS_DFLT, 0, rt, StationID::Invalid(), false, static_cast<Track>(to_underlying(TRACK_UPPER) + rnd(4))); // One half of the square.
+				else if (rnd(4) == 0) sent = Command<Commands::RemoveBuriedFacility>::Post(r.tile, r.level, false, last, rnd(2) == 0, INVALID_TRACK);
 				else sent = Command<Commands::BuriedFacility>::Post(r.tile, last, r.level, along_track, STAT_CLASS_DFLT, 0, rt, StationID::Invalid(), false, INVALID_TRACK);
 				break;
 			}
@@ -332,6 +333,55 @@ PLAY_ALL = PLAY_ALL.replace("PX_PLAY_LAST", "59" if hide else "58").replace("			
 				break;
 			}
 ''' if hide else "")
+# Railways below the ground can be copied, and one drag of the bulldozer takes a whole tunnel: younger still.
+if "HasRailTunnels" in open(root + "/src/blueprint.h", encoding="utf-8").read():
+	assert PLAY_ALL.count("uint what = rnd(59);") == 1
+	PLAY_ALL = PLAY_ALL.replace("uint what = rnd(59);", """uint what = rnd(65);
+	const auto own_rail_mouth = [&]() { std::vector<TileIndex> mouths; for (const auto &[tile, type] : _unfinished_portals) if (IsTileOwner(tile, c->index)) mouths.push_back(tile); return mouths.empty() ? INVALID_TILE : mouths[rnd(static_cast<uint>(mouths.size()))]; };""")
+	end = "				if (!many.engines.empty()) sent = DoCommandP<Commands::SetVehiclesVisibility>(many, static_cast<StringID>(0));\n				break;\n			}\n"
+	assert PLAY_ALL.count(end) == 1
+	PLAY_ALL = PLAY_ALL.replace(end, end + """			case 59: case 60: { // A signal or a depot on a track below the ground.
+				if (_buried_tracks.empty()) break;
+				const BuriedTrack &r = std::next(_buried_tracks.begin(), rnd(static_cast<uint>(_buried_tracks.size())))->second;
+				if (r.bits == 0) break;
+				if (what == 59) sent = Command<Commands::BuriedSignal>::Post(r.tile, r.tile, static_cast<int16_t>(r.level + (r.uphill != DiagDirection::Invalid ? rnd(2) : 0)), static_cast<uint8_t>(FindFirstBit(r.bits)), to_underlying(rnd(2) == 0 ? SignalType::Path : SignalType::PathOneWay), static_cast<uint8_t>(rnd(2)), 1, rnd(5) == 0, 0, false, SignalDragFlags{});
+				else sent = Command<Commands::BuildBuriedRailDepot>::Post(near(r.tile, 1), r.level, rt, dir, static_cast<DepotDesign>(rnd(4)));
+				break;
+			}
+			case 61: case 62: { // Copy a railway tunnel, from the surface or from below, with what stands around it.
+				static TileIndex last_place = INVALID_TILE;
+				static BlueprintPasteData last_paste;
+				if (last_place != INVALID_TILE && rnd(5) == 0) { // The same once more: most of it stands there already.
+					sent = Command<Commands::PasteBlueprint>::Post(last_place, last_paste);
+					break;
+				}
+				const TileIndex m = own_rail_mouth();
+				if (m == INVALID_TILE) break;
+				Blueprint copied;
+				const bool below = rnd(3) == 0;
+				{
+					AutoRestoreBackup<bool> view(_underground_rail_view, below);
+					AutoRestoreBackup<int> slice(_rail_slice_level, GetTileZ(m));
+					if (CopyAreaToBlueprint(TileArea(near(m, 9), near(m, 9)), copied) == 0 || !copied.HasRailTunnels()) break;
+				}
+				BlueprintPasteData paste;
+				paste.blueprint = TransformBlueprint(copied, rnd(4), rnd(3) == 0);
+				paste.terraform_mode = below ? BlueprintTerraformMode::None : static_cast<BlueprintTerraformMode>(rnd(3));
+				paste.height_offset = static_cast<int8_t>(rnd(3));
+				if (below) paste.underground_level = static_cast<int16_t>(rnd(4));
+				for (uint i = 0; i < 8 && !sent; i++) {
+					last_place = rnd(4) == 0 ? near(m, 9) : any();
+					sent = Command<Commands::PasteBlueprint>::Post(last_place, paste);
+				}
+				last_paste = paste;
+				break;
+			}
+			case 63: case 64: { // One drag of the bulldozer over a hill with a tunnel in it.
+				const TileIndex m = rnd(2) == 0 ? own_rail_mouth() : own_mouth();
+				if (m != INVALID_TILE) sent = Command<Commands::ClearArea>::Post(near(m, 9), near(m, 9), false);
+				break;
+			}
+""")
 sub("src/misc.cpp", '#include "safeguards.h"\n', "".join('#include "%s"\n' % h for h in "depot_plan.h engine_cmd.h autoreplace_base.h signs_base.h external_city.h tunnel_base.h cargopacket.h linkgraph/linkgraph.h tracerestrict.h story_base.h roadstop_base.h order_backup.h group.h subsidy_base.h league_base.h industry.h tbtr_template_vehicle.h economy_base.h company_base.h plans_base.h town.h goal_base.h order_base.h object_base.h depot_base.h station_base.h waypoint_base.h train.h roadveh.h ship.h aircraft.h effectvehicle_base.h disaster_vehicle.h debug.h".split()) + "".join('#include "%s"\n' % h for h in "rail_cmd.h road_cmd.h station_cmd.h tunnelbridge_cmd.h terraform_cmd.h landscape_cmd.h tree_cmd.h town_cmd.h vehicle_cmd.h train_cmd.h order_cmd.h timetable_cmd.h autoreplace_cmd.h group_cmd.h tbtr_template_vehicle_cmd.h water_cmd.h waypoint_cmd.h blueprint_cmd.h airport_cmd.h underground_rail.h underground_road.h underground_road_cmd.h bridge.h engine_base.h engine_func.h rail.h rail_map.h road_func.h road_map.h road.h depot_map.h station_map.h tunnelbridge_map.h newgrf_station.h newgrf_roadstop.h core/backup_type.hpp".split()).replace("%", "%") + '''#include <map>
 #include "safeguards.h"
 

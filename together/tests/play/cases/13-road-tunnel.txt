@@ -96,8 +96,8 @@ click 29 44
 press "Insert a new order"
 click 33 44
 expect bus 2 orders 2
+# *Surface* changes the view and leaves the tool in the hand
 press "Surface"
-press "Insert a new order"
 click 43 44
 expect bus 2 orders 3
 close "Orders"

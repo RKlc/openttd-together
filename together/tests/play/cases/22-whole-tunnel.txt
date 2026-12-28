@@ -6,7 +6,9 @@ click 7 30
 click 16 30
 press "Autorail"
 drag 8 30 15 30
-press "Build railway signals"
+# One that trains may pass from behind
+press "Build signal on railway"
+press "Path Signal (electric)"
 click 11 30
 press "Surface"
 press "Autorail"
@@ -38,8 +40,77 @@ expect stations 4
 look pasted
 # Below the ground the copy has its signal too
 press "Click ground or a portal"
-click 29 44
+click 29 45
 look pasted-below
 press "Surface"
 expect everybody in sync
 expect no error
+# A train drives through the pasted one
+include rail.inc
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 28 46
+close "Concrete"
+expect no error
+click 28 46
+include buy-train.inc
+press "Show train's orders" in "Train #1"
+click 25 45
+click 42 45
+expect train 1 orders 2
+close "Orders"
+press "Current train action" in "Train #1"
+expect train 1 moving within 10
+speed 5
+expect train 1 at station 4 within 90
+expect train 1 at station 3 within 90
+look driven
+# The curve of the depot leads to the tunnel, so the train is sent there from the other side
+expect train 1 at station 4 within 90
+speed 1
+press "Send train to depot" in "Train #1"
+expect no error
+speed 5
+expect train 1 in depot within 90
+speed 1
+expect everybody in sync
+# One drag of the bulldozer over the new hill: both mouths, the track in it and its signal
+include rail.inc
+press "Demolish buildings"
+drag 29 46 38 45
+wait 1
+look torn-down
+press "Click ground or a portal"
+click 30 45
+look torn-down-below
+press "Surface"
+expect everybody in sync
+expect no error
+# With a station inside the game asks first
+press "Click ground or a portal"
+click 7 30
+press "Build railway station"
+press "Select railway station orientation" 1st
+drag 12 30 13 30
+press "Surface"
+expect no error
+press "Demolish buildings"
+drag 7 31 16 30
+look asked
+expect window "Clear area"
+expect text "The tunnel below this land goes too"
+# No: everything stays, so the next drag asks again
+press "No"
+expect no window "Clear area"
+drag 7 31 16 30
+expect window "Clear area"
+press "Yes"
+expect no window "Clear area"
+wait 1
+expect no error
+look gone-with-its-station
+# Now there is nothing to ask about
+drag 7 31 16 30
+wait 1
+expect no window "Clear area"
+expect everybody in sync

@@ -24,6 +24,7 @@ def inside(r, x, y): return r[0] <= x <= r[2] and r[1] <= y <= r[3]
 def area(r): return (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
 
 LAST = {}      # by player and vehicle: the station that a case has asked for last. A train can have been at the next one already, while the case was busy with another train
+NOTED = {}      # where the windows were at "note", by player and name
 class Player:
     def __init__(self, n):
         self.n = n; self.dir = "%s/%d" % (BASE, n); self.env = dict(os.environ, DISPLAY=":%d" % (FIRST + n - 1)); self.pace = 1.0
@@ -298,6 +299,9 @@ class Player:
             r = b[0]["r"]; self.hit((r[0] + r[2]) // 2, (r[1] + r[3]) // 2)
         elif verb == "away":      # the pointer to a place without a window, so that a key reaches the game
             self.move(*self.free(), 3)
+        elif verb == "note": NOTED[self.n, " ".join(w).lower()] = self.box(" ".join(w))["r"]      # where a window is, for "expect unmoved"
+        elif verb == "point":      # the pointer onto a tile, and nothing is pressed
+            (x, y), = self.at([(float(w[0]), float(w[1]))]); self.move(x, y); time.sleep(.2)
         elif verb == "chat": self.act(["away"]); self.x("key", "Return"); time.sleep(.4); self.act(["type", *w]); self.x("key", "Return"); time.sleep(.3)
         elif verb == "look": print("    " + self.look(w[0] if w else "look"))
         elif verb == "leave": self.end(False)
@@ -347,6 +351,14 @@ class Player:
                 r = self.box(name)["r"]; got[:] = r[2] - r[0] + 1, r[3] - r[1] + 1
                 return all(q == "any" or int(q.split("-")[0]) <= n <= int(q.split("-")[-1]) for q, n in zip(w[1:], got))
             every(test, lambda: "\"%s\" is %d x %d, not %s" % (name, *got, " x ".join(w[1:])))
+        elif w[0] == "unmoved":      # since "note"
+            name = " ".join(w[1:]); every(lambda: self.box(name)["r"] == NOTED[self.n, name.lower()], lambda: "\"%s\" was at %s and is at %s" % (name, NOTED[self.n, name.lower()], self.box(name)["r"]))
+        elif w[0] == "uncovered":      # no window lies over it
+            name = " ".join(w[1:]); over = [""]
+            def test():
+                r = self.box(name)["r"]; ws = self.last["windows"]; front = ws[:next(i for i, x in enumerate(ws) if x["r"] == r)]
+                over[0] = ", ".join('"%s"' % (x["title"] or x["class"]) for x in front if x["class"] != "ToolTips" and x["r"][0] <= r[2] and r[0] <= x["r"][2] and x["r"][1] <= r[3] and r[1] <= x["r"][3]); return not over[0]
+            every(test, lambda: "over \"%s\" lies %s" % (name, over[0]))
         elif w[0] == "label":      # the small one at the pointer, which goes again after a moment
             q = " ".join(w[1:]).lower(); got = [""]
             def test():

@@ -5,6 +5,7 @@ press "Autorail"
 drag 30 44 39 44
 close "Concrete"
 expect no error
+press "Show the undo toolbar"
 press "Show blueprint toolbar"
 press "Select an area of your own infrastructure"
 drag 30 44 39 44

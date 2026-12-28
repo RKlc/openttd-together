@@ -77,6 +77,13 @@ void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition
 {
 	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString(); return; }
 ''')
+sub("src/blueprint_gui.cpp", '''static void ShowBlueprintPreview(Window *parent, const Blueprint &blueprint, TooltipCloseCondition close_cond)
+{
+''', '''extern std::string *_px_pl_tip;
+static void ShowBlueprintPreview(Window *parent, const Blueprint &blueprint, TooltipCloseCondition close_cond)
+{
+	if (_px_pl_tip != nullptr) { *_px_pl_tip = blueprint.name; return; } // The picture would take the place of the label at the mouse.
+''')
 sub("src/error_gui.cpp", '''void ShowErrorMessage(EncodedString &&summary_msg, EncodedString &&detailed_msg, WarningLevel wl, int x, int y, EncodedString &&extra_msg, CompanyID company)
 {
 ''', '''void PxPlSay(std::string_view kind, std::string text);
