@@ -91,6 +91,27 @@ TEST_CASE("Light look - there is always a line, and it grows with the interface"
 	CHECK(GetLightRadius(200) == 7);
 }
 
+TEST_CASE("Light look - the ghost looks the same from both sides and has two eyes in every size")
+{
+	for (int width = 9; width <= 60; width++) {
+		const int height = width * 10 / 9;
+		INFO(width);
+		const std::vector<uint8_t> coverage = GetGhostCoverage(width, height);
+		REQUIRE(coverage.size() == static_cast<size_t>(width) * height);
+		auto at = [&](int x, int y) { return coverage[static_cast<size_t>(y) * width + x]; };
+		for (int y = 0; y < height; y++) {
+			for (int x = 0; x < width / 2; x++) CHECK(std::abs(at(x, y) - at(width - 1 - x, y)) <= 8);
+		}
+		CHECK(at(0, 0) < 64);
+
+		/* On its way through the eyes a line meets the ghost, a hole, the ghost, a hole, and the ghost. */
+		int holes = 0;
+		const int y = height * 43 / 100;
+		for (int x = 1; x < width; x++) holes += at(x - 1, y) >= 128 && at(x, y) < 128;
+		CHECK(holes == 2);
+	}
+}
+
 TEST_CASE("Light look - mixing colours")
 {
 	const Colour a{0, 100, 255};

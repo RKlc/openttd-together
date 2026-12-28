@@ -573,6 +573,62 @@ void DrawGoldenStar(const Rect &r)
 	draw(radius * 0.80f, {255, 204, 72});
 }
 
+/**
+ * Work out the shape of a small ghost: a round head, a hem of three folds, and two eyes to look through.
+ * @param width The width in pixels.
+ * @param height The height in pixels.
+ * @return How much of each pixel it covers, from 0 to 255, row by row.
+ */
+std::vector<uint8_t> GetGhostCoverage(int width, int height)
+{
+	static constexpr int SAMPLES = 8; // In each direction of a pixel.
+	static constexpr float PI = 3.14159265f;
+
+	const float radius = width / 2.0f;
+	const float fold = height * 0.08f; // Half the height of a fold.
+
+	/* The eyes begin and end with whole pixels, so that they stay clear in the smallest size too. */
+	const int eye_width = std::max(1, RoundDivSU(width * 21, 100));
+	const int eye_height = std::max(1, RoundDivSU(height * 25, 100));
+	const int eye_top = RoundDivSU(height * 30, 100);
+	int nose = std::max(1, RoundDivSU(width * 14, 100)); // What is between the eyes.
+	if ((width - nose) % 2 != 0) nose++;
+	const int eye_left = (width - nose) / 2 - eye_width;
+
+	auto in_eye = [&](float x, float y) {
+		if (x > radius) x = width - x;
+		if (x < eye_left || x >= eye_left + eye_width || y < eye_top || y >= eye_top + eye_height) return false;
+		if (eye_width <= 2) return true;
+		return std::hypot((x - eye_left) / eye_width * 2.0f - 1.0f, (y - eye_top) / eye_height * 2.0f - 1.0f) <= 1.0f;
+	};
+	auto inside = [&](float x, float y) {
+		if (y < radius) return std::hypot(x - radius, y - radius) <= radius && !in_eye(x, y);
+		return y <= height - fold - fold * std::cos(x / width * 3.0f * 2.0f * PI) && !in_eye(x, y);
+	};
+
+	std::vector<uint8_t> coverage;
+	coverage.reserve(static_cast<size_t>(width) * height);
+	for (int y = 0; y < height; y++) {
+		for (int x = 0; x < width; x++) {
+			int covered = 0;
+			for (int i = 0; i < SAMPLES * SAMPLES; i++) covered += inside(x + (i % SAMPLES + 0.5f) / SAMPLES, y + (i / SAMPLES + 0.5f) / SAMPLES);
+			coverage.push_back(static_cast<uint8_t>(covered * 0xFF / (SAMPLES * SAMPLES)));
+		}
+	}
+	return coverage;
+}
+
+/**
+ * Draw a small ghost, the sign for what is there no longer.
+ * @param r The place. The ghost fills it.
+ * @param colour The colour.
+ */
+void DrawGhost(const Rect &r, Colour colour)
+{
+	if (r.left > r.right || r.top > r.bottom) return;
+	GfxBlendRect(r, colour, GetGhostCoverage(r.Width(), r.Height()).data());
+}
+
 /** Takes the pixels of a picture as they are in its file. */
 class PictureReader : public SpriteEncoder {
 public:

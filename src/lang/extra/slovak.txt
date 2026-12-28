@@ -2095,6 +2095,23 @@ STR_SETTINGS_MENU_ZONING                                        :Zóny
 STR_SETTINGS_MENU_MONEY_TEXT_EFFECTS                            :Zobraziť texty príjmov/nákladov
 STR_SETTINGS_MENU_SHOW_HIDDEN_SIGNS                             :Zobraziť skryté nápisy a názvy
 
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Nastavenia
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Herný skript
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Možnosti
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandbox
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Priehľadnosť
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Názvy na mape
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Mestá
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stanice
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Smerové body
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Nápisy
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Aj od konkurencie
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Aj skryté
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Obraz
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Príjmy / náklady na mape
+
 STR_MAP_MENU_PLAN_LIST                                          :Zoznam náčrtov
 STR_MAP_MENU_ORDER_LIST_MANAGER                                 :Správca zoznamov príkazov
 STR_ZONING_TOOLBAR                                              :{WHITE}Panel zón

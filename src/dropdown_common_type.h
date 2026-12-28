@@ -21,8 +21,36 @@
 #include "light_look.h"
 #include "toolbar_icons.h"
 #include "window_gui.h"
+#include "zoom_func.h"
 
 #include "table/strings.h"
+
+/**
+ * Draw the line that divides a drop down list.
+ * @param left The left end of the line.
+ * @param right The right end of the line.
+ * @param mid The height of the line.
+ * @param bg_colour The colour of the list.
+ */
+inline void DrawDropDownLine(int left, int right, int mid, Colours bg_colour)
+{
+	if (HasLightLook()) {
+		GfxBlendRect({left, mid, right, mid + GetLightHairWidth() - 1}, GetLightShades(bg_colour).button_line);
+		return;
+	}
+
+	GfxFillRect({left, mid - WidgetDimensions::scaled.bevel.bottom, right, mid - 1}, GetColourGradient(bg_colour, Shade::Dark));
+	GfxFillRect({left, mid, right, mid + WidgetDimensions::scaled.bevel.top - 1}, GetColourGradient(bg_colour, Shade::Lightest));
+}
+
+/**
+ * How far the line in a drop down list stays away from the edges of the list.
+ * @return The distance in pixels.
+ */
+inline int GetDropDownLineMargin()
+{
+	return HasLightLook() ? 2 * GetLightLineWidth() : 0;
+}
 
 /**
  * Drop down divider component.
@@ -40,16 +68,38 @@ public:
 
 	void Draw(const Rect &full, const Rect &, bool, int, Colours bg_colour) const override
 	{
-		int mid = CentreBounds(full.top, full.bottom, 0);
-		if (HasLightLook()) {
-			GfxBlendRect(full.Shrink(2 * GetLightLineWidth(), 0).WithY(mid, mid + GetLightHairWidth() - 1), GetLightShades(bg_colour).button_line);
-			return;
-		}
+		DrawDropDownLine(full.left + GetDropDownLineMargin(), full.right - GetDropDownLineMargin(), CentreBounds(full.top, full.bottom, 0), bg_colour);
+	}
+};
 
-		PixelColour c1 = GetColourGradient(bg_colour, Shade::Dark);
-		PixelColour c2 = GetColourGradient(bg_colour, Shade::Lightest);
-		GfxFillRect(full.WithY(mid - WidgetDimensions::scaled.bevel.bottom, mid - 1), c1);
-		GfxFillRect(full.WithY(mid, mid + WidgetDimensions::scaled.bevel.top - 1), c2);
+/** The name of a group of items, with a line from there to the edge of the list. It cannot be chosen. */
+class DropDownListHeadingItem : public DropDownListItem {
+	std::string string; ///< The name of the group.
+	Dimension dim; ///< Dimensions of the name.
+
+	/**
+	 * How much room there is between the name and the line.
+	 * @return The distance in pixels.
+	 */
+	static int GetGap() { return ScaleGUITrad(3); }
+
+public:
+	explicit DropDownListHeadingItem(std::string &&string) : DropDownListItem(-1), string(std::move(string)), dim(GetStringBoundingBox(this->string)) {}
+
+	bool Selectable() const override { return false; }
+	uint Height() const override { return this->dim.height + ScaleGUITrad(6); }
+	uint Width() const override { return this->dim.width + GetGap() + ScaleGUITrad(16); }
+
+	void Draw(const Rect &full, const Rect &r, bool, int, Colours bg_colour) const override
+	{
+		/* The air is above the name: it belongs to what follows. */
+		const Rect text = r.WithY(full.bottom - ScaleGUITrad(1) - this->dim.height + 1, full.bottom - ScaleGUITrad(1));
+		DrawString(text, this->string, TextColour::DarkBlue);
+
+		const bool rtl = _current_text_dir == TD_RTL;
+		const int left = rtl ? full.left + GetDropDownLineMargin() : r.left + this->dim.width + GetGap();
+		const int right = rtl ? r.right - this->dim.width - GetGap() : full.right - GetDropDownLineMargin();
+		if (left <= right) DrawDropDownLine(left, right, CentreBounds(text.top, text.bottom, 0), bg_colour);
 	}
 };
 

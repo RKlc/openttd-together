@@ -84,6 +84,7 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "industry_map.h"
 #include "misc_cmd.h"
 #include "core/string_consumer.hpp"
+#include "core/utf8.hpp"
 #include "screensaver.h"
 
 #include "widgets/toolbar_widget.h"
@@ -92,6 +93,7 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "network/network_gui.h"
 #include "network/network_func.h"
 
+#include "table/control_codes.h"
 #include "table/strings.h"
 
 #include "dropdown_common_type.h"
@@ -147,11 +149,16 @@ static ToolbarIcon GetMenuIcon(StringID str)
 	static constexpr std::pair<StringID, ToolbarIcon> icons[] = {
 		{STR_SETTINGS_MENU_GAME_OPTIONS,              ToolbarIcon::Options},
 		{STR_SETTINGS_MENU_AI_SETTINGS,               ToolbarIcon::Ai},
+		{STR_SETTINGS_MENU_SHORT_AI,                   ToolbarIcon::Ai},
 		{STR_SETTINGS_MENU_GAMESCRIPT_SETTINGS,       ToolbarIcon::Script},
+		{STR_SETTINGS_MENU_SHORT_GAMESCRIPT,           ToolbarIcon::Script},
 		{STR_SETTINGS_MENU_NEWGRF_SETTINGS,           ToolbarIcon::Newgrf},
+		{STR_SETTINGS_MENU_SHORT_NEWGRF,               ToolbarIcon::Newgrf},
 		{STR_SETTINGS_MENU_SANDBOX_OPTIONS,           ToolbarIcon::Sandbox},
+		{STR_SETTINGS_MENU_SHORT_SANDBOX,              ToolbarIcon::Sandbox},
 		{STR_SETTINGS_MENU_ZONING,                    ToolbarIcon::Zoning},
 		{STR_SETTINGS_MENU_TRANSPARENCY_OPTIONS,      ToolbarIcon::Transparency},
+		{STR_SETTINGS_MENU_SHORT_TRANSPARENCY,         ToolbarIcon::Transparency},
 		{STR_FILE_MENU_SAVE_GAME,                     ToolbarIcon::Save},
 		{STR_FILE_MENU_LOAD_GAME,                     ToolbarIcon::Load},
 		{STR_FILE_MENU_QUIT_GAME,                     ToolbarIcon::Abandon},
@@ -404,13 +411,117 @@ enum class OptionMenuEntries : uint8_t {
 	ShowHiddenSigns,
 };
 
+/** A kind of station whose names can be switched off on the map. */
+struct StationNameKind {
+	StationFacility facility; ///< What such a station has.
+	OptionMenuEntries entry; ///< The entry of the menu that switches it.
+	char32_t letter; ///< The small picture as a letter of the font, or 0 for the ghost.
+	StringID name; ///< What it is called.
+};
+
+/** The kinds of stations in the order of the menu. */
+static constexpr StationNameKind _station_name_kinds[] = {
+	{StationFacility::Train, OptionMenuEntries::ShowTrainStationNames, SCC_TRAIN, STR_SETTINGS_MENU_STATION_NAMES_TRAIN},
+	{StationFacility::TruckStop, OptionMenuEntries::ShowLorryStationNames, SCC_LORRY, STR_SETTINGS_MENU_STATION_NAMES_LORRY},
+	{StationFacility::BusStop, OptionMenuEntries::ShowBusStationNames, SCC_BUS, STR_SETTINGS_MENU_STATION_NAMES_BUS},
+	{StationFacility::Dock, OptionMenuEntries::ShowDockNames, SCC_SHIP, STR_SETTINGS_MENU_STATION_NAMES_SHIP},
+	{StationFacility::Airport, OptionMenuEntries::ShowAirportNames, SCC_PLANE, STR_SETTINGS_MENU_STATION_NAMES_PLANE},
+	{STATION_FACILITY_GHOST, OptionMenuEntries::ShowGhostStationNames, 0, STR_SETTINGS_MENU_STATION_NAMES_GHOST},
+};
+
+/** One row of small pictures, a switch for each kind of station. Its click result is the entry of the menu that was chosen. */
+class DropDownListStationKindsItem : public DropDownListItem {
+	static constexpr Colour SWITCHED_OFF{82, 80, 82}; ///< The ghost when it is switched off, as grey as the letters beside it.
+
+	uint indent; ///< Where the pictures begin: below the words of the entries with a tick.
+
+	/**
+	 * Get the width of a small picture with its frame.
+	 * @return The width in pixels.
+	 */
+	static int GetPictureWidth() { return ScaleGUITrad(22); }
+
+	/**
+	 * Get the distance from the beginning of a small picture to that of the next one.
+	 * @return The distance in pixels.
+	 */
+	static int GetPictureDistance() { return ScaleGUITrad(24); }
+
+	/**
+	 * Get the place of a picture.
+	 * @param r The bounds of the row.
+	 * @param i The number of the picture.
+	 * @return The place.
+	 */
+	Rect GetPicture(const Rect &r, size_t i) const
+	{
+		const bool rtl = _current_text_dir == TD_RTL;
+		return r.Shrink(0, ScaleGUITrad(1)).Indent(this->indent + static_cast<int>(i) * GetPictureDistance(), rtl).WithWidth(GetPictureWidth(), rtl);
+	}
+
+	/**
+	 * Find the picture at a point. The narrow gap after a picture belongs to it.
+	 * @param r The bounds of the row.
+	 * @param pt The point.
+	 * @return The number of the picture, if there is one.
+	 */
+	std::optional<size_t> GetPictureAt(const Rect &r, const Point &pt) const
+	{
+		const int distance = (_current_text_dir == TD_RTL ? r.right - pt.x : pt.x - r.left) - static_cast<int>(this->indent);
+		if (distance < 0 || distance >= GetPictureDistance() * static_cast<int>(std::size(_station_name_kinds))) return std::nullopt;
+		return distance / GetPictureDistance();
+	}
+
+public:
+	DropDownListStationKindsItem() : DropDownListItem(to_underlying(_station_name_kinds[0].entry)), indent(GetStringBoundingBox(STR_JUST_CHECKMARK).width + WidgetDimensions::scaled.hsep_wide) {}
+
+	bool SelectableAt(const Rect &r, const Point &pt) const override { return this->GetPictureAt(r, pt).has_value(); }
+	uint Height() const override { return std::max<uint>(ScaleGUITrad(19), GetCharacterHeight(FontSize::Normal) + ScaleGUITrad(4)); }
+	uint Width() const override { return this->indent + static_cast<uint>(std::size(_station_name_kinds)) * GetPictureDistance(); }
+
+	int OnClick(const Rect &r, const Point &pt) const override
+	{
+		const std::optional<size_t> i = this->GetPictureAt(r, pt);
+		return i.has_value() ? to_underlying(_station_name_kinds[*i].entry) : -1;
+	}
+
+	DropDownTooltip GetTooltip(const Rect &r, const Point &pt) const override
+	{
+		const std::optional<size_t> i = this->GetPictureAt(r, pt);
+		if (!i.has_value()) return {};
+		return {GetEncodedString(_station_name_kinds[*i].name), this->GetPicture(r, *i)};
+	}
+
+	void Draw(const Rect &, const Rect &r, bool, int click_result, Colours bg_colour) const override
+	{
+		const LightShades &shades = GetLightShades(bg_colour);
+		for (size_t i = 0; i < std::size(_station_name_kinds); i++) {
+			const StationNameKind &kind = _station_name_kinds[i];
+			const bool on = _facility_display_opt.Test(kind.facility);
+			const Rect box = this->GetPicture(r, i);
+			DrawRoundedBox(box, on ? LIGHT_GOLD : shades.button, on ? LIGHT_GOLD_LINE : shades.button_line, GetLightHairWidth(), GetLightButtonRadius());
+			/* The one that the mouse has chosen, before the menu closes. */
+			if (click_result == to_underlying(kind.entry)) DrawRoundedFrame(box, LIGHT_INK, GetLightLineWidth(), GetLightButtonRadius());
+
+			if (kind.letter == 0) {
+				const int width = ScaleGUITrad(9);
+				const int height = ScaleGUITrad(10);
+				const int left = CentreBounds(box.left, box.right + 1, width);
+				const int top = CentreBounds(box.top, box.bottom + 1, height);
+				DrawGhost({left, top, left + width - 1, top + height - 1}, on ? LIGHT_INK : SWITCHED_OFF);
+				continue;
+			}
+			const auto [buf, len] = EncodeUtf8(kind.letter);
+			DrawString(box.left, box.right, CentreBounds(box.top, box.bottom + 1, GetCharacterHeight(FontSize::Normal)), std::string_view(buf, len), on ? TextColour::Black : TextColour::Grey, AlignmentH::Centre);
+		}
+	}
+};
+
 /**
- * Handle click on Options button in toolbar.
- *
- * @param w parent window the shown Drop down list is attached to.
- * @return #CallBackFunction::None
+ * Make the menu of the Options button as one list, as the traditional look has it.
+ * @return The entries.
  */
-static CallBackFunction ToolbarOptionsClick(Window *w)
+static DropDownList MakeTraditionalOptionsMenu()
 {
 	DropDownList list;
 	list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_GAME_OPTIONS, OptionMenuEntries::GameOptions));
@@ -447,8 +558,69 @@ static CallBackFunction ToolbarOptionsClick(Window *w)
 	list.push_back(MakeDropDownListCheckedItem(IsTransparencySet(TransparencyOption::Houses),                           STR_SETTINGS_MENU_TRANSPARENT_BUILDINGS,   OptionMenuEntries::TransparentBuildings, false));
 	list.push_back(MakeDropDownListCheckedItem(IsTransparencySet(TransparencyOption::Signs),                            STR_SETTINGS_MENU_TRANSPARENT_SIGNS,       OptionMenuEntries::TransparentStationSigns, false));
 	list.push_back(MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS), STR_SETTINGS_MENU_MONEY_TEXT_EFFECTS,     OptionMenuEntries::ShowMoneyText, false));
+	return list;
+}
 
-	ShowDropDownList(w, std::move(list), 0, WID_TN_SETTINGS, 140, GetToolbarDropDownOptions());
+/**
+ * Make the menu of the Options button in groups, each with a heading. The kinds of stations are small pictures in one row.
+ * What is see-through is switched in the window for transparency only.
+ * @return The entries.
+ */
+static DropDownList MakeGroupedOptionsMenu()
+{
+	DropDownList list;
+	auto add_group = [&list](StringID heading, DropDownList &&group) {
+		if (group.empty()) return;
+		list.push_back(MakeDropDownListHeadingItem(heading));
+		std::ranges::move(group, std::back_inserter(list));
+	};
+	list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_GAME_OPTIONS, OptionMenuEntries::GameOptions));
+
+	DropDownList settings;
+	/* Clients of a network game do not get the settings of AIs and scripts as they change, see above. */
+	if (!_networking || _network_server) {
+		settings.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_AI, OptionMenuEntries::AISettings));
+		settings.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_GAMESCRIPT, OptionMenuEntries::GameScriptSettings));
+	}
+	settings.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_NEWGRF, OptionMenuEntries::NewGRFSettings));
+	add_group(STR_SETTINGS_MENU_HEADING_SETTINGS, std::move(settings));
+
+	DropDownList options;
+	if (CheatWindowMayBeShown()) options.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_SANDBOX, OptionMenuEntries::SandboxOptions));
+	options.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_ZONING, OptionMenuEntries::Zoning));
+	options.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_TRANSPARENCY, OptionMenuEntries::Transparencies));
+	add_group(STR_SETTINGS_MENU_HEADING_OPTIONS, std::move(options));
+
+	DropDownList names;
+	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowTownNames), STR_SETTINGS_MENU_SHORT_TOWNS, OptionMenuEntries::ShowTownNames));
+	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowStationNames), STR_SETTINGS_MENU_SHORT_STATIONS, OptionMenuEntries::ShowStationNames));
+	names.push_back(std::make_unique<DropDownListStationKindsItem>());
+	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowWaypointNames), STR_SETTINGS_MENU_SHORT_WAYPOINTS, OptionMenuEntries::ShowWaypointNames));
+	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowSigns), STR_SETTINGS_MENU_SHORT_SIGNS, OptionMenuEntries::ShowSigns));
+	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowCompetitorSigns), STR_SETTINGS_MENU_SHORT_COMPETITORS, OptionMenuEntries::ShowCompetitorSigns));
+	if (_settings_client.gui.allow_hiding_waypoint_labels) {
+		names.push_back(MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS), STR_SETTINGS_MENU_SHORT_HIDDEN, OptionMenuEntries::ShowHiddenSigns));
+	}
+	add_group(STR_SETTINGS_MENU_HEADING_NAMES, std::move(names));
+
+	DropDownList picture;
+	picture.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullAnimation), STR_SETTINGS_MENU_FULL_ANIMATION, OptionMenuEntries::FullAnimation));
+	picture.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullDetail), STR_SETTINGS_MENU_FULL_DETAIL, OptionMenuEntries::FullDetails));
+	picture.push_back(MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS), STR_SETTINGS_MENU_SHORT_MONEY, OptionMenuEntries::ShowMoneyText));
+	add_group(STR_SETTINGS_MENU_HEADING_PICTURE, std::move(picture));
+
+	return list;
+}
+
+/**
+ * Handle click on Options button in toolbar.
+ *
+ * @param w parent window the shown Drop down list is attached to.
+ * @return #CallBackFunction::None
+ */
+static CallBackFunction ToolbarOptionsClick(Window *w)
+{
+	ShowDropDownList(w, HasLightLook() ? MakeGroupedOptionsMenu() : MakeTraditionalOptionsMenu(), 0, WID_TN_SETTINGS, 140, GetToolbarDropDownOptions());
 	return CallBackFunction::None;
 }
 
@@ -1697,6 +1869,17 @@ static CallBackFunction ToolbarBtn_NULL(Window *)
 
 typedef CallBackFunction MenuClickedProc(int index);
 
+/**
+ * Get the entry of a menu that was chosen. In a row of several entries the click result says which one.
+ * @param index The number of the row.
+ * @param click_result The click result of the row, -1 if it is an entry by itself.
+ * @return The number of the entry.
+ */
+static int GetChosenMenuEntry(int index, int click_result)
+{
+	return click_result < 0 ? index : click_result;
+}
+
 static MenuClickedProc * const _menu_clicked_procs[] = {
 	nullptr,                 // 0
 	nullptr,                 // 1
@@ -2527,9 +2710,9 @@ struct MainToolbarWindow : Window {
 		if (_game_mode != GameMode::Menu && !this->IsWidgetDisabled(widget)) _toolbar_button_procs[widget](this);
 	}
 
-	void OnDropdownSelect(WidgetID widget, int index, int) override
+	void OnDropdownSelect(WidgetID widget, int index, int click_result) override
 	{
-		CallBackFunction cbf = _menu_clicked_procs[widget](index);
+		CallBackFunction cbf = _menu_clicked_procs[widget](GetChosenMenuEntry(index, click_result));
 		if (cbf != CallBackFunction::None) _last_started_action = cbf;
 	}
 
@@ -2966,9 +3149,9 @@ struct ScenarioEditorToolbarWindow : Window {
 		if (cbf != CallBackFunction::None) _last_started_action = cbf;
 	}
 
-	void OnDropdownSelect(WidgetID widget, int index, int) override
+	void OnDropdownSelect(WidgetID widget, int index, int click_result) override
 	{
-		CallBackFunction cbf = _scen_toolbar_dropdown_procs[widget](index);
+		CallBackFunction cbf = _scen_toolbar_dropdown_procs[widget](GetChosenMenuEntry(index, click_result));
 		if (cbf != CallBackFunction::None) _last_started_action = cbf;
 		SndClickBeep();
 	}

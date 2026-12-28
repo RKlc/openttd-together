@@ -713,12 +713,13 @@ struct TooltipsWindow : public Window
 {
 	EncodedString text{};               ///< String to display as tooltip.
 	TooltipCloseCondition close_cond{}; ///< Condition for closing the window.
+	std::optional<Rect> about{};        ///< The place on the screen that the text is about. The tooltip leaves it free. Without one it goes by the pointer.
 	int viewport_virtual_left{};        ///< Owner viewport state: left
 	int viewport_virtual_top{};         ///< Owner viewport state: top
 	bool delete_next_mouse_loop{};      ///< Delete window on the next mouse loop
 	TimeoutTimer<TimerWindow> timeout{TimeType::Milliseconds(2000), [this]() { this->Close(); }}; ///< When a timed tooltip goes. It runs for no other one.
 
-	TooltipsWindow(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip) : Window(_tool_tips_desc), text(std::move(text))
+	TooltipsWindow(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, std::optional<Rect> about = std::nullopt) : Window(_tool_tips_desc), text(std::move(text)), about(about)
 	{
 		this->parent = parent;
 		this->close_cond = close_tooltip;
@@ -743,6 +744,15 @@ struct TooltipsWindow : public Window
 		int scr_bot = GetMainViewBottom() - 2;
 
 		Point pt;
+
+		if (this->about.has_value()) {
+			/* Above the place, or below it if there is no room. */
+			const int gap = ScaleGUITrad(2);
+			pt.y = this->about->top - gap - sm_height;
+			if (pt.y < scr_top) pt.y = this->about->bottom + 1 + gap;
+			pt.x = sm_width >= _screen.width ? 0 : SoftClamp((this->about->left + this->about->right + 1 - sm_width) / 2, 0, _screen.width - sm_width);
+			return pt;
+		}
 
 		/* Correctly position the tooltip position, watch out for window and cursor size
 		 * Clamp value to below main toolbar and above statusbar. If tooltip would
@@ -840,6 +850,22 @@ void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition
 	if (text.empty() || !_cursor.in_window) return;
 
 	new TooltipsWindow(parent, std::move(text), close_tooltip);
+}
+
+/**
+ * Shows a tooltip above the place that it is about, so that it hides neither the place nor what is beside it.
+ * @param parent The window this tooltip is related to.
+ * @param text String to be displayed. May include encoded parameters.
+ * @param close_tooltip The condition under which the tooltip closes.
+ * @param about The place on the screen.
+ */
+void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about)
+{
+	CloseWindowById(WindowClass::ToolTips, 0);
+
+	if (text.empty() || !_cursor.in_window) return;
+
+	new TooltipsWindow(parent, std::move(text), close_tooltip, about);
 }
 
 void QueryString::HandleEditBox(Window *w, WidgetID wid)

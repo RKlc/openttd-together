@@ -40,6 +40,16 @@ std::unique_ptr<DropDownListItem> MakeDropDownListDividerItem()
 }
 
 /**
+ * Creates new #DropDownListHeadingItem.
+ * @param str The name of the group of items that follows.
+ * @return Unique pointer to newly created drop down item.
+ */
+std::unique_ptr<DropDownListItem> MakeDropDownListHeadingItem(StringID str)
+{
+	return std::make_unique<DropDownListHeadingItem>(GetString(str));
+}
+
+/**
  * Creates new #DropDownListStringItem.
  * @param str The string to show on this item in the drop down menu.
  * @param value The value to use when the item becomes selected.
@@ -355,6 +365,33 @@ struct DropdownWindow : Window {
 	}
 
 	/**
+	 * Find the dropdown item at a point, whether it can be selected or not.
+	 * @param pt The point in the window.
+	 * @param[out] bounds The bounds of the item in the window, if there is one.
+	 * @return The item, or \c nullptr if there is none.
+	 */
+	const DropDownListItem *GetItemAt(const Point &pt, Rect &bounds) const
+	{
+		const Rect r = this->GetWidget<NWidgetBase>(WID_DM_ITEMS)->GetCurrentRect().Shrink(WidgetDimensions::scaled.dropdownlist).Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero);
+		int y = r.top - this->vscroll->GetPosition();
+
+		for (const auto &item : this->list) {
+			if (!this->FilterByText(*item)) continue;
+			int item_height = item->Height();
+
+			/* Skip items that are scrolled down */
+			if (y > r.bottom + 1) break;
+			if (pt.y >= y && pt.y < y + item_height) {
+				bounds = r.WithY(y, y + item_height - 1);
+				return item.get();
+			}
+			y += item_height;
+		}
+
+		return nullptr;
+	}
+
+	/**
 	 * Find the dropdown item under the cursor.
 	 * @param[out] result Selected item, if function returns \c true.
 	 * @param[out] click_result Click result from OnClick of Selected item, if function returns \c true.
@@ -362,29 +399,28 @@ struct DropdownWindow : Window {
 	 */
 	bool GetDropDownItem(int &result, int &click_result)
 	{
-		if (GetWidgetFromPos(this, _cursor.pos.x - this->left, _cursor.pos.y - this->top) < 0) return false;
+		const Point pt{_cursor.pos.x - this->left, _cursor.pos.y - this->top};
+		if (GetWidgetFromPos(this, pt.x, pt.y) < 0) return false;
 
-		const Rect &r = this->GetWidget<NWidgetBase>(WID_DM_ITEMS)->GetCurrentRect().Shrink(WidgetDimensions::scaled.dropdownlist).Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero);
-		int click_y = _cursor.pos.y - this->top - r.top;
-		int y = -this->vscroll->GetPosition();
-		int y_end = r.Height();
+		Rect bounds;
+		const DropDownListItem *item = this->GetItemAt(pt, bounds);
+		if (item == nullptr || item->masked || !item->SelectableAt(bounds, pt)) return false;
+		result = item->result;
+		click_result = item->OnClick(bounds, pt);
+		return true;
+	}
 
-		for (const auto &item : this->list) {
-			if (!this->FilterByText(*item)) continue;
-			int item_height = item->Height();
+	bool OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
+	{
+		if (widget != WID_DM_ITEMS) return false;
 
-			/* Skip items that are scrolled up */
-			if (y > y_end) break;
-			if (click_y >= y && click_y < y + item_height) {
-				if (item->masked || !item->Selectable()) return false;
-				result = item->result;
-				click_result = item->OnClick(r.WithY(0, item_height - 1), {_cursor.pos.x - this->left, click_y - y});
-				return true;
-			}
-			y += item_height;
-		}
-
-		return false;
+		Rect bounds;
+		const DropDownListItem *item = this->GetItemAt(pt, bounds);
+		if (item == nullptr) return false;
+		DropDownTooltip tooltip = item->GetTooltip(bounds, pt);
+		if (tooltip.text.empty()) return false;
+		GuiShowTooltips(this, std::move(tooltip.text), close_cond, tooltip.about.Translate(this->left, this->top));
+		return true;
 	}
 
 	/**
@@ -440,7 +476,7 @@ struct DropdownWindow : Window {
 					GfxFillRect(full, PC_BLACK);
 				}
 
-				item->Draw(full, full.Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero), selected, selected ? this->selected_click_result : -1, colour);
+				item->Draw(full, full.Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero), selected, this->selected_result == item->result ? this->selected_click_result : -1, colour);
 			}
 			y += item_height;
 		}

@@ -1211,6 +1211,7 @@ Twindow *AllocateWindowDescFront(WindowDesc &desc, WindowNumber window_number, T
 void RelocateAllWindows(int neww, int newh);
 
 void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip);
+void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about);
 bool IsTimedTooltipShown();
 
 /* widget.cpp */

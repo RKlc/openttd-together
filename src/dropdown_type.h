@@ -12,6 +12,7 @@
 
 #include "core/enum_type.hpp"
 #include "stringfilter_type.h"
+#include "strings_type.h"
 #include "window_type.h"
 #include "gfx_func.h"
 #include "gfx_type.h"
@@ -28,6 +29,12 @@ enum DropDownSyncFocus {
 };
 DECLARE_ENUM_AS_BIT_SET(DropDownSyncFocus)
 
+/** What is told when the pointer rests on an item of a drop down list. */
+struct DropDownTooltip {
+	EncodedString text{}; ///< The text. Without one there is no tooltip.
+	Rect about{}; ///< What the text is about: the item or a part of it.
+};
+
 /**
  * Base list item class from which others are derived.
  */
@@ -37,6 +44,7 @@ public:
 	bool masked; ///< Masked and unselectable item.
 	bool shaded; ///< Shaded item, affects text colour.
 	ExtendedTextColourFlags colour_flags{};
+	EncodedString tooltip{}; ///< What is told when the pointer rests on the item.
 
 	explicit DropDownListItem(int result, bool masked = false, bool shaded = false) : result(result), masked(masked), shaded(shaded) {}
 	virtual ~DropDownListItem() = default;
@@ -52,6 +60,22 @@ public:
 	 * @return Whether this item can be selected.
 	 */
 	virtual bool Selectable() const { return true; }
+
+	/**
+	 * Can this item be selected at this point? An item of several parts may have room between them where a click does nothing.
+	 * @param r The bounds of this item.
+	 * @param pt The location within the bounds.
+	 * @return Whether a click there selects something.
+	 */
+	virtual bool SelectableAt([[maybe_unused]] const Rect &r, [[maybe_unused]] const Point &pt) const { return this->Selectable(); }
+
+	/**
+	 * Get what is told when the pointer rests on this item, or on a part of it.
+	 * @param r The bounds of this item.
+	 * @param pt The location of the pointer within the bounds.
+	 * @return The text and the place it is about.
+	 */
+	virtual DropDownTooltip GetTooltip(const Rect &r, [[maybe_unused]] const Point &pt) const { return {this->tooltip, r}; }
 
 	/**
 	 * The height of this item.
@@ -81,7 +105,7 @@ public:
 	 * @param full The full bounds of the item including padding.
 	 * @param r The bounds to draw the item in.
 	 * @param sel Whether the item is elected or not.
-	 * @param click_result When selected, the previously set 'click_result' otherwise -1.
+	 * @param click_result The previously set 'click_result' if this item was clicked, otherwise -1.
 	 * @param bg_colour The background color for the item.
 	 */
 	virtual void Draw(const Rect &full, [[maybe_unused]] const Rect &r, [[maybe_unused]] bool sel, [[maybe_unused]] int click_result, Colours bg_colour) const

@@ -99,6 +99,23 @@ STR_SETTINGS_MENU_ZONING                                        :Zoning
 STR_SETTINGS_MENU_MONEY_TEXT_EFFECTS                            :Income/cost texts displayed
 STR_SETTINGS_MENU_SHOW_HIDDEN_SIGNS                             :Hidden signs and names displayed
 
+STR_SETTINGS_MENU_HEADING_SETTINGS                              :Settings
+STR_SETTINGS_MENU_SHORT_AI                                      :AI
+STR_SETTINGS_MENU_SHORT_GAMESCRIPT                              :Game script
+STR_SETTINGS_MENU_SHORT_NEWGRF                                  :NewGRF
+STR_SETTINGS_MENU_HEADING_OPTIONS                               :Options
+STR_SETTINGS_MENU_SHORT_SANDBOX                                 :Sandbox
+STR_SETTINGS_MENU_SHORT_TRANSPARENCY                            :Transparency
+STR_SETTINGS_MENU_HEADING_NAMES                                 :Names on the map
+STR_SETTINGS_MENU_SHORT_TOWNS                                   :Towns
+STR_SETTINGS_MENU_SHORT_STATIONS                                :Stations
+STR_SETTINGS_MENU_SHORT_WAYPOINTS                               :Waypoints
+STR_SETTINGS_MENU_SHORT_SIGNS                                   :Signs
+STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Of competitors too
+STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Hidden ones too
+STR_SETTINGS_MENU_HEADING_PICTURE                               :Picture
+STR_SETTINGS_MENU_SHORT_MONEY                                   :Income / costs on the map
+
 STR_MAP_MENU_PLAN_LIST                                          :Plan list
 STR_MAP_MENU_ORDER_LIST_MANAGER                                 :Order list manager
 

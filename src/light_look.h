@@ -116,6 +116,8 @@ void DrawRoundedMask(const Rect &r, Colour colour, int radius);
 void DrawPixels(const Rect &r, std::span<const Colour> pixels, const DrawPixelInfo *dpi = nullptr);
 void DrawSmoothLine(std::span<const Point> points, Colour colour, int width, int dash);
 void DrawGoldenStar(const Rect &r);
+std::vector<uint8_t> GetGhostCoverage(int width, int height);
+void DrawGhost(const Rect &r, Colour colour);
 PicturePixels ReadPicture(SpriteID sprite);
 std::pair<int, int> GetVisibleColumns(SpriteID sprite);
 void DrawShape(SpriteID sprite, int x, int y, Colour colour);
