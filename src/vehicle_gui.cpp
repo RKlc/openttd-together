@@ -5118,6 +5118,7 @@ public:
 
 		ExtendedTextColour text_colour{TextColour::FromString};
 		std::string str = GetVehicleStatusString(v, text_colour);
+		AutoRestoreBackup telling_colours(_telling_colours, true); // Orange: it waits, or it is on the way to a depot.
 		DrawString(tr.left, tr.right, CentreBounds(tr.top, tr.bottom, GetCharacterHeight(FontSize::Normal)), str, text_colour, AlignmentH::Centre);
 	}
 

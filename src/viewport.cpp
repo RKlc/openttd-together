@@ -2302,6 +2302,16 @@ static bool HasNameVehicles()
 }
 
 /**
+ * Do the names of towns have colours of their own? Without the clear letters and without enough colours they look like any other text.
+ * @param small Whether the name is written in small letters.
+ * @return \c true if they do.
+ */
+static bool HasTownColours(bool small)
+{
+	return BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 32 && !FontCache::Get(small ? FontSize::Small : FontSize::Normal)->IsBuiltInFont();
+}
+
+/**
  * Get the width of the vehicles behind the name of a station, with the room between the name and the first one.
  * @param facilities What the station has.
  * @return The width in pixels, or 0 if there are none.
@@ -3006,6 +3016,10 @@ static void ViewportDrawStrings(ViewportDrawerDynamic *vdd, ZoomLevel zoom, cons
 		int x = UnScaleByZoom(ss.x, zoom);
 		int y = UnScaleByZoom(ss.y, zoom);
 		int h = GetViewportSignHeight(small);
+
+		/* Near, only the number of inhabitants has the colour of the rating. From far away there is no number, and the whole name has it. */
+		const bool town = ss.string == STR_VIEWPORT_TOWN_LABEL || ss.string == STR_VIEWPORT_TOWN_LABEL_TINY;
+		AutoRestoreBackup town_name(_town_name_on_glass, town && ss.flags.Test(ViewportStringFlag::Plate) && HasTownColours(small));
 
 		format_buffer string;
 		if (ss.flags.Test(ViewportStringFlag::Plate)) {

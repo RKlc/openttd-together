@@ -13,6 +13,9 @@
 
 #include "../core/enum_type.hpp"
 #include "../light_look.h"
+#include "../palette_func.h"
+#include "../zoom_func.h"
+#include "../table/letter_colours.h"
 
 #include <cmath>
 
@@ -98,4 +101,153 @@ TEST_CASE("Light look - mixing colours")
 		CHECK(mixed.b == same.b);
 	}
 	CHECK(MixColours(a, b, 50).g == 150);
+}
+
+TEST_CASE("Light look - the shadow of a marker on the map ends within the area that is drawn anew")
+{
+	AutoRestoreBackup scale_backup(_gui_scale, _gui_scale);
+	for (int scale : {75, 100, 125, 150, 175, 200, 250, 300, 500}) {
+		_gui_scale = scale;
+		const int pointer = ScaleGUITrad(6);
+		for (int width : {ScaleGUITrad(22), ScaleGUITrad(22) + 1, ScaleGUITrad(120)}) {
+			for (int height : {ScaleGUITrad(12), ScaleGUITrad(130)}) {
+				INFO(scale << " " << width << " " << height);
+				const MarkerShape shape = MakeMarkerShape(width, height, pointer, std::max(1.0f, scale * 0.009f));
+				REQUIRE(shape.margin == GetMarkerMargin());
+				REQUIRE(shape.width == width + 2 * shape.margin);
+				REQUIRE(shape.height == height + pointer + 2 * shape.margin);
+				const size_t size = static_cast<size_t>(shape.width) * shape.height;
+				REQUIRE(shape.glass.size() == size);
+				REQUIRE(shape.line.size() == size);
+				REQUIRE(shape.shadow.size() == size);
+
+				bool cut_off = false;
+				bool too_much = false;
+				for (size_t i = 0; i < size; i++) {
+					const int x = static_cast<int>(i % shape.width);
+					const int y = static_cast<int>(i / shape.width);
+					const bool outermost = x == 0 || y == 0 || x == shape.width - 1 || y == shape.height - 1;
+					cut_off |= outermost && (shape.glass[i] != 0 || shape.line[i] != 0 || shape.shadow[i] != 0);
+					too_much |= shape.glass[i] + shape.line[i] + shape.shadow[i] > 0xFF;
+				}
+				CHECK(!cut_off);
+				CHECK(!too_much);
+
+				/* Glass in the middle, a line at the edge, and the pointer reaches its place. */
+				auto at = [&shape](const std::vector<uint8_t> &layer, int x, int y) { return layer[static_cast<size_t>(y + shape.margin) * shape.width + x + shape.margin]; };
+				CHECK(at(shape.glass, width / 2, height / 2) == 0xFF);
+				CHECK(at(shape.glass, width / 2, height) == 0xFF); // No line between the box and its pointer.
+				CHECK(at(shape.line, 0, height / 2) == 0xFF);
+				CHECK(at(shape.line, width / 2, height + pointer - 1) > 0);
+				CHECK(at(shape.shadow, width / 2, height + pointer) > 0);
+			}
+		}
+	}
+}
+
+TEST_CASE("Light look - every kind of stop has a picture of its own in every size")
+{
+	for (int height = 6; height <= 60; height++) {
+		INFO(height);
+		std::set<std::vector<uint8_t>> seen;
+		for (MarkerPicture picture : {MarkerPicture::Waypoint, MarkerPicture::Depot, MarkerPicture::Passed, MarkerPicture::NotOrdered}) {
+			const std::vector<uint8_t> coverage = MakeMarkerPicture(picture, height);
+			REQUIRE(coverage.size() == static_cast<size_t>(GetMarkerPictureWidth(height)) * height);
+			CHECK(*std::ranges::max_element(coverage) > 0xA0);
+			CHECK(*std::ranges::min_element(coverage) == 0);
+			seen.insert(coverage);
+		}
+		CHECK(seen.size() == 4);
+	}
+}
+
+/**
+ * How different two colours look, the hue as well as the brightness.
+ * @param a One colour.
+ * @param b The other one.
+ * @return The distance in sRGB, weighted as the eye does: 0 for the same colour, about 765 for black and white.
+ */
+static double GetDistance(const Colour &a, const Colour &b)
+{
+	const double mean = (a.r + b.r) / 2.0;
+	const double r = a.r - b.r;
+	const double g = a.g - b.g;
+	const double b_ = a.b - b.b;
+	return std::sqrt((2 + mean / 256) * r * r + 4 * g * g + (2 + (255 - mean) / 256) * b_ * b_);
+}
+
+TEST_CASE("Letters that say something - their colours stand in the palette")
+{
+	GfxInitPalettes();
+	const std::pair<PixelColour, Colour> entries[] = {
+		{PC_LETTER_ORANGE, LETTER_ORANGE},
+		{PC_LETTER_TOWN_RED, LETTER_TOWN_RED},
+		{PC_LETTER_TOWN_ORANGE, LETTER_TOWN_ORANGE},
+		{PC_LETTER_TOWN_GREEN, LETTER_TOWN_GREEN},
+	};
+	for (const auto &[entry, colour] : entries) {
+		INFO(static_cast<int>(entry.p));
+		CHECK(_cur_palette.palette[entry.p].data == colour.data);
+		CHECK(entry.p < PALETTE_ANIM_START);
+		CHECK(GetNearestColourIndex(colour) < PC_LETTER_ORANGE.p); // No picture gets one of them.
+	}
+}
+
+TEST_CASE("Letters that say something - one orange in the windows")
+{
+	GfxInitPalettes();
+	auto letters = [](TextColour colour) { return _cur_palette.palette[to_underlying(GetColourOnLightGround(colour).colour)]; };
+
+	const Colour usual = letters(TextColour::Orange);
+	CHECK(GetContrast(usual, LIGHT_INK) < 1.1); // Most names in orange say nothing by it.
+	{
+		AutoRestoreBackup telling_colours(_telling_colours, true);
+		for (TextColour colour : {TextColour::Orange, TextColour::Gold, TextColour::Yellow}) {
+			CHECK(letters(colour).data == LETTER_ORANGE.data);
+			CHECK(GetColourOnLightGround(colour).flags.Test(ExtendedTextColourFlag::NoShade));
+		}
+		for (TextColour colour : {TextColour::Red, TextColour::Green, TextColour::Black, TextColour::White, TextColour::Blue}) {
+			INFO(to_underlying(colour));
+			CHECK(GetDistance(letters(colour), LETTER_ORANGE) > 100);
+		}
+	}
+	CHECK(letters(TextColour::Orange).data == usual.data);
+
+	for (Colours colour : EnumRange(Colours::End)) {
+		INFO(to_underlying(colour));
+		const LightShades &shades = GetLightShades(colour);
+		for (const Colour &ground : {shades.ground, shades.list, shades.button}) {
+			CHECK(GetContrast(LETTER_ORANGE, ground) > 2.5);
+			CHECK(GetDistance(LETTER_ORANGE, ground) > 200);
+		}
+	}
+}
+
+TEST_CASE("Names of towns - the colours of the number on light glass")
+{
+	GfxInitPalettes();
+	AutoRestoreBackup on_glass(_town_name_on_glass, true);
+	auto letters = [](TextColour colour) { return _cur_palette.palette[to_underlying(GetColourOnLightGround(colour).colour)]; };
+
+	const Colour ratings[] = {letters(TextColour::Red), letters(TextColour::Orange), letters(TextColour::White), letters(TextColour::Green)};
+	CHECK(ratings[0].data == LETTER_TOWN_RED.data);
+	CHECK(ratings[1].data == LETTER_TOWN_ORANGE.data);
+	CHECK(ratings[2].data == LIGHT_INK.data);
+	CHECK(ratings[3].data == LETTER_TOWN_GREEN.data);
+	CHECK(letters(TextColour::Yellow).data == LETTER_TOWN_ORANGE.data); // No yellow can be read on light glass.
+	for (size_t i = 0; i < std::size(ratings); i++) {
+		for (size_t j = 0; j < i; j++) {
+			INFO(i << " and " << j);
+			CHECK(GetDistance(ratings[i], ratings[j]) > 150);
+		}
+	}
+
+	/* The glass over dark and over bright land. */
+	for (const Colour &glass : {Colour{193, 193, 193}, Colour{252, 252, 252}}) {
+		for (const Colour &colour : {LETTER_TOWN_RED, LETTER_TOWN_ORANGE, LETTER_TOWN_GREEN, LIGHT_INK}) {
+			INFO(static_cast<int>(colour.r) << ' ' << static_cast<int>(colour.g) << ' ' << static_cast<int>(colour.b));
+			CHECK(GetContrast(colour, glass) > 1.6);
+			CHECK(GetDistance(colour, glass) > 150);
+		}
+	}
 }

@@ -784,6 +784,7 @@ public:
 			if (tid != INVALID_TEMPLATE) {
 				const TemplateVehicle *tv = TemplateVehicle::Get(tid);
 				const uint num_trains = CountTrainsNeedingTemplateReplacement(g_id, tv);
+				AutoRestoreBackup telling_colours(_telling_colours, true);
 				draw_text_str(col2 + WidgetDimensions::scaled.hsep_normal, right - WidgetDimensions::scaled.hsep_normal,
 						GetString(STR_TMPL_NUM_TRAINS_NEED_RPL, num_trains > 0 ? TextColour::Orange : TextColour::Grey, num_trains),
 						num_trains > 0 ? TextColour::Black : TextColour::Grey, AlignmentH::End);

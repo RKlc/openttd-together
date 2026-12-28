@@ -7,6 +7,8 @@
 
 /** @file palettes.h The colour translation of the GRF palettes. */
 
+#include "letter_colours.h"
+
 #define M(r, g, b) Colour(r, g, b)
 
 /** Colour palette (DOS) */
@@ -70,9 +72,11 @@ static const Palette _palette = {
 		M( 72, 152, 216), M(100, 172, 224), M( 92, 156,  52), M(108, 176,  64),
 		M(124, 200,  76), M(144, 224,  92), M(224, 244, 252), M(204, 240, 252),
 		M(180, 220, 236), M(132, 188, 216), M( 88, 152, 172),
+		/* letters on a light ground; no picture uses these entries */
+		LETTER_ORANGE,
+		LETTER_TOWN_RED, LETTER_TOWN_ORANGE, LETTER_TOWN_GREEN,
 		/* unused pink */
 		                                                      M(212,   0, 212),
-		M(212,   0, 212), M(212,   0, 212), M(212,   0, 212), M(212,   0, 212),
 		M(212,   0, 212), M(212,   0, 212), M(212,   0, 212), M(212,   0, 212),
 		M(212,   0, 212), M(212,   0, 212), M(212,   0, 212),
 		/* Palette animated colours (filled with data from #ExtraPaletteValues) */

@@ -11,6 +11,7 @@
 
 #include "framerate_type.h"
 #include "gfx_func.h"
+#include "light_look.h"
 #include "newgrf_sound.h"
 #include "window_gui.h"
 #include "window_func.h"
@@ -739,6 +740,12 @@ struct FramerateWindow : Window {
 				if (drawable == 0) break;
 			}
 		}
+	}
+
+	void OnPaint() override
+	{
+		AutoRestoreBackup telling_colours(_telling_colours, true); // How fast it goes: good, slow or bad.
+		this->DrawWidgets();
 	}
 
 	void DrawWidget(const Rect &r, WidgetID widget) const override

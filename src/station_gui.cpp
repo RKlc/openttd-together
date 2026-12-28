@@ -34,6 +34,7 @@
 #include "tilehighlight_func.h"
 #include "company_base.h"
 #include "sortlist_type.h"
+#include "core/backup_type.hpp"
 #include "core/geometry_func.hpp"
 #include "vehiclelist.h"
 #include "sound_func.h"
@@ -3691,6 +3692,7 @@ public:
 		const int left0 = r.left + WidgetDimensions::scaled.framerect.left + 1;
 		const int right0 = r.right - WidgetDimensions::scaled.framerect.right - 1;
 
+		AutoRestoreBackup telling_colours(_telling_colours, true); // From red to green in five steps.
 		DrawString(left0, right0, y, this->data[0], TextColour::LightBlue, {AlignmentH::Centre, AlignmentV::Middle});
 
 		y += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_normal;

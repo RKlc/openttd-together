@@ -26,6 +26,7 @@
 #include "sortlist_type.h"
 #include "stringfilter_type.h"
 #include "querystring_gui.h"
+#include "core/backup_type.hpp"
 #include "core/container_func.hpp"
 #include "core/geometry_func.hpp"
 #include "newgrf_text.h"
@@ -138,7 +139,10 @@ static void ShowNewGRFInfo(const GRFConfig &c, const Rect &r, bool show_params)
 	if (c.status == GRFStatus::NotFound)       tr.top = DrawStringMultiLine(tr, STR_NEWGRF_SETTINGS_NOT_FOUND);
 	if (c.status == GRFStatus::Disabled)        tr.top = DrawStringMultiLine(tr, STR_NEWGRF_SETTINGS_DISABLED);
 	if (c.flags.Test(GRFConfigFlag::Invalid))    tr.top = DrawStringMultiLine(tr, STR_NEWGRF_SETTINGS_INCOMPATIBLE);
-	if (c.flags.Test(GRFConfigFlag::Compatible)) tr.top = DrawStringMultiLine(tr, STR_NEWGRF_COMPATIBLE_LOADED);
+	if (c.flags.Test(GRFConfigFlag::Compatible)) {
+		AutoRestoreBackup telling_colours(_telling_colours, true);
+		tr.top = DrawStringMultiLine(tr, STR_NEWGRF_COMPATIBLE_LOADED);
+	}
 
 	/* Draw GRF info if it exists */
 	if (auto desc = c.GetDescription(); desc.has_value() && !desc->empty()) {

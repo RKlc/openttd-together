@@ -67,6 +67,8 @@ struct PicturePixels {
 };
 
 extern bool _light_ground; ///< Letters are drawn on a light ground now, so they have to be dark.
+extern bool _telling_colours; ///< The colour of the letters that are drawn now says something, such as a warning. So orange, gold and yellow become an orange on a light ground, and not a colour that is nearly black.
+extern bool _town_name_on_glass; ///< The text that is drawn now is the name of a town on its light glass, where its rating of the company has colours of its own.
 
 bool HasLightLook();
 void ApplyWindowLook();

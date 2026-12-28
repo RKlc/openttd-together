@@ -22,12 +22,17 @@
 
 #include "widgets/news_widget.h"
 
+#include "table/letter_colours.h"
 #include "table/sprites.h"
 #include "table/toolbar_icons.h"
+
+#include <cmath>
 
 #include "safeguards.h"
 
 bool _light_ground = false;
+bool _telling_colours = false;
+bool _town_name_on_glass = false;
 
 /**
  * Are the windows drawn in the light look?
@@ -213,6 +218,23 @@ ExtendedTextColour GetColourOnLightGround(ExtendedTextColour colour)
 	};
 	static_assert(std::size(colours) == to_underlying(TextColour::End));
 
+	if (_town_name_on_glass && !colour.flags.Test(ExtendedTextColourFlag::IsPaletteColour)) {
+		switch (colour.colour) {
+			case TextColour::Red: return {PC_LETTER_TOWN_RED, ExtendedTextColourFlag::NoShade};
+			case TextColour::Orange:
+			case TextColour::Yellow: return {PC_LETTER_TOWN_ORANGE, ExtendedTextColourFlag::NoShade};
+			case TextColour::Green: return {PC_LETTER_TOWN_GREEN, ExtendedTextColourFlag::NoShade};
+			default: break;
+		}
+	}
+	if (_telling_colours && !colour.flags.Test(ExtendedTextColourFlag::IsPaletteColour)) {
+		switch (colour.colour) {
+			case TextColour::Orange:
+			case TextColour::Gold:
+			case TextColour::Yellow: return {PC_LETTER_ORANGE, ExtendedTextColourFlag::NoShade};
+			default: break;
+		}
+	}
 	if (colour.flags.Test(ExtendedTextColourFlag::IsPaletteColour)) return {GetReadableColour(PixelColour{to_underlying(colour.colour)}), ExtendedTextColourFlag::NoShade};
 	if (colour.colour >= TextColour::End) return colour;
 	return {colours[to_underlying(colour.colour)], ExtendedTextColourFlag::NoShade};

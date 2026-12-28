@@ -900,6 +900,7 @@ struct ScriptDebugWindow : public Window {
 
 		fr = ScrollRect(fr, *this->hscroll, 1);
 
+		AutoRestoreBackup telling_colours(_telling_colours, true);
 		auto [first, last] = this->vscroll->GetVisibleRangeIterators(log);
 		for (auto it = first; it != last; ++it) {
 			const ScriptLogTypes::LogLine &line = *it;

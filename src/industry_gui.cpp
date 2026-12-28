@@ -941,6 +941,7 @@ public:
 		ir.bottom = INT_MAX;
 
 		if (i->prod_level == PRODLEVEL_CLOSURE) {
+			AutoRestoreBackup telling_colours(_telling_colours, true);
 			DrawString(ir, STR_INDUSTRY_VIEW_INDUSTRY_ANNOUNCED_CLOSURE);
 			ir.top += GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.vsep_wide;
 		}
