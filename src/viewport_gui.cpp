@@ -263,10 +263,20 @@ enum StationTooltipNameMode : uint8_t {
 	STNM_ALWAYS_ON
 };
 
+/**
+ * Does the player see the names of a kind in the world?
+ * @param option The choice in the menu for names of this kind.
+ * @return \c false if they are switched off there, or if all signs are invisible.
+ */
+static bool AreNamesShown(DisplayOption option)
+{
+	return _display_opt.Test(option) && !IsInvisibilitySet(TransparencyOption::Signs);
+}
+
 void ShowTownNameTooltip(Window *w, const TileIndex tile)
 {
 	if (_settings_client.gui.town_name_tooltip_mode == TNTM_OFF) return;
-	if (_display_opt.Test(DisplayOption::ShowTownNames) && _settings_client.gui.town_name_tooltip_mode == TNTM_ON_IF_HIDDEN) return; // No need for a town name tooltip when it is already displayed
+	if (AreNamesShown(DisplayOption::ShowTownNames) && _settings_client.gui.town_name_tooltip_mode == TNTM_ON_IF_HIDDEN) return; // No need for a town name tooltip when it is already displayed
 
 	TownID town_id = GetTownIndex(tile);
 	const Town *town = Town::Get(town_id);
@@ -302,7 +312,7 @@ void ShowTownNameTooltip(Window *w, const TileIndex tile)
 void ShowWaypointViewportTooltip(Window *w, const TileIndex tile)
 {
 	if (_settings_client.gui.waypoint_viewport_tooltip_name == WTNM_OFF ||
-			(_settings_client.gui.waypoint_viewport_tooltip_name == WTNM_ON_IF_HIDDEN && _display_opt.Test(DisplayOption::ShowWaypointNames))) return;
+			(_settings_client.gui.waypoint_viewport_tooltip_name == WTNM_ON_IF_HIDDEN && AreNamesShown(DisplayOption::ShowWaypointNames))) return;
 
 	GuiShowTooltips(w, GetEncodedString(STR_WAYPOINT_NAME, GetStationIndex(tile)), TooltipCloseCondition::HoverViewport);
 }
@@ -317,7 +327,7 @@ void ShowStationViewportTooltip(Window *w, const TileIndex tile)
 	format_buffer msg;
 
 	if ( _settings_client.gui.station_viewport_tooltip_name == STNM_ALWAYS_ON ||
-			(_settings_client.gui.station_viewport_tooltip_name == STNM_ON_IF_HIDDEN && !_display_opt.Test(DisplayOption::ShowStationNames))) {
+			(_settings_client.gui.station_viewport_tooltip_name == STNM_ON_IF_HIDDEN && !AreNamesShown(DisplayOption::ShowStationNames))) {
 		AppendStringInPlace(msg, STR_STATION_VIEW_NAME_TOOLTIP, station_id, station->facilities);
 	}
 

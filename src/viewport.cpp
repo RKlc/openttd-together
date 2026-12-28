@@ -2465,13 +2465,16 @@ static void ViewportAddStationStrings(ViewportDrawerDynamic *vdd, DrawPixelInfo 
 
 static void ViewportAddKdtreeSigns(ViewportDrawerDynamic *vdd, DrawPixelInfo *dpi, bool towns_only)
 {
+	/* Invisible means every name in the world: those of towns as well. */
+	if (vdd->IsInvisibilitySet(TransparencyOption::Signs)) return;
+
 	Rect search_rect{ dpi->left, dpi->top, dpi->left + dpi->width, dpi->top + dpi->height };
 	search_rect = ExpandRectWithViewportSignMargins(search_rect, dpi->zoom);
 
 	bool show_stations = _display_opt.Test(DisplayOption::ShowStationNames) && _game_mode != GameMode::Menu && !towns_only;
 	bool show_waypoints = _display_opt.Test(DisplayOption::ShowWaypointNames) && _game_mode != GameMode::Menu && !towns_only;
 	bool show_towns = _display_opt.Test(DisplayOption::ShowTownNames) && _game_mode != GameMode::Menu;
-	bool show_signs = _display_opt.Test(DisplayOption::ShowSigns) && !vdd->IsInvisibilitySet(TransparencyOption::Signs) && !towns_only;
+	bool show_signs = _display_opt.Test(DisplayOption::ShowSigns) && !towns_only;
 	bool show_competitors = _display_opt.Test(DisplayOption::ShowCompetitorSigns) && !towns_only;
 	bool hide_hidden_waypoints = _settings_client.gui.allow_hiding_waypoint_labels && !HasBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS);
 
@@ -2539,10 +2542,6 @@ static void ViewportAddKdtreeSigns(ViewportDrawerDynamic *vdd, DrawPixelInfo *dp
 
 	/* Layering order (bottom to top): Town names, signs, stations */
 	ViewportAddTownStrings(vdd, dpi, towns, small);
-
-	/* Do not draw signs nor station names if they are set invisible */
-	if (vdd->IsInvisibilitySet(TransparencyOption::Signs)) return;
-
 	ViewportAddSignStrings(vdd, dpi, signs, small);
 	ViewportAddStationStrings(vdd, dpi, stations, small);
 }
@@ -6070,6 +6069,7 @@ static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y, const Vie
 static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y)
 {
 	if (_game_mode == GameMode::Menu) return false;
+	if (IsInvisibilitySet(TransparencyOption::Signs)) return false;
 
 	x = ScaleByZoom(x - vp->left, vp->zoom) + vp->virtual_left;
 	y = ScaleByZoom(y - vp->top, vp->zoom) + vp->virtual_top;
@@ -6077,10 +6077,10 @@ static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y)
 	Rect search_rect{ x - 1, y - 1, x + 1, y + 1 };
 	search_rect = ExpandRectWithViewportSignMargins(search_rect, vp->zoom);
 
-	bool show_stations = _display_opt.Test(DisplayOption::ShowStationNames) && !IsInvisibilitySet(TransparencyOption::Signs);
-	bool show_waypoints = _display_opt.Test(DisplayOption::ShowWaypointNames) && !IsInvisibilitySet(TransparencyOption::Signs);
+	bool show_stations = _display_opt.Test(DisplayOption::ShowStationNames);
+	bool show_waypoints = _display_opt.Test(DisplayOption::ShowWaypointNames);
 	bool show_towns = _display_opt.Test(DisplayOption::ShowTownNames);
-	bool show_signs = _display_opt.Test(DisplayOption::ShowSigns) && !IsInvisibilitySet(TransparencyOption::Signs);
+	bool show_signs = _display_opt.Test(DisplayOption::ShowSigns);
 	bool show_competitors = _display_opt.Test(DisplayOption::ShowCompetitorSigns);
 	bool hide_hidden_waypoints = _settings_client.gui.allow_hiding_waypoint_labels && !HasBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS);
 
