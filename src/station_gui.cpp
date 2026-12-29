@@ -4171,16 +4171,36 @@ struct TicketQueryWindow : Window {
 	static int HeaderHeight() { return GetCharacterHeight(FontSize::Normal) + ScaleGUITrad(4); }
 	static int RowHeight() { return 2 * GetCharacterHeight(FontSize::Normal) + ScaleGUITrad(5); }
 
+	static constexpr std::array<StringID, 6> HEADERS{STR_TQ_SERVICE, STR_TQ_STATIONS, STR_TQ_TIMES, STR_TQ_ELAPSED, STR_TQ_STOCK, STR_TQ_FARE};
+	/** Where the columns begin in a table of this width, and where the last one ends. Each has its share, but room for its heading in any case: the others give what it lacks. */
+	static std::array<int, HEADERS.size() + 1> ColumnBounds(int width)
+	{
+		constexpr std::array<int, HEADERS.size()> share{23, 19, 13, 16, 13, 16};
+		std::array<int, HEADERS.size()> least, wide;
+		int lacking = 0, spare = 0;
+		for (size_t i = 0; i < HEADERS.size(); ++i) {
+			least[i] = GetStringBoundingBox(HEADERS[i]).width + 2 * ScaleGUITrad(3);
+			wide[i] = width * share[i] / 100;
+			(wide[i] < least[i] ? lacking : spare) += abs(wide[i] - least[i]);
+		}
+		std::array<int, HEADERS.size() + 1> bounds{};
+		for (size_t i = 0; i < HEADERS.size(); ++i) {
+			if (lacking <= spare && spare > 0) wide[i] = wide[i] < least[i] ? least[i] : wide[i] - (wide[i] - least[i]) * lacking / spare;
+			bounds[i + 1] = bounds[i] + wide[i];
+		}
+		bounds.back() = width;
+		return bounds;
+	}
+
 	void DrawWidget(const Rect &r, WidgetID w) const override
 	{
 		if (w != TQ_LIST) return;
 		const Rect area = r.Shrink(WidgetDimensions::scaled.framerect);
 		const int pad = ScaleGUITrad(3);
 		const int line_height = GetCharacterHeight(FontSize::Normal);
-		constexpr int bounds[] = {0, 23, 42, 55, 71, 84, 100};
+		const auto bounds = ColumnBounds(area.Width());
 		auto cell = [&](int col, int y, const std::string &value, PixelColour colour) {
-			DrawString(area.left + area.Width() * bounds[col] / 100 + pad,
-					area.left + area.Width() * bounds[col + 1] / 100 - pad, y, value,
+			DrawString(area.left + bounds[col] + pad, area.left + bounds[col + 1] - pad, y, value,
 					ExtendedTextColour{colour, {ExtendedTextColourFlag::NoShade}});
 		};
 		if (HasLightLook()) {
@@ -4190,8 +4210,7 @@ struct TicketQueryWindow : Window {
 			GfxFillRect(area, GREY_SCALE(14));
 			GfxFillRect(area.WithHeight(HeaderHeight()), Shade(Shade::Dark));
 		}
-		constexpr StringID headers[] = {STR_TQ_SERVICE, STR_TQ_STATIONS, STR_TQ_TIMES, STR_TQ_ELAPSED, STR_TQ_STOCK, STR_TQ_FARE};
-		for (size_t col = 0; col < std::size(headers); ++col) cell(col, area.top + ScaleGUITrad(2), GetString(headers[col]), PC_WHITE);
+		for (size_t col = 0; col < HEADERS.size(); ++col) cell(col, area.top + ScaleGUITrad(2), GetString(HEADERS[col]), PC_WHITE);
 
 		int y = area.top + HeaderHeight();
 		if (lines.empty() && (searched || query_pending || query != nullptr)) DrawString(area.left + pad, area.right, y + pad, QueryStatus(), PC_BLACK);
