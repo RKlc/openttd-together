@@ -808,6 +808,16 @@ static void InvalidateNewGRFChangeWindows(int32_t new_value)
 	ReInitAllWindows(false);
 }
 
+/** The headquarters and the ships look different from now on. A ship keeps the picture that it was drawn with until it turns, so it has to look for a new one. */
+static void RedrawnPicturesChanged(int32_t)
+{
+	for (Ship *s : Ship::Iterate()) {
+		s->InvalidateImageCache();
+		s->UpdateViewport(true, true);
+	}
+	MarkWholeScreenDirty();
+}
+
 static void InvalidateCompanyLiveryWindow(int32_t new_value)
 {
 	InvalidateWindowClassesData(WindowClass::CompanyLivery, -1);

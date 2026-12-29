@@ -12,7 +12,7 @@ cp "$H"/tests/*.* $P/setup/; cp "$H"/tests/hooks/* $P/setup/hooks/; cp -r "$H"/t
 
 rm -rf $P/package/in/modules; cp -r "$H"/installer/* $P/package/in/        # the package
 mv $P/package/in/tests/* $P/package/in/; rmdir $P/package/in/tests
-cp "$H"/../media/baseset/toolbar_icons.grf "$H"/../media/baseset/loading_screen.dat "$H"/../media/baseset/CZTR_Rails_hall_end.grf "$H"/../media/baseset/CZTR_Rails_depots.grf "$H"/../media/baseset/OpenGFX2_depots.grf "$H"/../media/baseset/opntitle_together.dat "$H"/../media/baseset/OpenTTD-Clear*.ttf "$H"/icons/font/OpenTTD-Menu.ttf "$H"/icons/font/OpenTTD-Menu-OFL.txt $P/package/in/
+cp "$H"/../media/baseset/toolbar_icons.grf "$H"/../media/baseset/loading_screen.dat "$H"/../media/baseset/CZTR_Rails_hall_end.grf "$H"/../media/baseset/CZTR_Rails_depots.grf "$H"/../media/baseset/OpenGFX2_depots.grf "$H"/../media/baseset/headquarters.grf "$H"/../media/baseset/ships.grf "$H"/../media/baseset/zoning_squares.grf "$H"/../media/baseset/opntitle_together.dat "$H"/../media/baseset/OpenTTD-Clear*.ttf "$H"/icons/font/OpenTTD-Menu.ttf "$H"/icons/font/OpenTTD-Menu-OFL.txt $P/package/in/
 xz -dc "$H"/airports/Airport_Parts.grf.xz > $P/package/in/Airport_Parts.grf
 xz -dc "$H"/bridges/CZTR_Bridges_roads.grf.xz > $P/package/in/CZTR_Bridges_roads.grf
 

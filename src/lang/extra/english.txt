@@ -527,6 +527,9 @@ STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Straight lines
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :White arcs
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Yellow arcs
 
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :New headquarters and early ships: {STRING2}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Headquarters of companies and the ships of the original game are drawn anew in high resolution. Turned off, they look as in the original game. What a NewGRF brings is always shown as it is
+
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH                 :Drawing style of vehicle route overlay lines: {STRING2}
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_HELPTEXT        :How to draw the lines between the locations of each of the vehicle's orders, when showing a vehicle route overlay.
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_VALUE           :dashed lines of {COMMA} pixel{P "" s}

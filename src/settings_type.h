@@ -520,6 +520,7 @@ struct GUISettings : public TimeSettings {
 	bool        newgrf_disable_big_gui;                          ///< whether to disable "big GUI" NewGRFs
 
 	bool        light_windows;                                   ///< windows have light grounds, thin lines and round corners instead of bevels.
+	bool        redrawn_pictures;                                ///< headquarters and the ships of the original game are drawn with new pictures instead of those of the base graphics.
 	bool        scale_bevels;                                    ///< bevels are scaled with GUI scale.
 	bool        bigger_main_toolbar;                             ///< bigger main toolbar.
 	bool        traditional_intro_menu;                          ///< traditional intro menu.

@@ -38,10 +38,12 @@
 #include "core/checksum_func.hpp"
 #include "articulated_vehicles.h"
 #include "tile_cmd.h"
+#include "redrawn_pictures.h"
 #include "script/api/script_event_types.hpp"
 #include "3rdparty/cpp-ring-buffer/ring_buffer.hpp"
 #include "3rdparty/robin_hood/robin_hood.h"
 
+#include "table/sprites.h"
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -79,6 +81,23 @@ WaterClass GetEffectiveWaterClass(TileIndex tile)
 }
 
 static const uint16_t _ship_sprites[] = {0x0E5D, 0x0E55, 0x0E65, 0x0E6D};
+static_assert(lengthof(_ship_sprites) == SHIP_KIND_COUNT);
+
+/**
+ * Get the picture of a ship of the original game.
+ * @param spritenum The kind of the ship, its place in #_ship_sprites.
+ * @param direction The direction it is seen from.
+ * @param image_type Where it is drawn.
+ * @return The picture.
+ */
+static SpriteID GetOriginalShipSprite(uint8_t spritenum, Direction direction, EngineImageType image_type)
+{
+	if (!IsRedrawn(RedrawnPicture::Ships)) return _ship_sprites[spritenum] + to_underlying(direction);
+
+	/* The windows have a picture of their own, without the water around the ship. */
+	const uint picture = image_type == EngineImageType::OnMap ? to_underlying(direction) : SHIP_SPRITES_PER_KIND - 1;
+	return SPR_SHIPS_BASE + spritenum * SHIP_SPRITES_PER_KIND + picture;
+}
 
 /** @copydoc IsValidImageIndex */
 template <>
@@ -105,7 +124,7 @@ static void GetShipIcon(EngineID engine, EngineImageType image_type, VehicleSpri
 	}
 
 	dbg_assert(IsValidImageIndex<VehicleType::Ship>(spritenum));
-	result->Set(to_underlying(Direction::W) + _ship_sprites[spritenum]);
+	result->Set(GetOriginalShipSprite(spritenum, Direction::W, image_type));
 }
 
 void DrawShipEngine(int left, int right, int preferred_x, int y, EngineID engine, PaletteID pal, EngineImageType image_type)
@@ -162,7 +181,7 @@ void Ship::GetImage(Direction direction, EngineImageType image_type, VehicleSpri
 	}
 
 	dbg_assert(IsValidImageIndex<VehicleType::Ship>(spritenum));
-	result->Set(_ship_sprites[spritenum] + to_underlying(direction));
+	result->Set(GetOriginalShipSprite(spritenum, direction, image_type));
 }
 
 static const Depot *FindClosestShipDepot(const Vehicle *v, uint max_distance)

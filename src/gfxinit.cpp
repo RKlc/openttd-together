@@ -15,6 +15,7 @@
 #include "fileio_func.h"
 #include "gfx_func.h"
 #include "loading_screen.h"
+#include "redrawn_pictures.h"
 #include "spritecache.h"
 #include "transparency.h"
 #include "blitter/factory.hpp"
@@ -283,6 +284,12 @@ static void LoadSpriteTables()
 	/* The buildings that a player can choose for a train depot. Without them there is only the one of the track. */
 	if (FioCheckFileExists("OpenGFX2_depots.grf", Subdirectory::Baseset)) LoadGrfFile("OpenGFX2_depots.grf", SPR_DEPOT_DESIGNS_BASE, false);
 	if (FioCheckFileExists("CZTR_Rails_depots.grf", Subdirectory::Baseset)) LoadGrfFile("CZTR_Rails_depots.grf", SPR_DEPOT_DESIGNS_BASE + DEPOT_DESIGNS_OPENGFX2_COUNT, false);
+
+	/* The headquarters of the companies. Without them they look as in the base graphics. */
+	if (FioCheckFileExists("headquarters.grf", Subdirectory::Baseset)) LoadGrfFile("headquarters.grf", SPR_HEADQUARTERS_BASE, false);
+	/* The ships of the original game, likewise. */
+	if (FioCheckFileExists("ships.grf", Subdirectory::Baseset)) LoadGrfFile("ships.grf", SPR_SHIPS_BASE, false);
+	RememberOriginalPictures();
 
 	/* The icons of the main toolbar. Without them it shows the pictures of the base graphics. */
 	if (FioCheckFileExists("toolbar_icons.grf", Subdirectory::Baseset)) LoadGrfFile("toolbar_icons.grf", SPR_TOOLBAR_ICONS_BASE, false);

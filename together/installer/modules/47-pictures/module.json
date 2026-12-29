@@ -1,0 +1,29 @@
+{
+ "name": "Headquarters, ships and squares",
+ "version": "1.0, ours",
+ "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, and the thin squares with which the zoning marks the ground",
+ "licence": "All three were drawn for this package. They are under the GNU General Public License, version 2.",
+ "files": [
+  {
+   "id": "headquarters",
+   "name": "Headquarters",
+   "file": "headquarters.grf",
+   "to": "baseset",
+   "what": "the headquarters of a company in their five sizes"
+  },
+  {
+   "id": "ships",
+   "name": "Ships",
+   "file": "ships.grf",
+   "to": "baseset",
+   "what": "the ships that the original game offers first"
+  },
+  {
+   "id": "zoning-squares",
+   "name": "Squares of the zoning",
+   "file": "zoning_squares.grf",
+   "to": "baseset",
+   "what": "the thin squares with which the zoning marks the ground"
+  }
+ ]
+}

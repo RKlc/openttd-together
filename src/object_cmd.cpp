@@ -48,6 +48,7 @@
 #include "station_func.h"
 #include "tile_cmd.h"
 #include "pathfinder/water_regions.h"
+#include "redrawn_pictures.h"
 
 #include "table/strings.h"
 #include "table/object_land.h"
@@ -226,6 +227,26 @@ static uint8_t GetCompanyHQSize(TileIndex tile)
 {
 	/* We encode the company HQ size in the animation state. */
 	return GetAnimationFrame(tile);
+}
+
+/**
+ * Draw one tile of a new headquarters. What stands on its four tiles is two pictures. They belong to the western and to the eastern tile and are as wide as these, so they are sorted among the houses around.
+ *
+ * @param ti The tile.
+ * @param palette The colour of the company.
+ * @param size The size of the headquarters.
+ * @param part Which of its tiles it is: north, west, east or south.
+ */
+static void DrawNewHeadquarters(const TileInfo *ti, PaletteID palette, uint size, uint part)
+{
+	static constexpr uint8_t HEIGHTS[HEADQUARTERS_SIZE_COUNT] = {18, 24, 54, 118, 194};
+
+	const SpriteID pictures = SPR_HEADQUARTERS_BASE + size * HEADQUARTERS_SPRITES_PER_SIZE;
+	DrawGroundSprite(pictures + part, PAL_NONE);
+	if (part != 1 && part != 2) return;
+	if (IsInvisibilitySet(TransparencyOption::Structures)) return;
+
+	AddSortableSpriteToDraw((pictures + 3 + part) | (1 << PALETTE_MODIFIER_COLOUR), palette, *ti, {{}, {TILE_SIZE, TILE_SIZE, HEIGHTS[size]}, {}}, IsTransparencySet(TransparencyOption::Structures));
 }
 
 /**
@@ -648,6 +669,11 @@ static void DrawTile_Object(TileInfo *ti, DrawTileProcParams params)
 
 		if (type == OBJECT_HQ) {
 			TileIndexDiffCUnsigned diff = TileIndexToTileIndexDiffCUnsigned(ti->tile, Object::GetByTile(ti->tile)->location.tile);
+			if (IsRedrawn(RedrawnPicture::Headquarters)) {
+				DrawNewHeadquarters(ti, palette, GetCompanyHQSize(ti->tile), diff.y << 1 | diff.x);
+				DrawBridgeMiddle(ti);
+				return;
+			}
 			dts = &_object_hq[GetCompanyHQSize(ti->tile) << 2 | diff.y << 1 | diff.x];
 		} else {
 			dts = &_objects[type];

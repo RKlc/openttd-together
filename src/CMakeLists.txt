@@ -496,6 +496,8 @@ add_files(
     rail_type.h
     random_access_file.cpp
     random_access_file_type.h
+    redrawn_pictures.cpp
+    redrawn_pictures.h
     rev.h
     road.cpp
     road.h

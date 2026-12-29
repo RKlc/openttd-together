@@ -506,8 +506,23 @@ static const SpriteID SPR_ZONING_SQUARES_BASE = SPR_DUP_BRIDGE_PARTS_BASE + DUP_
 static const uint8_t ZONING_SQUARE_SLOPE_COUNT = 19;  ///< Number of pictures for the slopes.
 static const uint8_t ZONING_SQUARE_SPRITE_COUNT = 31; ///< Number of pictures of one square.
 
+/**
+ * The headquarters of a company. For each of its sizes there are the ground of its four tiles, in the order north, west, east and south, and then the left and the right half of what stands on them.
+ */
+static const SpriteID SPR_HEADQUARTERS_BASE = SPR_ZONING_SQUARES_BASE + 2 * ZONING_SQUARE_SPRITE_COUNT;
+static const uint8_t HEADQUARTERS_SIZE_COUNT = 5;       ///< Number of sizes.
+static const uint8_t HEADQUARTERS_SPRITES_PER_SIZE = 6; ///< Number of pictures of one size.
+
+/**
+ * The ships of the original game. For each kind, in the order cargo ship, tanker, ferry and hovercraft, there are its eight directions and then a picture without water for the windows.
+ */
+static const SpriteID SPR_SHIPS_BASE = SPR_HEADQUARTERS_BASE + HEADQUARTERS_SIZE_COUNT * HEADQUARTERS_SPRITES_PER_SIZE;
+static const uint8_t SHIP_KIND_COUNT = 4;       ///< Number of kinds of ships.
+static const uint8_t SHIP_SPRITES_PER_KIND = 9; ///< Number of pictures of one kind.
+static const SpriteID SPR_ORIGINAL_SHIPS = 0x0E55; ///< The first of their pictures in the base graphics.
+
 /* From where can we start putting NewGRFs? */
-static const SpriteID SPR_NEWGRFS_BASE = SPR_ZONING_SQUARES_BASE + 2 * ZONING_SQUARE_SPRITE_COUNT;
+static const SpriteID SPR_NEWGRFS_BASE = SPR_SHIPS_BASE + SHIP_KIND_COUNT * SHIP_SPRITES_PER_KIND;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

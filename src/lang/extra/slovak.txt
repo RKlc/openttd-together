@@ -365,6 +365,9 @@ STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Rovné čiary
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Biele oblúky
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Žlté oblúky
 
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nové sídla spoločností a prvé lode: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sídla spoločností a lode pôvodnej hry sú nakreslené nanovo vo vysokom rozlíšení. Po vypnutí vyzerajú ako v pôvodnej hre. Čo prináša NewGRF, sa vždy ukáže také, aké je
+
 
 
 STR_CONFIG_SETTING_VIEWPORT_PLANS_SELECTED_RED_HIGHLIGHT        :červeným zvýraznením
