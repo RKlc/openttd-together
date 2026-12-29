@@ -18,6 +18,8 @@
 #include "window_gui.h"
 #include "dropdown_type.h"
 #include "cargo_type.h"
+#include "querystring_gui.h"
+#include "stringfilter_type.h"
 #include <array>
 #include <bit>
 #include <iterator>
@@ -110,6 +112,8 @@ public:
 	CargoType cargo_filter_criteria{};            ///< Selected cargo filter index
 	uint order_arrow_width = 0;                   ///< Width of the arrow in the small order list.
 	CargoTypes used_cargoes{};
+	StringFilter name_filter{};                   ///< The words that are looked for.
+	QueryString name_editbox;                     ///< Where they are typed.
 
 	static constexpr int NARROWEST_WIDTH = 248; ///< A list gets as narrow as the window of a vehicle.
 	static constexpr uint FEWEST_LINES = 2;     ///< Number of vehicles for which a list keeps room.
@@ -128,6 +132,12 @@ public:
 	typedef GUIVehicleList::SortFunction VehicleIndividualSortFunction;
 
 	inline CargoType GetCargoFilter() const { return this->cargo_filter_criteria; }
+
+	/**
+	 * Is a part of the list out of sight because words are looked for? What is done with the whole list would be done with that part too.
+	 * @return Whether it can be so.
+	 */
+	bool IsSearching() const { return !this->name_filter.IsEmpty(); }
 
 	/**
 	 * Get what a click into the list has hit. Below the last whole line there can be a strip that shows no vehicle.
@@ -203,6 +213,10 @@ public:
 	void SetCargoFilter(CargoType cargo_type);
 	void SetCargoFilterArray();
 	void FilterVehicleList();
+	void FilterByName();
+	void AddNameFilter(WidgetID widget);
+	void ApplyNameFilter();
+	EventState FocusNameFilter(WidgetID widget);
 	StringID GetCargoFilterLabel(CargoType cargo_type) const;
 	DropDownList BuildCargoDropDownList(bool full) const;
 	Dimension GetActionDropdownSize(bool show_autoreplace, bool show_group, bool show_template_replace, StringID change_order_str = STR_NULL);

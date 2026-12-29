@@ -251,7 +251,8 @@ const VehicleTypeIndexArray<const StringID> BaseVehicleListWindow::vehicle_depot
 	STR_VEHICLE_LIST_SEND_AIRCRAFT_TO_HANGAR_SELL
 };
 
-BaseVehicleListWindow::BaseVehicleListWindow(WindowDesc &desc, const VehicleListIdentifier &vli) : Window(desc), vli(vli)
+BaseVehicleListWindow::BaseVehicleListWindow(WindowDesc &desc, const VehicleListIdentifier &vli) : Window(desc), vli(vli),
+		name_editbox(MAX_LENGTH_VEHICLE_NAME_CHARS * MAX_CHAR_LENGTH, MAX_LENGTH_VEHICLE_NAME_CHARS)
 {
 	this->grouping = _grouping[vli.type][vli.vtype];
 	this->vehicle_sel = VehicleID::Invalid();
@@ -486,12 +487,69 @@ void BaseVehicleListWindow::SetCargoFilterArray()
 void BaseVehicleListWindow::FilterVehicleList()
 {
 	this->vehgroups.Filter(this->cargo_filter_criteria);
+	this->FilterByName();
 	if (this->vehicles.empty()) {
 		/* No vehicle passed through the filter, invalidate the previously selected vehicle */
 		this->vehicle_sel = VehicleID::Invalid();
 	} else if (this->vehicle_sel != VehicleID::Invalid() && std::ranges::find(this->vehicles, Vehicle::Get(this->vehicle_sel)) == this->vehicles.end()) { // previously selected engine didn't pass the filter, remove selection
 		this->vehicle_sel = VehicleID::Invalid();
 	}
+}
+
+/** Leave only the vehicles in the list that have the words that are looked for: in their name or number, in the name of their group, or in that of a model that they are made of. */
+void BaseVehicleListWindow::FilterByName()
+{
+	if (!this->IsSearching()) return;
+
+	btree::btree_map<EngineID, std::string> models; // Many vehicles are made of the same few.
+	auto is_found = [&](const Vehicle *v) {
+		this->name_filter.ResetState();
+		this->name_filter.AddLine(GetString(STR_VEHICLE_NAME, v->index));
+		if (!v->name.empty()) this->name_filter.AddLine(GetString(STR_JUST_INT, v->unitnumber));
+		if (v->group_id != DEFAULT_GROUP) this->name_filter.AddLine(GetString(STR_GROUP_NAME, v->group_id.base() | GROUP_NAME_HIERARCHY));
+
+		EngineID last = EngineID::Invalid();
+		for (const Vehicle *u = v; u != nullptr && !this->name_filter.GetState(); u = u->Next()) {
+			if (u->engine_type == last || u->IsArticulatedPart()) continue;
+			last = u->engine_type;
+			std::string &model = models[last];
+			if (model.empty()) model = GetString(STR_ENGINE_NAME, PackEngineNameDParam(last, EngineNameContext::Generic));
+			this->name_filter.AddLine(model);
+		}
+		return this->name_filter.GetState();
+	};
+	std::erase_if(this->vehgroups, [&](const GUIVehicleGroup &group) { return std::none_of(group.vehicles_begin, group.vehicles_end, is_found); });
+}
+
+/**
+ * Get the field for the words ready that are looked for.
+ * @param widget The field.
+ */
+void BaseVehicleListWindow::AddNameFilter(WidgetID widget)
+{
+	this->querystrings[widget] = &this->name_editbox;
+	this->name_editbox.cancel_button = QueryString::ACTION_CLEAR;
+}
+
+/** Other words are looked for now. */
+void BaseVehicleListWindow::ApplyNameFilter()
+{
+	this->name_filter.SetFilterTerm(this->name_editbox.text.GetText());
+	HideDropDownMenu(this); // It may offer what is not possible any more.
+	this->vehgroups.ForceRebuild();
+	this->SetDirty();
+}
+
+/**
+ * Let the player type into the field for the words that are looked for. Such a window stays open while something else is done, so its key only counts where the player is.
+ * @param widget The field.
+ * @return Whether the window has made something of the key.
+ */
+EventState BaseVehicleListWindow::FocusNameFilter(WidgetID widget)
+{
+	if (_focused_window != this || this->IsShaded()) return EventState::NotHandled;
+	this->SetFocusedWidget(widget);
+	return EventState::Handled;
 }
 
 /**
@@ -764,7 +822,8 @@ DropDownList BaseVehicleListWindow::BuildActionDropdownList(bool show_autoreplac
 {
 	DropDownList list;
 	bool disable = this->own_vehicles == 0;
-	bool mass_action_disable = disable || (_settings_client.gui.disable_top_veh_list_mass_actions && consider_top_level);
+	bool list_action_disable = disable || this->IsSearching();
+	bool mass_action_disable = list_action_disable || (_settings_client.gui.disable_top_veh_list_mass_actions && consider_top_level);
 
 	/* Autoreplace actions. */
 	if (show_autoreplace) {
@@ -777,8 +836,8 @@ DropDownList BaseVehicleListWindow::BuildActionDropdownList(bool show_autoreplac
 
 	/* Group actions. */
 	if (show_group) {
-		list.push_back(MakeDropDownListStringItem(STR_GROUP_ADD_SHARED_VEHICLE, ADI_ADD_SHARED, disable));
-		list.push_back(MakeDropDownListStringItem(STR_GROUP_REMOVE_ALL_VEHICLES, ADI_REMOVE_ALL, disable));
+		list.push_back(MakeDropDownListStringItem(STR_GROUP_ADD_SHARED_VEHICLE, ADI_ADD_SHARED, list_action_disable));
+		list.push_back(MakeDropDownListStringItem(STR_GROUP_REMOVE_ALL_VEHICLES, ADI_REMOVE_ALL, list_action_disable));
 		list.push_back(MakeDropDownListDividerItem());
 	}
 	list.push_back(MakeDropDownListStringItem(STR_TRACE_RESTRICT_SLOT_MANAGE, ADI_TRACERESTRICT_SLOT_MGMT, false));
@@ -786,10 +845,10 @@ DropDownList BaseVehicleListWindow::BuildActionDropdownList(bool show_autoreplac
 		list.push_back(MakeDropDownListStringItem(STR_TRACE_RESTRICT_COUNTER_MANAGE, ADI_TRACERESTRICT_COUNTER_MGMT, false));
 	}
 	if (change_order_str != 0) {
-		list.push_back(MakeDropDownListStringItem(change_order_str, ADI_CHANGE_ORDER, disable));
+		list.push_back(MakeDropDownListStringItem(change_order_str, ADI_CHANGE_ORDER, list_action_disable));
 	}
 	if (show_create_group) {
-		list.push_back(MakeDropDownListStringItem(STR_VEHICLE_LIST_CREATE_GROUP, ADI_CREATE_GROUP, disable));
+		list.push_back(MakeDropDownListStringItem(STR_VEHICLE_LIST_CREATE_GROUP, ADI_CREATE_GROUP, list_action_disable));
 	}
 
 	list.push_back(MakeDropDownListDividerItem());
@@ -802,7 +861,7 @@ DropDownList BaseVehicleListWindow::BuildActionDropdownList(bool show_autoreplac
 
 	if (this->vli.type == VehicleListType::Company || this->vli.type == VehicleListType::Group) {
 		list.push_back(MakeDropDownListDividerItem());
-		list.push_back(MakeDropDownListStringItem(STR_ORDER_EXPORT_ORDER_LISTS, ADI_EXPORT_ORDERS));
+		list.push_back(MakeDropDownListStringItem(STR_ORDER_EXPORT_ORDER_LISTS, ADI_EXPORT_ORDERS, this->IsSearching()));
 	}
 
 	return list;
@@ -2282,6 +2341,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_vehicle_list = {
 		NWidget(NWID_SELECTION, Colours::Invalid, WID_VL_FILTER_BY_CARGO_SEL),
 			NWidget(WWT_DROPDOWN, Colours::Grey, WID_VL_FILTER_BY_CARGO), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
 		EndContainer(),
+		NWidget(WWT_EDITBOX, Colours::Grey, WID_VL_NAME_FILTER), SetMinimalSize(80, 0), SetFill(1, 1), SetResize(1, 0), SetStringTip(STR_LIST_FILTER_OSKTITLE, STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP),
 	EndContainer(),
 
 	NWidget(NWID_HORIZONTAL),
@@ -2841,6 +2901,7 @@ public:
 		this->GetWidget<NWidgetStacked>(WID_VL_FILTER_BY_CARGO_SEL)->SetDisplayedPlane((this->vli.type == VehicleListType::VehicleSharedOrders || this->vli.type == VehicleListType::SingleVehicle) ? SZSP_NONE : 0);
 
 		this->vscroll = this->GetScrollbar(WID_VL_SCROLLBAR);
+		this->AddNameFilter(WID_VL_NAME_FILTER);
 
 		/* Set up the window widgets */
 		this->GetWidget<NWidgetCore>(WID_VL_LIST)->SetToolTip(STR_VEHICLE_LIST_TRAIN_LIST_TOOLTIP + to_underlying(this->vli.vtype));
@@ -2983,7 +3044,7 @@ public:
 		if (this->shows_buttons) {
 			this->SetWidgetDisabledState(WID_VL_AVAILABLE_VEHICLES, this->owner != _local_company || this->vli.type != VehicleListType::Company);
 			this->SetWidgetDisabledState(WID_VL_MANAGE_VEHICLES_DROPDOWN, !this->ShouldShowActionDropdownList());
-			this->SetWidgetsDisabledState(this->owner != _local_company || this->vehicles.empty() || (this->vli.type == VehicleListType::Company && _settings_client.gui.disable_top_veh_list_mass_actions),
+			this->SetWidgetsDisabledState(this->owner != _local_company || this->vehicles.empty() || this->IsSearching() || (this->vli.type == VehicleListType::Company && _settings_client.gui.disable_top_veh_list_mass_actions),
 				WID_VL_STOP_ALL,
 				WID_VL_START_ALL);
 		}
@@ -3087,6 +3148,7 @@ public:
 
 			case WID_VL_STOP_ALL:
 			case WID_VL_START_ALL:
+				if (this->IsSearching()) break; // The button is only drawn grey with the next picture.
 				Command<Commands::MassStartStop>::Post(TileIndex{}, widget == WID_VL_START_ALL, true, this->vli, this->GetCargoFilter());
 				break;
 		}
@@ -3164,13 +3226,33 @@ public:
 		this->SetDirty();
 	}
 
+	void OnEditboxChanged(WidgetID widget) override
+	{
+		if (widget != WID_VL_NAME_FILTER) return;
+		this->ApplyNameFilter();
+		if (!this->IsSearching()) return;
+
+		/* Orders that wait for their new target and a group that waits for its name would take the whole list, and not only what is shown. */
+		this->CloseChildWindows(WindowClass::QueryString);
+		if (_thd.GetCallbackWnd() == this) ResetObjectToPlace();
+	}
+
+	EventState OnHotkey(int hotkey) override { return this->FocusNameFilter(hotkey); }
+
+	static inline HotkeyList hotkeys{"vehiclelist", {
+		Hotkey('F', "focus_filter_box", WID_VL_NAME_FILTER),
+	}};
+
 	void OnQueryTextFinished(std::optional<std::string> str) override
 	{
+		if (this->IsSearching()) return;
 		Command<Commands::CreateGroupFromList>::Post(STR_ERROR_GROUP_CAN_T_CREATE, this->vli, this->GetCargoFilter(), str.has_value() ? *str : std::string{});
 	}
 
 	virtual void OnPlaceObject(Point pt, TileIndex tile) override
 	{
+		if (this->IsSearching()) return;
+
 		/* check depot first */
 		if (IsDepotTile(tile) && GetDepotVehicleType(tile) == this->vli.vtype) {
 			if (this->vli.type != VehicleListType::Depot) return;
@@ -3254,6 +3336,7 @@ public:
 			}
 		} else {
 			this->vehgroups.ForceResort();
+			if (this->IsSearching()) this->vehgroups.ForceRebuild(); // A name may have changed.
 		}
 	}
 };
@@ -3265,28 +3348,32 @@ static WindowDesc _vehicle_list_desc[] = {
 		WindowPosition::Automatic, "list_vehicles_train", 325, 246,
 		WindowClass::TrainList, WindowClass::None,
 		{},
-		_nested_vehicle_list
+		_nested_vehicle_list,
+		&VehicleListWindow::hotkeys
 	},
 	{
 		__FILE__, __LINE__,
 		WindowPosition::Automatic, "list_vehicles_roadveh", 260, 246,
 		WindowClass::RoadVehicleList, WindowClass::None,
 		{},
-		_nested_vehicle_list
+		_nested_vehicle_list,
+		&VehicleListWindow::hotkeys
 	},
 	{
 		__FILE__, __LINE__,
 		WindowPosition::Automatic, "list_vehicles_ship", 260, 246,
 		WindowClass::ShipList, WindowClass::None,
 		{},
-		_nested_vehicle_list
+		_nested_vehicle_list,
+		&VehicleListWindow::hotkeys
 	},
 	{
 		__FILE__, __LINE__,
 		WindowPosition::Automatic, "list_vehicles_aircraft", 260, 246,
 		WindowClass::AircraftList, WindowClass::None,
 		{},
-		_nested_vehicle_list
+		_nested_vehicle_list,
+		&VehicleListWindow::hotkeys
 	}
 };
 

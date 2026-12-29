@@ -1,0 +1,44 @@
+# The lists of the own vehicles have a box for searching: by the name of a vehicle, of its group or of its model. What acts on the whole list waits until the box is empty again.
+start --save meadow.sav
+include rail.inc
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+close "Concrete"
+click 85 68
+press "New Vehicles"
+press "Enter one or more keywords" 1st in "Concrete"
+type "354.7"
+row "354.7 (" in "Concrete"
+press "Buy Locomotive"
+expect vehicles 1
+press "Enter one or more keywords" 1st in "Concrete"
+key ctrl+u
+type "wiener"
+row "275.0 (ČSD)" in "Concrete"
+press "Buy Locomotive"
+press "Buy Locomotive"
+expect vehicles 3
+close "Concrete"
+close "Train #2"
+press "Open list of company's trains"
+choose "(Company 1)"
+expect button "Click to start all the vehicles in the list" enabled in "Trains"
+expect text "3" in "Trains"
+# By the model. The number on the right of each group stays what it was
+press "Type a part of a name" in "Trains"
+type "275"
+wait 0.4
+expect text "2" in "Trains"
+expect text "3" in "Trains"
+expect no text "1" in "Trains"
+expect button "Click to start all the vehicles in the list" disabled in "Trains"
+look model
+press "Manage list" in "Trains"
+look menu
+press "Manage list" in "Trains"
+press "Type a part of a name" in "Trains"
+key ctrl+u
+wait 0.4
+expect button "Click to start all the vehicles in the list" enabled in "Trains"
+expect no error

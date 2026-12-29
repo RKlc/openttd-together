@@ -640,6 +640,8 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} z {COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Ukázať iba niektoré vozidlá podľa pohonu, nákladu alebo ktoréhokoľvek čísla
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Ukázať iba niektoré vozidlá podľa nákladu alebo ktoréhokoľvek čísla
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Napíšte časť názvu a ostanú iba vozidlá, ktoré ju majú vo svojom názve, v názve skupiny alebo v názve modelu. Kým pole nie je zase prázdne, s celým zoznamom sa nedá nič robiť, napríklad zastaviť všetky
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Napíšte časť názvu a ostanú iba vozidlá, ktoré ju majú vo svojom názve, v názve skupiny alebo v názve modelu
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Pohon
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Ukázať vozidlá s týmto pohonom. Vybrať možno aj viac druhov

@@ -91,6 +91,7 @@ enum VehicleListWidgets : WidgetID {
 	WID_VL_SORT_BY_PULLDOWN,         ///< Sort by dropdown list.
 	WID_VL_FILTER_BY_CARGO,          ///< Cargo filter dropdown list
 	WID_VL_FILTER_BY_CARGO_SEL,      ///< Cargo filter dropdown list panel selector
+	WID_VL_NAME_FILTER,              ///< The words that are looked for.
 	WID_VL_SCROLLBAR,                ///< Scrollbar for the list.
 	WID_VL_ROWS_SORT,                ///< Rows of buttons above the list.
 	WID_VL_ROWS_LIST,                ///< Rows of buttons below the list.

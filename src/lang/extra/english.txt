@@ -1724,6 +1724,8 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} of {COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Show only some of the vehicles, by what drives them, by their cargo or by any number
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Show only some of the vehicles, by their cargo or by any number
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Type a part of a name to see only the vehicles that have it: in their own name, in that of their group or in that of their model. Until the field is empty again, nothing can be done with the whole list, such as stopping all
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Type a part of a name to see only the vehicles that have it: in their own name, in that of their group or in that of their model
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Engine
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Show engines of this kind. Several kinds can be chosen

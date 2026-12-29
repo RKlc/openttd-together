@@ -47,6 +47,7 @@
 #include "vehicle_base.h"
 #include "vehicle_gui.h"
 #include "vehicle_gui_base.h"
+#include "hotkeys.h"
 #include "scope.h"
 #include "toolbar_gui.h"
 #include "core/geometry_func.hpp"
@@ -4816,6 +4817,7 @@ enum TraceRestrictSlotWindowWidgets : WidgetID {
 	WID_TRSL_SORT_BY_DROPDOWN,
 	WID_TRSL_FILTER_BY_CARGO,
 	WID_TRSL_FILTER_BY_CARGO_SEL,
+	WID_TRSL_NAME_FILTER,
 	WID_TRSL_LIST_VEHICLE_SCROLLBAR,
 };
 
@@ -4868,6 +4870,7 @@ static constexpr NWidgetPart _nested_slot_widgets[] = {
 				EndContainer(),
 				NWidget(WWT_PANEL, Colours::Grey), SetMinimalSize(0, 12), SetResize(1, 0), EndContainer(),
 			EndContainer(),
+			NWidget(WWT_EDITBOX, Colours::Grey, WID_TRSL_NAME_FILTER), SetFill(1, 0), SetResize(1, 0), SetStringTip(STR_LIST_FILTER_OSKTITLE, STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP),
 			NWidget(NWID_HORIZONTAL),
 				NWidget(WWT_MATRIX, Colours::Grey, WID_TRSL_LIST_VEHICLE), SetMinimalSize(248, 0), SetMatrixDataTip(1, 0, STR_NULL), SetResize(1, 1), SetFill(1, 0), SetScrollbar(WID_TRSL_LIST_VEHICLE_SCROLLBAR),
 				NWidget(NWID_VSCROLLBAR, Colours::Grey, WID_TRSL_LIST_VEHICLE_SCROLLBAR),
@@ -5156,6 +5159,7 @@ public:
 
 		this->vscroll = this->GetScrollbar(WID_TRSL_LIST_VEHICLE_SCROLLBAR);
 		this->slot_sb = this->GetScrollbar(WID_TRSL_LIST_SLOTS_SCROLLBAR);
+		this->AddNameFilter(WID_TRSL_NAME_FILTER);
 		this->sorting = &_sorting[GB_NONE].train;
 		this->grouping = GB_NONE;
 
@@ -5245,6 +5249,7 @@ public:
 		} else {
 			this->vehgroups.ForceResort();
 			this->slots.ForceResort();
+			if (this->IsSearching()) this->vehgroups.ForceRebuild(); // A name may have changed.
 		}
 
 		/* Process ID-invalidation in command-scope as well */
@@ -5650,6 +5655,17 @@ public:
 		this->slot_query = {};
 	}
 
+	void OnEditboxChanged(WidgetID widget) override
+	{
+		if (widget == WID_TRSL_NAME_FILTER) this->ApplyNameFilter();
+	}
+
+	EventState OnHotkey(int hotkey) override { return this->FocusNameFilter(hotkey); }
+
+	static inline HotkeyList hotkeys{"tracerestrictslots", {
+		Hotkey('F', "focus_filter_box", WID_TRSL_NAME_FILTER),
+	}};
+
 	virtual void OnResize() override
 	{
 		this->slot_sb->SetCapacityFromWidget(this, WID_TRSL_LIST_SLOTS);
@@ -5799,7 +5815,8 @@ static WindowDesc _slot_window_desc(__FILE__, __LINE__,
 	WindowPosition::Automatic, "list_tr_slots", 525, 246,
 	WindowClass::TraceRestrictSlots, WindowClass::None,
 	{},
-	_nested_slot_widgets
+	_nested_slot_widgets,
+	&TraceRestrictSlotWindow::hotkeys
 );
 
 /**

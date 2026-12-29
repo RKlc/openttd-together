@@ -21,6 +21,7 @@
 #include "company_func.h"
 #include "dropdown_func.h"
 #include "tilehighlight_func.h"
+#include "hotkeys.h"
 #include "vehicle_gui_base.h"
 #include "core/backup_type.hpp"
 #include "core/geometry_func.hpp"
@@ -89,6 +90,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_group_widgets = {
 					NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_SORT_BY_DROPDOWN), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_SORT_CRITERIA),
 				EndContainer(),
 				NWidget(WWT_DROPDOWN, Colours::Grey, WID_GL_FILTER_BY_CARGO), SetFill(1, 1), SetResize(1, 0), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
+				NWidget(WWT_EDITBOX, Colours::Grey, WID_GL_NAME_FILTER), SetMinimalSize(80, 0), SetFill(1, 1), SetResize(1, 0), SetStringTip(STR_LIST_FILTER_OSKTITLE, STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP),
 			EndContainer(),
 			NWidget(NWID_HORIZONTAL),
 				NWidget(WWT_MATRIX, Colours::Grey, WID_GL_LIST_VEHICLE), SetMatrixDataTip(1, 0), SetResize(1, 1), SetFill(1, 0), SetScrollbar(WID_GL_LIST_VEHICLE_SCROLLBAR),
@@ -586,6 +588,7 @@ public:
 
 		this->vscroll = this->GetScrollbar(WID_GL_LIST_VEHICLE_SCROLLBAR);
 		this->group_sb = this->GetScrollbar(WID_GL_LIST_GROUP_SCROLLBAR);
+		this->AddNameFilter(WID_GL_NAME_FILTER);
 
 		this->vli.SetIndex(ALL_GROUP);
 
@@ -683,6 +686,7 @@ public:
 		} else {
 			this->vehgroups.ForceResort();
 			this->groups.ForceResort();
+			if (this->IsSearching()) this->vehgroups.ForceRebuild(); // A name may have changed.
 		}
 
 		/* Process ID-invalidation in command-scope as well */
@@ -745,7 +749,7 @@ public:
 
 		/* Disable all lists management button when the list is empty */
 		this->SetWidgetDisabledState(WID_GL_MANAGE_VEHICLES_DROPDOWN, !this->ShouldShowActionDropdownList());
-		this->SetWidgetsDisabledState(this->vehicles.empty() || _local_company != this->vli.company || (IsTopLevelGroupID(this->vli.ToGroupID()) && _settings_client.gui.disable_top_veh_list_mass_actions),
+		this->SetWidgetsDisabledState(this->vehicles.empty() || this->IsSearching() || _local_company != this->vli.company || (IsTopLevelGroupID(this->vli.ToGroupID()) && _settings_client.gui.disable_top_veh_list_mass_actions),
 				WID_GL_STOP_ALL,
 				WID_GL_START_ALL);
 
@@ -1071,6 +1075,7 @@ public:
 
 			case WID_GL_START_ALL:
 			case WID_GL_STOP_ALL: { // Start/stop all vehicles of the list
+				if (this->IsSearching()) break; // The button is only drawn grey with the next picture.
 				Command<Commands::MassStartStop>::Post(TileIndex{}, widget == WID_GL_START_ALL, true, this->vli, this->GetCargoFilter());
 				break;
 			}
@@ -1217,6 +1222,17 @@ public:
 
 		_cursor.vehchain = false;
 	}
+
+	void OnEditboxChanged(WidgetID widget) override
+	{
+		if (widget == WID_GL_NAME_FILTER) this->ApplyNameFilter();
+	}
+
+	EventState OnHotkey(int hotkey) override { return this->FocusNameFilter(hotkey); }
+
+	static inline HotkeyList hotkeys{"vehiclegroups", {
+		Hotkey('F', "focus_filter_box", WID_GL_NAME_FILTER),
+	}};
 
 	void OnQueryTextFinished(std::optional<std::string> str) override
 	{
@@ -1461,28 +1477,32 @@ static WindowDesc _vehicle_group_desc[] = {
 		WindowPosition::Automatic, "list_groups_train", 525, 246,
 		WindowClass::TrainList, WindowClass::None,
 		{},
-		_nested_group_widgets
+		_nested_group_widgets,
+		&VehicleGroupWindow::hotkeys
 	},
 	{
 		__FILE__, __LINE__,
 		WindowPosition::Automatic, "list_groups_roadveh", 460, 246,
 		WindowClass::RoadVehicleList, WindowClass::None,
 		{},
-		_nested_group_widgets
+		_nested_group_widgets,
+		&VehicleGroupWindow::hotkeys
 	},
 	{
 		__FILE__, __LINE__,
 		WindowPosition::Automatic, "list_groups_ship", 460, 246,
 		WindowClass::ShipList, WindowClass::None,
 		{},
-		_nested_group_widgets
+		_nested_group_widgets,
+		&VehicleGroupWindow::hotkeys
 	},
 	{
 		__FILE__, __LINE__,
 		WindowPosition::Automatic, "list_groups_aircraft", 460, 246,
 		WindowClass::AircraftList, WindowClass::None,
 		{},
-		_nested_group_widgets
+		_nested_group_widgets,
+		&VehicleGroupWindow::hotkeys
 	},
 };
 

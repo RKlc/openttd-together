@@ -1,0 +1,30 @@
+# In the list of the trains of a station a group waits for its name, or the orders for their new target. Whoever begins to search calls that off, for it goes for the whole list and not only for what is shown.
+start --save meadow.sav
+include line.inc 84 85
+click 84 62
+press "Show all trains which have this station"
+expect window "- 1 Train"
+press "Manage list" in "- 1 Train"
+choose "Create group"
+expect window "Rename a group"
+press "Type a part of a name" in "- 1 Train"
+type "x"
+expect no window "Rename a group" within 2
+key ctrl+u
+wait 0.4
+press "Manage list" in "- 1 Train"
+choose "Move order to another station"
+press "Type a part of a name" in "- 1 Train"
+type "x"
+wait 0.4
+click 84 86
+wait 1
+look called-off
+# No group has been made, and the train still has both of its stations
+press "Show train's orders" in "Train #1"
+look orders
+press "Open list of company's trains"
+choose "(Company 1)"
+expect window "Trains"
+expect no text "Group 1" in "Trains"
+expect no error
