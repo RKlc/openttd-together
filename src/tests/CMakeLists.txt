@@ -24,6 +24,7 @@ add_test_files(
     mock_spritecache.cpp
     mock_spritecache.h
     purchase_window.cpp
+    route_line.cpp
     serialisation.cpp
     game_recording.cpp
     session_log.cpp

@@ -514,6 +514,8 @@ add_files(
     roadveh_gui.cpp
     roadveh_transport.cpp
     roadveh_transport.h
+    route_line.cpp
+    route_line.h
     safeguards.h
     schdispatch.h
     schdispatch_cmd.cpp

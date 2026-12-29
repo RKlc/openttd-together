@@ -351,7 +351,13 @@ STR_CONFIG_SETTING_VIEWPORT_MAP_ACTION_DBLCLICK_ZOOM_MAIN       :Priblížiť ro
 STR_CONFIG_SETTING_VIEWPORT_MAP_ACTION_DBLCLICK_NEW_EXTRA       :Otvoriť ďalší pohľad
 
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE              :Čiary trasy vozidla: {STRING}
-STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE_HELPTEXT     :Keď je okno vozidla aktívne, medzi miestami z jeho príkazov sa kreslia čiary. (Vetvy podmienených príkazov sú žlté).
+STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE_HELPTEXT     :Keď je okno vozidla aktívne, medzi miestami z jeho príkazov sa kreslia čiary. (Vetvy podmienených príkazov sú prerušované).
+
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Vzhľad trasy vozidla: {STRING}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Ako sa trasa vozidla ukáže na mape. Oblúky majú hladké okraje a cesta tam a cesta späť sú dve čiary. Pri žltých oblúkoch sú jemne žlté aj značky. Trasa, ktorá má vlastnú farbu, si ju nechá
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Rovné čiary
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Biele oblúky
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Žlté oblúky
 
 
 

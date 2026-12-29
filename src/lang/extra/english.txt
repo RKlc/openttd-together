@@ -511,7 +511,14 @@ STR_CONFIG_SETTING_VIEWPORT_MAP_ACTION_DBLCLICK_ZOOM_MAIN       :Zoom in directl
 STR_CONFIG_SETTING_VIEWPORT_MAP_ACTION_DBLCLICK_NEW_EXTRA       :Open an extra viewport
 
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE              :Show vehicle route overlay lines: {STRING2}
-STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE_HELPTEXT     :When enabled, and a vehicle window is focused, lines are drawn between the locations of each of the vehicle's orders. (Conditional order branches are shown using yellow lines).
+STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE_HELPTEXT     :When enabled, and a vehicle window is focused, lines are drawn between the locations of each of the vehicle's orders. (Conditional order branches are shown using dashed lines).
+
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Look of vehicle route overlay: {STRING2}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :How the way of a vehicle is shown on the map. Arcs have smooth edges, and the way there and the way back are two lines. With yellow arcs the markers are slightly yellow too. A route that has a colour of its own keeps it
+###length 3
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Straight lines
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :White arcs
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Yellow arcs
 
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH                 :Drawing style of vehicle route overlay lines: {STRING2}
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_HELPTEXT        :How to draw the lines between the locations of each of the vehicle's orders, when showing a vehicle route overlay.

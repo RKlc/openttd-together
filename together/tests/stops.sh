@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# The markers on the map at the stops of a vehicle: does anything of them stay behind when they go away, change or scroll? For a program with three hooks:
+# The markers on the map at the stops of a vehicle and the lines between them: does anything of them stay behind when they go away, change or scroll? For a program with three hooks:
 #   hooks.sh /opt/px/stops debug-windows.py debug-orders.py debug-stops.py          once
-#   S=96 SAVE=<a saved game with trains> stops.sh [interface sizes, default 100 150 175 200]          OUT=<folder> for the pictures
+#   S=96 SAVE=<a saved game with trains> stops.sh [interface sizes, default 100 150 175 200]          OUT=<folder> for the pictures, ROUTE= the look of the way: 0 straight lines, 1 white arcs, 2 yellow arcs
 # The game stands still, and after every step its screen is compared with the same one drawn wholly anew. As a proof that this finds something, the last round draws too little anew: it has to differ.
 export S=${S:-96} PROGRAM=${PROGRAM:-/opt/px/stops} SIZE=${SIZE:-1920x1080} SAVE=${SAVE:?a saved game with trains}; P=/opt/px; H=$(cd "$(dirname "$0")" && pwd); run=$P/runs/studio-$S; O=${OUT:-$P/shots/stops-$S}; mkdir -p "$O"; export PX_COMMANDS=/tmp/stops-$S.do DISPLAY=:$S; bad=0; steps=0
 st() { bash "$H/studio.sh" "$@" > /dev/null; }
-say() { local c; for c in "$@"; do echo "$c"; done > "$PX_COMMANDS.new"; mv "$PX_COMMANDS.new" "$PX_COMMANDS"; for _ in $(seq 100); do [ -e "$PX_COMMANDS" ] || break; sleep .05; done; [ -e "$PX_COMMANDS" ] && { echo "WRONG  the game does not listen"; exit 1; }; sleep .4; }      # without the console, which would draw half of the screen anew
+put() { printf '%s\n' "$@" > "$PX_COMMANDS.new"; mv "$PX_COMMANDS.new" "$PX_COMMANDS"; for _ in $(seq 400); do [ -e "$PX_COMMANDS" ] || return 0; sleep .05; done; echo "WRONG  the game does not listen"; exit 1; }      # without the console
+say() { put "$@"; put "# drawn"; sleep .3; }      # The game takes commands before it draws a picture. When it takes the next ones, that picture is on the screen, however busy the computer is.
 still() {     # <file>      a picture of the screen once it no longer changes: from far away a busy computer draws the map for a while
 	local i; import -window root "$1"; for i in $(seq 20); do sleep .3; mv "$1" "$1.old"; import -window root "$1"; cmp -s "$1" "$1.old" && break; done; rm "$1.old"
 }
@@ -31,7 +32,7 @@ check() { same "$1"; if [ "$D" = 0 ]; then rm "$O/$1-a.png" "$O/$1-b.png"; else 
 trap 'st stop 2> /dev/null' EXIT
 for look in 1 0; do for z in ${*:-100 150 175 200}; do
 	ZOOMGUI=$z st start || { echo "WRONG  no game"; exit 1; }
-	say pause "set gui.light_windows $look" "set gui.show_vehicle_route_mode 1" "set gui.show_vehicle_route_steps 1" "set gui.show_vehicle_route 1" "zoomto 2" "stops-scene train"
+	say pause "set gui.light_windows $look" "set gui.show_vehicle_route_mode 1" "set gui.show_vehicle_route_steps 1" "set gui.show_vehicle_route 1" "set gui.vehicle_route_look ${ROUTE:-2}" "zoomto 2" "stops-scene train"
 	read -r x1 y1 x2 y2 < <(grep -a "STOPS vehicle" "$run/log" | tail -2 | awk '{for (i = 1; i < NF; i++) if ($i == "window") printf "%d %d ", $(i + 1) + $(i + 3) / 2, $(i + 2) + 8}'); [ -n "${y2:-}" ] || { echo "WRONG  no two trains"; exit 1; }
 	one() { xdotool mousemove "$x1" "$y1" click 1; sleep .2; xdotool mousemove 4 400; sleep .3; }; two() { xdotool mousemove "$x2" "$y2" click 1; sleep .2; xdotool mousemove 4 400; sleep .3; }
 	n=look$look-$z

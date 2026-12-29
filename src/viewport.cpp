@@ -100,6 +100,7 @@
 #include "window_func.h"
 #include "fontcache.h"
 #include "light_look.h"
+#include "route_line.h"
 #include "spritecache.h"
 #include "tilehighlight_func.h"
 #include "zoning.h"
@@ -3162,6 +3163,41 @@ static bool ViewportVehicleRouteShouldSkipOrder(const Order *order)
 	}
 }
 
+/**
+ * Get how the way of a vehicle is shown on the map.
+ * @return The look that the player has chosen.
+ */
+static RouteLook GetRouteLook()
+{
+	return static_cast<RouteLook>(_settings_client.gui.vehicle_route_look);
+}
+
+/**
+ * Are the lines between the stops of a vehicle arcs? Then the way there and the way back are two lines, and not one and the same.
+ * @return \c true if they are arcs, \c false if they are straight.
+ */
+static bool HasRouteArcs()
+{
+	return GetRouteLook() != RouteLook::Straight;
+}
+
+/**
+ * Get the arc between two stops of a vehicle, if something of it can be seen in a part of the map.
+ * @param from_tile The one stop.
+ * @param to_tile The next one.
+ * @param zoom How near the map is.
+ * @param part The part of the map, in the pixels of this zoom.
+ * @return Points on the arc, in pixels, counted from where the map begins. None if it is out of sight.
+ */
+static std::vector<RoutePoint> GetRouteArcInSight(TileIndex from_tile, TileIndex to_tile, ZoomLevel zoom, const Rect &part)
+{
+	auto place = [](TileIndex tile) { return RemapCoords2(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2); };
+	const Point from = place(from_tile);
+	const Point to = place(to_tile);
+	if (!IsRouteArcNear(from, to, zoom, part)) return {};
+	return GetRouteArc(from, to, zoom);
+}
+
 void ViewportRouteOverlay::PrepareRoutePathsConditionalOrder(const Vehicle *veh, const Order *order, PrepareRouteStepState &state, bool conditional, uint depth)
 {
 	/* Prevent excessive recursion */
@@ -3187,7 +3223,7 @@ void ViewportRouteOverlay::PrepareRoutePathsConditionalOrder(const Vehicle *veh,
 		if (to_tile == INVALID_TILE) continue;
 
 		DrawnPathRouteTileLine path = { state.from_tile, to_tile, conditional };
-		if (path.from_tile > path.to_tile) std::swap(path.from_tile, path.to_tile);
+		if (!HasRouteArcs() && path.from_tile > path.to_tile) std::swap(path.from_tile, path.to_tile);
 		this->route_paths.push_back(path);
 		state.lines_added++;
 		return;
@@ -3224,7 +3260,7 @@ void ViewportRouteOverlay::PrepareRoutePaths(const Vehicle *veh)
 
 		if (from_tile != INVALID_TILE) {
 			DrawnPathRouteTileLine path = { from_tile, to_tile, conditional };
-			if (path.from_tile > path.to_tile) std::swap(path.from_tile, path.to_tile);
+			if (!HasRouteArcs() && path.from_tile > path.to_tile) std::swap(path.from_tile, path.to_tile);
 			this->route_paths.push_back(path);
 		}
 
@@ -3260,6 +3296,29 @@ void ViewportRouteOverlay::DrawVehicleRoutePath(const Viewport *vp, ViewportDraw
 	DrawPixelInfo dpi_for_text = vdd->MakeDPIForText();
 
 	PixelColour colour = _colour_value[this->line_colour];
+
+	if (HasRouteArcs()) {
+		static constexpr Colour WHITE{255, 255, 255};
+		static constexpr Colour YELLOW{255, 230, 0};
+		Colour middle = _cur_palette.palette[colour.p];
+		if (this->line_colour == Colours::White) middle = GetRouteLook() == RouteLook::YellowArcs ? YELLOW : WHITE;
+
+		const Rect part{dpi_for_text.left, dpi_for_text.top, dpi_for_text.left + dpi_for_text.width, dpi_for_text.top + dpi_for_text.height};
+		for (const auto &iter : this->route_paths) {
+			const std::vector<RoutePoint> arc = GetRouteArcInSight(iter.from_tile, iter.to_tile, vp->zoom, part);
+			if (arc.empty()) continue;
+			int dash = _settings_client.gui.dash_level_of_route_lines;
+			if (dash == 0) {
+				/* A dark line goes with it on both sides, so that it can be seen on every ground. */
+				if (iter.order_conditional) dash = 10;
+				DrawRouteLine(dpi_for_text, arc, 3.4f, Colour{0, 0, 0}, dash);
+				DrawRouteLine(dpi_for_text, arc, 1.5f, middle, dash);
+			} else {
+				DrawRouteLine(dpi_for_text, arc, 3.0f, middle, dash);
+			}
+		}
+		return;
+	}
 
 	for (const auto &iter : this->route_paths) {
 		const int from_tile_x = TileX(iter.from_tile) * TILE_SIZE + TILE_SIZE / 2;
@@ -3478,7 +3537,9 @@ static bool IsStopMarkerInRows(Point tip, size_t lines, const DrawPixelInfo &dpi
 static void DrawStopMarker(const StopMarker &marker, Point tip, Colours colour, DrawPixelInfo &dpi)
 {
 	static constexpr Colour GLASS{252, 252, 252, 215};
+	static constexpr Colour YELLOW_GLASS{255, 244, 184, 225};
 	static constexpr Colour LINE{64, 74, 92};
+	static constexpr Colour YELLOW_LINE{92, 78, 36};
 	static constexpr Colour PICTURE{58, 68, 86};
 	static constexpr Colour PALE_PICTURE{112, 120, 134}; // For places where no order says that the vehicle stops.
 
@@ -3491,7 +3552,9 @@ static void DrawStopMarker(const StopMarker &marker, Point tip, Colours colour, 
 	/* A line in the colour of the way is a little wider, so that the colour can be told. */
 	const bool coloured = colour != Colours::White;
 	const Rect r = GetStopMarkerBox(marker, tip);
-	DrawMarkerBox(r, GetStopMarkerPointer(), GLASS, coloured ? _cur_palette.palette[_colour_value[colour].p] : LINE, std::max(1.0f, _gui_scale * (coloured ? 0.013f : 0.009f)));
+	const bool yellow = !coloured && GetRouteLook() == RouteLook::YellowArcs;
+	const Colour line = coloured ? _cur_palette.palette[_colour_value[colour].p] : yellow ? YELLOW_LINE : LINE;
+	DrawMarkerBox(r, GetStopMarkerPointer(), yellow ? YELLOW_GLASS : GLASS, line, std::max(1.0f, _gui_scale * (coloured ? 0.013f : 0.009f)));
 
 	const int step = (marker.height - 2 * std::max(1, ScaleGUITrad(1))) / static_cast<int>(marker.lines.size());
 	const int picture_height = GetStopMarkerPictureHeight();
@@ -5928,10 +5991,49 @@ void MarkTileLineDirty(const TileIndex from_tile, const TileIndex to_tile, Viewp
 	}
 }
 
+/**
+ * Mark the arc between two stops of a vehicle to be drawn anew, in every view of the map.
+ * @param from_tile The one stop.
+ * @param to_tile The next one.
+ */
+static void MarkRouteArcDirty(TileIndex from_tile, TileIndex to_tile)
+{
+	static constexpr int MARGIN = ROUTE_LINE_MARGIN;
+	static constexpr float STEP = 32.0f; // Not much more than the line is drawn anew.
+
+	for (Viewport * const vp : _viewport_window_cache) {
+		const Rect view{UnScaleByZoomLower(vp->virtual_left, vp->zoom), UnScaleByZoomLower(vp->virtual_top, vp->zoom),
+				UnScaleByZoom(vp->virtual_left + vp->virtual_width, vp->zoom), UnScaleByZoom(vp->virtual_top + vp->virtual_height, vp->zoom)};
+		const std::vector<RoutePoint> arc = GetRouteArcInSight(from_tile, to_tile, vp->zoom, view);
+		for (size_t i = 1; i < arc.size(); i++) {
+			const RoutePoint &from = arc[i - 1];
+			const float dx = arc[i].x - from.x;
+			const float dy = arc[i].y - from.y;
+			if (std::max(from.x, from.x + dx) + MARGIN < view.left || std::min(from.x, from.x + dx) - MARGIN > view.right) continue;
+			if (std::max(from.y, from.y + dy) + MARGIN < view.top || std::min(from.y, from.y + dy) - MARGIN > view.bottom) continue;
+			const int steps = 1 + static_cast<int>(std::max(std::abs(dx), std::abs(dy)) / STEP);
+			for (int j = 0; j < steps; j++) {
+				const float x0 = from.x + dx * j / steps;
+				const float y0 = from.y + dy * j / steps;
+				const float x1 = from.x + dx * (j + 1) / steps;
+				const float y1 = from.y + dy * (j + 1) / steps;
+				MarkViewportDirty(vp,
+						ScaleByZoom(static_cast<int>(std::floor(std::min(x0, x1))) - MARGIN, vp->zoom), ScaleByZoom(static_cast<int>(std::floor(std::min(y0, y1))) - MARGIN, vp->zoom),
+						ScaleByZoom(static_cast<int>(std::ceil(std::max(x0, x1))) + MARGIN, vp->zoom), ScaleByZoom(static_cast<int>(std::ceil(std::max(y0, y1))) + MARGIN, vp->zoom),
+						VMDF_NOT_LANDSCAPE);
+			}
+		}
+	}
+}
+
 static void MarkRoutePathsDirty(const std::vector<DrawnPathRouteTileLine> &lines)
 {
 	for (const DrawnPathRouteTileLine &it : lines) {
-		MarkTileLineDirty(it.from_tile, it.to_tile, VMDF_NOT_LANDSCAPE);
+		if (HasRouteArcs()) {
+			MarkRouteArcDirty(it.from_tile, it.to_tile);
+		} else {
+			MarkTileLineDirty(it.from_tile, it.to_tile, VMDF_NOT_LANDSCAPE);
+		}
 	}
 }
 
