@@ -4,7 +4,7 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.7-f5a623" alt="Version 5.7"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-5.8-f5a623" alt="Version 5.8"></a>
 <img src="https://img.shields.io/badge/Windows%2010%20or%20newer-64%20bit-2d6cdf" alt="Windows 10 or newer, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
@@ -19,7 +19,9 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **The first picture at once.** A small train with real smoke shows how long you have to wait, at the start and on the way into every world.
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
 - **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, and the names of towns and stations on glass.
-- **A window that helps you to choose a vehicle.** It tells as much as you want to know, and it has a filter for every number.
+- **A window that helps you to choose a vehicle.** It tells as much as you want to know, and it has a search and a filter for every number, also when you replace vehicles.
+- **The way of a vehicle at a glance.** Yellow arcs hop from stop to stop, there and back beside each other.
+- **The picker.** Click on a depot, a bridge, a signal or a piece of track, and the very same thing is in your hand.
 - **Copy and paste without surprises.** Whole stations, junctions and tunnels go to another place with one click, and before it you see what fits and what it costs. *Undo* says its price as well.
 - **Any depot on any track.** Four buildings for trains, among them the brick depot of the original game. One click beside a track, at its end or in its middle, and the game lays the curves and turns the gate.
 - **Windows stay where you put them,** also after a restart, and the orders and details of a train open under its window.
@@ -36,7 +38,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-5.7-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-5.8-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
 3. Start the game with *OpenTTD Together* on the desktop, or with `START.cmd` in its folder. Everybody who plays along must see the same code at the end of the installation.
 
@@ -49,15 +51,15 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p5`, with
 | | |
 |---|---|
 | **Network game** | A newly bought aircraft no longer flies differently on each computer. Pasting a copied area, building a road bridge over an underground entrance, or clearing tram track after road works no longer ends the game for everybody. Pasting over crossings and objects keeps the count of the tracks right, so players can still join. Nobody is thrown out for a button that only the host may press. |
-| **Saved games** | A game saved while a helicopter flies to its pad loads again. |
+| **Saved games** | A game saved while a helicopter flies to its pad loads again. One that somebody hosts waits after loading until the host starts it. |
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. Building on to the landing place of an oil rig is refused and no longer ends the game. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
-| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. Windows open where they were left, and the orders and details of a vehicle under its window. The windows for buying and replacing vehicles have three views, those for buying also a filter, and the lists of vehicles can be made narrow. The menu of the gear is in groups. The first picture comes at once, and a train on a bar shows how far a start, a new world, a saved game or a search is. Undo says what it takes back and what that costs. |
+| **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. Windows open where they were left, and the orders and details of a vehicle under its window. The windows for buying and replacing vehicles have three views, a search and a filter, and the lists of vehicles can be searched and made narrow. The menu of the gear is in groups and stays open while one ticks. The picker takes the very thing that is clicked, and the space bar pauses a game that is played alone. The first picture comes at once, and a train on a bar shows how far a start, a new world, a saved game or a search is. Undo says what it takes back and what that costs. |
 | **Trains** | Four buildings for train depots go on every kind of track, beside it, at its end or in its middle, and the depot of the original game is one of them, on the ground that is there. Below ground trains turn round at the end of a line. A train gives back all of the track that it has booked, also behind a tunnel, and turns off to the next depot ahead of it. A tunnel is converted to another kind of track as a whole, and a platform with wires over one half only serves electric trains too. |
 | **Vehicles** | One whose graphics set has no picture for its load looks as with the most similar load, and not like a vehicle of the original game. A road vehicle that is renewed with a load on board has its weight at once. |
 | **Tunnels** | A road that is dragged up to a tunnel is joined to it, and a mouth can be built again. A copied area holds its tunnels, for roads and for railways, and one drag of the bulldozer takes a whole tunnel away. An electric train that sets out below the ground keeps its power at the mouth. |
 | **Copy and paste** | The game tries the whole paste before the click: what does not fit is red, and the price is the one that is paid. A bridge with a road and a tram track keeps both. |
-| **Map** | The names of the towns show all five opinions of the town again, also on light glass; signs that are set to invisible are all invisible; the stops of a vehicle are marked with light glass, and the cities outside the map have names like the towns. Stations on the motorways of a road set have no stray pictures on them. Two railway bridges of the CZTR set have all their pictures and no longer hide the trains, and the suspension bridges have both their sides on roads and tramways. Stations near an industry have proper names. |
+| **Map** | The names of the towns show all five opinions of the town again, also on light glass; signs that are set to invisible are all invisible; the stops of a vehicle are marked with light glass and joined by arcs, and the cities outside the map have names like the towns. Stations on the motorways of a road set have no stray pictures on them. Two railway bridges of the CZTR set have all their pictures and no longer hide the trains, and the suspension bridges have both their sides on roads and tramways. Stations near an industry have proper names. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 

@@ -2,6 +2,17 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 5.8 — 29 December 2026
+
+- **The way of a vehicle is drawn in arcs.** Click on a vehicle, and yellow arcs hop from stop to stop, with smooth edges. An arc bends to the left of its direction, so the way there and the way back lie beside each other. The setting *Look of vehicle route overlay* also has white arcs and the straight lines of the original game.
+- **The picker takes the thing itself.** Click with it on almost anything that can be built, and the tool for it is in your hand: *Autorail* or *Autoroad* for a piece of track or road, the same signal, depot, station, bridge, airport or tree, the tool for tunnels, and below the ground what lies there.
+- ***Replace vehicles* can be searched and filtered.** Its right side has the search and the *Filter* of the window for buying, and wagons are chosen by their load. A vehicle that the filter hides is no longer chosen.
+- **The lists of your vehicles have a search.** Type a part of a name, and only the vehicles stay that have it in their own name, in that of their group or in that of their model.
+- **The menu of the gear stays open while you tick.** The names on the map and the picture change at once, and a click beside the menu closes it.
+- **The space bar pauses a game that you play alone,** and lets it go on. If a newspaper or a red message is open, the first press closes that.
+- **A saved game that you host waits after loading** until you press the pause button, however many players join. The setting *Pause after loading a game* has *never*, *as the host* and *always*.
+- **The city behind the main menu:** all trains go round it now, on level ground, and the trams go round some blocks instead of turning at the end of a street.
+
 ## 5.7 — 28 December 2026
 
 - **A small train shows how long you have to wait.** It drives along the bar, and its smoke drifts away behind it: at the start, on the way into a new world, a saved game or the game of somebody else, while the game looks for graphics sets, and in downloads. The first picture is there at once, where the screen stayed black for up to two seconds before. And a game that you load no longer stands still without a word.
