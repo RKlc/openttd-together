@@ -75,6 +75,7 @@ extern Palette _cur_palette; ///< Current palette
 extern DrawPixelInfo *_cur_dpi;
 
 void HandleToolbarHotkey(int hotkey);
+extern bool _key_repeats;
 void HandleKeypress(uint keycode, char32_t key);
 void HandleTextInput(std::string_view str, bool marked = false,
 		std::optional<size_t> caret = std::nullopt,

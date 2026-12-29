@@ -2766,6 +2766,12 @@ struct MainToolbarWindow : Window {
 		CallBackFunction cbf = CallBackFunction::None;
 		switch (hotkey) {
 			case MTHK_PAUSE: ToolbarPauseClick(this); break;
+			case MTHK_PAUSE_ALONE:
+				/* A key as large as this one is easily pressed by mistake. That must not stop the game of other players. */
+				if (_networking || _game_mode != GameMode::Normal) return EventState::NotHandled;
+				if (EditBoxInGlobalFocus()) return EventState::NotHandled; // A field for numbers takes no space, but the player is typing.
+				if (!_key_repeats) ToolbarPauseClick(this);
+				break;
 			case MTHK_FASTFORWARD: ToolbarFastForwardClick(this); break;
 			case MTHK_SETTINGS: ShowGameOptions(); break;
 			case MTHK_SAVEGAME: MenuClickSaveLoad(); break;
@@ -2873,6 +2879,7 @@ struct MainToolbarWindow : Window {
 
 	static inline HotkeyList hotkeys{"maintoolbar", {
 		Hotkey({WKC_F1, WKC_PAUSE}, "pause", MTHK_PAUSE),
+		Hotkey(WKC_SPACE, "pause_alone", MTHK_PAUSE_ALONE),
 		Hotkey(0, "fastforward", MTHK_FASTFORWARD),
 		Hotkey(WKC_F2, "settings", MTHK_SETTINGS),
 		Hotkey(WKC_F3, "saveload", MTHK_SAVEGAME),

@@ -324,6 +324,20 @@ int HotkeyList::CheckMatch(uint16_t keycode, bool global_only) const
 	return -1;
 }
 
+/**
+ * Get everything that a keycode is bound to.
+ * @param keycode The keycode that was pressed.
+ * @return The numbers of the hotkeys in the order of the list.
+ */
+std::vector<int> HotkeyList::GetMatches(uint16_t keycode) const
+{
+	std::vector<int> matches;
+	for (const Hotkey &hotkey : this->items) {
+		if (std::ranges::any_of(hotkey.keycodes, [keycode](uint16_t k) { return k == keycode || k == (keycode | WKC_GLOBAL_HOTKEY); })) matches.push_back(hotkey.num);
+	}
+	return matches;
+}
+
 
 static void SaveLoadHotkeys(bool save)
 {

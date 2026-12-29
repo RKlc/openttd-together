@@ -42,6 +42,12 @@ press "Steam" in "Filter:"
 expect button "Clear" enabled in "Filter:" within 2
 look steam
 expect no text "Laminátka" in "Replace Train"
+# A field for numbers takes no space, and the game does not pause either
+press "The least that is shown" 1st in "Filter:"
+key space
+wait 0.5
+expect no text "PAUSED" in "Statusbar"
+key Escape
 press "Clear" in "Filter:"
 press "OK" in "Filter:"
 expect no window "Filter:"

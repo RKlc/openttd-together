@@ -788,6 +788,7 @@ bool VideoDriver_SDL_Base::PollEvent()
 			break;
 
 		case SDL_KEYDOWN: // Toggle full-screen on ALT + ENTER/F
+			_key_repeats = ev.key.repeat != 0;
 #if defined(WITH_FCITX)
 			_suppress_text_event = false;
 			_last_sdl_key_mod = ev.key.keysym.mod;

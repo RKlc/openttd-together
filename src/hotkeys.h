@@ -54,6 +54,7 @@ struct HotkeyList {
 	void Save(IniFile &ini) const;
 
 	int CheckMatch(uint16_t keycode, bool global_only = false) const;
+	std::vector<int> GetMatches(uint16_t keycode) const;
 
 	GlobalHotkeyHandlerFunc global_hotkey_handler;
 private:

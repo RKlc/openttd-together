@@ -1,0 +1,20 @@
+# In a game with others the space bar pauses for nobody, not for the host either. F1 does, for the host.
+start --players 2 --save meadow.sav
+away
+key space
+wait 1
+expect no text "PAUSED" in "Statusbar"
+player 2: away
+player 2: key space
+player 2: wait 1
+player 2: expect no text "PAUSED" in "Statusbar"
+key F1
+expect text "PAUSED" in "Statusbar" within 2
+player 2: expect text "PAUSED" in "Statusbar" within 3
+key space
+wait 1
+expect text "PAUSED" in "Statusbar"
+key F1
+expect no text "PAUSED" in "Statusbar" within 2
+expect everybody in sync
+expect no error

@@ -3324,6 +3324,18 @@ static EventState HandleHotkey(Window *w, int hotkey)
 }
 
 /**
+ * Give a key to the hotkeys of a window. Several of them can have the same key: the first one that has something to do takes it.
+ * @param w The window.
+ * @param keycode The keycode.
+ * @return Whether one of them has taken it.
+ */
+static bool HandleHotkeysOfWindow(Window *w, uint keycode)
+{
+	if (w->window_desc.hotkeys == nullptr) return false;
+	return std::ranges::any_of(w->window_desc.hotkeys->GetMatches(keycode), [w](int hotkey) { return HandleHotkey(w, hotkey) == EventState::Handled; });
+}
+
+/**
  * Handle Toolbar hotkey events - can come from a source like the MacBook Touch Bar.
  * @param hotkey Hotkey code
  */
@@ -3338,6 +3350,8 @@ void HandleToolbarHotkey(int hotkey)
 		}
 	}
 }
+
+bool _key_repeats = false; ///< The key that is being handled has been held since an earlier event, as far as the video driver tells.
 
 /**
  * Handle keyboard input.
@@ -3385,20 +3399,14 @@ void HandleKeypress(uint keycode, char32_t key)
 	/* Call the event, start with the uppermost window, but ignore the toolbar. */
 	for (Window *w : Window::IterateFromFront()) {
 		if (w->window_class == WindowClass::MainToolbar) continue;
-		if (w->window_desc.hotkeys != nullptr) {
-			int hotkey = w->window_desc.hotkeys->CheckMatch(keycode);
-			if (hotkey >= 0 && HandleHotkey(w, hotkey) == EventState::Handled) return;
-		}
+		if (HandleHotkeysOfWindow(w, keycode)) return;
 		if (w->OnKeyPress(key, keycode) == EventState::Handled) return;
 	}
 
 	Window *w = FindWindowById(WindowClass::MainToolbar, 0);
 	/* When there is no toolbar w is null, check for that */
 	if (w != nullptr) {
-		if (w->window_desc.hotkeys != nullptr) {
-			int hotkey = w->window_desc.hotkeys->CheckMatch(keycode);
-			if (hotkey >= 0 && HandleHotkey(w, hotkey) == EventState::Handled) return;
-		}
+		if (HandleHotkeysOfWindow(w, keycode)) return;
 		if (w->OnKeyPress(key, keycode) == EventState::Handled) return;
 	}
 

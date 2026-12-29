@@ -1,0 +1,39 @@
+# The space bar pauses a game that somebody plays alone. An open message is closed first, and where one types it is a space.
+start --players 1 --save meadow.sav
+away
+expect no text "PAUSED" in "Statusbar"
+key space
+expect text "PAUSED" in "Statusbar" within 2
+key space
+expect no text "PAUSED" in "Statusbar" within 2
+# F1 as before
+key F1
+expect text "PAUSED" in "Statusbar" within 2
+key space
+expect no text "PAUSED" in "Statusbar" within 2
+# An open message
+press "Build railway infrastructure"
+choose "Concrete ( - ) - MECH/SSSR"
+press "Build train depot"
+click 60 40
+expect error "Can't build train depot here"
+expect window "Message"
+away
+key space
+expect no window "Message"
+expect no text "PAUSED" in "Statusbar"
+key space
+expect text "PAUSED" in "Statusbar" within 2
+key space
+expect no text "PAUSED" in "Statusbar" within 2
+close "Concrete"
+# Where one types
+press "Open list of company's trains"
+choose "(Company 1)"
+press "Click to create a group" in "Trains"
+type "Coal and"
+key space
+type "ore"
+key Return
+expect text "Coal and ore" within 3
+expect no text "PAUSED" in "Statusbar"
