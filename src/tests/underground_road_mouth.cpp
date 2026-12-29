@@ -618,6 +618,34 @@ TEST_CASE_METHOD(BuriedStopFixture, "A bus that cannot leave a stop below the gr
 	CHECK(Taken(stop, ReverseDiagDir(dir)) == 0);
 }
 
+TEST_CASE_METHOD(BuriedStopFixture, "A bus that stands across a stop below the ground finds its way out", "[underground][road-stop]")
+{
+	/* Once a stop could be built under a vehicle that was turning round at the end of a road. */
+	const DiagDirection along = GENERATE(DiagDirection::NE, DiagDirection::SE), across = ChangeDiagDir(along, GENERATE(DiagDirDiff::Right90, DiagDirDiff::Left90));
+	const bool road = GENERATE(true, false);
+	CAPTURE(along, across, road);
+	const TileIndex stop = TileXY(20, 20), one = TileAddByDiagDir(stop, along), other = TileAddByDiagDir(stop, ReverseDiagDir(along));
+	Stop(stop, along);
+	PutBus(stop, across);
+	bus->state = to_underlying(DiagDirToDiagTrackdir(across)) + (TRACKDIR_RVREV_NE - TRACKDIR_X_NE);
+	REQUIRE(IsReversingRoadTrackdir(static_cast<Trackdir>(bus->state)));
+	if (!road) {
+		/* It cannot leave the stop, but it stands along it from now on, and drives away as soon as there is a road. */
+		for (uint step = 0; step < 400; step++) {
+			IndividualRoadVehicleController(bus, nullptr);
+			REQUIRE(bus->tile == stop);
+			REQUIRE(bus->buried_level == LEVEL);
+		}
+	}
+	Road(one, AxisToRoadBits(DiagDirToAxis(along)));
+	Road(other, AxisToRoadBits(DiagDirToAxis(along)));
+	for (uint i = 0; i < 3 && bus->tile == stop; i++) NextTile();
+	CHECK((bus->tile == one || bus->tile == other));
+	CHECK(DiagDirToAxis(DirToDiagDir(bus->direction)) == DiagDirToAxis(along));
+	CHECK(Taken(stop, along) == 0);
+	CHECK(Taken(stop, ReverseDiagDir(along)) == 0);
+}
+
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")
 {
 	const TileIndex first = TileXY(10, 10);

@@ -2334,7 +2334,11 @@ again:
 			/* This turnaround stays on the same physical piece and cut plane. */
 			const auto entry = static_cast<DiagDirection>(rd.x & 3);
 			if (v->buried_level != INT16_MIN) {
-				const auto trackdirs = GetBuriedRoadTrackdirs(v, v->tile, v->buried_level) & DiagdirReachesTrackdirs(entry);
+				const auto ways = GetBuriedRoadTrackdirs(v, v->tile, v->buried_level);
+				auto trackdirs = ways & DiagdirReachesTrackdirs(entry);
+				/* It stands across the only way of this tile, for example because a stop was once built under it while it turned round.
+				 * On and back there is nothing, so it would turn on the spot for ever. Then it turns into that way. */
+				if ((trackdirs | (ways & DiagdirReachesTrackdirs(ReverseDiagDir(entry)))) == TRACKDIR_BIT_NONE) trackdirs = ways;
 				dir = v->IsFrontEngine() ? RoadFindPathToDestBuried(v, v->tile, entry, v->buried_level, trackdirs) :
 						FollowPreviousRoadVehicleBuried(v, prev, entry, trackdirs, true);
 			} else {
