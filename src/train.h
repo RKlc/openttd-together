@@ -268,6 +268,7 @@ struct Train final : public GroundVehicle<Train, VehicleType::Train> {
 	 * can reserve up to the contact point with the regular reservation
 	 * machinery. Kept on the consist Primary. */
 	bool couple_body_hold = false;
+	VehicleID couple_refusal_told = VehicleID::Invalid(); ///< The last partner with which coupling failed, so that each is told of once. Not saved: it is for the messages alone.
 		TraceRestrictSlotID wait_couple_acquired_slot = TraceRestrictSlotID::Invalid(); ///< Only a membership newly acquired by this waiting order; saved in CPLM.
 
 		RailTypes railtypes{}; ///< On which rail types the train can run.

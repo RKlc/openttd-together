@@ -50,6 +50,8 @@
 #include "../newgrf_spritegroup.h"
 #include "../bridge_map.h"
 #include "../town.h"
+#include "../news_gui.h"
+#include "../company_func.h"
 #include "../settings_type.h"
 #include "../core/random_func.hpp"
 #include "../core/backup_type.hpp"
@@ -7263,6 +7265,60 @@ TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Couple - waiting maintains exist
 	CHECK(HasReservedTracks(waiting->tile, TRACK_BIT_X));
 	CHECK(HasReservedTracks(moving->tile, TRACK_BIT_X));
 	CHECK_FALSE(HasReservedTracks(TileXY(11, 10), TRACK_BIT_X));
+}
+
+TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Couple - two trains that are too long together are told of once and stay as they are")
+{
+	AutoRestoreBackup length(_settings_game.vehicle.max_train_length, uint8_t{1});
+	AutoRestoreBackup braking(_settings_game.vehicle.train_braking_model, uint8_t{TBM_ORIGINAL});
+	AutoRestoreBackup acceleration(_settings_game.vehicle.train_acceleration_model, AccelerationModel::Original);
+	AutoRestoreBackup player(_local_company, _current_company);
+	AutoRestoreBackup mode(_game_mode, GameMode::Normal); // There is no news in the menu.
+	Train *wagon = MakeTrain();
+	wagon->ClearEngine();
+	wagon->SetWagon();
+	wagon->owner = moving->owner;
+	wagon->direction = moving->direction;
+	wagon->track = TRACK_BIT_X;
+	wagon->railtypes = moving->railtypes;
+	Place(wagon, 10);
+	wagon->x_pos = moving->x_pos - VEHICLE_LENGTH;
+	moving->SetNext(wagon);
+	BindTrainPrimary(moving, moving);
+	for (Train *t : {moving, wagon, waiting}) t->gcache.cached_veh_length = VEHICLE_LENGTH;
+	moving->gcache.cached_total_length = 2 * VEHICLE_LENGTH;
+	moving->orders = OrderList::Create(Order(moving->current_order), moving);
+	moving->primary_order = moving->orders->index;
+	waiting->orders = OrderList::Create(Order(waiting->current_order), waiting);
+	waiting->primary_order = waiting->orders->index;
+	waiting->couple_body_hold = true;
+	moving->couple_target = waiting->index;
+	waiting->couple_claimant = moving->index;
+	moving->gcache.cached_weight = 100;
+	moving->gcache.cached_power = 1000;
+	moving->gcache.cached_max_track_speed = 120;
+	moving->acceleration = 8;
+	for (uint x = 9; x <= 12; x++) TryReserveRailTrack(TileXY(x, 10), TRACK_X);
+
+	const size_t before = GetNews().size();
+	int step_of_first = -1;
+	for (int i = 0; i < 3000; ++i) {
+		REQUIRE(moving->Tick());
+		REQUIRE(waiting->Tick());
+		if (step_of_first < 0 && GetNews().size() != before) step_of_first = i;
+	}
+	INFO("first message after " << step_of_first << " steps, place " << moving->x_pos << " beside " << waiting->x_pos);
+	CHECK(GetNews().size() - before == 1);
+	CHECK(waiting->Primary() == waiting);
+	CHECK(moving->Primary() == moving);
+	CHECK(waiting->x_pos - moving->x_pos == VEHICLE_LENGTH);
+	CHECK_FALSE(moving->vehstatus.Test(VehState::Crashed));
+
+	/* It tries again now and then: as soon as nothing is against it, they are one train. */
+	_settings_game.vehicle.max_train_length = 8;
+	for (int i = 0; i < 100 && waiting->Primary() == waiting; ++i) REQUIRE(moving->Tick());
+	CHECK(waiting->Primary() == moving);
+	CHECK(GetNews().size() - before == 1);
 }
 
 TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Train spacing - a stopped consist only corrects a displaced middle wagon")

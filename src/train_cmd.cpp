@@ -10789,6 +10789,7 @@ void CancelTrainCoupleCheckpoint(Train *train)
 		}
 	}
 	train->couple_target = VehicleID::Invalid();
+	train->couple_refusal_told = VehicleID::Invalid();
 	_underground_reservations.CancelCoupleContact(train->index);
 	/* Cancel only the reversal belonging to the overridden checkpoint. */
 	if (train->flags.Test(VehicleRailFlag::CoupleCheckReversePending)) train->reverse_distance = 0;
@@ -11731,6 +11732,8 @@ static void Couple(Train *v, Train *u, const Train *contact = nullptr)
 	v = v->Primary();
 	u = u->Primary();
 	if (!IsTrainCouplingAllowed(v->owner, u->owner)) return;
+	Train *const mover = v; // As the player knows the two. Turning a train round for the trial can give it another leader.
+	const VehicleID partner = u->index;
 	const bool buried = IsTrainOnBuriedRail(v->GetMovingFront()) || IsTrainOnBuriedRail(u->GetMovingFront());
 	/* The couple order's destination is only a check point (or zero when no
 	 * check point is set); the actual join happens at the waiting consist's
@@ -11856,9 +11859,11 @@ static void Couple(Train *v, Train *u, const Train *contact = nullptr)
 	}
 
 	if (!buried && !TryTrainCouple(v_phys, u_phys)) {
-		if (v->owner == _local_company) {
-			AddVehicleAdviceNewsItem(AdviceType::Order, GetEncodedString(STR_NEWS_ORDER_COUPLE_FAILED, v->index, u->index), v->index);
+		/* It tries again now and then, and is told of once for each partner. */
+		if (mover->owner == _local_company && mover->couple_refusal_told != partner) {
+			AddVehicleAdviceNewsItem(AdviceType::Order, GetEncodedString(STR_NEWS_ORDER_COUPLE_FAILED, mover->index, partner), mover->index);
 		}
+		mover->couple_refusal_told = partner;
 		/* The couple did not happen. No order, slot or timetable state has
 		 * been changed yet; restore the pre-flip chains and their geometry. */
 		RestoreTrainBackup(pre_couple_v);
@@ -13370,6 +13375,35 @@ static std::optional<int> GetBuriedContactDistance(const Train *front, const Und
 		std::swap(to.entry_level, to.exit_level);
 	}
 	return std::nullopt;
+}
+
+/**
+ * Does a train above the ground already touch the partner ahead that it has claimed? That is so when the two could not be coupled, as because they
+ * are too long together. It stays there and tries again now and then, as below the ground: else it would drive on into its partner step by step.
+ * @param consist The train.
+ * @return Whether it does.
+ */
+static bool StandAtCouplePartner(Train *consist)
+{
+	Train *front = consist->GetMovingFront();
+	if (!consist->current_order.IsType(OT_GOTO_COUPLE) || consist->couple_target == VehicleID::Invalid() || front->track == TRACK_BIT_DEPOT || IsTrainInUndergroundLayer(front)) return false;
+	const Train *target = GetClaimedCoupleTarget(consist);
+	if (target == nullptr) return false;
+	Train *partner = target->Primary();
+	const TileIndexDiffC ahead = CoupleMotionDelta(front);
+	const auto touches = [front, ahead](const Train *end) {
+		if (IsTrainInUndergroundLayer(end)) return false;
+		const int reach = CoupleJointOffset(front->gcache.cached_veh_length, end->gcache.cached_veh_length, front->IsDrivingBackwards());
+		return TrainContactDistanceSquared(front, end, reach) != INT_MAX && (end->x_pos - front->x_pos) * ahead.x + (end->y_pos - front->y_pos) * ahead.y > 0;
+	};
+	if (!touches(partner->First()) && !touches(partner->Last())) return false;
+
+	const bool retry = consist->cur_speed != 0 || consist->tick_counter % RESERVATION_RETRY_TICKS == 0;
+	consist->cur_speed = 0;
+	consist->subspeed = 0;
+	consist->progress = 0;
+	if (retry) Couple(front, partner);
+	return true;
 }
 
 /** Buried trains are hashed at the mouth, not their actual location. Check the
@@ -17246,6 +17280,11 @@ static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_ti
 			TryLongReserveChooseTrainTrackFromReservationEnd(consist, true);
 		}
 	}
+	if (StandAtCouplePartner(consist)) {
+		consist->Primary()->SetLastSpeed();
+		return true;
+	}
+
 	/* A hold on buried rail is a blocked path like a red signal, so it is
 	 * "stuck" in the same way. The retry block above then reports it and
 	 * drops the flag again once the reservation succeeds. Native tunnel/bridge
