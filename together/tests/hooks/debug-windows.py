@@ -206,10 +206,26 @@ static bool ConOpenTestWindow(std::span<std::string_view> argv)
 
 static uint _storm_steps = 0;
 
+#ifdef __GLIBC__
+/* As in malloc.h, which cannot be read any more after safeguards.h. */
+struct PxMallInfo { size_t arena, ordblks, smblks, hblks, hblkhd, usmblks, fsmblks, uordblks, fordblks, keepcost; };
+extern "C" PxMallInfo mallinfo2();
+static size_t PxMemoryInUse() { const PxMallInfo m = mallinfo2(); return m.uordblks + m.hblkhd; }
+#endif
+
 /** One step of the storm: something happens to the windows, as if a player did it. */
 static void StormStep()
 {
 	if (_game_mode != GameMode::Normal) return;
+	if (_storm_steps % 50 == 0) {
+		/* What the game holds: the pictures, which may take up to a limit, and everything together. */
+		extern size_t _spritecache_bytes_used;
+		size_t all = 0;
+#ifdef __GLIBC__
+		all = PxMemoryInUse();
+#endif
+		SessionLog(fmt::format("MEMORY {} {}", _spritecache_bytes_used >> 20, all >> 20));
+	}
 	auto pick = [](uint n) { return InteractiveRandomRange(n); };
 	auto movable = [](const Window *w) { return w->window_class != WindowClass::MainWindow && w->window_class != WindowClass::MainToolbar && w->window_class != WindowClass::Statusbar && w->window_class != WindowClass::Console && w->window_class != WindowClass::ToolTips; };
 	auto some_window = [&]() -> Window * { uint n = pick(8); Window *found = nullptr; for (Window *w : Window::IterateFromFront()) if (movable(w)) { found = w; if (n-- == 0) break; } return found; };
