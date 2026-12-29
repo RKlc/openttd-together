@@ -187,6 +187,7 @@ Point GetToolbarAlignedWindowPosition(int window_width);
 Point AlignInitialConstructionToolbar(int window_width);
 
 struct HotkeyList;
+extern std::vector<uint16_t> _tooltip_keys; ///< The keys of the widget that is being asked for its tooltip.
 
 struct WindowDescPreferences {
 	bool pref_sticky = false;      ///< Preferred stickyness.
@@ -821,6 +822,14 @@ public:
 	 * @param widget The widget where the mouse is hovering.
 	 */
 	virtual void OnHover([[maybe_unused]] Point pt, [[maybe_unused]] WidgetID widget) {}
+
+	/**
+	 * Get the keys that do the same as a click on a widget. Its tooltip shows them.
+	 * Most windows give a hotkey the number of its widget. Those that count in another way have to say here what belongs together.
+	 * @param widget The widget.
+	 * @return The keycodes, one for each hotkey.
+	 */
+	virtual std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const;
 
 	/**
 	 * Event to display a custom tooltip.

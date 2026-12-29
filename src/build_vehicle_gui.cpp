@@ -2503,6 +2503,11 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		}
 	}
 
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_BV_FILTER ? this->window_desc.hotkeys->GetKeys({BVHK_FOCUS_FILTER_BOX}) : std::vector<uint16_t>{};
+	}
+
 	EventState OnHotkey(int hotkey) override
 	{
 		switch (hotkey) {
@@ -3600,6 +3605,11 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			this->wagon.eng_list.ForceRebuild();
 			this->SetDirty();
 		}
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_BV_FILTER_LOCO || widget == WID_BV_FILTER_WAGON ? this->window_desc.hotkeys->GetKeys({BVHK_FOCUS_FILTER_BOX}) : std::vector<uint16_t>{};
 	}
 
 	EventState OnHotkey(int hotkey) override

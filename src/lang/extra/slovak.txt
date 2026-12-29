@@ -2102,11 +2102,15 @@ STR_GROUP_COLLAPSE_ALL                                          :{BLACK}Zbaliť 
 
 STR_GROUP_RENAME_TOOLTIP_EXTRA                                  :{BLACK}{STRING}{}Ctrl+klik vytvorí názov automaticky
 
+# The last line of a tooltip, and the one key that has no letters on it
+STR_TOOLTIP_KEY                                                 :{BLACK}Kláves:
+STR_KEY_SPACE                                                   :Medzerník
+
 STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES                               :Lokomotívy a motorové vozne
 STR_BUY_VEHICLE_TRAIN_WAGONS                                    :Vagóny
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normálne
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Priehľadne
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stave. Kláves X prepína medzi oboma stavmi a každý si pamätá vlastné voľby
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stave. Každý z oboch stavov si pamätá vlastné voľby
 STR_TRANSPARENCY_LOOK_SOLID                                     :nepriehľadne
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :priehľadne
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :neviditeľne

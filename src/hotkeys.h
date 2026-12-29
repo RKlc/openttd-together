@@ -55,6 +55,8 @@ struct HotkeyList {
 
 	int CheckMatch(uint16_t keycode, bool global_only = false) const;
 	std::vector<int> GetMatches(uint16_t keycode) const;
+	std::vector<uint16_t> GetKeys(std::initializer_list<int> nums) const;
+	std::vector<uint16_t> GetKeys(std::string_view name) const;
 
 	GlobalHotkeyHandlerFunc global_hotkey_handler;
 private:
@@ -70,6 +72,9 @@ private:
 };
 
 bool IsQuitKey(uint16_t keycode);
+const HotkeyList &GetGlobalHotkeys(); // main_gui.cpp
+
+std::vector<std::string> GetKeyLabels(uint16_t keycode);
 
 void LoadHotkeysFromConfig();
 void SaveHotkeysToConfig();

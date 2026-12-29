@@ -411,6 +411,7 @@ public:
 	void OnClick(Point pt, WidgetID widget, int click_count) override;
 	void OnQueryTextFinished(std::optional<std::string> str) override;
 	void OnInvalidateData(int data = 0, bool gui_scope = true) override;
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override;
 	EventState OnHotkey(int hotkey) override;
 	void OnEditboxChanged(WidgetID wid) override;
 

@@ -8,6 +8,7 @@
 /** @file transparency_gui.cpp What can be seen through: the two states that the player switches between, and the window with their choices. */
 
 #include "stdafx.h"
+#include "hotkeys.h"
 #include "window_gui.h"
 #include "light_look.h"
 #include "transparency.h"
@@ -291,6 +292,11 @@ public:
 		} else if (*state == _transparency_state && HasLightLook()) {
 			DrawRoundedBox(r, ACTIVE_ROW, LIGHT_GOLD_LINE, GetLightLineWidth(), GetLightRadius());
 		}
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_TT_NORMAL || widget == WID_TT_SEE_THROUGH ? GetGlobalHotkeys().GetKeys("toggle_transparency") : std::vector<uint16_t>{};
 	}
 
 	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override

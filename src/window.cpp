@@ -1020,9 +1020,19 @@ static void DispatchRightClickEvent(Window *w, int x, int y)
 	} else if (_settings_client.gui.right_click_wnd_close == RightClickClose::YesExceptSticky && !w->flags.Test(WindowFlag::Sticky) && !w->window_desc.flags.Test(WindowDefaultFlag::NoClose)) {
 		/* Right-click close is enabled, but excluding sticky windows. */
 		w->Close();
-	} else if (_settings_client.gui.hover_delay_ms == 0 && !w->OnTooltip(pt, wid->GetIndex(), TooltipCloseCondition::RightClick) && wid->GetToolTip() != STR_NULL) {
-		GuiShowTooltips(w, GetEncodedString(wid->GetToolTip()), TooltipCloseCondition::RightClick);
+	} else if (_settings_client.gui.hover_delay_ms == 0) {
+		AutoRestoreBackup keys(_tooltip_keys, w->GetWidgetKeys(wid->GetIndex()));
+		if (!w->OnTooltip(pt, wid->GetIndex(), TooltipCloseCondition::RightClick) && wid->GetToolTip() != STR_NULL) {
+			GuiShowTooltips(w, GetEncodedString(wid->GetToolTip()), TooltipCloseCondition::RightClick);
+		}
 	}
+}
+
+/** @copydoc Window::GetWidgetKeys */
+std::vector<uint16_t> Window::GetWidgetKeys(WidgetID widget) const
+{
+	if (widget < 0 || this->window_desc.hotkeys == nullptr) return {};
+	return this->window_desc.hotkeys->GetKeys({widget});
 }
 
 /**
@@ -1044,6 +1054,7 @@ static void DispatchHoverEvent(Window *w, int x, int y)
 	Point pt = { x, y };
 
 	/* Show the tooltip if there is any */
+	AutoRestoreBackup keys(_tooltip_keys, w->GetWidgetKeys(wid->GetIndex()));
 	if (!w->OnTooltip(pt, wid->GetIndex(), TooltipCloseCondition::Hover) && wid->GetToolTip() != STR_NULL) {
 		GuiShowTooltips(w, GetEncodedString(wid->GetToolTip()), TooltipCloseCondition::Hover);
 		return;
@@ -3508,6 +3519,7 @@ enum class MouseClick : uint8_t {
 	Right, ///< A click with the right mouse button.
 	DoubleLeft, ///< A double click with the left mouse button.
 	Hover, ///< The mouse started hovering.
+	Middle, ///< A click with the middle mouse button.
 };
 
 static constexpr int MAX_OFFSET_DOUBLE_CLICK = 5; ///< How much the mouse is allowed to move to call it a double click
@@ -3519,7 +3531,6 @@ static const std::chrono::milliseconds TIME_BETWEEN_DOUBLE_CLICK{500}; ///< Time
 
 static void ScrollMainViewport(int x, int y)
 {
-	Middle, ///< A click with the middle mouse button.
 	if (_game_mode != GameMode::Menu && _game_mode != GameMode::Bootstrap) {
 		Window *w = GetMainWindow();
 		assert(w);
@@ -3608,6 +3619,11 @@ static void MouseLoop(MouseClick click, int mousewheel)
 	/* Don't allow any action in a viewport if either in menu or when having a modal progress window */
 	if (vp != nullptr && (_game_mode == GameMode::Menu || _game_mode == GameMode::Bootstrap || HasModalProgress())) return;
 
+	if (click == MouseClick::Middle) {
+		if (vp != nullptr) HandleUndergroundViewClick();
+		return;
+	}
+
 	if (mousewheel != 0) {
 		/* Send mousewheel event to window, unless we're scrolling a viewport or the map */
 		if (!scrollwheel_scrolling || (vp == nullptr && w->window_class != WindowClass::SmallMap)) {
@@ -3619,11 +3635,6 @@ static void MouseLoop(MouseClick click, int mousewheel)
 		/* Dispatch a MouseWheelEvent for widgets if it is not a viewport */
 		if (vp == nullptr) DispatchMouseWheelEvent(w, w->nested_root->GetWidgetFromPos(x - w->left, y - w->top), mousewheel);
 	}
-	if (click == MouseClick::Middle) {
-		if (vp != nullptr) HandleUndergroundViewClick();
-		return;
-	}
-
 
 	if (vp != nullptr) {
 		if (scrollwheel_scrolling && !w->flags.Test(WindowFlag::DisableVpScroll)) {
@@ -3701,6 +3712,7 @@ void HandleMouseEvents()
 	if (IsLoadingScreenShown()) {
 		if (_left_button_down) _left_button_clicked = true; // One that is still held when the windows come has not clicked on them.
 		_right_button_clicked = false;
+		_middle_button_clicked = false;
 		_cursor.wheel = 0;
 		_cursor.h_wheel = 0.0f;
 		_cursor.v_wheel = 0.0f;
@@ -3712,7 +3724,6 @@ void HandleMouseEvents()
 	ActForLocalCompany();
 	AutoRestoreBackup player_acts(_player_acts, true);
 
-		_middle_button_clicked = false;
 	static std::chrono::steady_clock::time_point double_click_time = {};
 	static Point double_click_pos = {0, 0};
 
@@ -3731,6 +3742,9 @@ void HandleMouseEvents()
 	} else if (_right_button_clicked) {
 		_right_button_clicked = false;
 		click = MouseClick::Right;
+	} else if (_middle_button_clicked) {
+		_middle_button_clicked = false;
+		click = MouseClick::Middle;
 	}
 
 	if (click != MouseClick::None) _no_keys_until = {}; // The player has seen what is there now.
@@ -3742,9 +3756,6 @@ void HandleMouseEvents()
 	}
 
 	static std::chrono::steady_clock::time_point hover_time = {};
-	} else if (_middle_button_clicked) {
-		_middle_button_clicked = false;
-		click = MouseClick::Middle;
 	static Point hover_pos = {0, 0};
 
 	if (_settings_client.gui.hover_delay_ms > 0) {

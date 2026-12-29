@@ -35,3 +35,32 @@ TEST_CASE("Keys - several things with the same key are tried in their order")
 	CHECK(list.CheckMatch(WKC_SPACE) == 5);
 	CHECK(list.CheckMatch('X') == -1);
 }
+
+TEST_CASE("Keys - what the tooltip of a button says")
+{
+	const HotkeyList list{"test_tooltip", {
+		Hotkey('R', "remove", 5),
+		Hotkey({static_cast<uint16_t>(WKC_F4), static_cast<uint16_t>('M')}, "map", 2),
+		Hotkey(0, "nothing", 3),
+		Hotkey('D' | WKC_GLOBAL_HOTKEY, "everywhere", 4),
+	}};
+
+	CHECK(list.GetKeys({5}) == std::vector<uint16_t>{'R'});
+	CHECK(list.GetKeys({2}) == std::vector<uint16_t>{WKC_F4});
+	CHECK(list.GetKeys({3}).empty());
+	CHECK(list.GetKeys({6}).empty());
+	CHECK(list.GetKeys({2, 3, 5}) == std::vector<uint16_t>{WKC_F4, 'R'});
+	CHECK(list.GetKeys("remove") == std::vector<uint16_t>{'R'});
+	CHECK(list.GetKeys("nothing").empty());
+	CHECK(list.GetKeys("unknown").empty());
+
+	CHECK(GetKeyLabels('R') == std::vector<std::string>{"R"});
+	CHECK(GetKeyLabels('5') == std::vector<std::string>{"5"});
+	CHECK(GetKeyLabels('D' | WKC_GLOBAL_HOTKEY) == std::vector<std::string>{"D"});
+	CHECK(GetKeyLabels(WKC_F1) == std::vector<std::string>{"F1"});
+	CHECK(GetKeyLabels(WKC_F12 | WKC_SHIFT) == std::vector<std::string>{"Shift", "F12"});
+	CHECK(GetKeyLabels('C' | WKC_ALT | WKC_CTRL) == std::vector<std::string>{"Ctrl", "Alt", "C"});
+	CHECK(GetKeyLabels(WKC_SLASH) == std::vector<std::string>{"/"});
+	CHECK(GetKeyLabels(WKC_NUM_PLUS) == std::vector<std::string>{"Num +"});
+	CHECK(GetKeyLabels(WKC_PAGEUP) == std::vector<std::string>{"Page Up"});
+}

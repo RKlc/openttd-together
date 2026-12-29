@@ -28,6 +28,7 @@
 #include "texteff.hpp"
 #include "strings_func.h"
 #include "light_look.h"
+#include "hotkeys.h"
 #include "window_func.h"
 #include "querystring_gui.h"
 #include "core/geometry_func.hpp"
@@ -708,10 +709,116 @@ static WindowDesc _tool_tips_desc(__FILE__, __LINE__,
 	_nested_tooltips_widgets
 );
 
+std::vector<uint16_t> _tooltip_keys;
+
+/** The keys that do the same as a click on what a tooltip is about. They stand below its text, each drawn like a key in a manual. */
+class TooltipKeys {
+	std::vector<std::vector<std::string>> hotkeys{}; ///< What stands on the keys that are pressed together, for each hotkey.
+
+	static constexpr Colour KEY_TOP{255, 255, 255};     ///< The top of a key.
+	static constexpr Colour KEY_SIDE{206, 200, 180};    ///< The side of a key, which is seen below its top.
+	static constexpr Colour KEY_LINE{120, 114, 100};    ///< The line around it.
+
+	/** The height of a key without its side. */
+	static int GetTopHeight() { return GetCharacterHeight(FontSize::Normal) + 2 * ScaleGUITrad(1); }
+
+	/** How much of its side is seen. */
+	static int GetSideHeight() { return std::max(1, ScaleGUITrad(3) / 2); }
+
+	/** The width of a key. One with a single letter is about as wide as it is high. */
+	static int GetKeyWidth(std::string_view label) { return std::max<int>(GetTopHeight(), GetStringBoundingBox(label).width + 2 * ScaleGUITrad(4)); }
+
+	/** The room between two things in the line. */
+	static int GetGap() { return ScaleGUITrad(3); }
+
+	/** Draw one key. */
+	static void DrawKey(const Rect &r, std::string_view label)
+	{
+		const Rect top = r.WithHeight(GetTopHeight());
+		if (HasLightLook()) {
+			DrawRoundedBox(r, KEY_SIDE, KEY_LINE, GetLightHairWidth(), GetLightButtonRadius());
+			DrawRoundedBox(top, KEY_TOP, KEY_LINE, GetLightHairWidth(), GetLightButtonRadius());
+		} else {
+			DrawFrameRect(r, Colours::Grey, {});
+		}
+		DrawString(top.left, top.right, CentreBounds(top.top, top.bottom + 1, GetCharacterHeight(FontSize::Normal)), label, TextColour::Black, {AlignmentH::Centre, AlignmentV::Top}, false, FontSize::Normal);
+	}
+
+	/**
+	 * Go through the line from the left to the right.
+	 * @param x Where it begins.
+	 * @param text Called for each text with its left and its right end.
+	 * @param key Called for each key with its left and its right end.
+	 * @return Where the line ends.
+	 */
+	int Walk(int x, auto text, auto key) const
+	{
+		const std::string heading = GetString(STR_TOOLTIP_KEY);
+		const int heading_width = GetStringBoundingBox(heading).width;
+		const bool rtl = _current_text_dir == TD_RTL;
+		if (!rtl) {
+			text(x, x + heading_width, heading);
+			x += heading_width + GetGap();
+		}
+		for (const auto &labels : this->hotkeys) {
+			if (&labels != &this->hotkeys.front()) x += 2 * GetGap();
+			for (const std::string &label : labels) {
+				if (&label != &labels.front()) {
+					const int width = GetStringBoundingBox("+").width;
+					text(x + GetGap(), x + GetGap() + width, "+");
+					x += width + 2 * GetGap();
+				}
+				const int width = GetKeyWidth(label);
+				key(x, x + width, label);
+				x += width;
+			}
+		}
+		if (rtl) {
+			x += GetGap();
+			text(x, x + heading_width, heading);
+			x += heading_width;
+		}
+		return x;
+	}
+
+public:
+	TooltipKeys(std::span<const uint16_t> keycodes)
+	{
+		for (uint16_t keycode : keycodes) {
+			if (auto labels = GetKeyLabels(keycode); !labels.empty()) this->hotkeys.push_back(std::move(labels));
+		}
+	}
+
+	bool empty() const { return this->hotkeys.empty(); }
+
+	/** Get the room that the line needs, with the space above it. */
+	Dimension GetSize() const
+	{
+		if (this->empty()) return {};
+		auto nothing = [](int, int, std::string_view) {};
+		return {static_cast<uint>(this->Walk(0, nothing, nothing)), static_cast<uint>(GetTopHeight() + GetSideHeight() + ScaleGUITrad(3))};
+	}
+
+	/**
+	 * Draw the line at the lower edge of a rectangle.
+	 * @param r The rectangle.
+	 */
+	void Draw(const Rect &r) const
+	{
+		if (this->empty()) return;
+		const Rect line = r.WithHeight(GetTopHeight() + GetSideHeight(), true);
+		const int y = CentreBounds(line.top, line.top + GetTopHeight(), GetCharacterHeight(FontSize::Normal));
+		this->Walk(CentreBounds(r.left, r.right + 1, this->GetSize().width),
+			[y](int left, int right, std::string_view text) { DrawString(left, right, y, text, TextColour::Black); },
+			[&line](int left, int right, std::string_view label) { DrawKey({left, line.top, right - 1, line.bottom}, label); });
+	}
+};
+
 /** Window for displaying a tooltip. */
 struct TooltipsWindow : public Window
 {
 	EncodedString text{};               ///< String to display as tooltip.
+	TooltipKeys keys{_tooltip_keys};    ///< The keys that do the same.
 	TooltipCloseCondition close_cond{}; ///< Condition for closing the window.
 	std::optional<Rect> about{};        ///< The place on the screen that the text is about. The tooltip leaves it free. Without one it goes by the pointer.
 	int viewport_virtual_left{};        ///< Owner viewport state: left
@@ -771,6 +878,9 @@ struct TooltipsWindow : public Window
 		/* What a key has shown is read at a glance, so it stays on one line. */
 		size.width  = std::min<uint>(GetStringBoundingBox(str).width, this->close_cond == TooltipCloseCondition::Timed ? _screen.width * 3 / 4 : ScaleGUITrad(194));
 		size.height = GetStringHeight(str, size.width);
+		const Dimension keys = this->keys.GetSize();
+		size.width = std::max(size.width, keys.width);
+		size.height += keys.height;
 
 		/* Increase slightly to have some space around the box. */
 		size.width  += WidgetDimensions::scaled.framerect.Horizontal()  + WidgetDimensions::scaled.fullbevel.Horizontal();
@@ -787,7 +897,9 @@ struct TooltipsWindow : public Window
 			GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), PC_LIGHT_YELLOW);
 		}
 
-		DrawStringMultiLine(r.Shrink(WidgetDimensions::scaled.framerect).Shrink(WidgetDimensions::scaled.fullbevel), this->text.GetDecodedString(), TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+		const Rect inner = r.Shrink(WidgetDimensions::scaled.framerect).Shrink(WidgetDimensions::scaled.fullbevel);
+		DrawStringMultiLine(inner.Shrink(0, 0, 0, static_cast<int>(this->keys.GetSize().height)), this->text.GetDecodedString(), TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+		this->keys.Draw(inner);
 	}
 
 	void OnMouseLoop() override

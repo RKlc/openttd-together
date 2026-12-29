@@ -8220,6 +8220,20 @@ public:
 		}
 	}
 
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		switch (widget) {
+			case WID_O_SKIP: return hotkeys.GetKeys({OHK_SKIP});
+			case WID_O_DELETE: return hotkeys.GetKeys({OHK_DELETE});
+			case WID_O_GOTO: return hotkeys.GetKeys({OHK_GOTO});
+			case WID_O_NON_STOP: return hotkeys.GetKeys({OHK_NONSTOP});
+			case WID_O_FULL_LOAD: return hotkeys.GetKeys({OHK_FULLLOAD});
+			case WID_O_UNLOAD: return hotkeys.GetKeys({OHK_UNLOAD});
+			case WID_O_REFIT: return hotkeys.GetKeys({OHK_REFIT});
+			default: return {};
+		}
+	}
+
 	EventState OnHotkey(int hotkey) override
 	{
 		if (!IsLocalTarget()) return EventState::NotHandled;

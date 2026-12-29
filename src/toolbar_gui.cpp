@@ -2757,6 +2757,43 @@ struct MainToolbarWindow : Window {
 		if (cbf != CallBackFunction::None) _last_started_action = cbf;
 	}
 
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		static constexpr std::pair<WidgetID, int> belongs_together[] = {
+			{WID_TN_FAST_FORWARD, MTHK_FASTFORWARD},
+			{WID_TN_SETTINGS, MTHK_SETTINGS},
+			{WID_TN_SAVE, MTHK_SAVEGAME},
+			{WID_TN_SMALL_MAP, MTHK_SMALLMAP},
+			{WID_TN_TOWNS, MTHK_TOWNDIRECTORY},
+			{WID_TN_SUBSIDIES, MTHK_SUBSIDIES},
+			{WID_TN_STATIONS, MTHK_STATIONS},
+			{WID_TN_FINANCES, MTHK_FINANCES},
+			{WID_TN_COMPANIES, MTHK_COMPANIES},
+			{WID_TN_STORY, MTHK_STORY},
+			{WID_TN_GOAL, MTHK_GOAL},
+			{WID_TN_GRAPHS, MTHK_GRAPHS},
+			{WID_TN_LEAGUE, MTHK_LEAGUE},
+			{WID_TN_INDUSTRIES, MTHK_INDUSTRIES},
+			{WID_TN_TRAINS, MTHK_TRAIN_LIST},
+			{WID_TN_ROADVEHS, MTHK_ROADVEH_LIST},
+			{WID_TN_SHIPS, MTHK_SHIP_LIST},
+			{WID_TN_AIRCRAFT, MTHK_AIRCRAFT_LIST},
+			{WID_TN_ZOOM_IN, MTHK_ZOOM_IN},
+			{WID_TN_ZOOM_OUT, MTHK_ZOOM_OUT},
+			{WID_TN_RAILS, MTHK_BUILD_RAIL},
+			{WID_TN_ROADS, MTHK_BUILD_ROAD},
+			{WID_TN_TRAMS, MTHK_BUILD_TRAM},
+			{WID_TN_WATER, MTHK_BUILD_DOCKS},
+			{WID_TN_AIR, MTHK_BUILD_AIRPORT},
+			{WID_TN_LANDSCAPE, MTHK_TERRAFORM},
+			{WID_TN_MUSIC_SOUND, MTHK_MUSIC},
+			{WID_TN_HELP, MTHK_LANDINFO},
+		};
+		if (widget == WID_TN_PAUSE) return _networking ? hotkeys.GetKeys({MTHK_PAUSE}) : hotkeys.GetKeys({MTHK_PAUSE, MTHK_PAUSE_ALONE});
+		auto it = std::ranges::find(belongs_together, widget, &std::pair<WidgetID, int>::first);
+		return it == std::end(belongs_together) ? std::vector<uint16_t>{} : hotkeys.GetKeys({it->second});
+	}
+
 	EventState OnHotkey(int hotkey) override
 	{
 		extern void ShowTemplateReplaceWindow();
@@ -3202,6 +3239,20 @@ struct ScenarioEditorToolbarWindow : Window {
 		CallBackFunction cbf = _scen_toolbar_dropdown_procs[widget](GetChosenMenuEntry(index, click_result));
 		if (cbf != CallBackFunction::None) _last_started_action = cbf;
 		SndClickBeep();
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		switch (widget) {
+			case WID_TE_SETTINGS: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::Settings)});
+			case WID_TE_SAVE: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::SaveGame)});
+			case WID_TE_SMALL_MAP: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::SmallMap)});
+			case WID_TE_TOWN_GENERATE: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::GenerateTown)});
+			case WID_TE_ROADS: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::BuildRoad)});
+			case WID_TE_TRAMS: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::BuildTram)});
+			case WID_TE_MUSIC_SOUND: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::Music)});
+			default: return this->Window::GetWidgetKeys(widget);
+		}
 	}
 
 	EventState OnHotkey(int hotkey) override

@@ -14,8 +14,11 @@
 #include "hotkeys.h"
 #include "ini_type.h"
 #include "string_func.h"
+#include "strings_func.h"
 #include "window_gui.h"
 #include "core/string_consumer.hpp"
+
+#include "table/strings.h"
 
 #include "safeguards.h"
 
@@ -217,6 +220,69 @@ std::string SaveKeycodes(const Hotkey &hotkey)
 	return str;
 }
 
+/** What stands on the keys that are not a letter or a digit. */
+static const std::initializer_list<KeycodeNames> _keycode_labels = {
+	{"Esc", WKC_ESC},
+	{"Backspace", WKC_BACKSPACE},
+	{"Insert", WKC_INSERT},
+	{"Delete", WKC_DELETE},
+	{"Page Up", WKC_PAGEUP},
+	{"Page Down", WKC_PAGEDOWN},
+	{"End", WKC_END},
+	{"Home", WKC_HOME},
+	{"Left", WKC_LEFT},
+	{"Up", WKC_UP},
+	{"Right", WKC_RIGHT},
+	{"Down", WKC_DOWN},
+	{"Enter", WKC_RETURN},
+	{"Tab", WKC_TAB},
+	{"`", WKC_BACKQUOTE},
+	{"Pause", WKC_PAUSE},
+	{"Num /", WKC_NUM_DIV},
+	{"Num *", WKC_NUM_MUL},
+	{"Num -", WKC_NUM_MINUS},
+	{"Num +", WKC_NUM_PLUS},
+	{"Num Enter", WKC_NUM_ENTER},
+	{"Num .", WKC_NUM_DECIMAL},
+	{"/", WKC_SLASH},
+	{";", WKC_SEMICOLON},
+	{"=", WKC_EQUALS},
+	{"[", WKC_L_BRACKET},
+	{"\\", WKC_BACKSLASH},
+	{"]", WKC_R_BRACKET},
+	{"'", WKC_SINGLEQUOTE},
+	{",", WKC_COMMA},
+	{".", WKC_PERIOD},
+	{"-", WKC_MINUS},
+	{"#", WKC_HASH},
+};
+
+/**
+ * Get what stands on the keys that have to be pressed together.
+ * @param keycode The keycode.
+ * @return The labels, those of Shift, Ctrl and the like first. Without the last one if nobody can say what stands on it.
+ */
+std::vector<std::string> GetKeyLabels(uint16_t keycode)
+{
+	std::vector<std::string> labels;
+	if ((keycode & WKC_CTRL) != 0) labels.emplace_back("Ctrl");
+	if ((keycode & WKC_ALT) != 0) labels.emplace_back("Alt");
+	if ((keycode & WKC_SHIFT) != 0) labels.emplace_back("Shift");
+	if ((keycode & WKC_META) != 0) labels.emplace_back("Cmd");
+	keycode &= ~WKC_SPECIAL_KEYS;
+
+	if (keycode == WKC_SPACE) {
+		labels.push_back(GetString(STR_KEY_SPACE));
+	} else if (keycode >= WKC_F1 && keycode <= WKC_F12) {
+		labels.push_back(fmt::format("F{}", keycode - WKC_F1 + 1));
+	} else if (auto it = std::ranges::find(_keycode_labels, keycode, &KeycodeNames::keycode); it != std::end(_keycode_labels)) {
+		labels.emplace_back(it->name);
+	} else if ((keycode >= '0' && keycode <= '9') || (keycode >= 'A' && keycode <= 'Z')) {
+		labels.emplace_back(1, static_cast<char>(keycode));
+	}
+	return labels;
+}
+
 /**
  * Create a new Hotkey object with a single default keycode.
  * @param default_keycode The default keycode for this hotkey.
@@ -322,6 +388,36 @@ int HotkeyList::CheckMatch(uint16_t keycode, bool global_only) const
 		}
 	}
 	return -1;
+}
+
+/**
+ * Get the keys of some hotkeys, to be shown to the player.
+ * @param nums The numbers of the hotkeys.
+ * @return The first keycode of each of them. One that has no key is left out.
+ */
+std::vector<uint16_t> HotkeyList::GetKeys(std::initializer_list<int> nums) const
+{
+	std::vector<uint16_t> keys;
+	for (int num : nums) {
+		for (const Hotkey &hotkey : this->items) {
+			if (hotkey.num == num && !hotkey.keycodes.empty()) keys.push_back(hotkey.keycodes.front());
+		}
+	}
+	return keys;
+}
+
+/**
+ * Get the keys of a hotkey, to be shown to the player.
+ * @param name The name of the hotkey in the file with the hotkeys.
+ * @return Its first keycode, or nothing if it has none.
+ */
+std::vector<uint16_t> HotkeyList::GetKeys(std::string_view name) const
+{
+	std::vector<uint16_t> keys;
+	for (const Hotkey &hotkey : this->items) {
+		if (hotkey.name == name && !hotkey.keycodes.empty()) keys.push_back(hotkey.keycodes.front());
+	}
+	return keys;
 }
 
 /**

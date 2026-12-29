@@ -848,6 +848,11 @@ public:
 		this->ApplyFilter(this->GetColumn().list);
 	}
 
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_RV_NAME_FILTER ? hotkeys.GetKeys({HOTKEY_FOCUS_NAME_FILTER}) : std::vector<uint16_t>{};
+	}
+
 	EventState OnHotkey(int hotkey) override
 	{
 		if (hotkey != HOTKEY_FOCUS_NAME_FILTER) return EventState::NotHandled;

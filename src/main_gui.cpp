@@ -322,6 +322,9 @@ struct MainWindow : Window
 		}
 	}
 
+	/** None of the keys belongs to the map itself. */
+	std::vector<uint16_t> GetWidgetKeys(WidgetID) const override { return {}; }
+
 	EventState OnHotkey(int hotkey) override
 	{
 		if (hotkey == GHK_QUIT) {
@@ -657,6 +660,12 @@ static WindowDesc _main_window_desc(__FILE__, __LINE__,
 	_nested_main_window_widgets,
 	&MainWindow::hotkeys
 );
+
+/** Get the hotkeys that work whatever window is open. */
+const HotkeyList &GetGlobalHotkeys()
+{
+	return MainWindow::hotkeys;
+}
 
 /**
  * Does the given keycode match one of the keycodes bound to 'quit game'?
