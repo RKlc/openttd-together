@@ -615,7 +615,7 @@ STR_ABOUT_MENU_AI_DEBUG                                         :Ladenie AI/skri
 STR_ABOUT_MENU_SCREENSHOT                                       :Snímka obrazovky
 STR_ABOUT_MENU_SHOW_FRAMERATE                                   :Zobraziť snímkovú frekvenciu
 STR_ABOUT_MENU_ABOUT_OPENTTD                                    :O hre 'OpenTTD'
-STR_ABOUT_MENU_SPRITE_ALIGNER                                   :Sprite zarovnávač
+STR_ABOUT_MENU_SPRITE_ALIGNER                                   :Zarovnávač spritov
 STR_ABOUT_MENU_TOGGLE_BOUNDING_BOXES                            :Prepnúť okrajové boxy
 STR_ABOUT_MENU_TOGGLE_DIRTY_BLOCKS                              :Prepnutie zafarbenia blokov hliny
 STR_ABOUT_MENU_TOGGLE_WIDGET_OUTLINES                           :Prepnúť kontúry widgetov
@@ -3953,7 +3953,7 @@ STR_SPRITE_ALIGNER_MOVE_TOOLTIP                                 :{BLACK}Posúvaj
 
 ###length 2
 STR_SPRITE_ALIGNER_CENTRE_OFFSET                                :{BLACK}Offset v strede
-STR_SPRITE_ALIGNER_CENTRE_SPRITE                                :{BLACK}Sprite zarovnávač v strede
+STR_SPRITE_ALIGNER_CENTRE_SPRITE                                :{BLACK}Sprite v strede
 
 STR_SPRITE_ALIGNER_CROSSHAIR                                    :{BLACK}Zameriavací kríž
 
