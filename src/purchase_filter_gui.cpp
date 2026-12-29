@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "purchase_filter.h"
 
+#include "cargotype.h"
 #include "command_func.h"
 #include "company_base.h"
 #include "company_func.h"
@@ -98,6 +99,77 @@ static WindowDesc _purchase_filter_desc(__FILE__, __LINE__,
 	WindowDefaultFlag::Construction,
 	_nested_purchase_filter_widgets
 );
+
+/**
+ * Get the name of what vehicles are for.
+ * @param cargo A cargo, or one of the #CargoFilterCriteria.
+ * @return The name.
+ */
+StringID GetFilterCargoName(CargoType cargo)
+{
+	switch (cargo) {
+		case CargoFilterCriteria::CF_ANY: return STR_PURCHASE_INFO_ALL_TYPES;
+		case CargoFilterCriteria::CF_ENGINES: return STR_PURCHASE_INFO_ENGINES_ONLY;
+		case CargoFilterCriteria::CF_NONE: return STR_PURCHASE_INFO_NONE;
+		default: return CargoSpec::Get(cargo)->name;
+	}
+}
+
+/**
+ * Get everything that the vehicles of a list can be for.
+ * @param type The type of the vehicles.
+ * @param list Which list it is.
+ * @return The entries for a list to choose from.
+ */
+DropDownList GetFilterCargoList(VehicleType type, PurchaseList list)
+{
+	DropDownList cargoes;
+
+	/* Add item for disabling filtering. */
+	cargoes.push_back(MakeDropDownListStringItem(GetFilterCargoName(CargoFilterCriteria::CF_ANY), CargoFilterCriteria::CF_ANY, false));
+	/* Specific filters for trains. */
+	if (type == VehicleType::Train) {
+		if (list == PurchaseList::All) {
+			/* Add item for locomotives only in case of trains. */
+			cargoes.push_back(MakeDropDownListStringItem(GetFilterCargoName(CargoFilterCriteria::CF_ENGINES), CargoFilterCriteria::CF_ENGINES, false));
+		}
+
+		/* Add item for vehicles not carrying anything, e.g. train engines.
+		 * This could also be useful for eyecandy vehicles of other types, but is likely too confusing for joe, */
+		cargoes.push_back(MakeDropDownListStringItem(GetFilterCargoName(CargoFilterCriteria::CF_NONE), CargoFilterCriteria::CF_NONE, false));
+	}
+
+	/* Add cargos */
+	const Dimension d = GetLargestCargoIconSize();
+	for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
+		cargoes.push_back(MakeDropDownListIconItem(d, cs->GetCargoIcon(), PAL_NONE, cs->name, cs->Index(), false));
+	}
+
+	return cargoes;
+}
+
+/**
+ * Get the size of the button of a filter.
+ * @param padding The padding of the button.
+ * @return The size. There is room in it for all that the button can say.
+ */
+Dimension GetFilterButtonSize(const Dimension &padding)
+{
+	const Dimension size = GetStringBoundingBox(GetString(STR_PURCHASE_FILTER_BUTTON_ACTIVE, GetParamMaxDigits(3), GetParamMaxDigits(3)));
+	return {size.width + padding.width, size.height + padding.height};
+}
+
+/**
+ * Let the button of a filter show whether it leaves anything out.
+ * @param button The button.
+ * @param column The list with the filter.
+ */
+void UpdateFilterButton(NWidgetCore &button, const PurchaseFilterColumn &column)
+{
+	const bool active = column.filter.IsActive();
+	button.colour = !active ? Colours::Grey : HasLightLook() ? Colours::Orange : Colours::Yellow;
+	button.SetLowered(active && HasLightLook()); // This is how the light look has its golden buttons.
+}
 
 /** The window with the filter of a list of vehicles for sale. It belongs to the window with that list, and closes with it. */
 struct PurchaseFilterWindow final : Window {
@@ -223,7 +295,7 @@ struct PurchaseFilterWindow final : Window {
 				return GetString(STR_PURCHASE_FILTER_CAPTION, this->list == PurchaseList::Engines ? STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES : STR_VEHICLE_TYPE_TRAINS + to_underlying(this->Type()));
 
 			case WID_PF_CARGO:
-				return this->owner_window.GetFilterCargoName(column.filter.cargo);
+				return GetString(GetFilterCargoName(column.filter.cargo));
 
 			case WID_PF_SHOWN:
 				return GetString(STR_PURCHASE_FILTER_SHOWN, column.shown, column.total);
@@ -440,7 +512,7 @@ struct PurchaseFilterWindow final : Window {
 		switch (widget) {
 			case WID_PF_CARGO: {
 				static std::string cargo_filter;
-				ShowDropDownList(this, this->owner_window.GetFilterCargoList(this->list), column.filter.cargo, widget, 0, DropDownOption::Filterable, &cargo_filter);
+				ShowDropDownList(this, GetFilterCargoList(this->Type(), this->list), column.filter.cargo, widget, 0, DropDownOption::Filterable, &cargo_filter);
 				return;
 			}
 

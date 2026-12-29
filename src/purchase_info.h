@@ -20,6 +20,7 @@
 #include <string_view>
 
 struct Engine;
+struct StringFilter;
 
 /** How much a window for buying vehicles tells. The order is that of the setting gui.purchase_view. */
 enum class PurchaseView : uint8_t {
@@ -55,6 +56,7 @@ std::optional<EngineDrive> GetEngineDrive(const Engine *e);
 StringID GetEngineDriveName(EngineDrive drive);
 SmallMark GetEngineDriveMark(EngineDrive drive);
 
+bool IsVehicleFound(StringFilter &filter, const Engine *e);
 std::string GetShortFacts(std::string_view text);
 std::string GetValuesOfFacts(std::string_view facts);
 std::string_view TrimEmptyLines(std::string_view text);

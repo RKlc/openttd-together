@@ -18,6 +18,10 @@ enum ReplaceVehicleWidgets : WidgetID {
 	WID_RV_SORT_ASCENDING_DESCENDING, ///< Ascending/descending sort order button.
 	WID_RV_SHOW_HIDDEN_ENGINES,       ///< Toggle whether to display the hidden vehicles.
 	WID_RV_SORT_DROPDOWN,             ///< Dropdown for the sort criteria.
+	WID_RV_NAME_FILTER,               ///< The words that are looked for.
+	WID_RV_FILTER_SEL,                ///< Selection of the button of the filter or the choice of a cargo.
+	WID_RV_VEHICLE_FILTER,            ///< Button that opens the window with the filter.
+	WID_RV_CARGO_FILTER,              ///< Dropdown for the cargo that wagons are for.
 
 	/* Left and right matrix + details. */
 	WID_RV_LEFT_MATRIX,              ///< The matrix on the left.

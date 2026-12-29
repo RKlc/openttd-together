@@ -133,13 +133,25 @@ bool PurchaseFilter::Refresh(VehicleType type, PurchaseList list)
 	return other_units;
 }
 
-/** Get ready for the list to be made anew. */
+/** Forget what stands in the list. */
 void PurchaseFilterColumn::Clear()
 {
 	this->candidates.clear();
 	this->found.clear();
 	this->total = 0;
 	this->shown = 0;
+}
+
+/**
+ * Get everything ready for the list to be made anew.
+ * @param type The type of the vehicles.
+ * @param parent The window for buying that the list is in, or \c nullptr if nothing is bought there.
+ */
+void PurchaseFilterColumn::Start(VehicleType type, const BuildVehicleWindowBase *parent)
+{
+	this->Clear();
+	if (this->filter.Refresh(type, this->list)) this->ForgetLimits();
+	this->capacities.UpdateCargoFilter(parent, this->filter.cargo);
 }
 
 /**

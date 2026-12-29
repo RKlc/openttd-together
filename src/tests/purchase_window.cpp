@@ -251,6 +251,38 @@ TEST_CASE("Purchase window - filters are forgotten with the world")
 	CHECK_FALSE(GetLastPurchaseFilter(VehicleType::Ship, PurchaseList::All).IsActive());
 }
 
+TEST_CASE("Purchase window - what stands in a list, and what is counted")
+{
+	_engine_pool.CleanPool();
+	AutoRestoreBackup local_company(_local_company, CompanyID{1});
+	AutoRestoreBackup type_of_model{_settings_game.vehicle.roadveh_acceleration_model, AccelerationModel::Realistic};
+	Engine *seen = Engine::Create(VehicleType::Ship, 0);
+	Engine *hidden = Engine::Create(VehicleType::Ship, 1);
+	Engine *other_name = Engine::Create(VehicleType::Ship, 2);
+	hidden->company_hidden.Set(CompanyID{1});
+
+	PurchaseFilterColumn column;
+	auto fill = [&](bool show_hidden) {
+		column.Clear();
+		std::vector<EngineID> list;
+		for (const Engine *e : {seen, hidden, other_name}) {
+			if (column.Add(e, show_hidden, [&]() { return e != other_name; })) list.push_back(e->index);
+		}
+		return list;
+	};
+
+	CHECK(fill(false) == std::vector{seen->index});
+	CHECK(column.candidates.size() == 3); // The limits of the numbers are those of all of them.
+	CHECK(column.found == std::vector{seen->index, hidden->index}); // Hidden ones can be shown again.
+	CHECK(column.total == 2);
+	CHECK(column.shown == 1);
+
+	CHECK(fill(true) == std::vector{seen->index, hidden->index});
+	CHECK(column.total == 3);
+	CHECK(column.shown == 2);
+	_engine_pool.CleanPool();
+}
+
 /* == Hiding many vehicles at once == */
 
 TEST_CASE("Hiding many vehicles - the command keeps its list")

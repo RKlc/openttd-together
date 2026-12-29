@@ -1004,7 +1004,7 @@ static std::optional<std::string> GetNewGRFAdditionalText(EngineID engine)
  * @param e The vehicle.
  * @return Whether they are there.
  */
-static bool IsVehicleFound(StringFilter &filter, const Engine *e)
+bool IsVehicleFound(StringFilter &filter, const Engine *e)
 {
 	filter.ResetState();
 	filter.AddLine(GetString(STR_ENGINE_NAME, PackEngineNameDParam(e->index, EngineNameContext::PurchaseList)));
@@ -1547,8 +1547,6 @@ struct BuildVehicleWindowBase : PurchaseInfoWindow, PurchaseFilterOwner {
 	}
 
 	VehicleType GetFilterVehicleType() const override { return this->vehicle_type; }
-	std::string GetFilterCargoName(CargoType cargo) const override { return GetString(this->GetCargoFilterLabel(cargo)); }
-	DropDownList GetFilterCargoList(PurchaseList list) const override { return this->BuildCargoDropDownList(list != PurchaseList::All); }
 
 	/**
 	 * Get the cargo that vehicles are bought for.
@@ -1558,62 +1556,6 @@ struct BuildVehicleWindowBase : PurchaseInfoWindow, PurchaseFilterOwner {
 	static CargoType GetRefitCargo(const PurchaseFilter &filter)
 	{
 		return filter.cargo < NUM_CARGO ? filter.cargo : INVALID_CARGO;
-	}
-
-	/**
-	 * Get everything ready for a list to be made anew.
-	 * @param column The list.
-	 */
-	void StartList(PurchaseFilterColumn &column) const
-	{
-		column.Clear();
-		if (column.filter.Refresh(this->vehicle_type, column.list)) column.ForgetLimits();
-		column.capacities.UpdateCargoFilter(this, column.filter.cargo);
-	}
-
-	/**
-	 * Decide on a vehicle that could stand in a list, and count it.
-	 * @param column The list.
-	 * @param e The vehicle.
-	 * @param show_hidden Whether hidden vehicles are shown.
-	 * @param is_searched Whether its name has the text that is looked for.
-	 * @return \c true if it is shown.
-	 */
-	template <typename F>
-	bool AddToList(PurchaseFilterColumn &column, const Engine *e, bool show_hidden, F &&is_searched) const
-	{
-		const bool hidden = !show_hidden && e->IsVariantHidden(_local_company);
-		column.candidates.push_back(e->index);
-		if (!hidden) column.total++;
-		if (!column.filter.Matches(e, column.capacities) || !is_searched()) return false;
-		column.found.push_back(e->index);
-		if (hidden) return false;
-		column.shown++;
-		return true;
-	}
-
-	/**
-	 * Let a button say what its filter does.
-	 * @param widget The button.
-	 * @param column The list.
-	 */
-	void UpdateFilterButton(WidgetID widget, const PurchaseFilterColumn &column)
-	{
-		const bool active = column.filter.IsActive();
-		NWidgetCore *button = this->GetWidget<NWidgetCore>(widget);
-		button->colour = !active ? Colours::Grey : HasLightLook() ? Colours::Orange : Colours::Yellow;
-		button->SetLowered(active && HasLightLook()); // This is how the light look has its golden buttons.
-	}
-
-	/**
-	 * Get the width of the button of a filter.
-	 * @param padding The padding of the button.
-	 * @return The size.
-	 */
-	static Dimension GetFilterButtonSize(const Dimension &padding)
-	{
-		Dimension size = GetStringBoundingBox(GetString(STR_PURCHASE_FILTER_BUTTON_ACTIVE, GetParamMaxDigits(3), GetParamMaxDigits(3)));
-		return {size.width + padding.width, size.height + padding.height};
 	}
 
 	/**
@@ -1683,43 +1625,6 @@ struct BuildVehicleWindowBase : PurchaseInfoWindow, PurchaseFilterOwner {
 
 		Train *current = *(this->virtual_train_out);
 		return (current != nullptr) ? current->index : VehicleID::Invalid();
-	}
-
-	StringID GetCargoFilterLabel(CargoType cid) const
-	{
-		switch (cid) {
-			case CargoFilterCriteria::CF_ANY: return STR_PURCHASE_INFO_ALL_TYPES;
-			case CargoFilterCriteria::CF_ENGINES: return STR_PURCHASE_INFO_ENGINES_ONLY;
-			case CargoFilterCriteria::CF_NONE: return STR_PURCHASE_INFO_NONE;
-			default: return CargoSpec::Get(cid)->name;
-		}
-	}
-
-	DropDownList BuildCargoDropDownList(bool hide_engines = false) const
-	{
-		DropDownList list;
-
-		/* Add item for disabling filtering. */
-		list.push_back(MakeDropDownListStringItem(this->GetCargoFilterLabel(CargoFilterCriteria::CF_ANY), CargoFilterCriteria::CF_ANY, false));
-		/* Specific filters for trains. */
-		if (this->vehicle_type == VehicleType::Train) {
-			if (!hide_engines) {
-				/* Add item for locomotives only in case of trains. */
-				list.push_back(MakeDropDownListStringItem(this->GetCargoFilterLabel(CargoFilterCriteria::CF_ENGINES), CargoFilterCriteria::CF_ENGINES, false));
-			}
-
-			/* Add item for vehicles not carrying anything, e.g. train engines.
-			 * This could also be useful for eyecandy vehicles of other types, but is likely too confusing for joe, */
-			list.push_back(MakeDropDownListStringItem(this->GetCargoFilterLabel(CargoFilterCriteria::CF_NONE), CargoFilterCriteria::CF_NONE, false));
-		}
-
-		/* Add cargos */
-		Dimension d = GetLargestCargoIconSize();
-		for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
-			list.push_back(MakeDropDownListIconItem(d, cs->GetCargoIcon(), PAL_NONE, cs->name, cs->Index(), false));
-		}
-
-		return list;
 	}
 
 	void FillTestedEngineCapacity(EngineID engine, CargoType cargo, TestedEngineDetails &te) const
@@ -2041,7 +1946,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 			if (!bdf.Filter(e->badges)) continue;
 
 			/* Filter now! So num_engines and num_wagons is valid. The text is looked for in the name and in the NewGRF extra text. */
-			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
+			if (!this->column.Add(e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -2101,7 +2006,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 			if (this->filter.roadtype != INVALID_ROADTYPE && !HasPowerOnRoad(e->VehInfo<RoadVehicleInfo>().roadtype, this->filter.roadtype)) continue;
 			if (!bdf.Filter(e->badges)) continue;
 
-			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
+			if (!this->column.Add(e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			this->eng_list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -2124,7 +2029,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 			if (!IsEngineBuildable(eid, VehicleType::Ship, _local_company)) continue;
 			if (!bdf.Filter(e->badges)) continue;
 
-			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
+			if (!this->column.Add(e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			this->eng_list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -2156,7 +2061,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 			if (!this->listview_mode && !CanVehicleUseStation(eid, st)) continue;
 			if (!bdf.Filter(e->badges)) continue;
 
-			if (!this->AddToList(this->column, e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
+			if (!this->column.Add(e, this->show_hidden_engines, [&]() { return FilterByText(e) || btf.Filter(e->badges); })) continue;
 
 			this->eng_list.emplace_back(eid, e->info.variant_id, e->display_flags, 0);
 
@@ -2175,7 +2080,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		this->UpdateFilterByTile();
 
 		this->eng_list.clear();
-		this->StartList(this->column);
+		this->column.Start(this->vehicle_type, this);
 
 		GUIEngineList list;
 
@@ -2522,7 +2427,7 @@ struct BuildVehicleWindow : BuildVehicleWindowBase {
 		if (!this->IsShaded() && this->ShareRoomWithDetails()) return;
 
 		this->SetWidgetsDisabledState(this->sel_engine == EngineID::Invalid(), WID_BV_SHOW_HIDE, WID_BV_BUILD);
-		this->UpdateFilterButton(WID_BV_VEHICLE_FILTER, this->column);
+		UpdateFilterButton(*this->GetWidget<NWidgetCore>(WID_BV_VEHICLE_FILTER), this->column);
 
 		/* Disable renaming engines in network games if you are not the server. */
 		this->SetWidgetDisabledState(WID_BV_RENAME, this->sel_engine == EngineID::Invalid() || IsNonAdminNetworkClient());
@@ -2982,7 +2887,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		EngineID sel_id = EngineID::Invalid();
 
 		list.clear();
-		this->StartList(state.column);
+		state.column.Start(this->vehicle_type, this);
 
 		BadgeTextFilter btf(state.string_filter, GrfSpecFeature::Trains);
 		BadgeDropdownFilter bdf(state.badge_filter_choices);
@@ -3007,7 +2912,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			}
 			if ((top_engine->VehInfo<RailVehicleInfo>().railveh_type == RailVehicleType::Wagon) != wagon) continue;
 
-			if (!this->AddToList(state.column, engine, state.show_hidden, [&]() { return FilterByText(state, engine) || btf.Filter(engine->badges); })) continue;
+			if (!state.column.Add(engine, state.show_hidden, [&]() { return FilterByText(state, engine) || btf.Filter(engine->badges); })) continue;
 
 			list.emplace_back(eid, engine->info.variant_id, engine->display_flags, 0);
 
@@ -3265,7 +3170,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			}
 
 			case WID_BV_CARGO_FILTER_DROPDOWN_WAGON: // A wagon that is bought gets refitted to this cargo.
-				ShowDropDownList(this, this->BuildCargoDropDownList(true), this->wagon.column.filter.cargo, widget);
+				ShowDropDownList(this, GetFilterCargoList(this->vehicle_type, PurchaseList::Wagons), this->wagon.column.filter.cargo, widget);
 				break;
 
 			case WID_BV_SHOW_HIDE_WAGON: {
@@ -3372,7 +3277,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 			}
 
 			case WID_BV_CARGO_FILTER_DROPDOWN_WAGON:
-				return GetString(this->GetCargoFilterLabel(this->wagon.column.filter.cargo));
+				return GetString(GetFilterCargoName(this->wagon.column.filter.cargo));
 
 			case WID_BV_SHOW_HIDE_WAGON: {
 				const Engine *engine = (this->wagon.sel_engine == EngineID::Invalid()) ? nullptr : Engine::GetIfValid(this->wagon.sel_engine);
@@ -3568,7 +3473,7 @@ struct BuildVehicleWindowTrainAdvanced final : BuildVehicleWindowBase {
 		this->wagon.vscroll->SetCount(this->wagon.eng_list.size());
 		if (!this->IsShaded() && this->ShareRoomWithDetails()) return;
 
-		this->UpdateFilterButton(WID_BV_VEHICLE_FILTER_LOCO, this->loco.column);
+		UpdateFilterButton(*this->GetWidget<NWidgetCore>(WID_BV_VEHICLE_FILTER_LOCO), this->loco.column);
 
 		this->SetWidgetDisabledState(WID_BV_SHOW_HIDE_LOCO, this->loco.sel_engine == EngineID::Invalid());
 		this->SetWidgetDisabledState(WID_BV_SHOW_HIDE_WAGON, this->wagon.sel_engine == EngineID::Invalid());

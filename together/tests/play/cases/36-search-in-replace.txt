@@ -1,0 +1,73 @@
+# Replace vehicles: the right side has the box for searching and the filter of the window for buying, wagons only the choice of their load. What they hide is no longer chosen.
+start --save meadow.sav
+include rail.inc
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 68
+close "Concrete"
+click 85 68
+press "New Vehicles"
+press "Enter one or more keywords" 1st in "Concrete"
+type "354.7"
+row "354.7 (" in "Concrete"
+press "Buy Locomotive"
+expect vehicles 1
+close "Concrete"
+press "Open list of company's trains"
+choose "(Company 1)"
+press "Manage list" in "Trains"
+choose "Replace vehicles"
+expect window "Replace Train"
+size 900 600 in "Replace Train"
+row "354.7 (" in "Replace Train"
+press "Enter one or more keywords" in "Replace Train"
+type "wiener"
+expect text "275.0 (ČSD)" in "Replace Train" within 2
+row "275.0 (ČSD)" in "Replace Train"
+expect button "Start Replacing Vehicles" enabled in "Replace Train" within 2
+look searched
+# Hidden by the search: not chosen any more
+press "Enter one or more keywords" in "Replace Train"
+type "zzz"
+expect no text "275.0 (ČSD)" in "Replace Train" within 2
+expect button "Start Replacing Vehicles" disabled in "Replace Train" within 2
+look nothing-found
+key ctrl+u
+expect text "275.0 (ČSD)" in "Replace Train" within 2
+# The filter
+press "Show only some of the vehicles" in "Replace Train"
+expect window "Filter:"
+look filter
+press "Steam" in "Filter:"
+expect button "Clear" enabled in "Filter:" within 2
+look steam
+expect no text "Laminátka" in "Replace Train"
+press "Clear" in "Filter:"
+press "OK" in "Filter:"
+expect no window "Filter:"
+# Wagons: only the choice of the load, as in the window for buying
+press "Switch between engine and wagon" in "Replace Train"
+choose "Wagons"
+expect button "Show only some of the vehicles" missing in "Replace Train" within 2
+look wagons
+# Another kind of vehicle has a filter of its own
+close "Replace Train"
+press "Build road infrastructure"
+choose "2. class road - city (55"
+press "Build road vehicle depot"
+press "Select road vehicle depot orientation" 1st
+click 90 68
+close "2. class road"
+click 90 68
+press "New Vehicles"
+row "Praga RND - Urban"
+press "Buy Vehicle"
+close "Road Vehicle Depot"
+press "Open list of company's road vehicles"
+choose "(Company 1)"
+press "Manage list" in "Road Vehicles"
+choose "Replace vehicles"
+expect window "Replace Road Vehicle"
+expect button "Show only some of the vehicles" enabled in "Replace Road Vehicle"
+look road-vehicles
+expect no error

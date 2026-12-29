@@ -11,7 +11,9 @@
 #define PURCHASE_FILTER_H
 
 #include "cargo_type.h"
+#include "company_func.h"
 #include "dropdown_type.h"
+#include "engine_base.h"
 #include "engine_gui.h"
 #include "purchase_info.h"
 
@@ -89,8 +91,29 @@ struct PurchaseFilterColumn {
 	GUIEngineListSortCache capacities{};   ///< How much the vehicles carry.
 
 	void Clear();
+	void Start(VehicleType type, const struct BuildVehicleWindowBase *parent);
 	std::string GetButtonText() const;
 	std::optional<ValueLimits> GetLimits(EngineValue value) const;
+
+	/**
+	 * Decide on a vehicle that could stand in the list, and count it.
+	 * @param e The vehicle.
+	 * @param show_hidden Whether hidden vehicles are shown.
+	 * @param is_searched Whether its name has the text that is looked for.
+	 * @return \c true if it is shown.
+	 */
+	template <typename F>
+	bool Add(const Engine *e, bool show_hidden, F &&is_searched)
+	{
+		const bool hidden = !show_hidden && e->IsVariantHidden(_local_company);
+		this->candidates.push_back(e->index);
+		if (!hidden) this->total++;
+		if (!this->filter.Matches(e, this->capacities) || !is_searched()) return false;
+		this->found.push_back(e->index);
+		if (hidden) return false;
+		this->shown++;
+		return true;
+	}
 
 	/** Something about the vehicles has changed, or they are bought for another cargo. */
 	void ForgetLimits()
@@ -109,8 +132,6 @@ struct PurchaseFilterOwner {
 
 	virtual VehicleType GetFilterVehicleType() const = 0;
 	virtual PurchaseFilterColumn &GetFilterColumn(PurchaseList list) = 0;
-	virtual DropDownList GetFilterCargoList(PurchaseList list) const = 0;
-	virtual std::string GetFilterCargoName(CargoType cargo) const = 0;
 	virtual void ApplyFilter(PurchaseList list) = 0;
 };
 
@@ -124,6 +145,10 @@ void SetRangeEnd(ValueRange &range, bool upper, int64_t value, const ValueLimits
 PurchaseFilter &GetLastPurchaseFilter(VehicleType type, PurchaseList list);
 void ForgetPurchaseFilters();
 
+StringID GetFilterCargoName(CargoType cargo);
+DropDownList GetFilterCargoList(VehicleType type, PurchaseList list);
+Dimension GetFilterButtonSize(const Dimension &padding);
+void UpdateFilterButton(class NWidgetCore &button, const PurchaseFilterColumn &column);
 void TogglePurchaseFilterWindow(Window *parent, PurchaseFilterOwner &owner, PurchaseList list);
 void UpdatePurchaseFilterWindows(const Window *parent);
 

@@ -29,6 +29,10 @@
 #include "road_gui.h"
 #include "group_cmd.h"
 #include "purchase_info_gui.h"
+#include "purchase_filter.h"
+#include "querystring_gui.h"
+#include "stringfilter_type.h"
+#include "hotkeys.h"
 #include "dropdown_type.h"
 #include "dropdown_func.h"
 #include "3rdparty/cpp-btree/btree_set.h"
@@ -83,7 +87,7 @@ static const StringID _start_replace_dropdown[] = {
 /**
  * Window for the autoreplacing of vehicles.
  */
-class ReplaceVehicleWindow : public PurchaseInfoWindow {
+class ReplaceVehicleWindow : public PurchaseInfoWindow, public PurchaseFilterOwner {
 	std::array<EngineID, 2> sel_engine{};            ///< Selected engine left and right.
 	std::array<GUIEngineList, 2> engines{};          ///< Left and right list of engines.
 	bool replace_engines = true;                     ///< If \c true, engines are replaced, if \c false, wagons are replaced (only for trains).
@@ -96,6 +100,20 @@ class ReplaceVehicleWindow : public PurchaseInfoWindow {
 	RoadType sel_roadtype = INVALID_ROADTYPE; ///< Type of road selected. #INVALID_ROADTYPE to show all.
 	std::array<Scrollbar *, 2> vscroll{};
 	GUIBadgeClasses badge_classes{};
+	PurchaseFilterColumn vehicles{};                 ///< What can be chosen on the right, and the filter for it. Wagons have their own.
+	PurchaseFilterColumn wagons{};                   ///< The same for wagons.
+	EngineID limits_for = EngineID::Invalid();       ///< The vehicle on the left that the least and the greatest numbers in the filter belong to.
+	StringFilter string_filter{};                    ///< The words that a vehicle on the right has to have.
+	QueryString name_editbox;                        ///< Where they are typed.
+
+	/**
+	 * Get what can be chosen on the right now.
+	 * @return The vehicles or the wagons.
+	 */
+	PurchaseFilterColumn &GetColumn()
+	{
+		return this->vehicle_type == VehicleType::Train && !this->replace_engines ? this->wagons : this->vehicles;
+	}
 
 	/**
 	 * Figure out if an engine should be added to a list.
@@ -131,8 +149,11 @@ class ReplaceVehicleWindow : public PurchaseInfoWindow {
 
 		GUIEngineList list;
 
+		PurchaseFilterColumn &column = this->GetColumn();
+		BadgeTextFilter badge_filter(this->string_filter, GetGrfSpecFeature(type));
+		if (!draw_left) column.Start(type, nullptr);
+
 		for (const Engine *e : Engine::IterateType(type)) {
-			if (!draw_left && !this->show_hidden_engines && e->IsVariantHidden(_local_company)) continue;
 			EngineID eid = e->index;
 			switch (type) {
 				case VehicleType::Train:
@@ -157,6 +178,7 @@ class ReplaceVehicleWindow : public PurchaseInfoWindow {
 				if (num_engines == 0 && EngineReplacementForCompany(Company::Get(_local_company), eid, this->sel_group) == EngineID::Invalid()) continue;
 			} else {
 				if (!CheckAutoreplaceValidity(this->sel_engine[0], eid, _local_company)) continue;
+				if (!column.Add(e, this->show_hidden_engines, [&]() { return this->string_filter.IsEmpty() || IsVehicleFound(this->string_filter, e) || badge_filter.Filter(e->badges); })) continue;
 			}
 
 			list.emplace_back(eid, e->info.variant_id, (side == 0) ? EngineDisplayFlags{} : e->display_flags, 0);
@@ -184,8 +206,10 @@ class ReplaceVehicleWindow : public PurchaseInfoWindow {
 		if (draw_left) {
 			EngList_Sort(list, &EngineNumberSorter);
 		} else {
+			list.SortParameterData().UpdateCargoFilter(nullptr, column.filter.cargo);
 			_engine_sort_direction = this->descending_sort_order;
 			EngList_Sort(list, GetEngineSortFunctions(this->vehicle_type)[this->sort_criteria]);
+			UpdatePurchaseFilterWindows(this);
 		}
 
 		this->engines[side].clear();
@@ -210,13 +234,22 @@ class ReplaceVehicleWindow : public PurchaseInfoWindow {
 			}
 		}
 
+		if (this->limits_for != this->sel_engine[0]) {
+			/* Other vehicles can take the place of this one. */
+			this->limits_for = this->sel_engine[0];
+			this->vehicles.ForgetLimits();
+			this->wagons.ForgetLimits();
+		}
+
 		if (this->engines[1].NeedRebuild() || e != this->sel_engine[0]) {
 			/* Either we got a request to rebuild the right engines list, or the left engines list selected a different engine */
 			if (this->sel_engine[0] == EngineID::Invalid()) {
 				/* Always empty the right engines list when nothing is selected in the left engines list */
 				this->engines[1].clear();
+				this->GetColumn().Clear();
 				this->sel_engine[1] = EngineID::Invalid();
 				this->vscroll[1]->SetCount(this->engines[1].size());
+				UpdatePurchaseFilterWindows(this);
 			} else {
 				if (this->reset_sel_engine && this->sel_engine[0] != EngineID::Invalid()) {
 					/* Select the current replacement for sel_engine[0]. */
@@ -252,6 +285,7 @@ class ReplaceVehicleWindow : public PurchaseInfoWindow {
 	{
 		EngineID veh_from = this->sel_engine[0];
 		EngineID veh_to = this->sel_engine[1];
+		if (veh_from == EngineID::Invalid() || veh_to == EngineID::Invalid()) return; // Without a new vehicle this would end a replacement.
 		Command<Commands::SetAutoreplace>::Post(this->sel_group, veh_from, veh_to, replace_when_old);
 	}
 
@@ -291,8 +325,11 @@ class ReplaceVehicleWindow : public PurchaseInfoWindow {
 	}
 
 public:
-	ReplaceVehicleWindow(WindowDesc &desc, VehicleType vehicletype, GroupID id_g) : PurchaseInfoWindow(desc, vehicletype, vehicletype <= VehicleType::Road ? 8 : 4)
+	ReplaceVehicleWindow(WindowDesc &desc, VehicleType vehicletype, GroupID id_g) : PurchaseInfoWindow(desc, vehicletype, vehicletype <= VehicleType::Road ? 8 : 4),
+			name_editbox(MAX_LENGTH_VEHICLE_NAME_CHARS * MAX_CHAR_LENGTH, MAX_LENGTH_VEHICLE_NAME_CHARS)
 	{
+		this->vehicles.list = vehicletype == VehicleType::Train ? PurchaseList::Engines : PurchaseList::All;
+		this->wagons.list = PurchaseList::Wagons;
 		this->invalidation_policy = WindowInvalidationPolicy::NoQueue;
 		this->engines[0].ForceRebuild();
 		this->engines[1].ForceRebuild();
@@ -313,6 +350,11 @@ public:
 		widget->SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN + to_underlying(vehicletype), STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP + to_underlying(vehicletype));
 		widget->SetLowered(this->show_hidden_engines);
 
+		if (vehicletype == VehicleType::Train) this->GetWidget<NWidgetCore>(WID_RV_VEHICLE_FILTER)->SetToolTip(STR_PURCHASE_FILTER_TOOLTIP);
+		this->ShowFilterOfColumn();
+		this->querystrings[WID_RV_NAME_FILTER] = &this->name_editbox;
+		this->name_editbox.cancel_button = QueryString::ACTION_CLEAR;
+
 		/* The lists come first, for the window opens as wide as their names need. */
 		this->window_number = vehicletype;
 		this->GenerateLists();
@@ -332,6 +374,24 @@ public:
 	{
 		this->badge_classes = GUIBadgeClasses(GetGrfSpecFeature(this->vehicle_type));
 		this->StartReinit();
+	}
+
+	VehicleType GetFilterVehicleType() const override { return this->vehicle_type; }
+	PurchaseFilterColumn &GetFilterColumn(PurchaseList list) override { return list == PurchaseList::Wagons ? this->wagons : this->vehicles; }
+
+	void ApplyFilter(PurchaseList) override
+	{
+		this->engines[1].ForceRebuild();
+		this->GenerateLists();
+		KeepInSight(this->engines[1], *this->vscroll[1], this->sel_engine[1], true);
+		if (this->sel_engine[1] == EngineID::Invalid()) HideDropDownMenu(this); // The one for starting has nothing to offer any more.
+		this->SetDirty();
+	}
+
+	/** Wagons are only chosen by the cargo that they are for. All other vehicles have the window with the filter. */
+	void ShowFilterOfColumn()
+	{
+		this->GetWidget<NWidgetStacked>(WID_RV_FILTER_SEL)->SetDisplayedPlane(&this->GetColumn() == &this->wagons ? 1 : 0);
 	}
 
 	/**
@@ -384,6 +444,10 @@ public:
 
 			case WID_RV_VIEW:
 				size = maxdim(size, GetViewButtonSize(padding));
+				break;
+
+			case WID_RV_VEHICLE_FILTER:
+				size = maxdim(size, GetFilterButtonSize(padding));
 				break;
 
 			case WID_RV_TRAIN_WAGONREMOVE_TOGGLE: {
@@ -472,6 +536,12 @@ public:
 			case WID_RV_VIEW:
 				return GetViewButtonText();
 
+			case WID_RV_VEHICLE_FILTER:
+				return this->vehicles.GetButtonText();
+
+			case WID_RV_CARGO_FILTER:
+				return GetString(GetFilterCargoName(this->wagons.filter.cargo));
+
 			case WID_RV_TRAIN_WAGONREMOVE_TOGGLE:
 				if (const Group *g = Group::GetIfValid(this->sel_group); g != nullptr) {
 					bool remove_wagon = g->flags.Test(GroupFlag::ReplaceWagonRemoval);
@@ -537,6 +607,7 @@ public:
 
 	void OnPaint() override
 	{
+		if (this->GetColumn().filter.HasOtherUnits(this->vehicle_type)) this->OnInvalidateData(0, true);
 		if (this->engines[0].NeedRebuild() || this->engines[1].NeedRebuild()) this->GenerateLists();
 		if (!this->IsShaded() && this->ShareRoomWithDetails()) return;
 
@@ -552,6 +623,8 @@ public:
 		 *   The left engines list (existing vehicle) is empty
 		 *   or The selected vehicle has no replacement set up */
 		this->SetWidgetDisabledState(WID_RV_STOP_REPLACE, this->sel_engine[0] == EngineID::Invalid() || !EngineHasReplacementForCompany(c, this->sel_engine[0], this->sel_group));
+
+		UpdateFilterButton(*this->GetWidget<NWidgetCore>(WID_RV_VEHICLE_FILTER), this->vehicles);
 
 		this->DrawWidgets();
 
@@ -589,6 +662,14 @@ public:
 
 			case WID_RV_VIEW:
 				this->ShowViewMenu(widget);
+				break;
+
+			case WID_RV_VEHICLE_FILTER:
+				TogglePurchaseFilterWindow(this, *this, this->vehicles.list);
+				break;
+
+			case WID_RV_CARGO_FILTER:
+				ShowDropDownList(this, GetFilterCargoList(this->vehicle_type, PurchaseList::Wagons), this->wagons.filter.cargo, widget);
 				break;
 
 			case WID_RV_TRAIN_ENGINEWAGON_DROPDOWN: {
@@ -704,6 +785,11 @@ public:
 				ChooseView(index);
 				break;
 
+			case WID_RV_CARGO_FILTER:
+				this->wagons.filter.cargo = static_cast<CargoType>(index);
+				this->ApplyFilter(PurchaseList::Wagons);
+				break;
+
 			case WID_RV_RAIL_TYPE_DROPDOWN: {
 				RailType temp = (RailType)index;
 				if (temp == this->sel_railtype) return; // we didn't select a new one. No need to change anything
@@ -724,6 +810,8 @@ public:
 				this->replace_engines = index != 0;
 				this->engines[0].ForceRebuild();
 				this->reset_sel_engine = true;
+				this->CloseChildWindows(WindowClass::PurchaseFilter);
+				this->ShowFilterOfColumn();
 				this->SetDirty();
 				break;
 			}
@@ -753,6 +841,21 @@ public:
 		this->FinishResize();
 	}
 
+	void OnEditboxChanged(WidgetID widget) override
+	{
+		if (widget != WID_RV_NAME_FILTER) return;
+		this->string_filter.SetFilterTerm(this->name_editbox.text.GetText());
+		this->ApplyFilter(this->GetColumn().list);
+	}
+
+	EventState OnHotkey(int hotkey) override
+	{
+		if (hotkey != HOTKEY_FOCUS_NAME_FILTER) return EventState::NotHandled;
+		this->SetFocusedWidget(WID_RV_NAME_FILTER);
+		SetFocusedWindow(this); // The user has asked to give focus to the text box, so make sure this window is focused.
+		return EventState::Handled;
+	}
+
 	/**
 	 * Some data on this window has become invalid.
 	 * @param data Information about the changed data.
@@ -764,9 +867,17 @@ public:
 			/* This needs to be done in command-scope to enforce rebuilding before resorting invalid data */
 			this->engines[0].ForceRebuild();
 		} else {
+			this->vehicles.ForgetLimits();
+			this->wagons.ForgetLimits();
 			this->engines[1].ForceRebuild();
 		}
 	}
+
+	static constexpr int HOTKEY_FOCUS_NAME_FILTER = 0; ///< Type into the field for the name.
+
+	static inline HotkeyList hotkeys{"replacevehicle", {
+		Hotkey('F', "focus_filter_box", HOTKEY_FOCUS_NAME_FILTER),
+	}};
 };
 
 static constexpr std::initializer_list<NWidgetPart> _nested_replace_rail_vehicle_widgets = {
@@ -802,6 +913,15 @@ static constexpr std::initializer_list<NWidgetPart> _nested_replace_rail_vehicle
 				NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_SHOW_HIDDEN_ENGINES), SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN, STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP),
 				NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 1), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 			EndContainer(),
+			NWidget(NWID_HORIZONTAL),
+				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), SetFill(1, 1),
+					NWidget(WWT_EDITBOX, Colours::Grey, WID_RV_NAME_FILTER), SetResize(1, 0), SetFill(1, 0), SetPadding(2), SetStringTip(STR_LIST_FILTER_OSKTITLE, STR_LIST_FILTER_TOOLTIP),
+				EndContainer(),
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_RV_FILTER_SEL),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_VEHICLE_FILTER), SetFill(0, 1), SetToolTip(STR_PURCHASE_FILTER_TOOLTIP_OTHERS),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_CARGO_FILTER), SetFill(0, 1), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
+				EndContainer(),
+			EndContainer(),
 		EndContainer(),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
@@ -830,7 +950,8 @@ static WindowDesc _replace_rail_vehicle_desc(__FILE__, __LINE__,
 	WindowPosition::Automatic, "replace_vehicle_train", 500, 140,
 	WindowClass::ReplaceVehicle, WindowClass::None,
 	WindowDefaultFlag::Construction,
-	_nested_replace_rail_vehicle_widgets
+	_nested_replace_rail_vehicle_widgets,
+	&ReplaceVehicleWindow::hotkeys
 );
 
 static constexpr std::initializer_list<NWidgetPart> _nested_replace_road_vehicle_widgets = {
@@ -863,6 +984,15 @@ static constexpr std::initializer_list<NWidgetPart> _nested_replace_road_vehicle
 				NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_SHOW_HIDDEN_ENGINES), SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN, STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP),
 				NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 1), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 			EndContainer(),
+			NWidget(NWID_HORIZONTAL),
+				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), SetFill(1, 1),
+					NWidget(WWT_EDITBOX, Colours::Grey, WID_RV_NAME_FILTER), SetResize(1, 0), SetFill(1, 0), SetPadding(2), SetStringTip(STR_LIST_FILTER_OSKTITLE, STR_LIST_FILTER_TOOLTIP),
+				EndContainer(),
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_RV_FILTER_SEL),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_VEHICLE_FILTER), SetFill(0, 1), SetToolTip(STR_PURCHASE_FILTER_TOOLTIP_OTHERS),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_CARGO_FILTER), SetFill(0, 1), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
+				EndContainer(),
+			EndContainer(),
 		EndContainer(),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
@@ -888,7 +1018,8 @@ static WindowDesc _replace_road_vehicle_desc(__FILE__, __LINE__,
 	WindowPosition::Automatic, "replace_vehicle_road", 500, 140,
 	WindowClass::ReplaceVehicle, WindowClass::None,
 	WindowDefaultFlag::Construction,
-	_nested_replace_road_vehicle_widgets
+	_nested_replace_road_vehicle_widgets,
+	&ReplaceVehicleWindow::hotkeys
 );
 
 static constexpr std::initializer_list<NWidgetPart> _nested_replace_vehicle_widgets = {
@@ -918,6 +1049,15 @@ static constexpr std::initializer_list<NWidgetPart> _nested_replace_vehicle_widg
 				NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_SHOW_HIDDEN_ENGINES), SetStringTip(STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN, STR_SHOW_HIDDEN_ENGINES_VEHICLE_TRAIN_TOOLTIP),
 				NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_VIEW), SetAlignment({AlignmentH::Centre, AlignmentV::Middle}), SetResize(1, 0), SetFill(1, 1), SetToolTip(STR_PURCHASE_VIEW_TOOLTIP),
 			EndContainer(),
+			NWidget(NWID_HORIZONTAL),
+				NWidget(WWT_PANEL, Colours::Grey), SetResize(1, 0), SetFill(1, 1),
+					NWidget(WWT_EDITBOX, Colours::Grey, WID_RV_NAME_FILTER), SetResize(1, 0), SetFill(1, 0), SetPadding(2), SetStringTip(STR_LIST_FILTER_OSKTITLE, STR_LIST_FILTER_TOOLTIP),
+				EndContainer(),
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_RV_FILTER_SEL),
+					NWidget(WWT_TEXTBTN, Colours::Grey, WID_RV_VEHICLE_FILTER), SetFill(0, 1), SetToolTip(STR_PURCHASE_FILTER_TOOLTIP_OTHERS),
+					NWidget(WWT_DROPDOWN, Colours::Grey, WID_RV_CARGO_FILTER), SetFill(0, 1), SetToolTip(STR_TOOLTIP_FILTER_CRITERIA),
+				EndContainer(),
+			EndContainer(),
 		EndContainer(),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
@@ -942,7 +1082,8 @@ static WindowDesc _replace_vehicle_desc(__FILE__, __LINE__,
 	WindowPosition::Automatic, "replace_vehicle", 456, 118,
 	WindowClass::ReplaceVehicle, WindowClass::None,
 	WindowDefaultFlag::Construction,
-	_nested_replace_vehicle_widgets
+	_nested_replace_vehicle_widgets,
+	&ReplaceVehicleWindow::hotkeys
 );
 
 /**
