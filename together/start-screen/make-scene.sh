@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the world behind the main menu:  make-scene.sh <out folder> [seed]        three minutes
 #   The one in media/baseset was built with the seed 42.
+#   WORLD=a finished world: the city in it stays as it is, and the script only puts right what Mend() in scene/main.nut does anew: the ground beside the rings, the rings, the trams
 #   PROGRAM=folder of the program (default /opt/px/dev), SHOTS="x:y ..." photographs these places as the start screen shows them, YEAR=the year of the world
 # 1. A new, flat world of 128 x 128 with the settings of the package and the game script in scene/, which builds everything and sets the signs for the camera.
 # 2. The same world loaded once more where that script is not to be found, so that the saved file does not ask for it: <out folder>/opntitle_together.dat.
@@ -25,12 +26,15 @@ Q
 export DISPLAY=:$D SDL_AUDIODRIVER=dummy SDL_FRAMEBUFFER_ACCELERATION=0; Xvfb :$D -screen 0 1920x1080x24 -nolisten tcp > /dev/null 2>&1 & X=$!; G=; trap '[ -n "$G" ] && kill -9 $G 2> /dev/null; kill $X 2> /dev/null' EXIT; sleep .8
 con() { xdotool key grave; sleep .3; for c in "$@"; do xdotool type --delay 6 -- "$c"; xdotool key Return; sleep .15; done; xdotool key grave; sleep .3; }
 play() { (cd "$run"; exec "$prog/openttd" -c "$run/openttd.cfg" -x "$@" -v sdl -r 1920x1080 -s null -m null -d misc=0,script=4) > "$run/log$N" 2>&1 & G=$!; }
+store() { local i; for i in $(seq 12); do con "save $1"; sleep 1.5; [ -s "$run/save/$1.sav" ] && { sleep 1; return 0; }; done; echo "the game did not save $1"; return 1; }      # on a busy machine a world takes a while until it listens
 end() { kill -9 $G; wait $G 2> /dev/null; G=; }
 if [ -n "${SCAN:-}" ]; then N=1; play -g -G "$seed"; for i in $(seq 60); do sleep .4; grep -q "tiles of water" "$run/log1" && break; done; end; echo "$seed: $(grep -h "village\|tiles of water" "$run/log1" | sed "s/.*\[I\] //" | tr "\n" ";")"; exit; fi      # only where the village and the water of a seed lie
-N=1; play -g -G "$seed"; for i in $(seq 60); do sleep .5; grep -q "\[I\] company" "$run/log1" && break; done; sleep 1; xdotool key Delete; sleep .3; xdotool keydown Tab
-for i in $(seq 500); do sleep .5; grep -q "\[I\] DONE\|script died" "$run/log1" && break; kill -0 $G 2> /dev/null || break; done; sleep "${RUN:-6}"; xdotool keyup Tab; sleep .3; con "save built"; sleep 1.5; end
+first=(-G "$seed"); if [ -n "${WORLD:-}" ]; then python3 -I "$H/add-script.py" "$WORLD" "$run/save/start.sav" StartScreen || exit 1; first=("$run/save/start.sav"); fi
+N=1; play -g "${first[@]}"; for i in $(seq 60); do sleep .5; grep -q "\[I\] company" "$run/log1" && break; done; sleep 1; xdotool key Delete; sleep .3; xdotool keydown Tab
+for i in $(seq 500); do sleep .5; grep -q "\[I\] DONE\|script died" "$run/log1" && break; kill -0 $G 2> /dev/null || break; done; sleep "${RUN:-6}"; xdotool keyup Tab; sleep .3; store built; end
 grep -h "\[I\]\|\[S\]\|\[E\]" "$run/log1" | sed 's/.*\[\([ISE]\)\] /\1 /' | sort | uniq -c | sort -rn | cut -c1-150 | head -${LINES_:-40}
 [ -f "$run/save/built.sav" ] || { echo "nothing was built"; tail -5 "$run/log1"; exit 1; }
 rm -rf "$run/game/start-screen"; N=2; play -g "$run/save/built.sav"; sleep 5; xdotool key Escape; sleep .2; xdotool key Delete; sleep .3
+rm -f "$out/opntitle_together.dat"; store bare
 for s in ${SHOTS:-}; do con "zoomto 2" "scrollto instant ${s%:*} ${s#*:}"; xdotool mousemove 1915 1075; sleep .6; import -window root -quality 90 "$out/scene-${s/:/-}.jpg"; done
-con "save bare"; sleep 1.5; end; cp "$run/save/bare.sav" "$out/opntitle_together.dat"; ls -la "$out/opntitle_together.dat"
+end; cp "$run/save/bare.sav" "$out/opntitle_together.dat" && ls -la "$out/opntitle_together.dat"

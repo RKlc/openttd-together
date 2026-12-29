@@ -9,6 +9,8 @@ class StartScreen extends GSController {
 
 C <- 64;            // the middle of the city
 R <- 19;            // the outer railway ring runs this far from it, the inner one a tile nearer
+A <- 12;            // the trams go this far along the avenues
+B <- 4;             // and come back so many tiles beside them, round a row of blocks
 
 function T(x, y) { return GSMap.GetTileIndex(x, y); }
 function Say(s) { GSLog.Info(s); }
@@ -19,6 +21,21 @@ function Engine(type, text)
 {
 	foreach (e, _ in GSEngineList(type)) if (GSEngine.IsBuildable(e) && GSEngine.GetName(e).find(text) != null) return e;
 	Say("FAIL no engine " + text); return null;
+}
+
+/* ---- the ground: as high as the middle of the city. Whatever does not become so is told, for no train is to go up and down. */
+function Level(x0, y0, x1, y1)
+{
+	local want = GSTile.GetCornerHeight(T(C, C), GSTile.CORNER_N), left = [];
+	for (local x = x0; x <= x1; x++) for (local y = y0; y <= y1; y++) {
+		local t = T(x, y), tree = GSTile.HasTreeOnTile(t);
+		for (local k = 0; k < 4 && GSTile.GetCornerHeight(t, GSTile.CORNER_N) < want; k++) if (!GSTile.RaiseTile(t, GSTile.SLOPE_N)) break;
+		for (local k = 0; k < 4 && GSTile.GetCornerHeight(t, GSTile.CORNER_N) > want; k++) if (!GSTile.LowerTile(t, GSTile.SLOPE_N)) break;
+		if (GSTile.GetCornerHeight(t, GSTile.CORNER_N) != want) left.push(x + "," + y + " (" + GSError.GetLastErrorString() + ")");
+		if (tree && !GSTile.HasTreeOnTile(t) && GSTile.IsBuildable(t)) GSTile.PlantTree(t);
+	}
+	if (left.len() > 0) { local l = ""; foreach (k, q in left) if (k < 6) l += " " + q; Say("FAIL " + left.len() + " corners are not level:" + l); }
+	return left.len() == 0;
 }
 
 /* ---- the city and its streets: a street every fourth tile, two avenues for the trams, and bridges over the railway to the road outside */
@@ -68,36 +85,57 @@ function StartScreen::Trams()
 	foreach (rt, _ in GSRoadTypeList(GSRoad.ROADTRAMTYPES_TRAM)) { local k = 0; foreach (e in cars) if (GSEngine.HasPowerOnRoad(e, rt)) k++; if (k > most) { tram = rt; most = k; } }
 	local run = []; foreach (e in cars) if (GSEngine.HasPowerOnRoad(e, tram)) run.push(e); cars = run; Say(cars.len() + " kinds of trams on " + GSRoad.GetName(tram));
 	GSRoad.SetCurrentRoadType(tram);
-	Try(GSRoad.BuildRoad(T(C - 16, C), T(C + 16, C)), "tram x"); Try(GSRoad.BuildRoad(T(C, C - 16), T(C, C + 16)), "tram y");
+	/* Each line goes out along an avenue and comes back one row of blocks nearer to the viewer, always the same way round, so that no tram ever turns in a street. */
+	foreach (q in [[-A, 0, A, 0], [-A, B, A, B], [-A, 0, -A, B], [A, 0, A, B]]) {
+		if (!GSRoad.BuildRoad(T(C + q[0], C + q[1]), T(C + q[2], C + q[3])) && GSError.GetLastError() != GSError.ERR_ALREADY_BUILT) Say("FAIL tram x " + q[1] + ": " + GSError.GetLastErrorString());
+		if (!GSRoad.BuildRoad(T(C + q[1], C + q[0]), T(C + q[3], C + q[2])) && GSError.GetLastError() != GSError.ERR_ALREADY_BUILT) Say("FAIL tram y " + q[1] + ": " + GSError.GetLastErrorString());
+	}
 	local lines = [[], []];
-	foreach (k in [-13, -6, 6, 13]) {
-		if (Try(GSRoad.BuildDriveThroughRoadStation(T(C + k, C), T(C + k + 1, C), GSRoad.ROADVEHTYPE_BUS, GSStation.STATION_NEW), "tram stop x " + k)) lines[0].push(T(C + k, C));
-		if (Try(GSRoad.BuildDriveThroughRoadStation(T(C, C + k), T(C, C + k + 1), GSRoad.ROADVEHTYPE_BUS, GSStation.STATION_NEW), "tram stop y " + k)) lines[1].push(T(C, C + k));
+	foreach (s in [[-6, 0], [6, 0], [6, B], [-6, B]]) {
+		if (GSRoad.IsDriveThroughRoadStationTile(T(C + s[0], C + s[1])) || Try(GSRoad.BuildDriveThroughRoadStation(T(C + s[0], C + s[1]), T(C + s[0] + 1, C + s[1]), GSRoad.ROADVEHTYPE_BUS, GSStation.STATION_NEW), "tram stop x " + s[0] + "," + s[1])) lines[0].push(T(C + s[0], C + s[1]));
+		if (GSRoad.IsDriveThroughRoadStationTile(T(C + s[1], C + s[0])) || Try(GSRoad.BuildDriveThroughRoadStation(T(C + s[1], C + s[0]), T(C + s[1], C + s[0] + 1), GSRoad.ROADVEHTYPE_BUS, GSStation.STATION_NEW), "tram stop y " + s[0] + "," + s[1])) lines[1].push(T(C + s[1], C + s[0]));
 	}
-	local depots = [[T(C + 16, C + 1), T(C + 16, C)], [T(C + 1, C - 16), T(C, C - 16)]];
+	/* The depots stand at the ends of the avenues. They and the track to them go when the last tram is out: no tram is to end up there. */
+	local depots = [[T(C + 16, C + 1), T(C + 16, C), T(C + A, C), 2], [T(C + 1, C - 16), T(C, C - 16), T(C, C - A), 0]], last = [null, null];
 	foreach (i, d in depots) {
-		GSTile.DemolishTile(d[0]); if (!Try(GSRoad.BuildRoadDepot(d[0], d[1]), "tram depot")) continue;
+		GSTile.DemolishTile(d[0]); GSRoad.BuildRoad(d[1], d[2]); if (!Try(GSRoad.BuildRoadDepot(d[0], d[1]), "tram depot")) continue;
 		GSRoad.BuildRoad(d[0], d[1]);
-		for (local n = 0; n < 9; n++) {
-			local v = GSVehicle.BuildVehicle(d[0], cars[(n + i) % cars.len()]); if (!Try(GSVehicle.IsValidVehicle(v), "tram")) continue;
-			local L = lines[i]; foreach (k, s in L) GSOrder.AppendOrder(v, s, GSOrder.OF_NONE); for (local k = L.len() - 2; k > 0; k--) GSOrder.AppendOrder(v, L[k], GSOrder.OF_NONE);
-			GSOrder.SkipToOrder(v, n % GSOrder.GetOrderCount(v)); GSVehicle.StartStopVehicle(v); GSController.Sleep(90);
-		}
 	}
+	for (local n = 0; n < 9; n++) foreach (i, d in depots) {
+		local v = GSVehicle.BuildVehicle(d[0], cars[(n + i) % cars.len()]); if (!Try(GSVehicle.IsValidVehicle(v), "tram")) continue;
+		foreach (s in lines[i]) GSOrder.AppendOrder(v, s, GSOrder.OF_NONE);
+		GSOrder.SkipToOrder(v, d[3]); GSVehicle.StartStopVehicle(v); last[i] = v; GSController.Sleep(62);       // the first stop is the one ahead, so all go the same way round
+	}
+	foreach (i, d in depots) {
+		if (last[i] == null) continue;
+		local out = false; for (local k = 0; k < 400 && !out; k++) { GSController.Sleep(5); local t = GSVehicle.GetLocation(last[i]); out = GSMap.DistanceManhattan(t, d[2]) > 3 && GSMap.DistanceManhattan(t, d[1]) > 6; }
+		RemoveTramEnd(d[0], d[1], d[2]);
+	}
+}
+
+/* The track between a loop and a depot at the end of an avenue, and the depot. The street stays. */
+function RemoveTramEnd(depot, end, loop)
+{
+	if (GSRoad.IsRoadDepotTile(depot)) for (local k = 0; k < 50 && !GSRoad.RemoveRoadDepot(depot); k++) GSController.Sleep(10);
+	if (GSRoad.IsRoadDepotTile(depot)) Say("FAIL the tram depot stays: " + GSError.GetLastErrorString());
+	Try(GSRoad.RemoveRoad(end, loop), "track to the tram depot");
 }
 
 /* ---- the railway: two rings, one inside the other, each with its own direction */
 function Ring(r)
 {
-	local a = C - r, b = C + r; GSRail.BuildRailTrack(T(a, a), GSRail.RAILTRACK_SW_SE); GSRail.BuildRailTrack(T(b, a), GSRail.RAILTRACK_NE_SE); GSRail.BuildRailTrack(T(a, b), GSRail.RAILTRACK_NW_SW); GSRail.BuildRailTrack(T(b, b), GSRail.RAILTRACK_NW_NE);
-	for (local k = a + 1; k < b; k++) { foreach (q in [a, b]) { Try(GSRail.BuildRailTrack(T(k, q), GSRail.RAILTRACK_NE_SW), "track x " + k + "," + q); Try(GSRail.BuildRailTrack(T(q, k), GSRail.RAILTRACK_NW_SE), "track y " + q + "," + k); } }
+	local a = C - r, b = C + r;
+	foreach (q in [[a, a, GSRail.RAILTRACK_SW_SE], [b, a, GSRail.RAILTRACK_NE_SE], [a, b, GSRail.RAILTRACK_NW_SW], [b, b, GSRail.RAILTRACK_NW_NE]]) Track(q[0], q[1], q[2]);
+	for (local k = a + 1; k < b; k++) foreach (q in [a, b]) { Track(k, q, GSRail.RAILTRACK_NE_SW); Track(q, k, GSRail.RAILTRACK_NW_SE); }
 }
+/* A piece of track, unless there is one already. */
+function Track(x, y, piece) { local t = T(x, y); if (!GSRail.IsRailTile(t) && !GSRail.IsRailStationTile(t)) Try(GSRail.BuildRailTrack(t, piece), "track " + x + "," + y); }
 /* Signals for one direction, every four tiles, but none beside a station or a depot. */
 function Signals(r, clockwise, free)
 {
 	local a = C - r, b = C + r;
 	for (local k = a + 3; k < b - 1; k += 4) foreach (s in [[k, a, 1, 0], [b, k, 0, 1], [k, b, -1, 0], [a, k, 0, -1]]) {     // along the ring: x up, y up, x down, y down
-		local x = s[0], y = s[1], dx = clockwise ? s[2] : -s[2], dy = clockwise ? s[3] : -s[3]; if (free(x, y)) continue;
+		local x = s[0], y = s[1], dx = clockwise ? s[2] : -s[2], dy = clockwise ? s[3] : -s[3]; if (free(x, y) || GSRail.GetSignalType(T(x, y), T(x + dx, y + dy)) != GSRail.SIGNALTYPE_NONE) continue;
 		Try(GSRail.BuildSignal(T(x, y), T(x + dx, y + dy), GSRail.SIGNALTYPE_PBS_ONEWAY), "signal " + x + "," + y);
 	}
 }
@@ -111,13 +149,22 @@ function StartScreen::Railway()
 	local L = 9, sy = C + R, x0 = C - 13, y0 = C + 2;
 	for (local k = 0; k < L; k++) foreach (q in [R - 1, R]) { GSRail.RemoveRailTrack(T(x0 + k, C + q), GSRail.RAILTRACK_NE_SW); GSRail.RemoveRailTrack(T(C + q, y0 + k), GSRail.RAILTRACK_NW_SE); }
 	Try(GSRail.BuildRailStation(T(x0, C + R - 1), GSRail.RAILTRACK_NE_SW, 4, L, GSStation.STATION_NEW), "station right"); Try(GSRail.BuildRailStation(T(C + R - 1, y0), GSRail.RAILTRACK_NW_SE, 4, L, GSStation.STATION_NEW), "station left");
-	local st = [T(x0, C + R - 1), T(C + R - 1, y0)];
 	/* a depot for each ring, outside the outer one and inside the inner one */
 	local dx = C + 6, out = T(dx, C + R + 1), inn = T(dx, C + R - 2);
 	Try(GSRail.BuildRailDepot(out, T(dx, C + R)), "depot"); GSRail.BuildRailTrack(T(dx, C + R), GSRail.RAILTRACK_NE_SE); GSRail.BuildRailTrack(T(dx, C + R), GSRail.RAILTRACK_SW_SE);
 	Try(GSRail.BuildRailDepot(inn, T(dx, C + R - 1)), "depot"); GSRail.BuildRailTrack(T(dx, C + R - 1), GSRail.RAILTRACK_NW_NE); GSRail.BuildRailTrack(T(dx, C + R - 1), GSRail.RAILTRACK_NW_SW);
+	AllSignals(); this.Trains();
+}
+/* None beside a station or a depot. */
+function AllSignals()
+{
+	local L = 9, x0 = C - 13, y0 = C + 2, dx = C + 6;
 	local busy = function(x, y) : (x0, y0, L, dx) { return (y >= C + R - 1 && x >= x0 - 1 && x <= x0 + L) || (x >= C + R - 1 && y >= y0 - 1 && y <= y0 + L) || (y >= C + R - 1 && x >= dx - 1 && x <= dx + 1); };
 	Signals(R, true, busy); Signals(R - 1, false, busy);
+}
+function StartScreen::Trains()
+{
+	local st = [T(C - 13, C + R - 1), T(C + R - 1, C + 2)], out = T(C + 6, C + R + 1), inn = T(C + 6, C + R - 2);
 	local trains = [[["1216", ["Bmz", "Bmz", "WRmz", "Bmz", "Bmz", "Bmz"]], ["363 ", ["Falls (", "Falls (", "Falls (", "Falls (", "Falls (", "Falls (", "Falls ("]], ["471 ", ["071 ", "971 "]], ["475.1", ["Bam", "Bam", "Bam", "Bam"]]],
 	                [["362 ", ["Aee145", "Bee273", "Bee273", "Bee238", "Bee238"]], ["1216", ["Sgnss", "Sgnss", "Sgnss", "Sgnss", "Sgnss"]], ["754 ", ["Bdmtee", "Bdmtee", "Bdmtee", "BDs"]], ["163 ", ["Eas", "Eas", "Eas", "Eas", "Eas", "Eas", "Eas", "Eas"]]]];
 	foreach (i, set in trains) foreach (t in set) {
@@ -155,6 +202,53 @@ function StartScreen::Harbour()
 	}
 }
 
+/* ---- the finished world is put right: the city stays as it is, house by house, and only the ground beside the rings, the rings and the trams are done anew */
+/* Sells the vehicles of a list in their depots, and gives back those that did not get there in time. */
+function SellAll(list, ticks)
+{
+	for (local k = 0; k < ticks / 5 && list.Count() > 0; k++) {
+		local gone = [];
+		foreach (v, _ in list) {
+			if (GSVehicle.IsStoppedInDepot(v)) { if (GSVehicle.SellVehicle(v)) gone.push(v); }
+			else if (GSVehicle.IsInDepot(v)) GSVehicle.StartStopVehicle(v);
+			else if (k % 60 == 0 && !GSOrder.IsGotoDepotOrder(v, GSOrder.ORDER_CURRENT)) GSVehicle.SendVehicleToDepot(v);
+		}
+		foreach (v in gone) list.RemoveItem(v);
+		GSController.Sleep(5);
+	}
+	return list;
+}
+/* Whether one of these vehicles has its front there. */
+function AnyIn(type, x0, y0, x1, y1)
+{
+	local list = GSVehicleList(); list.Valuate(GSVehicle.GetVehicleType); list.KeepValue(type);
+	foreach (v, _ in list) { local t = GSVehicle.GetLocation(v), x = GSMap.GetTileX(t), y = GSMap.GetTileY(t); if (x >= x0 && x <= x1 && y >= y0 && y <= y1) return true; }
+	return false;
+}
+function StartScreen::Mend()
+{
+	local trains = GSVehicleList(); trains.Valuate(GSVehicle.GetVehicleType); trains.KeepValue(GSVehicle.VT_RAIL); GSRail.SetCurrentRailType(GSRail.GetRailType(T(C, C - R)));
+	SellAll(trains, 6000); Say(trains.Count() + " trains are still on their way"); foreach (v, _ in trains) Say("  " + GSVehicle.GetName(v) + " at " + GSMap.GetTileX(GSVehicle.GetLocation(v)) + "," + GSMap.GetTileY(GSVehicle.GetLocation(v)) + ", " + GSVehicle.GetCurrentSpeed(v) + " km/h");
+	/* the rails go wherever the ground beside them is not level, and lie there again afterwards */
+	local a = C - R, b = C + R; for (local k = 0; k < 2000 && AnyIn(GSVehicle.VT_RAIL, a, b - 20, a + 5, b); k++) GSController.Sleep(1);
+	foreach (z in [[a, b - 10, a + 5, b], [a, C - 11, a + 1, C - 6]]) for (local x = z[0]; x <= z[2]; x++) for (local y = z[1]; y <= z[3]; y++) if (GSRail.IsRailTile(T(x, y))) Try(GSTile.DemolishTile(T(x, y)), "clearing " + x + "," + y);
+	Level(a - 13, C - 11, a + 9, b - 2); Level(a - 4, b - 1, a + 5, b + 3); Level(a - 4, b + 6, a + 5, b + 13);
+	/* the road outside goes over the same ground, so this waits for a moment without trucks */
+	local far = C + R + 4; Road("1. class road - countryside"); for (local k = 0; k < 9000 && AnyIn(GSVehicle.VT_ROAD, a - 12, far, a + 12, far); k++) GSController.Sleep(1);
+	Try(GSRoad.RemoveRoad(T(a - 6, far), T(a + 4, far)), "the road goes"); Level(a - 4, far, a + 5, far + 1); Try(GSRoad.BuildRoad(T(a - 6, far), T(a + 4, far)), "the road is back");
+	Ring(R); Ring(R - 1); AllSignals();
+	SellAll(trains, 9000); if (trains.Count() > 0) Say("FAIL " + trains.Count() + " trains did not get to a depot");
+	/* the trams: what lies outside their loops goes */
+	local trams = GSVehicleList(); trams.Valuate(function(v) { return GSVehicle.GetVehicleType(v) == GSVehicle.VT_ROAD && GSRoad.GetRoadTramType(GSEngine.GetRoadType(GSVehicle.GetEngineType(v))) == GSRoad.ROADTRAMTYPES_TRAM ? 1 : 0; }); trams.KeepValue(1);
+	local type = GSEngine.GetRoadType(GSVehicle.GetEngineType(trams.Begin())); SellAll(trams, 9000); if (trams.Count() > 0) Say("FAIL " + trams.Count() + " trams did not get to a depot");
+	GSRoad.SetCurrentRoadType(type);
+	foreach (k in [-1, 1]) foreach (q in [[k, 0], [0, k]]) {
+		local stop = T(C + q[0] * 13, C + q[1] * 13); if (GSRoad.IsDriveThroughRoadStationTile(stop)) Try(GSRoad.RemoveRoadStation(stop), "an old tram stop");
+		Try(GSRoad.RemoveRoad(T(C + q[0] * 16, C + q[1] * 16), T(C + q[0] * A, C + q[1] * A)), "the end of an avenue");
+	}
+	this.Trains(); this.Trams();
+}
+
 /* Outside the city: whatever of these the set of industries has, each near its place. These are the map's own acts, not a company's. */
 function StartScreen::Country()
 {
@@ -180,8 +274,11 @@ function StartScreen::Start()
 	GSController.SetCommandDelay(1); GSController.Sleep(80); this.c = GSCompany.ResolveCompanyID(GSCompany.COMPANY_FIRST); Say("company " + this.c);
 	GSCompany.ChangeBankBalance(this.c, 2000000000, GSCompany.EXPENSES_OTHER, GSMap.TILE_INVALID);
 	foreach (t, _ in GSTownList()) Say("a village at " + GSMap.GetTileX(GSTown.GetLocation(t)) + "," + GSMap.GetTileY(GSTown.GetLocation(t)));
+	foreach (t, _ in GSTownList()) if (GSMap.DistanceMax(GSTown.GetLocation(t), T(C, C)) < 5 && GSTown.GetHouseCount(t) > 100) this.town = t;
+	if (this.town != null) { Say("the city stands already"); { local m = GSCompanyMode(this.c); this.Mend(); } Say("DONE"); while (true) GSController.Sleep(1000); }
 	local wet = 0; for (local y = 24; y < 106; y++) for (local x = 24; x < 106; x++) if (GSTile.IsWaterTile(T(x, y))) wet++; Say(wet + " tiles of water, the middle lies " + GSTile.GetMaxHeight(T(C, C)) + " high");
 	for (local y = 26; y < 104; y += 8) for (local x = 20; x < 108; x += 16) GSTile.LevelTiles(T(C, C), T(min(x + 15, 107), min(y + 7, 103)));
+	Level(C - R - 5, C - R - 5, C + R + 6, C + R + 13);
 	{ local m = GSCompanyMode(this.c); this.Railway(); }
 	this.City();
 	{ local m = GSCompanyMode(this.c); this.Trams(); this.Air(); this.Harbour(); this.Trucks(); }
