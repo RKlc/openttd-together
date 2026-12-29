@@ -298,6 +298,13 @@ enum class ViewportAutoscrolling : uint8_t {
 enum class OrderStopLocation : uint8_t;
 enum class AccelerationModel : uint8_t;
 
+/** Whether a saved game waits after loading until the player starts it. */
+enum class PauseAfterLoading : uint8_t {
+	Never,  ///< It goes on as it was saved.
+	AsHost, ///< It waits if other players can join it.
+	Always, ///< It waits.
+};
+
 /** Settings related to the GUI and other stuff that is not saved in the savegame. */
 struct GUISettings : public TimeSettings {
 	bool        sg_full_load_any;                                ///< new full load calculation, any cargo must be full read from pre v93 savegames
@@ -393,6 +400,7 @@ struct GUISettings : public TimeSettings {
 	RightClickClose right_click_wnd_close;                       ///< close window with right click
 	bool        toolbar_dropdown_autoselect;                     ///< should toolbar dropdown buttons autoselect when releasing the mouse button
 	bool        pause_on_newgame;                                ///< whether to start new games paused or not
+	uint8_t     pause_after_loading;                             ///< Whether a saved game waits after loading until the player starts it. @see PauseAfterLoading
 	SignalGUISettings signal_gui_mode;                           ///< select which signal types are shown in the signal GUI
 	SignalCycleSettings cycle_signal_types;                      ///< Which signal types to cycle with the build signal tool.
 	SignalType  default_signal_type;                             ///< The default signal type, which is set automatically by the last signal used. Not available in Settings.

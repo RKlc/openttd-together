@@ -1,0 +1,22 @@
+# A saved game that somebody plays alone goes on at once, unless the setting says "always".
+start --players 1 --save meadow.sav --set gui.pause_after_loading=1
+expect no text "PAUSED" in "Statusbar"
+con save kept
+wait 2
+con set gui.pause_after_loading 2
+con load kept
+wait 6
+expect text "PAUSED" in "Statusbar" within 8
+key space
+expect no text "PAUSED" in "Statusbar" within 2
+# Ctrl held while it loads lets it stand still, whatever the setting says
+con set gui.pause_after_loading 0
+press "Save, load or abandon game"
+choose "Load game"
+row "kept"
+press "Load" ctrl
+wait 5
+expect text "PAUSED" in "Statusbar" within 8
+key space
+expect no text "PAUSED" in "Statusbar" within 2
+expect no error

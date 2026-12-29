@@ -353,6 +353,12 @@ STR_CONFIG_SETTING_VIEWPORT_MAP_ACTION_DBLCLICK_NEW_EXTRA       :Otvoriť ďalš
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE              :Čiary trasy vozidla: {STRING}
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE_HELPTEXT     :Keď je okno vozidla aktívne, medzi miestami z jeho príkazov sa kreslia čiary. (Vetvy podmienených príkazov sú prerušované).
 
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Pauza po načítaní hry: {STRING}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :Uložená hra, ktorá bežala, sa po načítaní hneď rozbehne. Tu môže počkať, kým nestlačíte tlačidlo pauzy, aby boli všetci na mieste, skôr než sa začne. „Ako hostiteľ“ platí pre hry, do ktorých sa môžu pripojiť iní hráči
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Nikdy
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :Ako hostiteľ
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Vždy
+
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Vzhľad trasy vozidla: {STRING}
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Ako sa trasa vozidla ukáže na mape. Oblúky majú hladké okraje a cesta tam a cesta späť sú dve čiary. Pri žltých oblúkoch sú jemne žlté aj značky. Trasa, ktorá má vlastnú farbu, si ju nechá
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Rovné čiary

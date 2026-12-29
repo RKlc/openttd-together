@@ -1,0 +1,21 @@
+# A saved game that is loaded by the host waits until the host lets it go, whoever joins meanwhile.
+start --players 2 --save meadow.sav --set gui.pause_after_loading=1
+expect text "PAUSED" in "Statusbar" within 3
+player 2: expect text "PAUSED" in "Statusbar" within 3
+wait 3
+expect text "PAUSED" in "Statusbar"
+player 2: leave
+player 2: join
+wait 2
+expect text "PAUSED" in "Statusbar"
+player 2: expect text "PAUSED" in "Statusbar" within 3
+look waits
+key F1
+expect no text "PAUSED" in "Statusbar" within 3
+player 2: expect no text "PAUSED" in "Statusbar" within 3
+player 2: leave
+player 2: join
+wait 2
+expect no text "PAUSED" in "Statusbar"
+expect everybody in sync
+expect no error

@@ -33,7 +33,7 @@ for w in a b; do read -r x y <<< "$(button $w 6)"; pair do $w shot menu-$w.png c
 pair do a click 1025 143 type Host wait .4 click 994 686 wait 1.8 click 630 358 type Brothers wait .4 click 551 449 wait 2.5 shot world-a.png click 640 582 wait 20           # Start server, its name, New Game, Generate
 pair do b click 1025 143 type Second wait .5
 for i in $(seq 40); do pair do b click 520 686 wait 2.5 shot list-b.png; [ "$(convert $P/shots/pair-list-b.png -crop 300x12+175+176 +repage -format %k info:)" -gt 6 ] && break; done; [ $i -lt 40 ] || wrong "b: no game found by Search LAN"      # until the world of the host is there
-pair do b click 340 182 wait 1.5 shot list-b.png click 943 662 wait 30 shot spectator-b.png      # Join game
+pair do b click 340 182 wait 1 click 1053 662 wait 4 shot list-b.png click 943 662 wait 30 shot spectator-b.png      # Refresh server, for a host that was still making its world when the list asked is shown as offline; then Join game
 pair do b click ${COMPANY:-352 240} wait 3 shot joined-b.png                                                                                         # a company of its own
 say a "Welcome! Shall we build here?"; say b "Yes, I take the east side"; for w in a b; do pair do $w wait 1 shot chat-$w.png; done
 con a "setting difficulty.infinite_money true"; pair do a key grave wait .4
@@ -48,8 +48,8 @@ for w in b a; do
 	done; tail -1 "$P/pair/$w/session.log" | grep -q "ends as it should" || wrong "$w: the game could not be left"
 	ls "$P/pair/$w"/save/autosave/exit*.sav > /dev/null 2>&1 || wrong "$w: it was not saved when it was left"; sleep 1; pair stop $w
 done
-for w in a b; do begin $w; read -r x y <<< "$(button $w 1)"; pair do $w wait 1.5 shot again-$w.png; [ "$y" -gt 0 ] && pair do $w click "$x" "$y" wait 30 || wrong "$w: no button to continue"; done      # the host first
-say a "Here we are again"; say b "Same place, same time"; pair do a wait 1 shot back-a.png; pair do b shot back-b.png; fine "after coming back"; grep -q "back in the former company" "$P/pair/b/session.log" || wrong "b: Join Again did not lead back into its company"      # by itself, without a click
+for w in a b; do begin $w; read -r x y <<< "$(button $w 1)"; pair do $w wait 1.5 shot again-$w.png; [ "$y" -gt 0 ] && pair do $w click "$x" "$y" wait 30 || wrong "$w: no button to continue"; done      # the host first. Its world waits until F1 lets it go
+say a "Here we are again"; say b "Same place, same time"; pair do a shot waits-a.png move 640 420 key Escape key F1 wait 1 shot back-a.png; pair do b shot back-b.png; fine "after coming back"; grep -q "back in the former company" "$P/pair/b/session.log" || wrong "b: Join Again did not lead back into its company"      # by itself, without a click
 [ "$T2" -gt 0 ] && { play "$T2" $((R + 2)) again; con a clients; pair do a wait 1 shot last-a.png; pair do b move 640 420 key Escape key Delete wait .5 shot last-b.png; fine "at the end"; }
 [ -n "${STAY:-}" ] || for w in a b; do pair stop $w; done
 n=$(ls $P/pair/a/save/autosave/autosave*.sav 2>/dev/null | wc -l); echo "the host saved by itself $n times"; [ "$n" -ge $((T / 900)) ] || wrong "a: too few automatic saves"      # every ten minutes

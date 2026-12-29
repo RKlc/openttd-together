@@ -513,6 +513,13 @@ STR_CONFIG_SETTING_VIEWPORT_MAP_ACTION_DBLCLICK_NEW_EXTRA       :Open an extra v
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE              :Show vehicle route overlay lines: {STRING2}
 STR_CONFIG_SETTING_VIEWPORT_MAP_SHOW_VEHICLE_ROUTE_HELPTEXT     :When enabled, and a vehicle window is focused, lines are drawn between the locations of each of the vehicle's orders. (Conditional order branches are shown using dashed lines).
 
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Pause after loading a game: {STRING2}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :A saved game that was running goes on at once when it is loaded. Here it can wait until you press the pause button, so that everybody is there before it starts. "As the host" is for games that other players can join
+###length 3
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Never
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :As the host
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Always
+
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Look of vehicle route overlay: {STRING2}
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :How the way of a vehicle is shown on the map. Arcs have smooth edges, and the way there and the way back are two lines. With yellow arcs the markers are slightly yellow too. A route that has a colour of its own keeps it
 ###length 3

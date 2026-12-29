@@ -1220,6 +1220,20 @@ static void OnStartGame(bool dedicated_server)
 	IConsoleCmdExec("exec scripts/game_start.scr 0");
 }
 
+/**
+ * Does a saved game that has just been loaded wait until the player starts it?
+ * @return Whether it waits. A program without a window never does, for nobody is there to start it, and a recording of a game goes on by itself.
+ */
+static bool WaitsAfterLoading()
+{
+	if (!VideoDriver::GetInstance()->HasGUI() || IsGamePlaybackWorld() || _file_to_saveload.ftype.abstract != AbstractFileType::Savegame) return false;
+	switch (static_cast<PauseAfterLoading>(_settings_client.gui.pause_after_loading)) {
+		case PauseAfterLoading::Never: return false;
+		case PauseAfterLoading::AsHost: return _network_server;
+		default: return true;
+	}
+}
+
 static void MakeNewGameDone()
 {
 	SettingsDisableElrail(_settings_game.vehicle.disable_elrails);
@@ -1515,6 +1529,7 @@ void SwitchToMode(SwitchMode new_mode)
 					OnStartScenario();
 				}
 				OnStartGame(_network_dedicated);
+				if (WaitsAfterLoading()) Command<Commands::Pause>::Post(PauseMode::Normal, true);
 				/* Decrease pause counter (was increased from opening load dialog) */
 				Command<Commands::Pause>::Post(PauseMode::SaveLoad, false);
 			}
