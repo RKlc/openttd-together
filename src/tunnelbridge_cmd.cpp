@@ -3544,7 +3544,9 @@ TileIndex GetReservedUndergroundExit(TileIndex from, Trackdir direction, const T
 				return IsBuriedPortal(step) && !IsBuriedPortalExit(step);
 			});
 			if (entry == end) break;
-			const auto exit = std::find_if(std::next(entry), end, IsBuriedPortalExit);
+			/* An exit that leads straight into the next mouth has no track behind it. The way goes on through that passage as well. */
+			auto exit = std::find_if(std::next(entry), end, IsBuriedPortalExit);
+			while (exit != end && IsChainedBuriedPortalExit(route, exit - route.begin())) exit = std::find_if(std::next(exit), end, IsBuriedPortalExit);
 			if (exit == end) break;
 			if (claim.HasJoinedExit(exit->tile) && entry->tile == mouth && TrackdirToExitdir(entry->direction) == TrackdirToExitdir(direction)) {
 				length = static_cast<uint>(exit - entry + 1);

@@ -2,7 +2,7 @@
 # Booked track. A robot presses the buttons of trains at random on long lines without signals: stop, turn round, to the depot, next order; it takes out track, bridges and depots, builds signals and dead ends, converts track, sells trains.
 # After every step it looks: is a piece of track booked that no train holds? Does a train lack a part of its way? Does one stand still for no reason? Does the button lead to the nearest depot ahead?
 #   bash hooks.sh /opt/px/track debug-track.py       the program for it. PROGRAM= for another one
-#   track.sh <first seed> <last seed>                five games for each seed, ten at a time; two seeds take about a minute
+#   track.sh <first seed> <last seed>                seven games for each seed, fourteen at a time; two seeds take a bit more than a minute
 #   track.sh one <name> <steps> <command>...         one game with your own commands (they are described in hooks/debug-track.py), its log in /opt/px/runs/track-<name>. SAVE= a saved world, SEED= another new one
 #   SAVE=<world> track.sh world <first seed> <last seed>     the robot on all trains of a saved game
 # The last line says NOTHING IS WRONG, or what was wrong and in which game. STEPS= how long a game is, WHAT= which buttons (the sum of the numbers in hooks/debug-track.py).
@@ -29,8 +29,10 @@ names=(); T=${STEPS:-60000}; W=0; [ "$1" = world ] && { W=1; shift; }; n=0
 for s in $(seq "$1" "${2:-$1}"); do
 	if [ $W = 1 ]; then for e in 40 150; do names+=("world-$e-$s"); one "world-$e-$s" "${STEPS:-12000}" "world $e ${WHAT:-15} $s" & done
 	else
-		names+=("one-$s" "seldom-$s" "two-$s" "often-$s" "sell-$s")
+		names+=("one-$s" "seldom-$s" "two-$s" "often-$s" "sell-$s" "mouths-$s" "signals-$s")
 		lines "one-$s" 150 7 "${WHAT:-4079}" "$s" & lines "seldom-$s" 600 7 "${WHAT:-4079}" "$s" & lines "two-$s" 200 55 "${WHAT:-4079}" "$s" & lines "often-$s" 60 7 "${WHAT:-15}" "$s" & lines "sell-$s" 60 55 "${WHAT:-4175}" "$s" &
+		# two passages below ground, mouth to mouth, without signals and with them, and somebody who takes their track away
+		lines "mouths-$s" 80 288 "${WHAT:-8203}" "$s" & lines "signals-$s" 80 800 "${WHAT:-8203}" "$s" &
 	fi
 	n=$((n + 1)); [ $((n % 2)) = 0 ] && wait
 done; wait

@@ -1622,7 +1622,7 @@ static bool HasBuriedExitConflict(const Train *train, TileIndex tile, Track trac
 
 /** An exit portal immediately followed by its facing entrance is an interior
  * link between two buried sections, not a surface outlet. */
-static bool IsChainedBuriedPortalExit(const std::vector<UndergroundRouteStep> &route, size_t index)
+bool IsChainedBuriedPortalExit(const std::vector<UndergroundRouteStep> &route, size_t index)
 {
 	return index + 1 < route.size() && IsBuriedPortalExit(route[index]) &&
 			IsBuriedPortal(route[index + 1]) && !IsBuriedPortalExit(route[index + 1]) &&
@@ -7318,7 +7318,8 @@ void FreeTrainTrackReservation(Train *consist, TileIndex origin, Trackdir orig_t
 		const auto &path = owned->second;
 		for (size_t i = path.end; i-- > path.first;) {
 			if (path.route[i].tile != exit || !IsBuriedPortalExit(path.route[i])) continue;
-			while (i > path.first && (!IsBuriedPortal(path.route[i]) || IsBuriedPortalExit(path.route[i]))) --i;
+			/* Back to the mouth where the way goes in. Passages that lie mouth to mouth are passed through in one step. */
+			while (i > path.first && (!IsBuriedPortal(path.route[i]) || IsBuriedPortalExit(path.route[i]) || IsChainedBuriedPortalExit(path.route, i - 1))) --i;
 			passed = std::min(passed, i);
 			return;
 		}

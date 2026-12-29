@@ -176,6 +176,7 @@ bool IsTrainInsideRailTunnel(const Train *part);
 int GetUndergroundDisplayLevel(int pixel_height);
 TileIndex GetUndergroundApproach(TileIndex from, Trackdir direction);
 TileIndex GetReservedUndergroundExit(TileIndex from, Trackdir direction, const Train *owner, uint &length);
+bool IsChainedBuriedPortalExit(const std::vector<UndergroundRouteStep> &route, size_t index);
 bool CanUseUndergroundEntrance(const Train *train, TileIndex entrance);
 std::vector<TileIndex> PreferredUndergroundExits(const Train *train, TileIndex entrance, const UndergroundConnections &network);
 bool UndergroundRouteVisits(TileIndex entrance, TileIndex exit, uint16_t id, const Train *train = nullptr);

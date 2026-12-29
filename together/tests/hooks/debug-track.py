@@ -3,10 +3,11 @@
 Console commands:
   held                 every booked piece of track in the world that no train holds
   line <track> <x> <y> <tiles> <what> <engine> <wagon> <number of wagons>
-                       two stations far apart, one line, one train, no signals. what is a sum of 1 tunnel, 2 bridge, 4 passage below ground, 8 a second track beside a part of it, 16 depots along the line, 32 a second train
+                       two stations far apart, one line, one train, no signals. what is a sum of 1 tunnel, 2 bridge, 4 passage below ground, 8 a second track beside a part of it, 16 depots along the line, 32 a second train,
+                       256 two passages below ground, mouth to mouth, 512 path signals in the passages
   rob <every> <what> [<seed>]
                        about every so many steps something happens to one of the lines. what is a sum of
-                       1 stop or start, 2 turn round, 4 to the depot, 8 next order, 16 drive on without waiting, 32 take out a piece of track, 64 another kind of track, 128 path signals, 256 a point and a dead end, 512 tunnel and bridge away, 1024 a piece of platform away, 2048 a depot away, 4096 sold in the depot and another one bought
+                       1 stop or start, 2 turn round, 4 to the depot, 8 next order, 16 drive on without waiting, 32 take out a piece of track, 64 another kind of track, 128 path signals, 256 a point and a dead end, 512 tunnel and bridge away, 1024 a piece of platform away, 2048 a depot away, 4096 sold in the depot and another one bought, 8192 a piece of the track below ground away
   world <every> <what> [<seed>]     the same robot on all trains of a saved game: 1 stop or start, 2 turn, 4 to the depot, 8 next order, 16 drive on, 32 take a piece of its way out, 64 another kind of track, 128 path signals
   robstat              what was done and found
   at <step> <command>  a command of the console later, at this step of the robot;    act <line> <what>      one such thing now, for a precise script
@@ -229,6 +230,7 @@ struct PxLine {
 	StationID near_id = StationID::Invalid(), far_id = StationID::Invalid();
 	std::vector<uint> plain;                                       // where there is plain track on the line
 	std::vector<TileIndex> depots;
+	std::vector<uint> below; int level = 0;                        // the track of the passages below ground
 	std::vector<std::pair<std::string, std::function<bool()>>> broken; // what was taken away, and how it is built again
 	std::vector<std::pair<TileIndex, std::function<bool()>>> works; // tunnels and bridges: a head, and how it is built again
 	std::map<VehicleID, std::pair<uint32_t, uint64_t>> still; // where a train stands, and since when
@@ -286,6 +288,7 @@ static uint PxCheckLine(PxLine &l, bool tell)
 			const auto &step = path.route[i]; if (IsBuriedPortalExit(step)) { first_passage = false; continue; } if (!IsBuriedPortal(step)) continue;
 			if (inside && first_passage) continue;
 			const TileIndex approach = TileAddByDiagDir(step.tile, ReverseDiagDir(TrackdirToExitdir(step.direction)));
+			if (i > path.first && path.route[i - 1].tile == approach && IsBuriedPortalExit(path.route[i - 1])) continue; // out of one mouth and into the next
 			if (!h.by.contains({approach.base(), (uint8_t)TrackdirToTrack(step.direction)})) { left.push_back(step.tile); below += fmt::format(" passage at {} booked, but not the way to it", PxTrackWhere(step.tile)); }
 		}
 	}
@@ -325,7 +328,7 @@ static void PxAct(PxLine &l)
 	if (t == nullptr || t->vehstatus.Test(VehState::Crashed)) return;
 	AutoRestoreBackup cur_company(_current_company, CompanyID{t->owner});
 	Company::Get(t->owner)->money = 100000000000LL;
-	std::vector<uint> acts; for (uint i = 0; i < 13; i++) if (HasBit(_px_rob_what, i)) acts.push_back(i);
+	std::vector<uint> acts; for (uint i = 0; i < 14; i++) if (HasBit(_px_rob_what, i)) acts.push_back(i);
 	if (acts.empty()) return;
 	_px_rob_acts++;
 	const uint act = acts[PxRob((uint)acts.size())];
@@ -426,6 +429,15 @@ static void PxAct(PxLine &l)
 			VehicleOrderID at{0}; for (Order &o : orders) if (CmdInsertOrder(_px_go, InsertOrderCmdData(n->index, at, o)).Succeeded()) ++at;
 			Command<Commands::StartStopVehicle>::Do(_px_go, n->index, false);
 			l.trains.push_back(n->index); l.train = n->index;
+			break;
+		}
+		case 13: { // a piece of the track below ground away
+			if (l.below.empty()) break;
+			if (l.broken.size() > 3) { PxRepair(l, true); break; }
+			const TileIndex tile = TileXY(l.below[PxRob((uint)l.below.size())], l.y); const RailType rt = l.rt; const int16_t level = (int16_t)l.level;
+			const CommandCost r = Command<Commands::BuriedTrack>::Do(_px_go, tile, tile, (uint8_t)rt, (uint8_t)TRACK_X, level, true);
+			PxNote(l, fmt::format("below-away {}", TileX(tile)), r);
+			if (r.Succeeded()) l.broken.emplace_back("below", [tile, rt, level] { return Command<Commands::BuriedTrack>::Do(_px_go, tile, tile, (uint8_t)rt, (uint8_t)TRACK_X, level, false).Succeeded(); });
 			break;
 		}
 		case 11: { // a depot beside the line away or back
@@ -664,13 +676,16 @@ static bool ConPxLine(std::span<std::string_view> argv)
 		l.works.emplace_back(TileXY(a, y), make);
 		for (uint i = a; i <= b; i++) gone.insert(i);
 	}
-	if (what & 4) {
-		const uint a = last - 50, b = a + 14; const int level = GetTileZ(TileXY(a, y));
+	for (uint passage = 0; passage < ((what & 256) != 0 ? 2u : (what & 4) != 0 ? 1u : 0u); passage++) {
+		const uint a = last - 50 + 15 * passage, b = a + 14; const int level = l.level = GetTileZ(TileXY(a, y));
 		done("hill2", Command<Commands::LevelLand>::Do(_px_go, TileXY(b, y + 1), TileXY(a + 1, y), false, LevelMode::Raise));
 		done("portal", Command<Commands::UndergroundPortal>::Do(_px_go, TileXY(a, y), (uint8_t)rt, INT16_MIN));
 		done("portal2", Command<Commands::UndergroundPortal>::Do(_px_go, TileXY(b, y), (uint8_t)rt, INT16_MIN));
 		done("below", Command<Commands::BuriedTrack>::Do(_px_go, TileXY(b - 1, y), TileXY(a + 1, y), (uint8_t)rt, (uint8_t)TRACK_X, (int16_t)level, false));
-		for (uint i = a; i <= b; i++) gone.insert(i);
+		if (what & 512) for (uint i = a + 2, n = 0; i < b - 1; i += 3, n++) for (uint click = 0; click <= n % 2; click++) {
+			done("signal", Command<Commands::BuriedSignal>::Do(_px_go, TileXY(i, y), TileXY(i, y), (int16_t)level, TRACK_X, to_underlying(SignalType::Path), to_underlying(SignalVariant::Electric), 1, false, 0, false, SignalDragFlags{}));
+		}
+		for (uint i = a; i <= b; i++) { gone.insert(i); if (i != a && i != b) l.below.push_back(i); }
 	}
 	for (uint i = first; i <= last; i++) if (!gone.contains(i)) { rail(i, y, TRACK_X); l.plain.push_back(i); }
 	if (what & 8) {
@@ -686,7 +701,7 @@ static bool ConPxLine(std::span<std::string_view> argv)
 	depot(first + 3); depot(last - 3);
 	if (what & 16) for (uint x = first + 33; x < last - 20; x += 30) depot(x);
 	Train *t = nullptr;
-	for (uint more = 0; more <= (what >> 5); more++) { // what & 32: a second train, 64 a third and fourth
+	for (uint more = 0; more <= ((what >> 5) & 7); more++) { // what & 32: a second train, 64 a third and fourth
 	t = PxTrackBuy(TileXY(more % 2 == 0 ? first + 3 : last - 3, y - 1), PxTrackNumber(argv[6]));
 	if (t == nullptr) { Debug(misc, 0, "LINE {} no engine |{}", y, s); return true; }
 	for (uint i = PxTrackNumber(argv[8]); i > 0; i--) { Train *w = PxTrackBuy(TileXY(more % 2 == 0 ? first + 3 : last - 3, y - 1), PxTrackNumber(argv[7])); if (w == nullptr) { s += " no wagon"; break; } done("wagon", Command<Commands::MoveRailVehicle>::Do(_px_go, w->index, t->First()->Last()->index, MoveRailVehicleFlags::MoveChain)); }

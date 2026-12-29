@@ -10179,6 +10179,33 @@ protected:
 		REQUIRE(_underground_reservations.Restore(slow->index, Passage(), 0, 3));
 	}
 
+	/**
+	 * A second passage behind the first one. The train has booked both, and the line between and behind them.
+	 * @param gap How many tiles of the line lie between them. Without any, they lie mouth to mouth.
+	 * @return Where the second one comes out.
+	 */
+	uint AddSecondPassage(uint gap)
+	{
+		const uint in = OUT + 1 + gap, out = in + 4;
+		REQUIRE(_underground_reservations.ReleaseThrough(slow->index, OUT - IN + 1));
+		for (uint x = in; x <= out; ++x) {
+			UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
+			MakeClear(TileXY(x, ROW), ClearGround::Grass, 3);
+			if (x > in) for (uint y : {ROW, ROW + 1}) SetTileHeight(TileXY(x, y), 1);
+		}
+		for (uint x : {in, out}) _unfinished_portals.emplace(TileXY(x, ROW), 0);
+		auto passages = Passage();
+		for (uint x = in; x <= out; ++x) passages.push_back({TileXY(x, ROW), TRACKDIR_X_SW, 0, 0});
+		const size_t second = OUT - IN + 1;
+		for (size_t i : {size_t{0}, second}) REQUIRE((IsBuriedPortal(passages[i]) && !IsBuriedPortalExit(passages[i])));
+		for (size_t i : {second - 1, passages.size() - 1}) REQUIRE(IsBuriedPortalExit(passages[i]));
+		REQUIRE(IsChainedBuriedPortalExit(passages, second - 1) == (gap == 0));
+		REQUIRE(_underground_reservations.Restore(slow->index, passages, 0));
+		if (gap != 0) _underground_reservations.SetJoinedExit(slow->index, TileXY(OUT, ROW));
+		_underground_reservations.SetJoinedExit(slow->index, TileXY(out, ROW));
+		return out;
+	}
+
 	void GoBelow(Train *v, uint x)
 	{
 		this->Place(v, x, ROW);
@@ -10238,25 +10265,39 @@ TEST_CASE_METHOD(PassageFixture, "Booked way - a passage stays booked if another
 
 TEST_CASE_METHOD(PassageFixture, "Booked way - a train in the first of two passages that lie mouth to mouth keeps both")
 {
-	static constexpr uint OUT_2 = 20;
-	REQUIRE(_underground_reservations.ReleaseThrough(slow->index, OUT - IN + 1));
-	for (uint x = OUT + 1; x <= OUT_2; ++x) {
-		UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
-		MakeClear(TileXY(x, ROW), ClearGround::Grass, 3);
-		if (x > OUT + 1) for (uint y : {ROW, ROW + 1}) SetTileHeight(TileXY(x, y), 1);
-	}
-	for (uint x : {OUT + 1, OUT_2}) _unfinished_portals.emplace(TileXY(x, ROW), 0);
-	const auto passages = Passage(OUT_2);
-	for (uint x : {IN, OUT + 1}) REQUIRE((IsBuriedPortal(passages[x - IN]) && !IsBuriedPortalExit(passages[x - IN])));
-	for (uint x : {OUT, OUT_2}) REQUIRE(IsBuriedPortalExit(passages[x - IN]));
-	REQUIRE(_underground_reservations.Restore(slow->index, passages, 0));
-	_underground_reservations.SetJoinedExit(slow->index, TileXY(OUT_2, ROW));
-
+	const uint out = this->AddSecondPassage(0);
 	this->GoBelow(slow, 12);
 	FreeTrainTrackReservation(slow);
-	CHECK(Booked(OUT_2 + 1, END) == 0);
+	CHECK(Booked(out + 1, END) == 0);
 	REQUIRE(_underground_reservations.Claims().contains(slow->index));
-	CHECK(_underground_reservations.Claims().at(slow->index).end == passages.size());
+	CHECK(_underground_reservations.Claims().at(slow->index).end == out - IN + 1);
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - all of it is given back, also what lies behind two passages, mouth to mouth or with track between them")
+{
+	const uint gap = GENERATE(0u, 5u);
+	CAPTURE(gap);
+	const uint out = this->AddSecondPassage(gap);
+	REQUIRE(Booked(1, END) == 25);
+	CHECK(GetBookedWayAboveGround(slow).size() == 25);
+	CHECK(GetTrainForReservation(TileXY(out + 3, ROW), TRACK_X) == slow);
+	FreeTrainTrackReservation(slow);
+	CHECK(Booked(1, END) == 1);
+	CHECK_FALSE(_underground_reservations.Claims().contains(slow->index));
+}
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - what lies behind some place is given back, of two passages only those that are behind that place too")
+{
+	/* How much stays booked above ground, and how many pieces of the passages. */
+	struct Case { uint gap, place, above; size_t below; };
+	const Case c = GENERATE(Case{0, 7, 3, 0}, Case{0, 25, 10, 11}, Case{5, 7, 3, 0}, Case{5, 18, 8, 6}, Case{5, 30, 15, 11});
+	CAPTURE(c.gap, c.place);
+	this->AddSecondPassage(c.gap);
+	FreeTrainTrackReservation(slow, TileXY(c.place, ROW), TRACKDIR_X_SW);
+	CHECK(Booked(1, END) == c.above);
+	const auto &claims = _underground_reservations.Claims();
+	REQUIRE(claims.contains(slow->index) == (c.below != 0));
+	if (c.below != 0) CHECK(claims.at(slow->index).end == c.below);
 }
 
 TEST_CASE_METHOD(PassageFixture, "Booked way - a train below ground keeps its hands off the surface above the depot it came from")
