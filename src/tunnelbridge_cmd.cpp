@@ -84,6 +84,7 @@
 #include "underground_reservation.h"
 #include "legacy_tunnel_migration.h"
 #include "map_trial.h"
+#include "zoom_func.h"
 #include "safeguards.h"
 
 
@@ -5490,6 +5491,40 @@ BridgePieceDebugInfo GetBridgePieceDebugInfo(TileIndex tile)
 	const Axis axis = TileX(rampnorth) == TileX(rampsouth) ? Axis::Y : Axis::X;
 	uint pillar_index = piece * 2 + (axis == Axis::Y ? 1 : 0);
 	return { piece, pillar_flags, pillar_index };
+}
+
+/**
+ * Draw a short bridge from its own parts, as it would stand on the map, but without anything around it.
+ * @param type The bridge.
+ * @param transport_type Rail or road.
+ * @param rail_type The kind of track, for a railway bridge.
+ * @param squares The length of the bridge between its heads.
+ * @param tile A tile that the graphics of the track may ask about.
+ * @param pos Where the north corner of the first square is, on the level of the bridge's foot.
+ */
+void DrawBridgePicture(BridgeType type, TransportType transport_type, RailType rail_type, uint squares, TileIndex tile, Point pos)
+{
+	const RailTypeInfo *rti = transport_type == TransportType::Rail ? GetRailTypeInfo(rail_type) : nullptr;
+
+	auto draw = [&](PalSpriteID part, int x, int y, int z) {
+		if ((part.sprite & SPRITE_MASK) == 0) return;
+		const Point offset = RemapCoords(x, y, z);
+		DrawSprite(part.sprite, part.pal, pos.x + UnScaleGUI(offset.x), pos.y + UnScaleGUI(offset.y));
+	};
+
+	for (uint i = 0; i < squares; i++) {
+		const BridgePieces piece = CalcBridgePiece(i + 1, squares - i);
+		const std::span<const PalSpriteID> parts = GetBridgeSpriteTable(type, piece).subspan(rti != nullptr ? rti->bridge_offset : 8);
+		const int x = i * TILE_SIZE, near_side = TILE_SIZE - 4;
+
+		draw(GetMatchingBridgePart(parts[2], parts[0]), x, near_side, 0);
+		draw(parts[0], x, 0, 0);
+		if (rti != nullptr && (BridgeHasCustomSpriteTable(type, piece) || rti->UsesOverlay())) {
+			const SpriteID surface = rti->UsesOverlay() ? GetCustomRailSprite(rti, tile, RailSpriteType::Bridge, TileContext::OnBridge) : rti->base_sprites.bridge_deck;
+			draw({surface, PAL_NONE}, x, 0, BRIDGE_Z_START);
+		}
+		draw(GetMatchingBridgePart(parts[1], parts[0]), x, near_side, 0);
+	}
 }
 
 /**

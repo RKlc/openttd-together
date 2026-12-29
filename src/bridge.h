@@ -13,11 +13,13 @@
 #include "command_type_fwd_declare.h"
 #include "date_type.h"
 #include "direction_type.h"
+#include "rail_type.h"
 #include "slope_type.h"
 #include "sprite_id_type.h"
 #include "strings_id_type.h"
 #include "tile_type.h"
 #include "transport_type.h"
+#include "core/geometry_type.hpp"
 #include <vector>
 
 struct TileInfo;
@@ -105,6 +107,7 @@ inline const BridgeSpec *GetBridgeSpec(BridgeType i)
 }
 
 void DrawBridgeMiddle(const TileInfo *ti);
+void DrawBridgePicture(BridgeType type, TransportType transport_type, RailType rail_type, uint squares, TileIndex tile, Point pos);
 
 CommandCost CheckBridgeAvailability(BridgeType bridge_type, uint bridge_len, DoCommandFlags flags = {});
 bool MayTownBuildBridgeType(BridgeType bridge_type);

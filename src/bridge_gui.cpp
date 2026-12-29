@@ -27,6 +27,9 @@
 #include "tilehighlight_func.h"
 #include "settings_type.h"
 #include "light_look.h"
+#include "landscape.h"
+#include "zoom_func.h"
+#include "core/backup_type.hpp"
 
 #include "widgets/bridge_widget.h"
 
@@ -110,6 +113,9 @@ private:
 	uint8_t road_rail_type = 0;
 	GUIBridgeList bridges{};
 	int icon_width = 0; ///< Scaled width of the the bridge icon sprite.
+
+	static constexpr int PICTURE_SQUARES = 2; ///< Length of the bridges in the pictures of the light look.
+	static constexpr int DECK_HEIGHT = 3; ///< How high the deck lies above the foot of a bridge.
 	Scrollbar *vscroll = nullptr;
 
 	/** Sort the bridges by their index. @copydoc GUIList::Sorter */
@@ -182,6 +188,19 @@ private:
 			: GetString(STR_SELECT_BRIDGE_INFO_NAME_MAX_SPEED_COST, bridge_data.spec->material, packed_velocity, bridge_data.cost);
 	}
 
+	/**
+	 * Get the name of a bridge and below it what is to be known about it.
+	 * @param data The bridge.
+	 * @return The text of the old list without the comma and the space around the line break.
+	 */
+	std::string GetBridgeLines(const BuildBridgeData &data) const
+	{
+		static constexpr std::string_view BREAK = ",\n ";
+		std::string text = this->GetBridgeSelectString(data);
+		if (const auto pos = text.find(BREAK); pos != std::string::npos) text.replace(pos, BREAK.size(), "\n");
+		return text;
+	}
+
 public:
 	BuildBridgeWindow(WindowDesc &desc, TileIndex start, TileIndex end, TransportType transport_type, uint8_t road_rail_type, GUIBridgeList &&bl) : Window(desc),
 		start_tile(start),
@@ -235,6 +254,7 @@ public:
 					sprite_dim = maxdim(sprite_dim, GetScaledSpriteSize(bridge_data.spec->sprite));
 					text_dim = maxdim(text_dim, GetStringBoundingBox(GetBridgeSelectString(bridge_data)));
 				}
+				if (HasLightLook()) sprite_dim = Dimension(UnScaleGUI((PICTURE_SQUARES + 1) * TILE_PIXELS * ZOOM_BASE), UnScaleGUI((PICTURE_SQUARES + 3) * TILE_PIXELS / 2 * ZOOM_BASE));
 				fill.height = resize.height = std::max(sprite_dim.height, text_dim.height) + padding.height; // Max of both sizes + account for matrix edges.
 
 				this->icon_width = sprite_dim.width; // Width of bridge icon.
@@ -255,6 +275,22 @@ public:
 		return corner;
 	}
 
+	/**
+	 * Draw a bridge from its own parts, with the track that was chosen.
+	 * @param data The bridge.
+	 * @param r Its place in the list. The deck lies at the same height in every row, and what does not fit, such as a tower, is cut off.
+	 */
+	void DrawBridge(const BuildBridgeData &data, const Rect &r) const
+	{
+		DrawPixelInfo clipped;
+		if (!FillDrawPixelInfo(&clipped, r)) return;
+
+		AutoRestoreBackup dpi_backup(_cur_dpi, &clipped);
+		const Point deck = RemapCoords(PICTURE_SQUARES * TILE_SIZE / 2, TILE_SIZE / 2, DECK_HEIGHT);
+		DrawBridgePicture(data.index, this->transport_type, static_cast<RailType>(this->road_rail_type), PICTURE_SQUARES, this->start_tile,
+				{r.Width() / 2 - UnScaleGUI(deck.x), r.Height() / 2 - UnScaleGUI(deck.y + 4 * ZOOM_BASE)});
+	}
+
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		switch (widget) {
@@ -269,6 +305,12 @@ public:
 				for (auto it = first; it != last; ++it) {
 					const BridgeSpec *b = it->spec;
 					if (it->index == _picked_bridge_type) DrawChosenRow(tr);
+					if (HasLightLook()) {
+						this->DrawBridge(*it, tr.WithWidth(this->icon_width, rtl));
+						DrawStringMultiLineWithClipping(tr.Indent(this->icon_width + WidgetDimensions::scaled.hsep_wide, rtl), this->GetBridgeLines(*it), TextColour::FromString, {AlignmentH::Start, AlignmentV::Middle});
+						tr = tr.Translate(0, this->resize.step_height);
+						continue;
+					}
 					DrawSpriteIgnorePadding(b->sprite, b->pal, tr.WithWidth(this->icon_width, rtl), {AlignmentH::Centre, AlignmentV::Bottom});
 					DrawStringMultiLineWithClipping(tr.Indent(this->icon_width + WidgetDimensions::scaled.hsep_normal, rtl), GetBridgeSelectString(*it));
 					tr = tr.Translate(0, this->resize.step_height);
