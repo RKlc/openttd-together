@@ -5695,6 +5695,15 @@ public:
 	{
 		if (this->vehicle_sel == VehicleID::Invalid() && this->slot_drag.IsNone()) return;
 
+		this->UpdateLists();
+		if (!this->slot_drag.IsNone() && this->slot_drag.IsInvalid()) {
+			/* Somebody else of the company has deleted what is dragged. */
+			this->slot_drag = {};
+			this->slot_over = {};
+			this->SetDirty();
+			return;
+		}
+
 		/* A vehicle is dragged over... */
 		SlotItem new_slot_over = {};
 		switch (widget) {

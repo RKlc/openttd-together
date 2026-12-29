@@ -568,7 +568,7 @@ private:
 		if (recalculate_totals) this->RecalculateInfoTotals();
 	}
 
-	/** Make both lists anew if they have to be. Also before a click counts: a group or a vehicle can have gone since they were drawn. */
+	/** Make both lists anew if they have to be. Also before the mouse counts: a group or a vehicle can have gone since they were drawn. */
 	void UpdateLists()
 	{
 		this->BuildGroupList(this->owner);
@@ -1347,6 +1347,8 @@ public:
 	{
 		if (this->vehicle_sel == VehicleID::Invalid() && this->group_sel == GroupID::Invalid()) return;
 
+		this->UpdateLists();
+
 		/* A vehicle is dragged over... */
 		GroupID new_group_over = GroupID::Invalid();
 
@@ -1373,8 +1375,10 @@ public:
 		/* Do not highlight when dragging over the current group */
 		if (this->vehicle_sel != VehicleID::Invalid()) {
 			if (Vehicle::Get(vehicle_sel)->group_id == new_group_over) new_group_over = GroupID::Invalid();
-		} else if (this->group_sel != GroupID::Invalid()) {
-			if (this->group_sel == new_group_over || Group::Get(this->group_sel)->parent == new_group_over) new_group_over = GroupID::Invalid();
+		} else {
+			/* Somebody else of the company can have deleted the group meanwhile. */
+			const Group *g = Group::GetIfValid(this->group_sel);
+			if (g == nullptr || g->index == new_group_over || g->parent == new_group_over) new_group_over = GroupID::Invalid();
 		}
 
 		/* Mark widgets as dirty if the group changed. */

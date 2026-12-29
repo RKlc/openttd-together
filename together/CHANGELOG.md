@@ -43,6 +43,7 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **Repaired:** a train that went on through two depots standing back to back below the ground could get stuck there for good.
 - **Repaired:** a train that was sent to a depot on its way kept a passage below the ground booked that it no longer needed, and the others waited for it.
 - **Repaired:** a click into a list of vehicles could end the game when one of them had been sold at that very moment. So could a list that is sorted by the kind of timetable.
+- **Repaired:** dragging a group of vehicles, or a slot, could end the game when another player of the same company deleted it at that moment.
 
 ## 5.6 — 28 December 2026
 

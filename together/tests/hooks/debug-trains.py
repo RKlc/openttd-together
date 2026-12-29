@@ -83,6 +83,9 @@ append("src/train_cmd.cpp", '''
 #include <functional>
 #include "economy_base.h"
 #include "vehiclelist.h"
+#include "group.h"
+#include "group_cmd.h"
+#include "widgets/group_widget.h"
 void TestTrains(std::string_view after)
 {
 	static const int on = std::getenv("PX_TRAINS") == nullptr ? 0 : *std::getenv("PX_TRAINS") - '0';
@@ -630,15 +633,29 @@ static void TestDepotWindows(const std::function<uint(uint)> &rnd, const Depot *
 			if (w->window_class == WindowClass::VehicleDepot && rnd(4) != 0) {
 				if (const NWidgetBase *matrix = w->GetWidget<NWidgetBase>(6); matrix != nullptr) r = {w->left + matrix->pos_x, w->top + matrix->pos_y, w->left + matrix->pos_x + int(matrix->current_x) - 1, w->top + matrix->pos_y + int(matrix->current_y) - 1};
 			}
+			if (w->window_class == WindowClass::TrainList && rnd(2) == 0) {
+				if (const NWidgetBase *list = w->GetWidget<NWidgetBase>(WID_GL_LIST_GROUP); list != nullptr) r = {w->left + list->pos_x, w->top + list->pos_y, w->left + list->pos_x + int(list->current_x) - 1, w->top + list->pos_y + int(list->current_y) - 1};
+			}
 			if (r.right <= r.left || r.bottom <= r.top) continue;
 			const Point pt{r.left + int(rnd(r.right - r.left + 1)), r.top + int(rnd(r.bottom - r.top + 1))};
 			if (FindWindowFromPt(pt.x, pt.y) == w) return pt;
 		}
 		return {-1, -1};
 	};
+	/* Another player of the company makes groups, and deletes them while somebody drags something over them. */
+	if (rnd(5) == 0) {
+		std::vector<GroupID> groups;
+		for (const Group *g : Group::Iterate()) if (g->owner == owner && g->vehicle_type == VehicleType::Train) groups.push_back(g->index);
+		if (groups.size() < 6) Command<Commands::CreateGroup>::Post(VehicleType::Train, groups.empty() || rnd(2) == 0 ? GroupID::Invalid() : groups[rnd(static_cast<uint>(groups.size()))]);
+		else Command<Commands::DeleteGroup>::Post(groups[rnd(static_cast<uint>(groups.size()))]);
+	}
 	AutoRestoreBackup ctrl(_ctrl_pressed, rnd(4) == 0);
 	if (holding) {
-		if (rnd(3) != 0) return;
+		if (rnd(3) != 0) {
+			_test_depot_action = "somebody drags on what is held";
+			if (const Point over = anywhere(); over.x >= 0 && rnd(2) == 0) mouse(over, true);
+			return;
+		}
 		_test_depot_action = "somebody lets go at the windows what was held";
 		const Point to = anywhere();
 		mouse(to.x < 0 ? _cursor.pos : to, false);
@@ -692,6 +709,8 @@ void TestDepots()
 		return;
 	}
 	if (!_networking) _pause_mode = {}; // in a paused world every order is refused
+	/* A player whose company has gone would no longer play. */
+	if (!_networking && !Company::IsValidID(_local_company)) for (const Company *c : Company::Iterate()) { SetLocalCompany(c->index); break; }
 	if (_networking) for (Company *c : Company::Iterate()) if (c->money < 100000000) c->money = 1000000000;
 	if (_networking && !_network_server) return;
 	static const uint loops = number("PX_DEPOTS_LOOPS");
