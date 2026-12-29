@@ -147,6 +147,19 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtre
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtre{NBSP}: {COMMA} sur {COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}N'afficher que certains véhicules, selon la traction, la cargaison ou un nombre quelconque
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}N'afficher que certains véhicules, selon la cargaison ou un nombre quelconque
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Pause après le chargement d'une partie{NBSP}: {STRING}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :Une partie sauvegardée en cours reprend aussitôt après le chargement. Ici, elle peut attendre que vous appuyiez sur le bouton de pause, afin que tout le monde soit là avant le départ. «{NBSP}En tant qu'hôte{NBSP}» concerne les parties que d'autres joueurs peuvent rejoindre
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Jamais
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :En tant qu'hôte
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Toujours
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Aspect du trajet des véhicules{NBSP}: {STRING}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Comment le trajet d'un véhicule est montré sur la carte. Les arcs ont des bords lisses, et l'aller et le retour sont deux lignes. Avec les arcs jaunes, les repères sont aussi légèrement jaunes. Un trajet qui a sa propre couleur la garde
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Lignes droites
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Arcs blancs
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Arcs jaunes
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Tapez une partie d'un nom pour ne voir que les véhicules qui l'ont{NBSP}: dans leur propre nom, dans celui de leur groupe ou dans celui de leur modèle. Tant que le champ n'est pas de nouveau vide, rien ne peut être fait avec la liste entière, comme tout arrêter
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Tapez une partie d'un nom pour ne voir que les véhicules qui l'ont{NBSP}: dans leur propre nom, dans celui de leur groupe ou dans celui de leur modèle
+STR_ERROR_CAN_T_PICK                                            :{WHITE}Ceci ne peut pas être construit maintenant
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtre{NBSP}: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Traction
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Afficher les véhicules de ce type. Plusieurs types peuvent être choisis

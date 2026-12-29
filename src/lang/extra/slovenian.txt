@@ -119,6 +119,19 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} od {COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Pokaži le nekatera vozila: po pogonu, tovoru ali poljubnem številu
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Pokaži le nekatera vozila: po tovoru ali poljubnem številu
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Premor po nalaganju igre: {STRING}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :Shranjena igra, ki je tekla, se po nalaganju takoj nadaljuje. Tu lahko počaka, dokler ne pritisnete gumba za premor, da so vsi prisotni, preden se začne. »Kot gostitelj« velja za igre, ki se jim lahko pridružijo drugi igralci
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Nikoli
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :Kot gostitelj
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Vedno
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Videz poti vozila: {STRING}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Kako je pot vozila prikazana na zemljevidu. Loki imajo gladke robove, pot tja in pot nazaj pa sta dve črti. Pri rumenih lokih so rahlo rumene tudi oznake. Pot, ki ima svojo barvo, jo obdrži
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Ravne črte
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Beli loki
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Rumeni loki
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Vnesite del imena in ostala bodo samo vozila, ki ga imajo v svojem imenu, v imenu skupine ali v imenu modela. Dokler polje ni spet prazno, s celim seznamom ni mogoče storiti ničesar, na primer ustaviti vseh
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Vnesite del imena in ostala bodo samo vozila, ki ga imajo v svojem imenu, v imenu skupine ali v imenu modela
+STR_ERROR_CAN_T_PICK                                            :{WHITE}Tega zdaj ni mogoče zgraditi
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Pogon
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Pokaži vozila te vrste. Izbrati je mogoče več vrst

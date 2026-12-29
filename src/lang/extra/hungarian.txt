@@ -141,6 +141,19 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Szűrő
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Szűrő: {COMMA}/{COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Csak néhány jármű mutatása hajtás, rakomány vagy bármely szám szerint
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Csak néhány jármű mutatása rakomány vagy bármely szám szerint
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Szünet játék betöltése után: {STRING}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :A mentett játék, amely futott, betöltés után azonnal folytatódik. Itt megvárhatja, amíg megnyomod a szünet gombot, hogy mindenki ott legyen, mielőtt elindul. A „Házigazdaként” azokra a játékokra vonatkozik, amelyekhez más játékosok is csatlakozhatnak
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Soha
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :Házigazdaként
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Mindig
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :A járműútvonal kinézete: {STRING}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Hogyan jelenik meg egy jármű útvonala a térképen. Az íveknek sima a szélük, és az oda- és a visszaút két vonal. Sárga íveknél a jelzések is enyhén sárgák. A saját színű útvonal megtartja a színét
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Egyenes vonalak
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Fehér ívek
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Sárga ívek
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Írd be egy név részletét, és csak azok a járművek maradnak, amelyeknek a saját nevében, a csoportjuk nevében vagy a típusuk nevében benne van. Amíg a mező újra üres nem lesz, a teljes listával semmit sem lehet tenni, például mindet leállítani
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Írd be egy név részletét, és csak azok a járművek maradnak, amelyeknek a saját nevében, a csoportjuk nevében vagy a típusuk nevében benne van
+STR_ERROR_CAN_T_PICK                                            :{WHITE}Ez most nem építhető meg
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Szűrő: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Hajtás
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Az ilyen járművek mutatása. Több fajta is választható

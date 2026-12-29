@@ -141,6 +141,19 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filtro
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filtro: {COMMA} de {COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Mostrar solo algunos vehículos: por tracción, por carga o por cualquier número
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Mostrar solo algunos vehículos: por carga o por cualquier número
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Pausa tras cargar una partida: {STRING}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :Una partida guardada que estaba en marcha continúa en cuanto se carga. Aquí puede esperar hasta que pulses el botón de pausa, para que todos estén antes de empezar. "Como anfitrión" es para partidas a las que pueden unirse otros jugadores
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Nunca
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :Como anfitrión
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Siempre
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Aspecto de la ruta de los vehículos: {STRING}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Cómo se muestra en el mapa el camino de un vehículo. Los arcos tienen bordes suaves, y la ida y la vuelta son dos líneas. Con los arcos amarillos, los marcadores también son ligeramente amarillos. Una ruta con color propio lo conserva
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Líneas rectas
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Arcos blancos
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Arcos amarillos
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Escribe una parte de un nombre para ver solo los vehículos que la tienen: en su propio nombre, en el de su grupo o en el de su modelo. Hasta que el campo vuelva a estar vacío, no se puede hacer nada con toda la lista, como detener todos
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Escribe una parte de un nombre para ver solo los vehículos que la tienen: en su propio nombre, en el de su grupo o en el de su modelo
+STR_ERROR_CAN_T_PICK                                            :{WHITE}Esto no se puede construir ahora
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filtro: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Tracción
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Mostrar vehículos de este tipo. Se pueden elegir varios tipos

@@ -143,6 +143,19 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Filter
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Filter: {COMMA} van {COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Slechts enkele voertuigen tonen: op aandrijving, vracht of een willekeurig getal
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Slechts enkele voertuigen tonen: op vracht of een willekeurig getal
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Pauze na het laden van een spel: {STRING}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :Een opgeslagen spel dat liep, gaat na het laden meteen verder. Hier kan het wachten tot je op de pauzeknop drukt, zodat iedereen er is voordat het begint. "Als gastheer" geldt voor spellen waaraan andere spelers kunnen meedoen
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Nooit
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :Als gastheer
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Altijd
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Uiterlijk van de voertuigroute: {STRING}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Hoe de weg van een voertuig op de kaart wordt getoond. Bogen hebben gladde randen, en de heenweg en de terugweg zijn twee lijnen. Bij gele bogen zijn de markeringen ook lichtgeel. Een route met een eigen kleur houdt die
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Rechte lijnen
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Witte bogen
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Gele bogen
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Typ een deel van een naam om alleen de voertuigen te zien die het hebben: in hun eigen naam, in die van hun groep of in die van hun model. Tot het veld weer leeg is, kan er niets met de hele lijst worden gedaan, zoals alles stoppen
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Typ een deel van een naam om alleen de voertuigen te zien die het hebben: in hun eigen naam, in die van hun groep of in die van hun model
+STR_ERROR_CAN_T_PICK                                            :{WHITE}Dit kan nu niet worden gebouwd
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Filter: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Aandrijving
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Voertuigen van deze soort tonen. Meerdere soorten zijn mogelijk

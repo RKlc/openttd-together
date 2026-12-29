@@ -137,6 +137,19 @@ STR_PURCHASE_FILTER_BUTTON                                      :{BLACK}Φίλτ
 STR_PURCHASE_FILTER_BUTTON_ACTIVE                               :{BLACK}Φίλτρο: {COMMA} από {COMMA}
 STR_PURCHASE_FILTER_TOOLTIP                                     :{BLACK}Εμφάνιση μόνο ορισμένων οχημάτων: κατά κίνηση, φορτίο ή οποιονδήποτε αριθμό
 STR_PURCHASE_FILTER_TOOLTIP_OTHERS                              :{BLACK}Εμφάνιση μόνο ορισμένων οχημάτων: κατά φορτίο ή οποιονδήποτε αριθμό
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING                          :Παύση μετά τη φόρτωση παιχνιδιού: {STRING}
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_HELPTEXT                 :Ένα αποθηκευμένο παιχνίδι που έτρεχε συνεχίζεται αμέσως μόλις φορτωθεί. Εδώ μπορεί να περιμένει μέχρι να πατήσετε το κουμπί παύσης, ώστε να είναι όλοι εκεί πριν ξεκινήσει. Το «Ως οικοδεσπότης» αφορά παιχνίδια στα οποία μπορούν να μπουν άλλοι παίκτες
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Ποτέ
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :Ως οικοδεσπότης
+STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Πάντα
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Εμφάνιση διαδρομής οχημάτων: {STRING}
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Πώς φαίνεται στον χάρτη η διαδρομή ενός οχήματος. Τα τόξα έχουν ομαλές άκρες, και η μετάβαση και η επιστροφή είναι δύο γραμμές. Με κίτρινα τόξα και οι δείκτες είναι ελαφρώς κίτρινοι. Μια διαδρομή με δικό της χρώμα το κρατά
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Ευθείες γραμμές
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :Λευκά τόξα
+STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Κίτρινα τόξα
+STR_VEHICLE_LIST_NAME_FILTER_TOOLTIP                            :{BLACK}Γράψτε ένα μέρος ενός ονόματος για να δείτε μόνο τα οχήματα που το έχουν: στο δικό τους όνομα, σε αυτό της ομάδας τους ή σε αυτό του μοντέλου τους. Μέχρι το πεδίο να αδειάσει ξανά, δεν μπορεί να γίνει τίποτα με ολόκληρη τη λίστα, όπως να σταματήσουν όλα
+STR_TRACE_RESTRICT_SLOT_NAME_FILTER_TOOLTIP                     :{BLACK}Γράψτε ένα μέρος ενός ονόματος για να δείτε μόνο τα οχήματα που το έχουν: στο δικό τους όνομα, σε αυτό της ομάδας τους ή σε αυτό του μοντέλου τους
+STR_ERROR_CAN_T_PICK                                            :{WHITE}Αυτό δεν μπορεί να κατασκευαστεί τώρα
 STR_PURCHASE_FILTER_CAPTION                                     :{WHITE}Φίλτρο: {STRING}
 STR_PURCHASE_FILTER_ENGINE                                      :Κίνηση
 STR_PURCHASE_FILTER_DRIVE_TOOLTIP                               :{BLACK}Εμφάνιση οχημάτων αυτού του είδους. Μπορούν να επιλεγούν πολλά είδη
