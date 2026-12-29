@@ -10166,6 +10166,20 @@ TEST_CASE_METHOD(PassageFixture, "Booked way - a passage that is booked only up 
 	CHECK(_underground_reservations.Claims().contains(slow->index) == (place == IN - 1));
 }
 
+TEST_CASE_METHOD(PassageFixture, "Booked way - a passage stays booked if another way leads to it")
+{
+	this->BookUpToSignal();
+	for (uint x = OUT + 1; x <= END; ++x) UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
+	/* The way to the mouth comes round a curve, and what is given back ends in front of that curve. */
+	const TileIndex junction = TileXY(IN - 1, ROW);
+	UnreserveRailTrack(junction, TRACK_X);
+	MakeRailNormal(junction, _current_company, TRACK_BIT_X | TRACK_BIT_LOWER, RAILTYPE_RAIL);
+	REQUIRE(TryReserveRailTrack(junction, TRACK_LOWER));
+	FreeTrainTrackReservation(slow, TileXY(7, ROW), TRACKDIR_X_SW);
+	CHECK(Booked(1, IN - 2) == 3);
+	CHECK(_underground_reservations.Claims().contains(slow->index));
+}
+
 TEST_CASE_METHOD(PassageFixture, "Booked way - a train in the first of two passages that lie mouth to mouth keeps both")
 {
 	static constexpr uint OUT_2 = 20;
