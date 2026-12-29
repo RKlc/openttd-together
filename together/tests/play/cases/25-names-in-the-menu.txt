@@ -10,7 +10,7 @@ expect no error
 away
 expect text "Neninghall (" in "MainWindow" within 3
 # Without the names of towns only that of the station is left. The menu stays open while its entries are switched
-press "Options and settings"
+press "Options, settings, sound and music"
 expect button "Train stations" enabled in "DropdownMenu" within 2
 expect button "Lorry stops" enabled in "DropdownMenu"
 expect button "Ghost" enabled in "DropdownMenu"
@@ -38,6 +38,6 @@ expect text "Neninghall" in "MainWindow" within 3
 choose "Towns"
 expect text "Neninghall (" in "MainWindow" within 3
 expect window "DropdownMenu"
-press "Options and settings"
+press "Options, settings, sound and music"
 expect no window "DropdownMenu" within 2
 expect no error

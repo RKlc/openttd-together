@@ -59,6 +59,7 @@ enum class ToolbarIcon : uint16_t {
 	Online,
 	Editor,
 	Exit,
+	Picker,
 	Ai,
 	Script,
 	Newgrf,
@@ -87,7 +88,6 @@ enum class ToolbarIcon : uint16_t {
 	History,
 	Trash,
 	Landinfo,
-	Picker,
 	Screensaver,
 	Console,
 	Debug,
@@ -244,7 +244,7 @@ enum class ToolbarIcon : uint16_t {
 static constexpr uint TOOLBAR_ICON_SIZES[] = {20, 25, 30, 35, 40, 46, 53, 60, 70, 80, 100};
 
 /** Number of icons, from the first one, for the main toolbar and the main menu. Only these are drawn for every size. */
-static constexpr uint TOOLBAR_ICONS_IN_ALL_SIZES = 47;
+static constexpr uint TOOLBAR_ICONS_IN_ALL_SIZES = 48;
 
 /** Largest size of all other icons. In the larger sizes the file holds an empty picture for them. */
 static constexpr uint TOOLBAR_OTHER_ICONS_MAX_SIZE = 53;

@@ -2809,6 +2809,7 @@ STR_VIEWPORT_TOWN_COLOUR_CITY                                   :{1:COLOUR}{0:TO
 STR_VIEWPORT_TOWN_COLOUR_CITY_POP                               :{WHITE}{TOWN} {COLOUR}(City, {COMMA})
 
 STR_ABOUT_MENU_SHOW_PICKER_TOOL                                 :Picker tool
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Picker tool. Click on something on the map to take up the tool that builds it
 STR_ERROR_CAN_T_PICK                                            :{WHITE}This cannot be built now
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Can't join this to the road...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Can't join this to the track...

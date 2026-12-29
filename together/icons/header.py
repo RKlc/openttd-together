@@ -7,7 +7,7 @@ from order import ORDER, MORE, SIZES
 from menu_order import everything, FLIPS, MAIN
 from marks import MARKS, MARK_SIZES
 from pointers import POINTERS, SCALES
-LARGE = ORDER + MORE + [n for n, _, _ in MAIN if n not in ORDER + MORE]                  # the ribbon and the main menu follow the screen: drawn for every size
+LARGE = ORDER + MORE + [n for n, _, _ in MAIN if n not in ORDER + MORE] + ["picker"]     # the ribbon and the main menu follow the screen: drawn for every size
 MOST = 53                                                                                # all others follow the interface: not drawn larger than this
 SMALL = 16                                                                               # and once more, for buttons that are smaller than the smallest of SIZES
 NAMES = LARGE + [n for n in [*everything(), *FLIPS] if n not in LARGE]

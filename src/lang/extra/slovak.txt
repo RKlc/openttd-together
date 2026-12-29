@@ -1302,6 +1302,7 @@ STR_VIEWPORT_TOWN_COLOUR_CITY                                   :{1:COLOUR}{0:TO
 STR_VIEWPORT_TOWN_COLOUR_CITY_POP                               :{WHITE}{TOWN} {COLOUR}(veľkomesto, {COMMA})
 
 STR_ABOUT_MENU_SHOW_PICKER_TOOL                                 :Pipeta
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipeta. Kliknite na niečo na mape a dostanete do ruky nástroj, ktorým sa to stavia
 STR_ERROR_CAN_T_PICK                                            :{WHITE}Toto sa teraz nedá postaviť
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Toto sa nedá napojiť na cestu...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Toto sa nedá napojiť na koľaj...

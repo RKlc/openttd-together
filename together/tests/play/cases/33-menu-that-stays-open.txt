@@ -2,7 +2,7 @@
 start --players 1 --save meadow.sav
 goto 84 60
 expect text "Bintfield (" in "MainWindow"
-press "Options and settings"
+press "Options, settings, sound and music"
 choose "Towns"
 expect window "DropdownMenu"
 expect no text "Bintfield (" in "MainWindow" within 2
@@ -36,16 +36,16 @@ press "Bus stops"
 click 84 68
 expect no window "DropdownMenu"
 # The gear itself
-press "Options and settings"
+press "Options, settings, sound and music"
 expect window "DropdownMenu"
 choose "Signs"
 wait 0.4
 expect window "DropdownMenu"
 choose "Signs"
-press "Options and settings"
+press "Options, settings, sound and music"
 expect no window "DropdownMenu"
 # Another button of the bar has a menu of its own
-press "Options and settings"
+press "Options, settings, sound and music"
 choose "Waypoints"
 press "Open company finances information"
 expect text "(Company 1)"
@@ -54,7 +54,7 @@ choose "(Company 1)"
 expect window "Finances"
 close "Finances"
 # A line that opens a window
-press "Options and settings"
+press "Options, settings, sound and music"
 choose "Waypoints"
 choose "Transparency"
 expect window "Transparency"
@@ -63,12 +63,12 @@ close "Transparency"
 # While the menu is open, a window beside it takes the click and closes the menu as well
 press "Build railway infrastructure"
 choose "Concrete ( - ) - MECH/SSSR"
-press "Options and settings"
+press "Options, settings, sound and music"
 choose "Towns"
 press "Autorail" in "Concrete"
 expect button "Autorail" pressed in "Concrete"
 expect no window "DropdownMenu"
-press "Options and settings"
+press "Options, settings, sound and music"
 choose "Towns"
 click 84 60
 expect no window "DropdownMenu"

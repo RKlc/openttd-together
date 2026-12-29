@@ -397,6 +397,7 @@ enum class OptionMenuEntries : uint8_t {
 	AISettings, ///< Open AI settings window.
 	GameScriptSettings, ///< Open GS settings window.
 	NewGRFSettings, ///< Open NewGRF settings window.
+	SoundMusic, ///< Open sound and music window.
 	SandboxOptions, ///< Open sandbox options window.
 	Zoning,
 	Transparencies, ///< Open transparency options window.
@@ -541,6 +542,7 @@ static DropDownList MakeTraditionalOptionsMenu()
 		list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_GAMESCRIPT_SETTINGS, OptionMenuEntries::GameScriptSettings));
 	}
 	list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_NEWGRF_SETTINGS,          OptionMenuEntries::NewGRFSettings, false));
+	list.push_back(MakeToolbarMenuItem(STR_TOOLBAR_SOUND_MUSIC,                    OptionMenuEntries::SoundMusic, false));
 	if (CheatWindowMayBeShown()) {
 		list.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SANDBOX_OPTIONS,      OptionMenuEntries::SandboxOptions, false));
 	}
@@ -594,6 +596,7 @@ static DropDownList MakeGroupedOptionsMenu()
 	add_group(STR_SETTINGS_MENU_HEADING_SETTINGS, std::move(settings));
 
 	DropDownList options;
+	options.push_back(MakeToolbarMenuItem(STR_TOOLBAR_SOUND_MUSIC, OptionMenuEntries::SoundMusic));
 	if (CheatWindowMayBeShown()) options.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_SANDBOX, OptionMenuEntries::SandboxOptions));
 	options.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_ZONING, OptionMenuEntries::Zoning));
 	options.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_TRANSPARENCY, OptionMenuEntries::Transparencies));
@@ -656,6 +659,7 @@ static CallBackFunction MenuClickSettings(int index)
 		case OptionMenuEntries::NewGRFSettings:
 			ShowNewGRFSettings(!_networking && _settings_client.gui.UserIsAllowedToChangeNewGRFs(), true, true, _grfconfig);
 			return CallBackFunction::None;
+		case OptionMenuEntries::SoundMusic:         ShowMusicWindow(); break;
 		case OptionMenuEntries::SandboxOptions:     ShowCheatWindow(); break;
 		case OptionMenuEntries::Zoning:             ShowZoningToolbar(); break;
 		case OptionMenuEntries::Transparencies:     ShowTransparencyToolbar(); break;
@@ -776,6 +780,19 @@ static CallBackFunction MenuClickSaveLoad(int index = 0)
 	return CallBackFunction::None;
 }
 
+/* --- What stands on a square, for the menus of the map and of the towns --- */
+
+static CallBackFunction PlaceLandBlockInfo()
+{
+	if (_last_started_action == CallBackFunction::PlaceLandInfo) {
+		ResetObjectToPlace();
+		return CallBackFunction::None;
+	} else {
+		SetObjectToPlace(SPR_CURSOR_QUERY, PAL_NONE, HT_RECT, WindowClass::MainToolbar, 0);
+		return CallBackFunction::PlaceLandInfo;
+	}
+}
+
 /* --- Map button menu --- */
 
 /** Map button menu entries. */
@@ -789,6 +806,7 @@ enum class MapMenuEntries : uint8_t {
 	ShowPlans, ///< Open plan window.
 	ShowOrderListManager, ///< Open order list manager window.
 	ShowExternalCities, ///< Edit cities and map boundary regions.
+	LandInfo, ///< Show what stands on a square.
 };
 
 static CallBackFunction ToolbarMapClick(Window *w)
@@ -813,6 +831,7 @@ static CallBackFunction ToolbarScenMapTownDir(Window *w)
 	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_SIGN_LIST,               MapMenuEntries::ShowSignList,          false));
 	list.push_back(MakeToolbarMenuItem(STR_MAP_MENU_PLAN_LIST,               MapMenuEntries::ShowPlans,             false));
 	list.push_back(MakeToolbarMenuItem(STR_TOWN_MENU_TOWN_DIRECTORY,         MapMenuEntries::ShowTownDirectory,     false));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_LAND_BLOCK_INFO,       MapMenuEntries::LandInfo,              false));
 	list.push_back(MakeToolbarMenuItem(STR_INDUSTRY_MENU_INDUSTRY_DIRECTORY, MapMenuEntries::ShowIndustryDirectory, false));
 	PopupMainToolbarMenu(w, WID_TE_SMALL_MAP, std::move(list), 0);
 	return CallBackFunction::None;
@@ -836,6 +855,7 @@ static CallBackFunction MenuClickMap(int index)
 		case MapMenuEntries::ShowIndustryDirectory: ShowIndustryDirectory(); break;
 		case MapMenuEntries::ShowPlans:             ShowPlansWindow(); break;
 		case MapMenuEntries::ShowOrderListManager:  ShowOrderListManager(); break;
+		case MapMenuEntries::LandInfo:              return PlaceLandBlockInfo();
 	}
 	return CallBackFunction::None;
 }
@@ -845,6 +865,7 @@ static CallBackFunction MenuClickMap(int index)
 /** Town button menu entries. */
 enum class TownMenuEntries {
 	ShowDirectory = 0, ///< Open window with list of towns.
+	LandInfo, ///< Show what stands on a square.
 	ShowFoundTown, ///< Open town generation window.
 	ShowPlaceHouses, ///< Open house selection window.
 };
@@ -853,6 +874,7 @@ static CallBackFunction ToolbarTownClick(Window *w)
 {
 	DropDownList list;
 	list.push_back(MakeToolbarMenuItem(STR_TOWN_MENU_TOWN_DIRECTORY, TownMenuEntries::ShowDirectory));
+	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_LAND_BLOCK_INFO, TownMenuEntries::LandInfo));
 	if (_settings_game.economy.found_town != TownFounding::Forbidden) list.push_back(MakeToolbarMenuItem(STR_TOWN_MENU_FOUND_TOWN, TownMenuEntries::ShowFoundTown));
 	if (_settings_game.economy.place_houses != PlaceHouses::Forbidden) list.push_back(MakeToolbarMenuItem(STR_SCENEDIT_TOWN_MENU_PACE_HOUSE, TownMenuEntries::ShowPlaceHouses));
 
@@ -871,6 +893,7 @@ static CallBackFunction MenuClickTown(int index)
 {
 	switch (TownMenuEntries(index)) {
 		case TownMenuEntries::ShowDirectory: ShowTownDirectory(); break;
+		case TownMenuEntries::LandInfo: return PlaceLandBlockInfo();
 		case TownMenuEntries::ShowFoundTown: // Setting could be changed when the dropdown was open
 			if (_settings_game.economy.found_town != TownFounding::Forbidden) ShowFoundTownWindow();
 			break;
@@ -1416,25 +1439,6 @@ static CallBackFunction ToolbarBlueprintUndoClick(Window *w)
 	return CallBackFunction::None;
 }
 
-/* --- Music button menu --- */
-
-static CallBackFunction ToolbarMusicClick(Window *w)
-{
-	PopupMainToolbarMenu(w, _game_mode == GameMode::Editor ? (WidgetID)WID_TE_MUSIC_SOUND : (WidgetID)WID_TN_MUSIC_SOUND, {STR_TOOLBAR_SOUND_MUSIC});
-	return CallBackFunction::None;
-}
-
-/**
- * Handle click on the entry in the Music menu.
- *
- * @return #CallBackFunction::None
- */
-static CallBackFunction MenuClickMusicWindow(int)
-{
-	ShowMusicWindow();
-	return CallBackFunction::None;
-}
-
 /* --- Newspaper button menu --- */
 
 static CallBackFunction ToolbarNewspaperClick(Window *w)
@@ -1465,10 +1469,7 @@ static CallBackFunction MenuClickNewspaper(int index)
  * Help button menu entries.
  */
 enum HelpMenuEntries {
-	HME_LANDINFO = 0,
-	HME_PICKER,
-
-	HME_HELP,
+	HME_HELP = 0,
 	HME_SCREENSAVER,
 	HME_CONSOLE,
 	HME_SCRIPT_DEBUG,
@@ -1602,15 +1603,18 @@ static void UsePickerTool(TileIndex tile)
 	if (picked == false) ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_PICK), {}, WarningLevel::Info);
 }
 
-static CallBackFunction PlaceLandBlockInfo()
+/**
+ * Show on its button in the main toolbar whether the picker tool is in the hand.
+ * @param in_hand Whether it is.
+ */
+static void ShowPickerButton(bool in_hand)
 {
-	if (_last_started_action == CallBackFunction::PlaceLandInfo) {
-		ResetObjectToPlace();
-		return CallBackFunction::None;
-	} else {
-		SetObjectToPlace(SPR_CURSOR_QUERY, PAL_NONE, HT_RECT, WindowClass::MainToolbar, 0);
-		return CallBackFunction::PlaceLandInfo;
-	}
+	Window *w = FindWindowById(WindowClass::MainToolbar, 0);
+	if (w == nullptr) return;
+
+	const WidgetID widget = _game_mode == GameMode::Editor ? static_cast<WidgetID>(WID_TE_PICKER) : static_cast<WidgetID>(WID_TN_PICKER);
+	w->SetWidgetLoweredState(widget, in_hand);
+	w->SetWidgetDirty(widget);
 }
 
 static CallBackFunction PlacePickerTool()
@@ -1622,8 +1626,15 @@ static CallBackFunction PlacePickerTool()
 	} else {
 		SetObjectToPlace(GetButtonPicture(ToolbarIcon::PickerSign, SPR_CURSOR_QUERY), PAL_NONE, HT_RECT, WindowClass::MainToolbar, 0);
 		SetSelectionPalette(SPR_ZONING_INNER_HIGHLIGHT_GREEN);
+		ShowPickerButton(true);
 		return CallBackFunction::PlacePicker;
 	}
+}
+
+static CallBackFunction ToolbarPickerClick(Window *)
+{
+	SndClickBeep();
+	return PlacePickerTool();
 }
 
 static CallBackFunction ToolbarHelpClick(Window *w)
@@ -1631,9 +1642,6 @@ static CallBackFunction ToolbarHelpClick(Window *w)
 	WidgetID widget = (_game_mode == GameMode::Editor) ? (WidgetID)WID_TE_HELP : (WidgetID)WID_TN_HELP;
 
 	DropDownList list;
-	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_LAND_BLOCK_INFO,           HME_LANDINFO,      false));
-	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_SHOW_PICKER_TOOL,          HME_PICKER,        _local_company == COMPANY_SPECTATOR));
-	list.push_back(MakeDropDownListDividerItem());
 	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_HELP,                      HME_HELP,          false));
 	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_ENTER_SCREENSAVER_MODE,    HME_SCREENSAVER,   false));
 	list.push_back(MakeToolbarMenuItem(STR_ABOUT_MENU_TOGGLE_CONSOLE,            HME_CONSOLE,       false));
@@ -1735,8 +1743,6 @@ void SetStartingYear(CalTime::Year year)
 static CallBackFunction MenuClickHelp(int index)
 {
 	switch (index) {
-		case HME_LANDINFO:       return PlaceLandBlockInfo();
-		case HME_PICKER:         return PlacePickerTool();
 		case HME_HELP:           ShowHelpWindow();                 break;
 		case HME_SCREENSAVER:    ToggleScreensaverMode();          break;
 		case HME_CONSOLE:        IConsoleSwitch();                 break;
@@ -1951,7 +1957,7 @@ static MenuClickedProc * const _menu_clicked_procs[] = {
 	MenuClickForest,      // 26
 	nullptr,                 // 27
 	nullptr,                 // 28
-	MenuClickMusicWindow, // 29
+	nullptr,                 // 29
 	MenuClickNewspaper,   // 30
 	MenuClickHelp,        // 31
 };
@@ -2204,7 +2210,7 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_COMPANIES,
 			WID_TN_GRAPHS,
 			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
+			WID_TN_PICKER,
 			WID_TN_MESSAGES,
 			WID_TN_HELP,
 			WID_TN_SWITCH_BAR,
@@ -2237,7 +2243,7 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_COMPANIES,
 			WID_TN_GRAPHS,
 			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
+			WID_TN_PICKER,
 			WID_TN_MESSAGES,
 			WID_TN_HELP,
 			WID_TN_SWITCH_BAR,
@@ -2270,11 +2276,11 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_COMPANIES,
 			WID_TN_GRAPHS,
 			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
 			WID_TN_MESSAGES,
 			WID_TN_HELP,
 			WID_TN_ZOOM_IN,
 			WID_TN_ZOOM_OUT,
+			WID_TN_PICKER,
 			WID_TN_SWITCH_BAR,
 		};
 		static const WidgetID arrange17[] = {
@@ -2307,11 +2313,11 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_COMPANIES,
 			WID_TN_GRAPHS,
 			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
 			WID_TN_MESSAGES,
 			WID_TN_HELP,
 			WID_TN_ZOOM_IN,
 			WID_TN_ZOOM_OUT,
+			WID_TN_PICKER,
 			WID_TN_SWITCH_BAR,
 		};
 		static const WidgetID arrange18[] = {
@@ -2346,11 +2352,11 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_ROADVEHS,
 			WID_TN_SHIPS,
 			WID_TN_AIRCRAFT,
-			WID_TN_MUSIC_SOUND,
 			WID_TN_MESSAGES,
 			WID_TN_HELP,
 			WID_TN_ZOOM_IN,
 			WID_TN_ZOOM_OUT,
+			WID_TN_PICKER,
 			WID_TN_SWITCH_BAR,
 		};
 		static const WidgetID arrange19[] = {
@@ -2369,9 +2375,9 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_WATER,
 			WID_TN_AIR,
 			WID_TN_LANDSCAPE,
-			WID_TN_MUSIC_SOUND,
 			WID_TN_ZOOM_IN,
 			WID_TN_ZOOM_OUT,
+			WID_TN_PICKER,
 			WID_TN_SWITCH_BAR,
 			/* lower toolbar */
 			WID_TN_PAUSE,
@@ -2410,10 +2416,10 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_WATER,
 			WID_TN_AIR,
 			WID_TN_LANDSCAPE,
-			WID_TN_MUSIC_SOUND,
 			WID_TN_GOAL,
 			WID_TN_ZOOM_IN,
 			WID_TN_ZOOM_OUT,
+			WID_TN_PICKER,
 			WID_TN_SWITCH_BAR,
 			/* lower toolbar */
 			WID_TN_PAUSE,
@@ -2459,6 +2465,7 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_AIRCRAFT,
 			WID_TN_ZOOM_IN,
 			WID_TN_ZOOM_OUT,
+			WID_TN_PICKER,
 			WID_TN_RAILS,
 			WID_TN_ROADS,
 			WID_TN_TRAMS,
@@ -2467,7 +2474,6 @@ class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
 			WID_TN_LANDSCAPE,
 			WID_TN_BLUEPRINT,
 			WID_TN_BLUEPRINT_UNDO,
-			WID_TN_MUSIC_SOUND,
 			WID_TN_MESSAGES,
 			WID_TN_HELP,
 			WID_TN_TICKET_QUERY
@@ -2530,6 +2536,7 @@ class NWidgetScenarioToolbarContainer : public NWidgetToolbarContainer {
 			WID_TE_SMALL_MAP,
 			WID_TE_ZOOM_IN,
 			WID_TE_ZOOM_OUT,
+			WID_TE_PICKER,
 			WID_TE_LAND_GENERATE,
 			WID_TE_TOWN_GENERATE,
 			WID_TE_INDUSTRY,
@@ -2538,7 +2545,6 @@ class NWidgetScenarioToolbarContainer : public NWidgetToolbarContainer {
 			WID_TE_WATER,
 			WID_TE_TREES,
 			WID_TE_SIGNS,
-			WID_TE_MUSIC_SOUND,
 			WID_TE_HELP,
 		};
 		static const WidgetID arrange_nopanel[] = {
@@ -2550,6 +2556,7 @@ class NWidgetScenarioToolbarContainer : public NWidgetToolbarContainer {
 			WID_TE_SMALL_MAP,
 			WID_TE_ZOOM_IN,
 			WID_TE_ZOOM_OUT,
+			WID_TE_PICKER,
 			WID_TE_LAND_GENERATE,
 			WID_TE_TOWN_GENERATE,
 			WID_TE_INDUSTRY,
@@ -2558,7 +2565,6 @@ class NWidgetScenarioToolbarContainer : public NWidgetToolbarContainer {
 			WID_TE_WATER,
 			WID_TE_TREES,
 			WID_TE_SIGNS,
-			WID_TE_MUSIC_SOUND,
 			WID_TE_HELP,
 		};
 		static const WidgetID arrange_switch[] = {
@@ -2582,7 +2588,7 @@ class NWidgetScenarioToolbarContainer : public NWidgetToolbarContainer {
 			WID_TE_SMALL_MAP,
 			WID_TE_ZOOM_IN,
 			WID_TE_ZOOM_OUT,
-			WID_TE_MUSIC_SOUND,
+			WID_TE_PICKER,
 			WID_TE_HELP,
 			WID_TE_SWITCH_BAR,
 		};
@@ -2655,7 +2661,7 @@ static ToolbarButtonProc * const _toolbar_button_procs[] = {
 	ToolbarForestClick,
 	ToolbarBlueprintClick,
 	ToolbarBlueprintUndoClick,
-	ToolbarMusicClick,
+	ToolbarPickerClick,
 	ToolbarNewspaperClick,
 	ToolbarHelpClick,
 	ToolbarSwitchClick,
@@ -2698,7 +2704,7 @@ struct MainToolbarWindow : Window {
 		/* If spectator, disable all construction buttons
 		 * ie : Build road, rail, ships, airports and landscaping
 		 * Since enabled state is the default, just disable when needed */
-		this->SetWidgetsDisabledState(_local_company == COMPANY_SPECTATOR, WID_TN_RAILS, WID_TN_ROADS, WID_TN_TRAMS, WID_TN_WATER, WID_TN_AIR, WID_TN_LANDSCAPE, WID_TN_BLUEPRINT, WID_TN_BLUEPRINT_UNDO);
+		this->SetWidgetsDisabledState(_local_company == COMPANY_SPECTATOR, WID_TN_PICKER, WID_TN_RAILS, WID_TN_ROADS, WID_TN_TRAMS, WID_TN_WATER, WID_TN_AIR, WID_TN_LANDSCAPE, WID_TN_BLUEPRINT, WID_TN_BLUEPRINT_UNDO);
 		/* disable company list drop downs, if there are no companies */
 		this->SetWidgetsDisabledState(Company::GetNumItems() == 0, WID_TN_STATIONS, WID_TN_FINANCES, WID_TN_TRAINS, WID_TN_ROADVEHS, WID_TN_SHIPS, WID_TN_AIRCRAFT);
 
@@ -2748,7 +2754,9 @@ struct MainToolbarWindow : Window {
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
-		if (_game_mode != GameMode::Menu && !this->IsWidgetDisabled(widget)) _toolbar_button_procs[widget](this);
+		if (_game_mode == GameMode::Menu || this->IsWidgetDisabled(widget)) return;
+		CallBackFunction cbf = _toolbar_button_procs[widget](this);
+		if (cbf != CallBackFunction::None) _last_started_action = cbf;
 	}
 
 	void OnDropdownSelect(WidgetID widget, int index, int click_result) override
@@ -2786,8 +2794,7 @@ struct MainToolbarWindow : Window {
 			{WID_TN_WATER, MTHK_BUILD_DOCKS},
 			{WID_TN_AIR, MTHK_BUILD_AIRPORT},
 			{WID_TN_LANDSCAPE, MTHK_TERRAFORM},
-			{WID_TN_MUSIC_SOUND, MTHK_MUSIC},
-			{WID_TN_HELP, MTHK_LANDINFO},
+			{WID_TN_PICKER, MTHK_PICKER},
 		};
 		if (widget == WID_TN_PAUSE) return _networking ? hotkeys.GetKeys({MTHK_PAUSE}) : hotkeys.GetKeys({MTHK_PAUSE, MTHK_PAUSE_ALONE});
 		auto it = std::ranges::find(belongs_together, widget, &std::pair<WidgetID, int>::first);
@@ -2884,6 +2891,7 @@ struct MainToolbarWindow : Window {
 	void OnPlaceObjectAbort() override
 	{
 		_last_started_action = CallBackFunction::None;
+		ShowPickerButton(false);
 	}
 
 	void OnRealtimeTick(uint delta_ms) override
@@ -2990,6 +2998,7 @@ static constexpr std::tuple<WidgetID, WidgetType, SpriteID> _toolbar_button_spri
 	{WID_TN_AIRCRAFT,     WWT_IMGBTN,     SPR_IMG_AIRPLANESLIST},
 	{WID_TN_ZOOM_IN,      WWT_PUSHIMGBTN, SPR_IMG_ZOOMIN},
 	{WID_TN_ZOOM_OUT,     WWT_PUSHIMGBTN, SPR_IMG_ZOOMOUT},
+	{WID_TN_PICKER,       WWT_IMGBTN,     SPR_CURSOR_QUERY},
 	{WID_TN_RAILS,        WWT_IMGBTN,     SPR_IMG_BUILDRAIL},
 	{WID_TN_ROADS,        WWT_IMGBTN,     SPR_IMG_BUILDROAD},
 	{WID_TN_TRAMS,        WWT_IMGBTN,     SPR_IMG_BUILDTRAMS},
@@ -2998,7 +3007,6 @@ static constexpr std::tuple<WidgetID, WidgetType, SpriteID> _toolbar_button_spri
 	{WID_TN_LANDSCAPE,    WWT_IMGBTN,     SPR_IMG_LANDSCAPING},
 	{WID_TN_BLUEPRINT,    WWT_PUSHIMGBTN, SPR_BLUEPRINT_TOOLBAR},
 	{WID_TN_BLUEPRINT_UNDO, WWT_PUSHIMGBTN, SPR_BLUEPRINT_UNDO},
-	{WID_TN_MUSIC_SOUND,  WWT_IMGBTN,     SPR_IMG_MUSIC},
 	{WID_TN_MESSAGES,     WWT_IMGBTN,     SPR_IMG_MESSAGES},
 	{WID_TN_HELP,         WWT_IMGBTN,     SPR_IMG_QUERY},
 	{WID_TN_SWITCH_BAR,   WWT_IMGBTN,     SPR_IMG_SWITCH_TOOLBAR},
@@ -3035,11 +3043,13 @@ static std::unique_ptr<NWidgetBase> MakeMainToolbar()
 			case WID_TN_VEHICLE_START:
 			case WID_TN_ZOOM_IN:
 			case WID_TN_BUILDING_TOOLS_START:
-			case WID_TN_MUSIC_SOUND:
+			case WID_TN_MESSAGES:
 				hor->Add(std::make_unique<NWidgetSpacer>(0, 0));
 				break;
 		}
-		auto leaf = std::make_unique<NWidgetLeaf>(tp, Colours::Grey, widget, WidgetData{.sprite = sprite}, widget == WID_TN_TICKET_QUERY ? STR_TQ_TITLE : STR_TOOLBAR_TOOLTIP_PAUSE_GAME + widget);
+		const SpriteID picture = widget == WID_TN_PICKER ? GetButtonPicture(ToolbarIcon::Picker, sprite) : sprite;
+		const StringID tooltip = widget == WID_TN_TICKET_QUERY ? STR_TQ_TITLE : widget == WID_TN_PICKER ? STR_TOOLBAR_TOOLTIP_PICKER : STR_TOOLBAR_TOOLTIP_PAUSE_GAME + widget;
+		auto leaf = std::make_unique<NWidgetLeaf>(tp, Colours::Grey, widget, WidgetData{.sprite = picture}, tooltip);
 		leaf->SetToolbarMinimalSize(1);
 		hor->Add(std::move(leaf));
 	}
@@ -3084,7 +3094,7 @@ static MenuClickedProc * const _scen_toolbar_dropdown_procs[] = {
 	nullptr,              // 17
 	nullptr,              // 18
 	nullptr,              // 19
-	MenuClickMusicWindow, // 20
+	nullptr,              // 20
 	MenuClickHelp,        // 21
 	nullptr,              // 22
 };
@@ -3110,7 +3120,7 @@ static ToolbarButtonProc * const _scen_toolbar_button_procs[] = {
 	ToolbarScenPlantTrees,
 	ToolbarScenPlaceSign,
 	ToolbarBtn_NULL,
-	ToolbarMusicClick,
+	ToolbarPickerClick,
 	ToolbarHelpClick,
 	ToolbarSwitchClick,
 };
@@ -3156,7 +3166,9 @@ struct ScenarioEditorToolbarWindow : Window {
 		MainToolbarScaleAdjuster scale_adjust;
 
 		this->invalidation_policy = WindowInvalidationPolicy::NoQueue;
-		this->InitNested(0);
+		this->CreateNestedTree();
+		this->GetWidget<NWidgetCore>(WID_TE_PICKER)->SetSprite(GetButtonPicture(ToolbarIcon::Picker, SPR_CURSOR_QUERY));
+		this->FinishInitNested(0);
 
 		_last_started_action = CallBackFunction::None;
 		this->scale = _gui_scale; // Of the toolbar, not of the rest of the interface.
@@ -3250,7 +3262,7 @@ struct ScenarioEditorToolbarWindow : Window {
 			case WID_TE_TOWN_GENERATE: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::GenerateTown)});
 			case WID_TE_ROADS: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::BuildRoad)});
 			case WID_TE_TRAMS: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::BuildTram)});
-			case WID_TE_MUSIC_SOUND: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::Music)});
+			case WID_TE_PICKER: return hotkeys.GetKeys({to_underlying(MainToolbarEditorHotkeys::Picker)});
 			default: return this->Window::GetWidgetKeys(widget);
 		}
 	}
@@ -3307,6 +3319,7 @@ struct ScenarioEditorToolbarWindow : Window {
 	void OnPlaceObjectAbort() override
 	{
 		_last_started_action = CallBackFunction::None;
+		ShowPickerButton(false);
 	}
 
 	void OnTimeout() override
@@ -3411,6 +3424,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_toolb_scen_inner_wid
 	NWidget(NWID_SPACER),
 	NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_TE_ZOOM_IN), SetSpriteTip(SPR_IMG_ZOOMIN, STR_TOOLBAR_TOOLTIP_ZOOM_THE_VIEW_IN),
 	NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_TE_ZOOM_OUT), SetSpriteTip(SPR_IMG_ZOOMOUT, STR_TOOLBAR_TOOLTIP_ZOOM_THE_VIEW_OUT),
+	NWidget(WWT_IMGBTN, Colours::Grey, WID_TE_PICKER), SetSpriteTip(SPR_CURSOR_QUERY, STR_TOOLBAR_TOOLTIP_PICKER),
 	NWidget(NWID_SPACER),
 	NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_TE_LAND_GENERATE), SetSpriteTip(SPR_IMG_LANDSCAPING, STR_SCENEDIT_TOOLBAR_LANDSCAPE_GENERATION_TOOLTIP),
 	NWidget(WWT_IMGBTN, Colours::Grey, WID_TE_TOWN_GENERATE), SetSpriteTip(SPR_IMG_TOWN, STR_SCENEDIT_TOOLBAR_TOWN_GENERATION_TOOLTIP),
@@ -3421,7 +3435,6 @@ static constexpr std::initializer_list<NWidgetPart> _nested_toolb_scen_inner_wid
 	NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_TE_TREES), SetSpriteTip(SPR_IMG_PLANTTREES, STR_SCENEDIT_TOOLBAR_PLANT_TREES_TOOLTIP),
 	NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_TE_SIGNS), SetSpriteTip(SPR_IMG_SIGN, STR_SCENEDIT_TOOLBAR_PLACE_SIGN_TOOLTIP),
 	NWidget(NWID_SPACER),
-	NWidget(WWT_IMGBTN, Colours::Grey, WID_TE_MUSIC_SOUND), SetSpriteTip(SPR_IMG_MUSIC, STR_TOOLBAR_TOOLTIP_SHOW_SOUND_MUSIC_WINDOW),
 	NWidget(WWT_IMGBTN, Colours::Grey, WID_TE_HELP), SetSpriteTip(SPR_IMG_QUERY, STR_TOOLBAR_TOOLTIP_LAND_BLOCK_INFORMATION),
 	NWidget(WWT_IMGBTN, Colours::Grey, WID_TE_SWITCH_BAR), SetSpriteTip(SPR_IMG_SWITCH_TOOLBAR, STR_TOOLBAR_TOOLTIP_SWITCH_TOOLBAR),
 };

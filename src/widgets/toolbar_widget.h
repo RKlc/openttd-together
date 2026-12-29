@@ -43,7 +43,7 @@ enum ToolbarNormalWidgets : WidgetID {
 	WID_TN_LANDSCAPE,     ///< Landscaping toolbar.
 	WID_TN_BLUEPRINT,     ///< Blueprint toolbar.
 	WID_TN_BLUEPRINT_UNDO, ///< Undo toolbar.
-	WID_TN_MUSIC_SOUND,   ///< Music/sound configuration menu.
+	WID_TN_PICKER,        ///< Picker tool.
 	WID_TN_MESSAGES,      ///< Messages menu.
 	WID_TN_HELP,          ///< Help menu.
 	WID_TN_SWITCH_BAR,    ///< Only available when toolbar has been split to switch between different subsets.
@@ -73,7 +73,7 @@ enum ToolbarEditorWidgets : WidgetID {
 	WID_TE_TREES,         ///< Tree building toolbar.
 	WID_TE_SIGNS,         ///< Sign building.
 	WID_TE_DATE_PANEL,    ///< Container for the date widgets.
-	WID_TE_MUSIC_SOUND,   ///< Music/sound configuration menu.
+	WID_TE_PICKER,        ///< Picker tool.
 	WID_TE_HELP,          ///< Help menu.
 	WID_TE_SWITCH_BAR,    ///< Only available when toolbar has been split to switch between different subsets.
 };
