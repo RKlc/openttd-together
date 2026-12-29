@@ -2569,6 +2569,8 @@ static UndergroundConnections SearchUnderground(TileIndex entrance, TileIndex de
 		return allowed && (rail.label == label || CanSearchUndergroundRailLabel(rail.label, required_types));
 	};
 	const bool forbid_90_deg = _settings_game.pf.forbid_90_deg;
+	const Depot *ordered_depot = Depot::GetIfValid(depot_target);
+	const auto target_doors = train != nullptr && ordered_depot != nullptr ? GetBuriedRailDepotDoors(*train, *ordered_depot) : std::array<const Depot *, 2>{ordered_depot, nullptr};
 	using Position = std::tuple<TileIndex, int, DiagDirection, TraceRestrictPreviousSignal, Trackdir, RailType>;
 	uint32_t entry_penalty = 0;
 	if (from == nullptr) {
@@ -2787,11 +2789,11 @@ static UndergroundConnections SearchUnderground(TileIndex entrance, TileIndex de
 			/* Only a destination may consume this terminal step. Never enqueue
 			 * its successor, including for a station or portal beyond the depot. */
 			if (is_depot) {
-				const bool matches = depot_target != DepotID::Invalid() ? rail.depot == depot_target.base() :
+				const auto *d = Depot::GetIfValid(DepotID{rail.depot});
+				const bool matches = depot_target != DepotID::Invalid() ? d != nullptr && (d == target_doors[0] || d == target_doors[1]) :
 						(seek_workshop && station == StationID::Invalid());
 				if (!matches || cost >= best_facility_cost ||
 						(seek_workshop && depot_target == DepotID::Invalid() && from != nullptr && tile == from->tile && level == from->entry_level)) continue;
-				const auto *d = Depot::GetIfValid(DepotID{rail.depot});
 				if (d != nullptr && train != nullptr && IsInfraUsageAllowed(VehicleType::Train, train->owner, Owner{rail.owner})) save_facility_route();
 				continue;
 			}

@@ -2177,9 +2177,8 @@ static bool WaitAtBuriedSignal(Train *train)
 							(!IsBuriedPortalExit(last) && (depot || base_order || unassigned)) :
 							(!IsBuriedPortal(last) && (depot || base_order)))))) {
 				const auto target = train->current_order.GetDestination().ToStationID();
-				const auto *workshop = depot ? GetOrderedBuriedRailDepot(train->current_order) : nullptr;
-				const bool at_workshop = workshop != nullptr && last.tile == workshop->xy &&
-						last.entry_level == workshop->buried_level && last.exit_level == workshop->buried_level;
+				const auto *workshop = depot && last.entry_level == last.exit_level ? FindBuriedRailDepot(last.tile, last.entry_level) : nullptr;
+				const bool at_workshop = workshop != nullptr && IsBuriedRailDepotOrdered(*train, train->current_order, *workshop);
 				if (!at_workshop && (couple || depot || (suffix_retry && unassigned) || !GetBuriedPlatformPosition(last, target.base()).has_value() || train->last_station_visited == target)) {
 					ReplanBuriedSuffix(train);
 				}
@@ -6572,6 +6571,58 @@ bool IsTrainFullyInDepot(const Train *v)
 }
 
 /**
+ * Find the end of a row of train depots that stand back to back and that trains drive through, if the setting allows it.
+ * @param train The train that wants to drive through.
+ * @param depot The depot to begin at.
+ * @param dir The direction to go in, along the track of the depot.
+ * @return The last depot in this direction if its door leads out of the row, or INVALID_TILE. A depot that stands alone is the end on the side of its door.
+ */
+static TileIndex GetEndOfTrainDepotRow(const Train &train, TileIndex depot, DiagDirection dir)
+{
+	TileIndex end = depot;
+	if (_settings_game.vehicle.drive_through_train_depot && !_settings_game.vehicle.train_no_depot_temporary_stop) {
+		const int z = GetTileMaxZ(depot);
+		while (true) {
+			const TileIndex tile = AddTileIndexDiffCWrap(end, TileIndexDiffCByDiagDir(dir));
+			if (tile == INVALID_TILE || !IsRailDepotTile(tile) || !IsInfraTileUsageAllowed(VehicleType::Train, train.owner, tile)) break;
+			if (DiagDirToAxis(GetRailDepotDirection(tile)) != DiagDirToAxis(dir) || !train.compatible_railtypes.Test(GetRailType(tile)) || GetTileMaxZ(tile) != z) break;
+			end = tile;
+		}
+	}
+	return GetRailDepotDirection(end) == dir ? end : INVALID_TILE;
+}
+
+/**
+ * Get the depots through whose doors a train can come into this one. Depots that stand back to back, and that trains drive through, are one hall with a door at each end.
+ * @param train The train.
+ * @param depot The depot.
+ * @return The depot itself and INVALID_TILE, or both ends of the hall. They are the same, in the same order, for each depot of a hall.
+ */
+std::array<TileIndex, 2> GetTrainDepotDoors(const Train &train, TileIndex depot)
+{
+	const DiagDirection dir = AxisToDiagDir(DiagDirToAxis(GetRailDepotDirection(depot)));
+	const std::array<TileIndex, 2> ends{GetEndOfTrainDepotRow(train, depot, dir), GetEndOfTrainDepotRow(train, depot, ReverseDiagDir(dir))};
+	if (ends[0] == INVALID_TILE || ends[1] == INVALID_TILE) return {depot, INVALID_TILE};
+	return ends;
+}
+
+/**
+ * Is an order to go to a depot fulfilled here? In a hall of several depots it does not matter which of them the order names:
+ * the player sees one building, and only one of its doors may be on the way of the train.
+ * @param train The train.
+ * @param order The order.
+ * @param tile A train depot on the surface.
+ * @return Whether the train has arrived when it is here.
+ */
+bool IsTrainDepotOrdered(const Train &train, const Order &order, TileIndex tile)
+{
+	if (!order.IsType(OT_GOTO_DEPOT)) return false;
+	if (GetDepotIndex(tile) == order.GetDestination().ToDepotID()) return true;
+	const Depot *ordered = order.IsExternalTripOrder() ? nullptr : Depot::GetIfValid(order.GetDestination().ToDepotID());
+	return ordered != nullptr && !ordered->IsBuried() && IsRailDepotTile(ordered->xy) && GetTrainDepotDoors(train, tile) == GetTrainDepotDoors(train, ordered->xy);
+}
+
+/**
  * Will the train stay in the depot the next tick?
  * @param v %Train to check.
  * @return True if it stays in the depot, false otherwise.
@@ -6628,7 +6679,7 @@ static bool CheckTrainStayInDepot(Train *v)
 	}
 
 	/* We are leaving a depot, but have to go to the exact same one; re-enter. */
-	if (v->current_order.IsType(OT_GOTO_DEPOT) && v->tile == v->dest_tile) {
+	if (IsTrainDepotOrdered(*v, v->current_order, v->tile)) {
 		if (exit_blocked) return true;
 		/* Service when depot has no reservation. */
 		if (!HasDepotReservation(v->tile)) VehicleEnterDepot(v);
@@ -6637,29 +6688,11 @@ static bool CheckTrainStayInDepot(Train *v)
 
 	if (_settings_game.vehicle.drive_through_train_depot && !_settings_game.vehicle.train_no_depot_temporary_stop) {
 		const TileIndex depot_tile = v->tile;
-		const DiagDirection depot_dir = GetRailDepotDirection(depot_tile);
-		const DiagDirection behind_depot_dir = ReverseDiagDir(depot_dir);
-		const int depot_z = GetTileMaxZ(depot_tile);
-		const TileIndexDiffC tile_diff = TileIndexDiffCByDiagDir(behind_depot_dir);
+		const DiagDirection behind_depot_dir = ReverseDiagDir(GetRailDepotDirection(depot_tile));
+		const TileIndex behind_depot_tile = GetEndOfTrainDepotRow(*v, depot_tile, behind_depot_dir);
 
-		TileIndex behind_depot_tile = depot_tile;
-		uint skipped = 0;
-
-		while (true) {
-			TileIndex tile = AddTileIndexDiffCWrap(behind_depot_tile, tile_diff);
-			if (tile == INVALID_TILE) break;
-			if (!IsRailDepotTile(tile)) break;
-			if (!IsInfraTileUsageAllowed(VehicleType::Train, v->owner, tile)) break;
-			DiagDirection dir = GetRailDepotDirection(tile);
-			if (dir != depot_dir && dir != behind_depot_dir) break;
-			if (!v->compatible_railtypes.Test(GetRailType(tile))) break;
-			if (GetTileMaxZ(tile) != depot_z) break;
-			behind_depot_tile = tile;
-			skipped++;
-		}
-
-		if (skipped > 0 && GetRailDepotDirection(behind_depot_tile) == behind_depot_dir &&
-				YapfTrainCheckDepotReverse(v, depot_tile, behind_depot_tile)) {
+		if (behind_depot_tile != INVALID_TILE && YapfTrainCheckDepotReverse(v, depot_tile, behind_depot_tile)) {
+			const uint skipped = DistanceManhattan(depot_tile, behind_depot_tile);
 			Direction direction = DiagDirToDir(behind_depot_dir);
 			int x = TileX(behind_depot_tile) * TILE_SIZE | _vehicle_initial_x_fract[behind_depot_dir];
 			int y = TileY(behind_depot_tile) * TILE_SIZE | _vehicle_initial_y_fract[behind_depot_dir];
@@ -14454,9 +14487,9 @@ static bool IsScheduledBuriedDepotStop(const Train &train, TileIndex tile, int16
 {
 	if (train.Primary() != &train || train.vehstatus.Test(VehState::Crashed) || train.IsInExternalTrip()) return false;
 	if (train.current_order.IsType(OT_GOTO_DEPOT)) {
-		const auto *depot = GetOrderedBuriedRailDepot(train.current_order);
+		const auto *depot = FindBuriedRailDepot(tile, level);
 		return depot != nullptr && IsInfraUsageAllowed(VehicleType::Train, train.owner, GetDepotOwner(*depot)) &&
-				depot->xy == tile && depot->buried_level == level;
+				IsBuriedRailDepotOrdered(train, train.current_order, *depot);
 	}
 	if (train.current_order.IsType(OT_NOTHING) && train.GetNumOrders() == 0) {
 		const auto it = _underground_reservations.Claims().find(train.index);
@@ -16640,8 +16673,8 @@ static bool ArriveAtStoppedLayeredWaypoint(Train *consist)
 	return true;
 }
 
-/** Find the far end of a connected, collinear chain of buried workshops behind this one. */
-static const Depot *GetBehindBuriedRailDepot(const Train &train, const Depot &depot)
+/** Find the end of a connected, collinear chain of buried workshops in one direction, see GetEndOfTrainDepotRow. */
+static const Depot *GetEndOfBuriedRailDepotRow(const Train &train, const Depot &depot, DiagDirection dir)
 {
 	const auto rail_it = _buried_tracks.find({depot.buried_level, depot.xy});
 	if (rail_it == _buried_tracks.end() || !rail_it->second.IsDepot()) return nullptr;
@@ -16650,12 +16683,9 @@ static const Depot *GetBehindBuriedRailDepot(const Train &train, const Depot &de
 			rail.signals != 0 || rail.facility != UINT16_MAX ||
 			rail.bits != TrackToTrackBits(DiagDirToDiagTrack(rail.depot_facing))) return nullptr;
 	const RailTypes compatible = train.GetIndirectCompatibleRailTypes();
-	const DiagDirection depot_dir = rail.depot_facing;
-	const DiagDirection behind_dir = ReverseDiagDir(depot_dir);
-	TileIndex behind_tile = depot.xy;
-	uint skipped = 0;
-	while (true) {
-		const TileIndex tile = AddTileIndexDiffCWrap(behind_tile, TileIndexDiffCByDiagDir(behind_dir));
+	TileIndex end = depot.xy;
+	while (_settings_game.vehicle.drive_through_train_depot && !_settings_game.vehicle.train_no_depot_temporary_stop) {
+		const TileIndex tile = AddTileIndexDiffCWrap(end, TileIndexDiffCByDiagDir(dir));
 		if (tile == INVALID_TILE || tile == depot.xy) break;
 		const auto *next = FindBuriedRailDepot(tile, depot.buried_level);
 		if (next == nullptr) break;
@@ -16663,18 +16693,37 @@ static const Depot *GetBehindBuriedRailDepot(const Train &train, const Depot &de
 		if (next_rail.depot_facing >= DiagDirection::End || next_rail.portal_mouth || next_rail.uphill != DiagDirection::Invalid ||
 				next_rail.signals != 0 || next_rail.facility != UINT16_MAX ||
 				next_rail.bits != TrackToTrackBits(DiagDirToDiagTrack(next_rail.depot_facing))) break;
-		if (next_rail.depot_facing != depot_dir && next_rail.depot_facing != behind_dir) break;
+		if (DiagDirToAxis(next_rail.depot_facing) != DiagDirToAxis(dir)) break;
 		const RailType type = GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(next_rail.label));
 		if (type == INVALID_RAILTYPE || !compatible.Test(type) ||
 				!IsInfraUsageAllowed(VehicleType::Train, train.owner, Owner{next_rail.owner})) break;
-		behind_tile = tile;
-		++skipped;
+		end = tile;
 	}
-	if (skipped == 0) return nullptr;
-	const auto &behind_rail = _buried_tracks.at({depot.buried_level, behind_tile});
-	if (behind_rail.depot_facing != behind_dir) return nullptr;
-	const auto *behind = FindBuriedRailDepot(behind_tile, depot.buried_level);
-	return behind != nullptr && behind != &depot ? behind : nullptr;
+	return _buried_tracks.at({depot.buried_level, end}).depot_facing == dir ? FindBuriedRailDepot(end, depot.buried_level) : nullptr;
+}
+
+/** Find the far end of a connected, collinear chain of buried workshops behind this one. */
+static const Depot *GetBehindBuriedRailDepot(const Train &train, const Depot &depot)
+{
+	const auto rail = _buried_tracks.find({depot.buried_level, depot.xy});
+	if (rail == _buried_tracks.end() || !rail->second.IsDepot() || rail->second.depot_facing >= DiagDirection::End) return nullptr;
+	return GetEndOfBuriedRailDepotRow(train, depot, ReverseDiagDir(rail->second.depot_facing));
+}
+
+std::array<const Depot *, 2> GetBuriedRailDepotDoors(const Train &train, const Depot &depot)
+{
+	const auto rail = _buried_tracks.find({depot.buried_level, depot.xy});
+	if (rail == _buried_tracks.end() || !rail->second.IsDepot() || rail->second.depot_facing >= DiagDirection::End) return {&depot, nullptr};
+	const DiagDirection dir = AxisToDiagDir(DiagDirToAxis(rail->second.depot_facing));
+	const std::array<const Depot *, 2> ends{GetEndOfBuriedRailDepotRow(train, depot, dir), GetEndOfBuriedRailDepotRow(train, depot, ReverseDiagDir(dir))};
+	if (ends[0] == nullptr || ends[1] == nullptr) return {&depot, nullptr};
+	return ends;
+}
+
+bool IsBuriedRailDepotOrdered(const Train &train, const Order &order, const Depot &depot)
+{
+	const Depot *ordered = GetOrderedBuriedRailDepot(order);
+	return ordered != nullptr && (ordered == &depot || GetBuriedRailDepotDoors(train, depot) == GetBuriedRailDepotDoors(train, *ordered));
 }
 
 /** Move a fully sheltered consist to the far end of its through-depot chain. */
@@ -16711,21 +16760,12 @@ static void MoveShelteredTrainToBuriedDepot(Train &train, const Depot &from, con
 
 const Depot *ChooseThroughBuriedRailDepot(Train &train, const Depot &depot)
 {
-	if (!_settings_game.vehicle.drive_through_train_depot || _settings_game.vehicle.train_no_depot_temporary_stop ||
-			!depot.IsBuried()) return &depot;
+	if (!depot.IsBuried()) return &depot;
 	for (const Train *part = train.First(); part != nullptr; part = part->Next()) {
 		if (GetShelteredBuriedRailDepot(*part) != &depot) return &depot;
 	}
 	const Depot *behind = GetBehindBuriedRailDepot(train, depot);
 	if (behind == nullptr) return &depot;
-
-	/* An order to the connected rear workshop is already satisfied by the
-	 * through passage: relocate there and process the arrival instead of
-	 * planning a departure route from a workshop back into itself. */
-	if (GetOrderedBuriedRailDepot(train.current_order) == behind) {
-		MoveShelteredTrainToBuriedDepot(train, depot, *behind);
-		return behind;
-	}
 
 	uint64_t here_cost = UINT64_MAX;
 	uint64_t behind_cost = UINT64_MAX;
@@ -16824,18 +16864,17 @@ static bool StayInBuriedWorkshop(Train &train, bool mode)
 	const bool unordered = train.current_order.IsType(OT_NOTHING) && train.GetNumOrders() == 0;
 	if ((!unordered && !has_route()) || IsHoldingForCouple(&train)) return true;
 	if (train.force_proceed == TFP_NONE && !IsDepotDepartureCheckDue(train)) return true;
+	/* Whoever has to go to the hall in which he is has arrived, mirroring the surface re-enter path for the depot tile. */
+	if (IsBuriedRailDepotOrdered(train, train.current_order, *depot)) {
+		VehicleEnterDepot(&train);
+		return true;
+	}
 	const Depot *through = ChooseThroughBuriedRailDepot(train, *depot);
 	if (through != depot) {
 		depot = through;
 		tile = depot->xy;
 		level = depot->buried_level;
 		front = train.GetMovingFront(); // It leaves through the other door, so its other end can go first now.
-	}
-	/* Reaching the ordered buried workshop through a connected pair completes
-	 * arrival here, mirroring the surface re-enter path for the depot tile. */
-	if (GetOrderedBuriedRailDepot(train.current_order) == depot) {
-		VehicleEnterDepot(&train);
-		return true;
 	}
 	if (!_underground_reservations.TryReserveDepotDeparture(train, tile, level)) return true;
 	VehicleServiceInDepot(&train);

@@ -3260,8 +3260,12 @@ void VehicleEnterDepot(Vehicle *v)
 			const auto *entered_buried = rv->state == RVSB_IN_DEPOT && rv->buried_level != INT16_MIN ? GetShelteredBuriedRoadDepot(*rv) : nullptr;
 			const auto *ordered_buried = GetOrderedBuriedRoadDepot(v->current_order);
 			wrong_depot = v->dest_tile != v->tile || (entered_buried != nullptr ? ordered_buried != entered_buried : ordered_buried != nullptr);
+		} else if (v->type == VehicleType::Train) {
+			const Train *train = Train::From(v);
+			const Depot *entered_buried = buried ? GetShelteredBuriedRailDepot(*train) : nullptr;
+			wrong_depot = buried ? entered_buried == nullptr || !IsBuriedRailDepotOrdered(*train, v->current_order, *entered_buried) : !IsTrainDepotOrdered(*train, v->current_order, v->tile);
 		} else {
-			wrong_depot = v->dest_tile != v->tile || (v->type == VehicleType::Train && buried != (GetOrderedBuriedRailDepot(v->current_order) != nullptr));
+			wrong_depot = v->dest_tile != v->tile;
 		}
 
 		/* Test whether we are heading for this depot. If not, do nothing.

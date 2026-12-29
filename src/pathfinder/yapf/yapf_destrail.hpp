@@ -138,6 +138,7 @@ public:
 
 protected:
 	TileIndex dest_tile;
+	TileIndex dest_other_door = INVALID_TILE; ///< The depot at the other end, if the destination is a hall of several depots that trains drive through.
 	TrackdirBits dest_trackdirs;
 	StationID dest_station_id;
 	DepotID dest_depot_id = DepotID::Invalid();
@@ -158,6 +159,7 @@ public:
 	void SetDestinationTile(const Train *v, TileIndex tile, Trackdir td)
 	{
 		this->dest_tile = IsValidTile(tile) ? tile : INVALID_TILE;
+		this->dest_other_door = INVALID_TILE;
 		this->dest_station_id = StationID::Invalid();
 		this->dest_depot_id = DepotID::Invalid();
 		this->dest_trackdirs = this->dest_tile == INVALID_TILE ? TRACKDIR_BIT_NONE :
@@ -294,8 +296,14 @@ public:
 				}
 				const bool any_depot = (v->current_order.GetDepotActionType() & ODATFB_NEAREST_DEPOT) != 0;
 				const TileIndex tile = v->dest_tile;
-				this->SetDestinationTile(v, IsValidTile(tile) && IsRailDepotTile(tile) &&
-						GetDepotIndex(tile) == v->current_order.GetDestination().ToDepotID() ? tile : INVALID_TILE, INVALID_TRACKDIR);
+				const bool known = IsValidTile(tile) && IsRailDepotTile(tile) && GetDepotIndex(tile) == v->current_order.GetDestination().ToDepotID();
+				if (known && !v->current_order.IsExternalTripOrder()) {
+					const auto doors = GetTrainDepotDoors(*v, tile);
+					this->SetDestinationTile(v, doors[0], INVALID_TRACKDIR);
+					this->dest_other_door = doors[1];
+				} else {
+					this->SetDestinationTile(v, known ? tile : INVALID_TILE, INVALID_TRACKDIR);
+				}
 				this->any_depot = any_depot;
 				break;
 			}
@@ -362,7 +370,7 @@ public:
 			return IsRailDepotTile(tile);
 		}
 
-		return (tile == this->dest_tile) && HasTrackdir(this->dest_trackdirs, td);
+		return (tile == this->dest_tile && HasTrackdir(this->dest_trackdirs, td)) || tile == this->dest_other_door;
 	}
 
 	/** @copydoc CYapfBaseT::PfCalcEstimateFunc */
@@ -394,7 +402,9 @@ public:
 			n.estimate = n.cost;
 			return true;
 		}
-		n.estimate = n.cost + OctileDistanceCost(n.GetLastTile(), n.GetLastTrackdir(), this->dest_tile);
+		int distance = OctileDistanceCost(n.GetLastTile(), n.GetLastTrackdir(), this->dest_tile);
+		if (this->dest_other_door != INVALID_TILE) distance = std::min(distance, OctileDistanceCost(n.GetLastTile(), n.GetLastTrackdir(), this->dest_other_door));
+		n.estimate = n.cost + distance;
 		assert(n.estimate >= n.parent->estimate);
 		return true;
 	}
@@ -402,16 +412,20 @@ public:
 	inline int TeleportCost(TileIndex cur_tile, TileIndex prev_tile)
 	{
 		if (this->any_depot || this->dest_tile == INVALID_TILE) return 0;
-		auto calculate_distance_cost = [&](TileIndex t, int d_adjust) -> int {
+		auto calculate_distance_cost_to = [](TileIndex dest, TileIndex t, int d_adjust) -> int {
 			int x1 = 2 * TileX(t);
 			int y1 = 2 * TileY(t);
-			int x2 = 2 * TileX(this->dest_tile);
-			int y2 = 2 * TileY(this->dest_tile);
+			int x2 = 2 * TileX(dest);
+			int y2 = 2 * TileY(dest);
 			int dx = abs(x1 - x2) + d_adjust;
 			int dy = abs(y1 - y2);
 			int dmin = std::min(dx, dy) + d_adjust; // up to 2x track exit dir tile offsets in opposite directions
 			int dxy = abs(dx - dy) + d_adjust; // "
 			return dmin * YAPF_TILE_CORNER_LENGTH + (dxy - 1) * (YAPF_TILE_LENGTH / 2);
+		};
+		auto calculate_distance_cost = [&](TileIndex t, int d_adjust) -> int {
+			const int cost = calculate_distance_cost_to(this->dest_tile, t, d_adjust);
+			return this->dest_other_door == INVALID_TILE ? cost : std::min(cost, calculate_distance_cost_to(this->dest_other_door, t, d_adjust));
 		};
 		return std::max<int>(0, calculate_distance_cost(prev_tile, 8) - calculate_distance_cost(cur_tile, 0));
 	}

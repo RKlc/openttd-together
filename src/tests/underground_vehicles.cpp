@@ -188,6 +188,18 @@ protected:
 		return FindBuriedRailDepot(tile, LEVEL);
 	}
 
+	/** A train depot and its door, on the surface or below it. */
+	const Depot *TrainDepot(TileIndex tile, DiagDirection door, bool below)
+	{
+		if (below) {
+			REQUIRE(CmdBuildBuriedRailDepot(DoCommandFlag::Execute, tile, LEVEL, RAILTYPE_RAIL, door, DepotDesign::Track).Succeeded());
+			return FindBuriedRailDepot(tile, LEVEL);
+		}
+		const Depot *depot = Depot::Create(tile);
+		MakeRailDepot(tile, company->index, depot->index, door, RAILTYPE_RAIL);
+		return depot;
+	}
+
 	const Depot *RoadDepotBelow(TileIndex tile)
 	{
 		REQUIRE(Command<Commands::BuildBuriedRoadDepot>::Do(DoCommandFlag::Execute, tile, LEVEL, ROADTYPE_ROAD, DiagDirection::SW).Succeeded());
@@ -416,6 +428,141 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - a train in a depot is
 	CHECK_FALSE(v[0]->flags.Test(VehicleRailFlag::Reversed));
 	CHECK(v[0]->Next() == v[1]);
 	CHECK(v[1]->Next() == v[2]);
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "Train depots back to back are one hall with a door at each end", "[vehicles-below][depot-hall]")
+{
+	AutoRestoreBackup<RailTypes> kinds{const_cast<RailTypeInfo *>(GetRailTypeInfo(RAILTYPE_RAIL))->indirect_compatible_railtypes, RailTypes{RAILTYPE_RAIL}};
+	AutoRestoreBackup through(_settings_game.vehicle.drive_through_train_depot, true);
+	AutoRestoreBackup always_stops(_settings_game.vehicle.train_no_depot_temporary_stop, false);
+	const bool below = GENERATE(false, true);
+	CAPTURE(below);
+	/* Which way the door of each depot of the row leads, < to lower X and > to higher X. */
+	const std::string_view row = GENERATE("<", ">", "<>", "><", "<<", ">>", "<<>", "<>>", "<<<", "><>", "<><>");
+	CAPTURE(row);
+	std::vector<const Depot *> depots;
+	for (uint i = 0; i < row.size(); i++) depots.push_back(TrainDepot(TileXY(20 + i, 20), row[i] == '<' ? DiagDirection::NE : DiagDirection::SW, below));
+	Train *v = MakeTrain("Ew", TileXY(10, 20), 0, true)[0];
+	for (Train *u = v; u != nullptr; u = u->Next()) u->compatible_railtypes = u->railtypes = RAILTYPE_RAIL;
+
+	const auto is_there = [&](size_t ordered, size_t reached) {
+		const Order order = ToDepot(depots[ordered]);
+		return below ? IsBuriedRailDepotOrdered(*v, order, *depots[reached]) : IsTrainDepotOrdered(*v, order, depots[reached]->xy);
+	};
+	const auto check = [&](bool hall) {
+		for (size_t i = 0; i < row.size(); i++) for (size_t j = 0; j < row.size(); j++) {
+			CAPTURE(i, j);
+			CHECK(is_there(i, j) == (hall || i == j));
+		}
+	};
+	const bool hall = row.size() > 1 && row.front() == '<' && row.back() == '>';
+	check(hall);
+	if (!hall) return;
+
+	/* The doors are named in the same order, whichever depot is asked. */
+	for (const Depot *depot : depots) {
+		if (below) {
+			CHECK(GetBuriedRailDepotDoors(*v, *depot) == std::array<const Depot *, 2>{depots.back(), depots.front()});
+		} else {
+			CHECK(GetTrainDepotDoors(*v, depot->xy) == std::array<TileIndex, 2>{depots.back()->xy, depots.front()->xy});
+		}
+	}
+
+	SECTION("Not if trains do not drive through") {
+		_settings_game.vehicle.drive_through_train_depot = false;
+		check(false);
+	}
+	SECTION("Not if every train stays in a depot until the player starts it") {
+		_settings_game.vehicle.train_no_depot_temporary_stop = true;
+		check(false);
+	}
+	SECTION("Not with a kind of track in it that the train cannot use") {
+		if (below) {
+			_buried_tracks.at({LEVEL, depots.back()->xy}).label = FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_MONO)->label);
+		} else {
+			SetRailType(depots.back()->xy, RAILTYPE_MONO);
+		}
+		CHECK_FALSE(is_there(0, row.size() - 1));
+	}
+	SECTION("Not when a part of it belongs to somebody else") {
+		Company *other = Company::Create();
+		if (below) {
+			_buried_tracks.at({LEVEL, depots.back()->xy}).owner = other->index.base();
+		} else {
+			SetTileOwner(depots.back()->xy, other->index);
+		}
+		CHECK_FALSE(is_there(0, row.size() - 1));
+	}
+	SECTION("A journey beyond the edge of the map begins at one place only") {
+		Order order = ToDepot(depots.front());
+		order.SetDepotExtraFlags(OrderDepotExtraFlag::ExternalTrip);
+		CHECK_FALSE((below ? IsBuriedRailDepotOrdered(*v, order, *depots.back()) : IsTrainDepotOrdered(*v, order, depots.back()->xy)));
+	}
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "A train comes to a hall of depots by the door on its way, whichever of them its order names", "[vehicles-below][depot-hall]")
+{
+	AutoRestoreBackup through(_settings_game.vehicle.drive_through_train_depot, true);
+	AutoRestoreBackup always_stops(_settings_game.vehicle.train_no_depot_temporary_stop, false);
+	AutoRestoreBackup reserve(_settings_game.pf.reserve_paths, true);
+	AutoRestoreBackup<uint8_t> tries_again(_settings_game.pf.path_backoff_interval, 20);
+	AutoRestoreBackup<uint8_t> waits(_settings_game.pf.wait_for_pbs_path, 30);
+	AutoRestoreBackup braking(_settings_game.vehicle.train_braking_model, GENERATE(uint8_t{TBM_ORIGINAL}, uint8_t{TBM_REALISTIC}));
+	AutoRestoreBackup<uint8_t> braking_force(_settings_game.vehicle.train_acc_braking_percent, 100);
+	AutoRestoreBackup acceleration(_settings_game.vehicle.train_acceleration_model, AccelerationModel::Realistic);
+	AutoRestoreBackup breakdowns(_settings_game.difficulty.vehicle_breakdowns, VehicleBreakdowns::None);
+	AutoRestoreBackup<RailTypes> kinds{const_cast<RailTypeInfo *>(GetRailTypeInfo(RAILTYPE_RAIL))->indirect_compatible_railtypes, RailTypes{RAILTYPE_RAIL}};
+	const bool below = GENERATE(false, true);
+	const bool from_left = GENERATE(true, false);
+	const uint length = GENERATE(2u, 3u);
+	const uint ordered = GENERATE(0u, 1u, 2u);
+	if (ordered >= length) return;
+	CAPTURE(below, from_left, length, ordered);
+	locomotive->VehInfo<RailVehicleInfo>().max_speed = 160;
+	locomotive->VehInfo<RailVehicleInfo>().weight = 50;
+	locomotive->VehInfo<RailVehicleInfo>().tractive_effort = 76;
+
+	/* A depot at each end of the line, and the hall in the middle. */
+	const Depot *left = TrainDepot(TileXY(10, 20), DiagDirection::SW, below), *right = TrainDepot(TileXY(29 + length, 20), DiagDirection::NE, below);
+	const auto track = [&](uint from, uint to) {
+		if (below) {
+			REQUIRE(Command<Commands::BuriedTrack>::Do(DoCommandFlag::Execute, TileXY(from, 20), TileXY(to, 20), RAILTYPE_RAIL, TRACK_X, LEVEL, false).Succeeded());
+		} else {
+			for (uint x = from; x <= to; x++) MakeRailNormal(TileXY(x, 20), company->index, TRACK_BIT_X, RAILTYPE_RAIL);
+		}
+	};
+	track(11, 18);
+	track(19 + length, 28 + length);
+	std::vector<const Depot *> hall;
+	for (uint i = 0; i < length; i++) hall.push_back(TrainDepot(TileXY(19 + i, 20), i + 1 < length ? DiagDirection::NE : DiagDirection::SW, below));
+
+	const Depot *start = from_left ? left : right, *goal = from_left ? right : left;
+	Train *v = MakeTrain("Ew", start->xy, below ? LEVEL : 0, true)[0];
+	GroupStatistics::UpdateAfterLoad();
+	v->ConsistChanged(CCF_ARRANGE);
+	REQUIRE(v->gcache.cached_power != 0);
+	const bool stops = GENERATE(true, false);
+	CAPTURE(stops);
+	Order visit = ToDepot(hall[ordered]), last = ToDepot(goal);
+	if (stops) visit.SetDepotActionType(ODATFB_HALT);
+	last.SetDepotActionType(ODATFB_HALT);
+	GiveOrders(v, {visit, last});
+	v->vehstatus.Reset(VehState::Stopped);
+	InvalidateVehicleTickCaches();
+
+	bool lost = false;
+	uint steps = 0;
+	AutoRestoreBackup nobody(_current_company, OWNER_NONE);
+	for (; steps < 20000 && !v->vehstatus.Test(VehState::Stopped); steps++) {
+		CallVehicleTicks();
+		lost |= v->vehicle_flags.Test(VehicleFlag::PathfinderLost);
+	}
+	CAPTURE(steps, TileX(v->tile), v->cur_real_order_index);
+	CHECK_FALSE(lost);
+	CHECK(v->vehstatus.Test(VehState::Stopped));
+	/* It is there as soon as it is inside, and goes on through the other door. */
+	CHECK(v->tile == (stops ? hall[from_left ? 0 : length - 1]->xy : goal->xy));
+	CHECK(v->cur_real_order_index == (stops ? 1 : 0));
 }
 
 TEST_CASE_METHOD(VehiclesBelowFixture, "A train that is led from behind gives its booked way back when it goes", "[vehicles-below]")

@@ -77,6 +77,23 @@ bool BuriedRailRouteVisitsDepot(TileIndex entrance, TileIndex exit, DepotID depo
  * given it reports the estimated full travel cost for choosing an exit side. */
 std::vector<UndergroundRouteStep> PlanBuriedRailDepotDeparture(const Train &train, TileIndex tile, int16_t level, uint64_t *cost = nullptr);
 
+/**
+ * Get the workshops through whose doors a train can come into this one, see GetTrainDepotDoors.
+ * @param train The train.
+ * @param depot The workshop, below the ground.
+ * @return The workshop itself and nothing, or both ends of the hall that it is a part of. They are the same, in the same order, for each workshop of a hall.
+ */
+std::array<const Depot *, 2> GetBuriedRailDepotDoors(const Train &train, const Depot &depot);
+
+/**
+ * Is an order to go to a depot fulfilled here? In a hall of several workshops it does not matter which of them the order names.
+ * @param train The train.
+ * @param order The order.
+ * @param depot A workshop below the ground.
+ * @return Whether the train has arrived when it is here.
+ */
+bool IsBuriedRailDepotOrdered(const Train &train, const Order &order, const Depot &depot);
+
 /** Relocate a sheltered consist to the connected workshop behind it when a
  * drive-through depot chain makes that exit preferable. Returns the selected workshop. */
 const Depot *ChooseThroughBuriedRailDepot(Train &train, const Depot &depot);

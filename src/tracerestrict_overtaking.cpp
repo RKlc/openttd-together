@@ -691,18 +691,18 @@ bool ServingPlatform(const Area &area, const Train *v)
 	return false;
 }
 
-bool IsPredictionOrderTarget(const Order &order, TileIndex tile)
+bool IsPredictionOrderTarget(const Train *v, const Order &order, TileIndex tile)
 {
 	if (order.IsType(OT_GOTO_STATION)) return IsRailStationTile(tile) && GetStationIndex(tile) == order.GetDestination();
 	if (order.IsType(OT_GOTO_WAYPOINT)) return IsRailWaypointTile(tile) && GetStationIndex(tile) == order.GetDestination();
 	return order.IsType(OT_GOTO_DEPOT) && !(order.GetDepotActionType() & ODATFB_NEAREST_DEPOT) &&
-			IsRailDepotTile(tile) && GetDepotIndex(tile) == order.GetDestination();
+			IsRailDepotTile(tile) && IsTrainDepotOrdered(*v, order, tile);
 }
 
 /** Admission still cannot skip the active mandatory stop. */
 bool IsSplitPredictionTarget(const Train *v, TileIndex tile)
 {
-	return IsPredictionOrderTarget(v->current_order, tile);
+	return IsPredictionOrderTarget(v, v->current_order, tile);
 }
 
 struct PredictionOrders {
@@ -780,7 +780,7 @@ Trackdir PredictSplitTargetBranch(const Train *v, TileIndex tile, TrackdirBits c
 		memo.emplace(key, Reach::Visiting);
 		const auto finish = [&](Reach result) { memo[key] = result; return result; };
 		if (HasOnewaySignalBlockingTrackdir(here, td)) return finish(Reach::No);
-		if (IsPredictionOrderTarget(target, here)) return finish(Reach::Yes);
+		if (IsPredictionOrderTarget(v, target, here)) return finish(Reach::Yes);
 		/* A non-target depot is not automatically a dead end: YAPF can reverse
 		 * there. Exclude only a unique return blocked by a one-way signal.
 		 * Open returns, forks, other targets/depots and exhaustion remain
@@ -792,7 +792,7 @@ Trackdir PredictSplitTargetBranch(const Train *v, TileIndex tile, TrackdirBits c
 			while (remaining > 0 && back_seen.emplace(back_tile, back_td).second) {
 				remaining--; probe_budget_remaining--; split_probe_remaining--;
 				if (HasOnewaySignalBlockingTrackdir(back_tile, back_td)) return finish(Reach::No);
-				if (back_tile != here && (IsPredictionOrderTarget(target, back_tile) || IsRailDepotTile(back_tile))) break;
+				if (back_tile != here && (IsPredictionOrderTarget(v, target, back_tile) || IsRailDepotTile(back_tile))) break;
 				AutoYieldTrack reverse(v);
 				if (!reverse.Follow(back_tile, back_td) || reverse.tiles_skipped != 0 || reverse.is_tunnel || reverse.is_bridge ||
 						reverse.new_td_bits == TRACKDIR_BIT_NONE || KillFirstBit(reverse.new_td_bits) != TRACKDIR_BIT_NONE || reverse.new_tile == back_tile) break;
@@ -808,11 +808,11 @@ Trackdir PredictSplitTargetBranch(const Train *v, TileIndex tile, TrackdirBits c
 			for (int skipped = follow.tiles_skipped; skipped > 0; skipped--) {
 				if (remaining == 0) return finish(Reach::Unknown);
 				remaining--; probe_budget_remaining--; split_probe_remaining--;
-				if (IsPredictionOrderTarget(target, follow.new_tile - step * skipped)) return finish(Reach::Yes);
+				if (IsPredictionOrderTarget(v, target, follow.new_tile - step * skipped)) return finish(Reach::Yes);
 			}
 		}
 		if (follow.is_tunnel || follow.is_bridge || (follow.tiles_skipped != 0 && !follow.is_station)) {
-			return finish(IsPredictionOrderTarget(target, follow.new_tile) ? Reach::Yes : Reach::Unknown);
+			return finish(IsPredictionOrderTarget(v, target, follow.new_tile) ? Reach::Yes : Reach::Unknown);
 		}
 		bool unknown = false;
 		for (TrackdirBits bits = follow.new_td_bits; bits != TRACKDIR_BIT_NONE; bits = KillFirstBit(bits)) {
@@ -963,7 +963,7 @@ const SplitRouteProof *GetSplitRouteProof(const Area &area, const Train *v, Tile
 	bool onward_proved = false;
 	const Order *target = after_station ? prediction.next : prediction.first;
 	const auto reached_target = [&](TileIndex here) {
-		if (!IsPredictionOrderTarget(*target, here)) return false;
+		if (!IsPredictionOrderTarget(v, *target, here)) return false;
 		if (target == prediction.first && prediction.next != nullptr) {
 			target = prediction.next; after_station = true; return false;
 		}
@@ -1408,7 +1408,7 @@ GoalClearanceHint *GetGoalClearanceHint(const Area &area, const Train *v, TileIn
 	for (; i < nodes.size() && seen.size() < MAX_ROUTE_NODES && probe_budget_remaining > 0 && goal_hint_remaining > 0; i++) {
 		auto current = nodes[i];
 		if (!IsValidTile(current.tile) || !IsValidTrackdir(current.td)) continue;
-		if (!current.after_station && prediction.next != nullptr && IsPredictionOrderTarget(*prediction.first, current.tile)) current.after_station = true;
+		if (!current.after_station && prediction.next != nullptr && IsPredictionOrderTarget(v, *prediction.first, current.tile)) current.after_station = true;
 		const Order &target = current.after_station ? *prediction.next : *prediction.first;
 		if (!current.clearance && AtRole(area, current.tile, current.td, AutoYieldRole::Clear)) {
 			current.clearance = MakeTraceRestrictRefId(current.tile, TrackdirToTrack(current.td));
@@ -1425,7 +1425,7 @@ GoalClearanceHint *GetGoalClearanceHint(const Area &area, const Train *v, TileIn
 			TraceRestrictProgramResult out; program->Execute(v, input, out);
 			if (out.flags & (TRPRF_DENY | TRPRF_WAIT_AT_PBS)) continue;
 		}
-		if (IsPredictionOrderTarget(target, current.tile)) {
+		if (IsPredictionOrderTarget(v, target, current.tile)) {
 			if (!unique_outlet) {
 				if (!current.clearance) continue;
 				hint.clearance = current.clearance;
@@ -1456,7 +1456,7 @@ GoalClearanceHint *GetGoalClearanceHint(const Area &area, const Train *v, TileIn
 				if (probe_budget_remaining == 0 || goal_hint_remaining == 0) return &hint;
 				probe_budget_remaining--; goal_hint_remaining--;
 				const TileIndex station_tile = follow.new_tile - step * skipped;
-				if (!IsPredictionOrderTarget(target, station_tile)) continue;
+				if (!IsPredictionOrderTarget(v, target, station_tile)) continue;
 				nodes.push_back({station_tile, FindFirstTrackdir(follow.new_td_bits), current.distance + uint(follow.tiles_skipped - skipped + 1), current.clearance, current.clearance_distance, current.after_station});
 				reached_station = true;
 				break;
@@ -1464,7 +1464,7 @@ GoalClearanceHint *GetGoalClearanceHint(const Area &area, const Train *v, TileIn
 		}
 		if (reached_station) continue;
 		/* Unexamined structures cannot prove a unique destination branch. */
-		if ((follow.is_tunnel || follow.is_bridge || (follow.tiles_skipped && !follow.is_station)) && !IsPredictionOrderTarget(target, follow.new_tile)) {
+		if ((follow.is_tunnel || follow.is_bridge || (follow.tiles_skipped && !follow.is_station)) && !IsPredictionOrderTarget(v, target, follow.new_tile)) {
 			if (unique_outlet) return &hint;
 			continue;
 		}
