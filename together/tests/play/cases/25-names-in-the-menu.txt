@@ -9,42 +9,35 @@ close "Concrete"
 expect no error
 away
 expect text "Neninghall (" in "MainWindow" within 3
-# Without the names of towns only that of the station is left. A click on an entry closes the menu
+# Without the names of towns only that of the station is left. The menu stays open while its entries are switched
 press "Options and settings"
 expect button "Train stations" enabled in "DropdownMenu" within 2
 expect button "Lorry stops" enabled in "DropdownMenu"
 expect button "Ghost" enabled in "DropdownMenu"
 look menu
 choose "Towns"
-expect no window "DropdownMenu" within 2
-away
 expect no text "Neninghall (" in "MainWindow" within 3
 expect text "Neninghall" in "MainWindow"
-# A heading is no entry: nothing happens, and the menu stays
-press "Options and settings"
+expect window "DropdownMenu"
+# A heading is no entry: nothing happens
 choose "Names on the map"
 wait .5
 expect window "DropdownMenu"
 expect text "Neninghall" in "MainWindow"
 # The names of lorry stops: the station for trains keeps its name
 press "Lorry stops" in "DropdownMenu"
-expect no window "DropdownMenu" within 2
-away
+wait .5
 expect text "Neninghall" in "MainWindow" within 3
+expect window "DropdownMenu"
 # The names of train stations
-press "Options and settings"
 press "Train stations" in "DropdownMenu"
-expect no window "DropdownMenu" within 2
-away
 expect no text "Neninghall" in "MainWindow" within 3
 look hidden
-press "Options and settings"
-look switched-off
 press "Train stations" in "DropdownMenu"
-away
 expect text "Neninghall" in "MainWindow" within 3
-press "Options and settings"
 choose "Towns"
-away
 expect text "Neninghall (" in "MainWindow" within 3
+expect window "DropdownMenu"
+press "Options and settings"
+expect no window "DropdownMenu" within 2
 expect no error

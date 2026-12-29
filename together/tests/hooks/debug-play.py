@@ -136,6 +136,7 @@ sub("src/console_cmds.cpp", '''static bool ConScrollToTile(std::span<std::string
 #include "gfx_func.h"
 #include "error.h"
 #include "cargotype.h"
+#include "table/control_codes.h"
 #include "strings_func.h"
 #include "station_map.h"
 #include "engine_base.h"
@@ -148,11 +149,12 @@ extern std::string *_px_pl_tip, *_px_pl_answer;
 static std::vector<std::pair<std::string, std::string>> _px_pl_said;
 void PxPlSay(std::string_view kind, std::string text) { if (_px_pl_said.size() < 1000) _px_pl_said.emplace_back(kind, std::move(text)); }
 
-/** A text as JSON. The signs for colours and sizes go, pictures in the text as well. */
+/** A text as JSON. The signs for colours and sizes go, pictures in the text as well, but for the tick in a menu. */
 std::string PxPlJson(std::string_view s)
 {
 	std::string out = "\\"";
 	for (char32_t c : Utf8View(s)) {
+		if (c == SCC_CHECKMARK) { out += "✓"; continue; }
 		if (c >= 0xE000 && c < 0xF900) continue;
 		if (c == '\\n') { out += "\\\\n"; continue; }
 		if (c < 32) continue;

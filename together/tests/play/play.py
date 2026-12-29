@@ -396,6 +396,12 @@ class Player:
             q = " ".join(w[1:]); got = [""]; every(lambda: got.__setitem__(0, self.wagons()) or got[0] == q, lambda: "in the depot stand: %s, and not: %s" % (got[0], q))
         elif w[0] == "text": every(lambda: self.text(" ".join(w[1:]), name), "nowhere can be read \"%s\"" % " ".join(w[1:]))
         elif w[:2] == ["no", "text"]: every(lambda: not self.text(" ".join(w[2:]), name), "\"%s\" can be read" % " ".join(w[2:]))
+        elif w[0] in ("ticked", "unticked"):      # a line of a menu
+            q = " ".join(w[1:]); got = [None]
+            def test():
+                got[0] = self.text(q, None, ("DropdownMenu",))
+                return got[0] is not None and any(t[4] == "✓" and t[1] <= (got[0][1][1] + got[0][1][3]) // 2 <= t[3] for t in got[0][0]["texts"]) == (w[0] == "ticked")
+            every(test, lambda: "\"%s\" is %s" % (q, "not in a menu" if got[0] is None else "not " + w[0]))
         elif w[0] == "button":
             how = w.pop() if w[-1] in ("disabled", "enabled", "pressed", "released", "missing") else "there"; nth = int(w.pop()[0]) if re.fullmatch(r"[1-9](st|nd|rd|th)", w[-1]) else 1; q = " ".join(w[1:]); got = [None]
             def test():

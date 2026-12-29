@@ -43,6 +43,7 @@ public:
 	int result; ///< Result value to return to window on selection.
 	bool masked; ///< Masked and unselectable item.
 	bool shaded; ///< Shaded item, affects text colour.
+	bool keeps_open = false; ///< The list stays open when this item is selected, because it only switches something.
 	ExtendedTextColourFlags colour_flags{};
 	EncodedString tooltip{}; ///< What is told when the pointer rests on the item.
 

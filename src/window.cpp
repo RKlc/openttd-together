@@ -3606,6 +3606,7 @@ static void MouseLoop(MouseClick click, int mousewheel)
 	if (w == nullptr) return;
 
 	if (click != MouseClick::Hover && !MaybeBringWindowToFront(w)) return;
+	if (click == MouseClick::Left || click == MouseClick::DoubleLeft) CloseDropDownBesideClick(w);
 	Viewport *vp = IsPtInWindowViewport(w, x, y);
 
 	/* Don't allow any action in a viewport if either in menu or when having a modal progress window */

@@ -78,6 +78,7 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "object.h"
 #include "newgrf_object.h"
 #include "newgrf_roadstop.h"
+#include "video/video_driver.hpp"
 #include "newgrf_station.h"
 #include "zoom_func.h"
 #include "help_gui.h"
@@ -598,22 +599,28 @@ static DropDownList MakeGroupedOptionsMenu()
 	options.push_back(MakeToolbarMenuItem(STR_SETTINGS_MENU_SHORT_TRANSPARENCY, OptionMenuEntries::Transparencies));
 	add_group(STR_SETTINGS_MENU_HEADING_OPTIONS, std::move(options));
 
+	/* What is only switched on and off keeps the menu open, so that one can switch several things and see them on the map. */
+	auto add_switch = [](DropDownList &group, std::unique_ptr<DropDownListItem> &&item) {
+		item->keeps_open = true;
+		group.push_back(std::move(item));
+	};
+
 	DropDownList names;
-	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowTownNames), STR_SETTINGS_MENU_SHORT_TOWNS, OptionMenuEntries::ShowTownNames));
-	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowStationNames), STR_SETTINGS_MENU_SHORT_STATIONS, OptionMenuEntries::ShowStationNames));
-	names.push_back(std::make_unique<DropDownListStationKindsItem>());
-	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowWaypointNames), STR_SETTINGS_MENU_SHORT_WAYPOINTS, OptionMenuEntries::ShowWaypointNames));
-	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowSigns), STR_SETTINGS_MENU_SHORT_SIGNS, OptionMenuEntries::ShowSigns));
-	names.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowCompetitorSigns), STR_SETTINGS_MENU_SHORT_COMPETITORS, OptionMenuEntries::ShowCompetitorSigns));
+	add_switch(names, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowTownNames), STR_SETTINGS_MENU_SHORT_TOWNS, OptionMenuEntries::ShowTownNames));
+	add_switch(names, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowStationNames), STR_SETTINGS_MENU_SHORT_STATIONS, OptionMenuEntries::ShowStationNames));
+	add_switch(names, std::make_unique<DropDownListStationKindsItem>());
+	add_switch(names, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowWaypointNames), STR_SETTINGS_MENU_SHORT_WAYPOINTS, OptionMenuEntries::ShowWaypointNames));
+	add_switch(names, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowSigns), STR_SETTINGS_MENU_SHORT_SIGNS, OptionMenuEntries::ShowSigns));
+	add_switch(names, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::ShowCompetitorSigns), STR_SETTINGS_MENU_SHORT_COMPETITORS, OptionMenuEntries::ShowCompetitorSigns));
 	if (_settings_client.gui.allow_hiding_waypoint_labels) {
-		names.push_back(MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS), STR_SETTINGS_MENU_SHORT_HIDDEN, OptionMenuEntries::ShowHiddenSigns));
+		add_switch(names, MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS), STR_SETTINGS_MENU_SHORT_HIDDEN, OptionMenuEntries::ShowHiddenSigns));
 	}
 	add_group(STR_SETTINGS_MENU_HEADING_NAMES, std::move(names));
 
 	DropDownList picture;
-	picture.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullAnimation), STR_SETTINGS_MENU_FULL_ANIMATION, OptionMenuEntries::FullAnimation));
-	picture.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullDetail), STR_SETTINGS_MENU_FULL_DETAIL, OptionMenuEntries::FullDetails));
-	picture.push_back(MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS), STR_SETTINGS_MENU_SHORT_MONEY, OptionMenuEntries::ShowMoneyText));
+	add_switch(picture, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullAnimation), STR_SETTINGS_MENU_FULL_ANIMATION, OptionMenuEntries::FullAnimation));
+	add_switch(picture, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullDetail), STR_SETTINGS_MENU_FULL_DETAIL, OptionMenuEntries::FullDetails));
+	add_switch(picture, MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS), STR_SETTINGS_MENU_SHORT_MONEY, OptionMenuEntries::ShowMoneyText));
 	add_group(STR_SETTINGS_MENU_HEADING_PICTURE, std::move(picture));
 
 	return list;
@@ -639,6 +646,9 @@ static CallBackFunction ToolbarOptionsClick(Window *w)
  */
 static CallBackFunction MenuClickSettings(int index)
 {
+	Window *toolbar = FindWindowById(WindowClass::MainToolbar, 0);
+	const bool stays_open = HasDropDownMenu(toolbar);
+
 	switch (OptionMenuEntries(index)) {
 		case OptionMenuEntries::GameOptions:        ShowGameOptions(); return CallBackFunction::None;
 		case OptionMenuEntries::AISettings:         ShowAIConfigWindow(); return CallBackFunction::None;
@@ -670,6 +680,20 @@ static CallBackFunction MenuClickSettings(int index)
 		case OptionMenuEntries::TransparentStationSigns: ToggleTransparency(TransparencyOption::Signs); break;
 		case OptionMenuEntries::ShowMoneyText:           ToggleBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS); break;
 		case OptionMenuEntries::ShowHiddenSigns:         ToggleBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS); break;
+	}
+	if (stays_open) {
+		if (HasDropDownMenu(toolbar)) {
+			/* It shows its new ticks. */
+			ReplaceDropDownList(toolbar, MakeGroupedOptionsMenu());
+		} else {
+			/* The animation needs another way of drawing. That closes all menus, now and once more when it comes, and this one is opened again after that.
+			 * It waits for a new click then, for the pointer still lies on the same entry. */
+			VideoDriver::GetInstance()->QueueOnMainThread([]() {
+				if (Window *w = FindWindowById(WindowClass::MainToolbar, 0); w != nullptr) {
+					ShowDropDownList(w, MakeGroupedOptionsMenu(), 0, WID_TN_SETTINGS, 140, GetToolbarDropDownOptions(DropDownOption::ClickOnly));
+				}
+			});
+		}
 	}
 	MarkWholeScreenDirty();
 	return CallBackFunction::None;

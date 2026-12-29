@@ -160,6 +160,7 @@ struct DropdownWindow : Window {
 	DropDownList list{};            ///< List with dropdown menu items.
 	int selected_result{};          ///< Result value of the selected item in the list.
 	int selected_click_result = -1; ///< Click result value, from the OnClick handler of the selected item.
+	bool selected_keeps_open = false; ///< Whether the list stays open when the selected item is chosen.
 	uint8_t click_delay = 0;        ///< Timer to delay selection.
 	bool drag_mode = true;
 	bool above = false;             ///< Set if the drop down list is above the drop down widget instead of below.
@@ -407,6 +408,8 @@ struct DropdownWindow : Window {
 		if (item == nullptr || item->masked || !item->SelectableAt(bounds, pt)) return false;
 		result = item->result;
 		click_result = item->OnClick(bounds, pt);
+		/* Where one holds the button and lets it go on an item, the list closes with every item. */
+		this->selected_keeps_open = item->keeps_open && !this->options.Test(DropDownOption::InstantClose);
 		return true;
 	}
 
@@ -515,6 +518,15 @@ struct DropdownWindow : Window {
 		}
 
 		if (this->click_delay != 0 && --this->click_delay == 0) {
+			if (this->selected_keeps_open) {
+				/* The item shows its new state now, and nothing is selected any more. */
+				const int result = std::exchange(this->selected_result, -1);
+				const int click_result = std::exchange(this->selected_click_result, -1);
+				this->SetDirty();
+				w2->OnDropdownSelect(this->parent_button, result, click_result);
+				return;
+			}
+
 			if (!this->options.Test(DropDownOption::Persist)) {
 				if (this->sync_parent_focus & DDSF_FOCUS_PARENT_ON_SELECT) {
 					SetFocusedWindow(w2);
@@ -575,6 +587,21 @@ struct DropdownWindow : Window {
 			if (parent != nullptr) parent->OnFocusLost(false, newly_focused_window);
 		}
 	}
+
+	/**
+	 * Is this a list that a click on an item does not always close?
+	 * @return True iff at least one item keeps it open.
+	 */
+	bool HasItemThatKeepsOpen() const
+	{
+		return std::ranges::any_of(this->list, [](const auto &item) { return item->keeps_open; });
+	}
+
+	/**
+	 * Get the window whose button opened this list.
+	 * @return The token of that window.
+	 */
+	WindowToken GetParentToken() const { return this->parent_wnd_token; }
 
 	void ReplaceList(DropDownList &&list, std::optional<int> selected_result)
 	{
@@ -642,6 +669,24 @@ static DropdownWindow *GetDropDownWindowForParent(Window *parent)
 	}
 
 	return nullptr;
+}
+
+/**
+ * Close a list that stays open while its items are switched, because the player clicks somewhere else.
+ * The window that it belongs to closes it by itself, for its button must not open it again at once.
+ * @param clicked The window that is clicked.
+ */
+void CloseDropDownBesideClick(const Window *clicked)
+{
+	for (Window *w : Window::IterateFromFront()) {
+		if (w->window_class != WindowClass::DropdownMenu || w == clicked) continue;
+
+		DropdownWindow *dw = dynamic_cast<DropdownWindow *>(w);
+		assert(dw != nullptr);
+		if (!dw->HasItemThatKeepsOpen() || dw->GetParentToken() == clicked->GetWindowToken()) continue;
+		dw->Close();
+		return;
+	}
 }
 
 void ReplaceDropDownList(Window *parent, DropDownList &&list, std::optional<int> selected_result)

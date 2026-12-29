@@ -25,6 +25,7 @@ inline void ShowDropDownMenu(Window *w, std::span<const StringID> strings, int s
 
 /* Hide drop down menu of a parent window */
 int HideDropDownMenu(Window *pw);
+void CloseDropDownBesideClick(const Window *clicked);
 bool HasDropDownMenu(Window *pw);
 
 void GetDropDownParentWindowInfo(const Window *w, WindowClass &parent_wc, WindowNumber &parent_wn);

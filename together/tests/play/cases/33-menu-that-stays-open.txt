@@ -1,0 +1,75 @@
+# The menu of the gear stays open while its ticks and small pictures are switched. A click beside it closes it, one on the gear, and a line that opens a window.
+start --players 1 --save meadow.sav
+goto 84 60
+expect text "Bintfield (" in "MainWindow"
+press "Options and settings"
+choose "Towns"
+expect window "DropdownMenu"
+expect no text "Bintfield (" in "MainWindow" within 2
+choose "Towns"
+expect window "DropdownMenu"
+expect text "Bintfield (" in "MainWindow" within 2
+press "Bus stops"
+wait 0.4
+expect window "DropdownMenu"
+choose "Full detail"
+wait 0.4
+expect window "DropdownMenu"
+look still-open
+choose "Full detail"
+# The animation can need another way of drawing, for which every window is made anew. The menu opens again then, and the pointer that still lies on this line must not press it once more.
+expect ticked "Full animation"
+choose "Full animation"
+expect unticked "Full animation" within 2
+wait 0.5
+expect unticked "Full animation"
+wait 0.3
+expect unticked "Full animation"
+choose "Full animation"
+expect ticked "Full animation" within 2
+wait 0.5
+expect ticked "Full animation"
+wait 0.3
+expect ticked "Full animation"
+press "Bus stops"
+# Beside it
+click 84 68
+expect no window "DropdownMenu"
+# The gear itself
+press "Options and settings"
+expect window "DropdownMenu"
+choose "Signs"
+wait 0.4
+expect window "DropdownMenu"
+choose "Signs"
+press "Options and settings"
+expect no window "DropdownMenu"
+# Another button of the bar has a menu of its own
+press "Options and settings"
+choose "Waypoints"
+press "Open company finances information"
+expect text "(Company 1)"
+expect no text "Full animation"
+choose "(Company 1)"
+expect window "Finances"
+close "Finances"
+# A line that opens a window
+press "Options and settings"
+choose "Waypoints"
+choose "Transparency"
+expect window "Transparency"
+expect no window "DropdownMenu"
+close "Transparency"
+# While the menu is open, a window beside it takes the click and closes the menu as well
+press "Build railway infrastructure"
+choose "Concrete ( - ) - MECH/SSSR"
+press "Options and settings"
+choose "Towns"
+press "Autorail" in "Concrete"
+expect button "Autorail" pressed in "Concrete"
+expect no window "DropdownMenu"
+press "Options and settings"
+choose "Towns"
+click 84 60
+expect no window "DropdownMenu"
+expect no error
