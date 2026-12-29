@@ -427,6 +427,8 @@ add_files(
     news_gui.cpp
     news_gui.h
     news_type.h
+    newspaper.cpp
+    newspaper.h
     object.h
     object_base.h
     object_cmd.cpp

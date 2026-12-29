@@ -12,12 +12,16 @@
 #include "viewport_func.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "newspaper.h"
 #include "window_func.h"
 #include "date_func.h"
 #include "vehicle_base.h"
 #include "vehicle_func.h"
 #include "vehicle_gui.h"
+#include "aircraft.h"
 #include "roadveh.h"
+#include "ship.h"
+#include "train.h"
 #include "station_base.h"
 #include "industry.h"
 #include "town.h"
@@ -356,6 +360,25 @@ NewsDisplay NewsTypeData::GetDisplay() const
 	return static_cast<NewsDisplay>(sd->AsIntSetting()->Read(nullptr));
 }
 
+/**
+ * Get where a picture of a vehicle for sale lies when it is drawn at a point.
+ * @param engine The kind of vehicle.
+ * @return The distance from the point to the middle of the picture.
+ */
+static int GetMiddleOfEnginePicture(EngineID engine)
+{
+	uint width = 0, height = 0;
+	int left = 0, top = 0;
+	switch (Engine::Get(engine)->type) {
+		case VehicleType::Train: GetTrainSpriteSize(engine, width, height, left, top, EngineImageType::Preview); break;
+		case VehicleType::Road: GetRoadVehSpriteSize(engine, width, height, left, top, EngineImageType::Preview); break;
+		case VehicleType::Ship: GetShipSpriteSize(engine, width, height, left, top, EngineImageType::Preview); break;
+		case VehicleType::Aircraft: GetAircraftSpriteSize(engine, width, height, left, top, EngineImageType::Preview); break;
+		default: NOT_REACHED();
+	}
+	return left + static_cast<int>(width) / 2;
+}
+
 /** Window class displaying a news item. */
 struct NewsWindow : Window {
 	uint16_t chat_height = 0; ///< Height of the chat window.
@@ -426,10 +449,38 @@ struct NewsWindow : Window {
 	void OnInit() override
 	{
 		this->timer.SetInterval(TIMER_INTERVAL / GetCharacterHeight(FontSize::Normal));
+
+		if (!this->IsLightPaper()) return;
+		/* The headline begins below the name of the newspaper. */
+		for (WidgetID id : {WID_N_MESSAGE, WID_N_VEH_TITLE, WID_N_TITLE}) {
+			if (NWidgetResizeBase *headline = this->GetWidget<NWidgetResizeBase>(id); headline != nullptr) {
+				headline->SetPadding(NEWSPAPER_HEAD_HEIGHT, WidgetDimensions::unscaled.hsep_indent, WidgetDimensions::unscaled.vsep_wide, WidgetDimensions::unscaled.hsep_indent);
+			}
+		}
+	}
+
+	/** Is the message printed on the light paper of a newspaper, with its name on top? */
+	bool IsLightPaper() const
+	{
+		return HasLightLook() && this->GetWidget<NWidgetBase>(WID_N_PANEL) != nullptr;
+	}
+
+	/** Make a picture in the newspaper grey, unless news are printed in colour by now. */
+	void DrawPrinted(const Rect &r) const
+	{
+		if (!this->ni->flags.Test(NewsFlag::InColour)) GfxFillRect(r, PALETTE_NEWSPAPER, FillRectMode::Recolour);
 	}
 
 	void DrawNewsBorder(const Rect &r) const
 	{
+		if (this->IsLightPaper()) {
+			GfxBlendRect(r, NEWSPAPER_GROUND);
+			DrawNewspaperHead(r, this->ni->date);
+			const NWidgetBase *photo = this->GetWidget<NWidgetBase>(WID_N_VIEWPORT);
+			if (photo != nullptr) DrawRoundedFrame(photo->GetCurrentRect().Expand(GetLightHairWidth()), NEWSPAPER_LINE, GetLightHairWidth(), 0);
+			return;
+		}
+
 		Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
 		GfxFillRect(ir, PC_WHITE);
 
@@ -512,6 +563,7 @@ struct NewsWindow : Window {
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		if (widget == WID_N_DATE) {
+			if (this->IsLightPaper()) return {}; // It stands beside the name of the newspaper.
 			return GetString(STR_JUST_DATE_LONG, this->ni->date);
 		} else if (widget == WID_N_TITLE) {
 			const CompanyNewsInformation *cni = static_cast<const CompanyNewsInformation*>(this->ni->data.get());
@@ -543,7 +595,13 @@ struct NewsWindow : Window {
 			case WID_N_MGR_FACE: {
 				const CompanyNewsInformation *cni = static_cast<const CompanyNewsInformation*>(this->ni->data.get());
 				DrawCompanyManagerFace(cni->face, cni->colour, r);
-				GfxFillRect(r, PALETTE_NEWSPAPER, FillRectMode::Recolour);
+				if (this->IsLightPaper()) {
+					const Dimension size = GetSpriteSize(SPR_GRADIENT); // As large as the face is drawn.
+					const Point pt = GetAlignedPosition(r, size, {AlignmentH::Centre, AlignmentV::Middle});
+					this->DrawPrinted({pt.x, pt.y, pt.x + static_cast<int>(size.width) - 1, pt.y + static_cast<int>(size.height) - 1});
+				} else {
+					GfxFillRect(r, PALETTE_NEWSPAPER, FillRectMode::Recolour);
+				}
 				break;
 			}
 			case WID_N_MGR_NAME: {
@@ -553,7 +611,11 @@ struct NewsWindow : Window {
 			}
 
 			case WID_N_VEH_BKGND:
-				GfxFillRect(r, PC_GREY);
+				if (this->IsLightPaper()) {
+					DrawRoundedBox(r, NEWSPAPER_PANEL, NEWSPAPER_LINE, GetLightHairWidth(), GetLightButtonRadius());
+				} else {
+					GfxFillRect(r, PC_GREY);
+				}
 				break;
 
 			case WID_N_VEH_NAME:
@@ -564,8 +626,17 @@ struct NewsWindow : Window {
 			case WID_N_VEH_SPR: {
 				assert(std::holds_alternative<EngineID>(ni->ref1));
 				EngineID engine = std::get<EngineID>(this->ni->ref1);
-				DrawVehicleEngine(r.left, r.right, CentreBounds(r.left, r.right, 0), CentreBounds(r.top, r.bottom, 0), engine, GetEnginePalette(engine, _local_company), EngineImageType::Preview);
-				GfxFillRect(r, PALETTE_NEWSPAPER, FillRectMode::Recolour);
+				const int x = CentreBounds(r.left, r.right, 0), y = CentreBounds(r.top, r.bottom, 0);
+				if (this->IsLightPaper()) {
+					const int width = std::min<int>(ScaleGUITrad(150), r.Width());
+					const Rect photo = r.WithX(CentreBounds(r.left, r.right, width), CentreBounds(r.left, r.right, width) + width - 1);
+					DrawRoundedBox(photo, NEWSPAPER_PHOTO, NEWSPAPER_LINE, GetLightHairWidth(), GetLightButtonRadius());
+					DrawVehicleEngine(r.left, r.right, x - GetMiddleOfEnginePicture(engine), y, engine, GetEnginePalette(engine, _local_company), EngineImageType::Preview);
+					this->DrawPrinted(photo.Shrink(GetLightHairWidth() + 1));
+				} else {
+					DrawVehicleEngine(r.left, r.right, x, y, engine, GetEnginePalette(engine, _local_company), EngineImageType::Preview);
+					GfxFillRect(r, PALETTE_NEWSPAPER, FillRectMode::Recolour);
+				}
 				break;
 			}
 			case WID_N_VEH_INFO: {

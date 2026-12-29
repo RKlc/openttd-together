@@ -12,6 +12,7 @@
 #include "blitter/factory.hpp"
 #include "core/geometry_func.hpp"
 #include "gfx_func.h"
+#include "newspaper.h"
 #include "palette_func.h"
 #include "settings_type.h"
 #include "spritecache.h"
@@ -1020,9 +1021,6 @@ bool HasLightFrame(const Window *w)
 	if (!HasLightLook()) return false;
 
 	switch (w->window_class) {
-		case WindowClass::News: // Some of them are printed on paper.
-			return w->GetWidget<NWidgetBase>(WID_N_PANEL) == nullptr;
-
 		case WindowClass::MainWindow:
 		case WindowClass::Console:
 		case WindowClass::Bootstrap:
@@ -1189,7 +1187,12 @@ void LookBehindRoundCorners(Window *w, const Rect &area, bool drawn_behind)
  */
 void DrawLightWindowFrame(Window *w, const Rect &area)
 {
-	const Colour line = w->flags.Test(WindowFlag::WhiteBorder) ? LIGHT_GOLD_FRAME : w->window_class == WindowClass::ToolTips ? Colour{206, 178, 96} : GetLightShades(GetWindowColour(w)).line;
+	const Colour line = [w]() {
+		if (w->flags.Test(WindowFlag::WhiteBorder)) return LIGHT_GOLD_FRAME;
+		if (w->window_class == WindowClass::ToolTips) return Colour{206, 178, 96};
+		if (w->window_class == WindowClass::News && w->GetWidget<NWidgetBase>(WID_N_PANEL) != nullptr) return NEWSPAPER_EDGE; // Printed on paper.
+		return GetLightShades(GetWindowColour(w)).line;
+	}();
 	const int width = GetLightLineWidth(w->scale); // The main toolbar and the main menu have a scale of their own.
 	const RectCorners corners = GetWindowCorners(w);
 	const auto squares = GetRoundCorners(w);
