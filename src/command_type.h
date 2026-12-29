@@ -828,6 +828,7 @@ enum class Commands : uint16_t {
 	ConvertRoadAtLevel,                     ///< Convert roads visible at a selected underground level.
 	BuildBuriedRailVehicle,                 ///< Buy a train in an explicitly identified underground workshop.
 	CloneBuriedRailVehicle,                 ///< Clone a train into an underground workshop.
+	CloneBuriedRailVehicleFromTemplate,     ///< Build the train of a template in an underground workshop.
 	BuriedDepotStartStop,                   ///< Start or stop trains in one underground workshop.
 	BuriedDepotSellAll,                     ///< Sell eligible consists in one underground workshop.
 	BuildBuriedRailDepot,                   ///< Build at an explicit underground level.

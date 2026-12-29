@@ -2105,7 +2105,8 @@ CommandCost CmdCloneBuriedRoadVehicle(DoCommandFlags flags, TileIndex tile, int1
 	return CloneVehicleAt(flags, tile, veh_id, share_orders, depot);
 }
 
-CommandCost CmdCloneVehicleFromTemplate(DoCommandFlags flags, TileIndex tile, TemplateID template_id)
+/** Build the train of a template, in a depot on the surface or in one below the ground. */
+static CommandCost CloneVehicleFromTemplateAt(DoCommandFlags flags, TileIndex tile, TemplateID template_id, const Depot *buried)
 {
 	TemplateVehicle *tv = TemplateVehicle::GetIfValid(template_id);
 
@@ -2133,11 +2134,27 @@ CommandCost CmdCloneVehicleFromTemplate(DoCommandFlags flags, TileIndex tile, Te
 
 	Train *virt = Train::Get(*result_v);
 
-	ret = Command<Commands::CloneVehicle>::Do(flags, tile, *result_v, false);
+	if (buried != nullptr) {
+		ret = Command<Commands::CloneBuriedRailVehicle>::Do(flags, tile, buried->buried_level, buried->index, *result_v, false);
+	} else {
+		ret = Command<Commands::CloneVehicle>::Do(flags, tile, *result_v, false);
+	}
 
 	delete virt->First();
 
 	return ret;
+}
+
+CommandCost CmdCloneVehicleFromTemplate(DoCommandFlags flags, TileIndex tile, TemplateID template_id)
+{
+	return CloneVehicleFromTemplateAt(flags, tile, template_id, nullptr);
+}
+
+CommandCost CmdCloneBuriedRailVehicleFromTemplate(DoCommandFlags flags, TileIndex tile, int16_t level, DepotID workshop, TemplateID template_id)
+{
+	const auto *depot = FindBuriedRailDepot(tile, level);
+	if (depot == nullptr || depot->index != workshop) return CMD_ERROR;
+	return CloneVehicleFromTemplateAt(flags, tile, template_id, depot);
 }
 
 /**

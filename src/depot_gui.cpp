@@ -1187,8 +1187,15 @@ struct DepotWindow : Window {
 	 */
 	bool OnTemplateVehicleSelect(const TemplateVehicle *tv) override
 	{
-		if (this->workshop != DepotID::Invalid()) return false;
 		/* Copy-clone, open viewport for new vehicle, and deselect the tool (assume player wants to change things on new vehicle) */
+		if (this->workshop != DepotID::Invalid()) {
+			const auto *depot = this->Workshop();
+			if (depot == nullptr || this->type != VehicleType::Train) return false;
+			if (Command<Commands::CloneBuriedRailVehicleFromTemplate>::Post(STR_ERROR_CAN_T_BUY_TRAIN, CommandCallback::CloneVehicle, depot->xy, depot->buried_level, depot->index, tv->index)) {
+				ResetObjectToPlace();
+			}
+			return true;
+		}
 		if (Command<Commands::CloneVehicleFromTemplate>::Post(STR_ERROR_CAN_T_BUY_TRAIN, CommandCallback::CloneVehicle, this->depot_tile, tv->index)) {
 			ResetObjectToPlace();
 		}

@@ -41,6 +41,8 @@
 #include "../station_kdtree.h"
 #include "../town.h"
 #include "../town_kdtree.h"
+#include "../tbtr_template_vehicle.h"
+#include "../tbtr_template_vehicle_cmd.h"
 #include "../train.h"
 #include "../train_cmd.h"
 #include "../tunnelbridge_cmd.h"
@@ -304,6 +306,43 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "A train that is put together in the wind
 	leader->vehstatus.Reset(VehState::Stopped);
 	for (uint i = 0; i < 20; i++) for (Train *u : v) REQUIRE(u->Tick());
 	for (const Train *u : v) CHECK(u->tile == TileIndex{});
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - a train is built after a template in a depot there", "[underground][vehicles-below]")
+{
+	struct NoTemplatesLeft { ~NoTemplatesLeft() { _template_pool.CleanPool(); } } cleanup;
+	const TileIndex tile = TileXY(20, 20);
+	const Depot *depot = TrainDepotBelow(tile);
+	locomotive->info.cargo_type = GetCargoTypeByLabel(CT_PASSENGERS); // Nothing is for sale that has no cargo at all.
+	const auto buy = [&](const Engine *e) {
+		const CommandCost bought = CmdBuildBuriedRailVehicle(DoCommandFlag::Execute, tile, LEVEL, depot->index, e->index, false, INVALID_CARGO, ClientID::Invalid);
+		REQUIRE(bought.Succeeded());
+		return Train::Get(*bought.GetResultData<VehicleID>());
+	};
+	const auto count = [&] {
+		uint n = 0;
+		for (const Train *v : Train::Iterate()) if (GetShelteredBuriedRailDepot(*v) == depot) ++n;
+		return n;
+	};
+	const Train *pattern = buy(locomotive);
+	REQUIRE(Command<Commands::CloneTemplateFromTrain>::Do(DoCommandFlag::Execute, pattern->index).Succeeded());
+	TemplateID id = TemplateID::Invalid();
+	for (const TemplateVehicle *tv : TemplateVehicle::Iterate()) if (tv->IsPrimaryVehicle()) id = tv->index;
+	REQUIRE(id != TemplateID::Invalid());
+	REQUIRE(count() == 1);
+
+	CHECK(CmdCloneBuriedRailVehicleFromTemplate({}, tile, LEVEL - 1, depot->index, id).Failed());
+	CHECK(CmdCloneBuriedRailVehicleFromTemplate({}, tile, LEVEL, DepotID::Invalid(), id).Failed());
+	CHECK(CmdCloneBuriedRailVehicleFromTemplate({}, tile, LEVEL, depot->index, id).Succeeded());
+	CHECK(count() == 1);
+	const CommandCost built = CmdCloneBuriedRailVehicleFromTemplate(DoCommandFlag::Execute, tile, LEVEL, depot->index, id);
+	REQUIRE(built.Succeeded());
+	CHECK(count() == 2);
+	const Train *copy = Train::Get(*built.GetResultData<VehicleID>());
+	CHECK(copy != pattern);
+	CHECK(copy->engine_type == locomotive->index);
+	CHECK(copy->IsPrimaryVehicle());
+	for (const Train *v : Train::Iterate()) CHECK_FALSE(v->IsVirtual());
 }
 
 TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - orders that lead to a depot there are copied and shared", "[underground][vehicles-below]")
