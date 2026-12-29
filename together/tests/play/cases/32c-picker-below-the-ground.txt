@@ -1,0 +1,49 @@
+# The picker in the view below the ground takes what lies there, not what is above it; and a tunnel from outside.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway tunnel"
+click 7 30
+click 16 30
+press "Autorail"
+drag 8 30 15 30
+press "Build signal on railway"
+press "Path Signal (electric)"
+click 11 30
+press "Build train depot"
+press "Select railway depot orientation" 3rd
+click 13 29
+look below
+press "Surface"
+close "Concrete"
+expect no error
+# The mouth of a tunnel, from outside
+key slash
+click 7 30
+expect button "Build railway tunnel" pressed in "Concrete"
+close "Concrete"
+# Below the ground
+press "Open landscaping menu"
+choose "Underground construction"
+press "Click ground or a portal"
+click 7 30
+key slash
+click 9 30
+expect button "Autorail" pressed in "Concrete"
+look picked-below
+close "Concrete"
+key slash
+click 11 30
+expect button "Build signal on railway" pressed in "Concrete"
+expect button "Path Signal (electric)" pressed in "Signal Selection"
+close "Concrete"
+key slash
+click 13 29
+expect button "Build train depot" pressed in "Concrete"
+expect button "Select railway depot orientation" 3rd pressed
+close "Concrete"
+# What stands above is not taken: there is nothing below this tile
+key slash
+click 13 33
+wait 0.5
+expect no window "Concrete"
+expect no error

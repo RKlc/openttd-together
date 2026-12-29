@@ -808,17 +808,18 @@ void ShowBuildIndustryWindow()
 	CreateBuildIndustryWindow();
 }
 
-void ShowBuildIndustryWindowForIndustryType(IndustryType industry_type)
+bool ShowBuildIndustryWindowForIndustryType(IndustryType industry_type)
 {
 	const IndustrySpec *indsp = GetIndustrySpec(industry_type);
-	if (!indsp->enabled) return;
-	if (_game_mode != GameMode::Editor && indsp->IsRawIndustry() && _settings_game.construction.raw_industry_construction == 0) return;
+	if (!indsp->enabled) return false;
+	if (_game_mode != GameMode::Editor && indsp->IsRawIndustry() && _settings_game.construction.raw_industry_construction == 0) return false;
 
 	BuildIndustryWindow *w = CreateBuildIndustryWindow();
-	if (w == nullptr) return;
+	if (w == nullptr) return false;
 
 	w->SelectIndustryType(industry_type);
 	w->ScrollToSelected();
+	return true;
 }
 
 static void UpdateIndustryProduction(Industry *i);

@@ -443,14 +443,15 @@ Window *ShowBuildObjectPicker()
 }
 
 /** Show our object picker, and select a particular spec.  */
-void ShowBuildObjectPickerAndSelect(const ObjectSpec *spec)
+bool ShowBuildObjectPickerAndSelect(const ObjectSpec *spec)
 {
-	if (spec == nullptr || !spec->IsAvailable() || !ObjectPickerCallbacks::instance.IsActive() || spec->class_index == ObjectClassID::Invalid()) return;
+	if (spec == nullptr || !spec->IsAvailable() || !ObjectPickerCallbacks::instance.IsActive() || spec->class_index == ObjectClassID::Invalid()) return false;
 
 	BuildObjectWindow *w = AllocateWindowDescFront<BuildObjectWindow, true>(_build_object_desc, 0);
 	if (w != nullptr) {
 		w->PickItem(spec->class_index, spec->index);
 	}
+	return w != nullptr;
 }
 
 /** Reset all data of the object GUI. */

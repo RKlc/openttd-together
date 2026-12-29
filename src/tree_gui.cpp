@@ -8,6 +8,7 @@
 /** @file tree_gui.cpp GUIs for building trees. */
 
 #include "stdafx.h"
+#include "window_func.h"
 #include "window_gui.h"
 #include "gfx_func.h"
 #include "tilehighlight_func.h"
@@ -165,6 +166,16 @@ class BuildTreesWindow : public Window
 	}
 
 public:
+	/**
+	 * Take one kind of tree into the hand, and no other.
+	 * @param type The kind of tree.
+	 */
+	void PickTree(TreeType type)
+	{
+		this->trees_to_plant = {type};
+		this->UpdateMode();
+	}
+
 	BuildTreesWindow(WindowDesc &desc, WindowNumber window_number) : Window(desc)
 	{
 		this->CreateNestedTree();
@@ -393,4 +404,19 @@ void ShowBuildTreesToolbar()
 {
 	if (_game_mode != GameMode::Editor && !Company::IsValidID(_local_company)) return;
 	AllocateWindowDescFront<BuildTreesWindow>(_build_trees_desc, 0);
+}
+
+/**
+ * Open the window for trees with one kind of tree in the hand.
+ * @param type The kind of tree.
+ * @return Whether it can be planted.
+ */
+bool PickTreeTool(TreeType type)
+{
+	if (!IsInsideBS(type, _current_tree_type_range.base, _current_tree_type_range.count)) return false;
+	ShowBuildTreesToolbar();
+	BuildTreesWindow *w = dynamic_cast<BuildTreesWindow *>(FindWindowById(WindowClass::BuildTrees, 0));
+	if (w == nullptr) return false;
+	w->PickTree(type);
+	return true;
 }

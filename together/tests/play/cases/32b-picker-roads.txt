@@ -1,0 +1,97 @@
+# The picker on roads, trams, water, trees, an industry and a house that may not be built: the tool, the kind and the direction are in the hand.
+start --players 1 --save meadow.sav
+press "Build road infrastructure"
+choose "2. class road - city (55"
+press "Build road section using the Autoroad"
+drag 84 60 84 75
+press "Build road vehicle depot"
+press "Select road vehicle depot orientation" 3rd
+click 83 66
+press "Build bus station"
+press "Select bus station orientation" 6th
+click 84 70
+press "Build road bridge"
+drag 80 73 88 73
+row "Tubular" in "Select Road Bridge"
+close "2. class road"
+press "Build tramway infrastructure"
+choose "Tram track (rapid tram)"
+press "Build tramway section using the Autotram"
+drag 94 60 94 66
+close "Tram track"
+expect no error
+# A piece of road: one can draw at once
+key slash
+click 84 63
+expect button "Build road section using the Autoroad" pressed in "2. class road"
+drag 90 60 90 65
+expect no error
+close "2. class road"
+# A depot: the same direction, and the next one can be built
+key slash
+click 83 66
+expect button "Build road vehicle depot" pressed in "2. class road"
+expect button "Select road vehicle depot orientation" 3rd pressed
+click 89 62
+expect no error
+close "2. class road"
+key slash
+click 84 70
+expect button "Build bus station" pressed in "2. class road"
+expect button "Select bus station orientation" 6th pressed
+close "2. class road"
+# The deck of the bridge, not the road below it
+key slash
+click 82 73
+expect button "Build road bridge" pressed in "2. class road"
+look road-bridge
+close "2. class road"
+# Tram track
+key slash
+click 94 63
+expect button "Build tramway section using the Autotram" pressed in "Tram track (rapid tram)"
+drag 97 60 97 65
+expect no error
+close "Tram track"
+# At the water
+press "Build waterway infrastructure"
+choose "Waterways construction"
+press "Build canals"
+drag 90 50 95 50
+press "Build ship depot"
+press "Select ship depot orientation" 1st
+click 60 40
+press "Place a buoy"
+click 60 46
+close "Waterways"
+expect no error
+key slash
+click 92 50
+expect button "Build canals" pressed in "Waterways"
+close "Waterways"
+key slash
+click 60 40
+expect button "Build ship depot" pressed in "Waterways"
+expect button "Select ship depot orientation" 1st pressed
+look ship-depot
+close "Waterways"
+key slash
+click 60 46
+expect button "Place a buoy" pressed in "Waterways"
+close "Waterways"
+# Trees: the same kind
+press "Open landscaping menu"
+choose "Plant trees"
+press "Select tree type" 5th
+click 90 55
+close "Trees"
+key slash
+click 90 55
+expect button "Select tree type" 5th pressed in "Trees"
+click 92 55
+expect no error
+close "Trees"
+# An industry that cannot be built in this year says so
+key slash
+click 97 87
+expect error "This cannot be built now" within 3

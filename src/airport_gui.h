@@ -14,6 +14,7 @@
 #include "dropdown_type.h"
 
 struct Window *ShowBuildAirToolbar(AirType airtype);
+bool PickAirportTool(TileIndex tile);
 DropDownList GetAirTypeDropDownList(bool for_replacement = false, bool all_option = false);
 
 void InitializeAirportGui();

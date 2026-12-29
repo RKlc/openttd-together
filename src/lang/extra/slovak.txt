@@ -1284,6 +1284,7 @@ STR_VIEWPORT_TOWN_COLOUR_CITY                                   :{1:COLOUR}{0:TO
 STR_VIEWPORT_TOWN_COLOUR_CITY_POP                               :{WHITE}{TOWN} {COLOUR}(veľkomesto, {COMMA})
 
 STR_ABOUT_MENU_SHOW_PICKER_TOOL                                 :Pipeta
+STR_ERROR_CAN_T_PICK                                            :{WHITE}Toto sa teraz nedá postaviť
 STR_ABOUT_MENU_SHOW_TOGGLE_MODIFIER_KEYS                        :Okno modifikačných kláves
 
 STR_ERROR_CAN_T_CHANGE_SPEED_RESTRICTION                        :{WHITE}Obmedzenie rýchlosti vozidla sa nedá zmeniť...

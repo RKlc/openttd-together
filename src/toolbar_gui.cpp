@@ -82,6 +82,13 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "zoom_func.h"
 #include "help_gui.h"
 #include "industry_map.h"
+#include "bridge_map.h"
+#include "tunnelbridge_map.h"
+#include "tree_func.h"
+#include "tree_map.h"
+#include "underground_rail.h"
+#include "underground_road.h"
+#include "error.h"
 #include "misc_cmd.h"
 #include "core/string_consumer.hpp"
 #include "core/utf8.hpp"
@@ -1452,113 +1459,123 @@ enum HelpMenuEntries {
 	HME_WIDGET_OUTLINES,
 };
 
-static void ShowBuildRailToolbarFromTile(TileIndex tile)
+/**
+ * Press a button of a toolbar for the player, unless it is pressed already.
+ * @param w The toolbar.
+ * @param widget The button.
+ * @return Whether it is pressed now. It is not if there is no such button, or if what it builds cannot be built now.
+ */
+bool PressToolButton(Window *w, WidgetID widget)
 {
-	_last_built_railtype = GetRailType(tile);
-	ShowBuildRailToolbarWithPickTile(_last_built_railtype, tile);
+	const NWidgetCore *button = w->GetWidget<NWidgetCore>(widget);
+	if (button == nullptr) return false;
+	if (!button->IsLowered()) w->OnHotkey(widget);
+	return button->IsLowered();
 }
 
-static void ShowBuildRoadToolbarFromTile(TileIndex tile)
+/**
+ * Take what lies in the cut that is shown below the ground.
+ * @param tile The tile.
+ * @return Whether it can be built now, or nothing if there is nothing to take.
+ */
+static std::optional<bool> PickBelowGround(TileIndex tile)
 {
-	if (HasRoadTypeRoad(tile)) {
-		_last_built_roadtype = GetRoadTypeRoad(tile);
-		CreateRoadTramToolbarForRoadType(_last_built_roadtype, RoadTramType::Road);
-	} else {
-		_last_built_tramtype = GetRoadTypeTram(tile);
-		CreateRoadTramToolbarForRoadType(_last_built_tramtype, RoadTramType::Tram);
-	}
+	if (const auto rail = FindBuriedTile(_rail_slice_level, tile); rail != _buried_tracks.end()) return PickBuriedRailTool(rail->second);
+	if (const auto road = FindBuriedRoadTile(_rail_slice_level, tile); road != _buried_roads.end()) return PickBuriedRoadTool(road->second);
+	return std::nullopt;
 }
 
-static void UsePickerTool(TileIndex tile)
+/**
+ * Take the bridge that the player points at. It counts where it is seen, and not the ground below it.
+ * @return Whether it can be built now, or nothing if there is no bridge.
+ */
+static std::optional<bool> PickBridgeDeck()
 {
+	if (const TileIndex deck = GetBridgeDeckBelowCursor(TransportType::Rail); deck != INVALID_TILE) return PickRailBridgeTool(GetNorthernBridgeEnd(deck));
+	if (const TileIndex deck = GetBridgeDeckBelowCursor(TransportType::Road); deck != INVALID_TILE) return PickRoadTool(GetNorthernBridgeEnd(deck));
+	if (const TileIndex deck = GetBridgeDeckBelowCursor(TransportType::Water); deck != INVALID_TILE) return PickDocksTool(GetNorthernBridgeEnd(deck));
+	return std::nullopt;
+}
+
+/**
+ * Take what stands on a tile.
+ * @param tile The tile.
+ * @return Whether it can be built now, or nothing if there is nothing to take.
+ */
+static std::optional<bool> PickTile(TileIndex tile)
+{
+	if (const auto portal = _unfinished_portals.find(tile); portal != _unfinished_portals.end()) return PickRailTunnelTool(GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(portal->second)));
+	if (const auto portal = _unfinished_road_portals.find(tile); portal != _unfinished_road_portals.end()) return PickRoadTunnelTool(static_cast<RoadType>(portal->second));
+
 	switch (GetTileType(tile)) {
 		case TileType::Railway:
-			ShowBuildRailToolbarFromTile(tile);
-			break;
+			return PickRailTool(tile);
 
-		case TileType::Road: {
-			ShowBuildRoadToolbarFromTile(tile);
-			break;
-		}
+		case TileType::Road:
+			return PickRoadTool(tile);
 
-		case TileType::Station: {
-			StationType station_type = GetStationType(tile);
-			switch (station_type) {
+		case TileType::Station:
+			switch (const StationType station_type = GetStationType(tile)) {
 				case StationType::Rail:
 				case StationType::RailWaypoint:
-					ShowBuildRailStationPickerAndSelect(station_type, GetStationSpec(tile));
-					break;
+					return ShowBuildRailStationPickerAndSelect(station_type, GetStationSpec(tile));
 
 				case StationType::Truck:
 				case StationType::Bus:
 				case StationType::RoadWaypoint:
-					ShowBuildRoadStopPickerAndSelect(station_type, GetRoadStopSpec(tile), HasRoadTypeRoad(tile) ? RoadTramType::Road : RoadTramType::Tram);
-					break;
+					return ShowBuildRoadStopPickerAndSelect(station_type, GetRoadStopSpec(tile), HasRoadTypeRoad(tile) ? RoadTramType::Road : RoadTramType::Tram);
 
 				case StationType::Dock:
 				case StationType::Buoy:
-					ShowBuildDocksToolbarFromTile(tile);
-					break;
+					return PickDocksTool(tile);
+
+				case StationType::Airport:
+					return PickAirportTool(tile);
 
 				default:
-					break;
+					return std::nullopt;
 			}
-			break;
-		}
 
 		case TileType::TunnelBridge:
 			switch (GetTunnelBridgeTransportType(tile)) {
-				case TransportType::Rail:
-					ShowBuildRailToolbarFromTile(tile);
-					break;
-
-				case TransportType::Road:
-					ShowBuildRoadToolbarFromTile(tile);
-					break;
-
-				case TransportType::Water:
-					ShowBuildDocksToolbarFromTile(tile);
-					break;
-
-				default:
-					break;
+				case TransportType::Rail: return PickRailTool(tile);
+				case TransportType::Road: return PickRoadTool(tile);
+				case TransportType::Water: return PickDocksTool(tile);
+				default: return std::nullopt;
 			}
-			break;
 
 		case TileType::Water:
-			/* Handle canals, rivers, and locks by opening the waterways toolbar.
-			 * Rivers only work if river building is enabled or in scenario editor. */
-			if (IsLock(tile) || IsCanal(tile)) {
-				ShowBuildDocksToolbarFromTile(tile);
-			} else if (IsRiver(tile) && (_settings_game.construction.enable_build_river || _game_mode == GameMode::Editor)) {
-				ShowBuildDocksToolbarFromTile(tile);
-			/* Depots for now only opens waterways toolbar like other depots */
-			} else if (GetWaterTileType(tile) == WaterTileType::Depot) {
-				ShowBuildDocksToolbarFromTile(tile);
-			}
-			/* Sea & coast tiles are ignored*/
-			break;
+			/* The sea is not built. */
+			if (IsShipDepot(tile) || IsLock(tile) || IsCanal(tile) || IsRiver(tile)) return PickDocksTool(tile);
+			return std::nullopt;
 
-		case TileType::Object: {
-			ShowBuildObjectPickerAndSelect(ObjectSpec::GetByTile(tile));
-			break;
-		}
+		case TileType::Trees:
+			return PickTreeTool(GetTreeType(tile));
 
-		case TileType::Industry: {
-			ShowBuildIndustryWindowForIndustryType(GetIndustryType(tile));
-			break;
-		}
+		case TileType::Object:
+			return ShowBuildObjectPickerAndSelect(ObjectSpec::GetByTile(tile));
 
-		case TileType::House: {
-			if (_game_mode == GameMode::Editor || _settings_game.economy.place_houses != PlaceHouses::Forbidden) {
-				ShowBuildHousePickerAndSelect(tile);
-			}
-			break;
-		}
+		case TileType::Industry:
+			return ShowBuildIndustryWindowForIndustryType(GetIndustryType(tile));
+
+		case TileType::House:
+			return (_game_mode == GameMode::Editor || _settings_game.economy.place_houses != PlaceHouses::Forbidden) && ShowBuildHousePickerAndSelect(tile);
 
 		default:
-			break;
+			return std::nullopt;
 	}
+}
+
+/**
+ * Take what the player points at: the tool that builds it comes into the hand, set to the very same thing.
+ * @param tile The tile that the player points at.
+ */
+static void UsePickerTool(TileIndex tile)
+{
+	const bool below_ground = _underground_rail_view && static_cast<int>(GetTileMaxZ(tile)) > _rail_slice_level;
+	std::optional<bool> picked = below_ground ? PickBelowGround(tile) : PickBridgeDeck();
+	if (!picked.has_value() && !below_ground) picked = PickTile(tile);
+	if (picked == false) ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_PICK), {}, WarningLevel::Info);
 }
 
 static CallBackFunction PlaceLandBlockInfo()

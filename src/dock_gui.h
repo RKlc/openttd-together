@@ -16,6 +16,6 @@ struct Window;
 
 Window *ShowBuildDocksToolbar();
 Window *ShowBuildDocksScenToolbar();
-void ShowBuildDocksToolbarFromTile(TileIndex tile);
+bool PickDocksTool(TileIndex tile);
 
 #endif /* DOCK_GUI_H */

@@ -18,6 +18,7 @@ extern robin_hood::unordered_flat_map<TileIndex, TreePlacerData> _tree_placer_me
 extern TreeTypeRange _current_tree_type_range;
 extern TreeTypes _current_tree_type_mask;
 
+bool PickTreeTool(TreeType type);
 void PlaceTreesRandomly();
 void RemoveAllTrees();
 void PlaceTreeGroupAroundTile(TileIndex tile, TreeTypes tree_types, uint radius, uint count);

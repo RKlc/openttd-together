@@ -25,6 +25,7 @@
 #include "road_gui.h"
 #include "tilehighlight_func.h"
 #include "settings_type.h"
+#include "light_look.h"
 
 #include "widgets/bridge_widget.h"
 
@@ -36,6 +37,21 @@
 static BridgeType _last_railbridge_type = 0;
 /** The type of the last built road bridge */
 static BridgeType _last_roadbridge_type = 0;
+/** The kind of bridge that the player has taken from the map, or #MAX_BRIDGES. It stands first in the window. */
+static BridgeType _picked_bridge_type = MAX_BRIDGES;
+
+/**
+ * Set the kind of bridge that stands first in the window, because the player has taken it from the map.
+ * @param transport_type The kind of way.
+ * @param type The kind of bridge, or #MAX_BRIDGES if there is none.
+ */
+void SetPickedBridge(TransportType transport_type, BridgeType type)
+{
+	_picked_bridge_type = type;
+	if (type >= MAX_BRIDGES) return;
+	if (transport_type == TransportType::Rail) _last_railbridge_type = type;
+	if (transport_type == TransportType::Road) _last_roadbridge_type = type;
+}
 
 /**
  * Carriage for the data we need if we want to build a bridge
@@ -126,10 +142,18 @@ private:
 					this->end_tile, this->start_tile, this->transport_type, type, this->road_rail_type, BuildBridgeFlags::None);
 	}
 
+	/** Put the kind of bridge that the player has taken from the map before the others. */
+	void PutPickedFirst()
+	{
+		const auto it = std::ranges::find(this->bridges, _picked_bridge_type, &BuildBridgeData::index);
+		if (it != this->bridges.end()) std::rotate(this->bridges.begin(), it, it + 1);
+	}
+
 	/** Sort the builable bridges */
 	void SortBridgeList()
 	{
 		this->bridges.Sort();
+		this->PutPickedFirst();
 
 		/* Display the current sort variant */
 		this->GetWidget<NWidgetCore>(WID_BBS_DROPDOWN_CRITERIA)->SetString(BuildBridgeWindow::sorter_names[this->bridges.SortType()]);
@@ -245,6 +269,7 @@ public:
 				auto [first, last] = this->vscroll->GetVisibleRangeIterators(this->bridges);
 				for (auto it = first; it != last; ++it) {
 					const BridgeSpec *b = it->spec;
+					if (it->index == _picked_bridge_type) DrawChosenRow(tr);
 					DrawSpriteIgnorePadding(b->sprite, b->pal, tr.WithWidth(this->icon_width, rtl), {AlignmentH::Centre, AlignmentV::Bottom});
 					DrawStringMultiLineWithClipping(tr.Indent(this->icon_width + WidgetDimensions::scaled.hsep_normal, rtl), GetBridgeSelectString(*it));
 					tr = tr.Translate(0, this->resize.step_height);
@@ -281,6 +306,8 @@ public:
 
 			case WID_BBS_DROPDOWN_ORDER:
 				this->bridges.ToggleSortOrder();
+				this->bridges.ForceResort();
+				this->SortBridgeList();
 				this->SetDirty();
 				break;
 

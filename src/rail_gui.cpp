@@ -45,6 +45,7 @@
 #include "engine_base.h"
 #include "vehicle_func.h"
 #include "zoom_func.h"
+#include "depot_base.h"
 #include "rail_cmd.h"
 #include "rail_gui.h"
 #include "tracerestrict.h"
@@ -1178,6 +1179,10 @@ struct BuildRailToolbarWindow : Window {
 		this->last_user_action = widget;
 		bool started = HandlePlacePushButton(this, widget, this->GetCursorForWidget(widget), this->GetHighLightStyleForWidget(widget));
 		switch (widget) {
+			case WID_RAT_BUILD_BRIDGE:
+				SetPickedBridge(TransportType::Rail, MAX_BRIDGES);
+				break;
+
 			case WID_RAT_BUILD_DEPOT:
 				if (started) {
 					ShowBuildTrainDepotPicker(this);
@@ -3382,14 +3387,14 @@ DropDownList GetRailTypeDropDownList(bool for_replacement, bool all_option)
 	return list;
 }
 
-void ShowBuildRailStationPickerAndSelect(StationType station_type, const StationSpec *spec)
+bool ShowBuildRailStationPickerAndSelect(StationType station_type, const StationSpec *spec)
 {
-	if (!IsStationAvailable(spec)) return;
+	if (!IsStationAvailable(spec)) return false;
 
 	StationClassID class_index;
 	uint16_t spec_index;
 	if (spec != nullptr) {
-		if (IsWaypointClass(*StationClass::Get(spec->class_index)) != (station_type == StationType::RailWaypoint)) return;
+		if (IsWaypointClass(*StationClass::Get(spec->class_index)) != (station_type == StationType::RailWaypoint)) return false;
 		class_index = spec->class_index;
 		spec_index = spec->index;
 	} else {
@@ -3402,35 +3407,39 @@ void ShowBuildRailStationPickerAndSelect(StationType station_type, const Station
 		extern RailType _last_built_railtype;
 		w = ShowBuildRailToolbar(_last_built_railtype);
 	}
-	if (w == nullptr) return;
-
-	auto trigger_widget = [&](WidgetID widget) {
-		if (!w->IsWidgetLowered(widget)) {
-			w->OnHotkey(widget);
-		}
-	};
+	if (w == nullptr) return false;
 
 	if (station_type == StationType::RailWaypoint) {
-		trigger_widget(WID_RAT_BUILD_WAYPOINT);
+		if (!PressToolButton(w, WID_RAT_BUILD_WAYPOINT)) return false;
 
 		BuildRailWaypointWindow *waypoint_window = dynamic_cast<BuildRailWaypointWindow *>(FindWindowById(WindowClass::BuildWaypoint, TransportType::Rail));
 		if (waypoint_window != nullptr) waypoint_window->PickItem(class_index, spec_index);
 	} else {
-		trigger_widget(WID_RAT_BUILD_STATION);
+		if (!PressToolButton(w, WID_RAT_BUILD_STATION)) return false;
 
 		BuildRailStationWindow *station_window = dynamic_cast<BuildRailStationWindow *>(FindWindowById(WindowClass::BuildStation, TransportType::Rail));
 		if (station_window != nullptr) station_window->PickItem(class_index, spec_index);
 	}
+	return true;
 }
 
-static void OpenBuildSignalWindow(BuildRailToolbarWindow *w, SignalVariant variant, SignalType type, uint8_t style)
+/**
+ * Open the window with the signals for the player, with one of them chosen.
+ * @param w The railway toolbar.
+ * @param variant Whether it has arms or lights.
+ * @param type The kind of signal.
+ * @param style The style of the signal.
+ * @return Whether signals can be built now.
+ */
+static bool OpenBuildSignalWindow(BuildRailToolbarWindow *w, SignalVariant variant, SignalType type, uint8_t style)
 {
-	if (!w->IsWidgetLowered(WID_RAT_BUILD_SIGNALS)) {
-		w->OnHotkey(WID_RAT_BUILD_SIGNALS);
-	}
+	if (!PressToolButton(w, WID_RAT_BUILD_SIGNALS)) return false;
+
+	/* With Ctrl the button leaves this window closed, and then the game would choose the signals by itself. */
+	if (FindWindowById(WindowClass::BuildSignal, TransportType::Rail) == nullptr) ShowSignalBuilder(w);
 
 	BuildSignalWindow *signal_window = dynamic_cast<BuildSignalWindow *>(FindWindowById(WindowClass::BuildSignal, TransportType::Rail));
-	if (signal_window == nullptr) return;
+	if (signal_window == nullptr) return false;
 
 	signal_window->OnDropdownSelect(WID_BS_STYLE, style, -1);
 
@@ -3439,32 +3448,133 @@ static void OpenBuildSignalWindow(BuildRailToolbarWindow *w, SignalVariant varia
 	}
 
 	signal_window->OnClick(Point(), ((variant == SignalVariant::Semaphore) ? WID_BS_SEMAPHORE_NORM : WID_BS_ELECTRIC_NORM) + BuildSignalWindow::ClickForType(type), 1);
+	return true;
 }
 
-void ShowBuildRailToolbarWithPickTile(RailType railtype, TileIndex tile)
+/**
+ * Open the railway toolbar for what the player has taken from the map.
+ * @param railtype The kind of track.
+ * @return The toolbar, or \c nullptr if this kind cannot be built now.
+ */
+static BuildRailToolbarWindow *OpenRailToolbar(RailType railtype)
 {
-	BuildRailToolbarWindow *w = static_cast<BuildRailToolbarWindow *>(ShowBuildRailToolbar(railtype));
-	if (w == nullptr) return;
+	Window *w = ShowBuildRailToolbar(railtype);
+	if (w == nullptr) return nullptr;
+
+	extern RailType _last_built_railtype;
+	_last_built_railtype = railtype;
+	return static_cast<BuildRailToolbarWindow *>(w);
+}
+
+/**
+ * Get the track that the player points at. Of two parallel tracks it is the one in that half of the tile.
+ * @param bits The tracks of the tile.
+ * @return The track. It need not be there, if only the other half of the tile has one.
+ */
+static Track GetTrackBelowCursor(TrackBits bits)
+{
+	if (bits & TRACK_BIT_VERT) { // N-S direction
+		bits = (_tile_fract_coords.x <= _tile_fract_coords.y) ? TRACK_BIT_RIGHT : TRACK_BIT_LEFT;
+	}
+
+	if (bits & TRACK_BIT_HORZ) { // E-W direction
+		bits = (_tile_fract_coords.x + _tile_fract_coords.y <= 15) ? TRACK_BIT_UPPER : TRACK_BIT_LOWER;
+	}
+
+	return FindFirstTrack(bits);
+}
+
+/**
+ * Open the railway toolbar with the tool in the hand that builds what stands on a tile.
+ * @param tile The tile, with track of any kind.
+ * @return Whether it can be built now.
+ */
+bool PickRailTool(TileIndex tile)
+{
+	BuildRailToolbarWindow *w = OpenRailToolbar(GetRailType(tile));
+	if (w == nullptr) return false;
+
+	if (IsRailDepotTile(tile)) {
+		_build_depot_direction = GetRailDepotDirection(tile);
+		_last_depot_design = Depot::GetByTile(tile)->design;
+		return PressToolButton(w, WID_RAT_BUILD_DEPOT);
+	}
 
 	if (IsPlainRailTile(tile) || IsRailTunnelBridgeTile(tile)) {
-		TrackBits trackbits = TrackdirBitsToTrackBits(GetTileTrackdirBits(tile, TransportType::Rail, 0));
-		if (trackbits & TRACK_BIT_VERT) { // N-S direction
-			trackbits = (_tile_fract_coords.x <= _tile_fract_coords.y) ? TRACK_BIT_RIGHT : TRACK_BIT_LEFT;
-		}
-
-		if (trackbits & TRACK_BIT_HORZ) { // E-W direction
-			trackbits = (_tile_fract_coords.x + _tile_fract_coords.y <= 15) ? TRACK_BIT_UPPER : TRACK_BIT_LOWER;
-		}
-
-		Track track = FindFirstTrack(trackbits);
+		const Track track = GetTrackBelowCursor(TrackdirBitsToTrackBits(GetTileTrackdirBits(tile, TransportType::Rail, 0)));
 		if (track != INVALID_TRACK) {
 			if (IsTileType(tile, TileType::Railway) && HasTrack(tile, track) && HasSignalOnTrack(tile, track)) {
-				OpenBuildSignalWindow(w, GetSignalVariant(tile, track), GetSignalType(tile, track), GetSignalStyle(tile, track));
+				return OpenBuildSignalWindow(w, GetSignalVariant(tile, track), GetSignalType(tile, track), GetSignalStyle(tile, track));
 			}
 			if (IsRailTunnelBridgeTile(tile) && IsTunnelBridgeWithSignalSimulation(tile) && HasTrack(GetTunnelBridgeTrackBits(tile), track)) {
 				extern SignalType GetTunnelBridgeDisplaySignalType(TileIndex tile);
-				OpenBuildSignalWindow(w, IsTunnelBridgeSemaphore(tile) ? SignalVariant::Semaphore : SignalVariant::Electric, GetTunnelBridgeDisplaySignalType(tile), GetTunnelBridgeSignalStyle(tile));
+				return OpenBuildSignalWindow(w, IsTunnelBridgeSemaphore(tile) ? SignalVariant::Semaphore : SignalVariant::Electric, GetTunnelBridgeDisplaySignalType(tile), GetTunnelBridgeSignalStyle(tile));
 			}
 		}
 	}
+
+	if (IsRailTunnelBridgeTile(tile)) {
+		if (!PressToolButton(w, IsTunnel(tile) ? WID_RAT_BUILD_TUNNEL : WID_RAT_BUILD_BRIDGE)) return false;
+		if (IsBridge(tile)) SetPickedBridge(TransportType::Rail, GetBridgeType(tile));
+		return true;
+	}
+
+	return PressToolButton(w, WID_RAT_AUTORAIL);
+}
+
+/**
+ * Open the railway toolbar with the tool in the hand that builds a bridge once more.
+ * @param ramp An end of the bridge.
+ * @return Whether it can be built now.
+ */
+bool PickRailBridgeTool(TileIndex ramp)
+{
+	BuildRailToolbarWindow *w = OpenRailToolbar(GetRailType(ramp));
+	if (w == nullptr || !PressToolButton(w, WID_RAT_BUILD_BRIDGE)) return false;
+	SetPickedBridge(TransportType::Rail, GetBridgeType(ramp));
+	return true;
+}
+
+/**
+ * Open the railway toolbar with the tool in the hand that builds a mouth of a tunnel.
+ * @param railtype The kind of track.
+ * @return Whether it can be built now.
+ */
+bool PickRailTunnelTool(RailType railtype)
+{
+	BuildRailToolbarWindow *w = OpenRailToolbar(railtype);
+	return w != nullptr && PressToolButton(w, WID_RAT_BUILD_TUNNEL);
+}
+
+/**
+ * Open the railway toolbar with the tool in the hand that builds a piece of track below the ground, or what stands on it.
+ * @param rail The piece of track.
+ * @return Whether it can be built now.
+ */
+bool PickBuriedRailTool(const BuriedTrack &rail)
+{
+	const RailType railtype = GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label));
+	if (rail.portal_mouth) return PickRailTunnelTool(railtype);
+
+	BuildRailToolbarWindow *w = OpenRailToolbar(railtype);
+	if (w == nullptr) return false;
+
+	if (rail.IsDepot()) {
+		_build_depot_direction = rail.depot_facing;
+		_last_depot_design = Depot::Get(rail.depot)->design;
+		return PressToolButton(w, WID_RAT_BUILD_DEPOT);
+	}
+
+	const Track track = GetTrackBelowCursor(static_cast<TrackBits>(rail.bits));
+	if (rail.HasFacility() && (rail.platform_bits == 0 || HasBit(rail.platform_bits, track))) {
+		const BaseStation *st = BaseStation::Get(rail.facility);
+		const uint index = rail.style >> 8;
+		return ShowBuildRailStationPickerAndSelect(Station::IsExpected(st) ? StationType::Rail : StationType::RailWaypoint, index < st->speclist.size() ? st->speclist[index].spec : nullptr);
+	}
+
+	if (track != INVALID_TRACK && HasBit(rail.signals | (rail.signals >> 8), track)) {
+		return OpenBuildSignalWindow(w, HasBit(rail.semaphore, track) ? SignalVariant::Semaphore : SignalVariant::Electric, HasBit(rail.one_way, track) ? SignalType::PathOneWay : SignalType::Path, rail.signal_styles[track]);
+	}
+
+	return PressToolButton(w, WID_RAT_AUTORAIL);
 }

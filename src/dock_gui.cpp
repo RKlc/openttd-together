@@ -29,6 +29,7 @@
 #include "company_base.h"
 #include "hotkeys.h"
 #include "gui.h"
+#include "toolbar_gui.h"
 #include "zoom_func.h"
 #include "tunnelbridge_cmd.h"
 #include "water_cmd.h"
@@ -460,44 +461,36 @@ Window *ShowBuildDocksScenToolbar()
 }
 
 /**
- * This handles canals, rivers, locks, and aqueducts by opening the toolbar.
- * For docks and buoys, it also triggers the appropriate placement tool.
- *
- * @param tile The tile that was picked.
+ * Get the button of the toolbar for waterways that builds what stands on a tile.
+ * @param tile The tile.
+ * @return The button, or #INVALID_WIDGET if there is none.
  */
-void ShowBuildDocksToolbarFromTile(TileIndex tile)
+static WidgetID GetDocksToolOfTile(TileIndex tile)
 {
-	BuildDocksToolbarWindow *w;
+	if (IsTileType(tile, TileType::TunnelBridge)) return WID_DT_BUILD_AQUEDUCT;
+	if (IsDockTile(tile)) return WID_DT_STATION;
+	if (IsBuoyTile(tile)) return WID_DT_BUOY;
+	if (!IsTileType(tile, TileType::Water)) return INVALID_WIDGET;
+	if (IsShipDepot(tile)) return WID_DT_DEPOT;
+	if (IsLock(tile)) return WID_DT_LOCK;
+	if (IsCanal(tile)) return WID_DT_CANAL;
+	return IsRiver(tile) ? WID_DT_RIVER : INVALID_WIDGET;
+}
 
-	if (_game_mode == GameMode::Editor) {
-		w = static_cast<BuildDocksToolbarWindow *>(ShowBuildDocksScenToolbar());
-	} else {
-		w = static_cast<BuildDocksToolbarWindow *>(ShowBuildDocksToolbar());
-	}
-	if (w == nullptr) return;
+/**
+ * Open the toolbar for waterways with the tool in the hand that builds what stands on a tile.
+ * @param tile The tile.
+ * @return Whether it can be built now.
+ */
+bool PickDocksTool(TileIndex tile)
+{
+	const WidgetID widget = GetDocksToolOfTile(tile);
+	if (widget == WID_DT_RIVER && _game_mode != GameMode::Editor && !_settings_game.construction.enable_build_river) return false;
 
-	if (IsTileType(tile, TileType::Station)) {
-		StationType station_type = GetStationType(tile);
-		switch (station_type) {
-			case StationType::Dock:
-				if (HandlePlacePushButton(w, WID_DT_STATION, SPR_CURSOR_DOCK, HT_SPECIAL)) {
-					ShowBuildDockStationPicker(w);
-				}
-				w->last_clicked_widget = WID_DT_STATION;
-				return;
-
-			case StationType::Buoy:
-				HandlePlacePushButton(w, WID_DT_BUOY, SPR_CURSOR_BUOY, HT_RECT);
-				w->last_clicked_widget = WID_DT_BUOY;
-				return;
-
-			default:
-				return;
-		}
-	}
-
-	/* For TileType::Water tiles (canals, rivers, locks) and TileType::TunnelBridge (aqueducts),
-	 * just open the toolbar without selecting a specific tool. */
+	Window *w = _game_mode == GameMode::Editor ? ShowBuildDocksScenToolbar() : ShowBuildDocksToolbar();
+	if (w == nullptr || widget == INVALID_WIDGET) return false;
+	if (widget == WID_DT_DEPOT) _ship_depot_direction = GetShipDepotAxis(tile);
+	return PressToolButton(w, widget);
 }
 
 struct BuildDocksStationWindow : public PickerWindowBase {

@@ -397,9 +397,9 @@ class Player:
         elif w[0] == "text": every(lambda: self.text(" ".join(w[1:]), name), "nowhere can be read \"%s\"" % " ".join(w[1:]))
         elif w[:2] == ["no", "text"]: every(lambda: not self.text(" ".join(w[2:]), name), "\"%s\" can be read" % " ".join(w[2:]))
         elif w[0] == "button":
-            how = w.pop() if w[-1] in ("disabled", "enabled", "pressed", "released", "missing") else "there"; q = " ".join(w[1:]); got = [None]
+            how = w.pop() if w[-1] in ("disabled", "enabled", "pressed", "released", "missing") else "there"; nth = int(w.pop()[0]) if re.fullmatch(r"[1-9](st|nd|rd|th)", w[-1]) else 1; q = " ".join(w[1:]); got = [None]
             def test():
-                got[0] = self.find(q, name); b = got[0]
+                got[0] = self.find(q, name, None, None, nth); b = got[0]
                 return b is None if how == "missing" else b is not None and {"disabled": b["off"], "enabled": not b["off"], "pressed": b["on"], "released": not b["on"], "there": 1}[how]
             every(test, lambda: "the button \"%s\" is %s, not %s" % (q, "not there" if got[0] is None else "grey" if got[0]["off"] else "enabled" + (" and pressed" if got[0]["on"] else ""), how))
         elif w[0] in ("train", "bus", "truck", "road", "ship", "plane", "aircraft"):

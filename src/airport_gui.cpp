@@ -39,6 +39,7 @@
 #include "hotkeys.h"
 #include "vehicle_func.h"
 #include "gui.h"
+#include "toolbar_gui.h"
 #include "command_func.h"
 #include "airport_cmd.h"
 #include "station_cmd.h"
@@ -760,12 +761,6 @@ class BuildAirportWindow : public PickerWindowBase {
 		return as->airtype;
 	}
 
-	/** Check whether an airport of the list can be built. */
-	static bool IsAirportAvailable(const AirportSpec *as)
-	{
-		return as->IsAvailable(GetAirTypeToBuild(as));
-	}
-
 	/** Switch the toolbar to the air type of the selected airport, so that its other tools work on that airport too. */
 	void UpdateToolbarAirType()
 	{
@@ -799,6 +794,12 @@ class BuildAirportWindow : public PickerWindowBase {
 	}
 
 public:
+	/** Check whether an airport of the list can be built. */
+	static bool IsAirportAvailable(const AirportSpec *as)
+	{
+		return as->IsAvailable(GetAirTypeToBuild(as));
+	}
+
 	BuildAirportWindow(WindowDesc &desc, Window *parent) : PickerWindowBase(desc, parent)
 	{
 		this->CreateNestedTree();
@@ -836,6 +837,7 @@ public:
 		}
 
 		if (selectFirstAirport) this->SelectFirstAvailableAirport(true);
+		if (_selected_airport_index != -1) this->vscroll->ScrollTowards(_selected_airport_index);
 	}
 
 	void Close([[maybe_unused]] int data = 0) override
@@ -1215,6 +1217,62 @@ static WindowDesc _build_airport_desc(__FILE__, __LINE__,
 static void ShowBuildAirportPicker(Window *parent)
 {
 	new BuildAirportWindow(_build_airport_desc, parent);
+}
+
+/**
+ * Get the button of the toolbar for airports that builds a tile of an airport which was put together by hand.
+ * @param type The kind of tile.
+ * @return The button.
+ */
+static WidgetID GetAirportTileTool(AirportTileType type)
+{
+	switch (type) {
+		case ATT_INFRASTRUCTURE_NO_CATCH: return WID_AT_INFRASTRUCTURE_NO_CATCH;
+		case ATT_INFRASTRUCTURE_WITH_CATCH: return WID_AT_INFRASTRUCTURE_CATCH;
+		case ATT_APRON_NORMAL: return WID_AT_APRON;
+		case ATT_APRON_HELIPAD: return WID_AT_HELIPAD;
+		case ATT_APRON_HELIPORT:
+		case ATT_APRON_BUILTIN_HELIPORT: return WID_AT_HELIPORT;
+		case ATT_HANGAR_STANDARD: return WID_AT_HANGAR_STANDARD;
+		case ATT_HANGAR_EXTENDED: return WID_AT_HANGAR_EXTENDED;
+		case ATT_RUNWAY_START_NO_LANDING: return WID_AT_RUNWAY_NO_LANDING;
+		case ATT_RUNWAY_MIDDLE:
+		case ATT_RUNWAY_END:
+		case ATT_RUNWAY_START_ALLOW_LANDING: return WID_AT_RUNWAY_LANDING;
+		default: return WID_AT_TRACKS;
+	}
+}
+
+/**
+ * Open the toolbar for airports with the tool in the hand that builds the airport on a tile once more: the same airport with the same layout, turned the same way.
+ * Of an airport that was put together by hand it is the tool for this one tile.
+ * @param tile A tile of the airport.
+ * @return Whether it can be built now.
+ */
+bool PickAirportTool(TileIndex tile)
+{
+	const Airport &airport = Station::GetByTile(tile)->airport;
+	const AirportSpec *as = airport.GetSpec();
+
+	extern AirType _last_built_airtype;
+	const AirType airtype = _settings_game.station.allow_modify_airports ? GetAirType(tile) : _last_built_airtype;
+	Window *w = ShowBuildAirToolbar(airtype);
+	if (w == nullptr) return false;
+	_last_built_airtype = airtype;
+
+	WidgetID widget = WID_AT_AIRPORT;
+	if (airport.type == AT_CUSTOM) {
+		const AirportTileType type = GetAirportTileType(tile);
+		widget = GetAirportTileTool(type);
+		if (IsHangarTile(tile)) _rotation_dir = GetHangarDirection(tile);
+	} else {
+		if (as->class_index == AirportClassID::Invalid() || !BuildAirportWindow::IsAirportAvailable(as)) return false;
+		_selected_airport_class = as->class_index;
+		_selected_airport_index = as->index;
+		_selected_airport_layout = airport.layout;
+		_selected_rotation = static_cast<DiagDirection>(airport.rotation);
+	}
+	return PressToolButton(w, widget);
 }
 
 struct BuildHangarWindow : public PickerWindowBase {

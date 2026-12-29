@@ -162,7 +162,7 @@ inline HouseID GetTranslatedHouseID(HouseID hid)
 }
 
 void ShowBuildHousePicker(struct Window *);
-void ShowBuildHousePickerAndSelect(TileIndex tile);
+bool ShowBuildHousePickerAndSelect(TileIndex tile);
 HouseZones GetClimateMaskForLandscape();
 
 StringID GetHouseName(HouseID house, TileIndex tile = INVALID_TILE);

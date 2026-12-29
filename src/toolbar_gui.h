@@ -66,6 +66,7 @@ enum MainToolbarHotkeys : int32_t {
 	MTHK_TRAIN_COUNTERS,
 };
 
+bool PressToolButton(Window *w, WidgetID widget);
 void AllocateToolbar();
 void UpdateMainToolbarSize();
 void ToggleBoundingBoxes();

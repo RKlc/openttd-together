@@ -20,6 +20,6 @@ void BuildObject(ObjectType type, TileIndex tile, CompanyID owner = OWNER_NONE, 
 
 bool ShouldShowBuildObjectPicker();
 Window *ShowBuildObjectPicker();
-void ShowBuildObjectPickerAndSelect(const ObjectSpec *spec);
+bool ShowBuildObjectPickerAndSelect(const ObjectSpec *spec);
 
 #endif /* OBJECT_H */

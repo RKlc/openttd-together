@@ -736,6 +736,10 @@ struct BuildRoadToolbarWindow : Window {
 		}
 
 		switch (widget) {
+			case WID_ROT_BUILD_BRIDGE:
+				SetPickedBridge(TransportType::Road, MAX_BRIDGES);
+				break;
+
 			case WID_ROT_DEPOT:
 				if (started) {
 					ShowRoadDepotPicker(this);
@@ -2420,14 +2424,14 @@ static BuildRoadToolbarWindow *GetRoadToolbarWindowForRoadStop(const RoadStopSpe
 	return dynamic_cast<BuildRoadToolbarWindow *>(CreateRoadTramToolbarForRoadType(rtt_preferred == RoadTramType::Tram ? _last_built_tramtype : _last_built_roadtype, rtt_preferred));
 }
 
-void ShowBuildRoadStopPickerAndSelect(StationType station_type, const RoadStopSpec *spec, RoadTramType rtt_preferred)
+bool ShowBuildRoadStopPickerAndSelect(StationType station_type, const RoadStopSpec *spec, RoadTramType rtt_preferred)
 {
-	if (!IsRoadStopAvailable(spec, station_type)) return;
+	if (!IsRoadStopAvailable(spec, station_type)) return false;
 
 	RoadStopClassID class_index;
 	uint16_t spec_index;
 	if (spec != nullptr) {
-		if (IsWaypointClass(*RoadStopClass::Get(spec->class_index)) != (station_type == StationType::RoadWaypoint)) return;
+		if (IsWaypointClass(*RoadStopClass::Get(spec->class_index)) != (station_type == StationType::RoadWaypoint)) return false;
 		class_index = spec->class_index;
 		spec_index = spec->index;
 	} else {
@@ -2436,24 +2440,102 @@ void ShowBuildRoadStopPickerAndSelect(StationType station_type, const RoadStopSp
 	}
 
 	BuildRoadToolbarWindow *w = GetRoadToolbarWindowForRoadStop(spec, rtt_preferred);
-	if (w == nullptr) return;
-
-	auto trigger_widget = [&](WidgetID widget_id) {
-		const NWidgetCore *widget = w->GetWidget<NWidgetCore>(widget_id);
-		if (widget != nullptr && !widget->IsLowered()) {
-			w->OnHotkey(widget_id);
-		}
-	};
+	if (w == nullptr) return false;
 
 	if (station_type == StationType::RoadWaypoint) {
-		trigger_widget(WID_ROT_BUILD_WAYPOINT);
+		if (!PressToolButton(w, WID_ROT_BUILD_WAYPOINT)) return false;
 
 		BuildRoadWaypointWindow *waypoint_window = dynamic_cast<BuildRoadWaypointWindow *>(FindWindowById(WindowClass::BuildWaypoint, TransportType::Road));
 		if (waypoint_window != nullptr) waypoint_window->PickItem(class_index, spec_index);
 	} else {
-		trigger_widget((station_type == StationType::Bus) ? WID_ROT_BUS_STATION : WID_ROT_TRUCK_STATION);
+		if (!PressToolButton(w, (station_type == StationType::Bus) ? WID_ROT_BUS_STATION : WID_ROT_TRUCK_STATION)) return false;
 
 		BuildRoadStationWindow *roadstop_window = dynamic_cast<BuildRoadStationWindow *>(FindWindowById((station_type == StationType::Bus) ? WindowClass::BuildBusStation : WindowClass::BuildTruckStation, TransportType::Road));
 		if (roadstop_window != nullptr) roadstop_window->PickItem(class_index, spec_index);
 	}
+	return true;
+}
+
+/**
+ * Open the toolbar for a kind of road or tram track.
+ * @param roadtype The kind of road or tram track.
+ * @param rtt Whether it is a road or a tram track.
+ * @return The toolbar, or \c nullptr if this cannot be built now.
+ */
+static Window *OpenRoadToolbar(RoadType roadtype, RoadTramType rtt)
+{
+	Window *w = CreateRoadTramToolbarForRoadType(roadtype, rtt);
+	if (w == nullptr) return nullptr;
+
+	extern RoadType _last_built_roadtype;
+	extern RoadType _last_built_tramtype;
+	(rtt == RoadTramType::Road ? _last_built_roadtype : _last_built_tramtype) = roadtype;
+	return w;
+}
+
+/**
+ * Open the toolbar for roads or tramways, and press one of its buttons for the player.
+ * @param roadtype The kind of road or tram track.
+ * @param rtt Whether it is a road or a tram track.
+ * @param widget The button.
+ * @return Whether it can be built now.
+ */
+static bool StartRoadTool(RoadType roadtype, RoadTramType rtt, WidgetID widget)
+{
+	Window *w = OpenRoadToolbar(roadtype, rtt);
+	return w != nullptr && PressToolButton(w, widget);
+}
+
+/**
+ * Open the toolbar for roads or tramways with the tool in the hand that builds what stands on a tile.
+ * @param tile The tile, with a road or a tram track of any kind. If it has both, the road counts.
+ * @return Whether it can be built now.
+ */
+bool PickRoadTool(TileIndex tile)
+{
+	const RoadTramType rtt = HasRoadTypeRoad(tile) ? RoadTramType::Road : RoadTramType::Tram;
+	const RoadType roadtype = GetRoadType(tile, rtt);
+
+	if (IsRoadDepotTile(tile)) {
+		_road_depot_orientation = GetRoadDepotDirection(tile);
+		return StartRoadTool(roadtype, rtt, WID_ROT_DEPOT);
+	}
+	if (!IsTileType(tile, TileType::TunnelBridge)) return StartRoadTool(roadtype, rtt, WID_ROT_AUTOROAD);
+	if (IsTunnel(tile)) return StartRoadTool(roadtype, rtt, WID_ROT_BUILD_TUNNEL);
+
+	if (!StartRoadTool(roadtype, rtt, WID_ROT_BUILD_BRIDGE)) return false;
+	SetPickedBridge(TransportType::Road, GetBridgeType(tile));
+	return true;
+}
+
+/**
+ * Open the toolbar for roads with the tool in the hand that builds a mouth of a tunnel.
+ * @param roadtype The kind of road.
+ * @return Whether it can be built now.
+ */
+bool PickRoadTunnelTool(RoadType roadtype)
+{
+	return StartRoadTool(roadtype, RoadTramType::Road, WID_ROT_BUILD_TUNNEL);
+}
+
+/**
+ * Open the toolbar for roads with the tool in the hand that builds a piece of road below the ground, or what stands on it.
+ * @param road The piece of road.
+ * @return Whether it can be built now.
+ */
+bool PickBuriedRoadTool(const BuriedRoad &road)
+{
+	const RoadType roadtype = static_cast<RoadType>(road.roadtype);
+	if (road.IsDepot()) {
+		_road_depot_orientation = road.depot_facing;
+		return StartRoadTool(roadtype, RoadTramType::Road, WID_ROT_DEPOT);
+	}
+	if (road.HasFacility()) {
+		const BaseStation *st = BaseStation::Get(road.facility);
+		const RoadStopSpec *spec = road.stop_specindex < st->roadstop_speclist.size() ? st->roadstop_speclist[road.stop_specindex].spec : nullptr;
+		const StationType type = !Station::IsExpected(st) ? StationType::RoadWaypoint : road.stop_type == to_underlying(RoadStopType::Bus) ? StationType::Bus : StationType::Truck;
+		if (OpenRoadToolbar(roadtype, RoadTramType::Road) == nullptr) return false;
+		return ShowBuildRoadStopPickerAndSelect(type, spec, RoadTramType::Road);
+	}
+	return StartRoadTool(roadtype, RoadTramType::Road, road.portal_mouth ? WID_ROT_BUILD_TUNNEL : WID_ROT_AUTOROAD);
 }

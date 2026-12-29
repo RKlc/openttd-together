@@ -2764,6 +2764,7 @@ STR_VIEWPORT_TOWN_COLOUR_CITY                                   :{1:COLOUR}{0:TO
 STR_VIEWPORT_TOWN_COLOUR_CITY_POP                               :{WHITE}{TOWN} {COLOUR}(City, {COMMA})
 
 STR_ABOUT_MENU_SHOW_PICKER_TOOL                                 :Picker tool
+STR_ERROR_CAN_T_PICK                                            :{WHITE}This cannot be built now
 STR_ABOUT_MENU_SHOW_TOGGLE_MODIFIER_KEYS                        :Modifier key window
 
 STR_ERROR_CAN_T_CHANGE_SPEED_RESTRICTION                        :{WHITE}Can't change vehicle's speed restriction...

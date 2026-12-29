@@ -1,0 +1,41 @@
+# The picker on a road tunnel, from outside and below the ground, with a tram track and a stop in it.
+start --players 1 --save meadow.sav
+press "Build road infrastructure"
+choose "2. class road - city (55"
+press "Build road tunnel"
+click 7 30
+click 16 30
+press "Build road section using the Autoroad"
+drag 7 30 16 30
+press "Build bus station"
+press "Select bus station orientation" 3rd
+click 11 30
+press "Build road vehicle depot"
+press "Select road vehicle depot orientation" 3rd
+click 13 29
+look below
+press "Surface"
+close "2. class road"
+expect no error
+key slash
+click 16 30
+expect button "Build road tunnel" pressed in "2. class road"
+close "2. class road"
+press "Open landscaping menu"
+choose "Underground construction"
+press "Click ground or a portal"
+click 7 30
+key slash
+click 9 30
+expect button "Build road section using the Autoroad" pressed in "2. class road"
+close "2. class road"
+key slash
+click 11 30
+expect button "Build bus station" pressed in "2. class road"
+close "2. class road"
+key slash
+click 13 29
+expect button "Build road vehicle depot" pressed in "2. class road"
+expect button "Select road vehicle depot orientation" 3rd pressed
+close "2. class road"
+expect no error

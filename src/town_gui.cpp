@@ -2594,7 +2594,7 @@ void ShowBuildHousePicker(Window *parent)
 	new BuildHouseWindow(_build_house_desc, 0, parent);
 }
 
-void ShowBuildHousePickerAndSelect(TileIndex tile)
+bool ShowBuildHousePickerAndSelect(TileIndex tile)
 {
 	assert_tile(IsTileType(tile, TileType::House), tile);
 
@@ -2602,10 +2602,11 @@ void ShowBuildHousePickerAndSelect(TileIndex tile)
 	GetHouseNorthPart(house);
 
 	const HouseSpec *hs = HouseSpec::Get(house);
-	if (hs == nullptr || !hs->enabled || !HousePickerCallbacks::instance.IsActive()) return;
+	if (hs == nullptr || !hs->enabled || !HousePickerCallbacks::instance.IsActive()) return false;
 
 	BuildHouseWindow *w = AllocateWindowDescFront<BuildHouseWindow, true>(_build_house_desc, 0, nullptr);
 	if (w != nullptr) {
 		w->PickItem(FindFirstBit((hs->building_availability & HZ_ZONE_ALL).base()), house);
 	}
+	return w != nullptr;
 }

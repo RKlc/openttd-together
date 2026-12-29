@@ -1,0 +1,69 @@
+# The picker takes the thing itself: a click on anything that can be built puts the very same into the hand, and the next click builds it. First the railway.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 2nd
+drag 84 60 84 64
+press "Autorail"
+drag 84 65 84 83
+press "Build signal on railway"
+press "Path Signal (electric)"
+click 84 75
+press "Build train depot"
+press "Select railway depot orientation" 3rd
+click 83 70
+press "Build railway bridge"
+drag 80 78 88 78
+row "Tubular" in "Select Rail Bridge"
+close "Concrete"
+expect no error
+# A piece of track: one can draw at once
+key slash
+click 84 68
+expect button "Autorail" pressed in "Concrete"
+drag 90 60 90 65
+expect no error
+close "Concrete"
+# Track with a signal: that signal
+key slash
+click 84 75
+expect button "Build signal on railway" pressed in "Concrete"
+expect button "Path Signal (electric)" pressed in "Signal Selection"
+click 84 79
+expect no error
+close "Concrete"
+# With Ctrl too, although the button of the bar alone leaves the window closed then
+key slash
+click 84 75 ctrl
+expect button "Path Signal (electric)" pressed in "Signal Selection"
+expect no error
+close "Concrete"
+# A depot: the same building in the same direction
+key slash
+click 83 70
+expect button "Build train depot" pressed in "Concrete"
+expect button "Select railway depot orientation" 3rd pressed
+look depot
+close "Concrete"
+# The deck of a bridge, not the track below it. Its kind stands on top, and with Ctrl it is built at once
+key slash
+click 82 78
+expect button "Build railway bridge" pressed in "Concrete"
+drag 80 81 88 81
+expect window "Select Rail Bridge"
+look bridge
+close "Select Rail Bridge"
+drag 80 81 88 81 ctrl
+expect no window "Select Rail Bridge"
+expect no error
+close "Concrete"
+key slash
+click 82 81
+expect button "Build railway bridge" pressed in "Concrete"
+close "Concrete"
+# A station
+key slash
+click 84 62
+expect button "Build railway station" pressed in "Concrete"
+close "Concrete"
+expect no error

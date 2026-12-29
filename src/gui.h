@@ -53,7 +53,7 @@ void ShowFoundTownWindow();
 void ShowIndustryDirectory();
 void ShowIndustryCargoesWindow();
 void ShowBuildIndustryWindow();
-void ShowBuildIndustryWindowForIndustryType(IndustryType industry_type);
+bool ShowBuildIndustryWindowForIndustryType(IndustryType industry_type);
 
 /* subsidy_gui.cpp */
 void ShowSubsidiesList();
@@ -69,6 +69,7 @@ void ShowModifierKeyToggleWindow();
 
 /* bridge_gui.cpp */
 void ShowBuildBridgeWindow(TileIndex start, TileIndex end, TransportType transport_type, uint8_t bridge_type);
+void SetPickedBridge(TransportType transport_type, uint type);
 
 /* music_gui.cpp */
 void ShowMusicWindow();
