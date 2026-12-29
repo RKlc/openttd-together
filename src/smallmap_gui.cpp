@@ -1306,21 +1306,21 @@ void SmallMapWindow::RebuildColourIndexIfNecessary()
 }
 
 /**
- * Draw a string legend.
- * @param text Rect to draw text in.
- * @param icon Rect to fill icon outline if not highlighted.
- * @param highlight Whether legend should be highlighted.
- * @param string String to draw.
+ * Draw an entry of the legend that can be turned off.
+ * @param text The place of the text.
+ * @param icon The place of the square with the colour.
+ * @param shown Whether the map shows what the entry stands for.
+ * @param colour The colour.
+ * @param string The text.
  */
-void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool highlight, std::string_view string) const
+void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool shown, PixelColour colour, std::string_view string) const
 {
-	if (!highlight) {
-		/* Simply draw the string, not the black border of the legend colour.
-		 * This will enforce the idea of the disabled item */
-		DrawString(text, string, TextColour::Grey);
+	DrawString(text, string, shown ? TextColour::Black : TextColour::Grey);
+	if (shown) {
+		DrawLegendColour(icon, colour);
 	} else {
-		DrawString(text, string, TextColour::Black);
-		GfxFillRect(icon, PC_BLACK); // Outer border of the legend colour
+		/* Smaller and without the line around it, as something that is turned off. */
+		GfxFillRect(icon.Shrink(WidgetDimensions::scaled.bevel), colour);
 	}
 }
 
@@ -1369,23 +1369,23 @@ void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool highlig
 						if (tbl.show_on_map && tbl.type == _smallmap_industry_highlight) {
 							legend_colour = _smallmap_industry_highlight_state ? PC_WHITE : PC_BLACK;
 						}
-						this->DrawLegend(text, icon, tbl.show_on_map, GetString(STR_SMALLMAP_INDUSTRY, tbl.legend, Industry::GetIndustryTypeCount(tbl.type)));
+						this->DrawLegend(text, icon, tbl.show_on_map, legend_colour, GetString(STR_SMALLMAP_INDUSTRY, tbl.legend, Industry::GetIndustryTypeCount(tbl.type)));
 						break;
 
 					case SmallMapType::LinkStats:
-						this->DrawLegend(text, icon, tbl.show_on_map, GetString(STR_SMALLMAP_LINKSTATS, tbl.legend));
+						this->DrawLegend(text, icon, tbl.show_on_map, legend_colour, GetString(STR_SMALLMAP_LINKSTATS, tbl.legend));
 						break;
 
 					case SmallMapType::Owners:
 						if (tbl.company != CompanyID::Invalid()) {
-							this->DrawLegend(text, icon, tbl.show_on_map, GetString(STR_SMALLMAP_COMPANY, tbl.company));
+							this->DrawLegend(text, icon, tbl.show_on_map, legend_colour, GetString(STR_SMALLMAP_COMPANY, tbl.company));
 							break;
 						}
 						[[fallthrough]];
 
 					default:
 						/* Anything that is not an industry or a company is using normal process */
-						GfxFillRect(icon, PC_BLACK);
+						DrawLegendColour(icon, legend_colour);
 						if (this->map_type == SmallMapType::Contour) {
 							DrawString(text, GetString(tbl.legend, tbl.height * TILE_HEIGHT_STEP));
 						} else {
@@ -1393,7 +1393,6 @@ void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool highlig
 						}
 						break;
 				}
-				GfxFillRect(icon.Shrink(WidgetDimensions::scaled.bevel), legend_colour); // Legend colour
 
 				text = text.Translate(0, row_height);
 				icon = icon.Translate(0, row_height);

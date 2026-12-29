@@ -1194,10 +1194,9 @@ struct ExcludingCargoBaseGraphWindow : BaseCompanyGraphWindow {
 
 			/* Cargo-colour box with outline */
 			const Rect cargo = text.WithWidth(this->legend_width, rtl);
-			GfxFillRect(cargo, PC_BLACK);
 			PixelColour pc = GetColourOnPaper(cs->legend_colour);
 			if (this->highlight_data == cs->Index()) pc = this->highlight_state ? PC_WHITE : PC_BLACK;
-			GfxFillRect(cargo.Shrink(WidgetDimensions::scaled.bevel), pc);
+			DrawLegendColour(cargo, pc);
 
 			/* Cargo name */
 			DrawString(text.Indent(this->legend_width + WidgetDimensions::scaled.hsep_normal, rtl), GetString(STR_GRAPH_CARGO_PAYMENT_CARGO, cs->name));
@@ -1691,10 +1690,9 @@ struct BaseCargoGraphWindow : BaseGraphWindow {
 
 			/* Cargo-colour box with outline */
 			const Rect cargo = text.WithWidth(this->legend_width, rtl);
-			GfxFillRect(cargo, PC_BLACK);
 			PixelColour pc = GetColourOnPaper(cs->legend_colour);
 			if (this->highlight_data == cs->Index()) pc = this->highlight_state ? PC_WHITE : PC_BLACK;
-			GfxFillRect(cargo.Shrink(WidgetDimensions::scaled.bevel), pc);
+			DrawLegendColour(cargo, pc);
 
 			/* Cargo name */
 			DrawString(text.Indent(this->legend_width + WidgetDimensions::scaled.hsep_normal, rtl), GetString(STR_GRAPH_CARGO_PAYMENT_CARGO, cs->name));
@@ -2742,10 +2740,9 @@ struct StationCargoGraphWindow final : BaseGraphWindow {
 
 			/* Cargo-colour box with outline */
 			const Rect cargo = text.WithWidth(this->legend_width, rtl);
-			GfxFillRect(cargo, PC_BLACK);
 			PixelColour pc = GetColourOnPaper(cs->legend_colour);
 			if (this->highlight_data == cs->Index()) pc = this->highlight_state ? PC_WHITE : PC_BLACK;
-			GfxFillRect(cargo.Shrink(WidgetDimensions::scaled.bevel), pc);
+			DrawLegendColour(cargo, pc);
 
 			/* Cargo name */
 			DrawString(text.Indent(this->legend_width + WidgetDimensions::scaled.hsep_normal, rtl), GetString(STR_GRAPH_CARGO_PAYMENT_CARGO, cs->name));

@@ -554,8 +554,7 @@ public:
 
 					/* Draw the name of the industry in white is selected, otherwise, in orange */
 					DrawString(tr, indsp->name, selected ? TextColour::White : TextColour::Orange);
-					GfxFillRect(icon, selected ? PC_WHITE : PC_BLACK);
-					GfxFillRect(icon.Shrink(WidgetDimensions::scaled.bevel), indsp->map_colour);
+					DrawLegendColour(icon, indsp->map_colour, selected ? PC_WHITE : PC_BLACK);
 					DrawString(tr, GetString(STR_JUST_COMMA, Industry::GetIndustryTypeCount(type)), TextColour::Black, AlignmentH::End, false, FontSize::Small);
 
 					text = text.Translate(0, this->resize.step_height);

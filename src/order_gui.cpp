@@ -125,8 +125,8 @@ private:
 	VehicleOrderID order_count = 0;                 ///< Count of the orders of the vehicle owning this window
 	const Order *order = nullptr;                   ///< Order pointer at construction time;
 
-	static const uint8_t CARGO_ICON_WIDTH  = 12;
-	static const uint8_t CARGO_ICON_HEIGHT =  8;
+	/** The size of the square with the colour of a cargo. */
+	static Dimension GetCargoIconSize() { return {static_cast<uint>(ScaleGUITrad(12)), static_cast<uint>(ScaleGUITrad(8))}; }
 
 	std::span<const StringID> cargo_type_order_dropdown{}; ///< Strings used to populate order dropdowns.
 	uint32_t cargo_type_order_dropdown_hmask = 0;          ///< Hidden mask for order dropdowns.
@@ -228,7 +228,7 @@ public:
 		if (widget == WID_CTO_HEADER) {
 			size.height = std::max(size.height, (uint) GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical());
 		} else if (WID_CTO_CARGO_LABEL_FIRST <= widget && widget <= WID_CTO_CARGO_LABEL_LAST) {
-			size.width  = std::max(size.width, WidgetDimensions::scaled.framerect.left + this->CARGO_ICON_WIDTH + WidgetDimensions::scaled.framerect.Horizontal() + this->max_cargo_name_width + padding.width);
+			size.width  = std::max(size.width, WidgetDimensions::scaled.framerect.left + GetCargoIconSize().width + WidgetDimensions::scaled.framerect.Horizontal() + this->max_cargo_name_width + padding.width);
 			size.height = std::max(size.height, (uint) GetCharacterHeight(FontSize::Normal) + WidgetDimensions::scaled.framerect.Vertical());
 		} else if ((WID_CTO_CARGO_DROPDOWN_FIRST <= widget && widget <= WID_CTO_CARGO_DROPDOWN_LAST) || widget == WID_CTO_SET_TO_ALL_DROPDOWN) {
 			size.width  = std::max(size.width, WidgetDimensions::scaled.dropdowntext.Horizontal() + this->max_cargo_dropdown_width + NWidgetLeaf::GetDropdownBoxDimension().width);
@@ -247,12 +247,11 @@ public:
 			bool rtl = (_current_text_dir == TD_RTL);
 
 			/* Draw cargo icon. */
-			int rect_left   = rtl ? ir.right - this->CARGO_ICON_WIDTH : ir.left;
-			int rect_right  = rect_left + this->CARGO_ICON_WIDTH;
-			int rect_top    = ir.top + ((ir.bottom - ir.top) - this->CARGO_ICON_HEIGHT) / 2;
-			int rect_bottom = rect_top + this->CARGO_ICON_HEIGHT;
-			GfxFillRect(rect_left, rect_top, rect_right, rect_bottom, PC_BLACK);
-			GfxFillRect(rect_left + 1, rect_top + 1, rect_right - 1, rect_bottom - 1, cs->legend_colour);
+			const Dimension icon = GetCargoIconSize();
+			int rect_left   = rtl ? ir.right - icon.width : ir.left;
+			int rect_right  = rect_left + icon.width;
+			int rect_top    = CentreBounds(ir.top, ir.bottom, icon.height);
+			DrawLegendColour({rect_left, rect_top, rect_right, rect_top + static_cast<int>(icon.height)}, cs->legend_colour);
 
 			/* Draw cargo name */
 			int text_left  = rtl ? ir.left : rect_right + WidgetDimensions::scaled.framerect.left;

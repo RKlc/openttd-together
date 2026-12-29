@@ -158,6 +158,7 @@ void DrawHeadingGround(const Rect &r, Colours colour, Shade traditional);
 void MakeRoomForTrain(Dimension &size);
 void DrawProgressBar(const Rect &r, uint progress, std::string_view text, TrainMotion &motion);
 void DrawColourPatch(const Rect &r, Colours colour);
+void DrawLegendColour(const Rect &r, PixelColour colour, PixelColour line = PC_BLACK);
 void DrawLightWarning(const Rect &r);
 
 std::array<Rect, to_underlying(RectCorner::End)> GetRoundCorners(const Window *w);

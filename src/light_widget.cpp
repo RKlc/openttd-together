@@ -833,6 +833,23 @@ void DrawColourPatch(const Rect &r, Colours colour)
 }
 
 /**
+ * Draw the small square that says which colour something has on a map or in a graph.
+ * @param r The place of the square.
+ * @param colour The colour.
+ * @param line The colour of the line around it in the traditional look. In the light look it is a darker shade of the colour itself.
+ */
+void DrawLegendColour(const Rect &r, PixelColour colour, PixelColour line)
+{
+	if (HasLightLook()) {
+		const Colour ground = _cur_palette.palette[colour.p];
+		DrawRoundedBox(r, ground, MixColours(ground, LIGHT_INK, 40), GetLightHairWidth(), GetLightButtonRadius());
+	} else {
+		GfxFillRect(r, line);
+		GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), colour);
+	}
+}
+
+/**
  * Draw the warning sign, larger than in a list.
  * @param r The place for it. The sign gets the width of this place.
  */
