@@ -22,6 +22,7 @@
 #include "core/geometry_func.hpp"
 #include "tunnelbridge_cmd.h"
 #include "tunnelbridge_map.h"
+#include "building_joint.h"
 #include "road_gui.h"
 #include "tilehighlight_func.h"
 #include "settings_type.h"
@@ -79,11 +80,9 @@ void CcBuildBridge(const CommandCost &result, TileIndex end_tile, TileIndex tile
 	if (_settings_client.sound.confirm) SndPlayTileFx(SND_27_CONSTRUCTION_BRIDGE, end_tile);
 
 	if (transport_type == TransportType::Road) {
-		DiagDirection end_direction = ReverseDiagDir(GetTunnelBridgeDirection(end_tile));
-		ConnectRoadToStructure(end_tile, end_direction);
-
-		DiagDirection start_direction = ReverseDiagDir(GetTunnelBridgeDirection(tile_start));
-		ConnectRoadToStructure(tile_start, start_direction);
+		const RoadType roadtype = static_cast<RoadType>(road_rail_type);
+		JoinToRoad(end_tile, ReverseDiagDir(GetTunnelBridgeDirection(end_tile)), roadtype);
+		JoinToRoad(tile_start, ReverseDiagDir(GetTunnelBridgeDirection(tile_start)), roadtype);
 	}
 
 	if (transport_type == TransportType::Rail) {

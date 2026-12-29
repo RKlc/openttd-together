@@ -1,0 +1,305 @@
+/*
+ * This file is part of OpenTTD.
+ * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
+ * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
+ */
+
+/**
+ * @file building_joint.cpp Joins a new building to the road or track in front of it, also when a vehicle is in the way at that moment.
+ *
+ * After a player has built a depot, a stop, a tunnel or a bridge, the piece that joins it to the road or track in front of it is laid in the name of the player. That is an order of its
+ * own, and it is refused while a vehicle stands or drives there. It must not be forgotten then, for nobody sees that the piece is missing, and vehicles with an order to go there look for
+ * the way in for ever. So the order is given again until the tile is free. Where the piece can never be laid, the player is told.
+ * Below the ground nothing is in the way of a new piece, so there it is laid at once.
+ *
+ * All of this happens in the program of the player who built it. The other players in a network game get nothing but ordinary orders.
+ */
+
+#include "stdafx.h"
+#include "building_joint.h"
+
+#include "command_func.h"
+#include "company_func.h"
+#include "depot_plan.h"
+#include "error.h"
+#include "gfx_func.h"
+#include "network/network.h"
+#include "openttd.h"
+#include "rail_cmd.h"
+#include "rail_map.h"
+#include "road_cmd.h"
+#include "road_func.h"
+#include "road_map.h"
+#include "settings_type.h"
+#include "strings_func.h"
+#include "tile_map.h"
+#include "timer/timer.h"
+#include "timer/timer_window.h"
+#include "track_func.h"
+
+#include "table/strings.h"
+
+#include <algorithm>
+#include <memory>
+#include <ranges>
+#include <vector>
+
+#include "safeguards.h"
+
+static constexpr TimerWindow::TPeriod RETRY_INTERVAL{250}; ///< How often the piece is tried again. A vehicle in dense traffic leaves a tile free for less than a second.
+static constexpr uint TRIES_BEFORE_NOTICE = 40; ///< After so many tries, about ten seconds, the player gets to know that the piece is missing.
+static constexpr uint TRIES_WHILE_SENT = 8; ///< For so many tries an order that was sent to the server is given time to come back.
+
+/** The piece of road or track that joins a building to what is in front of it. */
+class BuildingJoint {
+public:
+	const TileIndex building; ///< The building.
+	const DiagDirection side; ///< The side of it that is joined.
+	const TileIndex front; ///< The tile before that side, where the piece goes.
+
+	BuildingJoint(TileIndex building, DiagDirection side) : building(building), side(side), front(TileAddByDiagDir(building, side)) {}
+	virtual ~BuildingJoint() = default;
+
+	/** Does the building still stand there, with a road or track in front of it that it can be joined to? */
+	virtual bool IsWanted() const = 0;
+	/** Is the piece there? */
+	virtual bool IsLaid() const = 0;
+	/** Is the building joined to something, if not by this piece then by another one? */
+	virtual bool IsReachable() const = 0;
+	/** What would be said if the piece were laid now? */
+	virtual CommandCost Test() const = 0;
+	/** Give the order to lay it. */
+	virtual void Lay() const = 0;
+	/** What the player is told if the piece can never be laid. */
+	virtual StringID GetRefusal() const = 0;
+	/** What the player is told if it takes long. */
+	virtual StringID GetNotice() const = 0;
+};
+
+/**
+ * Ask whether a command is possible, without giving it.
+ * @param args The arguments of the command.
+ * @return What it would cost, or why it is refused.
+ */
+template <Commands Tcmd, typename... Targs>
+static CommandCost TestCommand(Targs... args)
+{
+	return Command<Tcmd>::Do(CommandFlagsToDCFlags(GetCommandFlags<Tcmd>()), args...);
+}
+
+/** A piece of road. */
+class RoadJoint : public BuildingJoint {
+	const RoadType roadtype; ///< The kind of road of the building.
+	const TileType type; ///< What the building is.
+	const bool depot; ///< Whether it is a depot.
+	const Owner owner; ///< Whose it is.
+
+	RoadBits GetPiece() const { return DiagDirToRoadBits(ReverseDiagDir(this->side)); }
+	RoadTramType GetSort() const { return GetRoadTramType(this->roadtype); }
+
+public:
+	RoadJoint(TileIndex building, DiagDirection side, RoadType roadtype) :
+			BuildingJoint(building, side), roadtype(roadtype), type(GetTileType(building)), depot(IsRoadDepotTile(building)), owner(GetTileOwner(building)) {}
+
+	StringID GetRefusal() const override { return STR_ERROR_CAN_T_JOIN_TO_ROAD; }
+	StringID GetNotice() const override { return STR_ERROR_NOT_JOINED_TO_ROAD_YET; }
+
+	bool IsWanted() const override
+	{
+		return IsTileType(this->building, this->type) && IsRoadDepotTile(this->building) == this->depot && IsTileOwner(this->building, this->owner) &&
+				GetAnyRoadBits(this->building, this->GetSort()).All(DiagDirToRoadBits(this->side)) &&
+				IsValidTile(this->front) && IsNormalRoadTile(this->front) && GetRoadBits(this->front, this->GetSort()).Any();
+	}
+
+	bool IsLaid() const override { return GetRoadBits(this->front, this->GetSort()).All(this->GetPiece()); }
+
+	bool IsReachable() const override
+	{
+		for (DiagDirection dir : EnumRange(DiagDirection::End)) {
+			if (!GetAnyRoadBits(this->building, this->GetSort()).All(DiagDirToRoadBits(dir))) continue;
+			const TileIndex next = TileAddByDiagDir(this->building, dir);
+			if (IsValidTile(next) && GetAnyRoadBits(next, this->GetSort()).All(DiagDirToRoadBits(ReverseDiagDir(dir)))) return true;
+		}
+		return false;
+	}
+
+	CommandCost Test() const override { return TestCommand<Commands::BuildRoad>(this->front, this->GetPiece(), this->roadtype, DisallowedRoadDirections{}, TownID::Invalid(), BuildRoadFlags::None); }
+	void Lay() const override { Command<Commands::BuildRoad>::Post(this->front, this->GetPiece(), this->roadtype, {}, TownID::Invalid(), BuildRoadFlags::None); }
+};
+
+/** One of the three pieces of track that can lead out of a train depot. */
+class TrackJoint : public BuildingJoint {
+	const RailType railtype; ///< The kind of track of the depot.
+	const uint8_t piece; ///< Which of the three it is: the straight one is the second.
+
+	Track GetPiece() const { return _place_depot_extra_track[this->piece][this->side]; }
+	/** Which tracks there have to be already for this piece to lead anywhere? */
+	TrackBits GetNeeded() const { return DiagdirReachesTracks(_place_depot_extra_dir[this->piece][this->side]); }
+	/** Does it lead straight to another tile, which may have a depot of its own? */
+	bool IsStraight() const { return this->piece == 1; }
+
+	static BuildRailTrackFlags GetFlags() { return _settings_client.gui.auto_remove_signals ? BuildRailTrackFlags::AutoRemoveSignals : BuildRailTrackFlags::None; }
+
+public:
+	TrackJoint(TileIndex building, DiagDirection side, RailType railtype, uint8_t piece) : BuildingJoint(building, side), railtype(railtype), piece(piece) {}
+
+	StringID GetRefusal() const override { return STR_ERROR_CAN_T_JOIN_TO_TRACK; }
+	StringID GetNotice() const override { return STR_ERROR_NOT_JOINED_TO_TRACK_YET; }
+
+	bool IsWanted() const override
+	{
+		if (!IsRailDepotTile(this->building) || !IsTileOwner(this->building, _local_company) || GetRailDepotDirection(this->building) != this->side) return false;
+		if (!IsValidTile(this->front) || !IsTileType(this->front, TileType::Railway) || IsRailDepotTile(this->front)) return false;
+		if (!IsTileOwner(this->front, _local_company)) return false;
+		if (HasSignals(this->front) && !_settings_client.gui.auto_remove_signals) return false;
+		if ((GetTrackBits(this->front) & this->GetNeeded()) == TRACK_BIT_NONE) return false;
+		if (!this->IsStraight()) return true;
+		const TileIndex across = TileAddByDiagDir(this->front, this->side);
+		return !IsValidTile(across) || !IsRailDepotTile(across);
+	}
+
+	bool IsLaid() const override { return HasTrack(this->front, this->GetPiece()); }
+	bool IsReachable() const override { return (GetTrackBits(this->front) & DiagdirReachesTracks(this->side)) != TRACK_BIT_NONE; }
+	CommandCost Test() const override { return TestCommand<Commands::BuildRail>(this->front, this->railtype, this->GetPiece(), GetFlags()); }
+	void Lay() const override { Command<Commands::BuildRail>::Post(this->front, this->railtype, this->GetPiece(), GetFlags()); }
+};
+
+/** A piece that is not there yet. */
+struct WaitingJoint {
+	std::unique_ptr<BuildingJoint> joint; ///< The piece.
+	CompanyID company; ///< The company of the player who built it.
+	uint sent = 0; ///< For how many more tries the order may be on its way.
+	uint refused = 0; ///< How often something was in the way.
+	bool told = false; ///< Whether the player knows that the building is not joined yet.
+};
+
+static std::vector<WaitingJoint> _waiting_joints; ///< What still has to be joined.
+
+/** Forget everything that still has to be joined. */
+void ClearBuildingJoints()
+{
+	_waiting_joints.clear();
+}
+
+/**
+ * Get the number of pieces that are not there yet.
+ * @return The number.
+ */
+size_t CountWaitingBuildingJoints()
+{
+	return _waiting_joints.size();
+}
+
+/**
+ * Will what is in the way go away by itself?
+ * @param refusal The reason why the piece cannot be laid.
+ * @return Whether it makes sense to wait.
+ */
+static bool IsPassing(const CommandCost &refusal)
+{
+	static constexpr StringID passing[] = {STR_ERROR_TRAIN_IN_THE_WAY, STR_ERROR_ROAD_VEHICLE_IN_THE_WAY, STR_ERROR_ROAD_WORKS_IN_PROGRESS};
+	return std::ranges::find(passing, refusal.GetErrorMessage()) != std::end(passing);
+}
+
+/**
+ * Tell the player about a piece that is missing.
+ * @param joint The piece.
+ * @param message What to tell.
+ * @param refusal Why it is missing.
+ */
+static void TellAboutJoint(const BuildingJoint &joint, StringID message, CommandCost &refusal)
+{
+	ShowErrorMessage(GetEncodedString(message), TileX(joint.building) * TILE_SIZE, TileY(joint.building) * TILE_SIZE, refusal);
+}
+
+/**
+ * Try to lay a piece that is not there yet.
+ * @param joints All pieces that are not there yet.
+ * @param waiting The one to try.
+ * @return Whether it has to be tried again.
+ */
+static bool TryWaitingJoint(std::vector<WaitingJoint> &joints, WaitingJoint &waiting)
+{
+	const BuildingJoint &joint = *waiting.joint;
+	if (waiting.company != _local_company || !joint.IsWanted() || joint.IsLaid()) return false;
+
+	auto same_building = std::views::filter(joints, [&joint](const WaitingJoint &other) { return other.joint->building == joint.building; });
+
+	CommandCost refusal = joint.Test();
+	if (refusal.Succeeded()) {
+		if (waiting.sent > 0) {
+			waiting.sent--;
+		} else {
+			joint.Lay();
+			waiting.sent = TRIES_WHILE_SENT;
+		}
+		return true;
+	}
+
+	if (!IsPassing(refusal)) {
+		/* Another piece may still do. */
+		if (!joint.IsReachable() && std::ranges::distance(same_building) == 1) TellAboutJoint(joint, joint.GetRefusal(), refusal);
+		return false;
+	}
+
+	/* While the game is paused nothing drives away. */
+	if (_pause_mode.None()) waiting.refused++;
+	if (waiting.refused >= TRIES_BEFORE_NOTICE && !waiting.told && !joint.IsReachable()) {
+		TellAboutJoint(joint, joint.GetNotice(), refusal);
+		for (WaitingJoint &other : same_building) other.told = true;
+	}
+	return true;
+}
+
+/** Try to lay all pieces that are not there yet. */
+void RetryBuildingJoints()
+{
+	if (_waiting_joints.empty()) return;
+	if (_shift_pressed) return; // The player would only be told what it costs.
+
+	for (size_t i = 0; i < _waiting_joints.size();) {
+		if (TryWaitingJoint(_waiting_joints, _waiting_joints[i])) {
+			i++;
+		} else {
+			_waiting_joints.erase(_waiting_joints.begin() + i);
+		}
+	}
+}
+
+static const IntervalTimer<TimerWindow> _retry_building_joints{RETRY_INTERVAL, [](auto) { RetryBuildingJoints(); }};
+
+/**
+ * Lay a piece now, or as soon as that is possible.
+ * @param joint The piece.
+ */
+static void Join(std::unique_ptr<BuildingJoint> joint)
+{
+	if (!joint->IsWanted() || joint->IsLaid()) return;
+	const bool give_order = !_shift_pressed;
+	if (give_order) joint->Lay();
+	/* In a network game the order has only been sent. */
+	if (joint->IsWanted() && !joint->IsLaid()) _waiting_joints.push_back({std::move(joint), _local_company, _networking && give_order ? TRIES_WHILE_SENT : 0});
+}
+
+/**
+ * Join a new building to the road in front of it.
+ * @param building A tile of the building.
+ * @param side The side of it that is joined.
+ * @param roadtype The kind of road of the building.
+ */
+void JoinToRoad(TileIndex building, DiagDirection side, RoadType roadtype)
+{
+	Join(std::make_unique<RoadJoint>(building, side, roadtype));
+}
+
+/**
+ * Join a new train depot to the tracks in front of it.
+ * @param building The tile of the depot.
+ * @param side The side with the gate.
+ * @param railtype The kind of track of the depot.
+ */
+void JoinToTrack(TileIndex building, DiagDirection side, RailType railtype)
+{
+	for (uint8_t piece = 0; piece < _place_depot_extra_track.size(); piece++) Join(std::make_unique<TrackJoint>(building, side, railtype, piece));
+}

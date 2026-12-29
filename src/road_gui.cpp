@@ -18,6 +18,7 @@
 #include "terraform_gui.h"
 #include "viewport_func.h"
 #include "bridge_map.h"
+#include "building_joint.h"
 #include "command_func.h"
 #include "error.h"
 #include "road_cmd.h"
@@ -201,30 +202,12 @@ void CcBuildRoadTunnel(const CommandCost &result, TileIndex start_tile)
 		if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, start_tile);
 		if (!_settings_client.gui.persistent_buildingtools) ResetObjectToPlace();
 
-		DiagDirection start_direction = ReverseDiagDir(GetTunnelBridgeDirection(start_tile));
-		ConnectRoadToStructure(start_tile, start_direction);
+		JoinToRoad(start_tile, ReverseDiagDir(GetTunnelBridgeDirection(start_tile)), _cur_roadtype);
 
 		TileIndex end_tile = GetOtherTunnelBridgeEnd(start_tile);
-		DiagDirection end_direction = ReverseDiagDir(GetTunnelBridgeDirection(end_tile));
-		ConnectRoadToStructure(end_tile, end_direction);
+		JoinToRoad(end_tile, ReverseDiagDir(GetTunnelBridgeDirection(end_tile)), _cur_roadtype);
 	} else {
 		SetRedErrorSquare(_build_tunnel_endtile);
-	}
-}
-
-/**
- * If required, connects a new structure to an existing road or tram by building the missing roadbit.
- * @param tile Tile containing the structure to connect.
- * @param direction Direction to check.
- */
-void ConnectRoadToStructure(TileIndex tile, DiagDirection direction)
-{
-	tile += TileOffsByDiagDir(direction);
-	/* if there is a roadpiece just outside of the station entrance, build a connecting route */
-	if (IsNormalRoadTile(tile)) {
-		if (GetRoadBits(tile, GetRoadTramType(_cur_roadtype)).Any()) {
-			Command<Commands::BuildRoad>::Post(tile, DiagDirToRoadBits(ReverseDiagDir(direction)), _cur_roadtype, {}, TownID::Invalid(), BuildRoadFlags::None);
-		}
 	}
 }
 
@@ -234,7 +217,7 @@ void CcRoadDepot(const CommandCost &result, TileIndex tile, RoadType rt, DiagDir
 
 	if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, tile);
 	if (!_settings_client.gui.persistent_buildingtools) ResetObjectToPlace();
-	ConnectRoadToStructure(tile, dir);
+	JoinToRoad(tile, dir, rt);
 }
 
 /**
@@ -287,9 +270,9 @@ void CcRoadStop(const CommandCost &result, TileIndex tile, uint8_t width, uint8_
 	if (connect_to_road) {
 		TileArea roadstop_area(tile, width, length);
 		for (TileIndex cur_tile : roadstop_area) {
-			ConnectRoadToStructure(cur_tile, dir);
+			JoinToRoad(cur_tile, dir, rt);
 			/* For a drive-through road stop build connecting road for other entrance. */
-			if (is_drive_through) ConnectRoadToStructure(cur_tile, ReverseDiagDir(dir));
+			if (is_drive_through) JoinToRoad(cur_tile, ReverseDiagDir(dir), rt);
 		}
 	}
 }

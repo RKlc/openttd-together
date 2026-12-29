@@ -7,6 +7,7 @@ add_test_files(
     cleared_objects.cpp
     command.cpp
     blueprint.cpp
+    building_joint.cpp
     default_fonts.cpp
     depot_plan.cpp
     enum_over_optimisation.cpp

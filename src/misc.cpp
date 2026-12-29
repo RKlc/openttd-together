@@ -38,6 +38,7 @@
 #include "programmable_signals.h"
 #include "viewport_func.h"
 #include "bridge_signal_map.h"
+#include "building_joint.h"
 #include "command_func.h"
 #include "command_log.h"
 #include "zoning.h"
@@ -237,6 +238,7 @@ void InitializeGame(uint size_x, uint size_y, bool reset_date, bool reset_settin
 	InitNewsItemStructs();
 	InitializeLandscape();
 	ClearBlueprintUndoStack();
+	ClearBuildingJoints();
 	InitializeRailGui();
 	InitializeRoadGui();
 	InitializeAirportGui();

@@ -76,6 +76,7 @@
 
 #include "underground_rail.h"
 #include "underground_road.h"
+#include "building_joint.h"
 #include "buried_rail_depot.h"
 #include "safeguards.h"
 
@@ -267,23 +268,6 @@ static RailTrackCommandContainer GenericPlaceRailCmd(TileIndex tile, Track track
 	}
 }
 
-/**
- * Try to add an additional rail-track at the entrance of a depot
- * @param tile  Tile to use for adding the rail-track
- * @param dir   Direction to check for already present tracks
- * @param track Track to add
- * @param railtype Type of the track to add
- * @see CcRailDepot()
- */
-static void PlaceExtraDepotRail(TileIndex tile, DiagDirection dir, Track track, RailType railtype)
-{
-	if (GetRailTileType(tile) == RailTileType::Depot) return;
-	if (GetRailTileType(tile) == RailTileType::Signals && !_settings_client.gui.auto_remove_signals) return;
-	if ((GetTrackBits(tile) & DiagdirReachesTracks(dir)) == 0) return;
-
-	Command<Commands::BuildRail>::Post(tile, railtype, track, GetBaseBuildRailTrackFlags());
-}
-
 void CcRailDepot(const CommandCost &result, TileIndex tile, RailType railtype, DiagDirection dir, DepotDesign, BuildRailDepotFlags flags)
 {
 	if (result.Failed()) return;
@@ -294,18 +278,7 @@ void CcRailDepot(const CommandCost &result, TileIndex tile, RailType railtype, D
 	/* One that took the place of a piece of track is joined to the rest of it already. */
 	if (HasFlag(flags, BuildRailDepotFlags::ReplaceTrack)) return;
 
-	tile += TileOffsByDiagDir(dir);
-
-	if (IsTileType(tile, TileType::Railway)) {
-		PlaceExtraDepotRail(tile, _place_depot_extra_dir[0][dir], _place_depot_extra_track[0][dir], railtype);
-
-		/* Don't place the rail straight out of the depot of there is another depot across from it. */
-		TileIndex double_depot_tile = tile + TileOffsByDiagDir(dir);
-		bool is_double_depot = IsValidTile(double_depot_tile) && IsRailDepotTile(double_depot_tile);
-		if (!is_double_depot) PlaceExtraDepotRail(tile, _place_depot_extra_dir[1][dir], _place_depot_extra_track[1][dir], railtype);
-
-		PlaceExtraDepotRail(tile, _place_depot_extra_dir[2][dir], _place_depot_extra_track[2][dir], railtype);
-	}
+	JoinToTrack(tile, dir, railtype);
 }
 
 /**

@@ -103,6 +103,8 @@ add_files(
     bridge_map.h
     bridge_signal_map.h
     build_vehicle_gui.cpp
+    building_joint.cpp
+    building_joint.h
     cachecheck.cpp
     cargo_type.h
     cargoaction.cpp

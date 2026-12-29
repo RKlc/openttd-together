@@ -23,7 +23,6 @@ bool PickRoadTool(TileIndex tile);
 bool PickRoadTunnelTool(RoadType roadtype);
 bool PickBuriedRoadTool(const struct BuriedRoad &road);
 bool ShowBuildRoadStopPickerAndSelect(StationType station_type, const RoadStopSpec *spec, RoadTramType rtt_preferred);
-void ConnectRoadToStructure(TileIndex tile, DiagDirection direction);
 DropDownList GetRoadTypeDropDownList(RoadTramTypes rtts, bool for_replacement = false, bool all_option = false);
 DropDownList GetScenRoadTypeDropDownList(RoadTramTypes rtts, bool show_cost, bool use_name = false);
 void InitializeRoadGUI();
