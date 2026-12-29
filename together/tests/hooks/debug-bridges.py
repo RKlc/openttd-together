@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """For tests only, never in a program that is handed out. Usage: <this> <source folder> [undo]
 
-bridges-show <road|tram|rail|elrail|mono|maglev> [length] [valley]    empties the map and builds every type of bridge there is, in both directions, one below the other. "valley": over a valley two levels deep, so that the pillars are seen.
+bridges-show <road|tram|rail|elrail|mono|maglev, or the four letters of a kind of track> [length] [valley]    empties the map and builds every type of bridge there is, in both directions, one below the other. "valley": over a valley two levels deep, so that the pillars are seen.
 bridges-traffic <engine>|<engine>|...                                 depots at both ends of the two suspension bridges, and out of each come engines whose names hold these words
 bridges-film <x> <y> <first tick> <step> <count>                      pictures in full size, film-<tick>.png, with the tile x, y in the middle
 
@@ -75,6 +75,7 @@ void TestShowBridges(std::string_view kind, uint length, bool valley)
 	} else {
 		static const std::pair<std::string_view, RailTypeLabel> labels[] = {{"rail", RailTypeLabel{"RAIL"}}, {"elrail", RailTypeLabel{"ELRL"}}, {"mono", RailTypeLabel{"MONO"}}, {"maglev", RailTypeLabel{"MGLV"}}};
 		for (const auto &[name, label] : labels) if (name == kind) type = to_underlying(GetRailTypeByLabel(label));
+		if (type == to_underlying(INVALID_RAILTYPE) && kind.size() == 4) type = to_underlying(GetRailTypeByLabel(RailTypeLabel{std::span<const uint8_t, 4>(reinterpret_cast<const uint8_t *>(kind.data()), 4)}, false));
 	}
 	Debug(misc, 0, "BRIDGES {} is type {}", kind, type);
 	for (Vehicle *v : Vehicle::Iterate()) if (v->IsPrimaryVehicle()) v->vehstatus.Set(VehState::Stopped);
