@@ -197,7 +197,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_news_widgets
 				/* Layer 2 */
 				NWidget(WWT_LABEL, Colours::Invalid, WID_N_TITLE),
 						SetFill(1, 1),
-						SetMinimalTextLines(1, 0, FontSize::Large),
+						SetMinimalTextLines(1, 6, FontSize::Large), // With room for the marks on capital letters.
 						SetMinimalSize(400, 0),
 						SetPadding(WidgetDimensions::unscaled.hsep_indent, WidgetDimensions::unscaled.vsep_normal),
 						SetTextStyle(TextColour::Black, FontSize::Large),
@@ -500,6 +500,10 @@ struct NewsWindow : Window {
 		d.width = (d.width >= padding.width) ? d.width - padding.width : 0;
 		d.height = (d.height >= padding.height) ? d.height - padding.height : 0;
 		d = GetStringMultiLineBoundingBox(str, d, fontsize);
+		if (fontsize == FontSize::Large || widget == WID_N_VEH_NAME || widget == WID_N_VEH_TITLE) {
+			/* A capital letter with a mark, such as Š, is taller than its line, and a widget cuts off what stands above it. The text stands in the middle, so both sides get the room. */
+			d.height += 2 * CeilDiv(GetCharacterHeight(FontSize::Large), 8);
+		}
 		d.width += padding.width;
 		d.height += padding.height;
 		size = maxdim(size, d);
