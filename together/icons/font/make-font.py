@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the letters of the game from Overpass:
-    uv run --with fonttools --with ttfautohint-py python3 make-font.py <Overpass[wght].ttf> <../../../media/baseset>
+    uv run --with fonttools --with ttfautohint-py python3 make-font.py <Overpass[wght].ttf> <../../../media/baseset> [<OverpassMono[wght].ttf>]
 
 Overpass is by The Overpass Project Authors, under the SIL Open Font License 1.1, without a reserved name; the copyright and the licence stay in the files.
 Each file is one weight of the variable font, under a name of its own so that it never meets an Overpass of the computer, and as a plain style, so that
@@ -10,7 +10,8 @@ Windows does not make it bold a second time.
     OpenTTD-Clear.ttf        all windows. Its capitals and lines are as high as those of OpenTTD-Sans.ttf, which it stands in for, and it is as wide, so no window changes its size.
     OpenTTD-ClearSmall.ttf   the smallest letters, for OpenTTD-Small.ttf; bolder, because thin strokes would fade
     OpenTTD-ClearLarge.ttf   headlines, for OpenTTD-Serif.ttf
-The three clear ones also hold the symbols of the game (symbols.py), and instructions that keep them sharp when they are small (ttfautohint).
+    OpenTTD-ClearMono.ttf    letters of equal width for the windows with long texts, for OpenTTD-Mono.ttf; from Overpass Mono, only made when its file is given
+The clear ones also hold the symbols of the game (symbols.py), all but the last, and instructions that keep them sharp when they are small (ttfautohint).
 None of them says how to place a single accent over a letter, because letters with accents are whole characters here: under Wine that table ended the game at a text like "haha ^^".
 """
 import os, sys, tempfile
@@ -60,9 +61,10 @@ def clear(source, weight, like, table, name, what, out):
     without_accents(out)
 
 if __name__ == "__main__":
-    source, base = sys.argv[1:3]; W = "Overpass in one weight, in the size of the letters that OpenTTD has always had, with the symbols of the game. Changed from the original."
+    source, base = sys.argv[1:3]; mono = next((a for a in sys.argv[3:] if a.endswith(".ttf")), None); W = "Overpass in one weight, in the size of the letters that OpenTTD has always had, with the symbols of the game. Changed from the original."
     if "--menu" in sys.argv: menu(source, base + "/OpenTTD-Menu.ttf")
     clear(source, 600, base + "/OpenTTD-Sans.ttf", symbols.SYMBOLS, "OpenTTD-Clear", W, base + "/OpenTTD-Clear.ttf")
     clear(source, 700, base + "/OpenTTD-Small.ttf", symbols.SMALL_SYMBOLS, "OpenTTD-ClearSmall", W, base + "/OpenTTD-ClearSmall.ttf")
     clear(source, 700, base + "/OpenTTD-Serif.ttf", symbols.SYMBOLS, "OpenTTD-ClearLarge", W, base + "/OpenTTD-ClearLarge.ttf")
-    for n in ("Menu", "Clear", "ClearSmall", "ClearLarge"): p = "%s/OpenTTD-%s.ttf" % (base, n); g = TTFont(p); print("%-24s %6d bytes, %d characters" % (os.path.basename(p), os.path.getsize(p), len(g.getBestCmap())))
+    if mono: clear(mono, 500, base + "/OpenTTD-Mono.ttf", {}, "OpenTTD-ClearMono", "Overpass Mono in one weight, in the size of the letters that OpenTTD has always had. Changed from the original.", base + "/OpenTTD-ClearMono.ttf")
+    for n in ("Menu", "Clear", "ClearSmall", "ClearLarge", "ClearMono"): p = "%s/OpenTTD-%s.ttf" % (base, n); g = TTFont(p); print("%-24s %6d bytes, %d characters" % (os.path.basename(p), os.path.getsize(p), len(g.getBestCmap())))

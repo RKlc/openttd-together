@@ -189,7 +189,7 @@ std::string_view GetDefaultFontFile(FontSize fs, int height, bool has_clear_lett
 		case FontSize::MenuDetail: return clear ? "OpenTTD-Clear.ttf" : "OpenTTD-Small.ttf";
 		case FontSize::Small: return clear ? "OpenTTD-ClearSmall.ttf" : "OpenTTD-Small.ttf";
 		case FontSize::Large: return clear ? "OpenTTD-ClearLarge.ttf" : "OpenTTD-Serif.ttf";
-		case FontSize::Monospace: return "OpenTTD-Mono.ttf";
+		case FontSize::Monospace: return clear ? "OpenTTD-ClearMono.ttf" : "OpenTTD-Mono.ttf";
 		case FontSize::Menu: return "OpenTTD-Menu.ttf";
 		default: NOT_REACHED();
 	}

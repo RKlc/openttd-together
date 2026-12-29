@@ -28,6 +28,7 @@ TEST_CASE("Default fonts - clear letters wherever they are sharp")
 		INFO(size << " %");
 		CHECK(FontFileAt(FontSize::Normal, size) == "OpenTTD-Clear.ttf");
 		CHECK(FontFileAt(FontSize::Large, size) == "OpenTTD-ClearLarge.ttf");
+		CHECK(FontFileAt(FontSize::Monospace, size) == "OpenTTD-ClearMono.ttf");
 	}
 	for (int size : {150, 200, 300, 500}) CHECK(FontFileAt(FontSize::Small, size) == "OpenTTD-ClearSmall.ttf");
 }
@@ -36,6 +37,7 @@ TEST_CASE("Default fonts - the traditional letters where the clear ones would be
 {
 	for (int size : {75, 100, 125}) CHECK(FontFileAt(FontSize::Small, size) == "OpenTTD-Small.ttf");
 	CHECK(FontFileAt(FontSize::Normal, 75) == "OpenTTD-Sans.ttf");
+	CHECK(FontFileAt(FontSize::Monospace, 75) == "OpenTTD-Mono.ttf");
 }
 
 TEST_CASE("Default fonts - the traditional letters for languages that need them")
@@ -44,14 +46,14 @@ TEST_CASE("Default fonts - the traditional letters for languages that need them"
 		CHECK(FontFileAt(FontSize::Normal, size, false) == "OpenTTD-Sans.ttf");
 		CHECK(FontFileAt(FontSize::Small, size, false) == "OpenTTD-Small.ttf");
 		CHECK(FontFileAt(FontSize::Large, size, false) == "OpenTTD-Serif.ttf");
+		CHECK(FontFileAt(FontSize::Monospace, size, false) == "OpenTTD-Mono.ttf");
 	}
 }
 
-TEST_CASE("Default fonts - the console and the main menu keep theirs")
+TEST_CASE("Default fonts - the main menu keeps its own")
 {
 	for (int size : {75, 100, 500}) {
 		for (bool has_clear_letters : {false, true}) {
-			CHECK(FontFileAt(FontSize::Monospace, size, has_clear_letters) == "OpenTTD-Mono.ttf");
 			CHECK(FontFileAt(FontSize::Menu, size, has_clear_letters) == "OpenTTD-Menu.ttf");
 		}
 	}

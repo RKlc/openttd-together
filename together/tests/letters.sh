@@ -4,7 +4,7 @@
 P=/opt/px; B=${1:-$P/build-win/baseset}; N=${2:-3}; H=$(cd "$(dirname "$0")" && pwd); T=$(mktemp -d); trap 'rm -rf $T' EXIT; bad=0
 export WINEPREFIX=$P/win/prefix WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" DISPLAY=:97; pgrep -f "Xvfb :97" > /dev/null || { (setsid Xvfb :97 -screen 0 1280x800x24 > /dev/null 2>&1 &); sleep 1; }
 # Windows cuts off what is above the ascent of a font or below its descent, and nothing here shows it: version 5 lost the feet of all capitals with accents that way. So both have to hold the highest and the lowest letter.
-python3 - $B/OpenTTD-{Clear,ClearSmall,ClearLarge,Menu}.ttf <<'Q' || bad=1
+python3 - $B/OpenTTD-{Clear,ClearSmall,ClearLarge,ClearMono,Menu}.ttf <<'Q' || bad=1
 import struct, sys
 bad = []
 for p in sys.argv[1:]:
@@ -16,6 +16,6 @@ Q
 x86_64-w64-mingw32-g++ -O1 -static -o $T/letters.exe $H/letters.cpp -lusp10 -lgdi32 || exit 1
 sed -n 's/^STR_[^:]*:\(.*\)/\1/p' $P/src/src/lang/*.txt $P/src/src/lang/extra/*.txt 2>/dev/null | sort -u > $T/all.txt; split -n l/4 $T/all.txt $T/texts-; echo "$(wc -l < $T/all.txt) texts of all languages"
 one() { local n=$1 name=$2 s f; { for f in $T/texts-*; do timeout 300 wine $T/letters.exe 1 0 "Z:$B/OpenTTD-$n.ttf=$name" -- "Z:$f"; done; for s in $(seq $N); do timeout 300 wine $T/letters.exe $s 2500 "Z:$B/OpenTTD-$n.ttf=$name"; done; } 2> /dev/null | tr -d '\r' > $T/out-$n; }
-for n in Clear ClearSmall ClearLarge Menu; do one $n OpenTTD-$n & done; wait; for n in Sans Small Serif Mono; do one $n "OpenTTD $n" & done; wait
-for n in Clear ClearSmall ClearLarge Menu Sans Small Serif Mono; do c=$(grep -c "fine, [1-9]" $T/out-$n); t=$(grep -o "fine, [0-9]*" $T/out-$n | awk '{s += $2} END {print s + 0}'); [ $c = $((N + 4)) ] && ! grep -q "is not there\|not loaded" $T/out-$n && echo "right  OpenTTD-$n: $t texts" || { echo "WRONG  OpenTTD-$n:"; grep -v fine $T/out-$n | cut -c1-300; bad=1; }; done
+for n in Clear ClearSmall ClearLarge ClearMono Menu; do one $n OpenTTD-$n & done; wait; for n in Sans Small Serif Mono; do one $n "OpenTTD $n" & done; wait
+for n in Clear ClearSmall ClearLarge ClearMono Menu Sans Small Serif Mono; do c=$(grep -c "fine, [1-9]" $T/out-$n); t=$(grep -o "fine, [0-9]*" $T/out-$n | awk '{s += $2} END {print s + 0}'); [ $c = $((N + 4)) ] && ! grep -q "is not there\|not loaded" $T/out-$n && echo "right  OpenTTD-$n: $t texts" || { echo "WRONG  OpenTTD-$n:"; grep -v fine $T/out-$n | cut -c1-300; bad=1; }; done
 [ $bad = 0 ] && echo "ALL RIGHT" || echo "SOMETHING IS WRONG"; exit $bad
