@@ -12,6 +12,8 @@
 #include "landscape.h"
 #include "window_gui.h"
 #include "viewport_func.h"
+#include "rail_gui.h"
+#include "underground_rail.h"
 #include "strings_func.h"
 #include "tunnelbridge.h"
 #include "tilehighlight_func.h"
@@ -173,7 +175,11 @@ public:
 	{
 		if (widget != WID_EV_VIEWPORT) return;
 		if (_ctrl_pressed) {
-			/* Cycle through the drawing modes */
+			/* One level up or down below the ground. Far out, where the map is drawn in plain colours, cycle through its drawing modes. */
+			if (this->viewport->zoom < ZoomLevel::DrawMap || _underground_rail_view) {
+				ChangeUndergroundViewLevel(wheel < 0 ? 1 : -1);
+				return;
+			}
 			ChangeRenderMode(this->viewport, wheel < 0);
 			this->SetDirty();
 		} else if (_settings_client.gui.scrollwheel_scrolling != ScrollWheelScrolling::Off) {

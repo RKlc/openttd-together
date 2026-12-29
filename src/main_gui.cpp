@@ -15,6 +15,8 @@
 #include "window_func.h"
 #include "textbuf_gui.h"
 #include "viewport_func.h"
+#include "rail_gui.h"
+#include "underground_rail.h"
 #include "command_func.h"
 #include "console_gui.h"
 #include "progress.h"
@@ -534,7 +536,11 @@ struct MainWindow : Window
 	{
 		if (widget != WID_M_VIEWPORT) return;
 		if (_ctrl_pressed) {
-			/* Cycle through the drawing modes */
+			/* One level up or down below the ground. Far out, where the map is drawn in plain colours, cycle through its drawing modes. */
+			if (this->viewport->zoom < ZoomLevel::DrawMap || _underground_rail_view) {
+				ChangeUndergroundViewLevel(wheel < 0 ? 1 : -1);
+				return;
+			}
 			ChangeRenderMode(this->viewport, wheel < 0);
 			this->SetDirty();
 		} else if (_settings_client.gui.scrollwheel_scrolling != ScrollWheelScrolling::Off) {

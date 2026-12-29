@@ -601,6 +601,11 @@ LRESULT CALLBACK WndProcGdi(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 			HandleMouseEvents();
 			return 0;
 
+		case WM_MBUTTONDOWN:
+			_middle_button_clicked = true;
+			HandleMouseEvents();
+			return 0;
+
 		case WM_MOUSELEAVE:
 			UndrawMouseCursor();
 			_cursor.in_window = false;

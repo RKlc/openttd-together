@@ -16,6 +16,7 @@
 #include "console_func.h"
 #include "console_gui.h"
 #include "viewport_func.h"
+#include "rail_gui.h"
 #include "progress.h"
 #include "blitter/factory.hpp"
 #include "zoom_func.h"
@@ -3518,6 +3519,7 @@ static const std::chrono::milliseconds TIME_BETWEEN_DOUBLE_CLICK{500}; ///< Time
 
 static void ScrollMainViewport(int x, int y)
 {
+	Middle, ///< A click with the middle mouse button.
 	if (_game_mode != GameMode::Menu && _game_mode != GameMode::Bootstrap) {
 		Window *w = GetMainWindow();
 		assert(w);
@@ -3617,6 +3619,11 @@ static void MouseLoop(MouseClick click, int mousewheel)
 		/* Dispatch a MouseWheelEvent for widgets if it is not a viewport */
 		if (vp == nullptr) DispatchMouseWheelEvent(w, w->nested_root->GetWidgetFromPos(x - w->left, y - w->top), mousewheel);
 	}
+	if (click == MouseClick::Middle) {
+		if (vp != nullptr) HandleUndergroundViewClick();
+		return;
+	}
+
 
 	if (vp != nullptr) {
 		if (scrollwheel_scrolling && !w->flags.Test(WindowFlag::DisableVpScroll)) {
@@ -3705,6 +3712,7 @@ void HandleMouseEvents()
 	ActForLocalCompany();
 	AutoRestoreBackup player_acts(_player_acts, true);
 
+		_middle_button_clicked = false;
 	static std::chrono::steady_clock::time_point double_click_time = {};
 	static Point double_click_pos = {0, 0};
 
@@ -3734,6 +3742,9 @@ void HandleMouseEvents()
 	}
 
 	static std::chrono::steady_clock::time_point hover_time = {};
+	} else if (_middle_button_clicked) {
+		_middle_button_clicked = false;
+		click = MouseClick::Middle;
 	static Point hover_pos = {0, 0};
 
 	if (_settings_client.gui.hover_delay_ms > 0) {

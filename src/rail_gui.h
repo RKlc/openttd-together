@@ -17,6 +17,8 @@
 void ShowHeightOfMouthOpposite(TileIndex tile, bool road);
 struct Window *ShowBuildRailToolbar(RailType railtype);
 void ShowUndergroundView(bool activate = true, bool linked = false);
+void ChangeUndergroundViewLevel(int by);
+void HandleUndergroundViewClick();
 bool ReleaseUndergroundView();
 void CloseLinkedUndergroundView();
 bool PickRailTool(TileIndex tile);

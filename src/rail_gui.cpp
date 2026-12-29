@@ -1735,6 +1735,15 @@ static int GetUndergroundViewLevel(TileIndex tile)
 	return best == INT_MIN ? int(GetTileZ(tile)) : best;
 }
 
+/** The lowest level that can be looked at and built on. */
+static constexpr int LOWEST_UNDERGROUND_LEVEL = -16;
+
+/** Keep a level within those that can be looked at. */
+static int ClampUndergroundLevel(int level)
+{
+	return std::clamp(level, LOWEST_UNDERGROUND_LEVEL, int(_settings_game.construction.map_height_limit));
+}
+
 /** View controls remain open independently of the construction tool in use. */
 struct UndergroundViewWindow : Window {
 	bool linked;
@@ -1795,8 +1804,7 @@ struct UndergroundViewWindow : Window {
 			ShowQueryString(std::to_string(_rail_slice_level * TILE_HEIGHT_STEP), STR_RAIL_SLICE_PROMPT, 8, this, CS_NUMERAL_SIGNED, QueryStringFlag::AcceptUnchanged);
 		} else if (widget == WID_RAT_SLICE_DOWN || widget == WID_RAT_SLICE_UP) {
 			this->StopPicking();
-			const int level = std::clamp(_rail_slice_level + (widget == WID_RAT_SLICE_UP ? 1 : -1), -16, int(_settings_game.construction.map_height_limit));
-			SetUndergroundRailView(true, level);
+			SetUndergroundRailView(true, ClampUndergroundLevel(_rail_slice_level + (widget == WID_RAT_SLICE_UP ? 1 : -1)));
 		} else if (widget == WID_RAT_PICK_HEIGHT) {
 			if (this->picking_height) {
 				ResetObjectToPlace();
@@ -1815,8 +1823,7 @@ struct UndergroundViewWindow : Window {
 		this->picking_height = false;
 		this->RaiseWidget(WID_RAT_PICK_HEIGHT);
 		this->SetWidgetDirty(WID_RAT_PICK_HEIGHT);
-		const int level = std::clamp(GetUndergroundViewLevel(tile), -16, int(_settings_game.construction.map_height_limit));
-		SetUndergroundRailView(true, level);
+		SetUndergroundRailView(true, ClampUndergroundLevel(GetUndergroundViewLevel(tile)));
 		ResetObjectToPlace();
 	}
 
@@ -1856,7 +1863,7 @@ static constexpr std::initializer_list<NWidgetPart> _underground_view_widgets = 
 		NWidget(WWT_STICKYBOX, Colours::DarkGreen),
 	EndContainer(),
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_RAT_VIEW_SURFACE), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_SHOW_COUNTOURS, STR_RAIL_SLICE_SURFACE),
+		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_RAT_VIEW_SURFACE), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_IMG_SHOW_COUNTOURS, STR_RAIL_SLICE_SURFACE_TOOLTIP),
 		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_RAT_PICK_HEIGHT), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_GOTO_LOCATION, STR_RAIL_SLICE_PICK_TOOLTIP),
 		NWidget(WWT_IMGBTN, Colours::DarkGreen, WID_RAT_SLICE_DOWN), SetToolbarMinimalSize(1), SetFill(0, 1), SetSpriteTip(SPR_ARROW_DOWN, STR_RAIL_SLICE_HELP),
 		NWidget(WWT_TEXTBTN, Colours::DarkGreen, WID_RAT_SLICE_INPUT), SetToolbarMinimalSize(1), SetStringTip(STR_RAIL_SLICE_INPUT, STR_RAIL_SLICE_PROMPT), SetFill(1, 1),
@@ -1947,6 +1954,54 @@ void CloseLinkedUndergroundView()
 {
 	auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0));
 	if (w != nullptr && w->linked) w->Close();
+}
+
+/**
+ * Change what the map shows with the mouse alone. It works without the bar for the view below the ground, so a label at the pointer says for a moment where the view is now.
+ * @param below Whether to look below the ground.
+ * @param level The level to look at.
+ */
+static void SetUndergroundViewByMouse(bool below, int level)
+{
+	if (auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0)); w != nullptr) w->StopPicking();
+	SetUndergroundRailView(below, level);
+	GuiShowTooltips(GetMainWindow(), below ? GetEncodedString(STR_RAIL_SLICE_ELEVATION_LABEL, level * TILE_HEIGHT_STEP) : GetEncodedString(STR_RAIL_SLICE_SURFACE_LABEL), TooltipCloseCondition::Timed);
+}
+
+/** The tile below the mouse pointer, or an invalid one beside the map. */
+static TileIndex GetTileAtPointer()
+{
+	const Point pt = GetTileBelowCursor();
+	return pt.x < 0 || pt.y < 0 ? INVALID_TILE : TileVirtXY(pt.x, pt.y);
+}
+
+/**
+ * Look at another level below the ground. From the surface it begins at the ground below the mouse pointer.
+ * @param by How many levels higher.
+ */
+void ChangeUndergroundViewLevel(int by)
+{
+	if (_game_mode != GameMode::Normal) return;
+
+	int from = _rail_slice_level;
+	if (!_underground_rail_view) {
+		const TileIndex tile = GetTileAtPointer();
+		if (IsValidTile(tile)) from = int(GetTileZ(tile));
+	}
+	SetUndergroundViewByMouse(true, ClampUndergroundLevel(from + by));
+}
+
+/** A click with the middle mouse button on the map: back to the surface, or with Ctrl to the level of what is below the mouse pointer. */
+void HandleUndergroundViewClick()
+{
+	if (_game_mode != GameMode::Normal) return;
+
+	if (!_ctrl_pressed) {
+		SetUndergroundViewByMouse(false, _rail_slice_level);
+		return;
+	}
+	const TileIndex tile = GetTileAtPointer();
+	if (IsValidTile(tile)) SetUndergroundViewByMouse(true, ClampUndergroundLevel(GetUndergroundViewLevel(tile)));
 }
 
 /* TODO: For custom stations, respect their allowed platforms/lengths bitmasks!

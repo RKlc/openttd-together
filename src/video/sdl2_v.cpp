@@ -764,6 +764,10 @@ bool VideoDriver_SDL_Base::PollEvent()
 					_right_button_clicked = true;
 					break;
 
+				case SDL_BUTTON_MIDDLE:
+					_middle_button_clicked = true;
+					break;
+
 				default: break;
 			}
 			HandleMouseEvents();

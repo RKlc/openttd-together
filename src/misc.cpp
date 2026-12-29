@@ -37,6 +37,7 @@
 #include "tracerestrict.h"
 #include "programmable_signals.h"
 #include "viewport_func.h"
+#include "underground_rail.h"
 #include "bridge_signal_map.h"
 #include "building_joint.h"
 #include "command_func.h"
@@ -124,6 +125,7 @@ void InitializeGame(uint size_x, uint size_y, bool reset_date, bool reset_settin
 	/* Make sure there isn't any window that can influence anything
 	 * related to the new game we're about to start/load. */
 	UnInitWindowSystem();
+	_underground_rail_view = false; // Without the bar for it no window has gone back to the surface.
 
 	/* Clear link graph schedule and stop any link graph threads before
 	 * changing the map size. This avoids data races on the map size variables. */
