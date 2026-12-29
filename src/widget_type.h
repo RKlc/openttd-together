@@ -163,6 +163,7 @@ public:
 	virtual void AdjustPaddingForZoom();
 	virtual void SetupSmallestSize(Window *w) = 0;
 	virtual void AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl) = 0;
+	virtual void GrowToHeight(uint height);
 
 	/**
 	 * Get a widget's preferred size for a given size.
@@ -728,6 +729,8 @@ public:
 	NWidgetCore *GetWidgetFromPos(int x, int y) override;
 	void FillDirtyWidgets(std::vector<NWidgetBase *> &dirty_widgets) override;
 
+	void GrowToHeight(uint height) override;
+
 	bool SetDisplayedPlane(int plane);
 
 	bool IsChildSelected(const NWidgetBase *child) const;
@@ -783,6 +786,7 @@ public:
 
 	void SetupSmallestSize(Window *w) override;
 	void AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl) override;
+	void GrowToHeight(uint height) override;
 };
 
 /**

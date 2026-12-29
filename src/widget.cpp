@@ -1099,6 +1099,19 @@ void NWidgetBase::ApplyAspectRatio()
 	this->smallest_y = y;
 }
 
+/**
+ * Make use of the height of the row in which this widget stands, where that is higher than the widget has to be. What keeps a ratio of width to height gets wider with it.
+ * @param height The height that is there.
+ * @pre #SetupSmallestSize has been called.
+ */
+void NWidgetBase::GrowToHeight(uint height)
+{
+	if (this->smallest_x == 0 || this->fill_y == 0) return;
+
+	this->smallest_y = std::max(this->smallest_y, height);
+	this->ApplyAspectRatio();
+}
+
 void NWidgetBase::AdjustPaddingForZoom()
 {
 	/* The usual padding of a panel is another one in the light look. */
@@ -1452,6 +1465,17 @@ void NWidgetStacked::SetupSmallestSize(Window *w)
 	}
 }
 
+void NWidgetStacked::GrowToHeight(uint height)
+{
+	if (this->smallest_x == 0 || this->shown_plane >= SZSP_BEGIN) return;
+
+	for (const auto &child_wid : this->children) {
+		child_wid->GrowToHeight(height - child_wid->padding.Vertical());
+		this->smallest_x = std::max(this->smallest_x, child_wid->smallest_x + child_wid->padding.Horizontal());
+	}
+	this->smallest_y = std::max(this->smallest_y, height);
+}
+
 void NWidgetStacked::AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl)
 {
 	assert(given_width >= this->smallest_x && given_height >= this->smallest_y);
@@ -1714,6 +1738,23 @@ void NWidgetHorizontal::SetupSmallestSize(Window *w)
 	if (this->fill_x == 0 && this->pip_ratio_pre + this->pip_ratio_inter + this->pip_ratio_post > 0) this->fill_x = 1;
 	/* 4. Increase by required PIP space. */
 	this->smallest_x += this->pip_pre + this->gaps * this->pip_inter + this->pip_post;
+}
+
+void NWidgetHorizontal::GrowToHeight(uint height)
+{
+	if (this->smallest_x == 0 || height <= this->smallest_y) return;
+
+	uint longest = 0;
+	for (const auto &child_wid : this->children) {
+		this->smallest_x -= child_wid->smallest_x;
+		child_wid->GrowToHeight(height - child_wid->padding.Vertical());
+		longest = std::max(longest, child_wid->smallest_x);
+	}
+	for (const auto &child_wid : this->children) {
+		if (this->flags.Test(NWidContainerFlag::EqualSize) && child_wid->fill_x == 1) child_wid->smallest_x = longest;
+		this->smallest_x += child_wid->smallest_x;
+	}
+	this->smallest_y = height;
 }
 
 void NWidgetHorizontal::AssignSizePosition(SizingType sizing, int x, int y, uint given_width, uint given_height, bool rtl)
@@ -2113,22 +2154,26 @@ std::vector<uint> ShareWidth(std::span<const RowItem> row, uint available)
 
 void NWidgetRows::SetupSmallestSize(Window *w)
 {
-	this->items.clear();
+	auto is_hidden = [](const NWidgetBase &wid) { return wid.smallest_x == 0 && wid.resize_x == 0; };
 	this->row_height = 0;
-	uint widest = 0;
 	for (const auto &child_wid : this->children) {
 		child_wid->SetupSmallestSize(w);
-		const bool hidden = child_wid->smallest_x == 0 && child_wid->resize_x == 0;
-		const uint width = hidden ? 0 : std::max(1U, child_wid->smallest_x + child_wid->padding.Horizontal());
-		this->items.push_back({width, child_wid->resize_x != 0});
-		widest = std::max(widest, width);
-		if (!hidden) this->row_height = std::max(this->row_height, child_wid->smallest_y + child_wid->padding.Vertical());
+		if (!is_hidden(*child_wid)) this->row_height = std::max(this->row_height, child_wid->smallest_y + child_wid->padding.Vertical());
 	}
 
 	/* Every row is as high as one with buttons, even if there is only an empty panel in it. */
 	if (this->row_height != 0) {
 		this->row_height = std::max<uint>({this->row_height, NWidgetLeaf::GetDropdownBoxDimension().height,
 				GetStringBoundingBox("_").height + std::max(WidgetDimensions::scaled.framerect.Vertical(), WidgetDimensions::scaled.dropdowntext.Vertical())});
+	}
+
+	this->items.clear();
+	uint widest = 0;
+	for (const auto &child_wid : this->children) {
+		child_wid->GrowToHeight(this->row_height - child_wid->padding.Vertical());
+		const uint width = is_hidden(*child_wid) ? 0 : std::max(1U, child_wid->smallest_x + child_wid->padding.Horizontal());
+		this->items.push_back({width, child_wid->resize_x != 0});
+		widest = std::max(widest, width);
 	}
 
 	this->fill_x = 1;

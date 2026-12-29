@@ -229,3 +229,43 @@ TEST_CASE_METHOD(WidgetRowsFixture, "Rows - a container that shares the width of
 	w->Close();
 	Window::DeleteClosedWindows();
 }
+
+TEST_CASE("Rows - a button with a fixed shape gets wider in a row that is higher than itself")
+{
+	auto spacer = [](int width, int height, float aspect) {
+		auto wid = std::make_unique<NWidgetSpacer>(0, 0);
+		wid->SetMinimalSizeAbsolute(width, height);
+		wid->SetFill(0, 1);
+		if (aspect != 0) wid->SetAspect(aspect);
+		return wid;
+	};
+	NWidgetHorizontal buttons;
+	buttons.Add(spacer(5, 10, 1.0f));
+	buttons.Add(spacer(5, 10, 0.5f));
+	buttons.Add(spacer(12, 10, 0));
+	buttons.SetupSmallestSize(nullptr);
+	CHECK(buttons.smallest_x == 10 + 5 + 12);
+	CHECK(buttons.smallest_y == 10);
+
+	buttons.GrowToHeight(20);
+	CHECK(buttons.smallest_x == 20 + 10 + 12);
+	CHECK(buttons.smallest_y == 20);
+
+	/* It does not shrink. */
+	buttons.GrowToHeight(12);
+	CHECK(buttons.smallest_x == 20 + 10 + 12);
+
+	/* The same inside something that can be hidden. */
+	NWidgetStacked hidden(INVALID_WIDGET);
+	auto inner = std::make_unique<NWidgetHorizontal>();
+	inner->Add(spacer(5, 10, 1.0f));
+	hidden.Add(std::move(inner));
+	hidden.SetupSmallestSize(nullptr);
+	CHECK(hidden.smallest_x == 10);
+	hidden.GrowToHeight(20);
+	CHECK(hidden.smallest_x == 20);
+	hidden.shown_plane = SZSP_NONE;
+	hidden.SetupSmallestSize(nullptr);
+	hidden.GrowToHeight(20);
+	CHECK(hidden.smallest_x == 0);
+}
