@@ -1,0 +1,20 @@
+# A tool that is chosen by a key with Ctrl builds, as it does when the mouse chooses it. Held down later, Ctrl makes it remove.
+start --players 1 --save meadow.sav
+press "Build railway infrastructure"
+choose "Concrete ( - ) - MECH/SSSR"
+away
+key ctrl+a
+expect button "using the polyline mode" pressed in "Concrete"
+expect button "Toggle build/remove" released in "Concrete"
+key Escape
+# Convert a stretch of track
+key ctrl+c
+expect button "Toggle build/remove" released in "Concrete"
+key Escape
+# By a key without Ctrl
+key y
+expect button "using the polyline mode" pressed in "Concrete"
+expect button "Toggle build/remove" released in "Concrete"
+key Escape
+expect no error
+expect nobody crashed
