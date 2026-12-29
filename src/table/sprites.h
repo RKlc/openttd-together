@@ -498,8 +498,16 @@ static const SpriteID SPR_DUP_BRIDGE_PARTS_BASE = SPR_NAME_VEHICLES_BASE + NAME_
 static const SpriteID SPR_ORIGINAL_BRIDGE_PARTS_BASE = 2455;  ///< The first one of them. They lie among other parts of the bridges.
 static const uint16_t DUP_BRIDGE_PARTS_SPRITE_COUNT = 114;    ///< Number of sprites up to the last one of them.
 
+/**
+ * The squares with which the zoning marks a tile, first the inner one, then the outer one. Each has a picture for every slope, and then those for the halves of a tile that has a foundation under
+ * one of them: four on flat ground, four that go down to their corner, and four that go up to it, each time in the order of the corners.
+ */
+static const SpriteID SPR_ZONING_SQUARES_BASE = SPR_DUP_BRIDGE_PARTS_BASE + DUP_BRIDGE_PARTS_SPRITE_COUNT;
+static const uint8_t ZONING_SQUARE_SLOPE_COUNT = 19;  ///< Number of pictures for the slopes.
+static const uint8_t ZONING_SQUARE_SPRITE_COUNT = 31; ///< Number of pictures of one square.
+
 /* From where can we start putting NewGRFs? */
-static const SpriteID SPR_NEWGRFS_BASE = SPR_DUP_BRIDGE_PARTS_BASE + DUP_BRIDGE_PARTS_SPRITE_COUNT;
+static const SpriteID SPR_NEWGRFS_BASE = SPR_ZONING_SQUARES_BASE + 2 * ZONING_SQUARE_SPRITE_COUNT;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

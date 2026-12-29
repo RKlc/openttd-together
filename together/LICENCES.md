@@ -8,6 +8,7 @@ The program, and every script in this folder, is under the [GNU General Public L
 | the bus among the icons, [`bus-841.png`](icons/drawings/from-sets) | *CZTR Bus set* 1.1.0, by the CZTR Team; cut out and made lighter | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
 | the smoke over the train and the factory among the icons, [`smoke-59.png` and `smoke-65.png`](icons/drawings/from-sets) | *CZTR Effects* 1.0.0, by the CZTR Team; two pictures of its smoke | GNU GPL, version 2 |
 | `Airport_Parts.grf` | drawn for this edition | GNU GPL, version 2 |
+| [`zoning_squares.grf`](squares) | drawn for this edition | GNU GPL, version 2 |
 | `CZTR_Bridges_roads.grf` | *CZTR Bridges* 0.9.1, by the CZTR Team; two road bridges and two railway bridges finished with the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
 | [`OpenGFX2_depots.grf`](depots) | *OpenGFX2 High Def* 0.9; the train depot of the original game, and a longer one made out of it | [GPL v2](../COPYING.md) |
 | [`CZTR_Rails_depots.grf`](depots) | *CZTR Rails* 2.2.4, by the CZTR Team; the three train depots, each made complete on one tile out of the set's own pictures, the shed without the lawn around it | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |

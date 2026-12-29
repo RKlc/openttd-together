@@ -270,6 +270,8 @@ static void LoadSpriteTables()
 	}
 
 	LoadGrfFile("innerhighlight.grf", SPR_ZONING_INNER_HIGHLIGHT_BASE, false);
+	/* The thin squares of the zoning. Without them it shows those of the base graphics and of the file above. */
+	if (FioCheckFileExists("zoning_squares.grf", Subdirectory::Baseset)) LoadGrfFile("zoning_squares.grf", SPR_ZONING_SQUARES_BASE, false);
 
 	/* Load route step graphics */
 	LoadGrfFile("route_step.grf", SPR_ROUTE_STEP_BASE, false);

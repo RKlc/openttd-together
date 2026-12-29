@@ -30,6 +30,7 @@
 #include "animated_tile.h"
 #include "tile_cmd.h"
 #include "debug.h"
+#include "spritecache.h"
 #include "3rdparty/cpp-btree/btree_set.h"
 
 Zoning _zoning; ///< What the map is drawn with: what the pressed button of the toolbar holds.
@@ -454,6 +455,33 @@ inline SpriteID TileZoningSpriteEvaluationCached(TileIndex tile, Owner owner, Zo
 }
 
 /**
+ * Draw one of the two squares with which the zoning marks a tile.
+ *
+ * @param ti The tile to draw on.
+ * @param colour Its colour, a recolour sprite.
+ * @param inner Whether it is the inner one.
+ */
+static void DrawZoningSquare(const TileInfo *ti, PaletteID colour, bool inner)
+{
+	const SpriteID slopes = SPR_ZONING_SQUARES_BASE + (inner ? 0 : ZONING_SQUARE_SPRITE_COUNT);
+	if (!IsHalftileSlope(ti->tileh)) {
+		DrawSelectionSprite(slopes + SlopeToSpriteOffset(ti->tileh), colour, ti, 7, FoundationPart::Normal);
+		return;
+	}
+
+	const Corner corner = GetHalftileSlopeCorner(ti->tileh);
+	const Corner opposite = OppositeCorner(corner);
+	SpriteID halves = slopes + ZONING_SQUARE_SLOPE_COUNT;
+	DrawSelectionSprite(halves + to_underlying(corner), colour, ti, 7 + TILE_HEIGHT, FoundationPart::Halftile);
+	if (IsSteepSlope(ti->tileh)) {
+		halves += 4;
+	} else if ((ti->tileh & SlopeWithOneCornerRaised(opposite)) != 0) {
+		halves += 8;
+	}
+	DrawSelectionSprite(halves + to_underlying(opposite), colour, ti, 7, FoundationPart::Normal);
+}
+
+/**
  * Draw the the zoning on the tile.
  *
  * @param TileInfo ti
@@ -483,7 +511,11 @@ void DrawTileZoning(const TileInfo *ti)
 	if (_zoning.outer != ZEM_NOTHING) {
 		const SpriteID colour = evaluate(_zoning.outer, false);
 
-		if (colour != ZONING_INVALID_SPRITE_ID) {
+		if (colour == ZONING_INVALID_SPRITE_ID) {
+			/* Nothing to show. */
+		} else if (SpriteExists(SPR_ZONING_SQUARES_BASE)) {
+			DrawZoningSquare(ti, colour, false);
+		} else {
 			DrawTileSelectionRect(ti, colour);
 		}
 	}
@@ -491,7 +523,11 @@ void DrawTileZoning(const TileInfo *ti)
 	if (_zoning.inner != ZEM_NOTHING) {
 		const SpriteID colour = evaluate(_zoning.inner, true);
 
-		if (colour != ZONING_INVALID_SPRITE_ID) {
+		if (colour == ZONING_INVALID_SPRITE_ID) {
+			/* Nothing to show. */
+		} else if (SpriteExists(SPR_ZONING_SQUARES_BASE)) {
+			DrawZoningSquare(ti, colour, true);
+		} else {
 			SpriteID sprite = SPR_ZONING_INNER_HIGHLIGHT_BASE;
 
 			if (IsHalftileSlope(ti->tileh)) {

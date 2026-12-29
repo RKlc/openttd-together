@@ -12,6 +12,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`airports/`](airports) | the graphics set for parts of airports and for turned airports |
 | [`bridges/`](bridges) | the CZTR bridges with their two unfinished road bridges and two unfinished railway bridges finished |
 | [`depots/`](depots) | the four buildings for train depots and the end of the large hall, made out of the pictures of OpenGFX2 and of the CZTR tracks |
+| [`squares/`](squares) | the two thin squares with which the zoning marks the ground |
 | [`tests/`](tests) | network games, new worlds, saved games, pictures of everything the sets draw |
 | [`CHANGELOG.md`](CHANGELOG.md), [`LICENCES.md`](LICENCES.md) | what changed in which version, and the licences of the pictures and letters |
 
