@@ -7314,11 +7314,37 @@ TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Couple - two trains that are too
 	CHECK(waiting->x_pos - moving->x_pos == VEHICLE_LENGTH);
 	CHECK_FALSE(moving->vehstatus.Test(VehState::Crashed));
 
-	/* It tries again now and then: as soon as nothing is against it, they are one train. */
-	_settings_game.vehicle.max_train_length = 8;
-	for (int i = 0; i < 100 && waiting->Primary() == waiting; ++i) REQUIRE(moving->Tick());
-	CHECK(waiting->Primary() == moving);
-	CHECK(GetNews().size() - before == 1);
+	SECTION("It tries again now and then: as soon as nothing is against it, they are one train") {
+		_settings_game.vehicle.max_train_length = 8;
+		for (int i = 0; i < 100 && waiting->Primary() == waiting; ++i) REQUIRE(moving->Tick());
+		CHECK(waiting->Primary() == moving);
+		CHECK(GetNews().size() - before == 1);
+	}
+	SECTION("It does not start into the other one, whatever the player does") {
+		const int what = GENERATE(0, 1, 2);
+		CAPTURE(what);
+		const int stands_at = moving->x_pos;
+		if (what == 0) waiting->vehstatus.Set(VehState::Stopped);
+		if (what == 1) waiting->current_order.Free();
+		if (what == 2) {
+			moving->current_order.Free();
+			moving->couple_target = VehicleID::Invalid();
+			waiting->couple_claimant = VehicleID::Invalid();
+			moving->orders = nullptr;
+			moving->primary_order = OrderListID::Invalid();
+		}
+		for (int i = 0; i < 1000 && !moving->vehstatus.Test(VehState::Crashed); ++i) moving->Tick();
+		CHECK_FALSE(moving->vehstatus.Test(VehState::Crashed));
+		CHECK_FALSE(waiting->vehstatus.Test(VehState::Crashed));
+		CHECK(moving->x_pos == stands_at);
+
+		/* As soon as the way is free it goes on. */
+		if (what == 2) {
+			Place(waiting, 30);
+			for (int i = 0; i < 200; ++i) REQUIRE(moving->Tick());
+			CHECK(moving->x_pos > stands_at);
+		}
+	}
 }
 
 TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Train spacing - a stopped consist only corrects a displaced middle wagon")

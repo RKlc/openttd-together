@@ -13378,32 +13378,57 @@ static std::optional<int> GetBuriedContactDistance(const Train *front, const Und
 	return std::nullopt;
 }
 
+/** Does the front of a train above the ground touch this end of another train, and is that one ahead of it? */
+static bool TouchesTrainAhead(const Train *front, const Train *end)
+{
+	if (IsTrainInUndergroundLayer(end)) return false;
+	const TileIndexDiffC ahead = CoupleMotionDelta(front);
+	const int reach = CoupleJointOffset(front->gcache.cached_veh_length, end->gcache.cached_veh_length, front->IsDrivingBackwards());
+	return TrainContactDistanceSquared(front, end, reach) != INT_MAX && (end->x_pos - front->x_pos) * ahead.x + (end->y_pos - front->y_pos) * ahead.y > 0;
+}
+
+/** Does the front of a train above the ground touch any other train ahead of it? */
+static bool TouchesAnyTrainAhead(const Train *front)
+{
+	const auto touches = [front](const Train *end) {
+		if (end->Primary() == front->Primary() || (end->Previous() != nullptr && end->Next() != nullptr)) return false;
+		if (end->track == TRACK_BIT_DEPOT || end->vehstatus.Test(VehState::Crashed) || end->IsVirtualOrCarried()) return false;
+		return TouchesTrainAhead(front, end);
+	};
+	if (front->track == TRACK_BIT_WORMHOLE) return HasVehicleOnTile<VehicleType::Train>(front->tile, touches) || HasVehicleOnTile<VehicleType::Train>(GetOtherTunnelBridgeEnd(front->tile), touches);
+	/* Two parts that touch are as far from each other as one of them can be long. */
+	for (const Train *end : VehiclesNearTileXY<VehicleType::Train>(front->x_pos, front->y_pos, VEHICLE_LENGTH)) {
+		if (touches(end)) return true;
+	}
+	return false;
+}
+
 /**
- * Does a train above the ground already touch the partner ahead that it has claimed? That is so when the two could not be coupled, as because they
- * are too long together. It stays there and tries again now and then, as below the ground: else it would drive on into its partner step by step.
+ * Does a train above the ground stand buffer to buffer with another one ahead of it? It comes to that when the two could not be coupled, as because
+ * they are too long together. As long as it has claimed the other one as its partner, it tries again now and then, as below the ground. And if that
+ * is over, because the other one was stopped or one of them got another order, it still waits until the way is free: its first step would be a crash.
  * @param consist The train.
- * @return Whether it does.
+ * @param try_again Whether it may try to couple now.
+ * @return Whether it does, and stays there.
  */
-static bool StandAtCouplePartner(Train *consist)
+static bool StandAtTrainAhead(Train *consist, bool try_again)
 {
 	Train *front = consist->GetMovingFront();
-	if (!consist->current_order.IsType(OT_GOTO_COUPLE) || consist->couple_target == VehicleID::Invalid() || front->track == TRACK_BIT_DEPOT || IsTrainInUndergroundLayer(front)) return false;
-	const Train *target = GetClaimedCoupleTarget(consist);
-	if (target == nullptr) return false;
-	Train *partner = target->Primary();
-	const TileIndexDiffC ahead = CoupleMotionDelta(front);
-	const auto touches = [front, ahead](const Train *end) {
-		if (IsTrainInUndergroundLayer(end)) return false;
-		const int reach = CoupleJointOffset(front->gcache.cached_veh_length, end->gcache.cached_veh_length, front->IsDrivingBackwards());
-		return TrainContactDistanceSquared(front, end, reach) != INT_MAX && (end->x_pos - front->x_pos) * ahead.x + (end->y_pos - front->y_pos) * ahead.y > 0;
-	};
-	if (!touches(partner->First()) && !touches(partner->Last())) return false;
+	const Train *target = consist->couple_target == VehicleID::Invalid() ? nullptr : GetClaimedCoupleTarget(consist);
+	Train *partner = target == nullptr ? nullptr : target->Primary();
+	/* What was told about a partner is forgotten together with the claim. */
+	if (partner == nullptr || partner->index != consist->couple_refusal_told) consist->couple_refusal_told = VehicleID::Invalid();
+	if (front->track == TRACK_BIT_DEPOT || IsTrainInUndergroundLayer(front)) return false;
 
-	const bool retry = consist->cur_speed != 0 || consist->tick_counter % RESERVATION_RETRY_TICKS == 0;
+	const bool at_partner = partner != nullptr && consist->current_order.IsType(OT_GOTO_COUPLE) &&
+			(TouchesTrainAhead(front, partner->First()) || TouchesTrainAhead(front, partner->Last()));
+	if (!at_partner && (consist->cur_speed != 0 || !TouchesAnyTrainAhead(front))) return false;
+
+	try_again &= at_partner && (consist->cur_speed != 0 || consist->tick_counter % RESERVATION_RETRY_TICKS == 0);
 	consist->cur_speed = 0;
 	consist->subspeed = 0;
 	consist->progress = 0;
-	if (retry) Couple(front, partner);
+	if (try_again) Couple(front, partner);
 	return true;
 }
 
@@ -17281,7 +17306,7 @@ static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_ti
 			TryLongReserveChooseTrainTrackFromReservationEnd(consist, true);
 		}
 	}
-	if (StandAtCouplePartner(consist)) {
+	if (StandAtTrainAhead(consist, !mode)) {
 		consist->Primary()->SetLastSpeed();
 		return true;
 	}
