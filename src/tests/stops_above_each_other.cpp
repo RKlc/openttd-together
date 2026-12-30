@@ -277,3 +277,64 @@ TEST_CASE_METHOD(StopsFixture, "After loading a stop on a bridge is the same one
 	AfterLoadRoadStops();
 	CHECK(look() == before);
 }
+
+TEST_CASE_METHOD(StopsFixture, "A row of stops on a bridge is built around those that are already there", "[stops-above]")
+{
+	const RoadStopType type = GENERATE(RoadStopType::Bus, RoadStopType::Truck), other = GENERATE(RoadStopType::Bus, RoadStopType::Truck);
+	const TileIndex start = place - TileDiffXY(1, 0);
+	auto row = [&](bool remove, RoadStopType type) {
+		return Command<Commands::BridgeRoadStop>::Do(DoCommandFlag::Execute, start, 4, remove, type, remove ? StationID::Invalid() : Join(), !remove, ROADSTOP_CLASS_DFLT, 0).Succeeded();
+	};
+	const uint32_t &counted = Company::Get(_current_company)->infrastructure.station;
+
+	Deck(other);
+	CHECK(counted == 1);
+	REQUIRE(row(false, type));
+	const Station *st = Station::Get(Join());
+	CHECK(counted == 4);
+	CHECK(RoadStop::GetNumItems() == 4);
+	CHECK(st->bridge_road_stop_tiles.size() == 4);
+	CHECK(GetBridgeRoadStop(place).type == other);
+	for (uint i = 0; i < 4; i++) {
+		const auto entry = GetBridgeRoadStop(start + TileDiffXY(i, 0));
+		REQUIRE(entry.rs != nullptr);
+		CHECK(entry.type == (start + TileDiffXY(i, 0) == place ? other : type));
+	}
+
+	SECTION("and goes again as a whole") {
+		REQUIRE(row(true, type));
+		CHECK(RoadStop::GetNumItems() == (type == other ? 0 : 1));
+		CHECK(counted == (type == other ? 0 : 1));
+	}
+
+	SECTION("and what older versions built twice is there once after loading") {
+		Station *st = Station::Get(Join());
+		st->IndexBridgeRoadStop(false);
+		RoadStop *ghost = RoadStop::Create(place);
+		ghost->deck_ramp = GetNorthernBridgeEnd(place);
+		ghost->deck_stop_type = to_underlying(type);
+		ghost->MakeBuriedDriveThrough();
+		RoadStop **slot = type == RoadStopType::Truck ? &st->truck_stops : &st->bus_stops;
+		while (*slot != nullptr) slot = &(*slot)->next;
+		*slot = ghost;
+		st->bridge_road_stop_tiles.insert(std::ranges::find(st->bridge_road_stop_tiles, place), place);
+		st->bridge_road_stop_styles.insert(st->bridge_road_stop_styles.begin(), 0);
+		const bool surface = GENERATE(false, true);
+		if (surface) Surface(type, false);
+		REQUIRE(RoadStop::GetNumItems() == (surface ? 6 : 5));
+
+		for (RoadStop *rs : RoadStop::Iterate()) {
+			if (rs->IsDeckStop()) rs->ClearDriveThrough();
+			rs->deck_ramp = INVALID_TILE;
+			rs->deck_stop_type = 0;
+		}
+		AfterLoadRoadStops();
+		REQUIRE(RoadStop::GetNumItems() == (surface ? 5 : 4));
+		CHECK(st->bridge_road_stop_tiles.size() == 4);
+		CHECK(st->bridge_road_stop_styles.size() == 4);
+		uint decks = 0;
+		for (const RoadStop *rs : RoadStop::Iterate()) decks += rs->IsDeckStop();
+		CHECK(decks == 4);
+		if (surface) CHECK(RoadStop::GetByTile(place, type) != nullptr);
+	}
+}

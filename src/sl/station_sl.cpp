@@ -371,6 +371,7 @@ static void RebuildBridgeRoadStops()
 		std::vector<uint16_t> styles;
 		for (size_t i = 0; i < st->bridge_road_stop_tiles.size(); ++i) {
 			const TileIndex tile = st->bridge_road_stop_tiles[i];
+			if (std::ranges::find(tiles, tile) != tiles.end()) continue; // See below.
 			const auto [rs, type] = FindStopOnBridge(st, tile);
 			if (rs == nullptr) continue;
 			if (!IsBridgeAbove(tile) || GetTunnelBridgeTransportType(GetNorthernBridgeEnd(tile)) != TransportType::Road) continue;
@@ -394,6 +395,23 @@ static void RebuildBridgeRoadStops()
 		rs->MakeBuriedDriveThrough();
 	}
 	for (Station *st : Station::Iterate()) st->IndexBridgeRoadStop(true);
+
+	/* A row of stops that was dragged along a bridge over some that were already there used to get a second one in the same place. */
+	for (const auto &[deck, place] : decks) {
+		Station *st = GetBridgeRoadStop(deck->xy).st;
+		for (auto [list, type] : {std::pair{&st->bus_stops, RoadStopType::Bus}, std::pair{&st->truck_stops, RoadStopType::Truck}}) {
+			bool surface = IsStationRoadStopTile(deck->xy) && GetStationIndex(deck->xy) == st->index && GetRoadStopType(deck->xy) == type;
+			for (RoadStop **slot = list; *slot != nullptr;) {
+				RoadStop *rs = *slot;
+				if (rs->xy != deck->xy || rs->IsBuried() || rs->IsDeckStop() || std::exchange(surface, false)) {
+					slot = &rs->next;
+				} else {
+					*slot = rs->next;
+					delete rs;
+				}
+			}
+		}
+	}
 }
 
 static const SaveLoad _old_station_desc[] = {

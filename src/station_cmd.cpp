@@ -1915,11 +1915,15 @@ CommandCost CmdBridgeRoadStop(DoCommandFlags flags, TileIndex tile, uint8_t leng
 			SetWindowWidgetDirty(WindowClass::StationView, st->index, WID_SV_ROADVEHS);
 			DirtyCompanyInfrastructureWindows(st->owner);
 		} else {
+			/* Look for the free places first: without their index even the stops of this station are not found. */
+			std::vector<TileIndex> free_parts;
+			for (TileIndex part : area) {
+				if (GetBridgeRoadStop(part).rs == nullptr) free_parts.push_back(part);
+			}
 			st->IndexBridgeRoadStop(false);
 			RoadStop **slot = truck ? &st->truck_stops : &st->bus_stops;
 			while (*slot != nullptr) slot = &(*slot)->next;
-			for (TileIndex part : area) {
-				if (GetBridgeRoadStop(part).rs != nullptr) continue;
+			for (TileIndex part : free_parts) {
 				RoadStop *rs = RoadStop::Create(part);
 				rs->deck_ramp = ramp;
 				rs->deck_stop_type = to_underlying(stop_type);
