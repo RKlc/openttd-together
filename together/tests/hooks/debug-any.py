@@ -115,6 +115,7 @@ struct AnyOrder {
 			case 2: case 3: if (!_buried_roads.empty()) { const auto &r = std::next(_buried_roads.begin(), Rnd(static_cast<uint>(_buried_roads.size())))->second; place = r.tile; level = r.level; have_level = true; if (r.facility != UINT16_MAX) station = StationID{r.facility}; if (r.depot != UINT16_MAX) depot = DepotID{r.depot}; } break;
 			case 4: case 5: if (const Depot *d = Pick<Depot>([](const Depot *d) { return IsValidTile(d->xy); }); d != nullptr) { place = d->xy; depot = d->index; if (d->IsBuried()) { level = d->buried_level; have_level = true; } } break;
 			case 6: case 7: if (const Station *st = Pick<Station>([](const Station *st) { return st->owner == _current_company; }); st != nullptr) { place = Near(st->xy, 2); station = st->index; } break;
+			case 15: own_tile([](TileIndex t) { return IsTileType(t, TileType::Railway) && HasSignals(t) && IsTileOwner(t, _current_company); }); break;
 			case 8: own_tile([](TileIndex t) { return IsTileType(t, TileType::Railway) && IsTileOwner(t, _current_company); }); break;
 			case 9: own_tile([](TileIndex t) { return IsTileType(t, TileType::Road); }); break;
 			case 10: own_tile([](TileIndex t) { return IsTileType(t, TileType::TunnelBridge); }); break;
@@ -218,6 +219,8 @@ struct AnyOrder {
 			Number(v);
 		} else if constexpr (requires { typename T::BaseType; v.base(); }) {
 			typename T::BaseType n{}; Number(n); v = T(n);
+		} else if constexpr (std::is_same_v<T, ScheduledDispatchSlotSet>) {
+			for (uint i = Rnd(3), step = 1 + Rnd(20), n = 1 + Rnd(3); n > 0; n--, i += step) v.slots.push_back(i);
 		} else {
 			/* Something with a shape of its own keeps what it begins with. */
 		}
@@ -248,6 +251,27 @@ struct AnyOrder {
 				case 2: order.MakeConditional(static_cast<VehicleOrderID>(Rnd(4))); break;
 			}
 			return DoCommandP<Tcmd>(v->tile, InsertOrderCmdData(v->index, Rnd(2) == 0 ? INVALID_VEH_ORDER_ID : static_cast<VehicleOrderID>(Rnd(4)), order), static_cast<StringID>(0));
+		} else if constexpr (Tcmd == Commands::CreateTracerestrictSlot) {
+			TraceRestrictCreateSlotCmdData data;
+			Fill(data.vehtype); Fill(data.parent); data.name = Text(); if (data.name.empty()) data.name = fmt::format("Slot {}", Rnd(1000)); data.max_occupancy = Rnd(5);
+			if (Rnd(2) == 0) data.vehtype = VehicleType::Train;
+			if (Rnd(3) != 0) data.parent = INVALID_TRACE_RESTRICT_SLOT_GROUP;
+			return DoCommandP<Tcmd>(data, static_cast<StringID>(0));
+		} else if constexpr (Tcmd == Commands::CreateTracerestrictCounter) {
+			TraceRestrictCreateCounterCmdData data;
+			data.name = fmt::format("Counter {}", Rnd(1000));
+			return DoCommandP<Tcmd>(data, static_cast<StringID>(0));
+		} else if constexpr (Tcmd == Commands::AddPlanLine) {
+			PlanLineCmdData data;
+			PickID<Plan>(data.plan);
+			for (uint i = Rnd(8); i > 0; i--) data.tiles.push_back(Near(place, 20));
+			return DoCommandP<Tcmd>(data, static_cast<StringID>(0));
+		} else if constexpr (Tcmd == Commands::BulkTree) {
+			BulkTreeCmdData data;
+			std::map<TileIndex, TreePlacerData> trees; // The window names each tile once.
+			for (uint i = 1 + Rnd(8); i > 0; i--) trees[Near(place, 6)] = TreePlacerData{static_cast<TreeType>(Rnd(12)), static_cast<uint8_t>(1 + Rnd(4))};
+			data.plant_tree_data.assign(trees.begin(), trees.end());
+			return DoCommandP<Tcmd>(place, data, static_cast<StringID>(0));
 		} else {
 			return false;
 		}
