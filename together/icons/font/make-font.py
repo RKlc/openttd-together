@@ -22,7 +22,10 @@ import symbols
 
 def one_weight(source, weight, features):
     f = instantiateVariableFont(TTFont(source), {"wght": weight}); o = subset.Options(); o.layout_features = features; o.name_IDs = ["*"]; o.hinting = False; o.notdef_outline = True; o.glyph_names = False
-    s = subset.Subsetter(o); s.populate(unicodes=[c for c in f.getBestCmap() if c >= 32]); s.subset(f); return f
+    s = subset.Subsetter(o); s.populate(unicodes=[c for c in f.getBestCmap() if c >= 32]); s.subset(f)
+    for t in f["cmap"].tables:                       # the dash as wide as a figure, which Overpass lacks. Catalan has it in one text, and one missing letter sends a whole language to other letters
+        if 0x2013 in t.cmap: t.cmap.setdefault(0x2012, t.cmap[0x2013])
+    return f
 def lines(f, **heights):                             # how high a line is above and below the letters, for every system
     for table, names in (("hhea", ("ascent", "descent", "lineGap")), ("OS/2", ("sTypoAscender", "sTypoDescender", "sTypoLineGap", "usWinAscent", "usWinDescent"))):
         for n in names: setattr(f[table], n, heights[n])
