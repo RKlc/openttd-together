@@ -19,6 +19,13 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **30 repairs of OpenTTD, JGR's Patch Pack and the PX patch** that came after the release on which this edition stands.
 - **Repaired:** two trains that cannot be coupled no longer drive into each other. Track no longer stays booked behind two passages below the ground that follow each other. A click on a template builds its train in a depot below the ground too. A lorry that stands across a stop below the ground finds its way out. The wheels of a train turn as fast as it drives, wherever its engine stands.
 
+**The second package of 6, of the same day,** has one change of a habit and what the tests found after the first one. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
+
+- **The wheel turns the same way with *Ctrl* as without it.** The direction that zooms in goes deeper below the ground, and the one that zooms out comes up again.
+- **Repaired:** what lies below the ground follows when a world is opened with other graphics sets than it was saved with, for example with a newer one. Until now the roads there, with their mouths and depots, became roads of another kind or of none, and track of a kind that a missing set had brought was no track of any kind. On the surface it was always right.
+- **Repaired:** a world with a depot for road vehicles below the ground could be refused as damaged when the game before it had other graphics sets.
+- **Repaired:** whoever changes the graphics sets of a running game finds every track as it was.
+
 ## 5.8 — 29 December 2026
 
 - **The way of a vehicle is drawn in arcs.** Click on a vehicle, and yellow arcs hop from stop to stop, with smooth edges. An arc bends to the left of its direction, so the way there and the way back lie beside each other. The setting *Look of vehicle route overlay* also has white arcs and the straight lines of the original game.
