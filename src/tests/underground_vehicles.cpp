@@ -22,6 +22,7 @@
 #include "../disaster_vehicle.h"
 #include "../engine_base.h"
 #include "../group.h"
+#include "../group_cmd.h"
 #include "../infrastructure_func.h"
 #include "../landscape_cmd.h"
 #include "../network/network.h"
@@ -356,6 +357,28 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - a train is built afte
 	CHECK(copy->engine_type == locomotive->index);
 	CHECK(copy->IsPrimaryVehicle());
 	for (const Train *v : Train::Iterate()) CHECK_FALSE(v->IsVirtual());
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "A template for trains is given to groups of trains only, and goes with its group", "[vehicles-below]")
+{
+	struct NothingLeft { ~NothingLeft() { ClearTemplateReplacements(); _template_pool.CleanPool(); _group_pool.CleanPool(); } } cleanup;
+	const VehicleType type = GENERATE(VehicleType::Train, VehicleType::Road, VehicleType::Ship, VehicleType::Aircraft);
+	CAPTURE(to_underlying(type));
+	TemplateVehicle *tv = TemplateVehicle::Create(locomotive->index);
+	tv->owner = _current_company;
+	tv->SetFrontEngine();
+	const TemplateID id = tv->index;
+	REQUIRE(Command<Commands::CreateGroup>::Do(DoCommandFlag::Execute, type, GroupID::Invalid()).Succeeded());
+	GroupID gid = GroupID::Invalid();
+	for (const Group *g : Group::Iterate()) gid = g->index;
+	REQUIRE(Group::IsValidID(gid));
+
+	CHECK(Command<Commands::IssueTemplateReplacement>::Do(DoCommandFlag::Execute, gid, id).Succeeded() == (type == VehicleType::Train));
+	CHECK(GetTemplateIDByGroupID(gid) == (type == VehicleType::Train ? id : INVALID_TEMPLATE));
+	REQUIRE(Command<Commands::DeleteGroup>::Do(DoCommandFlag::Execute, gid).Succeeded());
+	CHECK(GetTemplateIDByGroupID(gid) == INVALID_TEMPLATE);
+	CHECK(Command<Commands::DeleteTemplateVehicle>::Do(DoCommandFlag::Execute, id).Succeeded());
+	CHECK_FALSE(TemplateVehicle::IsValidID(id));
 }
 
 TEST_CASE_METHOD(VehiclesBelowFixture, "Below the ground - orders that lead to a depot there are copied and shared", "[underground][vehicles-below]")

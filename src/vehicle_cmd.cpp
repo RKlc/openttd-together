@@ -1662,7 +1662,7 @@ CommandCost CmdDeleteTemplateVehicle(DoCommandFlags flags, TemplateID template_i
 CommandCost CmdIssueTemplateReplacement(DoCommandFlags flags, GroupID group_id, TemplateID template_id)
 {
 	Group *g = Group::GetIfValid(group_id);
-	if (g == nullptr || g->owner != _current_company) return CMD_ERROR;
+	if (g == nullptr || g->owner != _current_company || g->vehicle_type != VehicleType::Train) return CMD_ERROR;
 
 	TemplateVehicle *tv = TemplateVehicle::GetIfValid(template_id);
 	if (tv == nullptr) return CMD_ERROR;
