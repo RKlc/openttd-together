@@ -1,0 +1,56 @@
+# Depots in a network game. The guest draws a road past one that stood there first, and puts another one beside the road. Both are joined to it for every player, and a bus drives out of each.
+start --players 2 --save meadow.sav
+player 2: close "Online Players"
+close "Online Players"
+player 2: include borrow.inc 2
+player 2: press "Build road"
+player 2: choose "2. class road - city (55"
+# The depot first, then the road past its door
+player 2: press "Build road vehicle depot"
+player 2: press "Select road vehicle depot orientation" 1st
+player 2: click 38 51
+player 2: press "Build road section using the Autoroad"
+player 2: drag 34 50 48 50
+player 2: expect no error
+# Another one beside the road that is there
+player 2: press "Build road vehicle depot"
+player 2: press "Select road vehicle depot orientation" 1st
+player 2: click 44 51
+player 2: press "Build bus station"
+player 2: press "Select bus station orientation" 3rd
+player 2: click 35 50
+player 2: click 47 50
+player 2: expect stations 2
+player 2: expect no error
+player 2: close "2. class road"
+player 2: look built
+# A bus out of the first one to the far stop, and one out of the second one
+player 2: click 38 51
+player 2: press "New Vehicles"
+player 2: row "Praga RND - Urban"
+player 2: press "Buy Vehicle"
+player 2: close "Road Vehicle Depot"
+player 2: press "Show vehicle's orders" in "Road Vehicle #1"
+player 2: click 47 50
+player 2: click 35 50
+player 2: expect bus 1 orders 2
+player 2: close "Orders"
+player 2: press "Current vehicle action" in "Road Vehicle #1"
+player 2: close "Road Vehicle #1"
+player 2: click 44 51
+player 2: press "New Vehicles"
+player 2: row "Praga RND - Urban"
+player 2: press "Buy Vehicle"
+player 2: close "Road Vehicle Depot"
+player 2: press "Show vehicle's orders" in "Road Vehicle #2"
+player 2: click 35 50
+player 2: click 47 50
+player 2: expect bus 2 orders 2
+player 2: close "Orders"
+player 2: press "Current vehicle action" in "Road Vehicle #2"
+player 2: expect bus 1 at tile 42 50 within 60
+player 2: expect bus 1 at station 2 within 60
+player 2: expect bus 2 at station 1 within 60
+player 2: expect no error
+expect everybody in sync
+expect nobody crashed
