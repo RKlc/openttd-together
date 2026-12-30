@@ -174,16 +174,18 @@ public:
 	void OnMouseWheel(int wheel, WidgetID widget) override
 	{
 		if (widget != WID_EV_VIEWPORT) return;
+		const bool in = wheel < 0;
 		if (_ctrl_pressed) {
-			/* One level up or down below the ground. Far out, where the map is drawn in plain colours, cycle through its drawing modes. */
+			/* One level up or down below the ground, in the same sense as the zoom: the direction that comes closer goes deeper.
+			 * Far out, where the map is drawn in plain colours, cycle through its drawing modes. */
 			if (this->viewport->zoom < ZoomLevel::DrawMap || _underground_rail_view) {
-				ChangeUndergroundViewLevel(wheel < 0 ? 1 : -1);
+				ChangeUndergroundViewLevel(in ? -1 : 1);
 				return;
 			}
-			ChangeRenderMode(this->viewport, wheel < 0);
+			ChangeRenderMode(this->viewport, in);
 			this->SetDirty();
 		} else if (_settings_client.gui.scrollwheel_scrolling != ScrollWheelScrolling::Off) {
-			ZoomInOrOutToCursorWindow(wheel < 0, this);
+			ZoomInOrOutToCursorWindow(in, this);
 			this->RememberZoom();
 		}
 	}

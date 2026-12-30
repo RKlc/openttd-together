@@ -1508,7 +1508,7 @@ STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Povrch
 STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknite na zem alebo portál a otvorí sa podzemie v tej výške. To isté urobí Ctrl a stredné tlačidlo myši na mape
 STR_RAIL_SLICE_ELEVATION                                        :{BLACK}{NUM} m
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Výška: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Šípkami meňte výšku po 50 m, alebo na ňu kliknite a zadajte. To isté urobí Ctrl a koliesko myši nad mapou. Na povrch sa vrátite zatvorením panela podzemia
+STR_RAIL_SLICE_HELP                                             :{BLACK}Šípkami meňte výšku po 50 m, alebo na ňu kliknite a zadajte. To isté urobí Ctrl a koliesko myši nad mapou: smerom, ktorým sa mapa približuje, idete hlbšie. Na povrch sa vrátite zatvorením panela podzemia
 STR_ERROR_UNDERGROUND_PORTALS                                   :Portál stavajte na šikmom voľnom políčku povrchu.
 STR_ERROR_UNDERGROUND_COVER                                     :Tunel by prerazil povrch
 STR_ERROR_UNDERGROUND_NO_CROSSING                               :Železnica a cesta sa pod zemou nemôžu križovať

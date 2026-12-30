@@ -1,18 +1,20 @@
-# Ctrl with the wheel goes up and down below the ground, the middle button comes back to the surface, with Ctrl it goes to the height under the pointer. The bar for it stays closed.
+# Ctrl with the wheel goes up and down below the ground, the middle button comes back to the surface, with Ctrl it goes to the height under the pointer. The bar for it stays closed. The wheel turns the same way as for the zoom: forward comes closer, and with Ctrl it goes deeper.
 start --players 1 --save meadow.sav
 point 20 30
 expect no label within 4
-turn down ctrl
-expect label "Elevation:"
+turn up ctrl
+expect label "Elevation: 0 m"
 expect no window "Underground construction"
 expect no label within 4
-turn down 2 ctrl
-expect label "Elevation:"
+turn up 2 ctrl
+expect label "Elevation: -100 m"
 look below
+turn down ctrl
+expect label "Elevation: -50 m"
 middle
 expect label "Surface"
 middle ctrl
-expect label "Elevation:"
+expect label "Elevation: 50 m"
 middle
 expect label "Surface"
 expect no window "Underground construction"
@@ -20,8 +22,12 @@ expect no window "Underground construction"
 press "Open map"
 choose "Extra viewport"
 expect window "Viewport 1"
+turn up ctrl in "Viewport 1"
+expect label "Elevation: 0 m"
+turn up ctrl in "Viewport 1"
+expect label "Elevation: -50 m"
 turn down ctrl in "Viewport 1"
-expect label "Elevation:"
+expect label "Elevation: 0 m"
 middle in "Viewport 1"
 expect label "Surface"
 close "Viewport 1"
@@ -29,7 +35,7 @@ close "Viewport 1"
 include rail.inc
 press "Autorail"
 point 20 30
-turn down ctrl
+turn up ctrl
 expect no text "Surface" in "Underground construction"
 expect button "Autorail" pressed in "Concrete"
 middle
