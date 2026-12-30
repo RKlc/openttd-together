@@ -191,6 +191,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Võta ta
 STR_LOADING_SCREEN                                              :Laadimine ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maa-alune tee on siin teist tüüpi
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maa-alused rööpad on siin teist tüüpi
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Sellel jaamaosal pole rööpaid, seega ei saa see maa all olla
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Vastasolev suue on {HEIGHT} kõrgemal. Maa-alune rööbastee või tee jõuab selleni ainult kallakut mööda.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Vastasolev suue on {HEIGHT} madalamal. Maa-alune rööbastee või tee jõuab selleni ainult kallakut mööda.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Siia ei mahu: {COMMA} / {COMMA} osa
@@ -198,6 +199,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelit
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... selle otste nõlvad ei ole samadel kõrgustel kui koopias
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... seda tüüpi teed ei saa tunnelites kasutada
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... seda tüüpi rööpad ei ole saadaval
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... seda ei saa maa alla ehitada
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Selle maa all olev tunnel kaob samuti koos selles oleva jaama või depooga. Kas oled kindel?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Salvesta mängu käik vigade leidmiseks: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salvestab mängu ja kirjutab seejärel üles kõigi mängijate iga sammu, et viga saaks leida sama mängu uuesti mängides. Lülita sisse millal tahes; võrgumängus parim võõrustaja juures. See ei aeglusta märgatavalt, ainult alguses kulub hetk salvestamiseks. Kaks viimast salvestist jäetakse alles ja SEND-LOG pakib need kokku. Vestlust, salasõnu ja aadresse neis pole

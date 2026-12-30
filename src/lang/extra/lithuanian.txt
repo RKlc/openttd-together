@@ -188,6 +188,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Atšaukt
 STR_LOADING_SCREEN                                              :Įkeliama ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Kelias po žeme čia yra kito tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Bėgiai po žeme čia yra kito tipo
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Ši stoties dalis neturi bėgių, todėl negali būti po žeme
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Priešinga anga yra {HEIGHT} aukščiau. Bėgiai ar kelias po žeme ją pasiekia tik šlaitu.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Priešinga anga yra {HEIGHT} žemiau. Bėgiai ar kelias po žeme ją pasiekia tik šlaitu.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Čia netelpa: {COMMA} iš {COMMA} dalių
@@ -195,6 +196,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelis 
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... šlaitai jo galams nėra tokiame pat aukštyje kaip kopijoje
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... šio tipo kelias tuneliams netinka
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... šio tipo bėgiai neprieinami
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... to negalima pastatyti po žeme
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunelis po šia žeme taip pat išnyks kartu su jame esančia stotimi ar depu. Ar tikrai?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Įrašyti žaidimą klaidoms rasti: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Išsaugo žaidimą ir tada užrašo kiekvieną visų žaidėjų ėjimą, kad klaidą būtų galima rasti žaidžiant tą patį žaidimą iš naujo. Įjunkite bet kada; tinklo žaidime geriausia pas serverio šeimininką. Pastebimai nelėtina, tik pradžioje reikia akimirkos išsaugoti. Saugomi du paskutiniai įrašai, o SEND-LOG juos supakuoja. Pokalbių, slaptažodžių ir adresų juose nėra

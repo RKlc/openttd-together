@@ -212,6 +212,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Fortryd:
 STR_LOADING_SCREEN                                              :Indlæser ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vejen under jorden er af en anden type her
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Sporet under jorden er af en anden type her
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Dette stykke af stationen har intet spor, så det kan ikke ligge under jorden
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Mundingen overfor ligger {HEIGHT} højere. Spor eller vej under jorden når den kun over en skråning.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Mundingen overfor ligger {HEIGHT} lavere. Spor eller vej under jorden når den kun over en skråning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passer ikke her: {COMMA} af {COMMA} dele
@@ -219,6 +220,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelen
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... skråningerne til dens ender ligger ikke i samme højder som i kopien
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... denne vejtype fås ikke til tunneller
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... denne sportype er ikke tilgængelig
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... dette kan ikke bygges under jorden
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunnelen under dette land forsvinder også, med stationen eller depotet i den. Er du sikker?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Optag spillet for at finde fejl: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Gemmer spillet og skriver derefter hvert skridt fra alle spillere ned, så en fejl kan findes ved at spille det samme spil igen. Slå det til når som helst; i et netværksspil helst hos værten. Det koster ingen mærkbar hastighed, kun et øjeblik til at gemme i starten. De sidste to optagelser beholdes, og SEND-LOG pakker dem. Chat, kodeord og adresser er ikke med i dem

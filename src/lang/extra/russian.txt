@@ -2394,6 +2394,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Отме
 STR_LOADING_SCREEN                                              :Загрузка ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Дорога под землёй здесь другого типа
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Рельсы под землёй здесь другого типа
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :В этой части станции нет рельсов, поэтому она не может быть под землёй
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Вход напротив лежит на {HEIGHT} выше. Пути или дорога под землёй ведут к нему только по склону.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Вход напротив лежит на {HEIGHT} ниже. Пути или дорога под землёй ведут к нему только по склону.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не помещается здесь: {COMMA} из {COMMA} частей
@@ -2401,6 +2402,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Тунн
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... склоны для его концов лежат не на тех же высотах, что в копии
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... этот тип дороги недоступен для туннелей
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... этот тип рельсов недоступен
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... это нельзя построить под землёй
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Туннель под этим участком тоже исчезнет вместе со станцией или депо в нём. Вы уверены?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Записывать игру для поиска ошибок: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Сохраняет игру и затем записывает каждый ход всех игроков, чтобы ошибку можно было найти, сыграв ту же игру заново. Включить можно в любой момент; в сетевой игре лучше у организатора. Скорость заметно не снижается, нужно лишь время на сохранение в начале. Хранятся две последние записи, и SEND-LOG их упаковывает. Чата, паролей и адресов в них нет

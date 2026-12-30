@@ -194,6 +194,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Desfazer
 STR_LOADING_SCREEN                                              :Carregando ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A estrada abaixo do solo aqui é de outro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}O trilho abaixo do solo aqui é de outro tipo
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Esta parte da estação não tem trilho, por isso não pode ficar abaixo do solo
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}A boca do outro lado fica {HEIGHT} mais alta. Trilhos ou estradas abaixo do solo só chegam a ela por uma rampa.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}A boca do outro lado fica {HEIGHT} mais baixa. Trilhos ou estradas abaixo do solo só chegam a ela por uma rampa.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Peças que não cabem aqui: {COMMA} de {COMMA}
@@ -201,6 +202,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}O túnel
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... as encostas para as pontas dele não estão nas mesmas alturas que na cópia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... este tipo de estrada não está disponível para túneis
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... este tipo de trilho não está disponível
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... isto não pode ser construído abaixo do solo
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}O túnel sob este terreno também será removido, com a estação ou o depósito que há nele. Tem certeza?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Gravar o jogo para achar falhas: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salva o jogo e depois anota cada passo de todos os jogadores, para que uma falha possa ser achada jogando a mesma partida de novo. Ligue a qualquer momento; em jogo em rede, de preferência no anfitrião. Não afeta a velocidade de forma perceptível, só há um instante para salvar no início. As duas últimas gravações são mantidas, e o SEND-LOG as empacota. Conversas, senhas e endereços não ficam nelas

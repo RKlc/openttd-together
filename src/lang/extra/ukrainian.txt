@@ -191,6 +191,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Скас
 STR_LOADING_SCREEN                                              :Завантаження ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Дорога під землею тут іншого типу
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Колії під землею тут іншого типу
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :У цій частині станції немає колій, тому вона не може бути під землею
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Вхід навпроти лежить на {HEIGHT} вище. Колії чи дорога під землею ведуть до нього лише схилом.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Вхід навпроти лежить на {HEIGHT} нижче. Колії чи дорога під землею ведуть до нього лише схилом.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не вміщується тут: {COMMA} з {COMMA} частин
@@ -198,6 +199,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Туне
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... схили для його кінців лежать не на тих самих висотах, що в копії
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... цей тип дороги недоступний для тунелів
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... цей тип колій недоступний
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... це не можна побудувати під землею
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Тунель під цією ділянкою теж зникне разом зі станцією або депо в ньому. Ви впевнені?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Записувати гру для пошуку помилок: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Зберігає гру, а потім записує кожен хід усіх гравців, щоб помилку можна було знайти, зігравши ту саму гру знову. Увімкнути можна будь-коли; у мережевій грі найкраще в організатора. Швидкість помітно не знижується, потрібна лише мить на збереження на початку. Зберігаються два останні записи, і SEND-LOG їх пакує. Чату, паролів та адрес у них немає

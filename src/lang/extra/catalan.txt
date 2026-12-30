@@ -197,6 +197,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Desfés:
 STR_LOADING_SCREEN                                              :Carregant ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterrània aquí és d'un altre tipus
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La via subterrània aquí és d'un altre tipus
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Aquesta part de l'estació no té via, per això no pot estar sota terra
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}La boca de l'altre costat és {HEIGHT} més amunt. Les vies o carreteres sota terra només hi arriben per un pendent.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}La boca de l'altre costat és {HEIGHT} més avall. Les vies o carreteres sota terra només hi arriben per un pendent.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}No hi caben: {COMMA} de {COMMA} peces
@@ -204,6 +205,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}No s'ha 
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... els pendents per als seus extrems no són a les mateixes alçades que a la còpia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... aquest tipus de carretera no està disponible per a túnels
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... aquest tipus de via no està disponible
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... això no es pot construir sota terra
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}El túnel que hi ha sota aquest terreny també desapareix, amb l'estació o la cotxera que conté. N'esteu segur?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Enregistra la partida per trobar errors: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Desa la partida i després anota cada pas de tots els jugadors, perquè es pugui trobar un error tornant a jugar la mateixa partida. Activeu-ho quan vulgueu; en una partida en xarxa, millor a l'amfitrió. No treu velocitat apreciable, només un moment per desar al principi. Es conserven els dos últims enregistraments i SEND-LOG els empaqueta. No inclouen el xat, les contrasenyes ni les adreces

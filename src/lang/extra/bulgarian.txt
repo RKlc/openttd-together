@@ -181,6 +181,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Отмя
 STR_LOADING_SCREEN                                              :Зареждане ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Пътят под земята тук е от друг вид
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Релсите под земята тук са от друг вид
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Тази част от гарата няма релси, затова не може да бъде под земята
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Отсрещният вход е с {HEIGHT} по-високо. Релси или път под земята стигат до него само по наклон.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Отсрещният вход е с {HEIGHT} по-ниско. Релси или път под земята стигат до него само по наклон.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не се побират тук: {COMMA} от {COMMA} части
@@ -188,6 +189,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Туне
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... склоновете за краищата му не са на същите височини като в копието
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... този вид път не е наличен за тунели
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... този вид релси не е наличен
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... това не може да се построи под земята
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Тунелът под този терен също ще бъде премахнат, заедно със станцията или депото в него. Сигурни ли сте?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Записване на играта за откриване на грешки: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Запазва играта и после записва всеки ход на всички играчи, така че грешка да може да се открие, като същата игра се изиграе отново. Включва се по всяко време; в мрежова игра най-добре при домакина. Не отнема забележимо от скоростта, само миг за запазване в началото. Пазят се последните два записа и SEND-LOG ги пакетира. Чатът, паролите и адресите не са в тях

@@ -201,6 +201,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Annuler{
 STR_LOADING_SCREEN                                              :Chargement ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La route souterraine est ici d'un autre type
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La voie souterraine est ici d'un autre type
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Cette partie de la gare n'a pas de voie, elle ne peut donc pas être sous terre
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}L'entrée d'en face se trouve {HEIGHT} plus haut. Une voie ou une route sous terre ne l'atteint que par une pente.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}L'entrée d'en face se trouve {HEIGHT} plus bas. Une voie ou une route sous terre ne l'atteint que par une pente.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Éléments qui ne tiennent pas ici{NBSP}: {COMMA} sur {COMMA}
@@ -208,6 +209,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Le tunne
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... les pentes pour ses extrémités ne sont pas aux mêmes hauteurs que dans la copie
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ce type de route n'est pas disponible pour les tunnels
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ce type de voie n'est pas disponible
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... ceci ne peut pas être construit sous terre
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Le tunnel sous ce terrain disparaît aussi, avec la gare ou le dépôt qu'il contient. Êtes-vous sûr{NBSP}?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Enregistrer la partie pour trouver les erreurs{NBSP}: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Sauvegarde la partie puis note chaque action de tous les joueurs, pour qu'une erreur puisse être trouvée en rejouant la même partie. Activable à tout moment{NBSP}; en réseau, de préférence chez l'hôte. La vitesse n'en souffre pas sensiblement, il faut seulement un instant pour sauvegarder au début. Les deux derniers enregistrements sont conservés, et SEND-LOG les emballe. La discussion, les mots de passe et les adresses n'y figurent pas

@@ -191,6 +191,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Angre: {
 STR_LOADING_SCREEN                                              :Laster ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Veien under bakken er av en annen type her
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Sporet under bakken er av en annen type her
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Denne delen av stasjonen har ikke spor, så den kan ikke ligge under bakken
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Munningen på den andre siden ligger {HEIGHT} høyere. Spor eller vei under bakken når den bare over en skråning.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Munningen på den andre siden ligger {HEIGHT} lavere. Spor eller vei under bakken når den bare over en skråning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passer ikke her: {COMMA} av {COMMA} deler
@@ -198,6 +199,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelen
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... skråningene til endene ligger ikke i samme høyder som i kopien
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... denne veitypen er ikke tilgjengelig for tunneler
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... denne skinnetypen er ikke tilgjengelig
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... dette kan ikke bygges under bakken
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunnelen under dette landet forsvinner også, med stasjonen eller depotet i den. Er du sikker?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Ta opp spillet for å finne feil: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Lagrer spillet og skriver deretter ned hvert trekk fra alle spillere, slik at en feil kan finnes ved å spille det samme spillet om igjen. Slå det på når som helst; i et nettverksspill helst hos verten. Det går ikke merkbart ut over hastigheten, bare et øyeblikk til lagring i starten. De to siste opptakene beholdes, og SEND-LOG pakker dem. Chat, passord og adresser er ikke med i dem

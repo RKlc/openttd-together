@@ -191,6 +191,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Αναί
 STR_LOADING_SCREEN                                              :Φόρτωση ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Ο υπόγειος δρόμος εδώ είναι άλλου τύπου
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Η υπόγεια γραμμή εδώ είναι άλλου τύπου
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Αυτό το τμήμα του σταθμού δεν έχει γραμμή, γι' αυτό δεν μπορεί να είναι υπόγειο
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Το απέναντι στόμιο βρίσκεται {HEIGHT} ψηλότερα. Γραμμή ή δρόμος κάτω από το έδαφος φτάνει εκεί μόνο με κλίση.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Το απέναντι στόμιο βρίσκεται {HEIGHT} χαμηλότερα. Γραμμή ή δρόμος κάτω από το έδαφος φτάνει εκεί μόνο με κλίση.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Δεν χωρούν εδώ: {COMMA} από {COMMA} κομμάτια
@@ -198,6 +199,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Η σή�
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... οι πλαγιές για τα άκρα της δεν βρίσκονται στα ίδια ύψη όπως στο αντίγραφο
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... αυτός ο τύπος δρόμου δεν διατίθεται για σήραγγες
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... αυτός ο τύπος γραμμής δεν είναι διαθέσιμος
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... αυτό δεν μπορεί να κατασκευαστεί υπόγεια
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Η σήραγγα κάτω από αυτό το έδαφος φεύγει επίσης, μαζί με τον σταθμό ή το αμαξοστάσιο που έχει μέσα. Είστε σίγουροι;
 STR_CONFIG_SETTING_RECORD_GAME                                  :Καταγραφή του παιχνιδιού για εύρεση σφαλμάτων: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Αποθηκεύει το παιχνίδι και μετά σημειώνει κάθε κίνηση όλων των παικτών, ώστε ένα σφάλμα να βρεθεί παίζοντας ξανά το ίδιο παιχνίδι. Ενεργοποιήστε το οποτεδήποτε· σε παιχνίδι δικτύου καλύτερα στον οικοδεσπότη. Δεν κοστίζει αισθητή ταχύτητα, μόνο μια στιγμή για αποθήκευση στην αρχή. Κρατούνται οι δύο τελευταίες καταγραφές και το SEND-LOG τις πακετάρει. Η συνομιλία, οι κωδικοί και οι διευθύνσεις δεν περιέχονται σε αυτές

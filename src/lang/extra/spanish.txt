@@ -195,6 +195,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Deshacer
 STR_LOADING_SCREEN                                              :Cargando ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterránea es aquí de otro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La vía subterránea es aquí de otro tipo
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Esta parte de la estación no tiene vía, por eso no puede estar bajo tierra
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}La boca de enfrente está {HEIGHT} más arriba. Las vías o carreteras bajo tierra solo la alcanzan por una pendiente.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}La boca de enfrente está {HEIGHT} más abajo. Las vías o carreteras bajo tierra solo la alcanzan por una pendiente.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}No caben aquí: {COMMA} de {COMMA} piezas
@@ -202,6 +203,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}El túne
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... las pendientes para sus extremos no están a las mismas alturas que en la copia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... este tipo de carretera no está disponible para túneles
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... este tipo de vía no está disponible
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... esto no se puede construir bajo tierra
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}El túnel que hay bajo este terreno también desaparece, con la estación o el depósito que contiene. ¿Seguro?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Grabar la partida para buscar fallos: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Guarda la partida y luego anota cada paso de todos los jugadores, para que un fallo pueda encontrarse jugando otra vez la misma partida. Actívalo en cualquier momento; en una partida en red, mejor en el anfitrión. No quita velocidad apreciable, solo un momento para guardar al principio. Se conservan las dos últimas grabaciones y SEND-LOG las empaqueta. El chat, las contraseñas y las direcciones no están en ellas

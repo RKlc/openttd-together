@@ -195,6 +195,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Visszavo
 STR_LOADING_SCREEN                                              :Betöltés ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A föld alatti út itt más típusú
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}A föld alatti vágány itt más típusú
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Az állomásnak ezen a részén nincs vágány, ezért nem lehet a föld alatt
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}A szemközti alagútszáj magasabban van ({HEIGHT}). Föld alatti vágány vagy út csak lejtőn át éri el.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}A szemközti alagútszáj alacsonyabban van ({HEIGHT}). Föld alatti vágány vagy út csak lejtőn át éri el.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nem fér el itt: {COMMA} / {COMMA} elem
@@ -202,6 +203,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Az alag�
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... a végeihez szükséges lejtők nincsenek ugyanolyan magasan, mint a másolatban
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ez az úttípus nem érhető el alagutakhoz
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ez a síntípus nem érhető el
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... ez nem építhető a föld alá
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}A föld alatti alagút is eltűnik, a benne lévő állomással vagy járműteleppel együtt. Biztos vagy benne?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Játék rögzítése a hibakereséshez: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Elmenti a játékot, majd feljegyzi az összes játékos minden lépését, hogy a hibát ugyanannak a játéknak az újrajátszásával meg lehessen találni. Bármikor bekapcsolható; hálózati játékban a legjobb a gazdánál. Nem lassítja észrevehetően a játékot, csak az elején kell egy pillanat a mentéshez. Az utolsó két felvétel megmarad, és a SEND-LOG becsomagolja őket. A csevegés, a jelszavak és a címek nincsenek bennük

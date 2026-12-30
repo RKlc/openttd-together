@@ -2106,6 +2106,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Zpět: {
 STR_LOADING_SCREEN                                              :Načítání ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Silnice pod zemí je tu jiného typu
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Koleje pod zemí jsou tu jiného typu
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Tento díl stanice nemá koleje, proto nemůže být pod zemí
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Protější ústí leží o {HEIGHT} výše. Koleje nebo silnice pod zemí se k němu dostanou jen přes svah.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Protější ústí leží o {HEIGHT} níže. Koleje nebo silnice pod zemí se k němu dostanou jen přes svah.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nevejde se sem: {COMMA} z {COMMA} dílů
@@ -2113,6 +2114,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel ne
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... svahy pro jeho konce neleží ve stejných výškách jako v kopii
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tento typ silnice není pro tunely dostupný
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... tento typ kolejí není dostupný
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... toto se pod zemí nedá postavit
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunel pod tímto pozemkem zmizí také, i se stanicí nebo depem, které v něm jsou. Jsi si jist?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Zaznamenávat hru pro hledání chyb: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Uloží hru a pak zapisuje každý krok všech hráčů, aby šlo chybu najít přehráním stejné hry. Zapnout lze kdykoli; v síťové hře nejlépe u hostitele. Znatelně nezpomaluje, jen na začátku chvíli trvá uložení. Poslední dva záznamy se uchovávají a SEND-LOG je zabalí. Chat, hesla ani adresy v nich nejsou

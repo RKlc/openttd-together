@@ -197,6 +197,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Annulla:
 STR_LOADING_SCREEN                                              :Caricamento ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Qui la strada sotterranea è di un altro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Qui il binario sotterraneo è di un altro tipo
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Questa parte della stazione non ha binari, perciò non può stare sottoterra
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}L'imbocco opposto si trova {HEIGHT} più in alto. Binari o strade sotterranei lo raggiungono solo con una pendenza.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}L'imbocco opposto si trova {HEIGHT} più in basso. Binari o strade sotterranei lo raggiungono solo con una pendenza.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Pezzi che non entrano qui: {COMMA} su {COMMA}
@@ -204,6 +205,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}La galle
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... i pendii per le sue estremità non sono alle stesse altezze della copia
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... questo tipo di strada non è disponibile per le gallerie
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... questo tipo di binario non è disponibile
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... questo non può essere costruito sottoterra
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Anche la galleria sotto questo terreno scompare, con la stazione o il deposito al suo interno. Sei sicuro?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Registra la partita per trovare errori: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salva la partita e poi annota ogni mossa di tutti i giocatori, così un errore si può trovare rigiocando la stessa partita. Attivalo quando vuoi; in una partita in rete meglio sull'host. Non rallenta in modo percepibile, serve solo un momento per salvare all'inizio. Si conservano le ultime due registrazioni e SEND-LOG le impacchetta. Chat, password e indirizzi non vi sono contenuti

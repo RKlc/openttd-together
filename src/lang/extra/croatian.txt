@@ -180,6 +180,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Poništi
 STR_LOADING_SCREEN                                              :Učitavanje ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Cesta ispod zemlje ovdje je druge vrste
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Tračnice ispod zemlje ovdje su druge vrste
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Ovaj dio postaje nema tračnica, zato ne može biti ispod zemlje
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Ulaz nasuprot leži {HEIGHT} više. Tračnice ili cesta pod zemljom stižu do njega samo preko nagiba.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Ulaz nasuprot leži {HEIGHT} niže. Tračnice ili cesta pod zemljom stižu do njega samo preko nagiba.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ne stane ovdje: {COMMA} od {COMMA} dijelova
@@ -187,6 +188,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunel ni
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... padine za njegove krajeve nisu na istim visinama kao u kopiji
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... ova vrsta ceste nije dostupna za tunele
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... ova vrsta tračnica nije dostupna
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... ovo se ne može izgraditi ispod zemlje
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunel ispod ovog zemljišta također nestaje, sa stanicom ili spremištem u njemu. Jeste li sigurni?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Snimaj igru radi pronalaženja grešaka: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Sprema igru i zatim bilježi svaki potez svih igrača, kako bi se greška mogla pronaći ponovnim igranjem iste igre. Uključite bilo kada; u mrežnoj igri najbolje kod domaćina. Ne usporava primjetno, treba samo trenutak za spremanje na početku. Čuvaju se posljednje dvije snimke, a SEND-LOG ih pakira. Razgovori, zaporke i adrese nisu u njima

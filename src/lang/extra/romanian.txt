@@ -192,6 +192,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Anulare:
 STR_LOADING_SCREEN                                              :Se încarcă ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Drumul de sub pământ este aici de alt tip
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Șina de sub pământ este aici de alt tip
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Această parte a gării nu are șină, de aceea nu poate fi sub pământ
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Gura opusă se află cu {HEIGHT} mai sus. Calea ferată sau drumul de sub pământ ajunge la ea doar pe o pantă.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Gura opusă se află cu {HEIGHT} mai jos. Calea ferată sau drumul de sub pământ ajunge la ea doar pe o pantă.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nu încap aici: {COMMA} din {COMMA} piese
@@ -199,6 +200,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunelul 
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... pantele pentru capetele lui nu sunt la aceleași înălțimi ca în copie
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... acest tip de drum nu este disponibil pentru tuneluri
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... acest tip de șină nu este disponibil
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... aceasta nu se poate construi sub pământ
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Dispare și tunelul de sub acest teren, cu stația sau depoul din el. Sigur?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Înregistrează jocul pentru găsirea erorilor: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Salvează jocul și apoi notează fiecare pas al tuturor jucătorilor, astfel încât o eroare să poată fi găsită jucând din nou același joc. Activați oricând; într-un joc în rețea, de preferat la gazdă. Nu scade viteza în mod sesizabil, cere doar o clipă pentru salvare la început. Se păstrează ultimele două înregistrări, iar SEND-LOG le împachetează. Ele nu conțin chatul, parolele și adresele

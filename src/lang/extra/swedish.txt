@@ -192,6 +192,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Ångra: 
 STR_LOADING_SCREEN                                              :Laddar ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vägen under marken är av en annan typ här
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Spåret under marken är av en annan typ här
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Den här delen av stationen har inget spår, så den kan inte ligga under marken
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Mynningen mittemot ligger {HEIGHT} högre. Spår eller väg under marken når den bara över en sluttning.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Mynningen mittemot ligger {HEIGHT} lägre. Spår eller väg under marken når den bara över en sluttning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passar inte här: {COMMA} av {COMMA} delar
@@ -199,6 +200,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunneln 
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sluttningarna för dess ändar ligger inte på samma höjder som i kopian
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... den här vägtypen finns inte för tunnlar
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... den här spårtypen är inte tillgänglig
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... det här kan inte byggas under marken
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Tunneln under den här marken försvinner också, med stationen eller depån i den. Är du säker?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Spela in spelet för att hitta fel: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Sparar spelet och skriver sedan ner varje steg från alla spelare, så att ett fel kan hittas genom att samma spel spelas om. Slå på det när som helst; i ett nätverksspel helst hos värden. Det kostar ingen märkbar hastighet, bara en stund för att spara i början. De två senaste inspelningarna behålls, och SEND-LOG packar dem. Chatt, lösenord och adresser finns inte med i dem

@@ -194,6 +194,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Kumoa: {
 STR_LOADING_SCREEN                                              :Ladataan ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maanalainen tie on tässä toista tyyppiä
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maanalainen rata on tässä toista tyyppiä
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Tässä aseman osassa ei ole rataa, joten se ei voi olla maan alla
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Vastapäinen suuaukko on {HEIGHT} korkeammalla. Maanalainen rata tai tie pääsee sinne vain rinnettä pitkin.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Vastapäinen suuaukko on {HEIGHT} matalammalla. Maanalainen rata tai tie pääsee sinne vain rinnettä pitkin.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ei mahdu tähän: {COMMA} / {COMMA} osaa
@@ -201,6 +202,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Tunnelia
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... sen päiden rinteet eivät ole samoilla korkeuksilla kuin kopiossa
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... tätä tietyyppiä ei ole saatavilla tunneleihin
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... tätä ratatyyppiä ei ole saatavilla
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... tätä ei voi rakentaa maan alle
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Myös tämän maan alla oleva tunneli häviää, ja sen mukana siinä oleva asema tai varikko. Oletko varma?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Tallenna pelin kulku vikojen etsintään: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Tallentaa pelin ja kirjaa sitten ylös kaikkien pelaajien jokaisen siirron, jotta vika löytyy pelaamalla sama peli uudelleen. Voit ottaa käyttöön milloin vain; verkkopelissä mieluiten isännällä. Se ei hidasta peliä huomattavasti, vain alussa kuluu hetki tallentamiseen. Kaksi viimeisintä tallennetta säilytetään, ja SEND-LOG pakkaa ne. Keskustelut, salasanat ja osoitteet eivät ole niissä mukana

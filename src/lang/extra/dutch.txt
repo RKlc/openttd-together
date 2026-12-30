@@ -197,6 +197,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Ongedaan
 STR_LOADING_SCREEN                                              :Laden ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}De weg onder de grond is hier van een ander type
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Het spoor onder de grond is hier van een ander type
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Dit deel van het station heeft geen spoor en kan daarom niet onder de grond liggen
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}De mond aan de overkant ligt {HEIGHT} hoger. Spoor of weg onder de grond bereikt die alleen over een helling.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}De mond aan de overkant ligt {HEIGHT} lager. Spoor of weg onder de grond bereikt die alleen over een helling.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Past hier niet: {COMMA} van {COMMA} delen
@@ -204,6 +205,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}De tunne
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... de hellingen voor de uiteinden liggen niet op dezelfde hoogten als in de kopie
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... dit type weg is niet beschikbaar voor tunnels
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... dit type spoor is niet beschikbaar
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... dit kan niet onder de grond worden gebouwd
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}De tunnel onder dit land gaat ook weg, met het station of het depot erin. Weet je het zeker?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Het spel opnemen om fouten te vinden: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Slaat het spel op en noteert daarna elke stap van alle spelers, zodat een fout kan worden gevonden door hetzelfde spel opnieuw te spelen. Op elk moment in te schakelen; in een netwerkspel het best bij de host. Het kost geen merkbare snelheid, alleen even tijd om op te slaan aan het begin. De laatste twee opnamen worden bewaard en SEND-LOG pakt ze in. Chat, wachtwoorden en adressen staan er niet in

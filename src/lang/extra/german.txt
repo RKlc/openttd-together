@@ -1802,6 +1802,7 @@ STR_BLUEPRINT_TOOLTIP_UNDO_PRICE                                :{BLACK}Rückgä
 STR_LOADING_SCREEN                                              :Lade ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Die Straße unter der Erde ist hier von anderem Typ
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Das Gleis unter der Erde ist hier von anderem Typ
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Dieses Stück des Bahnhofs hat kein Gleis, deshalb kann es nicht unter der Erde liegen
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Die Öffnung gegenüber liegt {HEIGHT} höher. Gleis oder Straße unter der Erde erreicht sie nur über einen Hang.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Die Öffnung gegenüber liegt {HEIGHT} tiefer. Gleis oder Straße unter der Erde erreicht sie nur über einen Hang.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passt hier nicht: {COMMA} von {COMMA} Teilen
@@ -1809,6 +1810,7 @@ STR_BLUEPRINT_ERROR_TUNNEL                                      :{WHITE}Der Tunn
 STR_BLUEPRINT_ERROR_TUNNEL_HEIGHTS                              :{WHITE}... die Hänge für seine Enden liegen nicht auf denselben Höhen wie in der Kopie
 STR_BLUEPRINT_ERROR_ROAD_TYPE                                   :{WHITE}... dieser Straßentyp ist für Tunnel nicht verfügbar
 STR_BLUEPRINT_ERROR_RAIL_TYPE                                   :{WHITE}... dieser Schienentyp ist nicht verfügbar
+STR_BLUEPRINT_ERROR_NOT_BELOW                                   :{WHITE}... das kann nicht unter der Erde gebaut werden
 STR_CLEAR_TUNNEL_CONFIRMATION_TEXT                              :{YELLOW}Der Tunnel unter diesem Land verschwindet auch, mit der Station oder dem Depot darin. Bist du sicher?
 STR_CONFIG_SETTING_RECORD_GAME                                  :Spiel zur Fehlersuche aufzeichnen: {STRING}
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Speichert das Spiel und schreibt dann jeden Schritt aller Spieler mit, damit ein Fehler gefunden werden kann, indem dasselbe Spiel noch einmal gespielt wird. Jederzeit einschaltbar; im Netzwerkspiel am besten beim Host. Es kostet keine merkliche Geschwindigkeit, nur am Anfang einen Moment zum Speichern. Die letzten zwei Aufzeichnungen bleiben erhalten, und SEND-LOG packt sie ein. Chat, Passwörter und Adressen sind nicht darin enthalten
