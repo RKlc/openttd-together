@@ -1478,8 +1478,8 @@ struct GameOptionsWindow : Window {
 
 			if (value != oldvalue) {
 				SetSettingValue(sd, value);
-				if (sd->name == "vehicle.auto_timetable_by_default") AskToFollowTimetableDefault(this, false, value != 0);
-				if (sd->name == "vehicle.auto_separation_by_default") AskToFollowTimetableDefault(this, true, value != 0);
+				if (std::string_view(sd->name) == "vehicle.auto_timetable_by_default") AskToFollowTimetableDefault(this, false, value != 0);
+				if (std::string_view(sd->name) == "vehicle.auto_separation_by_default") AskToFollowTimetableDefault(this, true, value != 0);
 				this->SetDirty();
 			}
 		} else {
