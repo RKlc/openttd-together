@@ -459,7 +459,7 @@ CommandCost CmdSchDispatchRemoveSchedule(DoCommandFlags flags, OrderTargetType t
 	if (flags.Test(DoCommandFlag::Execute)) {
 		std::vector<DispatchSchedule> &scheds = ol->GetScheduledDispatchScheduleSet();
 		scheds.erase(scheds.begin() + schedule_index);
-		for (Order *o : v->Orders()) {
+		for (Order *o : ol->Orders()) {
 			int idx = o->GetDispatchScheduleIndex();
 			if (idx == (int)schedule_index) {
 				o->SetDispatchScheduleIndex(-1);
@@ -478,7 +478,7 @@ CommandCost CmdSchDispatchRemoveSchedule(DoCommandFlags flags, OrderTargetType t
 			}
 		}
 		bool dispatch_records_changed = false;
-		for (Vehicle *v2 = v->FirstShared(); v2 != nullptr; v2 = v2->NextShared()) {
+		for (Vehicle *v2 = ol->GetFirstSharedVehicle(); v2 != nullptr; v2 = v2->NextShared()) {
 			if (v2->dispatch_records.empty()) continue;
 
 			btree::btree_map<uint16_t, LastDispatchRecord> new_records;
@@ -494,7 +494,7 @@ CommandCost CmdSchDispatchRemoveSchedule(DoCommandFlags flags, OrderTargetType t
 		}
 		SchdispatchInvalidateWindows(v);
 		if (dispatch_records_changed && _settings_client.gui.show_vehicle_route_id_vehicle_view) {
-			DirtySharedVehicleViewWindowTitles(v);
+			DirtySharedVehicleViewWindowTitles(ol->GetFirstSharedVehicle());
 		}
 	}
 
@@ -652,14 +652,14 @@ CommandCost CmdSchDispatchEditRoute(DoCommandFlags flags, OrderTargetType target
 						update_windows = true;
 					}
 				}
-				for (Order *o : v->Orders()) {
+				for (Order *o : ol->Orders()) {
 					if (o->IsType(OT_CONDITIONAL) && o->GetConditionVariable() == OrderConditionVariable::DispatchSlot && o->GetConditionDispatchScheduleID() == schedule_index) {
 						if (GB(o->GetConditionValue(), ODCB_MODE_START, ODCB_MODE_COUNT) == OCDM_ROUTE_ID && o->GetXData2Low() == route_id) {
 							o->SetXData2Low(INVALID_DISPATCH_SLOT_ROUTE_ID);
 						}
 					}
 				}
-				for (Vehicle *u = v->FirstShared(); u != nullptr; u = u->NextShared()) {
+				for (Vehicle *u = ol->GetFirstSharedVehicle(); u != nullptr; u = u->NextShared()) {
 					if (u->dispatch_records.empty()) continue;
 
 					for (auto &iter : u->dispatch_records) {
@@ -675,7 +675,7 @@ CommandCost CmdSchDispatchEditRoute(DoCommandFlags flags, OrderTargetType target
 			}
 		}
 		SetTimetableWindowsDirty(v, STWDF_SCHEDULED_DISPATCH | STWDF_ORDERS);
-		if (_settings_client.gui.show_vehicle_route_id_vehicle_view) DirtySharedVehicleViewWindowTitles(v);
+		if (_settings_client.gui.show_vehicle_route_id_vehicle_view) DirtySharedVehicleViewWindowTitles(ol->GetFirstSharedVehicle());
 	}
 
 	return CommandCost();
@@ -928,7 +928,7 @@ CommandCost CmdSchDispatchSwapSchedules(DoCommandFlags flags, OrderTargetType ta
 
 	if (flags.Test(DoCommandFlag::Execute)) {
 		std::swap(ol->GetDispatchScheduleByIndex(schedule_index_1), ol->GetDispatchScheduleByIndex(schedule_index_2));
-		for (Order *o : v->Orders()) {
+		for (Order *o : ol->Orders()) {
 			int idx = o->GetDispatchScheduleIndex();
 			if (idx == (int)schedule_index_1) {
 				o->SetDispatchScheduleIndex((int)schedule_index_2);
@@ -944,7 +944,7 @@ CommandCost CmdSchDispatchSwapSchedules(DoCommandFlags flags, OrderTargetType ta
 				}
 			}
 		}
-		for (Vehicle *v2 = v->FirstShared(); v2 != nullptr; v2 = v2->NextShared()) {
+		for (Vehicle *v2 = ol->GetFirstSharedVehicle(); v2 != nullptr; v2 = v2->NextShared()) {
 			if (v2->dispatch_records.empty()) continue;
 
 			auto iter_1 = v2->dispatch_records.find(static_cast<uint16_t>(schedule_index_1));

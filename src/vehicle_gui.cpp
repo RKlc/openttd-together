@@ -5637,7 +5637,7 @@ void ShowVehicleViewWindow(const Vehicle *v)
 
 void DirtySharedVehicleViewWindowTitles(const Vehicle *v)
 {
-	if (!HaveWindowByClass(WindowClass::VehicleView)) return;
+	if (v == nullptr || !HaveWindowByClass(WindowClass::VehicleView)) return;
 
 	v = v->FirstShared();
 	for (Window *w : Window::Iterate()) {

@@ -1306,7 +1306,7 @@ void OrderList::MoveOrders(VehicleOrderID from, VehicleOrderID to, uint16_t coun
 	if (count == 0 || from >= this->GetNumOrders() || to >= this->GetNumOrders() || from == to) return;
 
 	if (from < to) {
-		if (to < from + count) return;
+		if (to < from + count || to + count > this->GetNumOrders()) return;
 		/* Rotate from towards end */
 		const auto it = this->orders.begin();
 		std::rotate(it + from, it + from + count, it + to + count);
@@ -2876,7 +2876,7 @@ CommandCost CmdMoveOrder(DoCommandFlags flags, OrderTargetType target_type, uint
 	if (count == 0 || order_count <= 1 || moving_order >= order_count || target_order >= order_count || moving_order == target_order) return CMD_ERROR;
 
 	if (moving_order < target_order) {
-		if (target_order < moving_order + count) return CMD_ERROR;
+		if (target_order < moving_order + count || target_order + count > order_count) return CMD_ERROR;
 	} else {
 		if (moving_order + count > order_count) return CMD_ERROR;
 	}

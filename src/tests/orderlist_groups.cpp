@@ -35,6 +35,7 @@
 #include "../scope.h"
 #include "../station_base.h"
 #include "../timetable.h"
+#include "../timetable_cmd.h"
 #include "../tracerestrict.h"
 #include "../waypoint_base.h"
 
@@ -619,6 +620,48 @@ TEST_CASE_METHOD(ScheduleGroupFixture, "Couple - speed bound sources switch atom
 	legacy.SetCoupleSpeedComparator(0, 2); // Existing not-equal criteria remain unchanged until edited.
 	CHECK(legacy.GetCoupleSpeedBoundMode(0) == CoupleSpeedBoundMode::Manual);
 	CHECK(legacy.GetCoupleSpeedComparator(0) == 2);
+}
+
+TEST_CASE_METHOD(ScheduleGroupFixture, "Departures of a schedule that no vehicle has can be exchanged and removed", "[departures]")
+{
+	OrderList *list = Create("Night trains", OrderListID::Invalid(), false);
+	const bool used = GENERATE(false, true);
+	if (used) AttachTrain(list);
+	const uint32_t id = list->index.base();
+	constexpr OrderTargetType target = OrderTargetType::OrderList;
+	const DoCommandFlags execute = DoCommandFlag::Execute;
+
+	Order first, second, jump;
+	first.MakeGoToStation(StationID{1});
+	second.MakeGoToStation(StationID{2});
+	jump.MakeConditional(0);
+	jump.SetConditionVariable(OrderConditionVariable::DispatchSlot);
+	jump.SetConditionDispatchScheduleID(1);
+	list->GetOrderVector() = {};
+	list->GetOrderVector().push_back(first);
+	list->GetOrderVector().push_back(second);
+	list->GetOrderVector().push_back(jump);
+
+	for (uint i = 0; i < 3; i++) REQUIRE(CmdSchDispatchAddNewSchedule(execute, target, id, StateTicks{0}, 1000 * (i + 1)).Succeeded());
+	list->GetOrderAt(0)->SetDispatchScheduleIndex(0);
+	list->GetOrderAt(1)->SetDispatchScheduleIndex(2);
+	REQUIRE(CmdSchDispatchEditRoute(execute, target, id, 1, 0, "Red line").Succeeded());
+
+	REQUIRE(CmdSchDispatchSwapSchedules(execute, target, id, 0, 1).Succeeded());
+	CHECK(list->GetDispatchScheduleByIndex(0).GetScheduledDispatchDuration() == 2000);
+	CHECK(list->GetOrderAt(0)->GetDispatchScheduleIndex() == 1);
+	CHECK(list->GetOrderAt(1)->GetDispatchScheduleIndex() == 2);
+	CHECK(list->GetOrderAt(2)->GetConditionDispatchScheduleID() == 0);
+
+	CHECK(list->GetDispatchScheduleByIndex(0).GetSupplementaryName(DispatchSchedule::SupplementaryNameType::RouteID, 1) == "Red line");
+	REQUIRE(CmdSchDispatchEditRoute(execute, target, id, 0, 1, "").Succeeded());
+	CHECK(list->GetDispatchScheduleByIndex(0).GetSupplementaryName(DispatchSchedule::SupplementaryNameType::RouteID, 1).empty());
+
+	REQUIRE(CmdSchDispatchRemoveSchedule(execute, target, id, 0).Succeeded());
+	REQUIRE(list->GetScheduledDispatchScheduleCount() == 2);
+	CHECK(list->GetOrderAt(0)->GetDispatchScheduleIndex() == 0);
+	CHECK(list->GetOrderAt(1)->GetDispatchScheduleIndex() == 1);
+	CHECK(list->GetOrderAt(2)->GetConditionDispatchScheduleID() == UINT16_MAX);
 }
 
 TEST_CASE_METHOD(ScheduleGroupFixture, "Independent timetable condition edits use their order list")
