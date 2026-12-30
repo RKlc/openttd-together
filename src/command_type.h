@@ -907,6 +907,8 @@ enum class CommandCallback : uint8_t {
 	RoadDepot,
 	BuriedRoadDepot,
 	RoadStop,
+	BuriedRoadStop,
+	BuriedRoadLong,
 
 	/* train_gui.cpp */
 	BuildWagon,

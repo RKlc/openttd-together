@@ -22,9 +22,11 @@
 #include "../landscape_cmd.h"
 #include "../map_func.h"
 #include "../network/network.h"
+#include "../newgrf_newsignals.h"
 #include "../newgrf_roadstop.h"
 #include "../newgrf_station.h"
 #include "../openttd.h"
+#include "../order_base.h"
 #include "../rail.h"
 #include "../rail_cmd.h"
 #include "../rail_map.h"
@@ -42,6 +44,9 @@
 #include "../town_kdtree.h"
 #include "../track_func.h"
 #include "../train.h"
+#include "../tunnelbridge_cmd.h"
+#include "../underground_road.h"
+#include "../underground_road_cmd.h"
 #include "../vehicle_func.h"
 
 #include "table/strings.h"
@@ -103,6 +108,7 @@ protected:
 		_company_pool.CleanPool();
 		RebuildStationKdtree();
 		RebuildTownKdtree();
+		_buried_roads.clear();
 		DeallocateMap();
 	}
 
@@ -158,6 +164,38 @@ protected:
 	}
 
 	static bool HasRoad(TileIndex tile, DiagDirection dir, RoadType roadtype = ROADTYPE_ROAD) { return GetRoadBits(tile, GetRoadTramType(roadtype)).All(DiagDirToRoadBits(dir)); }
+
+	/** Draw a road from the one tile to the other, as the player does. */
+	static void DrawRoad(TileIndex from, TileIndex to, bool half_begin = false, bool half_end = true, RoadType roadtype = ROADTYPE_ROAD)
+	{
+		REQUIRE(Command<Commands::BuildRoadLong>::Post(STR_ERROR_CAN_T_BUILD_ROAD_HERE, CommandCallback::ExternalRoadLong, to, from, roadtype, TileY(from) == TileY(to) ? Axis::X : Axis::Y, {}, half_begin, half_end, false));
+	}
+
+	/** Below the ground. */
+	static constexpr int16_t LEVEL = -2;
+
+	static void DrawBuriedRoad(TileIndex from, TileIndex to)
+	{
+		REQUIRE(Command<Commands::BuildLongBuriedRoad>::Post(STR_ERROR_CAN_T_BUILD_ROAD_HERE, CommandCallback::BuriedRoadLong, to, from, static_cast<uint8_t>(ROADTYPE_ROAD),
+				static_cast<uint8_t>(TileY(from) == TileY(to) ? Axis::X : Axis::Y), false, true, false, LEVEL, {}));
+	}
+
+	static void BuriedDepot(TileIndex tile, DiagDirection door)
+	{
+		REQUIRE(Command<Commands::BuildBuriedRoadDepot>::Post(STR_ERROR_CAN_T_BUILD_ROAD_DEPOT, CommandCallback::BuriedRoadDepot, tile, LEVEL, ROADTYPE_ROAD, door));
+	}
+
+	static void BuriedStop(TileIndex tile, DiagDirection dir, bool drive_through)
+	{
+		REQUIRE(Command<Commands::BuriedRoadStation>::Post(STR_ERROR_CAN_T_BUILD_TRUCK_STATION, CommandCallback::BuriedRoadStop, tile, tile, LEVEL, drive_through ? 1 : 2, static_cast<uint8_t>(ROADTYPE_ROAD),
+				static_cast<uint8_t>(RoadStopType::Truck), static_cast<uint8_t>(dir), false, ROADSTOP_CLASS_DFLT, 0, NEW_STATION));
+	}
+
+	static bool HasBuriedRoad(TileIndex tile, DiagDirection dir)
+	{
+		const auto it = _buried_roads.find({LEVEL, tile});
+		return it != _buried_roads.end() && static_cast<RoadBits>(it->second.bits).All(DiagDirToRoadBits(dir));
+	}
 
 	static void Wait(uint tries = 3) { for (uint i = 0; i < tries; i++) RetryBuildingJoints(); }
 };
@@ -302,10 +340,188 @@ TEST_CASE_METHOD(JointFixture, "A train depot is joined to the tracks before its
 		CHECK(CountBits(GetTrackBits(front)) == both_ways);
 		CHECK(CountWaitingBuildingJoints() == 0);
 	}
+	SECTION("a track with signals") {
+		AutoRestoreBackup<bool> take_signals_away{_settings_client.gui.auto_remove_signals, GENERATE(false, true)};
+		AutoRestoreBackup<uint16_t> styles{_enabled_new_signal_styles_mask, 1};
+		REQUIRE(Command<Commands::BuildSignal>::Do(DoCommandFlag::Execute, front, passing, SignalType::Path, SignalVariant::Electric, 0, 1, BuildSignalFlags::None, {}, 0, 0).Succeeded());
+		REQUIRE(HasSignals(front));
+		TrainDepot(depot, door);
+		Wait();
+		/* They are taken away for it only if the player wants that. Otherwise the player is told. */
+		CHECK(CountBits(GetTrackBits(front)) == (_settings_client.gui.auto_remove_signals ? both_ways : 1));
+		CHECK(HasSignals(front) == !_settings_client.gui.auto_remove_signals);
+		CHECK(CountWaitingBuildingJoints() == 0);
+	}
 	SECTION("the track of another company") {
 		SetTileOwner(front, theirs);
 		TrainDepot(depot, door);
 		CHECK(GetTrackBits(front) == TrackToTrackBits(passing));
 		CHECK(CountWaitingBuildingJoints() == 0);
+	}
+}
+
+TEST_CASE_METHOD(JointFixture, "The player is told why a building cannot be joined to what is in front of it", "[joint]")
+{
+	const TileIndex depot = TileXY(20, 20), front = TileXY(20, 21);
+
+	SECTION("a stop that one drives through") {
+		REQUIRE(Command<Commands::BuildRoadStop>::Post(STR_ERROR_CAN_T_BUILD_BUS_STATION, CommandCallback::RoadStop, front, 1, 1, RoadStopType::Bus, true,
+				DiagDirection::NE, ROADTYPE_ROAD, ROADSTOP_CLASS_DFLT, 0, NEW_STATION, false));
+	}
+	SECTION("another depot") {
+		RoadDepot(front, DiagDirection::NE);
+	}
+	SECTION("a level crossing") {
+		Track_(front, TRACK_Y);
+		Road(front, AxisToRoadBits(Axis::X));
+		REQUIRE(IsLevelCrossingTile(front));
+	}
+	RoadDepot(depot, DiagDirection::SE);
+	/* It is tried once more, and then the player gets the message. */
+	CHECK(CountWaitingBuildingJoints() == 1);
+	Wait(1);
+	CHECK(CountWaitingBuildingJoints() == 0);
+	CHECK(GetAnyRoadBits(front, RoadTramType::Road) == (IsRoadDepotTile(front) ? DiagDirToRoadBits(DiagDirection::NE) : AxisToRoadBits(Axis::X)));
+}
+
+TEST_CASE_METHOD(JointFixture, "A building that stands there first is joined when a road is drawn past it", "[joint]")
+{
+	const TileIndex depot = TileXY(20, 20), before = TileXY(20, 21);
+
+	SECTION("past the door of a depot") {
+		RoadDepot(depot, DiagDirection::SE);
+		DrawRoad(TileXY(15, 21), TileXY(25, 21));
+		CHECK(HasRoad(before, DiagDirection::NW));
+		CHECK(CountWaitingBuildingJoints() == 0);
+	}
+	SECTION("up to the door, but half a tile too short") {
+		RoadDepot(depot, DiagDirection::SE);
+		DrawRoad(TileXY(20, 26), before);
+		CHECK(HasRoad(before, DiagDirection::NW));
+	}
+	SECTION("past the open side of a stop") {
+		REQUIRE(Command<Commands::BuildRoadStop>::Post(STR_ERROR_CAN_T_BUILD_BUS_STATION, CommandCallback::RoadStop, depot, 1, 1, RoadStopType::Bus, false,
+				DiagDirection::SE, ROADTYPE_ROAD, ROADSTOP_CLASS_DFLT, 0, NEW_STATION, false));
+		DrawRoad(TileXY(15, 21), TileXY(25, 21));
+		CHECK(HasRoad(before, DiagDirection::NW));
+	}
+	SECTION("a lorry drives onto the new road at once") {
+		RoadDepot(depot, DiagDirection::SE);
+		Road(before, AxisToRoadBits(Axis::X));
+		RoadVehicle *lorry = Lorry(before);
+		DrawRoad(TileXY(15, 21), TileXY(25, 21));
+		CHECK(!HasRoad(before, DiagDirection::NW));
+		Move(lorry, TileXY(30, 30));
+		Wait();
+		CHECK(HasRoad(before, DiagDirection::NW));
+	}
+	SECTION("past the back of a depot") {
+		RoadDepot(depot, DiagDirection::NW);
+		DrawRoad(TileXY(15, 21), TileXY(25, 21));
+		CHECK(!HasRoad(before, DiagDirection::NW));
+	}
+	SECTION("past the depot of somebody else") {
+		RoadDepot(depot, DiagDirection::SE);
+		SetTileOwner(depot, theirs);
+		DrawRoad(TileXY(15, 21), TileXY(25, 21));
+		CHECK(!HasRoad(before, DiagDirection::NW));
+	}
+	SECTION("past a stop that is joined at its other end") {
+		Road(TileXY(20, 19), AxisToRoadBits(Axis::X));
+		REQUIRE(Command<Commands::BuildRoadStop>::Post(STR_ERROR_CAN_T_BUILD_BUS_STATION, CommandCallback::RoadStop, depot, 1, 1, RoadStopType::Bus, true,
+				DiagDirection::SE, ROADTYPE_ROAD, ROADSTOP_CLASS_DFLT, 0, NEW_STATION, false));
+		REQUIRE(HasRoad(TileXY(20, 19), DiagDirection::SE));
+		DrawRoad(TileXY(15, 21), TileXY(25, 21));
+		CHECK(!HasRoad(before, DiagDirection::NW));
+	}
+}
+
+TEST_CASE_METHOD(JointFixture, "Depots and stops below the ground are joined to the road there", "[joint]")
+{
+	const DiagDirection door = GENERATE(DiagDirection::NE, DiagDirection::SE, DiagDirection::SW, DiagDirection::NW);
+	CAPTURE(door);
+	const TileIndex building = TileXY(20, 20), front = TileAddByDiagDir(building, door), back = TileAddByDiagDir(building, ReverseDiagDir(door));
+	const TileIndexDiff along = TileOffsByDiagDir(ChangeDiagDir(door, DiagDirDiff::Right90));
+
+	SECTION("a depot beside a road") {
+		DrawBuriedRoad(front - along * 3, front + along * 3);
+		BuriedDepot(building, door);
+		CHECK(HasBuriedRoad(front, ReverseDiagDir(door)));
+	}
+	SECTION("a stop with a bay beside a road") {
+		DrawBuriedRoad(front - along * 3, front + along * 3);
+		BuriedStop(building, door, false);
+		CHECK(HasBuriedRoad(front, ReverseDiagDir(door)));
+	}
+	SECTION("a stop that one drives through, between two roads") {
+		DrawBuriedRoad(front - along * 3, front + along * 3);
+		DrawBuriedRoad(back - along * 3, back + along * 3);
+		BuriedStop(building, door, true);
+		CHECK(HasBuriedRoad(front, ReverseDiagDir(door)));
+		CHECK(HasBuriedRoad(back, door));
+	}
+	SECTION("the road comes after the depot") {
+		BuriedDepot(building, door);
+		CHECK(!HasBuriedRoad(front, ReverseDiagDir(door)));
+		DrawBuriedRoad(front - along * 3, front + along * 3);
+		CHECK(HasBuriedRoad(front, ReverseDiagDir(door)));
+	}
+	SECTION("the road comes after the stop") {
+		BuriedStop(building, door, false);
+		DrawBuriedRoad(front - along * 3, front + along * 3);
+		CHECK(HasBuriedRoad(front, ReverseDiagDir(door)));
+	}
+	SECTION("the road passes the back of the depot") {
+		BuriedDepot(building, door);
+		DrawBuriedRoad(back - along * 3, back + along * 3);
+		CHECK(!HasBuriedRoad(back, door));
+	}
+	CHECK(CountWaitingBuildingJoints() == 0);
+}
+
+TEST_CASE_METHOD(JointFixture, "A depot that vehicles are sent to is joined to the road before its door", "[joint]")
+{
+	const TileIndex depot = TileXY(20, 20), road = TileXY(20, 21);
+	Road(road, AxisToRoadBits(Axis::X));
+	/* As it stands in the world of an older version: beside a road, and not joined. */
+	REQUIRE(Command<Commands::BuildRoadDepot>::Do(DoCommandFlag::Execute, depot, ROADTYPE_ROAD, DiagDirection::SE).Succeeded());
+	REQUIRE(!HasRoad(road, DiagDirection::NW));
+	Order order;
+
+	SECTION("sent to this depot") {
+		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders});
+		JoinDepotOfOrder(order);
+		CHECK(HasRoad(road, DiagDirection::NW));
+	}
+	SECTION("a lorry is just passing") {
+		RoadVehicle *lorry = Lorry(road);
+		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders});
+		JoinDepotOfOrder(order);
+		CHECK(!HasRoad(road, DiagDirection::NW));
+		Move(lorry, TileXY(30, 30));
+		Wait();
+		CHECK(HasRoad(road, DiagDirection::NW));
+	}
+	SECTION("sent to the nearest depot") {
+		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders}, ONSF_STOP_EVERYWHERE, ODATFB_NEAREST_DEPOT);
+		JoinDepotOfOrder(order);
+		CHECK(!HasRoad(road, DiagDirection::NW));
+	}
+	SECTION("the depot of somebody else") {
+		SetTileOwner(depot, theirs);
+		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders});
+		JoinDepotOfOrder(order);
+		CHECK(!HasRoad(road, DiagDirection::NW));
+	}
+	SECTION("an older world is opened, with this depot in the orders of a lorry") {
+		AutoRestoreBackup<GameMode> playing{_game_mode, GameMode::Normal};
+		RoadVehicle *lorry = Lorry(TileXY(30, 30));
+		lorry->owner = GENERATE(0, 1) == 0 ? ours : theirs;
+		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders});
+		lorry->orders = OrderList::Create(std::move(order), lorry);
+		Wait(1);
+		CHECK(HasRoad(road, DiagDirection::NW) == (lorry->owner == ours));
+		lorry->orders->FreeChain();
+		lorry->orders = nullptr;
 	}
 }

@@ -123,6 +123,9 @@ BuriedRoadConnections FindBuriedRoadConnections(const RoadVehicle *v, TileIndex 
 /** Compare routes from the mouths to the current order's destination using road YAPF. */
 TileIndex YapfRoadVehicleChooseBuriedExit(const RoadVehicle *v, const std::map<TileIndex, uint> &exits);
 
+/** Whether the road below the ground on this tile, once it leads out in this direction, meets a road or a mouth of the current company there. */
+bool CanConnectToBuriedRoad(TileIndex tile, DiagDirection dir, int level, uint8_t roadtype);
+
 /** Build or remove buried road along a straight line, like CmdBuriedTrack. */
 CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, uint8_t type, uint8_t piece, int16_t level, bool remove,
 		DisallowedRoadDirections one_way = {});

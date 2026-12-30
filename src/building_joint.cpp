@@ -6,12 +6,15 @@
  */
 
 /**
- * @file building_joint.cpp Joins a new building to the road or track in front of it, also when a vehicle is in the way at that moment.
+ * @file building_joint.cpp Joins a building to the road or track in front of it, also when a vehicle is in the way at that moment.
  *
  * After a player has built a depot, a stop, a tunnel or a bridge, the piece that joins it to the road or track in front of it is laid in the name of the player. That is an order of its
  * own, and it is refused while a vehicle stands or drives there. It must not be forgotten then, for nobody sees that the piece is missing, and vehicles with an order to go there look for
  * the way in for ever. So the order is given again until the tile is free. Where the piece can never be laid, the player is told.
  * Below the ground nothing is in the way of a new piece, so there it is laid at once.
+ *
+ * A depot or a stop may also stand first, and the road comes later: it is joined when the player draws a road past its open side. And a depot that vehicles are sent to is joined when it
+ * gets into their orders. For the depots of older worlds that is made up for when the world is opened.
  *
  * All of this happens in the program of the player who built it. The other players in a network game get nothing but ordinary orders.
  */
@@ -21,22 +24,32 @@
 
 #include "command_func.h"
 #include "company_func.h"
+#include "depot_base.h"
+#include "depot_map.h"
 #include "depot_plan.h"
 #include "error.h"
+#include "game_recording.h"
 #include "gfx_func.h"
 #include "network/network.h"
+#include "newgrf_roadstop.h"
 #include "openttd.h"
+#include "order_base.h"
 #include "rail_cmd.h"
 #include "rail_map.h"
 #include "road_cmd.h"
 #include "road_func.h"
 #include "road_map.h"
 #include "settings_type.h"
+#include "station_base.h"
+#include "station_map.h"
 #include "strings_func.h"
 #include "tile_map.h"
 #include "timer/timer.h"
 #include "timer/timer_window.h"
 #include "track_func.h"
+#include "underground_road.h"
+#include "underground_road_cmd.h"
+#include "vehicle_base.h"
 
 #include "table/strings.h"
 
@@ -57,9 +70,15 @@ public:
 	const TileIndex building; ///< The building.
 	const DiagDirection side; ///< The side of it that is joined.
 	const TileIndex front; ///< The tile before that side, where the piece goes.
+	const int16_t level; ///< Its level below the ground, or #ON_THE_GROUND.
 
-	BuildingJoint(TileIndex building, DiagDirection side) : building(building), side(side), front(TileAddByDiagDir(building, side)) {}
+	static constexpr int16_t ON_THE_GROUND = INT16_MIN;
+
+	BuildingJoint(TileIndex building, DiagDirection side, int16_t level = ON_THE_GROUND) : building(building), side(side), front(TileAddByDiagDir(building, side)), level(level) {}
 	virtual ~BuildingJoint() = default;
+
+	/** Is this another piece for the same building? */
+	bool IsForSameBuilding(const BuildingJoint &other) const { return this->building == other.building && this->level == other.level; }
 
 	/** Does the building still stand there, with a road or track in front of it that it can be joined to? */
 	virtual bool IsWanted() const = 0;
@@ -88,6 +107,16 @@ static CommandCost TestCommand(Targs... args)
 	return Command<Tcmd>::Do(CommandFlagsToDCFlags(GetCommandFlags<Tcmd>()), args...);
 }
 
+/**
+ * Does a stop want no road but the one that the player leads to it?
+ * @param spec Its design, or \c nullptr.
+ * @return Whether it does.
+ */
+static bool IsLeftAlone(const RoadStopSpec *spec)
+{
+	return spec != nullptr && spec->flags.Test(RoadStopSpecFlag::NoAutoRoadConnection);
+}
+
 /** A piece of road. */
 class RoadJoint : public BuildingJoint {
 	const RoadType roadtype; ///< The kind of road of the building.
@@ -109,10 +138,10 @@ public:
 	{
 		return IsTileType(this->building, this->type) && IsRoadDepotTile(this->building) == this->depot && IsTileOwner(this->building, this->owner) &&
 				GetAnyRoadBits(this->building, this->GetSort()).All(DiagDirToRoadBits(this->side)) &&
-				IsValidTile(this->front) && IsNormalRoadTile(this->front) && GetRoadBits(this->front, this->GetSort()).Any();
+				IsValidTile(this->front) && GetAnyRoadBits(this->front, this->GetSort()).Any();
 	}
 
-	bool IsLaid() const override { return GetRoadBits(this->front, this->GetSort()).All(this->GetPiece()); }
+	bool IsLaid() const override { return GetAnyRoadBits(this->front, this->GetSort()).All(this->GetPiece()); }
 
 	bool IsReachable() const override
 	{
@@ -126,6 +155,84 @@ public:
 
 	CommandCost Test() const override { return TestCommand<Commands::BuildRoad>(this->front, this->GetPiece(), this->roadtype, DisallowedRoadDirections{}, TownID::Invalid(), BuildRoadFlags::None); }
 	void Lay() const override { Command<Commands::BuildRoad>::Post(this->front, this->GetPiece(), this->roadtype, {}, TownID::Invalid(), BuildRoadFlags::None); }
+};
+
+/**
+ * Get the sides on which vehicles drive into a depot or stop below the ground.
+ * @param building The depot or stop.
+ * @return The sides.
+ */
+static RoadBits GetOpenSides(const BuriedRoad &building)
+{
+	if (building.IsDepot()) return DiagDirToRoadBits(building.depot_facing);
+	switch (building.stop_kind) {
+		case 1: return AxisToRoadBits(static_cast<Axis>(building.stop_axis));
+		case 2: return DiagDirToRoadBits(building.bay_dir);
+		default: return {};
+	}
+}
+
+/**
+ * Get the design of a stop below the ground.
+ * @param building The stop, or something else.
+ * @return Its design, or \c nullptr if it has none of its own.
+ */
+static const RoadStopSpec *GetStopSpec(const BuriedRoad &building)
+{
+	const Station *st = building.stop_kind == 0 ? nullptr : Station::GetIfValid(StationID{building.facility});
+	return st == nullptr || building.stop_specindex >= st->roadstop_speclist.size() ? nullptr : st->roadstop_speclist[building.stop_specindex].spec;
+}
+
+/** A piece of road below the ground. */
+class BuriedRoadJoint : public BuildingJoint {
+	/**
+	 * Get the road on this level.
+	 * @param tile Where.
+	 * @return The road, or \c nullptr.
+	 */
+	const BuriedRoad *GetRoad(TileIndex tile) const
+	{
+		if (!IsValidTile(tile)) return nullptr;
+		const auto it = _buried_roads.find({this->level, tile});
+		return it == _buried_roads.end() || it->second.bits == 0 ? nullptr : &it->second;
+	}
+
+	RoadBits GetPiece() const { return DiagDirToRoadBits(ReverseDiagDir(this->side)); }
+
+	bool IsJoined(DiagDirection side) const { return CanConnectToBuriedRoad(this->building, side, this->level, this->GetRoad(this->building)->roadtype); }
+
+public:
+	BuriedRoadJoint(TileIndex building, int16_t level, DiagDirection side) : BuildingJoint(building, side, level) {}
+
+	StringID GetRefusal() const override { return STR_ERROR_CAN_T_JOIN_TO_ROAD; }
+	StringID GetNotice() const override { return STR_ERROR_NOT_JOINED_TO_ROAD_YET; }
+
+	bool IsWanted() const override
+	{
+		const BuriedRoad *own = this->GetRoad(this->building);
+		return own != nullptr && own->owner == _local_company.base() && GetOpenSides(*own).All(DiagDirToRoadBits(this->side)) && !IsLeftAlone(GetStopSpec(*own)) && this->GetRoad(this->front) != nullptr;
+	}
+
+	bool IsLaid() const override { return this->IsJoined(this->side); }
+
+	bool IsReachable() const override
+	{
+		const RoadBits open = GetOpenSides(*this->GetRoad(this->building));
+		for (DiagDirection side : EnumRange(DiagDirection::End)) {
+			if (open.All(DiagDirToRoadBits(side)) && this->IsJoined(side)) return true;
+		}
+		return false;
+	}
+
+	CommandCost Test() const override
+	{
+		return TestCommand<Commands::BuriedRoad>(this->front, this->front, this->GetRoad(this->building)->roadtype, this->GetPiece().base(), this->level, false, DisallowedRoadDirections{});
+	}
+
+	void Lay() const override
+	{
+		Command<Commands::BuriedRoad>::Post(this->front, this->front, this->GetRoad(this->building)->roadtype, this->GetPiece().base(), this->level, false, DisallowedRoadDirections{});
+	}
 };
 
 /** One of the three pieces of track that can lead out of a train depot. */
@@ -152,7 +259,6 @@ public:
 		if (!IsRailDepotTile(this->building) || !IsTileOwner(this->building, _local_company) || GetRailDepotDirection(this->building) != this->side) return false;
 		if (!IsValidTile(this->front) || !IsTileType(this->front, TileType::Railway) || IsRailDepotTile(this->front)) return false;
 		if (!IsTileOwner(this->front, _local_company)) return false;
-		if (HasSignals(this->front) && !_settings_client.gui.auto_remove_signals) return false;
 		if ((GetTrackBits(this->front) & this->GetNeeded()) == TRACK_BIT_NONE) return false;
 		if (!this->IsStraight()) return true;
 		const TileIndex across = TileAddByDiagDir(this->front, this->side);
@@ -171,15 +277,17 @@ struct WaitingJoint {
 	CompanyID company; ///< The company of the player who built it.
 	uint sent = 0; ///< For how many more tries the order may be on its way.
 	uint refused = 0; ///< How often something was in the way.
-	bool told = false; ///< Whether the player knows that the building is not joined yet.
+	bool told = false; ///< Whether the player knows that the building is not joined yet, or need not know.
 };
 
 static std::vector<WaitingJoint> _waiting_joints; ///< What still has to be joined.
+static CompanyID _depots_looked_at = CompanyID::Invalid(); ///< The company whose depots have been looked at since this world was opened.
 
 /** Forget everything that still has to be joined. */
 void ClearBuildingJoints()
 {
 	_waiting_joints.clear();
+	_depots_looked_at = CompanyID::Invalid();
 }
 
 /**
@@ -200,6 +308,12 @@ static bool IsPassing(const CommandCost &refusal)
 {
 	static constexpr StringID passing[] = {STR_ERROR_TRAIN_IN_THE_WAY, STR_ERROR_ROAD_VEHICLE_IN_THE_WAY, STR_ERROR_ROAD_WORKS_IN_PROGRESS};
 	return std::ranges::find(passing, refusal.GetErrorMessage()) != std::end(passing);
+}
+
+/** May anything be built now? While a game is paused that depends on a setting. */
+static bool IsBuildingAllowedNow()
+{
+	return _pause_mode.None() || IsCommandAllowedWhilePaused(Commands::BuildRoad);
 }
 
 /**
@@ -223,8 +337,9 @@ static bool TryWaitingJoint(std::vector<WaitingJoint> &joints, WaitingJoint &wai
 {
 	const BuildingJoint &joint = *waiting.joint;
 	if (waiting.company != _local_company || !joint.IsWanted() || joint.IsLaid()) return false;
+	if (!IsBuildingAllowedNow()) return true;
 
-	auto same_building = std::views::filter(joints, [&joint](const WaitingJoint &other) { return other.joint->building == joint.building; });
+	auto same_building = std::views::filter(joints, [&joint](const WaitingJoint &other) { return other.joint->IsForSameBuilding(joint); });
 
 	CommandCost refusal = joint.Test();
 	if (refusal.Succeeded()) {
@@ -239,7 +354,7 @@ static bool TryWaitingJoint(std::vector<WaitingJoint> &joints, WaitingJoint &wai
 
 	if (!IsPassing(refusal)) {
 		/* Another piece may still do. */
-		if (!joint.IsReachable() && std::ranges::distance(same_building) == 1) TellAboutJoint(joint, joint.GetRefusal(), refusal);
+		if (!waiting.told && !joint.IsReachable() && std::ranges::distance(same_building) == 1) TellAboutJoint(joint, joint.GetRefusal(), refusal);
 		return false;
 	}
 
@@ -252,34 +367,18 @@ static bool TryWaitingJoint(std::vector<WaitingJoint> &joints, WaitingJoint &wai
 	return true;
 }
 
-/** Try to lay all pieces that are not there yet. */
-void RetryBuildingJoints()
-{
-	if (_waiting_joints.empty()) return;
-	if (_shift_pressed) return; // The player would only be told what it costs.
-
-	for (size_t i = 0; i < _waiting_joints.size();) {
-		if (TryWaitingJoint(_waiting_joints, _waiting_joints[i])) {
-			i++;
-		} else {
-			_waiting_joints.erase(_waiting_joints.begin() + i);
-		}
-	}
-}
-
-static const IntervalTimer<TimerWindow> _retry_building_joints{RETRY_INTERVAL, [](auto) { RetryBuildingJoints(); }};
-
 /**
  * Lay a piece now, or as soon as that is possible.
  * @param joint The piece.
+ * @param quiet Whether the player is told nothing when it takes long or cannot be done.
  */
-static void Join(std::unique_ptr<BuildingJoint> joint)
+static void Join(std::unique_ptr<BuildingJoint> joint, bool quiet = false)
 {
 	if (!joint->IsWanted() || joint->IsLaid()) return;
-	const bool give_order = !_shift_pressed;
+	const bool give_order = !_shift_pressed && IsBuildingAllowedNow();
 	if (give_order) joint->Lay();
 	/* In a network game the order has only been sent. */
-	if (joint->IsWanted() && !joint->IsLaid()) _waiting_joints.push_back({std::move(joint), _local_company, _networking && give_order ? TRIES_WHILE_SENT : 0});
+	if (joint->IsWanted() && !joint->IsLaid()) _waiting_joints.push_back({std::move(joint), _local_company, _networking && give_order ? TRIES_WHILE_SENT : 0, 0, quiet});
 }
 
 /**
@@ -303,3 +402,110 @@ void JoinToTrack(TileIndex building, DiagDirection side, RailType railtype)
 {
 	for (uint8_t piece = 0; piece < _place_depot_extra_track.size(); piece++) Join(std::make_unique<TrackJoint>(building, side, railtype, piece));
 }
+
+/**
+ * Join a new depot or stop below the ground to the road in front of it.
+ * @param building The tile of the building.
+ * @param level Its level.
+ */
+void JoinToBuriedRoad(TileIndex building, int16_t level)
+{
+	const auto it = _buried_roads.find({level, building});
+	if (it == _buried_roads.end()) return;
+	const RoadBits open = GetOpenSides(it->second);
+	for (DiagDirection side : EnumRange(DiagDirection::End)) {
+		if (open.All(DiagDirToRoadBits(side))) Join(std::make_unique<BuriedRoadJoint>(building, level, side));
+	}
+}
+
+/**
+ * The player has drawn a road. Join the depots and stops that stood there before it, with their open side to the road, and that nothing leads to yet.
+ * @param start Where the road begins.
+ * @param end Where it ends.
+ */
+void JoinBuildingsToNewRoad(TileIndex start, TileIndex end)
+{
+	for (TileIndex road : TileArea(start, end)) {
+		for (DiagDirection side : EnumRange(DiagDirection::End)) {
+			const TileIndex building = TileAddByDiagDir(road, ReverseDiagDir(side));
+			if (!IsValidTile(building) || (!IsRoadDepotTile(building) && !IsStationRoadStopTile(building)) || !IsTileOwner(building, _local_company)) continue;
+			if (IsStationRoadStopTile(building) && IsLeftAlone(GetRoadStopSpec(building))) continue;
+			for (RoadTramType sort : {RoadTramType::Road, RoadTramType::Tram}) {
+				if (!HasTileRoadType(building, sort)) continue;
+				auto joint = std::make_unique<RoadJoint>(building, side, GetRoadType(building, sort));
+				if (!joint->IsReachable()) Join(std::move(joint));
+			}
+		}
+	}
+}
+
+/**
+ * The same below the ground.
+ * @param start Where the road begins.
+ * @param end Where it ends.
+ * @param level Its level.
+ */
+void JoinBuildingsToNewBuriedRoad(TileIndex start, TileIndex end, int16_t level)
+{
+	for (TileIndex road : TileArea(start, end)) {
+		for (DiagDirection side : EnumRange(DiagDirection::End)) {
+			auto joint = std::make_unique<BuriedRoadJoint>(TileAddByDiagDir(road, ReverseDiagDir(side)), level, side);
+			if (joint->IsWanted() && !joint->IsReachable()) Join(std::move(joint));
+		}
+	}
+}
+
+/**
+ * Vehicles are sent to a depot. If nothing leads to it although there is a road before its door, join it.
+ * @param order The order. Everything but one to a certain depot for road vehicles is left alone.
+ * @param quiet Whether the player is told nothing when that cannot be done.
+ */
+void JoinDepotOfOrder(const Order &order, bool quiet)
+{
+	if (!order.IsType(OT_GOTO_DEPOT) || (order.GetDepotActionType() & ODATFB_NEAREST_DEPOT) != 0) return;
+	const Depot *depot = Depot::GetIfValid(order.GetDestination().ToDepotID());
+	if (depot == nullptr) return;
+
+	std::unique_ptr<BuildingJoint> joint;
+	if (depot->IsBuried()) {
+		const auto it = _buried_roads.find({depot->buried_level, depot->xy});
+		if (it == _buried_roads.end() || !it->second.IsDepot()) return;
+		joint = std::make_unique<BuriedRoadJoint>(depot->xy, depot->buried_level, it->second.depot_facing);
+	} else {
+		if (!IsRoadDepotTile(depot->xy) || !IsTileOwner(depot->xy, _local_company)) return;
+		const RoadTramType sort = HasTileRoadType(depot->xy, RoadTramType::Road) ? RoadTramType::Road : RoadTramType::Tram;
+		joint = std::make_unique<RoadJoint>(depot->xy, GetRoadDepotDirection(depot->xy), GetRoadType(depot->xy, sort));
+	}
+	if (joint->IsWanted() && !joint->IsReachable()) Join(std::move(joint), quiet);
+}
+
+/** Look at all depots in the orders of the player's road vehicles. In a world of an older version there can be some that were never joined. */
+static void JoinDepotsOfAllOrders()
+{
+	for (const OrderList *list : OrderList::Iterate()) {
+		const Vehicle *v = list->GetFirstSharedVehicle();
+		if (v == nullptr || v->type != VehicleType::Road || v->owner != _local_company) continue;
+		for (const Order &order : list->GetOrderVector()) JoinDepotOfOrder(order, true);
+	}
+}
+
+/** Try to lay all pieces that are not there yet. */
+void RetryBuildingJoints()
+{
+	if (_shift_pressed) return; // The player would only be told what it costs.
+
+	if (_depots_looked_at != _local_company && _game_mode == GameMode::Normal && !IsGamePlaybackActive()) {
+		_depots_looked_at = _local_company;
+		JoinDepotsOfAllOrders();
+	}
+
+	for (size_t i = 0; i < _waiting_joints.size();) {
+		if (TryWaitingJoint(_waiting_joints, _waiting_joints[i])) {
+			i++;
+		} else {
+			_waiting_joints.erase(_waiting_joints.begin() + i);
+		}
+	}
+}
+
+static const IntervalTimer<TimerWindow> _retry_building_joints{RETRY_INTERVAL, [](auto) { RetryBuildingJoints(); }};

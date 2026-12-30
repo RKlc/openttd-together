@@ -101,9 +101,27 @@ void CcExternalRoadLong(const CommandCost &result, TileIndex end, TileIndex star
 {
 	if (result.Failed()) return;
 	if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, end);
+	JoinBuildingsToNewRoad(start, end);
 	OfferExternalRoadConnection(end, roadtype);
 	OfferExternalRoadConnection(start, roadtype);
 }
+
+/**
+ * A road below the ground has been drawn, or taken away.
+ * @param result Whether that was possible.
+ * @param end Where it ends.
+ * @param start Where it begins.
+ * @param remove Whether it was taken away.
+ * @param level Its level.
+ */
+void CcBuriedRoadLong(const CommandCost &result, TileIndex end, TileIndex start, uint8_t, uint8_t, bool, bool, bool remove, int16_t level, DisallowedRoadDirections)
+{
+	if (result.Failed()) return;
+
+	if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, end);
+	if (!remove) JoinBuildingsToNewBuriedRoad(start, end, level);
+}
+
 static void ShowBuildRoadWaypointPicker(Window *parent);
 
 static bool _remove_button_clicked;
@@ -225,20 +243,14 @@ void CcRoadDepot(const CommandCost &result, TileIndex tile, RoadType rt, DiagDir
  * @param result Whether the depot was built.
  * @param tile Where it is.
  * @param level The level it is on.
- * @param rt The kind of its road.
- * @param dir Where its door is.
  */
-void CcBuriedRoadDepot(const CommandCost &result, TileIndex tile, int16_t level, RoadType rt, DiagDirection dir)
+void CcBuriedRoadDepot(const CommandCost &result, TileIndex tile, int16_t level, RoadType, DiagDirection)
 {
 	if (result.Failed()) return;
 
 	if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, tile);
 
-	const TileIndex front = TileAddByDiagDir(tile, dir);
-	if (!IsValidTile(front)) return;
-	const auto it = _buried_roads.find({level, front});
-	if (it == _buried_roads.end() || it->second.bits == 0 || it->second.HasFacility() || it->second.portal_mouth || it->second.uphill != DiagDirection::Invalid) return;
-	Command<Commands::BuriedRoad>::Post(front, front, static_cast<uint8_t>(rt), DiagDirToRoadBits(ReverseDiagDir(dir)).base(), level, false, DisallowedRoadDirections{});
+	JoinToBuriedRoad(tile, level);
 }
 
 /**
@@ -275,6 +287,23 @@ void CcRoadStop(const CommandCost &result, TileIndex tile, uint8_t width, uint8_
 			if (is_drive_through) JoinToRoad(cur_tile, ReverseDiagDir(dir), rt);
 		}
 	}
+}
+
+/**
+ * The same below ground: a stop beside a road is joined to it.
+ * @param result Whether the stop was built or taken away.
+ * @param end The last of its tiles.
+ * @param start The first of its tiles.
+ * @param level The level it is on.
+ * @param remove Whether it was taken away.
+ */
+void CcBuriedRoadStop(const CommandCost &result, TileIndex end, TileIndex start, int16_t level, uint8_t, uint8_t, uint8_t, uint8_t, bool remove, RoadStopClassID, uint16_t, StationID)
+{
+	if (result.Failed()) return;
+
+	if (_settings_client.sound.confirm) SndPlayTileFx(SND_1F_CONSTRUCTION_OTHER, end);
+	if (remove) return;
+	for (TileIndex tile : TileArea(start, end)) JoinToBuriedRoad(tile, level);
 }
 
 /**
@@ -841,7 +870,7 @@ struct BuildRoadToolbarWindow : Window {
 		auto place = [=](bool test, StationID join) {
 			if (test) return BuriedStopCommand::Do(CommandFlagsToDCFlags(GetCommandFlags<Commands::BuriedRoadStation>()),
 					end, start, level, kind, roadtype, type, dir, false, cls, spec, join).Succeeded();
-			return BuriedStopCommand::Post(error, end, start, level, kind, roadtype, type, dir, false, cls, spec, join);
+			return BuriedStopCommand::Post(error, CommandCallback::BuriedRoadStop, end, start, level, kind, roadtype, type, dir, false, cls, spec, join);
 		};
 		ShowSelectStationIfNeeded(TileArea(start, end), std::move(place), level);
 	}
@@ -1027,7 +1056,7 @@ struct BuildRoadToolbarWindow : Window {
 							 * both directions, ends become stubs when nothing connects. */
 							const bool start_half = _place_road_dir == Axis::Y ? _place_road_start_half_y : _place_road_start_half_x;
 							const DisallowedRoadDirections one_way = !_remove_button_clicked && _one_way_button_clicked ? DRD_NORTHBOUND : DRD_NONE;
-							Command<Commands::BuildLongBuriedRoad>::Post(STR_ERROR_CAN_T_BUILD_ROAD_HERE,
+							Command<Commands::BuildLongBuriedRoad>::Post(STR_ERROR_CAN_T_BUILD_ROAD_HERE, CommandCallback::BuriedRoadLong,
 									end_tile, start_tile, static_cast<uint8_t>(_cur_roadtype), static_cast<uint8_t>(_place_road_dir),
 									start_half, _place_road_end_half, _remove_button_clicked, static_cast<int16_t>(_rail_slice_level), one_way);
 							break;

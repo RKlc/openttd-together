@@ -877,7 +877,7 @@ std::optional<CommandCost> ConvertUndergroundRoadType(DoCommandFlags flags, Tile
 }
 
 /** Whether buried road on the far side can connect through this face. */
-static bool CanConnectToBuriedRoad(TileIndex tile, DiagDirection dir, int level, uint8_t roadtype)
+bool CanConnectToBuriedRoad(TileIndex tile, DiagDirection dir, int level, uint8_t roadtype)
 {
 	const TileIndexDiffC offs = TileIndexDiffCByDiagDir(dir);
 	const TileIndex other = TileAddWrap(tile, offs.x, offs.y);

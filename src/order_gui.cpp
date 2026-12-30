@@ -8,6 +8,7 @@
 /** @file order_gui.cpp GUI related to orders. */
 
 #include "stdafx.h"
+#include "building_joint.h"
 #include "underground_rail.h"
 #include "underground_road.h"
 #include "command_func.h"
@@ -4353,6 +4354,7 @@ private:
 
 	void PostInsert(const Order &order, VehicleOrderID sel)
 	{
+		JoinDepotOfOrder(order);
 		if (this->HasVehicle()) {
 			DoCommandP<Commands::InsertOrder>(this->CmdTile(), InsertOrderCmdData(this->vehicle->index, sel, order), STR_ERROR_CAN_T_INSERT_NEW_ORDER, CommandCallback::InsertOrder);
 		} else {
