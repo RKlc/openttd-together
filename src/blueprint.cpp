@@ -3151,6 +3151,10 @@ static void PasteBlueprintBuriedStations(BlueprintCommandState &state, DoCommand
 			for (uint s = 0; s < slices; ++s) {
 				const TileIndex tile = TileAddXY(start, rect.axis == Axis::X ? s : 0, rect.axis == Axis::Y ? s : 0);
 				parts.push_back({TileArea(tile, rect.axis == Axis::X ? 1 : rect.w, rect.axis == Axis::Y ? 1 : rect.h), rect.station, &rect});
+				/* It needs its track first, as on the surface. */
+				for (TileIndex part : parts.back().area) {
+					BlueprintDoCommand<Commands::BuriedTrack>(state, flags, part, part, rect.railtype, AxisToTrack(rect.axis), level, false);
+				}
 			}
 		} else {
 			parts.push_back({TileArea(start, rect.w, rect.h), rect.station, &rect});
@@ -3769,6 +3773,15 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			}
 		}
 
+		/* The land above what goes below the ground stays as it is. */
+		for (uint y = 0; y < bp.height; ++y) {
+			for (uint x = 0; x < bp.width; ++x) {
+				const TileIndexDiffC offset{static_cast<int16_t>(x), static_cast<int16_t>(y)};
+				if (!tile_valid(offset) || !buried_target(target_tile(offset))) continue;
+				for (uint corner : {x, x + 1}) terraform_corner[y * (bp.width + 1) + corner] = terraform_corner[(y + 1) * (bp.width + 1) + corner] = false;
+			}
+		}
+
 		/* The copied height at the target's north corner is pasted at the height of the
 		 * pointed-at corner, shifted by the height offset; everything else follows. */
 		int height_base = TileHeight(origin) + data.height_offset - bp.corner_heights[0];
@@ -3839,14 +3852,27 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		state.NoteMisfit(offset);
 		return false;
 	};
+	/* What has no form below the ground is not built at all. On the land above nobody would see it. */
+	auto on_land = [&](TileIndexDiffC offset, uint w = 1, uint h = 1) {
+		for (uint y = 0; y < h; ++y) {
+			for (uint x = 0; x < w; ++x) {
+				const TileIndexDiffC part{static_cast<int16_t>(offset.x + x), static_cast<int16_t>(offset.y + y)};
+				if (!tile_valid(part) || !buried_target(target_tile(part))) continue;
+				state.NoteMisfit(offset, 1, w, h);
+				if (state.first_error.Succeeded()) state.first_error = CommandCost(STR_BLUEPRINT_ERROR_NOT_BELOW);
+				return false;
+			}
+		}
+		return true;
+	};
 	for (const BlueprintCanal &canal : bp.canals) {
-		if (!inside(canal.offset)) continue;
+		if (!inside(canal.offset) || !on_land(canal.offset)) continue;
 		BlueprintDoCommand<CMD_BUILD_CANAL>(state, flags, target_tile(canal.offset), target_tile(canal.offset), WaterClass::Canal, false);
 		state.NoteLast(canal.offset);
 	}
 	const auto is_ours = [](TileIndex tile) { return IsTileOwner(tile, _current_company); };
 	for (const BlueprintLock &lock : bp.locks) {
-		if (!inside(lock.offset)) continue;
+		if (!inside(lock.offset) || !on_land(lock.offset)) continue;
 		if (const TileIndex tile = target_tile(lock.offset); IsTileType(tile, TileType::Water) && IsLock(tile) && GetLockPart(tile) == LockPart::Middle && is_ours(tile)) {
 			state.NoteThere();
 			continue;
@@ -3858,7 +3884,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		state.MarkLast({static_cast<int16_t>(lock.offset.x + d.x), static_cast<int16_t>(lock.offset.y + d.y)});
 	}
 	for (const BlueprintShipDepot &depot : bp.ship_depots) {
-		if (!inside(depot.offset)) continue;
+		if (!inside(depot.offset) || !on_land(depot.offset)) continue;
 		if (const TileIndex tile = target_tile(depot.offset); IsShipDepotTile(tile) && GetShipDepotPart(tile) == DepotPart::North && GetShipDepotAxis(tile) == depot.axis && is_ours(tile)) {
 			state.NoteThere();
 			continue;
@@ -3908,6 +3934,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			state.NoteMisfit(tb.other_end, 0);
 			continue;
 		}
+		if (!on_land(tb.offset) || !on_land(tb.other_end)) continue;
 
 		uint8_t road_rail_type = 0;
 		switch (tb.transport) {
@@ -4023,7 +4050,8 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	for (const BlueprintRoad &road : bp.roads) {
 		if (road.bits.None() || !inside(road.offset)) continue;
 		const TileIndex tile = target_tile(road.offset);
-		if (!buried_target(tile) || RoadTypeIsTram(road.roadtype)) {
+		if (RoadTypeIsTram(road.roadtype) && !on_land(road.offset)) continue;
+		if (!buried_target(tile)) {
 			paste_road(road.offset, road.bits, road.roadtype);
 			state.NoteLast(road.offset);
 			continue;
@@ -4041,7 +4069,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		TileIndex tile = target_tile(depot.offset);
 		if (buried_target(tile)) {
 			if (RoadTypeIsTram(depot.roadtype)) {
-				state.NoteMisfit(depot.offset);
+				on_land(depot.offset);
 				continue;
 			}
 			if (IsBlueprintBuriedDepotThere(tile, data.underground_level, depot)) {
@@ -4299,7 +4327,16 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	}
 
 	for (const BlueprintRoadStop &stop : bp.road_stops) {
-		if (!inside(stop.offset) || buried_target(target_tile(stop.offset))) continue;
+		if (!inside(stop.offset)) continue;
+		if (const TileIndex tile = target_tile(stop.offset); buried_target(tile)) {
+			/* Stops for buses and lorries stand there by now. A waypoint for them has no form below the ground, but the road goes on. */
+			if (stop.roadtype != INVALID_ROADTYPE && stop.type != StationType::RoadWaypoint) continue;
+			if (stop.roadtype != INVALID_ROADTYPE) {
+				BlueprintDoCommand<Commands::BuriedRoad>(state, flags, tile, tile, static_cast<uint8_t>(stop.roadtype), AxisToRoadBits(stop.axis).base(), data.underground_level, false, DRD_NONE);
+			}
+			on_land(stop.offset);
+			continue;
+		}
 		if (IsBlueprintRoadStopThere(target_tile(stop.offset), stop)) {
 			register_station(stop.station, stop.offset);
 			state.NoteThere();
@@ -4353,7 +4390,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 	}
 
 	for (const BlueprintDock &dock : bp.docks) {
-		if (!inside(dock.offset)) continue;
+		if (!inside(dock.offset) || !on_land(dock.offset)) continue;
 		if (const TileIndex tile = target_tile(dock.offset); IsDockTile(tile) && GetStationGfx(tile) < GFX_DOCK_BASE_WATER_PART && GetDockDirection(tile) == dock.dir && is_ours(tile)) {
 			register_station(dock.station, dock.offset);
 			state.NoteThere();
@@ -4370,7 +4407,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		if (built) register_new_station(dock.station, dock.offset);
 	}
 	for (const BlueprintBuoy &buoy : bp.buoys) {
-		if (!inside(buoy.offset)) continue;
+		if (!inside(buoy.offset) || !on_land(buoy.offset)) continue;
 		if (IsBuoyTile(target_tile(buoy.offset))) {
 			state.NoteThere();
 			continue;
@@ -4381,7 +4418,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 
 	AirType fallback_airtype = _sorted_airtypes.empty() ? AIRTYPE_BEGIN : _sorted_airtypes.front();
 	for (const BlueprintAirport &airport : bp.airports) {
-		if (!inside(airport.offset)) continue;
+		if (!inside(airport.offset) || !on_land(airport.offset, airport.w, airport.h)) continue;
 		if (IsBlueprintAirportThere(origin, target_tile(airport.offset), airport)) {
 			if (IsTileType(target_tile(airport.offset), TileType::Station)) register_station(airport.station, airport.offset);
 			state.NoteThere();
@@ -4506,6 +4543,7 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 			state.NoteMisfit(v.offset, 1, v.w, v.h);
 			continue;
 		}
+		if (!on_land(v.offset, v.w, v.h)) continue;
 		if (BlueprintObjectMatches(target_tile(v.offset), v)) {
 			state.NoteThere();
 			continue;

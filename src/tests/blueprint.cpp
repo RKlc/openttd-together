@@ -1009,6 +1009,143 @@ TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - buried rail depot paste ke
 	CHECK(it->second.bits == TrackToTrackBits(DiagDirToDiagTrack(dir)));
 }
 
+TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - what has no form below the ground is not built on the land above", "[blueprint][underground]")
+{
+	const TileIndex origin = TileXY(20, 20);
+	ResetRoadTypes();
+	Company::Get(_current_company)->avail_roadtypes.Set(ROADTYPE_TRAM);
+	/* An object of a set. */
+	if (ObjectSpec::Count() == 0) ResetObjects();
+	GRFFile set;
+	set.grfid = TEST_GRFID;
+	ObjectSpec *of_a_set = const_cast<ObjectSpec *>(ObjectSpec::Get(OBJECT_TRANSMITTER));
+	AutoRestoreBackup original(of_a_set->grf_prop, AutoRestoreBackupNoNewValueTag{});
+	of_a_set->grf_prop.SetGRFFile(&set);
+	of_a_set->grf_prop.local_id = 333;
+	ObjectClass::Reset();
+	ObjectClass::Assign(of_a_set);
+	ObjectClass::PrepareIndices();
+	const auto cleanup = scope_guard([] { ObjectClass::Reset(); _object_pool.CleanPool(); });
+	BlueprintPasteData paste;
+	paste.underground_level = level;
+	paste.blueprint.width = 6;
+	paste.blueprint.height = 3;
+	enum class Part : uint8_t { Canal, Lock, ShipDepot, Bridge, Tram, TramDepot, Object, RoadWaypoint, Buoy };
+	const Part part = GENERATE(Part::Canal, Part::Lock, Part::ShipDepot, Part::Bridge, Part::Tram, Part::TramDepot, Part::Object, Part::RoadWaypoint, Part::Buoy);
+	/* Alone, or with a piece of track that finds its place below. */
+	const bool with_track = GENERATE(false, true);
+	CAPTURE(to_underlying(part), with_track);
+	Blueprint &bp = paste.blueprint;
+	switch (part) {
+		case Part::Canal: bp.canals.push_back({{1, 1}}); break;
+		case Part::Lock: bp.locks.push_back({{1, 1}, DiagDirection::SW}); break;
+		case Part::ShipDepot: bp.ship_depots.push_back({{1, 1}, Axis::X}); break;
+		case Part::Bridge: {
+			BlueprintTunnelBridge bridge{};
+			bridge.offset = {0, 1};
+			bridge.other_end = {4, 1};
+			bridge.is_bridge = true;
+			bridge.transport = TransportType::Rail;
+			bridge.railtype = RAILTYPE_RAIL;
+			bp.tunnel_bridges.push_back(bridge);
+			break;
+		}
+		case Part::Tram: bp.roads.push_back({{1, 1}, ROAD_X, ROADTYPE_TRAM}); break;
+		case Part::TramDepot: bp.road_depots.push_back({{1, 1}, DiagDirection::SW, ROADTYPE_TRAM}); break;
+		case Part::Object: {
+			BlueprintObject object{};
+			object.offset = {1, 1};
+			object.w = object.h = object.views = 1;
+			object.spec = {TEST_GRFID, 333};
+			bp.objects.push_back(object);
+			break;
+		}
+		case Part::RoadWaypoint: {
+			BlueprintRoadStop stop{};
+			stop.offset = {1, 1};
+			stop.station = StationID{40};
+			stop.type = StationType::RoadWaypoint;
+			stop.drive_through = true;
+			stop.axis = Axis::X;
+			stop.roadtype = ROADTYPE_ROAD;
+			stop.tramtype = INVALID_ROADTYPE;
+			bp.road_stops.push_back(stop);
+			break;
+		}
+		case Part::Buoy: bp.buoys.push_back({{1, 1}}); break;
+	}
+	if (with_track) bp.rail_tracks.push_back({{0, 0}, TRACK_X, RAILTYPE_RAIL});
+
+	const auto is_land_untouched = [&] {
+		for (TileIndex tile : TileArea(origin, 6, 3)) if (!IsTileType(tile, TileType::Clear)) return false;
+		return true;
+	};
+	/* The road of a waypoint goes on below. */
+	const bool builds = with_track || part == Part::RoadWaypoint;
+	const auto test = Command<Commands::PasteBlueprint>::Do({}, origin, paste);
+	const auto exec = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, origin, paste);
+	CHECK(test.Succeeded() == builds);
+	CHECK(exec.Succeeded() == builds);
+	CHECK(is_land_untouched());
+	CHECK(_buried_tracks.contains({level, origin}) == with_track);
+	CHECK(_buried_roads.contains({level, TileAddXY(origin, 1, 1)}) == (part == Part::RoadWaypoint));
+	if (!builds) CHECK(exec.GetErrorMessage().base() == STR_BLUEPRINT_ERROR_NOT_BELOW.base());
+	if (builds) CHECK(exec.GetCost() == test.GetCost());
+}
+
+TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - a waypoint from the land comes below with its track", "[blueprint][underground]")
+{
+	const TileIndex origin = TileXY(20, 20);
+	const Axis axis = GENERATE(Axis::X, Axis::Y);
+	BlueprintPasteData paste;
+	paste.underground_level = level;
+	paste.blueprint.width = paste.blueprint.height = 3;
+	const auto along = [axis](int i) { return axis == Axis::X ? TileIndexDiffC{static_cast<int16_t>(i), 0} : TileIndexDiffC{0, static_cast<int16_t>(i)}; };
+	for (int i : {0, 2}) paste.blueprint.rail_tracks.push_back({along(i), AxisToTrack(axis), RAILTYPE_RAIL});
+	BlueprintStationTile waypoint{};
+	waypoint.offset = along(1);
+	waypoint.station = StationID{40};
+	waypoint.axis = axis;
+	waypoint.railtype = RAILTYPE_RAIL;
+	waypoint.is_waypoint = true;
+	paste.blueprint.station_tiles.push_back(waypoint);
+
+	const auto test = Command<Commands::PasteBlueprint>::Do({}, origin, paste);
+	REQUIRE(test.Succeeded());
+	CHECK(_buried_tracks.empty());
+	const auto exec = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, origin, paste);
+	REQUIRE(exec.Succeeded());
+	CHECK(exec.GetCost() == test.GetCost());
+	for (int i = 0; i < 3; ++i) {
+		const auto it = _buried_tracks.find({level, TileAddXY(origin, along(i).x, along(i).y)});
+		REQUIRE(it != _buried_tracks.end());
+		CHECK(it->second.bits == TrackToTrackBits(AxisToTrack(axis)));
+		CHECK((it->second.facility != UINT16_MAX) == (i == 1));
+	}
+	Undo(origin);
+	CHECK(_buried_tracks.empty());
+}
+
+TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - the land above a paste below the ground stays as it is", "[blueprint][underground]")
+{
+	const TileIndex origin = TileXY(20, 20);
+	const auto mode = GENERATE(BlueprintTerraformMode::Minimal, BlueprintTerraformMode::Full);
+	const bool below = GENERATE(true, false);
+	CAPTURE(to_underlying(mode), below);
+	AutoRestoreBackup<uint8_t> height_limit{_settings_game.construction.map_height_limit, 15};
+	Company::Get(_current_company)->terraform_limit = UINT32_MAX;
+	BlueprintPasteData paste;
+	paste.terraform_mode = mode;
+	paste.underground_level = below ? level : INT16_MIN;
+	paste.blueprint.width = paste.blueprint.height = 2;
+	paste.blueprint.corner_heights = {0, 1, 1, 0, 1, 1, 0, 1, 1};
+	paste.blueprint.rail_tracks.push_back({{0, 0}, TRACK_X, RAILTYPE_RAIL});
+	Command<Commands::PasteBlueprint>::Do({}, origin, paste);
+	REQUIRE(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, origin, paste).Succeeded());
+	CHECK((TileHeight(TileXY(21, 21)) == 0) == below);
+	CHECK(_buried_tracks.contains({level, origin}) == below);
+}
+
 TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - buried rail depots at different levels copy from their own slice", "[blueprint][underground]")
 {
 	const TileIndex source = TileXY(10, 10);
