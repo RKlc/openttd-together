@@ -1979,6 +1979,29 @@ TEST_CASE("Blueprint - undo keeps unlike station tiles in separate rectangles")
 	}
 }
 
+TEST_CASE("Blueprint - a damaged copy whose tracks or directions do not exist is not shown")
+{
+	Blueprint bp;
+	CHECK(CanPreviewBlueprint(bp));
+	bp.width = bp.height = 4;
+	bp.rail_tracks.push_back({{0, 0}, TRACK_RIGHT, RAILTYPE_RAIL});
+	bp.signals.emplace_back().track = TRACK_X;
+	bp.tunnel_signals.emplace_back().signal.track = TRACK_X;
+	bp.locks.push_back({{1, 1}, DiagDirection::NW});
+	bp.docks.emplace_back().dir = DiagDirection::NE;
+	CHECK(CanPreviewBlueprint(bp));
+	const auto damaged = [&](auto change) {
+		Blueprint copy = bp;
+		change(copy);
+		return !CanPreviewBlueprint(copy);
+	};
+	CHECK(damaged([](Blueprint &b) { b.rail_tracks[0].track = static_cast<Track>(6); }));
+	CHECK(damaged([](Blueprint &b) { b.signals[0].track = INVALID_TRACK; }));
+	CHECK(damaged([](Blueprint &b) { b.tunnel_signals[0].signal.track = static_cast<Track>(200); }));
+	CHECK(damaged([](Blueprint &b) { b.locks[0].dir = static_cast<DiagDirection>(4); }));
+	CHECK(damaged([](Blueprint &b) { b.docks[0].dir = DiagDirection::Invalid; }));
+}
+
 TEST_CASE("Blueprint - full slot set serialization round-trip")
 {
 	/* The blueprint set file format wraps NUM_BLUEPRINT_SLOTS blueprints in a single

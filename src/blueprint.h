@@ -614,6 +614,7 @@ Direction TransformBlueprintDirection(Direction dir, uint8_t rotation, bool refl
 Axis TransformBlueprintAxis(Axis axis, uint8_t rotation);
 RoadBits TransformBlueprintRoadBits(RoadBits bits, uint8_t rotation, bool reflected);
 bool IsBlueprintAirportLayoutValid(const BlueprintAirport &airport);
+bool CanPreviewBlueprint(const Blueprint &bp);
 std::optional<uint8_t> ResolveBlueprintAirportType(const BlueprintAirport &airport);
 void ClearBlueprintAirportReservations(BlueprintAirportTile &apt);
 void TransformBlueprintAirportTile(BlueprintAirportTile &apt, uint8_t rotation, bool reflected);

@@ -1783,6 +1783,21 @@ static bool BlueprintOffsetsValid(const Blueprint &bp)
 }
 
 /**
+ * Whether the preview can draw a copy that comes out of a text or a file. It uses tracks and directions as they are, before the command
+ * checks the whole copy, and one that does not exist, because the file is damaged, would end the game.
+ * @param bp Blueprint to check.
+ * @return True when the blueprint can be shown.
+ */
+bool CanPreviewBlueprint(const Blueprint &bp)
+{
+	return std::ranges::all_of(bp.rail_tracks, [](const BlueprintRailTrack &v) { return IsValidTrack(v.track); }) &&
+			std::ranges::all_of(bp.signals, [](const BlueprintSignal &v) { return IsValidTrack(v.track); }) &&
+			std::ranges::all_of(bp.tunnel_signals, [](const auto &v) { return IsValidTrack(v.signal.track); }) &&
+			std::ranges::all_of(bp.locks, [](const BlueprintLock &v) { return IsValidDiagDirection(v.dir); }) &&
+			std::ranges::all_of(bp.docks, [](const BlueprintDock &v) { return IsValidDiagDirection(v.dir); });
+}
+
+/**
  * Undoable pastes per company, oldest first.
  *
  * Client-side scratch state (see #BlueprintUndoRecord): every client fills its

@@ -155,7 +155,7 @@ static bool ParseBlueprintText(std::string_view text, Blueprint &blueprint)
 	if (!DeserialiseBlueprint(reader, result, StringValidationSettings{})) return false;
 	if (result.width == 0 || result.height == 0) return false;
 	if (result.width > MAX_BLUEPRINT_DIMENSION || result.height > MAX_BLUEPRINT_DIMENSION) return false;
-	if (result.IsEmpty()) return false;
+	if (result.IsEmpty() || !CanPreviewBlueprint(result)) return false;
 	size_t corners = static_cast<size_t>(result.width + 1) * (result.height + 1);
 	if (!result.corner_heights.empty() && result.corner_heights.size() != corners) return false;
 
@@ -250,10 +250,11 @@ static bool ParseBlueprintSlotsText(std::string_view text, std::string_view pref
 	if (!ReadBlueprintVector(reader, result, StringValidationSettings{})) return false;
 	if (result.size() != count) return false;
 
-	for (const Blueprint &bp : result) {
+	for (Blueprint &bp : result) {
 		if (bp.width > MAX_BLUEPRINT_DIMENSION || bp.height > MAX_BLUEPRINT_DIMENSION) return false;
 		size_t corners = static_cast<size_t>(bp.width + 1) * (bp.height + 1);
 		if (!bp.corner_heights.empty() && bp.corner_heights.size() != corners) return false;
+		if (!CanPreviewBlueprint(bp)) bp = {}; // The others stay.
 	}
 
 	slots = std::move(result);
