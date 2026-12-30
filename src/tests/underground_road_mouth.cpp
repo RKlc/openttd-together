@@ -810,9 +810,18 @@ TEST_CASE_METHOD(LongLorryFixture, "Every part of a long lorry turns round in th
 	_settings_game.vehicle.road_side = GENERATE(RoadVehicleDrivingSide::Left, RoadVehicleDrivingSide::Right);
 	const Axis axis = GENERATE(Axis::X, Axis::Y);
 	const int lead = GENERATE(0, 2);
-	CAPTURE(axis, lead);
+	const bool crossings = GENERATE(false, true);
+	CAPTURE(axis, lead, crossings);
 	const TileIndex first = TileXY(40, 40);
 	BuildTunnel(first, axis);
+	/* Right behind each mouth a crossing with two short roads that lead nowhere: a short bend right after the turn. */
+	if (crossings) {
+		for (int n : {1, int(LENGTH) - 2}) {
+			const TileIndex crossing = At(first, axis, n);
+			Road(crossing, ROAD_ALL);
+			for (int side : {-1, 1}) Road(axis == Axis::X ? TileAddXY(crossing, 0, side) : TileAddXY(crossing, side, 0), axis == Axis::X ? ROAD_Y : ROAD_X);
+		}
+	}
 	/* With a piece of road before each mouth, or with none, so that it turns round in the mouth itself. */
 	if (lead > 0) {
 		REQUIRE(DragRoad(At(first, axis, -lead), At(first, axis, -1), axis).Succeeded());
@@ -883,6 +892,7 @@ TEST_CASE_METHOD(LongLorryFixture, "A long lorry whose parts were torn apart bel
 		CAPTURE(i);
 		CHECK(abs(parts[i]->x_pos - parts[i - 1]->x_pos) <= LENGTHS[i - 1]);
 		CHECK(abs(parts[i]->y_pos - parts[i - 1]->y_pos) <= LENGTHS[i - 1]);
+		CHECK(parts[i]->z_pos == parts[i - 1]->z_pos);
 		CHECK(parts[i]->buried_level == LEVEL);
 	}
 	for (const RoadVehicle *part : parts) {
@@ -890,6 +900,37 @@ TEST_CASE_METHOD(LongLorryFixture, "A long lorry whose parts were torn apart bel
 		CHECK(part->vehstatus.Test(VehState::Hidden) == depot);
 		if (depot) CHECK(part->tile == shed);
 	}
+}
+
+TEST_CASE_METHOD(LongLorryFixture, "A part of a long lorry that has come out of a tunnel alone finds the others again", "[underground][road-mouth]")
+{
+	/* An older version let it drive on alone wherever there was only one way. Where it cannot follow the one in front, it goes to it. */
+	const bool turning = GENERATE(false, true);
+	const DiagDirection front = GENERATE(DiagDirection::SE, DiagDirection::SW);
+	CAPTURE(turning, front);
+	const TileIndex first = TileXY(40, 40), outside = TileAddXY(first, -1, 0), crossing = At(first, Axis::X, 2);
+	BuildTunnel(first, Axis::X);
+	REQUIRE(DragRoad(TileAddXY(first, turning ? -1 : -4, 0), outside, Axis::X).Succeeded());
+	Road(crossing, ROAD_ALL);
+	Road(TileAddXY(crossing, 0, 1), ROAD_Y);
+	PutLorry(crossing, front);
+	RoadVehicle *lost = parts[1];
+	lost->tile = outside;
+	lost->buried_level = INT16_MIN;
+	lost->direction = DiagDirToDir(DiagDirection::NE);
+	lost->state = to_underlying(DiagDirToDiagTrackdir(DiagDirection::NE));
+	lost->frame = 0;
+	lost->x_pos = TileX(outside) * TILE_SIZE + TILE_SIZE / 2;
+	lost->y_pos = TileY(outside) * TILE_SIZE + TILE_SIZE / 2;
+	lost->z_pos = GetSlopePixelZ(lost->x_pos, lost->y_pos);
+	lost->UpdatePosition();
+
+	bool together = false;
+	for (uint step = 0; step < 200 && !together; step++) {
+		IndividualRoadVehicleController(lost, parts[0]);
+		together = PlaceOf(lost) == PlaceOf(parts[0]) && lost->z_pos == parts[0]->z_pos;
+	}
+	CHECK(together);
 }
 
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")
