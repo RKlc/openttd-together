@@ -24,6 +24,8 @@
 #include "network/network_func.h"
 #include "newgrf.h"
 #include "company_manager_face.h"
+#include "painted_face_drawing.h"
+#include "painted_face_gui.h"
 #include "strings_func.h"
 #include "light_look.h"
 #include "date_func.h"
@@ -1606,6 +1608,18 @@ void ShowCompanyLiveryWindow(CompanyID company, GroupID group)
 }
 
 /**
+ * Get the room that the face of a manager needs in a window.
+ * @param large Whether there is much of it. Only a painted face can use that, those of the original game exist in one size.
+ * @return The size.
+ */
+Dimension GetCompanyManagerFaceSize(bool large)
+{
+	if (!ArePaintedFacesUsed()) return GetScaledSpriteSize(SPR_GRADIENT);
+	const int scale = large ? 2 : 1;
+	return {static_cast<uint>(ScaleGUITrad(92 * scale)), static_cast<uint>(ScaleGUITrad(119 * scale))};
+}
+
+/**
  * Draws the face of a company manager's face.
  * @param cmf   the company manager's face
  * @param colour the (background) colour of the gradient
@@ -1613,6 +1627,12 @@ void ShowCompanyLiveryWindow(CompanyID company, GroupID group)
  */
 void DrawCompanyManagerFace(const CompanyManagerFace &cmf, Colours colour, const Rect &r)
 {
+	if (ArePaintedFacesUsed()) {
+		const Rect place = GetFacePictureRect(r);
+		DrawFacePicture({GetPaintedFace(cmf), colour, place.Width(), place.Height()}, place.left, place.top);
+		return;
+	}
+
 	/* Determine offset from centre of drawing rect. */
 	Dimension d = GetSpriteSize(SPR_GRADIENT);
 	int x = CentreBounds(r.left, r.right, d.width);
@@ -2025,6 +2045,11 @@ static WindowDesc _select_company_manager_face_desc(__FILE__, __LINE__,
 static void DoSelectCompanyManagerFace(Window *parent)
 {
 	if (!Company::IsValidID((CompanyID)parent->window_number)) return;
+
+	if (ArePaintedFacesUsed()) {
+		ShowPaintedFaceWindow(parent);
+		return;
+	}
 
 	if (BringWindowToFrontById(WindowClass::CompanyManagerFace, parent->window_number)) return;
 	new SelectCompanyManagerFaceWindow(_select_company_manager_face_desc, parent);
@@ -2626,7 +2651,7 @@ struct CompanyWindow : Window
 	{
 		switch (widget) {
 			case WID_C_FACE:
-				size = maxdim(size, GetScaledSpriteSize(SPR_GRADIENT));
+				size = maxdim(size, GetCompanyManagerFaceSize(true));
 				break;
 
 			case WID_C_DESC_COLOUR_SCHEME_EXAMPLE: {
@@ -3077,7 +3102,7 @@ struct BuyCompanyWindow : Window {
 	{
 		switch (widget) {
 			case WID_BC_FACE:
-				size = GetScaledSpriteSize(SPR_GRADIENT);
+				size = GetCompanyManagerFaceSize();
 				break;
 
 			case WID_BC_QUESTION:

@@ -146,24 +146,26 @@ const LoadingPicture *GetLoadingSign(int width, int height)
 /** Which pixels of a row or a column go into one pixel of a smaller or larger one, and how much of each. */
 struct PixelMix {
 	int first = 0;               ///< The first of them.
-	std::vector<float> shares{}; ///< The share of each. All of them together are 1.
+	std::vector<float> shares{}; ///< The share of each. All of them together are 1. There is none where the picture has ended.
 };
 
 /**
  * Find out how a row or a column gets another length. Every new pixel is mixed so that fine lines stay sharp (Lanczos).
  * @param from Its length.
+ * @param start Where the part of it begins that is wanted.
+ * @param length How long that part is.
  * @param to The new length.
  * @return For each new pixel, what goes into it.
  */
-static std::vector<PixelMix> MixPixels(int from, int to)
+static std::vector<PixelMix> MixPixels(int from, double start, double length, int to)
 {
 	auto wave = [](double x) { return x == 0 ? 1.0 : std::sin(M_PI * x) / (M_PI * x); };
 
 	std::vector<PixelMix> mixes(to);
-	const double step = static_cast<double>(from) / to;
+	const double step = length / to;
 	const double reach = 3 * std::max(step, 1.0);
 	for (int i = 0; i < to; i++) {
-		const double middle = (i + 0.5) * step;
+		const double middle = start + (i + 0.5) * step;
 		const int first = std::max(0, static_cast<int>(middle - reach + 0.5));
 		const int last = std::min(from, static_cast<int>(middle + reach + 0.5));
 		mixes[i].first = first;
@@ -188,14 +190,27 @@ static std::vector<PixelMix> MixPixels(int from, int to)
  */
 LoadingPicture ScalePicture(const LoadingPicture &picture, int width, int height)
 {
+	if (width == picture.width && height == picture.height) return picture;
+	return ScalePicture(picture, width, height, {0, 0, static_cast<double>(picture.width), static_cast<double>(picture.height)});
+}
+
+/**
+ * Get a part of a picture in another size.
+ * @param picture The picture.
+ * @param width The new width.
+ * @param height The new height.
+ * @param part The part.
+ * @return That part of the picture in the new size.
+ */
+LoadingPicture ScalePicture(const LoadingPicture &picture, int width, int height, const PicturePart &part)
+{
 	LoadingPicture result{width, height};
 	if (picture.width <= 0 || picture.height <= 0 || width <= 0 || height <= 0) return {};
-	if (width == picture.width && height == picture.height) return picture;
 
 	/* The colours count as much as they cover, otherwise the colour of what is not seen would come in at the edges. */
 	using Pixel = std::array<float, 4>;
 	std::vector<Pixel> rows(static_cast<size_t>(picture.width) * height, Pixel{});
-	const std::vector<PixelMix> down = MixPixels(picture.height, height);
+	const std::vector<PixelMix> down = MixPixels(picture.height, part.top, part.height, height);
 	for (int y = 0; y < height; y++) {
 		Pixel *to = &rows[static_cast<size_t>(y) * picture.width];
 		for (size_t i = 0; i < down[y].shares.size(); i++) {
@@ -211,7 +226,7 @@ LoadingPicture ScalePicture(const LoadingPicture &picture, int width, int height
 		}
 	}
 
-	const std::vector<PixelMix> across = MixPixels(picture.width, width);
+	const std::vector<PixelMix> across = MixPixels(picture.width, part.left, part.width, width);
 	result.pixels.reserve(static_cast<size_t>(width) * height);
 	for (int y = 0; y < height; y++) {
 		const Pixel *from = &rows[static_cast<size_t>(y) * picture.width];

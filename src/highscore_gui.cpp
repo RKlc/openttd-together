@@ -23,6 +23,7 @@
 #include "misc_cmd.h"
 #include "blitter/factory.hpp"
 #include "company_manager_face.h"
+#include "painted_face_drawing.h"
 #include "core/backup_type.hpp"
 #include "core/format.hpp"
 #include "core/utf8.hpp"
@@ -504,7 +505,7 @@ struct LastPageWindow : EndGameWindow {
 		const int table = static_cast<int>(rows.size() + 1) * row;
 
 		/* The manager, if there is room above the figures. */
-		const Dimension face = GetSpriteSize(SPR_GRADIENT);
+		const Dimension face = ArePaintedFacesUsed() ? GetCompanyManagerFaceSize() : GetSpriteSize(SPR_GRADIENT);
 		const int face_width = static_cast<int>(face.width);
 		const int face_height = static_cast<int>(face.height);
 		if (r.Height() >= table + face_height) {

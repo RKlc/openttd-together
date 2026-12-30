@@ -171,7 +171,7 @@ public:
 				break;
 			}
 			case WID_EM_FACE:
-				size = maxdim(size, GetScaledSpriteSize(SPR_GRADIENT));
+				size = maxdim(size, GetCompanyManagerFaceSize());
 				break;
 		}
 	}

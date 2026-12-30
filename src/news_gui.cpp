@@ -29,6 +29,7 @@
 #include "string_func.h"
 #include "statusbar_gui.h"
 #include "company_manager_face.h"
+#include "painted_face_drawing.h"
 #include "company_func.h"
 #include "engine_base.h"
 #include "engine_gui.h"
@@ -207,7 +208,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_company_news_widgets
 						SetTextStyle(TextColour::Black, FontSize::Large),
 			EndContainer(),
 			NWidget(NWID_HORIZONTAL),
-				NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0), SetPadding(2),
+				NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_normal, 0), SetPadding(2, 2, 2, 5),
 					NWidget(WWT_EMPTY, Colours::Invalid, WID_N_MGR_FACE),
 							SetFill(0, 0),
 							SetMinimalSize(93, 119),
@@ -512,7 +513,7 @@ struct NewsWindow : Window {
 			}
 
 			case WID_N_MGR_FACE:
-				size = maxdim(size, GetScaledSpriteSize(SPR_GRADIENT));
+				size = maxdim(size, GetCompanyManagerFaceSize());
 				break;
 
 			case WID_N_MESSAGE:
@@ -596,9 +597,10 @@ struct NewsWindow : Window {
 				const CompanyNewsInformation *cni = static_cast<const CompanyNewsInformation*>(this->ni->data.get());
 				DrawCompanyManagerFace(cni->face, cni->colour, r);
 				if (this->IsLightPaper()) {
-					const Dimension size = GetSpriteSize(SPR_GRADIENT); // As large as the face is drawn.
+					/* As large as the face is drawn. */
+					const Dimension size = GetSpriteSize(SPR_GRADIENT);
 					const Point pt = GetAlignedPosition(r, size, {AlignmentH::Centre, AlignmentV::Middle});
-					this->DrawPrinted({pt.x, pt.y, pt.x + static_cast<int>(size.width) - 1, pt.y + static_cast<int>(size.height) - 1});
+					this->DrawPrinted(ArePaintedFacesUsed() ? GetFacePictureRect(r) : Rect{pt.x, pt.y, pt.x + static_cast<int>(size.width) - 1, pt.y + static_cast<int>(size.height) - 1});
 				} else {
 					GfxFillRect(r, PALETTE_NEWSPAPER, FillRectMode::Recolour);
 				}

@@ -42,6 +42,7 @@ add_files(
     order_widget.h
     orderlist_widget.h
     osk_widget.h
+    painted_face_widget.h
     picker_widget.h
     plans_widget.h
     rail_widget.h

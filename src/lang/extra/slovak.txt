@@ -368,6 +368,9 @@ STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Žlté oblúky
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nové sídla spoločností a prvé lode: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sídla spoločností a lode pôvodnej hry sú nakreslené nanovo vo vysokom rozlíšení. Po vypnutí vyzerajú ako v pôvodnej hre. Čo prináša NewGRF, sa vždy ukáže také, aké je
 
+STR_CONFIG_SETTING_PAINTED_FACES                                :Maľované tváre prezidentov: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Prezidenti spoločností majú maľované tváre a svoju si poskladáte z jednotlivých častí. Po vypnutí má každý tvár z pôvodnej hry a aj okno na jej výber je pôvodné
+
 
 
 STR_CONFIG_SETTING_VIEWPORT_PLANS_SELECTED_RED_HIGHLIGHT        :červeným zvýraznením
@@ -2667,3 +2670,63 @@ STR_CONFIG_SETTING_REMAIN_IF_NEXT_ORDER_SAME_STATION_HELPTEXT   :Ak je ďalší 
 
 STR_CONFIG_SETTING_NETWORK_CHANGE_NOT_ALLOWED                   :{WHITE}Nastavenie sa nedá zmeniť...
 STR_CONFIG_SETTING_NETWORK_CHANGE_NOT_ALLOWED_NEWGRF            :{WHITE}... nastavenie sleduje NewGRF
+
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Tvár prezidenta
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Ľudia
+STR_PAINTED_FACE_TAB_HEAD                                       :Hlava
+STR_PAINTED_FACE_TAB_EYES                                       :Oči
+STR_PAINTED_FACE_TAB_BROWS                                      :Obočie
+STR_PAINTED_FACE_TAB_NOSE                                       :Nos
+STR_PAINTED_FACE_TAB_MOUTH                                      :Ústa
+STR_PAINTED_FACE_TAB_HAIR                                       :Vlasy
+STR_PAINTED_FACE_TAB_BEARD                                      :Fúzy
+STR_PAINTED_FACE_TAB_GLASSES                                    :Okuliare
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Odev
+STR_PAINTED_FACE_TAB_HAT                                        :Klobúk
+STR_PAINTED_FACE_INVESTOR                                       :Investor
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Predsedníčka
+STR_PAINTED_FACE_PROFESSOR                                      :Profesor
+STR_PAINTED_FACE_DIRECTOR                                       :Riaditeľ
+STR_PAINTED_FACE_FOUNDER                                        :Zakladateľ
+STR_PAINTED_FACE_ENGINEER                                       :Inžinierka
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Barón železníc
+STR_PAINTED_FACE_AVIATOR                                        :Letkyňa
+STR_PAINTED_FACE_CAPTAIN                                        :Kapitán
+STR_PAINTED_FACE_GRANNY                                         :Babička
+STR_PAINTED_FACE_BOSS                                           :Šéf
+STR_PAINTED_FACE_BANKER                                         :Bankárka
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intelektuál
+STR_PAINTED_FACE_CONDUCTOR                                      :Sprievodkyňa
+STR_PAINTED_FACE_NONE                                           :Nič
+STR_PAINTED_FACE_BALD                                           :Holá hlava
+STR_PAINTED_FACE_T_SHIRT                                        :Tričko
+STR_PAINTED_FACE_COLOUR                                         :Farba
+STR_PAINTED_FACE_SIZE_EYES                                      :Veľkosť
+STR_PAINTED_FACE_SIZE_NOSE                                      :Veľkosť
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Dĺžka
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Šírka
+STR_PAINTED_FACE_SIZE_LIPS                                      :Pery
+STR_PAINTED_FACE_SIZE_JAW                                       :Čeľusť
+STR_PAINTED_FACE_SIZE_CHIN                                      :Brada
+STR_PAINTED_FACE_SIZE_EARS                                      :Uši
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Výška
+STR_PAINTED_FACE_SIZE_FROWN                                     :Zamračenie
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Ako sú
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Čierna
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Tmavohnedá
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Hnedá
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Ryšavá
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Sivá
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Biela
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Modrá
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Sivá
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Zelená
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Orieškovohnedá
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Hnedá
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Tmavohnedá
+STR_PAINTED_FACE_NEW_FACE                                       :Nová tvár
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Celkom nová tvár podľa náhody
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Náhoda zmení len túto časť
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Späť
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Znova

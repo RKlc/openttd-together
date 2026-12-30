@@ -21,6 +21,14 @@ struct LoadingPicture {
 	std::vector<Colour> pixels{}; ///< Its pixels, row by row.
 };
 
+/** A part of a picture. It may begin and end within a pixel. */
+struct PicturePart {
+	double left;   ///< Its left edge.
+	double top;    ///< Its upper edge.
+	double width;  ///< Its width in pixels of the picture.
+	double height; ///< Its height.
+};
+
 /** How a bar with a train looks and where it is. */
 struct TrainBar {
 	Rect bar;           ///< The bar. The train runs on its upper edge.
@@ -54,5 +62,6 @@ int GetTrainBarHeadroom(int train);
 Rect GetTrainBarArea(const TrainBar &b);
 void DrawTrainBar(const DrawPixelInfo &dpi, const TrainBar &b);
 LoadingPicture ScalePicture(const LoadingPicture &picture, int width, int height);
+LoadingPicture ScalePicture(const LoadingPicture &picture, int width, int height, const PicturePart &part);
 
 #endif /* LOADING_PICTURES_H */

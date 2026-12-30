@@ -183,6 +183,7 @@ uint32_t MaskCompanyManagerFaceBits(const CompanyManagerFace &cmf, FaceVars vars
 std::string FormatCompanyManagerFaceCode(const CompanyManagerFace &cmf);
 std::optional<CompanyManagerFace> ParseCompanyManagerFaceCode(std::string_view str);
 
+Dimension GetCompanyManagerFaceSize(bool large = false);
 void DrawCompanyManagerFace(const CompanyManagerFace &cmf, Colours colour, const Rect &r);
 
 #endif /* COMPANY_MANAGER_FACE_H */

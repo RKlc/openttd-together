@@ -455,6 +455,13 @@ add_files(
     orderlist_gui.cpp
     orderlist_gui.h
     osk_gui.cpp
+    painted_face.cpp
+    painted_face.h
+    painted_face_drawing.cpp
+    painted_face_drawing.h
+    painted_face_gui.cpp
+    painted_face_gui.h
+    painted_face_parts.h
     palette.cpp
     palette_func.h
     pbs.cpp

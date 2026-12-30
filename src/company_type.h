@@ -56,6 +56,7 @@ struct CompanyManagerFace {
 	uint style = 0; ///< Company manager face style.
 	uint32_t bits = 0; ///< Company manager face bits, meaning is dependent on style.
 	std::string style_label; ///< Face style label.
+	std::string painted{}; ///< The painted face, as #FormatPaintedFaceCode writes it, or empty if none has been chosen.
 };
 
 /** The reason why the company was removed. */

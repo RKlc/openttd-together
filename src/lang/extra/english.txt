@@ -530,6 +530,9 @@ STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Yellow arcs
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :New headquarters and early ships: {STRING2}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Headquarters of companies and the ships of the original game are drawn anew in high resolution. Turned off, they look as in the original game. What a NewGRF brings is always shown as it is
 
+STR_CONFIG_SETTING_PAINTED_FACES                                :Painted faces of the managers: {STRING2}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :The managers of the companies have painted faces, and you put your own together from its parts. Turned off, everybody has a face of the original game, and the window for it is the original one, too
+
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH                 :Drawing style of vehicle route overlay lines: {STRING2}
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_HELPTEXT        :How to draw the lines between the locations of each of the vehicle's orders, when showing a vehicle route overlay.
 STR_CONFIG_SETTING_VIEWPORT_MAP_DRAW_ROUTE_DASH_VALUE           :dashed lines of {COMMA} pixel{P "" s}
@@ -3504,4 +3507,66 @@ STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Temperat
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Sub-arctic
 STR_MAPGEN_WORLD_TROPICAL                                       :{BLACK}Sub-tropical
 STR_MAPGEN_WORLD_TOYLAND                                        :{BLACK}Toyland
+##end-after
+
+##after STR_FACE_EARRING
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Face of the Manager
+STR_PAINTED_FACE_TAB_PEOPLE                                     :People
+STR_PAINTED_FACE_TAB_HEAD                                       :Head
+STR_PAINTED_FACE_TAB_EYES                                       :Eyes
+STR_PAINTED_FACE_TAB_BROWS                                      :Brows
+STR_PAINTED_FACE_TAB_NOSE                                       :Nose
+STR_PAINTED_FACE_TAB_MOUTH                                      :Mouth
+STR_PAINTED_FACE_TAB_HAIR                                       :Hair
+STR_PAINTED_FACE_TAB_BEARD                                      :Beard
+STR_PAINTED_FACE_TAB_GLASSES                                    :Glasses
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Clothes
+STR_PAINTED_FACE_TAB_HAT                                        :Hat
+STR_PAINTED_FACE_INVESTOR                                       :Investor
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Chairwoman
+STR_PAINTED_FACE_PROFESSOR                                      :Professor
+STR_PAINTED_FACE_DIRECTOR                                       :Director
+STR_PAINTED_FACE_FOUNDER                                        :Founder
+STR_PAINTED_FACE_ENGINEER                                       :Engineer
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Railway baron
+STR_PAINTED_FACE_AVIATOR                                        :Aviator
+STR_PAINTED_FACE_CAPTAIN                                        :Captain
+STR_PAINTED_FACE_GRANNY                                         :Granny
+STR_PAINTED_FACE_BOSS                                           :Boss
+STR_PAINTED_FACE_BANKER                                         :Banker
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intellectual
+STR_PAINTED_FACE_CONDUCTOR                                      :Conductor
+STR_PAINTED_FACE_NONE                                           :None
+STR_PAINTED_FACE_BALD                                           :Bald
+STR_PAINTED_FACE_T_SHIRT                                        :T-shirt
+STR_PAINTED_FACE_COLOUR                                         :Colour
+STR_PAINTED_FACE_SIZE_EYES                                      :Size
+STR_PAINTED_FACE_SIZE_NOSE                                      :Size
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Length
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Width
+STR_PAINTED_FACE_SIZE_LIPS                                      :Lips
+STR_PAINTED_FACE_SIZE_JAW                                       :Jaw
+STR_PAINTED_FACE_SIZE_CHIN                                      :Chin
+STR_PAINTED_FACE_SIZE_EARS                                      :Ears
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Height
+STR_PAINTED_FACE_SIZE_FROWN                                     :Frown
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}As it is
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Black
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Dark brown
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Brown
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Red
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Grey
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}White
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Blue
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Grey
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Green
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Hazel
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Brown
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Dark brown
+STR_PAINTED_FACE_NEW_FACE                                       :New Face
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}A whole new face by chance
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Only this part by chance
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Undo
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Do it again
 ##end-after

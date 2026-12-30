@@ -525,6 +525,7 @@ static const NamedSaveLoad _company_desc[] = {
 	NSL("legacy_passenger_tariff", SLE_CONDARR_X(CompanyProperties, legacy_passenger_tariff, SLE_UINT16, std::tuple_size_v<LegacyPassengerTariff>, SL_MIN_VERSION, SL_MAX_VERSION, SlXvFeatureTest(XSLFTO_AND, XSLFI_PASSENGER_DESTINATIONS, 16))),
 	NSL("face",                             SLE_VAR(CompanyProperties, face.bits,             SLE_UINT32)),
 	NSLT("face_style",                     SLE_SSTR(CompanyProperties, face.style_label,      SLE_STR)),
+	NSLT("painted_face",                   SLE_SSTR(CompanyProperties, face.painted,          SLE_STR)),
 
 	/* money was changed to a 64 bit field in savegame version 1. */
 	NSL("money",                        SLE_CONDVAR(CompanyProperties, money,                 SLE_VAR_I64 | SLE_FILE_I32,  SL_MIN_VERSION, SLV_1)),

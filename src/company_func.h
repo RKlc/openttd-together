@@ -43,6 +43,7 @@ extern CompanyID _loaded_local_company;
 
 extern TypedIndexContainer<std::array<Colours, MAX_COMPANIES>, CompanyID> _company_colours;
 extern std::string _company_manager_face;
+extern std::string _company_painted_face;
 PaletteID GetCompanyPalette(CompanyID company);
 
 /**

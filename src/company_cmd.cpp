@@ -26,6 +26,7 @@
 #include "ai/ai_instance.hpp"
 #include "ai/ai_config.hpp"
 #include "company_manager_face.h"
+#include "painted_face.h"
 #include "window_func.h"
 #include "strings_func.h"
 #include "date_func.h"
@@ -70,6 +71,7 @@ CompanyID _current_company; ///< Company currently doing an action.
 CompanyID _loaded_local_company; ///< Local company in loaded savegame
 TypedIndexContainer<std::array<Colours, MAX_COMPANIES>, CompanyID> _company_colours; ///< NOSAVE: can be determined from company structs.
 std::string _company_manager_face; ///< for company manager face storage in openttd.cfg
+std::string _company_painted_face; ///< The painted face that the player has chosen last, as #FormatPaintedFaceCode writes it. The next company gets it.
 uint _cur_company_tick_index;             ///< used to generate a name for one company that doesn't have a name yet per tick
 
 CompanyMask _saved_PLYP_invalid_mask;
@@ -704,6 +706,11 @@ Company *DoStartupNewCompany(DoStartupNewCompanyFlag flags, CompanyID company)
 		}
 	}
 	if (randomise_face) RandomiseCompanyManagerFace(c->face, _random);
+	if (!is_ai && !_networking && ParsePaintedFaceCode(_company_painted_face).has_value()) {
+		SetPaintedFace(c->face, *ParsePaintedFaceCode(_company_painted_face));
+	} else {
+		ChooseFacePerson(*c);
+	}
 
 	SetDefaultCompanySettings(c->index);
 	ClearEnginesHiddenFlagOfCompany(c->index);
@@ -1048,6 +1055,9 @@ CommandCost CmdCompanyCtrl(DoCommandFlags flags, CompanyCtrlAction cca, CompanyI
 						NetworkSendCommand<Commands::SetCompanyManagerFace>({}, CmdPayload<Commands::SetCompanyManagerFace>::Make(cmf->style, cmf->bits), STR_NULL, CommandCallback::None, 0, c->index);
 					}
 				}
+				if (ParsePaintedFaceCode(_company_painted_face).has_value()) {
+					NetworkSendCommand<Commands::SetCompanyPaintedFace>({}, CmdPayload<Commands::SetCompanyPaintedFace>::Make(_company_painted_face), STR_NULL, CommandCallback::None, 0, c->index);
+				}
 
 				/* Now that we have a new company, broadcast our company settings to
 				 * all clients so everything is in sync */
@@ -1364,10 +1374,29 @@ CommandCost CmdSetCompanyManagerFace(DoCommandFlags flags, uint style, uint32_t 
 	if (!IsValidCompanyManagerFace(tmp_face)) return CMD_ERROR;
 
 	if (flags.Test(DoCommandFlag::Execute)) {
-		CompanyManagerFace &cmf = Company::Get(_current_company)->face;
-		SetCompanyManagerFaceStyle(cmf, style);
-		cmf.bits = tmp_face.bits;
+		Company *c = Company::Get(_current_company);
+		SetCompanyManagerFaceStyle(c->face, style);
+		c->face.bits = tmp_face.bits;
+		ChooseFacePerson(*c); // For those who see the painted faces it is somebody else now, too.
 
+		MarkWholeScreenDirty();
+	}
+	return CommandCost();
+}
+
+/**
+ * Change the painted face of the manager.
+ * @param flags operation to perform
+ * @param code The face, as #FormatPaintedFaceCode writes it.
+ * @return the cost of this operation or an error
+ */
+CommandCost CmdSetCompanyPaintedFace(DoCommandFlags flags, const std::string &code)
+{
+	const std::optional<PaintedFace> face = ParsePaintedFaceCode(code);
+	if (!face.has_value()) return CMD_ERROR;
+
+	if (flags.Test(DoCommandFlag::Execute)) {
+		SetPaintedFace(Company::Get(_current_company)->face, *face);
 		MarkWholeScreenDirty();
 	}
 	return CommandCost();

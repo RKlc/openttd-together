@@ -584,6 +584,7 @@ enum class Commands : uint16_t {
 	IndustrySetProduction,                  ///< change industry production
 
 	SetCompanyManagerFace,                  ///< set the manager's face of the company
+	SetCompanyPaintedFace,                  ///< set the painted face of the manager
 	SetCompanyColour,                       ///< set the colour of the company
 
 	IncreaseLoan,                           ///< increase the loan from the bank

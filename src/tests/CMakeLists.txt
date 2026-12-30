@@ -25,6 +25,7 @@ add_test_files(
     mock_fontcache.h
     mock_spritecache.cpp
     mock_spritecache.h
+    painted_face.cpp
     purchase_window.cpp
     route_line.cpp
     serialisation.cpp

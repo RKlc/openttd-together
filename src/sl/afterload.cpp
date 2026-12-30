@@ -53,6 +53,7 @@
 #include "../sl/vehicle_sl.h"
 #include "../object_map.h"
 #include "../object_base.h"
+#include "../painted_face.h"
 #include "../tree_map.h"
 #include "../company_func.h"
 #include "../road_cmd.h"
@@ -2447,6 +2448,11 @@ bool AfterLoadGame()
 				RandomiseCompanyManagerFace(c->face, _random);
 			}
 		}
+	}
+
+	/* Every manager gets a painted face, too. Until now nobody had one. */
+	for (Company *c : Company::Iterate()) {
+		if (!ParsePaintedFaceCode(c->face.painted).has_value()) ChooseFacePerson(*c);
 	}
 
 	if (IsSavegameVersionBefore(SLV_52)) {
