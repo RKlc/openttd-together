@@ -213,7 +213,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klikk på en ha
 STR_LOCAL_AUTHORITY_WATCHING                                    :Du ser bare på. Bare et selskap kan handle her.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Gjennomsiktig
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Viser kartet i denne tilstanden. Tasten X bytter mellom de to, og hver av dem husker sine egne valg
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Viser kartet i denne tilstanden. Hver av de to husker sine egne valg
 STR_TRANSPARENCY_LOOK_SOLID                                     :ugjennomsiktige
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :gjennomsiktige
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :usynlige
@@ -262,3 +262,98 @@ STR_ZONING_3x3_GRID                                             :3x3-rutenett av
 STR_ZONING_ONE_WAY_ROAD                                         :Enveiskjørte veier
 STR_ZONING_OFF                                                  :Soner er slått av
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Viser kartet med disse sonene. Tasten N går til neste knapp, og hver av dem husker hva du velger i de to feltene
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nye hovedkontorer og tidlige skip: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Selskapenes hovedkontorer og skipene i det opprinnelige spillet er tegnet på nytt i høy oppløsning. Slått av ser de ut som i det opprinnelige spillet. Det en NewGRF har med seg, vises alltid som det er
+STR_CONFIG_SETTING_PAINTED_FACES                                :Malte ansikter for lederne: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Selskapenes ledere har malte ansikter, og ditt eget setter du sammen av delene. Slått av har alle et ansikt fra det opprinnelige spillet, og vinduet for det er også det opprinnelige
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Kjøretøyene du allerede har
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Nye kjøretøy får fra nå av en automatisk rutetabell. Skal alle de andre kjøretøyene dine også få en?{}{}Rutetabeller du har laget selv, blir som de er.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Nye kjøretøy får ikke lenger en automatisk rutetabell. Skal den også slås av for alle de andre kjøretøyene dine?{}{}De glemmer tidene de har lært, så de ikke venter på dem lenger. Rutetabeller du har laget selv, blir som de er.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Nye kjøretøy holder fra nå av avstand til hverandre. Skal alle de andre kjøretøyene dine også gjøre det?{}{}Automatiske rutetabeller lærer tidene sine på nytt. Rutetabeller du har laget selv, blir som de er.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Nye kjøretøy holder ikke lenger avstand til hverandre. Skal alle de andre kjøretøyene dine også slutte med det?{}{}Automatiske rutetabeller lærer tidene sine på nytt. Rutetabeller du har laget selv, blir som de er.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} av kjøretøyene dine venter fortsatt på tider i ordrene sine, selv om rutetabellen ikke er automatisk. Skal disse tidene også glemmes?{}{}En automatisk rutetabell som er slått av for hånd, etterlater slike tider. Har du laget dem selv, svar nei.
+STR_NEWSPAPER_NAME                                              :{BLACK}{TOWN} Tidende
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Transporttidende
+STR_WEEKDAY_MONDAY                                              :Mandag
+STR_WEEKDAY_TUESDAY                                             :Tirsdag
+STR_WEEKDAY_WEDNESDAY                                           :Onsdag
+STR_WEEKDAY_THURSDAY                                            :Torsdag
+STR_WEEKDAY_FRIDAY                                              :Fredag
+STR_WEEKDAY_SATURDAY                                            :Lørdag
+STR_WEEKDAY_SUNDAY                                              :Søndag
+STR_LAST_PAGE_PLACE                                             :Her begynte det hele: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Selskapet i tall
+STR_LAST_PAGE_PERFORMANCE                                       :Ytelse
+STR_LAST_PAGE_COMPANY_VALUE                                     :Selskapsverdi
+STR_LAST_PAGE_INCOME                                            :Inntekt {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Tast:
+STR_KEY_SPACE                                                   :Mellomrom
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Klikk på noe på kartet for å få verktøyet som bygger det
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Dette kan ikke kobles til veien...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Dette kan ikke kobles til sporet...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Dette er ikke koblet til veien ennå. Det skjer så snart veien er fri...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Dette er ikke koblet til sporet ennå. Det skjer så snart sporet er fritt...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Viser overflaten. Et klikk med den midterste museknappen på kartet gjør det samme
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klikk på bakken eller en portal for å åpne undergrunnen i den høyden. Ctrl og den midterste museknappen på kartet gjør det samme
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Overflate
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Høyde: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilene endrer du høyden med 50 m, eller klikk på høyden for å skrive den inn. Ctrl og musehjulet over kartet gjør det samme. Lukk undergrunnslinjen for å gå tilbake til overflaten
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Lederens ansikt
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Personer
+STR_PAINTED_FACE_TAB_HEAD                                       :Hode
+STR_PAINTED_FACE_TAB_EYES                                       :Øyne
+STR_PAINTED_FACE_TAB_BROWS                                      :Bryn
+STR_PAINTED_FACE_TAB_NOSE                                       :Nese
+STR_PAINTED_FACE_TAB_MOUTH                                      :Munn
+STR_PAINTED_FACE_TAB_HAIR                                       :Hår
+STR_PAINTED_FACE_TAB_BEARD                                      :Skjegg
+STR_PAINTED_FACE_TAB_GLASSES                                    :Briller
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Klær
+STR_PAINTED_FACE_TAB_HAT                                        :Hatt
+STR_PAINTED_FACE_INVESTOR                                       :Investor
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Styreleder
+STR_PAINTED_FACE_PROFESSOR                                      :Professor
+STR_PAINTED_FACE_DIRECTOR                                       :Direktør
+STR_PAINTED_FACE_FOUNDER                                        :Grunnlegger
+STR_PAINTED_FACE_ENGINEER                                       :Ingeniør
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Jernbanebaron
+STR_PAINTED_FACE_AVIATOR                                        :Flyger
+STR_PAINTED_FACE_CAPTAIN                                        :Kaptein
+STR_PAINTED_FACE_GRANNY                                         :Bestemor
+STR_PAINTED_FACE_BOSS                                           :Sjef
+STR_PAINTED_FACE_BANKER                                         :Bankier
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intellektuell
+STR_PAINTED_FACE_CONDUCTOR                                      :Konduktør
+STR_PAINTED_FACE_NONE                                           :Ingen
+STR_PAINTED_FACE_BALD                                           :Skallet
+STR_PAINTED_FACE_T_SHIRT                                        :T-skjorte
+STR_PAINTED_FACE_COLOUR                                         :Farge
+STR_PAINTED_FACE_SIZE_EYES                                      :Størrelse
+STR_PAINTED_FACE_SIZE_NOSE                                      :Størrelse
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Lengde
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Bredde
+STR_PAINTED_FACE_SIZE_LIPS                                      :Lepper
+STR_PAINTED_FACE_SIZE_JAW                                       :Kjeve
+STR_PAINTED_FACE_SIZE_CHIN                                      :Hake
+STR_PAINTED_FACE_SIZE_EARS                                      :Ører
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Høyde
+STR_PAINTED_FACE_SIZE_FROWN                                     :Rynket panne
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Som det er
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Svart
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Mørkebrun
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Brun
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Rød
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Grå
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Hvit
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Blå
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Grå
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Grønn
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Hasselbrun
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Brun
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Mørkebrun
+STR_PAINTED_FACE_NEW_FACE                                       :Nytt ansikt
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Et helt nytt ansikt på måfå
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Bare denne delen på måfå
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Angre
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Gjør om

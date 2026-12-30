@@ -219,7 +219,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Fare clic su un
 STR_LOCAL_AUTHORITY_WATCHING                                    :Si sta solo osservando. Solo una compagnia può agire qui.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normale
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :In trasparenza
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Mostra la mappa in questo stato. Il tasto X passa dall'uno all'altro e ciascuno ricorda le proprie scelte
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Mostra la mappa in questo stato. Ciascuno dei due ricorda le proprie scelte
 STR_TRANSPARENCY_LOOK_SOLID                                     :opacità
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :trasparenza
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :invisibilità
@@ -268,3 +268,98 @@ STR_ZONING_3x3_GRID                                             :Griglia stradal
 STR_ZONING_ONE_WAY_ROAD                                         :Strade a senso unico
 STR_ZONING_OFF                                                  :Le zone sono disattivate
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra la mappa con queste zone. Il tasto N passa al pulsante successivo e ciascuno ricorda ciò che scegli nelle due caselle
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nuove sedi e prime navi: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Le sedi delle compagnie e le navi del gioco originale sono ridisegnate ad alta risoluzione. Disattivato, appaiono come nel gioco originale. Ciò che porta un NewGRF è sempre mostrato così com'è
+STR_CONFIG_SETTING_PAINTED_FACES                                :Volti dipinti dei presidenti: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :I presidenti delle compagnie hanno volti dipinti, e il proprio si compone dalle sue parti. Disattivato, tutti hanno un volto del gioco originale, e anche la finestra per sceglierlo è quella originale
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}I veicoli che possiedi già
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Da ora i nuovi veicoli ricevono un orario automatico. Devono riceverlo anche tutti gli altri tuoi veicoli?{}{}Gli orari che hai fatto tu restano come sono.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}I nuovi veicoli non ricevono più un orario automatico. Disattivarlo anche per tutti gli altri tuoi veicoli?{}{}Dimenticano i tempi che hanno imparato e quindi non li aspettano più. Gli orari che hai fatto tu restano come sono.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Da ora i nuovi veicoli mantengono la distanza tra loro. Devono farlo anche tutti gli altri tuoi veicoli?{}{}Gli orari automatici imparano di nuovo i loro tempi. Gli orari che hai fatto tu restano come sono.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}I nuovi veicoli non mantengono più la distanza tra loro. Devono smettere anche tutti gli altri tuoi veicoli?{}{}Gli orari automatici imparano di nuovo i loro tempi. Gli orari che hai fatto tu restano come sono.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} dei tuoi veicoli {P aspetta aspettano} ancora dei tempi nei {P suoi loro} ordini, benché l'orario non sia automatico. Dimenticare anche questi tempi?{}{}Li lascia un orario automatico disattivato a mano. Se li hai inseriti tu, rispondi no.
+STR_NEWSPAPER_NAME                                              :{BLACK}Il Corriere di {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Il Corriere dei Trasporti
+STR_WEEKDAY_MONDAY                                              :Lunedì
+STR_WEEKDAY_TUESDAY                                             :Martedì
+STR_WEEKDAY_WEDNESDAY                                           :Mercoledì
+STR_WEEKDAY_THURSDAY                                            :Giovedì
+STR_WEEKDAY_FRIDAY                                              :Venerdì
+STR_WEEKDAY_SATURDAY                                            :Sabato
+STR_WEEKDAY_SUNDAY                                              :Domenica
+STR_LAST_PAGE_PLACE                                             :Dove tutto è cominciato: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :La compagnia in cifre
+STR_LAST_PAGE_PERFORMANCE                                       :Rendimento
+STR_LAST_PAGE_COMPANY_VALUE                                     :Valore della compagnia
+STR_LAST_PAGE_INCOME                                            :Entrate {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Tasto:
+STR_KEY_SPACE                                                   :Spazio
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Contagocce. Fai clic su qualcosa nella mappa per prendere in mano lo strumento che lo costruisce
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Impossibile collegare questo alla strada...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Impossibile collegare questo al binario...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Questo non è ancora collegato alla strada. Lo sarà appena la strada sarà libera...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Questo non è ancora collegato al binario. Lo sarà appena il binario sarà libero...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra la superficie. Un clic centrale sulla mappa fa lo stesso
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Fai clic sul terreno o su un portale per aprire la vista sotterranea a quella quota. Ctrl+clic centrale sulla mappa fa lo stesso
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superficie
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Quota: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Usa le frecce per cambiare la quota di 50 m, o fai clic sulla quota per inserirla. Ctrl+rotellina sulla mappa fa lo stesso. Chiudi la barra sotterranea per tornare in superficie
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Volto del presidente
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Persone
+STR_PAINTED_FACE_TAB_HEAD                                       :Testa
+STR_PAINTED_FACE_TAB_EYES                                       :Occhi
+STR_PAINTED_FACE_TAB_BROWS                                      :Sopracciglia
+STR_PAINTED_FACE_TAB_NOSE                                       :Naso
+STR_PAINTED_FACE_TAB_MOUTH                                      :Bocca
+STR_PAINTED_FACE_TAB_HAIR                                       :Capelli
+STR_PAINTED_FACE_TAB_BEARD                                      :Barba
+STR_PAINTED_FACE_TAB_GLASSES                                    :Occhiali
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Vestiti
+STR_PAINTED_FACE_TAB_HAT                                        :Cappello
+STR_PAINTED_FACE_INVESTOR                                       :Investitore
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Presidentessa
+STR_PAINTED_FACE_PROFESSOR                                      :Professore
+STR_PAINTED_FACE_DIRECTOR                                       :Direttore
+STR_PAINTED_FACE_FOUNDER                                        :Fondatore
+STR_PAINTED_FACE_ENGINEER                                       :Ingegnera
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Barone dei treni
+STR_PAINTED_FACE_AVIATOR                                        :Aviatrice
+STR_PAINTED_FACE_CAPTAIN                                        :Capitano
+STR_PAINTED_FACE_GRANNY                                         :Nonnina
+STR_PAINTED_FACE_BOSS                                           :Capo
+STR_PAINTED_FACE_BANKER                                         :Banchiera
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intellettuale
+STR_PAINTED_FACE_CONDUCTOR                                      :Capotreno
+STR_PAINTED_FACE_NONE                                           :Niente
+STR_PAINTED_FACE_BALD                                           :Calvo
+STR_PAINTED_FACE_T_SHIRT                                        :Maglietta
+STR_PAINTED_FACE_COLOUR                                         :Colore
+STR_PAINTED_FACE_SIZE_EYES                                      :Dimensione
+STR_PAINTED_FACE_SIZE_NOSE                                      :Dimensione
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Lunghezza
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Larghezza
+STR_PAINTED_FACE_SIZE_LIPS                                      :Labbra
+STR_PAINTED_FACE_SIZE_JAW                                       :Mascella
+STR_PAINTED_FACE_SIZE_CHIN                                      :Mento
+STR_PAINTED_FACE_SIZE_EARS                                      :Orecchie
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Altezza
+STR_PAINTED_FACE_SIZE_FROWN                                     :Cipiglio
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Come sono
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Nero
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Marrone scuro
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Marrone
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Rosso
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Biondo
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Grigio
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Bianco
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Azzurro
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Grigio
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Verde
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Nocciola
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Marrone
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Marrone scuro
+STR_PAINTED_FACE_NEW_FACE                                       :Nuovo volto
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Un volto tutto nuovo a caso
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Solo questa parte a caso
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Annulla
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Ripeti

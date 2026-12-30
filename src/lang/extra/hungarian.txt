@@ -217,7 +217,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kattints egy in
 STR_LOCAL_AUTHORITY_WATCHING                                    :Te csak nézelődsz. Itt csak egy vállalat cselekedhet.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normál
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Átlátszó
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Ebben az állapotban mutatja a térképet. Az X billentyű vált a kettő között, és mindegyik megjegyzi a saját beállításait
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Ebben az állapotban mutatja a térképet. Mindkettő megjegyzi a saját beállításait
 STR_TRANSPARENCY_LOOK_SOLID                                     :nem átlátszó
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :átlátszó
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :láthatatlan
@@ -266,3 +266,99 @@ STR_ZONING_3x3_GRID                                             :3x3-as városi 
 STR_ZONING_ONE_WAY_ROAD                                         :Egyirányú utak
 STR_ZONING_OFF                                                  :A zónák ki vannak kapcsolva
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Ezekkel a zónákkal mutatja a térképet. Az N billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Új székházak és korai hajók: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :A vállalatok székházai és az eredeti játék hajói újra vannak rajzolva, nagy felbontásban. Kikapcsolva úgy néznek ki, mint az eredeti játékban. Amit egy NewGRF hoz, az mindig úgy látszik, ahogy van
+STR_CONFIG_SETTING_PAINTED_FACES                                :Az elnökök festett arca: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :A vállalatok elnökeinek festett arcuk van, a sajátodat a részeiből rakod össze. Kikapcsolva mindenkinek az eredeti játék egyik arca van, és az ablak is az eredeti
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}A már meglévő járműveid
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Az új járművek mostantól automatikus menetrendet kapnak. Az összes többi járműved is kapjon?{}{}Az általad készített menetrendek változatlanok maradnak.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Az új járművek már nem kapnak automatikus menetrendet. Az összes többi járművednél is legyen kikapcsolva?{}{}Elfelejtik a megtanult időket, így többé nem várnak rájuk. Az általad készített menetrendek változatlanok maradnak.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Az új járművek mostantól távolságot tartanak egymástól. Az összes többi járműved is így tegyen?{}{}Az automatikus menetrendek újra megtanulják az időket. Az általad készített menetrendek változatlanok maradnak.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Az új járművek már nem tartanak távolságot egymástól. Az összes többi járműved is hagyja abba?{}{}Az automatikus menetrendek újra megtanulják az időket. Az általad készített menetrendek változatlanok maradnak.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} járműved még mindig az utasításaiban lévő időkre vár, noha a menetrendje nem automatikus. Ezeket az időket is elfelejtse?{}{}Ilyen időket a kézzel kikapcsolt automatikus menetrend hagy maga után. Ha te magad adtad meg őket, válaszolj nemmel.
+STR_NEWSPAPER_NAME                                              :{BLACK}{TOWN} Hírlap
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Közlekedési Hírlap
+STR_WEEKDAY_MONDAY                                              :Hétfő
+STR_WEEKDAY_TUESDAY                                             :Kedd
+STR_WEEKDAY_WEDNESDAY                                           :Szerda
+STR_WEEKDAY_THURSDAY                                            :Csütörtök
+STR_WEEKDAY_FRIDAY                                              :Péntek
+STR_WEEKDAY_SATURDAY                                            :Szombat
+STR_WEEKDAY_SUNDAY                                              :Vasárnap
+STR_LAST_PAGE_PLACE                                             :Itt kezdődött minden: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :A vállalat számokban
+STR_LAST_PAGE_PERFORMANCE                                       :Teljesítmény
+STR_LAST_PAGE_COMPANY_VALUE                                     :Vállalatérték
+STR_LAST_PAGE_INCOME                                            :Bevétel {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Billentyű:
+STR_KEY_SPACE                                                   :Szóköz
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetta. Kattints valamire a térképen, és kézbe kapod azt az eszközt, amellyel az épül
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Ezt nem lehet az úthoz kötni...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Ezt nem lehet a vágányhoz kötni...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Ez még nincs az úthoz kötve. Megtörténik, amint az út szabad lesz...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Ez még nincs a vágányhoz kötve. Megtörténik, amint a vágány szabad lesz...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}A felszínt mutatja. A középső egérgomb a térképen ugyanezt teszi
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kattints a talajra vagy egy alagútszájra, hogy azon a magasságon nyíljon meg a föld alatti nézet. A Ctrl és a középső egérgomb a térképen ugyanezt teszi
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Felszín
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Magasság: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}A nyilakkal 50 m-enként változik a magasság, vagy kattints rá és írd be. A Ctrl és az egérgörgő a térkép fölött ugyanezt teszi. A felszínre a föld alatti eszköztár bezárásával térsz vissza
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Az elnök arca
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Személyek
+STR_PAINTED_FACE_TAB_HEAD                                       :Fej
+STR_PAINTED_FACE_TAB_EYES                                       :Szem
+STR_PAINTED_FACE_TAB_BROWS                                      :Szemöldök
+STR_PAINTED_FACE_TAB_NOSE                                       :Orr
+STR_PAINTED_FACE_TAB_MOUTH                                      :Száj
+STR_PAINTED_FACE_TAB_HAIR                                       :Haj
+STR_PAINTED_FACE_TAB_BEARD                                      :Szakáll
+STR_PAINTED_FACE_TAB_GLASSES                                    :Szemüveg
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Ruha
+STR_PAINTED_FACE_TAB_HAT                                        :Kalap
+STR_PAINTED_FACE_INVESTOR                                       :Befektető
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Elnökasszony
+STR_PAINTED_FACE_PROFESSOR                                      :Professzor
+STR_PAINTED_FACE_DIRECTOR                                       :Igazgató
+STR_PAINTED_FACE_FOUNDER                                        :Alapító
+STR_PAINTED_FACE_ENGINEER                                       :Mérnöknő
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Vasútbáró
+STR_PAINTED_FACE_AVIATOR                                        :Pilótanő
+STR_PAINTED_FACE_CAPTAIN                                        :Kapitány
+STR_PAINTED_FACE_GRANNY                                         :Nagyi
+STR_PAINTED_FACE_BOSS                                           :Főnök
+STR_PAINTED_FACE_BANKER                                         :Bankárnő
+STR_PAINTED_FACE_INTELLECTUAL                                   :Értelmiségi
+STR_PAINTED_FACE_CONDUCTOR                                      :Kalauznő
+STR_PAINTED_FACE_NONE                                           :Nincs
+STR_PAINTED_FACE_BALD                                           :Kopasz
+STR_PAINTED_FACE_T_SHIRT                                        :Póló
+STR_PAINTED_FACE_COLOUR                                         :Szín
+STR_PAINTED_FACE_SIZE_EYES                                      :Méret
+STR_PAINTED_FACE_SIZE_NOSE                                      :Méret
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Hossz
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Szélesség
+STR_PAINTED_FACE_SIZE_LIPS                                      :Ajkak
+STR_PAINTED_FACE_SIZE_JAW                                       :Állkapocs
+STR_PAINTED_FACE_SIZE_CHIN                                      :Áll
+STR_PAINTED_FACE_SIZE_EARS                                      :Fülek
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Magasság
+STR_PAINTED_FACE_SIZE_FROWN                                     :Homlokráncolás
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Ahogy van
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Fekete
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Sötétbarna
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Barna
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Vörös
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Szőke
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Szürke
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Fehér
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Kék
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Szürke
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Zöld
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Mogyoróbarna
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Barna
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Sötétbarna
+STR_PAINTED_FACE_NEW_FACE                                       :Új arc
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Egészen új arc véletlenszerűen
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Csak ez a rész véletlenszerűen
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Vissza
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Újra
+STR_LAST_PAGE_DATE                                              :{3:NUM}. {2:STRING} {1:STRING}, {0:STRING}

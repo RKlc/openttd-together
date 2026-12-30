@@ -219,7 +219,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Feu clic en una
 STR_LOCAL_AUTHORITY_WATCHING                                    :Només esteu mirant. Aquí només pot actuar una companyia.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Transparent
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Mostra el mapa en aquest estat. La tecla X canvia de l'un a l'altre, i cadascun recorda les seves pròpies opcions
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Mostra el mapa en aquest estat. Cadascun dels dos recorda les seves pròpies opcions
 STR_TRANSPARENCY_LOOK_SOLID                                     :opacitat
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :transparència
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :invisibilitat
@@ -268,3 +268,99 @@ STR_ZONING_3x3_GRID                                             :Graella de carr
 STR_ZONING_ONE_WAY_ROAD                                         :Carreteres d'un sentit
 STR_ZONING_OFF                                                  :Les zones estan desactivades
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra el mapa amb aquestes zones. La tecla N passa al botó següent, i cadascun recorda què trieu a les dues llistes
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Seus noves i primers vaixells: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les seus de les companyies i els vaixells del joc original estan dibuixats de nou en alta resolució. Desactivat, es veuen com en el joc original. El que porta un NewGRF es mostra sempre tal com és
+STR_CONFIG_SETTING_PAINTED_FACES                                :Cares pintades dels presidents: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Els presidents de les companyies tenen cares pintades, i la vostra la componeu a partir de les seves parts. Desactivat, tothom té una cara del joc original, i la finestra per triar-la també és l'original
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Els vehicles que ja teniu
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Els vehicles nous reben des d'ara un horari automàtic. N'han de rebre un també tots els altres vehicles vostres?{}{}Els horaris que heu fet vosaltres queden com estan.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Els vehicles nous ja no reben un horari automàtic. Voleu desactivar-lo també en tots els altres vehicles vostres?{}{}Obliden els temps que han après i ja no els esperen. Els horaris que heu fet vosaltres queden com estan.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Els vehicles nous mantenen des d'ara la distància entre ells. Ho han de fer també tots els altres vehicles vostres?{}{}Els horaris automàtics aprenen els seus temps de nou. Els horaris que heu fet vosaltres queden com estan.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Els vehicles nous ja no mantenen la distància entre ells. Han de deixar de fer-ho també tots els altres vehicles vostres?{}{}Els horaris automàtics aprenen els seus temps de nou. Els horaris que heu fet vosaltres queden com estan.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} dels vostres vehicles encara {P espera esperen} temps de les seves ordres, tot i que l'horari no és automàtic. Voleu oblidar també aquests temps?{}{}Els deixa un horari automàtic que s'ha desactivat a mà. Si els heu posat vosaltres, responeu que no.
+STR_NEWSPAPER_NAME                                              :{BLACK}El Correu de {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}El Correu del Transport
+STR_WEEKDAY_MONDAY                                              :Dilluns
+STR_WEEKDAY_TUESDAY                                             :Dimarts
+STR_WEEKDAY_WEDNESDAY                                           :Dimecres
+STR_WEEKDAY_THURSDAY                                            :Dijous
+STR_WEEKDAY_FRIDAY                                              :Divendres
+STR_WEEKDAY_SATURDAY                                            :Dissabte
+STR_WEEKDAY_SUNDAY                                              :Diumenge
+STR_LAST_PAGE_PLACE                                             :On tot va començar: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :La companyia en xifres
+STR_LAST_PAGE_PERFORMANCE                                       :Rendiment
+STR_LAST_PAGE_COMPANY_VALUE                                     :Valor de la companyia
+STR_LAST_PAGE_INCOME                                            :Ingressos {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Tecla:
+STR_KEY_SPACE                                                   :Espai
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Comptagotes. Feu clic en alguna cosa del mapa per agafar l'eina que la construeix
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}No es pot unir això a la carretera...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}No es pot unir això a la via...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Això encara no està unit a la carretera. Ho estarà tan bon punt la carretera quedi lliure...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Això encara no està unit a la via. Ho estarà tan bon punt la via quedi lliure...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra la superfície. Un clic central al mapa fa el mateix
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Feu clic a terra o en un portal per obrir la vista subterrània a aquella altura. Ctrl+clic central al mapa fa el mateix
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superfície
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Altura: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Feu servir les fletxes per canviar l'altura en 50 m, o feu-hi clic per escriure-la. Ctrl+roda del ratolí sobre el mapa fa el mateix. Tanqueu la barra subterrània per tornar a la superfície
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Cara del president
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Persones
+STR_PAINTED_FACE_TAB_HEAD                                       :Cap
+STR_PAINTED_FACE_TAB_EYES                                       :Ulls
+STR_PAINTED_FACE_TAB_BROWS                                      :Celles
+STR_PAINTED_FACE_TAB_NOSE                                       :Nas
+STR_PAINTED_FACE_TAB_MOUTH                                      :Boca
+STR_PAINTED_FACE_TAB_HAIR                                       :Cabell
+STR_PAINTED_FACE_TAB_BEARD                                      :Barba
+STR_PAINTED_FACE_TAB_GLASSES                                    :Ulleres
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Roba
+STR_PAINTED_FACE_TAB_HAT                                        :Barret
+STR_PAINTED_FACE_INVESTOR                                       :Inversor
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Presidenta
+STR_PAINTED_FACE_PROFESSOR                                      :Professor
+STR_PAINTED_FACE_DIRECTOR                                       :Director
+STR_PAINTED_FACE_FOUNDER                                        :Fundador
+STR_PAINTED_FACE_ENGINEER                                       :Enginyera
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Baró del tren
+STR_PAINTED_FACE_AVIATOR                                        :Aviadora
+STR_PAINTED_FACE_CAPTAIN                                        :Capità
+STR_PAINTED_FACE_GRANNY                                         :Àvia
+STR_PAINTED_FACE_BOSS                                           :Cap
+STR_PAINTED_FACE_BANKER                                         :Banquera
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intel·lectual
+STR_PAINTED_FACE_CONDUCTOR                                      :Revisora
+STR_PAINTED_FACE_NONE                                           :Res
+STR_PAINTED_FACE_BALD                                           :Calb
+STR_PAINTED_FACE_T_SHIRT                                        :Samarreta
+STR_PAINTED_FACE_COLOUR                                         :Color
+STR_PAINTED_FACE_SIZE_EYES                                      :Mida
+STR_PAINTED_FACE_SIZE_NOSE                                      :Mida
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Llargada
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Amplada
+STR_PAINTED_FACE_SIZE_LIPS                                      :Llavis
+STR_PAINTED_FACE_SIZE_JAW                                       :Mandíbula
+STR_PAINTED_FACE_SIZE_CHIN                                      :Barbeta
+STR_PAINTED_FACE_SIZE_EARS                                      :Orelles
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Altura
+STR_PAINTED_FACE_SIZE_FROWN                                     :Arrufament
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Com és
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Negre
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Castany fosc
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Castany
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Pèl-roig
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Ros
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Gris
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Blanc
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Blau
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Gris
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Verd
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Avellana
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Castany
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Castany fosc
+STR_PAINTED_FACE_NEW_FACE                                       :Cara nova
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Una cara totalment nova a l'atzar
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Només aquesta part a l'atzar
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Desfés
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Refés
+STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING} {NUM}

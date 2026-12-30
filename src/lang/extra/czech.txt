@@ -2128,7 +2128,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klikněte na č
 STR_LOCAL_AUTHORITY_WATCHING                                    :Jen se díváte. Jednat tu může pouze společnost.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normálně
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Průhledně
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stavu. Klávesa X přepíná mezi oběma stavy a každý si pamatuje vlastní volby
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stavu. Každý z obou stavů si pamatuje vlastní volby
 STR_TRANSPARENCY_LOOK_SOLID                                     :neprůhledně
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :průhledně
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :neviditelně
@@ -2142,3 +2142,99 @@ STR_TRANSPARENCY_STRUCTURES                                     :Majáky, vysíl
 STR_TRANSPARENCY_CATENARY                                       :Trakční vedení
 STR_TRANSPARENCY_LOADING                                        :Nakládka nad mapou
 STR_TRANSPARENCY_TUNNELS                                        :Vozidla v tunelech
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nová sídla společností a první lodě: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sídla společností a lodě původní hry jsou nakresleny znovu ve vysokém rozlišení. Po vypnutí vypadají jako v původní hře. Co přináší NewGRF, se vždy ukáže takové, jaké je
+STR_CONFIG_SETTING_PAINTED_FACES                                :Malované tváře prezidentů: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Prezidenti společností mají malované tváře a tu svou si složíte z jednotlivých částí. Po vypnutí má každý tvář z původní hry a původní je i okno pro její výběr
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vozidla, která už máte
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Nová vozidla od teď dostanou automatický jízdní řád. Mají ho dostat i všechna vaše ostatní vozidla?{}{}Jízdní řády, které jste sestavili sami, zůstanou beze změny.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Nová vozidla už nedostanou automatický jízdní řád. Má se vypnout i všem vašim ostatním vozidlům?{}{}Zapomenou časy, které se naučila, takže na ně už nebudou čekat. Jízdní řády, které jste sestavili sami, zůstanou beze změny.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Nová vozidla si od teď budou držet rozestupy. Mají si je držet i všechna vaše ostatní vozidla?{}{}Automatické jízdní řády se své časy naučí znovu. Jízdní řády, které jste sestavili sami, zůstanou beze změny.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Nová vozidla si už nebudou držet rozestupy. Mají si je přestat držet i všechna vaše ostatní vozidla?{}{}Automatické jízdní řády se své časy naučí znovu. Jízdní řády, které jste sestavili sami, zůstanou beze změny.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Počet vašich vozidel, která stále čekají na časy ve svých příkazech, i když jejich jízdní řád není automatický: {COMMA}. Mají se zapomenout i tyto časy?{}{}Zůstávají po automatickém jízdním řádu, který někdo ručně vypnul. Pokud jste je zadali sami, odpovězte ne.
+STR_NEWSPAPER_NAME                                              :{BLACK}Deník města {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Dopravní deník
+STR_WEEKDAY_MONDAY                                              :Pondělí
+STR_WEEKDAY_TUESDAY                                             :Úterý
+STR_WEEKDAY_WEDNESDAY                                           :Středa
+STR_WEEKDAY_THURSDAY                                            :Čtvrtek
+STR_WEEKDAY_FRIDAY                                              :Pátek
+STR_WEEKDAY_SATURDAY                                            :Sobota
+STR_WEEKDAY_SUNDAY                                              :Neděle
+STR_LAST_PAGE_PLACE                                             :Tady to všechno začalo: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Společnost v číslech
+STR_LAST_PAGE_PERFORMANCE                                       :Výkonnost
+STR_LAST_PAGE_COMPANY_VALUE                                     :Hodnota společnosti
+STR_LAST_PAGE_INCOME                                            :Příjem {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Klávesa:
+STR_KEY_SPACE                                                   :Mezerník
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Kapátko. Klikněte na něco na mapě a dostanete do ruky nástroj, kterým se to staví
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Toto nelze napojit na silnici...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Toto nelze napojit na kolej...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Toto ještě není napojeno na silnici. Napojí se to, jakmile bude silnice volná...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Toto ještě není napojeno na kolej. Napojí se to, jakmile bude kolej volná...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Zobrazí povrch. Totéž udělá kliknutí prostředním tlačítkem myši na mapu
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klikněte na zem nebo portál a otevře se podzemí v té výšce. Totéž udělá Ctrl a prostřední tlačítko myši na mapě
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Povrch
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Výška: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Šipkami měňte výšku po 50 m, nebo na ni klikněte a zadejte ji. Totéž udělá Ctrl a kolečko myši nad mapou. Na povrch se vrátíte zavřením panelu podzemí
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Tvář prezidenta
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Lidé
+STR_PAINTED_FACE_TAB_HEAD                                       :Hlava
+STR_PAINTED_FACE_TAB_EYES                                       :Oči
+STR_PAINTED_FACE_TAB_BROWS                                      :Obočí
+STR_PAINTED_FACE_TAB_NOSE                                       :Nos
+STR_PAINTED_FACE_TAB_MOUTH                                      :Ústa
+STR_PAINTED_FACE_TAB_HAIR                                       :Vlasy
+STR_PAINTED_FACE_TAB_BEARD                                      :Vousy
+STR_PAINTED_FACE_TAB_GLASSES                                    :Brýle
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Oděv
+STR_PAINTED_FACE_TAB_HAT                                        :Klobouk
+STR_PAINTED_FACE_INVESTOR                                       :Investor
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Předsedkyně
+STR_PAINTED_FACE_PROFESSOR                                      :Profesor
+STR_PAINTED_FACE_DIRECTOR                                       :Ředitel
+STR_PAINTED_FACE_FOUNDER                                        :Zakladatel
+STR_PAINTED_FACE_ENGINEER                                       :Inženýrka
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Železniční baron
+STR_PAINTED_FACE_AVIATOR                                        :Letkyně
+STR_PAINTED_FACE_CAPTAIN                                        :Kapitán
+STR_PAINTED_FACE_GRANNY                                         :Babička
+STR_PAINTED_FACE_BOSS                                           :Šéf
+STR_PAINTED_FACE_BANKER                                         :Bankéřka
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intelektuál
+STR_PAINTED_FACE_CONDUCTOR                                      :Průvodčí
+STR_PAINTED_FACE_NONE                                           :Nic
+STR_PAINTED_FACE_BALD                                           :Holá hlava
+STR_PAINTED_FACE_T_SHIRT                                        :Tričko
+STR_PAINTED_FACE_COLOUR                                         :Barva
+STR_PAINTED_FACE_SIZE_EYES                                      :Velikost
+STR_PAINTED_FACE_SIZE_NOSE                                      :Velikost
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Délka
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Šířka
+STR_PAINTED_FACE_SIZE_LIPS                                      :Rty
+STR_PAINTED_FACE_SIZE_JAW                                       :Čelist
+STR_PAINTED_FACE_SIZE_CHIN                                      :Brada
+STR_PAINTED_FACE_SIZE_EARS                                      :Uši
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Výška
+STR_PAINTED_FACE_SIZE_FROWN                                     :Zamračení
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Jaké jsou
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Černá
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Tmavě hnědá
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Hnědá
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Zrzavá
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Šedá
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Bílá
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Modrá
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Šedá
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Zelená
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Oříšková
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Hnědá
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Tmavě hnědá
+STR_PAINTED_FACE_NEW_FACE                                       :Nová tvář
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Úplně nová tvář podle náhody
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Náhoda změní jen tuto část
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Zpět
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Znovu
+STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING.gen} {NUM}

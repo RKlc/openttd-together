@@ -2416,7 +2416,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Щёлкнит�
 STR_LOCAL_AUTHORITY_WATCHING                                    :Вы только наблюдаете. Действовать здесь может только компания.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Обычный
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Прозрачный
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показывает карту в этом состоянии. Клавиша X переключает между ними, и каждое помнит свой выбор
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показывает карту в этом состоянии. Каждое из двух помнит свой выбор
 STR_TRANSPARENCY_LOOK_SOLID                                     :непрозрачно
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :прозрачно
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :невидимо
@@ -2430,3 +2430,99 @@ STR_TRANSPARENCY_STRUCTURES                                     :Маяки, а�
 STR_TRANSPARENCY_CATENARY                                       :Контактная сеть
 STR_TRANSPARENCY_LOADING                                        :Погрузка над картой
 STR_TRANSPARENCY_TUNNELS                                        :Транспорт в туннелях
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Новые штаб-квартиры и ранние корабли: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Штаб-квартиры компаний и корабли исходной игры нарисованы заново в высоком разрешении. Если выключено, они выглядят как в исходной игре. То, что приносит NewGRF, всегда показывается таким, какое оно есть
+STR_CONFIG_SETTING_PAINTED_FACES                                :Рисованные лица директоров: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :У директоров компаний рисованные лица, а своё вы собираете из его частей. Если выключено, у каждого лицо из исходной игры, и окно для его выбора тоже прежнее
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Транспорт, который у вас уже есть
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Новый транспорт отныне получает автоматический график движения. Дать его и всему остальному вашему транспорту?{}{}Графики, которые вы составили сами, останутся как есть.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Новый транспорт больше не получает автоматический график движения. Отключить его и у всего остального вашего транспорта?{}{}Он забудет выученное время и больше не будет его ждать. Графики, которые вы составили сами, останутся как есть.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Новый транспорт отныне держит интервал. Держать его и всему остальному вашему транспорту?{}{}Автоматические графики выучат своё время заново. Графики, которые вы составили сами, останутся как есть.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Новый транспорт больше не держит интервал. Перестать и всему остальному вашему транспорту?{}{}Автоматические графики выучат своё время заново. Графики, которые вы составили сами, останутся как есть.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Число ваших машин, поездов и судов, которые всё ещё ждут время из своих заданий, хотя их график не автоматический: {COMMA}. Забыть и это время?{}{}Его оставляет автоматический график, выключенный вручную. Если вы ввели его сами, ответьте «нет».
+STR_NEWSPAPER_NAME                                              :{BLACK}Вестник города {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Транспортный вестник
+STR_WEEKDAY_MONDAY                                              :Понедельник
+STR_WEEKDAY_TUESDAY                                             :Вторник
+STR_WEEKDAY_WEDNESDAY                                           :Среда
+STR_WEEKDAY_THURSDAY                                            :Четверг
+STR_WEEKDAY_FRIDAY                                              :Пятница
+STR_WEEKDAY_SATURDAY                                            :Суббота
+STR_WEEKDAY_SUNDAY                                              :Воскресенье
+STR_LAST_PAGE_PLACE                                             :Здесь всё началось: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Компания в цифрах
+STR_LAST_PAGE_PERFORMANCE                                       :Рейтинг
+STR_LAST_PAGE_COMPANY_VALUE                                     :Стоимость компании
+STR_LAST_PAGE_INCOME                                            :Доход {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Клавиша:
+STR_KEY_SPACE                                                   :Пробел
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Пипетка. Щёлкните что-нибудь на карте, чтобы взять инструмент, которым это строится
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Нельзя соединить это с дорогой...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Нельзя соединить это с путём...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Это ещё не соединено с дорогой. Соединится, как только дорога освободится...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Это ещё не соединено с путём. Соединится, как только путь освободится...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Показывает поверхность. Щелчок средней кнопкой мыши по карте делает то же самое
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Щёлкните по земле или порталу, чтобы открыть подземный вид на этой высоте. Ctrl и средняя кнопка мыши на карте делают то же самое
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Поверхность
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Высота: {NUM} м
+STR_RAIL_SLICE_HELP                                             :{BLACK}Стрелки меняют высоту на 50 м, или щёлкните по ней и введите. Ctrl и колесо мыши над картой делают то же самое. Закройте подземную панель, чтобы вернуться на поверхность
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Лицо директора
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Люди
+STR_PAINTED_FACE_TAB_HEAD                                       :Голова
+STR_PAINTED_FACE_TAB_EYES                                       :Глаза
+STR_PAINTED_FACE_TAB_BROWS                                      :Брови
+STR_PAINTED_FACE_TAB_NOSE                                       :Нос
+STR_PAINTED_FACE_TAB_MOUTH                                      :Рот
+STR_PAINTED_FACE_TAB_HAIR                                       :Волосы
+STR_PAINTED_FACE_TAB_BEARD                                      :Борода
+STR_PAINTED_FACE_TAB_GLASSES                                    :Очки
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Одежда
+STR_PAINTED_FACE_TAB_HAT                                        :Шляпа
+STR_PAINTED_FACE_INVESTOR                                       :Инвестор
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Председатель
+STR_PAINTED_FACE_PROFESSOR                                      :Профессор
+STR_PAINTED_FACE_DIRECTOR                                       :Директор
+STR_PAINTED_FACE_FOUNDER                                        :Основатель
+STR_PAINTED_FACE_ENGINEER                                       :Инженер
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Барон рельсов
+STR_PAINTED_FACE_AVIATOR                                        :Лётчица
+STR_PAINTED_FACE_CAPTAIN                                        :Капитан
+STR_PAINTED_FACE_GRANNY                                         :Бабуля
+STR_PAINTED_FACE_BOSS                                           :Босс
+STR_PAINTED_FACE_BANKER                                         :Банкирша
+STR_PAINTED_FACE_INTELLECTUAL                                   :Интеллектуал
+STR_PAINTED_FACE_CONDUCTOR                                      :Проводница
+STR_PAINTED_FACE_NONE                                           :Нет
+STR_PAINTED_FACE_BALD                                           :Лысый
+STR_PAINTED_FACE_T_SHIRT                                        :Футболка
+STR_PAINTED_FACE_COLOUR                                         :Цвет
+STR_PAINTED_FACE_SIZE_EYES                                      :Размер
+STR_PAINTED_FACE_SIZE_NOSE                                      :Размер
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Длина
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Ширина
+STR_PAINTED_FACE_SIZE_LIPS                                      :Губы
+STR_PAINTED_FACE_SIZE_JAW                                       :Челюсть
+STR_PAINTED_FACE_SIZE_CHIN                                      :Подбородок
+STR_PAINTED_FACE_SIZE_EARS                                      :Уши
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Высота
+STR_PAINTED_FACE_SIZE_FROWN                                     :Хмурость
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Как есть
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Чёрный
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Тёмно-каштановый
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Каштановый
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Рыжий
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Русый
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Седой
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Белый
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Голубой
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Седой
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Зелёный
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Ореховый
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Каштановый
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Тёмно-каштановый
+STR_PAINTED_FACE_NEW_FACE                                       :Новое лицо
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Совсем новое лицо наугад
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Только эта часть наугад
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Отменить
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Повторить
+STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING.gen} {NUM} г.

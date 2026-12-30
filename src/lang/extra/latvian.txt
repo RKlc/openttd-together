@@ -214,7 +214,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Noklikšķiniet
 STR_LOCAL_AUTHORITY_WATCHING                                    :Jūs tikai skatāties. Rīkoties šeit var tikai uzņēmums.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Parasti
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Caurspīdīgi
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Rāda karti šajā stāvoklī. Taustiņš X pārslēdz starp abiem, un katrs atceras savu izvēli
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Rāda karti šajā stāvoklī. Katrs no abiem atceras savu izvēli
 STR_TRANSPARENCY_LOOK_SOLID                                     :necaurspīdīgi
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :caurspīdīgi
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :neredzami
@@ -263,3 +263,98 @@ STR_ZONING_3x3_GRID                                             :Pilsētas ceļu
 STR_ZONING_ONE_WAY_ROAD                                         :Vienvirziena ceļi
 STR_ZONING_OFF                                                  :Zonas ir izslēgtas
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Rāda karti ar šīm zonām. Taustiņš N pāriet uz nākamo pogu, un katra atceras, ko izvēlaties abos laukos
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Jaunas vadības ēkas un agrīnie kuģi: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Uzņēmumu vadības ēkas un sākotnējās spēles kuģi ir uzzīmēti no jauna augstā izšķirtspējā. Izslēgti tie izskatās kā sākotnējā spēlē. Tas, ko nes NewGRF, vienmēr tiek rādīts tāds, kāds tas ir
+STR_CONFIG_SETTING_PAINTED_FACES                                :Gleznotas vadītāju sejas: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Uzņēmumu vadītājiem ir gleznotas sejas, un savējo jūs saliekat no tās daļām. Izslēgtā stāvoklī katram ir sākotnējās spēles seja, un arī tās izvēles logs ir sākotnējais
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Transportlīdzekļi, kas jums jau ir
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Jaunie transportlīdzekļi turpmāk saņem automātisku laiku sarakstu. Vai to saņemt arī visiem pārējiem jūsu transportlīdzekļiem?{}{}Saraksti, ko esat veidojis pats, paliek tādi, kādi ir.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Jaunie transportlīdzekļi vairs nesaņem automātisku laiku sarakstu. Vai izslēgt to arī visiem pārējiem jūsu transportlīdzekļiem?{}{}Tie aizmirst iemācītos laikus un vairs tos negaida. Saraksti, ko esat veidojis pats, paliek tādi, kādi ir.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Jaunie transportlīdzekļi turpmāk ievēro atstarpi. Vai to darīt arī visiem pārējiem jūsu transportlīdzekļiem?{}{}Automātiskie saraksti savus laikus mācās no jauna. Saraksti, ko esat veidojis pats, paliek tādi, kādi ir.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Jaunie transportlīdzekļi vairs neievēro atstarpi. Vai pārstāt to darīt arī visiem pārējiem jūsu transportlīdzekļiem?{}{}Automātiskie saraksti savus laikus mācās no jauna. Saraksti, ko esat veidojis pats, paliek tādi, kādi ir.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Jūsu transportlīdzekļi, kas joprojām gaida laikus savos rīkojumos, lai gan to saraksts nav automātisks: {COMMA}. Vai aizmirst arī šos laikus?{}{}Tos atstāj automātisks saraksts, kas izslēgts ar roku. Ja esat tos ievadījis pats, atbildiet ar nē.
+STR_NEWSPAPER_NAME                                              :{BLACK}{TOWN} Vēstnesis
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Transporta Vēstnesis
+STR_WEEKDAY_MONDAY                                              :Pirmdiena
+STR_WEEKDAY_TUESDAY                                             :Otrdiena
+STR_WEEKDAY_WEDNESDAY                                           :Trešdiena
+STR_WEEKDAY_THURSDAY                                            :Ceturtdiena
+STR_WEEKDAY_FRIDAY                                              :Piektdiena
+STR_WEEKDAY_SATURDAY                                            :Sestdiena
+STR_WEEKDAY_SUNDAY                                              :Svētdiena
+STR_LAST_PAGE_PLACE                                             :Šeit viss sākās: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Uzņēmums skaitļos
+STR_LAST_PAGE_PERFORMANCE                                       :Sniegums
+STR_LAST_PAGE_COMPANY_VALUE                                     :Uzņēmuma vērtība
+STR_LAST_PAGE_INCOME                                            :Ieņēmumi {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Taustiņš:
+STR_KEY_SPACE                                                   :Atstarpe
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipete. Noklikšķiniet uz kaut kā kartē, lai paņemtu rīku, ar ko to būvē
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}To nevar savienot ar ceļu...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}To nevar savienot ar sliedēm...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Tas vēl nav savienots ar ceļu. Tas notiks, tiklīdz ceļš būs brīvs...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Tas vēl nav savienots ar sliedēm. Tas notiks, tiklīdz sliedes būs brīvas...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Rāda virszemi. Klikšķis ar peles vidējo pogu uz kartes dara to pašu
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Noklikšķiniet uz zemes vai portāla, lai atvērtu pazemes skatu tajā augstumā. Ctrl un peles vidējā poga uz kartes dara to pašu
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Virszeme
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Augstums: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Ar bultiņām maināt augstumu par 50 m, vai noklikšķiniet uz tā un ievadiet. Ctrl un peles ritenītis virs kartes dara to pašu. Aizveriet pazemes joslu, lai atgrieztos virszemē
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Vadītāja seja
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Cilvēki
+STR_PAINTED_FACE_TAB_HEAD                                       :Galva
+STR_PAINTED_FACE_TAB_EYES                                       :Acis
+STR_PAINTED_FACE_TAB_BROWS                                      :Uzacis
+STR_PAINTED_FACE_TAB_NOSE                                       :Deguns
+STR_PAINTED_FACE_TAB_MOUTH                                      :Mute
+STR_PAINTED_FACE_TAB_HAIR                                       :Mati
+STR_PAINTED_FACE_TAB_BEARD                                      :Bārda
+STR_PAINTED_FACE_TAB_GLASSES                                    :Brilles
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Apģērbs
+STR_PAINTED_FACE_TAB_HAT                                        :Cepure
+STR_PAINTED_FACE_INVESTOR                                       :Investors
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Priekšsēdētāja
+STR_PAINTED_FACE_PROFESSOR                                      :Profesors
+STR_PAINTED_FACE_DIRECTOR                                       :Direktors
+STR_PAINTED_FACE_FOUNDER                                        :Dibinātājs
+STR_PAINTED_FACE_ENGINEER                                       :Inženiere
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Dzelzceļa barons
+STR_PAINTED_FACE_AVIATOR                                        :Lidotāja
+STR_PAINTED_FACE_CAPTAIN                                        :Kapteinis
+STR_PAINTED_FACE_GRANNY                                         :Omīte
+STR_PAINTED_FACE_BOSS                                           :Boss
+STR_PAINTED_FACE_BANKER                                         :Baņķiere
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intelektuālis
+STR_PAINTED_FACE_CONDUCTOR                                      :Konduktore
+STR_PAINTED_FACE_NONE                                           :Nav
+STR_PAINTED_FACE_BALD                                           :Plikpauris
+STR_PAINTED_FACE_T_SHIRT                                        :T-krekls
+STR_PAINTED_FACE_COLOUR                                         :Krāsa
+STR_PAINTED_FACE_SIZE_EYES                                      :Izmērs
+STR_PAINTED_FACE_SIZE_NOSE                                      :Izmērs
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Garums
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Platums
+STR_PAINTED_FACE_SIZE_LIPS                                      :Lūpas
+STR_PAINTED_FACE_SIZE_JAW                                       :Žoklis
+STR_PAINTED_FACE_SIZE_CHIN                                      :Zods
+STR_PAINTED_FACE_SIZE_EARS                                      :Ausis
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Augstums
+STR_PAINTED_FACE_SIZE_FROWN                                     :Saraukums
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Kā ir
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Melna
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Tumši brūna
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Brūna
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Ruda
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blonda
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Pelēka
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Balta
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Zila
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Pelēka
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Zaļa
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Lazdu brūna
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Brūna
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Tumši brūna
+STR_PAINTED_FACE_NEW_FACE                                       :Jauna seja
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Pavisam jauna seja pēc nejaušības
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Tikai šī daļa pēc nejaušības
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Atsaukt
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Atcelt atsaukšanu

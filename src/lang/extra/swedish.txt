@@ -214,7 +214,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klicka på en �
 STR_LOCAL_AUTHORITY_WATCHING                                    :Du tittar bara på. Bara ett företag kan agera här.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Genomskinlig
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Visar kartan i detta läge. Tangenten X växlar mellan de två, och vart och ett minns sina egna val
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Visar kartan i detta läge. Vart och ett av de två minns sina egna val
 STR_TRANSPARENCY_LOOK_SOLID                                     :ogenomskinliga
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :genomskinliga
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :osynliga
@@ -263,3 +263,99 @@ STR_ZONING_3x3_GRID                                             :3x3-rutnät av 
 STR_ZONING_ONE_WAY_ROAD                                         :Enkelriktade vägar
 STR_ZONING_OFF                                                  :Zoner är avstängda
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Visar kartan med dessa zoner. Tangenten N går till nästa knapp, och var och en minns vad du väljer i de två fälten
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nya huvudkontor och tidiga fartyg: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Företagens huvudkontor och originalspelets fartyg är ritade på nytt i hög upplösning. Avstängt ser de ut som i originalspelet. Det som en NewGRF har med sig visas alltid som det är
+STR_CONFIG_SETTING_PAINTED_FACES                                :Målade ansikten på direktörerna: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Företagens direktörer har målade ansikten, och ditt eget sätter du ihop av dess delar. Avstängt har alla ett ansikte från originalspelet, och fönstret för det är också originalets
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Fordonen som du redan har
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Nya fordon får från och med nu en automatisk tidtabell. Ska alla dina andra fordon också få en?{}{}Tidtabeller som du har gjort själv blir kvar som de är.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Nya fordon får inte längre någon automatisk tidtabell. Ska den stängas av även för alla dina andra fordon?{}{}De glömmer tiderna som de har lärt sig, så de väntar inte på dem längre. Tidtabeller som du har gjort själv blir kvar som de är.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Nya fordon håller från och med nu avstånd till varandra. Ska alla dina andra fordon också göra det?{}{}Automatiska tidtabeller lär sig sina tider på nytt. Tidtabeller som du har gjort själv blir kvar som de är.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Nya fordon håller inte längre avstånd till varandra. Ska alla dina andra fordon också sluta med det?{}{}Automatiska tidtabeller lär sig sina tider på nytt. Tidtabeller som du har gjort själv blir kvar som de är.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} av dina fordon väntar fortfarande på tider i sina order, fast tidtabellen inte är automatisk. Ska även dessa tider glömmas?{}{}En automatisk tidtabell som stängs av för hand lämnar sådana tider efter sig. Har du gjort dem själv, svara nej.
+STR_NEWSPAPER_NAME                                              :{BLACK}{TOWN} Tidning
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Transporttidningen
+STR_WEEKDAY_MONDAY                                              :Måndag
+STR_WEEKDAY_TUESDAY                                             :Tisdag
+STR_WEEKDAY_WEDNESDAY                                           :Onsdag
+STR_WEEKDAY_THURSDAY                                            :Torsdag
+STR_WEEKDAY_FRIDAY                                              :Fredag
+STR_WEEKDAY_SATURDAY                                            :Lördag
+STR_WEEKDAY_SUNDAY                                              :Söndag
+STR_LAST_PAGE_PLACE                                             :Här började allt: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Företaget i siffror
+STR_LAST_PAGE_PERFORMANCE                                       :Prestation
+STR_LAST_PAGE_COMPANY_VALUE                                     :Företagsvärde
+STR_LAST_PAGE_INCOME                                            :Intäkter {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Tangent:
+STR_KEY_SPACE                                                   :Mellanslag
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipett. Klicka på något på kartan för att få verktyget som bygger det
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Detta kan inte anslutas till vägen...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Detta kan inte anslutas till spåret...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Detta är inte anslutet till vägen än. Det sker så snart vägen är fri...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Detta är inte anslutet till spåret än. Det sker så snart spåret är fritt...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Visar ytan. Ett klick med mittenknappen på kartan gör samma sak
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klicka på marken eller en portal för att öppna underjorden på den höjden. Ctrl och mittenknappen på kartan gör samma sak
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Yta
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Höjd: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilarna ändrar du höjden med 50 m, eller klicka på höjden för att skriva in den. Ctrl och mushjulet över kartan gör samma sak. Stäng underjordens verktygsfält för att återgå till ytan
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Direktörens ansikte
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Personer
+STR_PAINTED_FACE_TAB_HEAD                                       :Huvud
+STR_PAINTED_FACE_TAB_EYES                                       :Ögon
+STR_PAINTED_FACE_TAB_BROWS                                      :Bryn
+STR_PAINTED_FACE_TAB_NOSE                                       :Näsa
+STR_PAINTED_FACE_TAB_MOUTH                                      :Mun
+STR_PAINTED_FACE_TAB_HAIR                                       :Hår
+STR_PAINTED_FACE_TAB_BEARD                                      :Skägg
+STR_PAINTED_FACE_TAB_GLASSES                                    :Glasögon
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Kläder
+STR_PAINTED_FACE_TAB_HAT                                        :Hatt
+STR_PAINTED_FACE_INVESTOR                                       :Investerare
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Ordförande
+STR_PAINTED_FACE_PROFESSOR                                      :Professor
+STR_PAINTED_FACE_DIRECTOR                                       :Direktör
+STR_PAINTED_FACE_FOUNDER                                        :Grundare
+STR_PAINTED_FACE_ENGINEER                                       :Ingenjör
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Järnvägsbaron
+STR_PAINTED_FACE_AVIATOR                                        :Flygare
+STR_PAINTED_FACE_CAPTAIN                                        :Kapten
+STR_PAINTED_FACE_GRANNY                                         :Mormor
+STR_PAINTED_FACE_BOSS                                           :Chef
+STR_PAINTED_FACE_BANKER                                         :Bankir
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intellektuell
+STR_PAINTED_FACE_CONDUCTOR                                      :Konduktör
+STR_PAINTED_FACE_NONE                                           :Ingen
+STR_PAINTED_FACE_BALD                                           :Skallig
+STR_PAINTED_FACE_T_SHIRT                                        :T-shirt
+STR_PAINTED_FACE_COLOUR                                         :Färg
+STR_PAINTED_FACE_SIZE_EYES                                      :Storlek
+STR_PAINTED_FACE_SIZE_NOSE                                      :Storlek
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Längd
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Bredd
+STR_PAINTED_FACE_SIZE_LIPS                                      :Läppar
+STR_PAINTED_FACE_SIZE_JAW                                       :Käke
+STR_PAINTED_FACE_SIZE_CHIN                                      :Haka
+STR_PAINTED_FACE_SIZE_EARS                                      :Öron
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Höjd
+STR_PAINTED_FACE_SIZE_FROWN                                     :Rynkad panna
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Som det är
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Svart
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Mörkbrun
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Brun
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Röd
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Grå
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Vit
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Blå
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Grå
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Grön
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Hasselbrun
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Brun
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Mörkbrun
+STR_PAINTED_FACE_NEW_FACE                                       :Nytt ansikte
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Ett helt nytt ansikte på måfå
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Bara den här delen på måfå
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Ångra
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Gör om
+STR_LAST_PAGE_DATE                                              :{STRING} {STRING} {STRING} {NUM}

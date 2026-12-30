@@ -214,7 +214,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Clic pe o acți
 STR_LOCAL_AUTHORITY_WATCHING                                    :Doar privești. Numai o companie poate acționa aici.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Transparent
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Arată harta în această stare. Tasta X comută între cele două, iar fiecare își amintește propriile alegeri
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Arată harta în această stare. Fiecare dintre cele două își amintește propriile alegeri
 STR_TRANSPARENCY_LOOK_SOLID                                     :opacitate
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :transparență
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :invizibilitate
@@ -263,3 +263,98 @@ STR_ZONING_3x3_GRID                                             :Grila de drumur
 STR_ZONING_ONE_WAY_ROAD                                         :Drumuri cu sens unic
 STR_ZONING_OFF                                                  :Zonele sunt oprite
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Arată harta cu aceste zone. Tasta N trece la butonul următor, iar fiecare își amintește ce alegeți în cele două câmpuri
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Sedii noi și primele nave: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sediile companiilor și navele jocului original sunt desenate din nou la rezoluție mare. Dezactivat, arată ca în jocul original. Ce aduce un NewGRF este arătat mereu așa cum este
+STR_CONFIG_SETTING_PAINTED_FACES                                :Fețe pictate ale președinților: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Președinții companiilor au fețe pictate, iar pe a ta o alcătuiești din părțile ei. Dezactivat, fiecare are o față din jocul original, iar fereastra pentru alegerea ei este tot cea originală
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vehiculele pe care le ai deja
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Vehiculele noi primesc de acum un orar automat. Să primească și toate celelalte vehicule ale tale?{}{}Orarele făcute de tine rămân așa cum sunt.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Vehiculele noi nu mai primesc un orar automat. Să fie dezactivat și la toate celelalte vehicule ale tale?{}{}Ele uită timpii pe care i-au învățat și nu îi mai așteaptă. Orarele făcute de tine rămân așa cum sunt.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Vehiculele noi păstrează de acum distanța între ele. Să facă la fel și toate celelalte vehicule ale tale?{}{}Orarele automate își învață din nou timpii. Orarele făcute de tine rămân așa cum sunt.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Vehiculele noi nu mai păstrează distanța între ele. Să înceteze și toate celelalte vehicule ale tale?{}{}Orarele automate își învață din nou timpii. Orarele făcute de tine rămân așa cum sunt.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Numărul vehiculelor tale care încă așteaptă timpi din comenzile lor, deși orarul nu este automat: {COMMA}. Să fie uitați și acești timpi?{}{}Îi lasă în urmă un orar automat dezactivat manual. Dacă i-ai introdus tu, răspunde nu.
+STR_NEWSPAPER_NAME                                              :{BLACK}Curierul din {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Curierul Transporturilor
+STR_WEEKDAY_MONDAY                                              :Luni
+STR_WEEKDAY_TUESDAY                                             :Marți
+STR_WEEKDAY_WEDNESDAY                                           :Miercuri
+STR_WEEKDAY_THURSDAY                                            :Joi
+STR_WEEKDAY_FRIDAY                                              :Vineri
+STR_WEEKDAY_SATURDAY                                            :Sâmbătă
+STR_WEEKDAY_SUNDAY                                              :Duminică
+STR_LAST_PAGE_PLACE                                             :Aici a început totul: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Compania în cifre
+STR_LAST_PAGE_PERFORMANCE                                       :Performanță
+STR_LAST_PAGE_COMPANY_VALUE                                     :Valoarea companiei
+STR_LAST_PAGE_INCOME                                            :Venituri {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Tasta:
+STR_KEY_SPACE                                                   :Spațiu
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetă. Apasă pe ceva de pe hartă pentru a lua unealta care îl construiește
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Aceasta nu poate fi legată de drum...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Aceasta nu poate fi legată de linie...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Aceasta nu este încă legată de drum. Va fi, imediat ce drumul este liber...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Aceasta nu este încă legată de linie. Va fi, imediat ce linia este liberă...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Arată suprafața. Un clic din mijloc pe hartă face același lucru
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Apasă pe sol sau pe un portal pentru a deschide vederea subterană la acea înălțime. Ctrl+clic din mijloc pe hartă face același lucru
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Suprafață
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Înălțime: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Cu săgețile schimbi înălțimea cu 50 m, sau apasă pe ea pentru a o introduce. Ctrl+rotița mausului deasupra hărții face același lucru. Închide bara subterană pentru a reveni la suprafață
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Fața președintelui
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Persoane
+STR_PAINTED_FACE_TAB_HEAD                                       :Cap
+STR_PAINTED_FACE_TAB_EYES                                       :Ochi
+STR_PAINTED_FACE_TAB_BROWS                                      :Sprâncene
+STR_PAINTED_FACE_TAB_NOSE                                       :Nas
+STR_PAINTED_FACE_TAB_MOUTH                                      :Gură
+STR_PAINTED_FACE_TAB_HAIR                                       :Păr
+STR_PAINTED_FACE_TAB_BEARD                                      :Barbă
+STR_PAINTED_FACE_TAB_GLASSES                                    :Ochelari
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Haine
+STR_PAINTED_FACE_TAB_HAT                                        :Pălărie
+STR_PAINTED_FACE_INVESTOR                                       :Investitor
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Președintă
+STR_PAINTED_FACE_PROFESSOR                                      :Profesor
+STR_PAINTED_FACE_DIRECTOR                                       :Director
+STR_PAINTED_FACE_FOUNDER                                        :Fondator
+STR_PAINTED_FACE_ENGINEER                                       :Ingineră
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Baron feroviar
+STR_PAINTED_FACE_AVIATOR                                        :Aviatoare
+STR_PAINTED_FACE_CAPTAIN                                        :Căpitan
+STR_PAINTED_FACE_GRANNY                                         :Bunica
+STR_PAINTED_FACE_BOSS                                           :Șef
+STR_PAINTED_FACE_BANKER                                         :Bancheră
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intelectual
+STR_PAINTED_FACE_CONDUCTOR                                      :Conductoare
+STR_PAINTED_FACE_NONE                                           :Nimic
+STR_PAINTED_FACE_BALD                                           :Chel
+STR_PAINTED_FACE_T_SHIRT                                        :Tricou
+STR_PAINTED_FACE_COLOUR                                         :Culoare
+STR_PAINTED_FACE_SIZE_EYES                                      :Mărime
+STR_PAINTED_FACE_SIZE_NOSE                                      :Mărime
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Lungime
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Lățime
+STR_PAINTED_FACE_SIZE_LIPS                                      :Buze
+STR_PAINTED_FACE_SIZE_JAW                                       :Maxilar
+STR_PAINTED_FACE_SIZE_CHIN                                      :Bărbie
+STR_PAINTED_FACE_SIZE_EARS                                      :Urechi
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Înălțime
+STR_PAINTED_FACE_SIZE_FROWN                                     :Încruntare
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Cum este
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Negru
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Șaten închis
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Șaten
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Roșcat
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Gri
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Alb
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Albastru
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Gri
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Verde
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Căprui
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Șaten
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Șaten închis
+STR_PAINTED_FACE_NEW_FACE                                       :Față nouă
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}O față complet nouă la întâmplare
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Doar această parte la întâmplare
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Anulare
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Refacere

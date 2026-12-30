@@ -213,7 +213,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klõpsa toiming
 STR_LOCAL_AUTHORITY_WATCHING                                    :Sa ainult vaatad. Siin saab tegutseda vaid ettevõte.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Tavaline
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Läbipaistev
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näitab kaarti selles olekus. Klahv X vahetab neid ja kumbki mäletab oma valikuid
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näitab kaarti selles olekus. Kumbki mäletab oma valikuid
 STR_TRANSPARENCY_LOOK_SOLID                                     :läbipaistmatud
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :läbipaistvad
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :nähtamatud
@@ -262,3 +262,98 @@ STR_ZONING_3x3_GRID                                             :Linnateede 3x3 
 STR_ZONING_ONE_WAY_ROAD                                         :Ühesuunalised teed
 STR_ZONING_OFF                                                  :Tsoonid on välja lülitatud
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Näitab kaarti nende tsoonidega. Klahv N läheb järgmisele nupule ja igaüks mäletab, mida sa kahest loendist valid
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Uued peakorterid ja varased laevad: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Ettevõtete peakorterid ja algse mängu laevad on uuesti joonistatud suure lahutusega. Väljalülitatult näevad nad välja nagu algses mängus. Mida NewGRF kaasa toob, näidatakse alati sellisena, nagu see on
+STR_CONFIG_SETTING_PAINTED_FACES                                :Presidentide maalitud näod: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Ettevõtete presidentidel on maalitud näod ja enda oma paned kokku selle osadest. Väljalülitatult on igaühel algse mängu nägu ja ka selle aken on algne
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Sõidukid, mis sul juba on
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Uued sõidukid saavad nüüdsest automaatse graafiku. Kas ka kõik su teised sõidukid peavad selle saama?{}{}Enda tehtud graafikud jäävad nii, nagu nad on.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Uued sõidukid ei saa enam automaatset graafikut. Kas lülitada see välja ka kõigil su teistel sõidukitel?{}{}Nad unustavad õpitud ajad ega oota neid enam. Enda tehtud graafikud jäävad nii, nagu nad on.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Uued sõidukid hoiavad nüüdsest vahet. Kas ka kõik su teised sõidukid peavad seda tegema?{}{}Automaatsed graafikud õpivad oma ajad uuesti. Enda tehtud graafikud jäävad nii, nagu nad on.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Uued sõidukid ei hoia enam vahet. Kas ka kõik su teised sõidukid peavad selle lõpetama?{}{}Automaatsed graafikud õpivad oma ajad uuesti. Enda tehtud graafikud jäävad nii, nagu nad on.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Sinu sõidukeid, mis ikka veel ootavad oma korraldustes olevaid aegu, kuigi nende graafik pole automaatne: {COMMA}. Kas unustada ka need ajad?{}{}Selliseid aegu jätab maha käsitsi välja lülitatud automaatne graafik. Kui oled need ise teinud, vasta ei.
+STR_NEWSPAPER_NAME                                              :{BLACK}{TOWN} Teataja
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Transporditeataja
+STR_WEEKDAY_MONDAY                                              :Esmaspäev
+STR_WEEKDAY_TUESDAY                                             :Teisipäev
+STR_WEEKDAY_WEDNESDAY                                           :Kolmapäev
+STR_WEEKDAY_THURSDAY                                            :Neljapäev
+STR_WEEKDAY_FRIDAY                                              :Reede
+STR_WEEKDAY_SATURDAY                                            :Laupäev
+STR_WEEKDAY_SUNDAY                                              :Pühapäev
+STR_LAST_PAGE_PLACE                                             :Siit algas kõik: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Ettevõte arvudes
+STR_LAST_PAGE_PERFORMANCE                                       :Tulemus
+STR_LAST_PAGE_COMPANY_VALUE                                     :Ettevõtte väärtus
+STR_LAST_PAGE_INCOME                                            :Tulu {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Klahv:
+STR_KEY_SPACE                                                   :Tühik
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipett. Klõpsa millelgi kaardil, et saada kätte tööriist, millega seda ehitatakse
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Seda ei saa teega ühendada...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Seda ei saa rööpaga ühendada...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}See pole veel teega ühendatud. See juhtub kohe, kui tee on vaba...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}See pole veel rööpaga ühendatud. See juhtub kohe, kui rööbas on vaba...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Näitab maapinda. Klõps hiire keskmise nupuga kaardil teeb sama
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klõpsa maapinnal või tunnelisuul, et avada maa-alune vaade sellel kõrgusel. Ctrl ja hiire keskmine nupp kaardil teevad sama
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Maapind
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Kõrgus: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Nooltega muudad kõrgust 50 m kaupa, või klõpsa kõrgusel ja sisesta see. Ctrl ja hiireratas kaardi kohal teevad sama. Maapinnale naased maa-aluse tööriistariba sulgemisega
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Presidendi nägu
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Inimesed
+STR_PAINTED_FACE_TAB_HEAD                                       :Pea
+STR_PAINTED_FACE_TAB_EYES                                       :Silmad
+STR_PAINTED_FACE_TAB_BROWS                                      :Kulmud
+STR_PAINTED_FACE_TAB_NOSE                                       :Nina
+STR_PAINTED_FACE_TAB_MOUTH                                      :Suu
+STR_PAINTED_FACE_TAB_HAIR                                       :Juuksed
+STR_PAINTED_FACE_TAB_BEARD                                      :Habe
+STR_PAINTED_FACE_TAB_GLASSES                                    :Prillid
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Riided
+STR_PAINTED_FACE_TAB_HAT                                        :Müts
+STR_PAINTED_FACE_INVESTOR                                       :Investor
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Esinaine
+STR_PAINTED_FACE_PROFESSOR                                      :Professor
+STR_PAINTED_FACE_DIRECTOR                                       :Direktor
+STR_PAINTED_FACE_FOUNDER                                        :Asutaja
+STR_PAINTED_FACE_ENGINEER                                       :Insener
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Raudteeparun
+STR_PAINTED_FACE_AVIATOR                                        :Lendur
+STR_PAINTED_FACE_CAPTAIN                                        :Kapten
+STR_PAINTED_FACE_GRANNY                                         :Vanaema
+STR_PAINTED_FACE_BOSS                                           :Boss
+STR_PAINTED_FACE_BANKER                                         :Pankur
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intellektuaal
+STR_PAINTED_FACE_CONDUCTOR                                      :Konduktor
+STR_PAINTED_FACE_NONE                                           :Pole
+STR_PAINTED_FACE_BALD                                           :Kiilas
+STR_PAINTED_FACE_T_SHIRT                                        :T-särk
+STR_PAINTED_FACE_COLOUR                                         :Värv
+STR_PAINTED_FACE_SIZE_EYES                                      :Suurus
+STR_PAINTED_FACE_SIZE_NOSE                                      :Suurus
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Pikkus
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Laius
+STR_PAINTED_FACE_SIZE_LIPS                                      :Huuled
+STR_PAINTED_FACE_SIZE_JAW                                       :Lõualuu
+STR_PAINTED_FACE_SIZE_CHIN                                      :Lõug
+STR_PAINTED_FACE_SIZE_EARS                                      :Kõrvad
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Kõrgus
+STR_PAINTED_FACE_SIZE_FROWN                                     :Kulmukortsutus
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Nagu on
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Must
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Tumepruun
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Pruun
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Punane
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Hall
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Valge
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Sinine
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Hall
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Roheline
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Pähkelpruun
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Pruun
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Tumepruun
+STR_PAINTED_FACE_NEW_FACE                                       :Uus nägu
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Täiesti uus juhuslik nägu
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Ainult see osa juhuslikult
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Võta tagasi
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Tee uuesti

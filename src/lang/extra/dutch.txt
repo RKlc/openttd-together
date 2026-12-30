@@ -219,7 +219,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klik op een act
 STR_LOCAL_AUTHORITY_WATCHING                                    :Je kijkt alleen toe. Alleen een bedrijf kan hier iets doen.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normaal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Doorzichtig
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Toont de kaart in deze stand. De toets X wisselt tussen beide, en elke stand onthoudt zijn eigen keuzes
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Toont de kaart in deze stand. Elk van de twee onthoudt zijn eigen keuzes
 STR_TRANSPARENCY_LOOK_SOLID                                     :ondoorzichtig
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :doorzichtig
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :onzichtbaar
@@ -268,3 +268,98 @@ STR_ZONING_3x3_GRID                                             :3x3-raster van 
 STR_ZONING_ONE_WAY_ROAD                                         :Eenrichtingswegen
 STR_ZONING_OFF                                                  :Zones staan uit
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Toont de kaart met deze zones. De toets N gaat naar de volgende knop, en elke knop onthoudt wat je in de twee lijsten kiest
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nieuwe hoofdkantoren en eerste schepen: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :De hoofdkantoren van bedrijven en de schepen van het oorspronkelijke spel zijn opnieuw getekend in hoge resolutie. Uitgeschakeld zien ze eruit als in het oorspronkelijke spel. Wat een NewGRF meebrengt, wordt altijd getoond zoals het is
+STR_CONFIG_SETTING_PAINTED_FACES                                :Geschilderde gezichten van de directeuren: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :De directeuren van de bedrijven hebben geschilderde gezichten, en je eigen gezicht stel je uit de delen samen. Uitgeschakeld heeft iedereen een gezicht van het oorspronkelijke spel, en ook het venster ervoor is het oorspronkelijke
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}De voertuigen die je al hebt
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Nieuwe voertuigen krijgen vanaf nu een automatische dienstregeling. Moeten al je andere voertuigen er ook een krijgen?{}{}Dienstregelingen die je zelf hebt gemaakt, blijven zoals ze zijn.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Nieuwe voertuigen krijgen geen automatische dienstregeling meer. Moet die ook voor al je andere voertuigen worden uitgeschakeld?{}{}Ze vergeten de tijden die ze hebben geleerd en wachten er dus niet meer op. Dienstregelingen die je zelf hebt gemaakt, blijven zoals ze zijn.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Nieuwe voertuigen houden vanaf nu afstand van elkaar. Moeten al je andere voertuigen dat ook doen?{}{}Automatische dienstregelingen leren hun tijden opnieuw. Dienstregelingen die je zelf hebt gemaakt, blijven zoals ze zijn.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Nieuwe voertuigen houden geen afstand van elkaar meer. Moeten al je andere voertuigen daar ook mee ophouden?{}{}Automatische dienstregelingen leren hun tijden opnieuw. Dienstregelingen die je zelf hebt gemaakt, blijven zoals ze zijn.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} van je voertuigen {P wacht wachten} nog op tijden in {P zijn hun} orders, hoewel {P zijn hun} dienstregeling niet automatisch is. Moeten ook deze tijden worden vergeten?{}{}Een automatische dienstregeling die met de hand is uitgeschakeld, laat zulke tijden achter. Heb je ze zelf ingevoerd, antwoord dan nee.
+STR_NEWSPAPER_NAME                                              :{BLACK}De Courant van {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}De Vervoerscourant
+STR_WEEKDAY_MONDAY                                              :Maandag
+STR_WEEKDAY_TUESDAY                                             :Dinsdag
+STR_WEEKDAY_WEDNESDAY                                           :Woensdag
+STR_WEEKDAY_THURSDAY                                            :Donderdag
+STR_WEEKDAY_FRIDAY                                              :Vrijdag
+STR_WEEKDAY_SATURDAY                                            :Zaterdag
+STR_WEEKDAY_SUNDAY                                              :Zondag
+STR_LAST_PAGE_PLACE                                             :Hier begon het allemaal: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Het bedrijf in cijfers
+STR_LAST_PAGE_PERFORMANCE                                       :Prestatie
+STR_LAST_PAGE_COMPANY_VALUE                                     :Bedrijfswaarde
+STR_LAST_PAGE_INCOME                                            :Inkomsten {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Toets:
+STR_KEY_SPACE                                                   :Spatie
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipet. Klik op iets op de kaart om het gereedschap in handen te krijgen waarmee het wordt gebouwd
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Dit kan niet met de weg worden verbonden...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Dit kan niet met het spoor worden verbonden...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Dit is nog niet met de weg verbonden. Dat gebeurt zodra de weg vrij is...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Dit is nog niet met het spoor verbonden. Dat gebeurt zodra het spoor vrij is...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Toont het oppervlak. Een klik met de middelste muisknop op de kaart doet hetzelfde
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klik op de grond of een portaal om de ondergrond op die hoogte te openen. Ctrl en de middelste muisknop op de kaart doen hetzelfde
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Oppervlak
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Hoogte: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Met de pijlen verander je de hoogte met 50 m, of klik op de hoogte om die in te voeren. Ctrl en het muiswiel boven de kaart doen hetzelfde. Sluit de ondergrondse balk om naar het oppervlak terug te keren
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Gezicht van de directeur
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Personen
+STR_PAINTED_FACE_TAB_HEAD                                       :Hoofd
+STR_PAINTED_FACE_TAB_EYES                                       :Ogen
+STR_PAINTED_FACE_TAB_BROWS                                      :Brauwen
+STR_PAINTED_FACE_TAB_NOSE                                       :Neus
+STR_PAINTED_FACE_TAB_MOUTH                                      :Mond
+STR_PAINTED_FACE_TAB_HAIR                                       :Haar
+STR_PAINTED_FACE_TAB_BEARD                                      :Baard
+STR_PAINTED_FACE_TAB_GLASSES                                    :Bril
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Kleding
+STR_PAINTED_FACE_TAB_HAT                                        :Hoed
+STR_PAINTED_FACE_INVESTOR                                       :Investeerder
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Voorzitster
+STR_PAINTED_FACE_PROFESSOR                                      :Professor
+STR_PAINTED_FACE_DIRECTOR                                       :Directeur
+STR_PAINTED_FACE_FOUNDER                                        :Oprichter
+STR_PAINTED_FACE_ENGINEER                                       :Ingenieur
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Spoorbaron
+STR_PAINTED_FACE_AVIATOR                                        :Vliegenier
+STR_PAINTED_FACE_CAPTAIN                                        :Kapitein
+STR_PAINTED_FACE_GRANNY                                         :Oma
+STR_PAINTED_FACE_BOSS                                           :Baas
+STR_PAINTED_FACE_BANKER                                         :Bankier
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intellectueel
+STR_PAINTED_FACE_CONDUCTOR                                      :Conductrice
+STR_PAINTED_FACE_NONE                                           :Geen
+STR_PAINTED_FACE_BALD                                           :Kaal
+STR_PAINTED_FACE_T_SHIRT                                        :T-shirt
+STR_PAINTED_FACE_COLOUR                                         :Kleur
+STR_PAINTED_FACE_SIZE_EYES                                      :Grootte
+STR_PAINTED_FACE_SIZE_NOSE                                      :Grootte
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Lengte
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Breedte
+STR_PAINTED_FACE_SIZE_LIPS                                      :Lippen
+STR_PAINTED_FACE_SIZE_JAW                                       :Kaak
+STR_PAINTED_FACE_SIZE_CHIN                                      :Kin
+STR_PAINTED_FACE_SIZE_EARS                                      :Oren
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Hoogte
+STR_PAINTED_FACE_SIZE_FROWN                                     :Frons
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Zoals het is
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Zwart
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Donkerbruin
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Bruin
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Rood
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Blond
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Grijs
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Wit
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Blauw
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Grijs
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Groen
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Hazelnoot
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Bruin
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Donkerbruin
+STR_PAINTED_FACE_NEW_FACE                                       :Nieuw gezicht
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Een heel nieuw gezicht door toeval
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Alleen dit deel door toeval
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Ongedaan maken
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Opnieuw

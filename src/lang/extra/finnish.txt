@@ -216,7 +216,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Napsauta toimin
 STR_LOCAL_AUTHORITY_WATCHING                                    :Olet vain katsomassa. Vain yhtiö voi toimia täällä.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normaali
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Läpinäkyvä
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näyttää kartan tässä tilassa. Näppäin X vaihtaa niiden välillä, ja kumpikin muistaa omat valintansa
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näyttää kartan tässä tilassa. Kumpikin muistaa omat valintansa
 STR_TRANSPARENCY_LOOK_SOLID                                     :läpinäkymättömät
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :läpinäkyvät
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :näkymättömät
@@ -265,3 +265,99 @@ STR_ZONING_3x3_GRID                                             :Kaupungin 3×3-
 STR_ZONING_ONE_WAY_ROAD                                         :Yksisuuntaiset tiet
 STR_ZONING_OFF                                                  :Vyöhykkeet ovat pois päältä
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Näyttää kartan näillä vyöhykkeillä. Näppäin N siirtyy seuraavaan painikkeeseen, ja jokainen muistaa, mitä valitset kahdesta luettelosta
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Uudet päämajat ja varhaiset laivat: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Yhtiöiden päämajat ja alkuperäisen pelin laivat on piirretty uudelleen tarkkoina. Pois päältä ne näyttävät samalta kuin alkuperäisessä pelissä. NewGRF:n tuomat näytetään aina sellaisina kuin ne ovat
+STR_CONFIG_SETTING_PAINTED_FACES                                :Johtajien maalatut kasvot: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Yhtiöiden johtajilla on maalatut kasvot, ja omasi kokoat osista. Pois päältä kaikilla on alkuperäisen pelin kasvot, ja myös niiden ikkuna on alkuperäinen
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Kulkuneuvot, jotka sinulla jo on
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Uudet kulkuneuvot saavat tästä lähtien automaattisen aikataulun. Saavatko myös kaikki muut kulkuneuvosi sellaisen?{}{}Itse tekemäsi aikataulut säilyvät ennallaan.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Uudet kulkuneuvot eivät enää saa automaattista aikataulua. Otetaanko se pois myös kaikilta muilta kulkuneuvoiltasi?{}{}Ne unohtavat oppimansa ajat eivätkä enää odota niitä. Itse tekemäsi aikataulut säilyvät ennallaan.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Uudet kulkuneuvot pitävät tästä lähtien välimatkaa toisiinsa. Tekevätkö myös kaikki muut kulkuneuvosi niin?{}{}Automaattiset aikataulut opettelevat aikansa uudelleen. Itse tekemäsi aikataulut säilyvät ennallaan.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Uudet kulkuneuvot eivät enää pidä välimatkaa toisiinsa. Lopettavatko myös kaikki muut kulkuneuvosi sen?{}{}Automaattiset aikataulut opettelevat aikansa uudelleen. Itse tekemäsi aikataulut säilyvät ennallaan.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Käskyissään olevia aikoja odottaa yhä {COMMA} kulkuneuvoistasi, vaikka aikataulu ei ole automaattinen. Unohdetaanko nämäkin ajat?{}{}Käsin pois kytketty automaattinen aikataulu jättää tällaisia aikoja jälkeensä. Jos olet tehnyt ne itse, vastaa ei.
+STR_NEWSPAPER_NAME                                              :{BLACK}{TOWN} Sanomat
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Liikennesanomat
+STR_WEEKDAY_MONDAY                                              :Maanantai
+STR_WEEKDAY_TUESDAY                                             :Tiistai
+STR_WEEKDAY_WEDNESDAY                                           :Keskiviikko
+STR_WEEKDAY_THURSDAY                                            :Torstai
+STR_WEEKDAY_FRIDAY                                              :Perjantai
+STR_WEEKDAY_SATURDAY                                            :Lauantai
+STR_WEEKDAY_SUNDAY                                              :Sunnuntai
+STR_LAST_PAGE_PLACE                                             :Täältä kaikki alkoi: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Yhtiö lukuina
+STR_LAST_PAGE_PERFORMANCE                                       :Suoritus
+STR_LAST_PAGE_COMPANY_VALUE                                     :Yhtiön arvo
+STR_LAST_PAGE_INCOME                                            :Tulot {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Näppäin:
+STR_KEY_SPACE                                                   :Välilyönti
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetti. Napsauta jotakin kartalla, niin saat käteesi työkalun, jolla se rakennetaan
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Tätä ei voi liittää tiehen...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Tätä ei voi liittää raiteeseen...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Tätä ei ole vielä liitetty tiehen. Se tehdään heti, kun tie on vapaa...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Tätä ei ole vielä liitetty raiteeseen. Se tehdään heti, kun raide on vapaa...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Näyttää pinnan. Napsautus hiiren keskipainikkeella kartalla tekee saman
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Napsauta maata tai suuaukkoa avataksesi maanalaisen näkymän sillä korkeudella. Ctrl ja hiiren keskipainike kartalla tekevät saman
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Pinta
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Korkeus: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Nuolilla muutat korkeutta 50 m kerrallaan, tai napsauta korkeutta ja kirjoita se. Ctrl ja hiiren rulla kartan päällä tekevät saman. Palaa pinnalle sulkemalla maanalainen työkalupalkki
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Johtajan kasvot
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Henkilöt
+STR_PAINTED_FACE_TAB_HEAD                                       :Pää
+STR_PAINTED_FACE_TAB_EYES                                       :Silmät
+STR_PAINTED_FACE_TAB_BROWS                                      :Kulmat
+STR_PAINTED_FACE_TAB_NOSE                                       :Nenä
+STR_PAINTED_FACE_TAB_MOUTH                                      :Suu
+STR_PAINTED_FACE_TAB_HAIR                                       :Hiukset
+STR_PAINTED_FACE_TAB_BEARD                                      :Parta
+STR_PAINTED_FACE_TAB_GLASSES                                    :Lasit
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Vaatteet
+STR_PAINTED_FACE_TAB_HAT                                        :Hattu
+STR_PAINTED_FACE_INVESTOR                                       :Sijoittaja
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Puheenjohtaja
+STR_PAINTED_FACE_PROFESSOR                                      :Professori
+STR_PAINTED_FACE_DIRECTOR                                       :Johtaja
+STR_PAINTED_FACE_FOUNDER                                        :Perustaja
+STR_PAINTED_FACE_ENGINEER                                       :Insinööri
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Rautatieparoni
+STR_PAINTED_FACE_AVIATOR                                        :Lentäjä
+STR_PAINTED_FACE_CAPTAIN                                        :Kapteeni
+STR_PAINTED_FACE_GRANNY                                         :Mummo
+STR_PAINTED_FACE_BOSS                                           :Pomo
+STR_PAINTED_FACE_BANKER                                         :Pankkiiri
+STR_PAINTED_FACE_INTELLECTUAL                                   :Älykkö
+STR_PAINTED_FACE_CONDUCTOR                                      :Konduktööri
+STR_PAINTED_FACE_NONE                                           :Ei mitään
+STR_PAINTED_FACE_BALD                                           :Kalju
+STR_PAINTED_FACE_T_SHIRT                                        :T-paita
+STR_PAINTED_FACE_COLOUR                                         :Väri
+STR_PAINTED_FACE_SIZE_EYES                                      :Koko
+STR_PAINTED_FACE_SIZE_NOSE                                      :Koko
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Pituus
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Leveys
+STR_PAINTED_FACE_SIZE_LIPS                                      :Huulet
+STR_PAINTED_FACE_SIZE_JAW                                       :Leuka
+STR_PAINTED_FACE_SIZE_CHIN                                      :Leuan kärki
+STR_PAINTED_FACE_SIZE_EARS                                      :Korvat
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Korkeus
+STR_PAINTED_FACE_SIZE_FROWN                                     :Kurtistus
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Sellaisenaan
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Musta
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Tummanruskea
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Ruskea
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Punainen
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Vaalea
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Harmaa
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Valkoinen
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Sininen
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Harmaa
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Vihreä
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Pähkinänruskea
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Ruskea
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Tummanruskea
+STR_PAINTED_FACE_NEW_FACE                                       :Uudet kasvot
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Kokonaan uudet kasvot sattumalta
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Vain tämä osa sattumalta
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Kumoa
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Tee uudelleen
+STR_LAST_PAGE_DATE                                              :{STRING} {STRING} {STRING} {NUM}

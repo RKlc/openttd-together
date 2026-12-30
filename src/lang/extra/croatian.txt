@@ -202,7 +202,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknite na rad
 STR_LOCAL_AUTHORITY_WATCHING                                    :Vi samo gledate. Ovdje može djelovati samo tvrtka.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normalno
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Prozirno
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Prikazuje kartu u ovom stanju. Tipka X prebacuje između njih, a svako pamti vlastite odabire
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Prikazuje kartu u ovom stanju. Svako od dva stanja pamti vlastite odabire
 STR_TRANSPARENCY_LOOK_SOLID                                     :neprozirno
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :prozirno
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :nevidljivo
@@ -251,3 +251,98 @@ STR_ZONING_3x3_GRID                                             :Mreža gradskih
 STR_ZONING_ONE_WAY_ROAD                                         :Jednosmjerne ceste
 STR_ZONING_OFF                                                  :Zone su isključene
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikazuje kartu s ovim zonama. Tipka N prelazi na sljedeći gumb, a svaki pamti što odaberete u oba polja
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nova sjedišta i rani brodovi: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sjedišta tvrtki i brodovi izvorne igre iznova su nacrtani u visokoj razlučivosti. Isključeno, izgledaju kao u izvornoj igri. Ono što donosi NewGRF uvijek se prikazuje takvo kakvo jest
+STR_CONFIG_SETTING_PAINTED_FACES                                :Naslikana lica direktora: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Direktori tvrtki imaju naslikana lica, a svoje slažete od njegovih dijelova. Isključeno, svatko ima lice iz izvorne igre, a i prozor za njegov odabir je izvorni
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vozila koja već imate
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Nova vozila odsad dobivaju automatski vozni red. Trebaju li ga dobiti i sva vaša ostala vozila?{}{}Vozni redovi koje ste sami napravili ostaju kakvi jesu.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Nova vozila više ne dobivaju automatski vozni red. Treba li ga isključiti i za sva vaša ostala vozila?{}{}Zaboravit će vremena koja su naučila, pa ih više neće čekati. Vozni redovi koje ste sami napravili ostaju kakvi jesu.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Nova vozila odsad drže razmak. Trebaju li to činiti i sva vaša ostala vozila?{}{}Automatski vozni redovi iznova uče svoja vremena. Vozni redovi koje ste sami napravili ostaju kakvi jesu.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Nova vozila više ne drže razmak. Trebaju li prestati i sva vaša ostala vozila?{}{}Automatski vozni redovi iznova uče svoja vremena. Vozni redovi koje ste sami napravili ostaju kakvi jesu.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Broj vaših vozila koja još čekaju vremena iz svojih naloga, iako im vozni red nije automatski: {COMMA}. Treba li zaboraviti i ta vremena?{}{}Ostavlja ih automatski vozni red koji je ručno isključen. Ako ste ih sami unijeli, odgovorite s ne.
+STR_NEWSPAPER_NAME                                              :{BLACK}Glasnik grada {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Prometni glasnik
+STR_WEEKDAY_MONDAY                                              :Ponedjeljak
+STR_WEEKDAY_TUESDAY                                             :Utorak
+STR_WEEKDAY_WEDNESDAY                                           :Srijeda
+STR_WEEKDAY_THURSDAY                                            :Četvrtak
+STR_WEEKDAY_FRIDAY                                              :Petak
+STR_WEEKDAY_SATURDAY                                            :Subota
+STR_WEEKDAY_SUNDAY                                              :Nedjelja
+STR_LAST_PAGE_PLACE                                             :Ovdje je sve počelo: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Tvrtka u brojkama
+STR_LAST_PAGE_PERFORMANCE                                       :Učinak
+STR_LAST_PAGE_COMPANY_VALUE                                     :Vrijednost tvrtke
+STR_LAST_PAGE_INCOME                                            :Prihod {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Tipka:
+STR_KEY_SPACE                                                   :Razmaknica
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipeta. Kliknite na nešto na karti i dobit ćete u ruku alat kojim se to gradi
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Ovo se ne može spojiti s cestom...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Ovo se ne može spojiti s kolosijekom...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Ovo još nije spojeno s cestom. Bit će čim cesta bude slobodna...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Ovo još nije spojeno s kolosijekom. Bit će čim kolosijek bude slobodan...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Prikazuje površinu. Klik srednjom tipkom miša na kartu čini isto
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknite na tlo ili portal za otvaranje podzemlja na toj visini. Ctrl i srednja tipka miša na karti čine isto
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Površina
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Visina: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Strelicama mijenjate visinu za 50 m, ili kliknite na nju i upišite je. Ctrl i kotačić miša iznad karte čine isto. Zatvorite podzemnu traku za povratak na površinu
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Lice direktora
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Osobe
+STR_PAINTED_FACE_TAB_HEAD                                       :Glava
+STR_PAINTED_FACE_TAB_EYES                                       :Oči
+STR_PAINTED_FACE_TAB_BROWS                                      :Obrve
+STR_PAINTED_FACE_TAB_NOSE                                       :Nos
+STR_PAINTED_FACE_TAB_MOUTH                                      :Usta
+STR_PAINTED_FACE_TAB_HAIR                                       :Kosa
+STR_PAINTED_FACE_TAB_BEARD                                      :Brada
+STR_PAINTED_FACE_TAB_GLASSES                                    :Naočale
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Odjeća
+STR_PAINTED_FACE_TAB_HAT                                        :Šešir
+STR_PAINTED_FACE_INVESTOR                                       :Ulagač
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Predsjednica
+STR_PAINTED_FACE_PROFESSOR                                      :Profesor
+STR_PAINTED_FACE_DIRECTOR                                       :Ravnatelj
+STR_PAINTED_FACE_FOUNDER                                        :Osnivač
+STR_PAINTED_FACE_ENGINEER                                       :Inženjerka
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Željeznički barun
+STR_PAINTED_FACE_AVIATOR                                        :Pilotkinja
+STR_PAINTED_FACE_CAPTAIN                                        :Kapetan
+STR_PAINTED_FACE_GRANNY                                         :Bakica
+STR_PAINTED_FACE_BOSS                                           :Šef
+STR_PAINTED_FACE_BANKER                                         :Bankarica
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intelektualac
+STR_PAINTED_FACE_CONDUCTOR                                      :Kondukterka
+STR_PAINTED_FACE_NONE                                           :Ništa
+STR_PAINTED_FACE_BALD                                           :Ćelav
+STR_PAINTED_FACE_T_SHIRT                                        :Majica
+STR_PAINTED_FACE_COLOUR                                         :Boja
+STR_PAINTED_FACE_SIZE_EYES                                      :Veličina
+STR_PAINTED_FACE_SIZE_NOSE                                      :Veličina
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Duljina
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Širina
+STR_PAINTED_FACE_SIZE_LIPS                                      :Usne
+STR_PAINTED_FACE_SIZE_JAW                                       :Čeljust
+STR_PAINTED_FACE_SIZE_CHIN                                      :Podbradak
+STR_PAINTED_FACE_SIZE_EARS                                      :Uši
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Visina
+STR_PAINTED_FACE_SIZE_FROWN                                     :Mrštenje
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Kakva jest
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Crna
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Tamnosmeđa
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Smeđa
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Riđa
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Plava kosa
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Siva
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Bijela
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Plava
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Siva
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Zelena
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Boja lješnjaka
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Smeđa
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Tamnosmeđa
+STR_PAINTED_FACE_NEW_FACE                                       :Novo lice
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Potpuno novo lice nasumce
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Samo ovaj dio nasumce
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Poništi
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Ponovi

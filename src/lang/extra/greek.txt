@@ -213,7 +213,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Πατήστε 
 STR_LOCAL_AUTHORITY_WATCHING                                    :Απλώς παρακολουθείτε. Μόνο μια εταιρεία μπορεί να δράσει εδώ.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Κανονικά
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Διάφανα
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Δείχνει τον χάρτη σε αυτήν την κατάσταση. Το πλήκτρο X εναλλάσσει τις δύο, και η καθεμία θυμάται τις δικές της επιλογές
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Δείχνει τον χάρτη σε αυτήν την κατάσταση. Καθεμία από τις δύο θυμάται τις δικές της επιλογές
 STR_TRANSPARENCY_LOOK_SOLID                                     :αδιαφανή
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :διάφανα
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :αόρατα
@@ -262,3 +262,99 @@ STR_ZONING_3x3_GRID                                             :Πλέγμα δ
 STR_ZONING_ONE_WAY_ROAD                                         :Μονόδρομοι
 STR_ZONING_OFF                                                  :Οι ζώνες είναι απενεργοποιημένες
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Δείχνει τον χάρτη με αυτές τις ζώνες. Το πλήκτρο N πηγαίνει στο επόμενο κουμπί, και το καθένα θυμάται τι επιλέγετε στα δύο πεδία
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Νέες έδρες και πρώτα πλοία: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Οι έδρες των εταιρειών και τα πλοία του αρχικού παιχνιδιού έχουν σχεδιαστεί ξανά σε υψηλή ανάλυση. Αν είναι ανενεργό, φαίνονται όπως στο αρχικό παιχνίδι. Ό,τι φέρνει ένα NewGRF εμφανίζεται πάντα όπως είναι
+STR_CONFIG_SETTING_PAINTED_FACES                                :Ζωγραφιστά πρόσωπα των διευθυντών: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Οι διευθυντές των εταιρειών έχουν ζωγραφιστά πρόσωπα και το δικό σας το συνθέτετε από τα μέρη του. Αν είναι ανενεργό, όλοι έχουν ένα πρόσωπο του αρχικού παιχνιδιού, και το παράθυρο για την επιλογή του είναι επίσης το αρχικό
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Τα οχήματα που έχετε ήδη
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Τα νέα οχήματα παίρνουν από τώρα αυτόματο δρομολόγιο. Να πάρουν και όλα τα άλλα οχήματά σας;{}{}Τα δρομολόγια που φτιάξατε εσείς μένουν όπως είναι.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Τα νέα οχήματα δεν παίρνουν πια αυτόματο δρομολόγιο. Να απενεργοποιηθεί και για όλα τα άλλα οχήματά σας;{}{}Ξεχνούν τους χρόνους που έμαθαν και δεν τους περιμένουν πια. Τα δρομολόγια που φτιάξατε εσείς μένουν όπως είναι.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Τα νέα οχήματα κρατούν από τώρα απόσταση μεταξύ τους. Να το κάνουν και όλα τα άλλα οχήματά σας;{}{}Τα αυτόματα δρομολόγια μαθαίνουν ξανά τους χρόνους τους. Τα δρομολόγια που φτιάξατε εσείς μένουν όπως είναι.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Τα νέα οχήματα δεν κρατούν πια απόσταση μεταξύ τους. Να σταματήσουν και όλα τα άλλα οχήματά σας;{}{}Τα αυτόματα δρομολόγια μαθαίνουν ξανά τους χρόνους τους. Τα δρομολόγια που φτιάξατε εσείς μένουν όπως είναι.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Οχήματά σας που ακόμη περιμένουν χρόνους από τις εντολές τους, αν και το δρομολόγιό τους δεν είναι αυτόματο: {COMMA}. Να ξεχαστούν και αυτοί οι χρόνοι;{}{}Τους αφήνει πίσω του ένα αυτόματο δρομολόγιο που απενεργοποιήθηκε με το χέρι. Αν τους βάλατε εσείς, απαντήστε όχι.
+STR_NEWSPAPER_NAME                                              :{BLACK}Τα Νέα: {TOWN}
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Τα Νέα των Μεταφορών
+STR_WEEKDAY_MONDAY                                              :Δευτέρα
+STR_WEEKDAY_TUESDAY                                             :Τρίτη
+STR_WEEKDAY_WEDNESDAY                                           :Τετάρτη
+STR_WEEKDAY_THURSDAY                                            :Πέμπτη
+STR_WEEKDAY_FRIDAY                                              :Παρασκευή
+STR_WEEKDAY_SATURDAY                                            :Σάββατο
+STR_WEEKDAY_SUNDAY                                              :Κυριακή
+STR_LAST_PAGE_PLACE                                             :Εδώ ξεκίνησαν όλα: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Η εταιρεία σε αριθμούς
+STR_LAST_PAGE_PERFORMANCE                                       :Απόδοση
+STR_LAST_PAGE_COMPANY_VALUE                                     :Αξία εταιρείας
+STR_LAST_PAGE_INCOME                                            :Έσοδα {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Πλήκτρο:
+STR_KEY_SPACE                                                   :Διάστημα
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Σταγονόμετρο. Κάντε κλικ σε κάτι στον χάρτη για να πάρετε το εργαλείο που το χτίζει
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Δεν είναι δυνατή η σύνδεση με τον δρόμο...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Δεν είναι δυνατή η σύνδεση με τη γραμμή...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Αυτό δεν έχει συνδεθεί ακόμη με τον δρόμο. Θα γίνει μόλις ελευθερωθεί ο δρόμος...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Αυτό δεν έχει συνδεθεί ακόμη με τη γραμμή. Θα γίνει μόλις ελευθερωθεί η γραμμή...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Δείχνει την επιφάνεια. Ένα μεσαίο κλικ στον χάρτη κάνει το ίδιο
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Κάντε κλικ στο έδαφος ή σε μια είσοδο για να ανοίξει η υπόγεια όψη σε εκείνο το ύψος. Ctrl+μεσαίο κλικ στον χάρτη κάνει το ίδιο
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Επιφάνεια
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Ύψος: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Με τα βέλη αλλάζετε το ύψος κατά 50 m, ή κάντε κλικ σε αυτό για να το γράψετε. Ctrl+ροδέλα του ποντικιού πάνω από τον χάρτη κάνει το ίδιο. Κλείστε την υπόγεια γραμμή για να επιστρέψετε στην επιφάνεια
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Πρόσωπο του διευθυντή
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Άτομα
+STR_PAINTED_FACE_TAB_HEAD                                       :Κεφάλι
+STR_PAINTED_FACE_TAB_EYES                                       :Μάτια
+STR_PAINTED_FACE_TAB_BROWS                                      :Φρύδια
+STR_PAINTED_FACE_TAB_NOSE                                       :Μύτη
+STR_PAINTED_FACE_TAB_MOUTH                                      :Στόμα
+STR_PAINTED_FACE_TAB_HAIR                                       :Μαλλιά
+STR_PAINTED_FACE_TAB_BEARD                                      :Γένια
+STR_PAINTED_FACE_TAB_GLASSES                                    :Γυαλιά
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Ρούχα
+STR_PAINTED_FACE_TAB_HAT                                        :Καπέλο
+STR_PAINTED_FACE_INVESTOR                                       :Επενδυτής
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Πρόεδρος
+STR_PAINTED_FACE_PROFESSOR                                      :Καθηγητής
+STR_PAINTED_FACE_DIRECTOR                                       :Διευθυντής
+STR_PAINTED_FACE_FOUNDER                                        :Ιδρυτής
+STR_PAINTED_FACE_ENGINEER                                       :Μηχανικός
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Βαρόνος τρένων
+STR_PAINTED_FACE_AVIATOR                                        :Πιλότος
+STR_PAINTED_FACE_CAPTAIN                                        :Καπετάνιος
+STR_PAINTED_FACE_GRANNY                                         :Γιαγιά
+STR_PAINTED_FACE_BOSS                                           :Αφεντικό
+STR_PAINTED_FACE_BANKER                                         :Τραπεζίτρια
+STR_PAINTED_FACE_INTELLECTUAL                                   :Διανοούμενος
+STR_PAINTED_FACE_CONDUCTOR                                      :Ελέγκτρια
+STR_PAINTED_FACE_NONE                                           :Τίποτα
+STR_PAINTED_FACE_BALD                                           :Φαλακρός
+STR_PAINTED_FACE_T_SHIRT                                        :Μπλουζάκι
+STR_PAINTED_FACE_COLOUR                                         :Χρώμα
+STR_PAINTED_FACE_SIZE_EYES                                      :Μέγεθος
+STR_PAINTED_FACE_SIZE_NOSE                                      :Μέγεθος
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Μήκος
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Πλάτος
+STR_PAINTED_FACE_SIZE_LIPS                                      :Χείλη
+STR_PAINTED_FACE_SIZE_JAW                                       :Σαγόνι
+STR_PAINTED_FACE_SIZE_CHIN                                      :Πιγούνι
+STR_PAINTED_FACE_SIZE_EARS                                      :Αυτιά
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Ύψος
+STR_PAINTED_FACE_SIZE_FROWN                                     :Συνοφρύωμα
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Όπως είναι
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Μαύρο
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Σκούρο καστανό
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Καστανό
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Κόκκινο
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Ξανθό
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Γκρι
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Λευκό
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Μπλε
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Γκρι
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Πράσινο
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Μελί
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Καστανό
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Σκούρο καστανό
+STR_PAINTED_FACE_NEW_FACE                                       :Νέο πρόσωπο
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Ένα εντελώς νέο πρόσωπο στην τύχη
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Μόνο αυτό το μέρος στην τύχη
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Αναίρεση
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Επανάληψη
+STR_LAST_PAGE_DATE                                              :{STRING}, {STRING.date} {STRING} {NUM}

@@ -210,7 +210,7 @@ STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Spustelėkite v
 STR_LOCAL_AUTHORITY_WATCHING                                    :Jūs tik stebite. Veikti čia gali tik kompanija.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Įprastai
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Permatomai
-STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Rodo žemėlapį šioje būsenoje. Klavišas X perjungia abi būsenas, ir kiekviena atsimena savo pasirinkimus
+STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Rodo žemėlapį šioje būsenoje. Kiekviena iš dviejų atsimena savo pasirinkimus
 STR_TRANSPARENCY_LOOK_SOLID                                     :nepermatomai
 STR_TRANSPARENCY_LOOK_SEE_THROUGH                               :permatomai
 STR_TRANSPARENCY_LOOK_INVISIBLE                                 :nematomai
@@ -259,3 +259,98 @@ STR_ZONING_3x3_GRID                                             :Miesto kelių t
 STR_ZONING_ONE_WAY_ROAD                                         :Vienos krypties keliai
 STR_ZONING_OFF                                                  :Zonos išjungtos
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Rodo žemėlapį su šiomis zonomis. Klavišas N pereina prie kito mygtuko, ir kiekvienas atsimena, ką pasirenkate abiejuose laukuose
+STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Naujos būstinės ir ankstyvieji laivai: {STRING}
+STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Įmonių būstinės ir pradinio žaidimo laivai nupiešti iš naujo didele raiška. Išjungus jie atrodo kaip pradiniame žaidime. Tai, ką atsineša NewGRF, visada rodoma taip, kaip yra
+STR_CONFIG_SETTING_PAINTED_FACES                                :Tapyti direktorių veidai: {STRING}
+STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Įmonių direktoriai turi tapytus veidus, o savąjį sudedate iš jo dalių. Išjungus kiekvienas turi pradinio žaidimo veidą, ir jo pasirinkimo langas taip pat yra pradinis
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Transporto priemonės, kurias jau turite
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Naujos transporto priemonės nuo šiol gauna automatinį tvarkaraštį. Ar jį gauti ir visoms kitoms jūsų transporto priemonėms?{}{}Jūsų pačių sudaryti tvarkaraščiai lieka tokie, kokie yra.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Naujos transporto priemonės nebegauna automatinio tvarkaraščio. Ar išjungti jį ir visoms kitoms jūsų transporto priemonėms?{}{}Jos pamiršta išmoktus laikus ir jų nebelaukia. Jūsų pačių sudaryti tvarkaraščiai lieka tokie, kokie yra.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Naujos transporto priemonės nuo šiol laikosi atstumo. Ar jo laikytis ir visoms kitoms jūsų transporto priemonėms?{}{}Automatiniai tvarkaraščiai savo laikus mokosi iš naujo. Jūsų pačių sudaryti tvarkaraščiai lieka tokie, kokie yra.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Naujos transporto priemonės nebesilaiko atstumo. Ar liautis ir visoms kitoms jūsų transporto priemonėms?{}{}Automatiniai tvarkaraščiai savo laikus mokosi iš naujo. Jūsų pačių sudaryti tvarkaraščiai lieka tokie, kokie yra.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}Jūsų transporto priemonės, kurios vis dar laukia laikų iš savo užduočių, nors jų tvarkaraštis neautomatinis: {COMMA}. Ar pamiršti ir šiuos laikus?{}{}Juos palieka ranka išjungtas automatinis tvarkaraštis. Jei įvedėte juos patys, atsakykite ne.
+STR_NEWSPAPER_NAME                                              :{BLACK}{TOWN} žinios
+STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Transporto žinios
+STR_WEEKDAY_MONDAY                                              :Pirmadienis
+STR_WEEKDAY_TUESDAY                                             :Antradienis
+STR_WEEKDAY_WEDNESDAY                                           :Trečiadienis
+STR_WEEKDAY_THURSDAY                                            :Ketvirtadienis
+STR_WEEKDAY_FRIDAY                                              :Penktadienis
+STR_WEEKDAY_SATURDAY                                            :Šeštadienis
+STR_WEEKDAY_SUNDAY                                              :Sekmadienis
+STR_LAST_PAGE_PLACE                                             :Čia viskas prasidėjo: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Įmonė skaičiais
+STR_LAST_PAGE_PERFORMANCE                                       :Rezultatai
+STR_LAST_PAGE_COMPANY_VALUE                                     :Įmonės vertė
+STR_LAST_PAGE_INCOME                                            :Pajamos {NUM}
+STR_TOOLTIP_KEY                                                 :{BLACK}Klavišas:
+STR_KEY_SPACE                                                   :Tarpas
+STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetė. Spustelėkite ką nors žemėlapyje, kad paimtumėte įrankį, kuriuo tai statoma
+STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}To negalima sujungti su keliu...
+STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}To negalima sujungti su bėgiais...
+STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Tai dar nesujungta su keliu. Bus sujungta, kai tik kelias bus laisvas...
+STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Tai dar nesujungta su bėgiais. Bus sujungta, kai tik bėgiai bus laisvi...
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Rodo paviršių. Vidurinio pelės mygtuko paspaudimas žemėlapyje daro tą patį
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Spustelėkite žemę arba portalą, kad atvertumėte požeminį vaizdą tame aukštyje. Ctrl ir vidurinis pelės mygtukas žemėlapyje daro tą patį
+STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Paviršius
+STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Aukštis: {NUM} m
+STR_RAIL_SLICE_HELP                                             :{BLACK}Rodyklėmis keičiate aukštį po 50 m arba spustelėkite jį ir įveskite. Ctrl ir pelės ratukas virš žemėlapio daro tą patį. Uždarykite požeminę juostą, kad grįžtumėte į paviršių
+STR_PAINTED_FACE_CAPTION                                        :{WHITE}Direktoriaus veidas
+STR_PAINTED_FACE_TAB_PEOPLE                                     :Žmonės
+STR_PAINTED_FACE_TAB_HEAD                                       :Galva
+STR_PAINTED_FACE_TAB_EYES                                       :Akys
+STR_PAINTED_FACE_TAB_BROWS                                      :Antakiai
+STR_PAINTED_FACE_TAB_NOSE                                       :Nosis
+STR_PAINTED_FACE_TAB_MOUTH                                      :Burna
+STR_PAINTED_FACE_TAB_HAIR                                       :Plaukai
+STR_PAINTED_FACE_TAB_BEARD                                      :Barzda
+STR_PAINTED_FACE_TAB_GLASSES                                    :Akiniai
+STR_PAINTED_FACE_TAB_CLOTHES                                    :Drabužiai
+STR_PAINTED_FACE_TAB_HAT                                        :Skrybėlė
+STR_PAINTED_FACE_INVESTOR                                       :Investuotojas
+STR_PAINTED_FACE_CHAIRWOMAN                                     :Pirmininkė
+STR_PAINTED_FACE_PROFESSOR                                      :Profesorius
+STR_PAINTED_FACE_DIRECTOR                                       :Direktorius
+STR_PAINTED_FACE_FOUNDER                                        :Įkūrėjas
+STR_PAINTED_FACE_ENGINEER                                       :Inžinierė
+STR_PAINTED_FACE_RAILWAY_BARON                                  :Geležinkelių baronas
+STR_PAINTED_FACE_AVIATOR                                        :Lakūnė
+STR_PAINTED_FACE_CAPTAIN                                        :Kapitonas
+STR_PAINTED_FACE_GRANNY                                         :Močiutė
+STR_PAINTED_FACE_BOSS                                           :Bosas
+STR_PAINTED_FACE_BANKER                                         :Bankininkė
+STR_PAINTED_FACE_INTELLECTUAL                                   :Intelektualas
+STR_PAINTED_FACE_CONDUCTOR                                      :Konduktorė
+STR_PAINTED_FACE_NONE                                           :Nėra
+STR_PAINTED_FACE_BALD                                           :Plikas
+STR_PAINTED_FACE_T_SHIRT                                        :Marškinėliai
+STR_PAINTED_FACE_COLOUR                                         :Spalva
+STR_PAINTED_FACE_SIZE_EYES                                      :Dydis
+STR_PAINTED_FACE_SIZE_NOSE                                      :Dydis
+STR_PAINTED_FACE_SIZE_NOSE_LENGTH                               :Ilgis
+STR_PAINTED_FACE_SIZE_MOUTH                                     :Plotis
+STR_PAINTED_FACE_SIZE_LIPS                                      :Lūpos
+STR_PAINTED_FACE_SIZE_JAW                                       :Žandikaulis
+STR_PAINTED_FACE_SIZE_CHIN                                      :Smakras
+STR_PAINTED_FACE_SIZE_EARS                                      :Ausys
+STR_PAINTED_FACE_SIZE_BROW_HEIGHT                               :Aukštis
+STR_PAINTED_FACE_SIZE_FROWN                                     :Raukymasis
+STR_PAINTED_FACE_HAIR_AS_IT_IS                                  :{BLACK}Kaip yra
+STR_PAINTED_FACE_HAIR_BLACK                                     :{BLACK}Juoda
+STR_PAINTED_FACE_HAIR_DARK_BROWN                                :{BLACK}Tamsiai ruda
+STR_PAINTED_FACE_HAIR_BROWN                                     :{BLACK}Ruda
+STR_PAINTED_FACE_HAIR_RED                                       :{BLACK}Rausva
+STR_PAINTED_FACE_HAIR_BLOND                                     :{BLACK}Šviesi
+STR_PAINTED_FACE_HAIR_GREY                                      :{BLACK}Pilka
+STR_PAINTED_FACE_HAIR_WHITE                                     :{BLACK}Balta
+STR_PAINTED_FACE_EYES_BLUE                                      :{BLACK}Mėlyna
+STR_PAINTED_FACE_EYES_GREY                                      :{BLACK}Pilka
+STR_PAINTED_FACE_EYES_GREEN                                     :{BLACK}Žalia
+STR_PAINTED_FACE_EYES_HAZEL                                     :{BLACK}Riešutinė
+STR_PAINTED_FACE_EYES_BROWN                                     :{BLACK}Ruda
+STR_PAINTED_FACE_EYES_DARK_BROWN                                :{BLACK}Tamsiai ruda
+STR_PAINTED_FACE_NEW_FACE                                       :Naujas veidas
+STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Visiškai naujas atsitiktinis veidas
+STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Tik ši dalis atsitiktinai
+STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Atšaukti
+STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Grąžinti
