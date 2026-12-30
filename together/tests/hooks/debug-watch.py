@@ -7,10 +7,12 @@ Watches how the trains and road vehicles of a saved game follow their orders, an
   PX_WATCH_STILL=<steps>       to stand so long counts as standing still, when it is neither loading nor in a depot nor stopped by the player: 1500 without it
   PX_WATCH_ONE=<n>[,<n>...]    everything that happens to these vehicles, by the number that commands and saved games know them by, is written as well
   PX_WATCH_PATH=<n>[,<n>...]   and every tile on which they are
+  PX_WATCH_BOOK=<n>[,<n>...]   and what these trains book and give back on the surface, and where a search for a way began and how it ended
   Every trip, from one order to the next, is a line in trips.csv: step, kind, number for commands, number, company, place in the list, what, goal, goal before, steps, tiles, and of these steps lost, loading, held by the
   timetable, waiting for a free way, in a depot, stopped by the player, standing, broken down; the lateness and the flags at its end
   PX_WATCH_DO='<step>:<command>;<step>:<command>'   commands of the console at these steps. While a recording is played back, the steps are those of its steps.log
 Console commands: roads-below <x1> <y1> <x2> <y2>   every piece of road below the ground there;   watch-orders <n>   the orders of a vehicle and what it does
+  rails <x1> <y1> <x2> <y2>    every track there, above and below the ground, with its signals and what is booked;   watch-claims [<n>]   the ways that trains have booked below the ground
   watch-depots                 every depot: number, place, owner, below the ground or not
   watch-order <n> <place> depot <d> <always|needed|stop>    the vehicle gets an order to this depot at this place of its list;  <n> <place> nearest <always|needed>  to the nearest one;  <n> <place> station <s>;  <n> <place> remove
   watch-timetable <n|all> <automatic|by-hand|separation|no-separation|clear>    the switches of its timetable, for all that share its orders; "clear", with "all" only, takes the times out of all orders
@@ -34,10 +36,12 @@ sub("src/openttd.cpp", '''/**
 #include "station_base.h"
 #include "underground_road.h"
 #include "underground_rail.h"
+#include "underground_reservation.h"
 #include "console_func.h"
 #include "road_func.h"
 #include <algorithm>
 #include <sstream>
+uint64_t _test_watch_step = 0; // The step that comes now.
 struct TestWatched {
 	bool begun = false;
 	uint now_lost = 0, now_loading = 0, now_held = 0, now_stuck = 0, now_depot = 0, now_stopped = 0, now_still = 0, now_broken = 0; int before = -1; // Steps since the present order began: lost, loading, held by the timetable, waiting for a free way, in a depot, stopped by the player, standing, broken down. And the goal before this one.
@@ -45,7 +49,7 @@ struct TestWatched {
 	uint cargo = 0, turns = 0; bool turning = false, told_waiting = false; uint64_t loaded = 0, longest_wait = 0; std::string wait_where; // What it carries, since when nothing was loaded or unloaded in this station, and the longest of these times.
 	int order = -1, x = 0, y = 0, z = 0;
 	uint8_t kind = 0xFF;
-	TileIndex tile{};
+	TileIndex tile{}; std::string claim;                // The tile, and the way booked below the ground.
 	uint64_t since = 0, moved = 0, lost = 0, way = 0;   // The step at which the present order began, and the last one with a movement; steps on which it did not find its way; tiles since the order began.
 	bool told = false;
 	std::map<int, std::pair<uint, uint64_t>> orders;    // How often each was finished, and the longest time it took.
@@ -58,8 +62,30 @@ std::string TestWatchPlace(const Vehicle *v)
 	const Vehicle *f = v->GetMovingFront();
 	std::string s = fmt::format("{}x{}", TileX(f->tile), TileY(f->tile));
 	if (v->type == VehicleType::Road && RoadVehicle::From(v)->buried_level != INT16_MIN) s += fmt::format(" below {}", RoadVehicle::From(v)->buried_level);
-	if (v->type == VehicleType::Train && IsTrainInUndergroundLayer(Train::From(f))) s += " below";
+	if (v->type == VehicleType::Train && IsTrainInUndergroundLayer(Train::From(f))) {
+		s += " below";
+		if (const auto at = GetTrainBuriedPosition(Train::From(f)); at.has_value()) s = fmt::format("below {}x{} level {} way {}", TileX(at->tile), TileY(at->tile), at->entry_level, to_underlying(at->direction));
+	}
 	if (IsTileType(f->tile, TileType::Station)) s += fmt::format(" station {}", GetStationIndex(f->tile).base());
+	return s;
+}
+/** The tile where it really is. Below the ground a train keeps the tile of the mouth through which it came. */
+static TileIndex TestWatchTile(const Vehicle *f)
+{
+	return f->type == VehicleType::Train && IsTrainInUndergroundLayer(Train::From(f)) ? TileVirtXY(f->x_pos, f->y_pos) : f->tile;
+}
+/** The way that a train has booked below the ground, and the one it wants beyond that. */
+std::string TestWatchClaim(const Vehicle *v)
+{
+	const auto it = _underground_reservations.Claims().find(v->index);
+	if (it == _underground_reservations.Claims().end()) return "nothing booked below the ground";
+	const auto &c = it->second;
+	std::string s = fmt::format("booked {} to {} of {}{}{}:", c.first, c.end, c.route.size(), c.joined_exit == INVALID_TILE ? "" : fmt::format(", joined at the mouth {}x{}", TileX(c.joined_exit), TileY(c.joined_exit)), c.suffix_discarded ? ", the rest dropped" : "");
+	for (size_t i = c.first; i < c.route.size(); i++) {
+		if (i == c.end) s += " |";
+		const auto &p = c.route[i];
+		if (i == c.first || i + 1 == c.route.size() || i == c.end || i + 1 == c.end || c.route[i - 1].direction != p.direction) s += fmt::format(" {}x{}:{}{}", TileX(p.tile), TileY(p.tile), to_underlying(p.direction), IsBuriedPortal(p) ? (IsBuriedPortalExit(p) ? " out" : " in") : "");
+	}
 	return s;
 }
 std::string TestWatchState(const Vehicle *v)
@@ -95,6 +121,7 @@ static void TestWatchVehicles()
 	}();
 	if (_game_mode != GameMode::Normal) return;
 	const uint64_t now = std::max(_recording_step, step + 1);
+	_test_watch_step = now + 1;
 	for (auto &[when, what] : later) if (when != 0 && now >= when) { when = 0; Debug(misc, 0, "WATCH {} {}", now, what); IConsoleCmdExec(what); }
 	if (end == 0) return;
 	if (++step <= from) return;
@@ -105,15 +132,21 @@ static void TestWatchVehicles()
 		const Vehicle *f = v->GetMovingFront();
 		const bool one = ones.contains(id);
 		if (!w.begun) {
-			w.begun = true; w.order = v->cur_real_order_index; w.since = w.moved = step; w.x = f->x_pos; w.y = f->y_pos; w.z = f->z_pos; w.tile = f->tile; w.kind = to_underlying(v->current_order.GetType());
+			w.begun = true; w.order = v->cur_real_order_index; w.since = w.moved = step; w.x = f->x_pos; w.y = f->y_pos; w.z = f->z_pos; w.tile = TestWatchTile(f); w.kind = to_underlying(v->current_order.GetType());
 		}
 		const uint8_t kind = to_underlying(v->current_order.GetType());
 		if (one && (kind != w.kind || v->cur_real_order_index != w.order)) Debug(misc, 0, "WATCH {} vehicle {} number {} at {}: {}", now, id, v->unitnumber, TestWatchPlace(v), TestWatchState(v));
 		if (kind != w.kind && kind == OT_GOTO_DEPOT) w.depots++;
-		if (f->tile != w.tile) {
+		if (one && v->type == VehicleType::Train) {
+			/* Without the numbers of the pieces, which go up with every tile. */
+			std::string claim = TestWatchClaim(v); const auto from = claim.find(':'); std::string way = from == std::string::npos ? claim : claim.substr(claim.find(' ', from + 2) == std::string::npos ? from : claim.find(' ', from + 2));
+			if (way != w.claim) Debug(misc, 0, "WATCH {} vehicle {} number {} at {}: {}", now, id, v->unitnumber, TestWatchPlace(v), claim);
+			w.claim = way;
+		}
+		if (TestWatchTile(f) != w.tile) {
 			w.way++;
 			if (paths.contains(id)) Debug(misc, 0, "WATCH {} vehicle {} on {}", now, id, TestWatchPlace(v));
-			w.tile = f->tile;
+			w.tile = TestWatchTile(f);
 		}
 		if (v->vehicle_flags.Test(VehicleFlag::PathfinderLost)) w.now_lost++;
 		if (v->current_order.IsType(OT_LOADING)) { w.now_loading++; if (v->vehicle_flags.Test(VehicleFlag::LoadingFinished)) w.now_held++; }
@@ -189,6 +222,46 @@ static void TestWatchVehicles()
 /**
  * State controlling game loop.
 ''')
+sub("src/train_cmd.cpp", "static constexpr uint RESERVATION_RETRY_TICKS = 16;", '''static constexpr uint RESERVATION_RETRY_TICKS = 16;
+#include <set>
+extern uint64_t _test_watch_step;
+static uint _test_book_depth = 0; // One search can begin another one, further on.
+static bool TestBooks(const Train *v)
+{
+	static const std::set<uint> which = []() { std::set<uint> l; uint n = 0; bool any = false; for (const char *c = std::getenv("PX_WATCH_BOOK"); c != nullptr; c++) { if (*c >= '0' && *c <= '9') { n = n * 10 + (*c - '0'); any = true; continue; } if (any) l.insert(n); n = 0; any = false; if (*c == '\\0') break; } return l; }();
+	return which.contains(v->Primary()->index.base());
+}
+static std::string TestTile(TileIndex tile) { return tile == INVALID_TILE ? "nowhere" : fmt::format("{}x{}", TileX(tile), TileY(tile)); }
+static void TestBook(const Train *v, std::string text) { if (TestBooks(v)) Debug(misc, 0, "WATCH {} book {}: {}{}", _test_watch_step, v->Primary()->index.base(), std::string(_test_book_depth * 3, ' '), text); }
+struct TestBookEnd {
+	const Train *v; const TileIndex tile; const ChooseTrainTrackResultFlags &flags; const PBSTileInfo &dest;
+	~TestBookEnd() { _test_book_depth--; TestBook(v, fmt::format("to {}: {}, up to {} way {}{}; booked there {}", TestTile(tile), (flags & CTTRF_RESERVATION_MADE) != 0 ? "booked" : "NOT booked", TestTile(dest.tile), dest.trackdir, dest.okay ? "" : " (no way or not free)", to_underlying(GetReservedTrackbits(tile)))); }
+};''')
+sub("src/train_cmd.cpp", '''	assert(consist->IsPrimaryVehicle());
+	/* Rolling back a failed extension to its origin leaves the selected route''', '''	assert(consist->IsPrimaryVehicle());
+	TestBook(consist, origin == INVALID_TILE ? "gives all back" : fmt::format("gives back what lies behind {} way {}", TestTile(origin), orig_td));
+	/* Rolling back a failed extension to its origin leaves the selected route''')
+sub("src/train_cmd.cpp", '''	PBSTileInfo   res_dest(tile, INVALID_TRACKDIR, false);
+	DiagDirection dest_enterdir = enterdir;
+''', '''	PBSTileInfo   res_dest(tile, INVALID_TRACKDIR, false);
+	TestBook(consist, fmt::format("wants to {}, all its way until now ends at {} way {}{}", TestTile(tile), TestTile(origin.tile), origin.trackdir, do_track_reservation ? "" : ", books nothing"));
+	_test_book_depth++;
+	const TestBookEnd test_end{consist, tile, result_flags, res_dest};
+	DiagDirection dest_enterdir = enterdir;
+''')
+sub("src/train_cmd.cpp", '''		DEBUG_UPDATESTATECHECKSUM("ChooseTrainTrack: consist: {}, path_found: {}, next_track: {}", consist->index, path_found, next_track);
+''', '''		TestBook(consist, fmt::format("search from {} to {}: {}, first track {}, up to {} way {}{}, behind it {}", TestTile(new_tile), consist->current_order.IsBaseStationOrder() ? fmt::format("station {}", consist->current_order.GetDestination().base()) : "no station",
+				path_found ? "a way" : "NO WAY", next_track, TestTile(res_dest.tile), res_dest.trackdir, res_dest.okay ? "" : " (not booked)", TestTile(final_dest)));
+		DEBUG_UPDATESTATECHECKSUM("ChooseTrainTrack: consist: {}, path_found: {}, next_track: {}", consist->index, path_found, next_track);
+''')
+sub("src/train_cmd.cpp", '''		if (TryReserveSafeTrack(consist, path_end.tile, path_end.trackdir, false)) {
+''', '''		if (TestBooks(consist)) TestBook(consist, fmt::format("looks for a free place from {} way {} on", TestTile(path_end.tile), path_end.trackdir));
+		if (TryReserveSafeTrack(consist, path_end.tile, path_end.trackdir, false)) {
+''')
+sub("src/train_cmd.cpp", '''	if (!reserved) {
+		if (exit_unreachable != nullptr) *exit_unreachable''', '''	TestBook(train, fmt::format("behind the exit {}: {}", TestTile(mouth_tile), reserved ? "booked" : "NOT booked"));
+	if (!reserved) {
+		if (exit_unreachable != nullptr) *exit_unreachable''')
 sub("src/game_recording.cpp", "static uint64_t _recording_step = 0;", "uint64_t _recording_step = 0;")
 sub("src/console_cmds.cpp", '''static bool ConZoomToLevel(std::span<std::string_view> argv)
 {
@@ -203,6 +276,8 @@ sub("src/console_cmds.cpp", '''static bool ConZoomToLevel(std::span<std::string_
 #include "vehicle_cmd.h"
 #include "buried_rail_depot.h"
 #include "underground_rail.h"
+#include "underground_reservation.h"
+#include "pbs.h"
 static bool ConTestRoadsBelow(std::span<std::string_view> argv)
 {
 	int n[4] = {};
@@ -212,6 +287,56 @@ static bool ConTestRoadsBelow(std::span<std::string_view> argv)
 		if (x < n[0] || y < n[1] || x > n[2] || y > n[3]) continue;
 		Debug(misc, 0, "WATCH road {}x{} level {} bits {:#x} owner {} type {} uphill {} station {} stop {} kind {} for {} spec {} axis {} bay {} mouth {} oneway {} depot {} facing {}; the ground is at {}", x, y, road.level, road.bits, road.owner, road.roadtype, to_underlying(road.uphill), road.facility, road.stop, road.stop_kind, road.stop_type,
 				road.stop_specindex, road.stop_axis, to_underlying(road.bay_dir), road.portal_mouth, road.one_way.base(), road.depot, to_underlying(road.depot_facing), GetTileZ(road.tile));
+	}
+	return true;
+}
+static bool ConTestRails(std::span<std::string_view> argv)
+{
+	int n[4] = {};
+	for (size_t i = 0; i < 4 && i + 1 < argv.size(); i++) for (char c : argv[i + 1]) if (c >= '0' && c <= '9') n[i] = n[i] * 10 + c - '0';
+	static constexpr const char *PIECE[] = {"X", "Y", "upper", "lower", "left", "right"};
+	for (int y = n[1]; y <= n[3]; y++) for (int x = n[0]; x <= n[2]; x++) {
+		const TileIndex tile = TileXY(x, y);
+		if (IsPlainRailTile(tile)) {
+			std::string s;
+			for (Track track : SetTrackBitIterator(GetTrackBits(tile))) {
+				s += fmt::format(" {}{}", PIECE[track], HasReservedTracks(tile, TrackToTrackBits(track)) ? " booked" : "");
+				if (!HasSignalOnTrack(tile, track)) continue;
+				for (Trackdir td : {TrackToTrackdir(track), ReverseTrackdir(TrackToTrackdir(track))}) if (HasSignalOnTrackdir(tile, td)) s += fmt::format(" signal for way {} type {} {}", to_underlying(td), to_underlying(GetSignalType(tile, track)), GetSignalStateByTrackdir(tile, td) == SignalState::Green ? "green" : "red");
+			}
+			Debug(misc, 0, "WATCH rail {}x{} height {} kind {} owner {}:{}", x, y, GetTileZ(tile), to_underlying(GetRailType(tile)), GetTileOwner(tile), s);
+		} else if (HasStationTileRail(tile)) {
+			Debug(misc, 0, "WATCH rail {}x{} height {} kind {} station {}: {}{}", x, y, GetTileZ(tile), to_underlying(GetRailType(tile)), GetStationIndex(tile), PIECE[AxisToTrack(GetRailStationAxis(tile))], HasStationReservation(tile) ? " booked" : "");
+		} else if (_unfinished_portals.contains(tile)) {
+			Debug(misc, 0, "WATCH rail {}x{} height {} a mouth, uphill {}", x, y, GetTileZ(tile), to_underlying(GetInclinedSlopeDirection(GetTileSlope(tile))));
+		} else if (IsRailTunnelBridgeTile(tile)) {
+			Debug(misc, 0, "WATCH rail {}x{} height {} a {} towards {}, signals {}", x, y, GetTileZ(tile), IsTunnel(tile) ? "tunnel" : "bridge", to_underlying(GetTunnelBridgeDirection(tile)), IsTunnelBridgeWithSignalSimulation(tile));
+		}
+	}
+	for (const auto &[key, rail] : _buried_tracks) {
+		const int x = TileX(rail.tile), y = TileY(rail.tile);
+		if (x < n[0] || y < n[1] || x > n[2] || y > n[3]) continue;
+		const TrackBits booked = static_cast<TrackBits>(_underground_reservations.GetReservedTracks(rail.tile, rail.level));
+		std::string s;
+		for (Track track : SetTrackBitIterator(static_cast<TrackBits>(rail.bits))) {
+			s += fmt::format(" {}{}", PIECE[track], HasTrack(booked, track) ? " booked" : "");
+			for (Trackdir td : {TrackToTrackdir(track), ReverseTrackdir(TrackToTrackdir(track))}) if (HasBit(rail.signals, td)) s += fmt::format(" signal for way {} {}", to_underlying(td), HasBit(rail.one_way, track) ? "one-way" : "both ways");
+		}
+		Debug(misc, 0, "WATCH rail {}x{} below {} label {}{}{}{} owner {}:{}", x, y, rail.level, static_cast<char>(rail.label), static_cast<char>(rail.label >> 8), static_cast<char>(rail.label >> 16), static_cast<char>(rail.label >> 24), rail.owner, s +
+				(rail.facility != UINT16_MAX ? fmt::format(" station {}", rail.facility) : "") + (rail.uphill != DiagDirection::Invalid ? fmt::format(" uphill {}", to_underlying(rail.uphill)) : ""));
+	}
+	return true;
+}
+static bool ConTestWatchClaims(std::span<std::string_view> argv)
+{
+	uint id = UINT_MAX;
+	if (argv.size() > 1) { id = 0; for (char c : argv[1]) if (c >= '0' && c <= '9') id = id * 10 + c - '0'; }
+	extern std::string TestWatchPlace(const Vehicle *v);
+	extern std::string TestWatchClaim(const Vehicle *v);
+	for (const auto &[owner, claim] : _underground_reservations.Claims()) {
+		const Vehicle *v = Vehicle::GetIfValid(owner);
+		if (v == nullptr || (id != UINT_MAX && owner.base() != id)) continue;
+		Debug(misc, 0, "WATCH claim of vehicle {} number {} company {} at {}: {}", owner.base(), v->unitnumber, v->owner, TestWatchPlace(v), TestWatchClaim(v));
 	}
 	return true;
 }
@@ -393,6 +518,8 @@ static bool ConZoomToLevel(std::span<std::string_view> argv)
 sub("src/console_cmds.cpp", '''	IConsole::CmdRegister("zoomto",                  ConZoomToLevel);
 ''', '''	IConsole::CmdRegister("zoomto",                  ConZoomToLevel);
 	IConsole::CmdRegister("roads-below",             ConTestRoadsBelow);
+	IConsole::CmdRegister("rails",                   ConTestRails);
+	IConsole::CmdRegister("watch-claims",            ConTestWatchClaims);
 	IConsole::CmdRegister("watch-orders",            ConTestWatchOrders);
 	IConsole::CmdRegister("watch-depots",            ConTestWatchDepots);
 	IConsole::CmdRegister("watch-order",             ConTestWatchOrder);

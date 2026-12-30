@@ -9,8 +9,9 @@ behind the same number; nothing appears on the screen. New commands, each answer
   tileat <x> <y> [<right> <down>]   where this point of a tile (0 to 15 along both axes of the map, 8 is the middle) is on the screen, and which window lies over it
   tileunder <sx> <sy>  the tile there
   news                 errors, news and chat since the last question
-  state                company, money, date, my vehicles, my stations
+  state                company, money, date, my vehicles, my stations with the squares of their railway platforms above and below the ground
   land <x1> <y1> <x2> <y2>   the map as letters, to find a place for a case: . flat, / a slope, t trees, ~ water, H house, + road, = rail, S station, I industry, o object, B bridge or tunnel
+  below <x> <y>        the track on this tile below the ground, level by level: its pieces, its kind, and whether it belongs to a station
   wagons               every wagon and engine in the open windows of train depots: row by row, where it is on the screen, its engine's name and all its parts
   wagons <words>       the wagons on sale whose name has these words, with the number of their parts; "" for all that have more than one
   pace <n>             the clock runs n times as fast; in a network game every player has to be told
@@ -139,6 +140,8 @@ sub("src/console_cmds.cpp", '''static bool ConScrollToTile(std::span<std::string
 #include "table/control_codes.h"
 #include "strings_func.h"
 #include "station_map.h"
+#include "underground_rail.h"
+#include "rail.h"
 #include "engine_base.h"
 #include "engine_func.h"
 #include "articulated_vehicles.h"
@@ -268,6 +271,21 @@ static bool ConPxPlTileUnder(std::span<std::string_view> argv)
 	return true;
 }
 
+static bool ConPxPlBelow(std::span<std::string_view> argv)
+{
+	static constexpr const char *names[] = {"X", "Y", "upper", "lower", "left", "right"};
+	const TileIndex t = TileXY(PxPlNumber(argv, 1, 0), PxPlNumber(argv, 2, 0));
+	std::string out = "{";
+	for (const auto &[key, rail] : _buried_tracks) {
+		if (key.second != t) continue;
+		std::string pieces;
+		for (uint i = 0; i < 6; i++) if (HasBit(rail.bits, i)) pieces += (pieces.empty() ? "" : " ") + std::string(names[i]);
+		out += fmt::format("{}\\"{}\\":{{\\"pieces\\":\\"{}\\",\\"kind\\":{},\\"station\\":{}}}", out.size() == 1 ? "" : ",", key.first, pieces, to_underlying(GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label))), rail.facility == UINT16_MAX ? -1 : rail.facility);
+	}
+	IConsolePrint(CC_DEFAULT, "{}", out + "}");
+	return true;
+}
+
 static bool ConPxPlNews(std::span<std::string_view>)
 {
 	std::string out = "[";
@@ -323,7 +341,11 @@ static bool ConPxPlState(std::span<std::string_view>)
 	first = true;
 	for (const Station *st : Station::Iterate()) {
 		if (st->owner != _local_company || !st->IsInUse()) continue; // The sign of one that was removed stays for a while.
-		out += fmt::format("{}{{\\"id\\":{},\\"name\\":{},\\"tile\\":[{},{}],\\"waiting\\":{{", first ? "" : ",", st->index.base(), PxPlJson(GetString(STR_STATION_NAME, st->index)), TileX(st->xy), TileY(st->xy));
+		/* How many squares of railway platform it has above and below the ground. */
+		uint above = 0, below = 0;
+		for (TileIndex t : st->train_station) above += st->TileBelongsToRailStation(t);
+		for (const auto &[key, rail] : _buried_tracks) below += rail.facility == st->index.base();
+		out += fmt::format("{}{{\\"id\\":{},\\"name\\":{},\\"tile\\":[{},{}],\\"above\\":{},\\"below\\":{},\\"waiting\\":{{", first ? "" : ",", st->index.base(), PxPlJson(GetString(STR_STATION_NAME, st->index)), TileX(st->xy), TileY(st->xy), above, below);
 		first = false;
 		bool f = true;
 		for (const CargoSpec *cs : CargoSpec::Iterate()) if (const uint n = st->goods[cs->Index()].CargoTotalCount(); n > 0) { out += fmt::format("{}{}:{}", f ? "" : ",", PxPlJson(GetString(cs->name)), n); f = false; }
@@ -421,6 +443,7 @@ sub("src/console_cmds.cpp", '''	IConsole::CmdRegister("screenshot",             
 	IConsole::CmdRegister("ui",                      ConPxPlUi);
 	IConsole::CmdRegister("tileat",                  ConPxPlTileAt);
 	IConsole::CmdRegister("tileunder",               ConPxPlTileUnder);
+	IConsole::CmdRegister("below",                   ConPxPlBelow);
 	IConsole::CmdRegister("news",                    ConPxPlNews);
 	IConsole::CmdRegister("state",                   ConPxPlState);
 	IConsole::CmdRegister("land",                    ConPxPlLand);

@@ -1,0 +1,101 @@
+# A station moves below the ground, as a player does it: its copy is pasted one level down, the old one is taken away, a mouth and some track join the new one to the line, and its train gets there with its new order.
+start --players 1 --save meadow.sav
+press "Landscaping"
+choose "Landscaping"
+press "Raise a corner of land"
+drag 34 44 45 50
+close "Landscaping"
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 1st
+drag 2 46 4 46
+drag 38 46 42 47
+press "Autorail"
+drag 5 46 37 46
+click 36.2 46.8
+click 36.8 47.2
+drag 37.1 47 37.9 47
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 12 47
+press "Autorail"
+close "Concrete"
+expect no error
+click 12 47
+include buy-train.inc
+press "Show train's orders" in "Train #1"
+click 3 46
+click 40 46
+expect train 1 orders 2
+close "Orders"
+press "Current train action" in "Train #1"
+speed 5
+expect train 1 at station 2 within 60
+speed 1
+look line
+# The copy of the station with the track before it, one level down at the same place
+press "Show blueprint toolbar"
+press "Select an area of your own infrastructure"
+drag 36 46 42 47
+press "Paste the contents"
+point 39 47
+turn up ctrl
+expect label "Elevation: 50 m"
+wait 2.5
+click 39 47
+wait 1
+expect no error
+expect stations 3
+expect station 3 squares 0 10
+expect below 36 46 level 1 X right
+expect below 36 47 level 1 left
+look pasted
+close "Blueprint"
+# The old station goes, and the line before it, while the train is on its way back to it
+include rail.inc
+press "Surface"
+press "Demolish buildings"
+drag 34 46 42 47
+expect window "Clear area"
+press "Yes"
+wait 1
+expect no error
+look taken-away
+# A mouth in the line, and the track to the station below
+press "Build railway tunnel"
+click 34 46
+press "Click ground or a portal"
+click 34 46
+press "Autorail"
+drag 35 46 36 46
+expect no error
+expect below 35 46 level 1 X
+look joined
+# Across the pasted track with another kind of track that looks nearly the same
+press "Build railway"
+choose "Concrete ( - ) - SSSR"
+click 37.2 46.8
+click 37.8 47.2
+expect no error
+expect below 37 46 level 1 X right
+look across
+close "Concrete"
+# The order to the old station is exchanged for one to the new one, which the player clicks below the ground
+press "Show train's orders" in "Train #1"
+row "Can't use station" in "Orders"
+press "Delete" in "Orders"
+press "Go To" in "Orders"
+click 40 46
+expect train 1 orders 2
+expect no error
+look ordered
+close "Orders"
+# The old one is off the list, so the new one is the second
+expect stations 2
+speed 5
+expect train 1 at station 2 within 90
+expect train 1 at station 1 within 90
+expect train 1 at station 2 within 90
+expect no error
+expect nobody crashed
+look arrived
