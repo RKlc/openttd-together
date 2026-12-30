@@ -100,6 +100,7 @@ private:
 	TileIndex res_fail_tile;   ///< The tile where the reservation failed
 	Trackdir res_fail_td;      ///< The trackdir where the reservation failed
 	TileIndex origin_tile;     ///< Tile our reservation will originate from
+	std::optional<std::pair<TileIndex, Trackdir>> found_dest; ///< The reservation target as the search found it. Reserving a way below the ground moves the target.
 
 	bool FindSafePositionProc(TileIndex tile, Trackdir td)
 	{
@@ -377,6 +378,7 @@ public:
 	{
 		this->res_fail_tile = INVALID_TILE;
 		this->origin_tile = origin;
+		this->found_dest = {this->res_dest_tile, this->res_dest_td};
 
 		if (target != nullptr) {
 			target->tile = this->res_dest_tile;
@@ -667,8 +669,11 @@ public:
 			depth++;
 		}
 
-		if (check_res && (pf1.res_dest_tile != pf2.res_dest_tile || pf1.res_dest_td != pf2.res_dest_td)) {
-			Debug(desync, 0, "{} reservation target mismatch = [(0x{:X}, {}), (0x{:X}, {})]", name, pf1.res_dest_tile, pf1.res_dest_td, pf2.res_dest_tile, pf2.res_dest_td);
+		/* Only one of the two has reserved its way, so what is compared is where both wanted to reserve to. */
+		const auto dest1 = pf1.found_dest.value_or(std::pair{pf1.res_dest_tile, pf1.res_dest_td});
+		const auto dest2 = pf2.found_dest.value_or(std::pair{pf2.res_dest_tile, pf2.res_dest_td});
+		if (check_res && dest1 != dest2) {
+			Debug(desync, 0, "{} reservation target mismatch = [(0x{:X}, {}), (0x{:X}, {})]", name, dest1.first, dest1.second, dest2.first, dest2.second);
 			DumpState(pf1, pf2);
 			return;
 		}
