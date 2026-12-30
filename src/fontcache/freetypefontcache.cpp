@@ -18,6 +18,7 @@
 #include "../fileio_func.h"
 #include "../error_func.h"
 #include "../string_func.h"
+#include "../core/utf8.hpp"
 #include "../toolbar_gui.h"
 #include "../os/unix/font_unix.h"
 #include "truetypefontcache.h"
@@ -44,6 +45,7 @@ public:
 	~FreeTypeFontCache() override;
 	void ClearFontCache() override;
 	GlyphID MapCharToGlyph(char32_t key, bool allow_fallback = true) override;
+	std::optional<LargeLine> DrawLargeLine(std::string_view text, int pixels) override;
 	std::string GetFontName() override { return fmt::format("{}, {}", face->family_name, face->style_name); }
 	bool IsBuiltInFont() override { return false; }
 	const void *GetOSHandle() override { return &face; }
@@ -201,6 +203,53 @@ const Sprite *FreeTypeFontCache::InternalGetGlyph(GlyphID key, bool aa)
 	return this->SetGlyphPtr(key, std::move(new_glyph)).GetSprite();
 }
 
+
+std::optional<LargeLine> FreeTypeFontCache::DrawLargeLine(std::string_view text, int pixels)
+{
+	if (FT_Set_Pixel_Sizes(this->face, 0, pixels) != FT_Err_Ok) {
+		this->SetFontSize(this->req_size);
+		return std::nullopt;
+	}
+
+	/* First find out where each letter stands, then draw them. */
+	struct Letter {
+		FT_UInt glyph;
+		int x;
+	};
+	std::vector<Letter> letters;
+	bool complete = true;
+	int width = 0;
+	FT_UInt previous = 0;
+	for (char32_t c : Utf8View(text)) {
+		const FT_UInt glyph = FT_Get_Char_Index(this->face, c);
+		if (glyph == 0 || FT_Load_Glyph(this->face, glyph, FT_LOAD_TARGET_NORMAL) != FT_Err_Ok) {
+			complete = false;
+			break;
+		}
+		FT_Vector closer{};
+		if (previous != 0 && FT_HAS_KERNING(this->face)) FT_Get_Kerning(this->face, previous, glyph, FT_KERNING_DEFAULT, &closer);
+		width += closer.x >> 6;
+		letters.emplace_back(glyph, width);
+		width += this->face->glyph->advance.x >> 6;
+		previous = glyph;
+	}
+
+	LargeLine line;
+	if (complete) line.Resize(width, this->face->size->metrics.ascender >> 6, -(this->face->size->metrics.descender >> 6));
+	for (const Letter &letter : letters) {
+		if (!complete) break;
+		const FT_GlyphSlot slot = this->face->glyph;
+		if (FT_Load_Glyph(this->face, letter.glyph, FT_LOAD_TARGET_NORMAL) != FT_Err_Ok || FT_Render_Glyph(slot, FT_RENDER_MODE_NORMAL) != FT_Err_Ok || slot->bitmap.pixel_mode != FT_PIXEL_MODE_GRAY) {
+			complete = false;
+			break;
+		}
+		line.Add(letter.x + slot->bitmap_left, slot->bitmap_top, slot->bitmap.width, slot->bitmap.rows, slot->bitmap.pitch, slot->bitmap.buffer, UINT8_MAX);
+	}
+
+	this->SetFontSize(this->req_size); // All other letters have their size again.
+	if (!complete) return std::nullopt;
+	return line;
+}
 
 GlyphID FreeTypeFontCache::MapCharToGlyph(char32_t key, bool allow_fallback)
 {

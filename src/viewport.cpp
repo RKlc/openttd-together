@@ -5120,6 +5120,52 @@ void ViewportDoDraw(Viewport *vp, int left, int top, int right, int bottom, NWid
 	}
 }
 
+/**
+ * Draw a place of the map into memory, as somebody with a camera would see it: on the surface, everything solid, and no names or colours of the player over it.
+ * @param tile The tile whose north corner is in the middle of the picture.
+ * @param width Width of the picture in pixels.
+ * @param height Height of the picture in pixels.
+ * @param zoom How near.
+ * @return The pixels, row by row. The screen has to have 32 bits for each.
+ */
+std::vector<Colour> PhotographMap(TileIndex tile, int width, int height, ZoomLevel zoom)
+{
+	std::vector<Colour> photograph(static_cast<size_t>(width) * height, Colour(0, 0, 0));
+
+	Viewport vp{};
+	vp.zoom = Clamp(zoom, _settings_client.gui.zoom_min, _settings_client.gui.zoom_max);
+	vp.width = width;
+	vp.height = height;
+	vp.virtual_width = ScaleByZoom(width, vp.zoom);
+	vp.virtual_height = ScaleByZoom(height, vp.zoom);
+	const Point middle = RemapCoords(TileX(tile) * TILE_SIZE, TileY(tile) * TILE_SIZE, TilePixelHeight(tile));
+	vp.virtual_left = ScaleByZoom(UnScaleByZoomLower(middle.x, vp.zoom) - width / 2, vp.zoom);
+	vp.virtual_top = ScaleByZoom(UnScaleByZoomLower(middle.y, vp.zoom) - height / 2, vp.zoom);
+	UpdateViewportSizeZoom(&vp);
+
+	AutoRestoreBackup names(_display_opt, DisplayOptions{DisplayOption::FullAnimation, DisplayOption::FullDetail});
+	AutoRestoreBackup money(_extra_display_opt, uint8_t{0});
+	AutoRestoreBackup transparent(_transparency_opt, TransparencyOptions{});
+	AutoRestoreBackup invisible(_invisibility_opt, TransparencyOptions{});
+	AutoRestoreBackup below(_underground_rail_view, false);
+	AutoRestoreBackup zoning(_zoning, Zoning{});
+	AutoRestoreBackup chosen(_thd.drawstyle, HT_NONE);
+
+	/* The memory is the screen for a moment. */
+	DrawPixelInfo memory{photograph.data(), 0, 0, width, height, width, ZoomLevel::Min};
+	AutoRestoreBackup screen(_screen, memory);
+	AutoRestoreBackup animation(_screen_disable_anim, true);
+	{
+		AutoRestoreBackup dpi(_cur_dpi, &memory);
+		ViewportDoDraw(&vp, vp.virtual_left, vp.virtual_top, vp.virtual_left + vp.virtual_width, vp.virtual_top + vp.virtual_height, {});
+	}
+	ViewportDoDrawProcessAllPending();
+	ClearViewportCache(&vp);
+
+	for (Colour &pixel : photograph) pixel.a = 0xFF;
+	return photograph;
+}
+
 /* This is run in a worker thread */
 static void ViewportDoDrawRenderSubJob(Viewport *vp, ViewportDrawerDynamic *vdd, uint data_index) {
 	ViewportDrawParentSprites(vdd, &vdd->parent_sprite_sets[data_index].dpi, &vdd->parent_sprite_sets[data_index].psts, &vdd->child_screen_sprites_to_draw);

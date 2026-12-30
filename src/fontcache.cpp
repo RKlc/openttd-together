@@ -382,6 +382,43 @@ static bool HasMainMenuGlyphs(FontCache &fc)
 }
 
 /**
+ * Make room for the letters.
+ * @param width Width in pixels.
+ * @param ascender Rows above the line that the letters stand on.
+ * @param descender Rows below it.
+ */
+void LargeLine::Resize(int width, int ascender, int descender)
+{
+	this->width = std::max(width, 0);
+	this->height = std::max(ascender + descender, 0);
+	this->baseline = ascender;
+	this->cover.assign(static_cast<size_t>(this->width) * this->height, 0);
+}
+
+/**
+ * Put a letter into the line. What is outside of it is left out.
+ * @param x Left end of the letter.
+ * @param top Rows from the line that the letters stand on up to the top of this one.
+ * @param width Width of the letter in pixels.
+ * @param height Height of the letter in pixels.
+ * @param pitch Bytes from one row to the next.
+ * @param cover How much of each pixel the letter covers.
+ * @param largest The number that says that all of a pixel is covered.
+ */
+void LargeLine::Add(int x, int top, int width, int height, int pitch, const uint8_t *cover, int largest)
+{
+	for (int row = 0; row < height; row++) {
+		const int y = this->baseline - top + row;
+		if (y < 0 || y >= this->height) continue;
+		for (int column = 0; column < width; column++) {
+			if (x + column < 0 || x + column >= this->width) continue;
+			uint8_t &pixel = this->cover[static_cast<size_t>(y) * this->width + x + column];
+			pixel = std::max(pixel, ClampTo<uint8_t>(cover[row * pitch + column] * UINT8_MAX / largest));
+		}
+	}
+}
+
+/**
  * Clear cached information for the specified font caches.
  * @param fontsizes Font sizes to clear.
  */

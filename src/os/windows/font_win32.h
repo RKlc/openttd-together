@@ -35,6 +35,7 @@ public:
 	~Win32FontCache() override;
 	void ClearFontCache() override;
 	GlyphID MapCharToGlyph(char32_t key, bool allow_fallback = true) override;
+	std::optional<LargeLine> DrawLargeLine(std::string_view text, int pixels) override;
 	std::string GetFontName() override { return this->fontname; }
 	const void *GetOSHandle() override { return &this->logfont; }
 };

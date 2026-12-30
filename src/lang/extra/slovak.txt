@@ -2112,6 +2112,24 @@ STR_KEY_SPACE                                                   :Medzerník
 
 STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES                               :Lokomotívy a motorové vozne
 STR_BUY_VEHICLE_TRAIN_WAGONS                                    :Vagóny
+# The last page of a game: the front page of the newspaper
+STR_LAST_PAGE_DATE                                              :{STRING} {STRING} {STRING.g} {NUM}
+STR_WEEKDAY_MONDAY                                              :Pondelok
+STR_WEEKDAY_TUESDAY                                             :Utorok
+STR_WEEKDAY_WEDNESDAY                                           :Streda
+STR_WEEKDAY_THURSDAY                                            :Štvrtok
+STR_WEEKDAY_FRIDAY                                              :Piatok
+STR_WEEKDAY_SATURDAY                                            :Sobota
+STR_WEEKDAY_SUNDAY                                              :Nedeľa
+STR_LAST_PAGE_PLACE                                             :Tu sa to všetko začalo: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :Spoločnosť v číslach
+STR_LAST_PAGE_PERFORMANCE                                       :Výkonnosť
+STR_LAST_PAGE_COMPANY_VALUE                                     :Hodnota spoločnosti
+STR_LAST_PAGE_INCOME                                            :Príjem {NUM}
+
+# A row of the table of the best companies: the manager, and what the points have made of the manager
+STR_TOP_COMPANIES_MANAGER                                       :{RAW_STRING}, {STRING}
+
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normálne
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Priehľadne
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stave. Každý z oboch stavov si pamätá vlastné voľby

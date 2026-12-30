@@ -24,6 +24,17 @@ extern EnumIndexArray<int, FontSize, FontSize::End> font_height_cache; ///< Cach
 
 void UpdateFontHeightCache();
 
+/** A line of large letters as one mask. */
+struct LargeLine {
+	std::vector<uint8_t> cover{}; ///< How much of each pixel the letters cover, from 0 to 255, row by row.
+	int width = 0; ///< Width in pixels.
+	int height = 0; ///< Height in pixels.
+	int baseline = 0; ///< The rows above the line that the letters stand on.
+
+	void Resize(int width, int ascender, int descender);
+	void Add(int x, int top, int width, int height, int pitch, const uint8_t *cover, int largest);
+};
+
 /** Font cache for basic fonts. */
 class FontCache {
 	friend class MockFontCache;
@@ -136,6 +147,14 @@ public:
 	{
 		return nullptr;
 	}
+
+	/**
+	 * Draw a line of text in letters of any size, such as the name of a newspaper.
+	 * @param text The text, without control codes.
+	 * @param pixels The size of the letters in pixels.
+	 * @return The letters, or \c std::nullopt if this font cannot do that or does not have all of them.
+	 */
+	virtual std::optional<LargeLine> DrawLargeLine([[maybe_unused]] std::string_view text, [[maybe_unused]] int pixels) { return std::nullopt; }
 
 	/**
 	 * Get the name of this font.

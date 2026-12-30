@@ -915,6 +915,24 @@ STR_KEY_SPACE                                                   :Space
 
 STR_TRANSPARENT_LOADING_TOOLTIP                                 :{BLACK}Toggle transparency for loading indicators. Ctrl+Click to lock
 STR_TRANSPARENT_TUNNELS_TOOLTIP                                 :{BLACK}Toggle transparency for vehicles in tunnels. Ctrl+Click to lock.
+# The last page of a game: the front page of the newspaper
+STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING} {NUM}
+STR_WEEKDAY_MONDAY                                              :Monday
+STR_WEEKDAY_TUESDAY                                             :Tuesday
+STR_WEEKDAY_WEDNESDAY                                           :Wednesday
+STR_WEEKDAY_THURSDAY                                            :Thursday
+STR_WEEKDAY_FRIDAY                                              :Friday
+STR_WEEKDAY_SATURDAY                                            :Saturday
+STR_WEEKDAY_SUNDAY                                              :Sunday
+STR_LAST_PAGE_PLACE                                             :Where it all began: {TOWN}
+STR_LAST_PAGE_FIGURES                                           :The company in figures
+STR_LAST_PAGE_PERFORMANCE                                       :Performance
+STR_LAST_PAGE_COMPANY_VALUE                                     :Company value
+STR_LAST_PAGE_INCOME                                            :Income {NUM}
+
+# A row of the table of the best companies: the manager, and what the points have made of the manager
+STR_TOP_COMPANIES_MANAGER                                       :{RAW_STRING}, {STRING}
+
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :See-through
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Look at the map in this state. Each of the two remembers its own choices

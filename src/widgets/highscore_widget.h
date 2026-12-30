@@ -13,6 +13,8 @@
 /** Widgets of the #EndGameHighScoreBaseWindow class and #HighScoreWindow class. */
 enum HighscoreWidgets : WidgetID {
 	WID_H_BACKGROUND, ///< Background of the window.
+	WID_H_CAPTION, ///< Caption of the window. Only in the light look.
+	WID_H_TABLE, ///< The rows of the table. Only in the light look.
 };
 
 #endif /* WIDGETS_HIGHSCORE_WIDGET_H */

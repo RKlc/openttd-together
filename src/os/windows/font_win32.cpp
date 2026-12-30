@@ -18,6 +18,7 @@
 #include "../../fontcache/truetypefontcache.h"
 #include "../../library_loader.h"
 #include "../../string_func.h"
+#include "../../core/utf8.hpp"
 #include "../../strings_func.h"
 #include "../../toolbar_gui.h"
 #include "../../zoom_func.h"
@@ -286,6 +287,58 @@ void Win32FontCache::ClearFontCache()
 	new_glyph.width = gm.gmCellIncX;
 
 	return this->SetGlyphPtr(key, std::move(new_glyph)).GetSprite();
+}
+
+std::optional<LargeLine> Win32FontCache::DrawLargeLine(std::string_view text, int pixels)
+{
+	LOGFONT large = this->logfont;
+	large.lfHeight = -pixels;
+	HFONT large_font = CreateFontIndirect(&large);
+	HDC large_dc = CreateCompatibleDC(nullptr);
+	HGDIOBJ previous = SelectObject(large_dc, large_font);
+
+	static constexpr MAT2 AS_IT_IS = {{0, 1}, {0, 0}, {0, 0}, {0, 1}};
+	static constexpr WORD MISSING = 0xFFFF;
+	struct Letter {
+		WORD glyph;
+		int x;
+	};
+	std::vector<Letter> letters;
+	bool complete = true;
+	int width = 0;
+	GLYPHMETRICS gm;
+	for (char32_t c : Utf8View(text)) {
+		const WCHAR wide = static_cast<WCHAR>(c);
+		WORD glyph = MISSING;
+		if (c < 0x10000) GetGlyphIndicesW(large_dc, &wide, 1, &glyph, GGI_MARK_NONEXISTING_GLYPHS);
+		if (glyph == MISSING || GetGlyphOutline(large_dc, glyph, GGO_GLYPH_INDEX | GGO_METRICS, &gm, 0, nullptr, &AS_IT_IS) == GDI_ERROR) {
+			complete = false;
+			break;
+		}
+		letters.emplace_back(glyph, width);
+		width += gm.gmCellIncX;
+	}
+
+	LargeLine line;
+	if (complete) {
+		TEXTMETRIC metric{};
+		GetTextMetrics(large_dc, &metric);
+		line.Resize(width, metric.tmAscent, metric.tmDescent);
+		std::vector<uint8_t> cover;
+		for (const Letter &letter : letters) {
+			const DWORD size = GetGlyphOutline(large_dc, letter.glyph, GGO_GLYPH_INDEX | GGO_GRAY8_BITMAP, &gm, 0, nullptr, &AS_IT_IS);
+			if (size == GDI_ERROR || size == 0) continue; // A space has no pixels.
+			cover.resize(size);
+			GetGlyphOutline(large_dc, letter.glyph, GGO_GLYPH_INDEX | GGO_GRAY8_BITMAP, &gm, size, cover.data(), &AS_IT_IS);
+			line.Add(letter.x + gm.gmptGlyphOrigin.x, gm.gmptGlyphOrigin.y, gm.gmBlackBoxX, gm.gmBlackBoxY, Align(gm.gmBlackBoxX, 4), cover.data(), 64);
+		}
+	}
+
+	SelectObject(large_dc, previous);
+	DeleteDC(large_dc);
+	DeleteObject(large_font);
+	if (!complete) return std::nullopt;
+	return line;
 }
 
 /* virtual */ GlyphID Win32FontCache::MapCharToGlyph(char32_t key, bool allow_fallback)

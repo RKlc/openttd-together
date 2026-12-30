@@ -957,6 +957,12 @@ enum class WindowClass : uint16_t {
 	 */
 	PurchaseFilter,
 
+	/**
+	 * The best companies, in the light look; %Window numbers:
+	 *   - #SettingsProfile = the table
+	 */
+	TopCompanies,
+
 	UndergroundView,  ///< Cut plane and elevation controls.
 	End,              ///< End sentinel.
 	Invalid = 0xFFFF, ///< Invalid window.

@@ -43,6 +43,7 @@ void UpdateNextViewportPosition(Window *w, uint32_t delta_ms);
 void ChangeVehicleViewports(VehicleID from_index, VehicleID to_index);
 void ApplyNextViewportPosition(Window *w);
 void UpdateViewportSizeZoom(Viewport *vp);
+std::vector<Colour> PhotographMap(TileIndex tile, int width, int height, ZoomLevel zoom);
 
 void MarkViewportDirty(Viewport * const vp, int left, int top, int right, int bottom, ViewportMarkDirtyFlags flags);
 void MarkAllViewportsDirty(int left, int top, int right, int bottom, ViewportMarkDirtyFlags flags = VMDF_NONE);

@@ -669,17 +669,29 @@ STR_MONTH_ABBREV_DEC                                            :Dec
 
 ###length 12
 STR_MONTH_JAN                                                   :Január
+STR_MONTH_JAN.g                                                 :januára
 STR_MONTH_FEB                                                   :Február
+STR_MONTH_FEB.g                                                 :februára
 STR_MONTH_MAR                                                   :Marec
+STR_MONTH_MAR.g                                                 :marca
 STR_MONTH_APR                                                   :Apríl
+STR_MONTH_APR.g                                                 :apríla
 STR_MONTH_MAY                                                   :Máj
+STR_MONTH_MAY.g                                                 :mája
 STR_MONTH_JUN                                                   :Jún
+STR_MONTH_JUN.g                                                 :júna
 STR_MONTH_JUL                                                   :Júl
+STR_MONTH_JUL.g                                                 :júla
 STR_MONTH_AUG                                                   :August
+STR_MONTH_AUG.g                                                 :augusta
 STR_MONTH_SEP                                                   :September
+STR_MONTH_SEP.g                                                 :septembra
 STR_MONTH_OCT                                                   :Október
+STR_MONTH_OCT.g                                                 :októbra
 STR_MONTH_NOV                                                   :November
+STR_MONTH_NOV.g                                                 :novembra
 STR_MONTH_DEC                                                   :December
+STR_MONTH_DEC.g                                                 :decembra
 
 # Graph window
 STR_GRAPH_KEY_BUTTON                                            :{BLACK}Vyb.
