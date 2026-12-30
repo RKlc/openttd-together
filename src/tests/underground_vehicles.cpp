@@ -460,6 +460,10 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Train depots back to back are one hall w
 	check(hall);
 	if (!hall) return;
 
+	const auto has_doors_of_its_own = [&](size_t i) {
+		return below ? GetBuriedRailDepotDoors(*v, *depots[i]) == std::array<const Depot *, 2>{depots[i], nullptr} : GetTrainDepotDoors(*v, depots[i]->xy) == std::array<TileIndex, 2>{depots[i]->xy, INVALID_TILE};
+	};
+
 	/* The doors are named in the same order, whichever depot is asked. */
 	for (const Depot *depot : depots) {
 		if (below) {
@@ -484,6 +488,9 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Train depots back to back are one hall w
 			SetRailType(depots.back()->xy, RAILTYPE_MONO);
 		}
 		CHECK_FALSE(is_there(0, row.size() - 1));
+		/* An order that names it leads nowhere else. Otherwise the train would go into its neighbour and out again for ever. */
+		CHECK_FALSE(is_there(row.size() - 1, 0));
+		CHECK(has_doors_of_its_own(row.size() - 1));
 	}
 	SECTION("Not when a part of it belongs to somebody else") {
 		Company *other = Company::Create();
@@ -493,6 +500,8 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "Train depots back to back are one hall w
 			SetTileOwner(depots.back()->xy, other->index);
 		}
 		CHECK_FALSE(is_there(0, row.size() - 1));
+		CHECK_FALSE(is_there(row.size() - 1, 0));
+		CHECK(has_doors_of_its_own(row.size() - 1));
 	}
 	SECTION("A journey beyond the edge of the map begins at one place only") {
 		Order order = ToDepot(depots.front());

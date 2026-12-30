@@ -6600,6 +6600,9 @@ static TileIndex GetEndOfTrainDepotRow(const Train &train, TileIndex depot, Diag
  */
 std::array<TileIndex, 2> GetTrainDepotDoors(const Train &train, TileIndex depot)
 {
+	/* A depot that this train cannot use belongs to no hall of its. */
+	if (!train.compatible_railtypes.Test(GetRailType(depot)) || !IsInfraTileUsageAllowed(VehicleType::Train, train.owner, depot)) return {depot, INVALID_TILE};
+
 	const DiagDirection dir = AxisToDiagDir(DiagDirToAxis(GetRailDepotDirection(depot)));
 	const std::array<TileIndex, 2> ends{GetEndOfTrainDepotRow(train, depot, dir), GetEndOfTrainDepotRow(train, depot, ReverseDiagDir(dir))};
 	if (ends[0] == INVALID_TILE || ends[1] == INVALID_TILE) return {depot, INVALID_TILE};
@@ -16714,6 +16717,11 @@ std::array<const Depot *, 2> GetBuriedRailDepotDoors(const Train &train, const D
 {
 	const auto rail = _buried_tracks.find({depot.buried_level, depot.xy});
 	if (rail == _buried_tracks.end() || !rail->second.IsDepot() || rail->second.depot_facing >= DiagDirection::End) return {&depot, nullptr};
+
+	/* A depot that this train cannot use belongs to no hall of its. */
+	const RailType type = GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail->second.label));
+	if (type == INVALID_RAILTYPE || !train.GetIndirectCompatibleRailTypes().Test(type) || !IsInfraUsageAllowed(VehicleType::Train, train.owner, Owner{rail->second.owner})) return {&depot, nullptr};
+
 	const DiagDirection dir = AxisToDiagDir(DiagDirToAxis(rail->second.depot_facing));
 	const std::array<const Depot *, 2> ends{GetEndOfBuriedRailDepotRow(train, depot, dir), GetEndOfBuriedRailDepotRow(train, depot, ReverseDiagDir(dir))};
 	if (ends[0] == nullptr || ends[1] == nullptr) return {&depot, nullptr};
