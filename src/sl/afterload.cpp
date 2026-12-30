@@ -84,6 +84,8 @@
 #include "../tunnel_map.h"
 #include "../underground_rail.h"
 #include "../underground_road.h"
+#include "../blueprint.h"
+#include "../building_joint.h"
 #include "../newgrf_railtype.h"
 #include "../bridge_signal_map.h"
 #include "../water.h"
@@ -5335,11 +5337,6 @@ void ReloadNewGRFData()
 	AppendSpecialEventsLogEntry("NewGRF reload");
 	RestartGameRecording();
 
-	RailTypeLabel rail_type_label_map[RAILTYPE_END];
-	for (RailType rt : EnumRange(RAILTYPE_END)) {
-		rail_type_label_map[rt] = GetRailTypeInfo(rt)->label;
-	}
-
 	std::vector<std::pair<EngineID, CompanyMask>> hidden_vehicles;
 	for (const Engine *e : Engine::Iterate()) {
 		if (e->company_hidden.Any()) hidden_vehicles.emplace_back(e->index, e->company_hidden);
@@ -5351,8 +5348,10 @@ void ReloadNewGRFData()
 	LoadStringWidthTable();
 	/* reload vehicles */
 	ResetVehicleHash();
-	AfterLoadLabelMaps();
+	AfterLoadLabelMaps(); // The map and the roads below the ground get the new places of their types.
 	ConvertUndergroundRailTypes();
+	ClearBlueprintUndoStack(); // What it would build again is of types that may be others now.
+	ClearBuildingJoints();
 	AfterLoadEngines();
 	AnalyseIndustrySpriteGroups();
 	AnalyseIndustryTileSpriteGroups();
@@ -5365,25 +5364,6 @@ void ReloadNewGRFData()
 	/* update station graphics */
 	AfterLoadStations();
 	UpdateStationTileCacheFlags(false);
-
-	RailType rail_type_translate_map[RAILTYPE_END];
-	for (RailType old_type : EnumRange(RAILTYPE_END)) {
-		RailType new_type = GetRailTypeByLabel(rail_type_label_map[old_type]);
-		rail_type_translate_map[old_type] = (new_type == INVALID_RAILTYPE) ? RAILTYPE_RAIL : new_type;
-	}
-
-	/* Restore correct railtype for all rail tiles.*/
-	for (TileIndex t(0); t < Map::Size(); t++) {
-		if (GetTileType(t) == TileType::Railway ||
-				IsLevelCrossingTile(t) ||
-				IsRailStationTile(t) ||
-				IsRailWaypointTile(t) ||
-				IsRailTunnelBridgeTile(t)) {
-			SetRailType(t, rail_type_translate_map[GetRailType(t)]);
-			RailType secondary = GetTileSecondaryRailTypeIfValid(t);
-			if (secondary != INVALID_RAILTYPE) SetSecondaryRailType(t, rail_type_translate_map[secondary]);
-		}
-	}
 
 	for (auto [eid, hidden] : hidden_vehicles) {
 		Engine *e = Engine::GetIfValid(eid);
