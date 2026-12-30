@@ -16,6 +16,6 @@
 
 std::vector<uint16_t> GetMenuKeys(StringID entry);
 std::unique_ptr<DropDownListItem> WithMenuKeys(std::unique_ptr<DropDownListItem> &&item, StringID entry);
-void SetKeysOfButton(const Window *w, WidgetID widget, DropDownList &list, int result);
+void SetMenuKeys(DropDownList &list, int result, std::vector<uint16_t> &&keys);
 
 #endif /* MENU_KEYS_H */

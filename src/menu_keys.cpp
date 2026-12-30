@@ -101,14 +101,13 @@ std::unique_ptr<DropDownListItem> WithMenuKeys(std::unique_ptr<DropDownListItem>
 }
 
 /**
- * Tell with one entry of a menu which keys do the same. They are those of the button that the menu belongs to.
- * @param w The toolbar.
- * @param widget The button.
+ * Tell with one entry of a finished menu which keys do the same. Nothing happens if there is no such entry, or if it cannot be chosen now.
  * @param list The menu, which nobody sees yet.
- * @param result The number of the entry. Nothing happens if there is none with it.
+ * @param result The number of the entry.
+ * @param keys The keys.
  */
-void SetKeysOfButton(const Window *w, WidgetID widget, DropDownList &list, int result)
+void SetMenuKeys(DropDownList &list, int result, std::vector<uint16_t> &&keys)
 {
-	auto it = std::ranges::find_if(list, [result](const auto &item) { return item->Selectable() && item->result == result; });
-	if (it != std::end(list)) const_cast<DropDownListItem &>(**it).keys = w->GetWidgetKeys(widget);
+	auto it = std::ranges::find_if(list, [result](const auto &item) { return item->Selectable() && !item->masked && item->result == result; });
+	if (it != std::end(list)) const_cast<DropDownListItem &>(**it).keys = std::move(keys);
 }

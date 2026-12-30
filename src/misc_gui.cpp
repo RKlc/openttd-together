@@ -856,11 +856,11 @@ struct TooltipsWindow : public Window
 		if (this->about.has_value()) {
 			const int gap = ScaleGUITrad(2);
 			if (this->beside) {
-				/* To the right of the place, or to its left if there is no room. */
+				/* To the right of the place, or to its left if there is no room. Without room on either side it goes above or below. */
 				pt.x = this->about->right + 1 + gap;
-				if (pt.x + sm_width > _screen.width) pt.x = std::max(0, this->about->left - gap - sm_width);
+				if (pt.x + sm_width > _screen.width) pt.x = this->about->left - gap - sm_width;
 				pt.y = SoftClamp(CentreBounds(this->about->top, this->about->bottom + 1, sm_height), scr_top, scr_bot - sm_height);
-				return pt;
+				if (pt.x >= 0) return pt;
 			}
 
 			/* Above the place, or below it if there is no room. */

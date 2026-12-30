@@ -424,12 +424,15 @@ std::vector<uint16_t> HotkeyList::GetKeys(std::string_view name) const
  * Get the keys of a hotkey of any list, to be shown to the player.
  * @param group The name of the list in the file with the hotkeys.
  * @param name The name of the hotkey in it.
- * @return Its first keycode, or nothing if it has none or if there is no such hotkey.
+ * @return Its first keycode, or nothing if it has none, if there is no such hotkey, or if the key has no name to be shown.
  */
 std::vector<uint16_t> GetHotkeyKeys(std::string_view group, std::string_view name)
 {
 	for (const HotkeyList *list : *_hotkey_lists) {
-		if (list->GetGroup() == group) return list->GetKeys(name);
+		if (list->GetGroup() != group) continue;
+		std::vector<uint16_t> keys = list->GetKeys(name);
+		std::erase_if(keys, [](uint16_t key) { return GetKeyLabels(key).empty(); });
+		return keys;
 	}
 	return {};
 }

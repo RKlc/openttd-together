@@ -346,7 +346,7 @@ static void PopupMainCompanyToolbMenu(Window *w, WidgetID widget, CompanyMask gr
 		if (!Company::IsValidID(c)) continue;
 		list.push_back(std::make_unique<DropDownListCompanyItem>(c, grey.Test(c)));
 	}
-	SetKeysOfButton(w, widget, list, Company::IsValidID(_local_company) ? _local_company.base() : CTMN_SPECTATOR);
+	SetMenuKeys(list, Company::IsValidID(_local_company) ? _local_company.base() : CTMN_SPECTATOR, w->GetWidgetKeys(widget));
 
 	PopupMainToolbarMenu(w, widget, std::move(list), _local_company == COMPANY_SPECTATOR ? (widget == WID_TN_COMPANIES ? CTMN_CLIENT_LIST : CTMN_SPECTATOR) : _local_company.base());
 }
@@ -567,8 +567,10 @@ static DropDownList MakeTraditionalOptionsMenu()
 	}
 	list.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullAnimation),        STR_SETTINGS_MENU_FULL_ANIMATION,          OptionMenuEntries::FullAnimation, false));
 	list.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullDetail),           STR_SETTINGS_MENU_FULL_DETAIL,             OptionMenuEntries::FullDetails, false));
-	list.push_back(WithMenuKeys(MakeDropDownListCheckedItem(IsTransparencySet(TransparencyOption::Houses),                           STR_SETTINGS_MENU_TRANSPARENT_BUILDINGS,   OptionMenuEntries::TransparentBuildings, false), STR_SETTINGS_MENU_TRANSPARENT_BUILDINGS));
-	list.push_back(WithMenuKeys(MakeDropDownListCheckedItem(IsTransparencySet(TransparencyOption::Signs),                            STR_SETTINGS_MENU_TRANSPARENT_SIGNS,       OptionMenuEntries::TransparentStationSigns, false), STR_SETTINGS_MENU_TRANSPARENT_SIGNS));
+	list.push_back(MakeDropDownListCheckedItem(IsTransparencySet(TransparencyOption::Houses),                           STR_SETTINGS_MENU_TRANSPARENT_BUILDINGS,   OptionMenuEntries::TransparentBuildings, false));
+	SetMenuKeys(list, to_underlying(OptionMenuEntries::TransparentBuildings), GetMenuKeys(STR_SETTINGS_MENU_TRANSPARENT_BUILDINGS));
+	list.push_back(MakeDropDownListCheckedItem(IsTransparencySet(TransparencyOption::Signs),                            STR_SETTINGS_MENU_TRANSPARENT_SIGNS,       OptionMenuEntries::TransparentStationSigns, false));
+	SetMenuKeys(list, to_underlying(OptionMenuEntries::TransparentStationSigns), GetMenuKeys(STR_SETTINGS_MENU_TRANSPARENT_SIGNS));
 	list.push_back(MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS), STR_SETTINGS_MENU_MONEY_TEXT_EFFECTS,     OptionMenuEntries::ShowMoneyText, false));
 	return list;
 }
@@ -1057,20 +1059,20 @@ static const int LTMN_PERFORMANCE_LEAGUE = -7;        ///< Show default league t
 static const int LTMN_PERFORMANCE_RATING = -8;        ///< Show detailed performance rating
 static const int LTMN_HIGHSCORE          = -9;        ///< Show highscrore table
 
-static void AddDropDownLeagueTableOptions(const Window *w, DropDownList &list)
+static void AddDropDownLeagueTableOptions(DropDownList &list)
 {
 	if (LeagueTable::GetNumItems() > 0) {
 		for (LeagueTable *lt : LeagueTable::Iterate()) {
 			list.push_back(MakeDropDownListStringItem(lt->title.GetDecodedString(), lt->index.base()));
 		}
-		SetKeysOfButton(w, WID_TN_LEAGUE, list, (*LeagueTable::Iterate().begin())->index.base());
+		SetMenuKeys(list, (*LeagueTable::Iterate().begin())->index.base(), GetHotkeyKeys("maintoolbar", "league"));
 	} else {
 		list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_COMPANY_LEAGUE_TABLE, LTMN_PERFORMANCE_LEAGUE));
 		list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_DETAILED_PERFORMANCE_RATING, LTMN_PERFORMANCE_RATING));
 		if (!_networking) {
 			list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_HIGHSCORE, LTMN_HIGHSCORE));
 		}
-		SetKeysOfButton(w, WID_TN_LEAGUE, list, LTMN_PERFORMANCE_LEAGUE);
+		SetMenuKeys(list, LTMN_PERFORMANCE_LEAGUE, GetHotkeyKeys("maintoolbar", "league"));
 	}
 }
 
@@ -1085,7 +1087,7 @@ static CallBackFunction ToolbarGraphsClick(Window *w)
 	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_COMPANY_VALUE_GRAPH, GRMN_COMPANY_VALUE_GRAPH));
 	list.push_back(MakeToolbarMenuItem(STR_GRAPH_MENU_CARGO_PAYMENT_RATES, GRMN_CARGO_PAYMENT_RATES));
 
-	if (_toolbar_mode != ToolbarMode::Normal) AddDropDownLeagueTableOptions(w, list);
+	if (_toolbar_mode != ToolbarMode::Normal) AddDropDownLeagueTableOptions(list);
 
 	ShowDropDownList(w, std::move(list), GRMN_OPERATING_PROFIT_GRAPH, WID_TN_GRAPHS, 140, GetToolbarDropDownOptions());
 
@@ -1096,7 +1098,7 @@ static CallBackFunction ToolbarLeagueClick(Window *w)
 {
 	DropDownList list;
 
-	AddDropDownLeagueTableOptions(w, list);
+	AddDropDownLeagueTableOptions(list);
 
 	int selected = list[0]->result;
 	ShowDropDownList(w, std::move(list), selected, WID_TN_LEAGUE, 140, GetToolbarDropDownOptions());
@@ -1282,7 +1284,7 @@ static std::string _tramtype_filter; ///< Persistent filter text for tramtype dr
 static CallBackFunction ToolbarBuildRailClick(Window *w)
 {
 	DropDownList list = GetRailTypeDropDownList();
-	SetKeysOfButton(w, WID_TN_RAILS, list, to_underlying(_last_built_railtype));
+	SetMenuKeys(list, to_underlying(_last_built_railtype), w->GetWidgetKeys(WID_TN_RAILS));
 	ShowDropDownList(w, std::move(list), _last_built_railtype, WID_TN_RAILS, 140, GetToolbarDropDownOptions(DropDownOption::Filterable), &_railtype_filter);
 	return CallBackFunction::None;
 }
@@ -1305,7 +1307,7 @@ static CallBackFunction MenuClickBuildRail(int index)
 static CallBackFunction ToolbarBuildRoadClick(Window *w)
 {
 	DropDownList list = GetRoadTypeDropDownList(RoadTramType::Road);
-	SetKeysOfButton(w, WID_TN_ROADS, list, to_underlying(_last_built_roadtype));
+	SetMenuKeys(list, to_underlying(_last_built_roadtype), w->GetWidgetKeys(WID_TN_ROADS));
 	ShowDropDownList(w, std::move(list), _last_built_roadtype, WID_TN_ROADS, 140, GetToolbarDropDownOptions(DropDownOption::Filterable), &_roadtype_filter);
 	return CallBackFunction::None;
 }
@@ -1328,7 +1330,7 @@ static CallBackFunction MenuClickBuildRoad(int index)
 static CallBackFunction ToolbarBuildTramClick(Window *w)
 {
 	DropDownList list = GetRoadTypeDropDownList(RoadTramType::Tram);
-	SetKeysOfButton(w, WID_TN_TRAMS, list, to_underlying(_last_built_tramtype));
+	SetMenuKeys(list, to_underlying(_last_built_tramtype), w->GetWidgetKeys(WID_TN_TRAMS));
 	ShowDropDownList(w, std::move(list), _last_built_tramtype, WID_TN_TRAMS, 140, GetToolbarDropDownOptions(DropDownOption::Filterable), &_tramtype_filter);
 	return CallBackFunction::None;
 }
@@ -3024,7 +3026,7 @@ static constexpr std::tuple<WidgetID, WidgetType, SpriteID> _toolbar_button_spri
 };
 
 /**
- * Get maximal square size of a toolbar image. All toolbars for building have buttons of this size.
+ * Get maximal square size of a toolbar image.
  * @return maximal toolbar image size.
  */
 Dimension GetToolbarMaximalImageSize()
@@ -3033,7 +3035,7 @@ Dimension GetToolbarMaximalImageSize()
 
 	Dimension d{};
 	for (const auto &[widget, tp, sprite] : _toolbar_button_sprites) {
-		if (widget == WID_TN_PICKER) continue; // Its picture is the one of a mouse pointer, much larger than that of a button.
+		if (widget == WID_TN_PICKER) continue; // Its picture is the one of a mouse pointer, much larger than a button, and all toolbars for building get their size here.
 		if (!SpriteExists(sprite)) continue;
 		d = maxdim(d, GetSquareScaledSpriteSize(sprite));
 	}
