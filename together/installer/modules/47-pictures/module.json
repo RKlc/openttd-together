@@ -1,8 +1,8 @@
 {
- "name": "Headquarters, ships and squares",
+ "name": "Headquarters, ships, faces and squares",
  "version": "1.0, ours",
- "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, and the thin squares with which the zoning marks the ground",
- "licence": "All three were drawn for this package. They are under the GNU General Public License, version 2.",
+ "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, the painted faces of the managers, and the thin squares with which the zoning marks the ground",
+ "licence": "All four were made for this package, the people of the faces with the picture generator FLUX.2 [klein] 4B. They are under the GNU General Public License, version 2.",
  "files": [
   {
    "id": "headquarters",
@@ -17,6 +17,13 @@
    "file": "ships.grf",
    "to": "baseset",
    "what": "the ships that the original game offers first"
+  },
+  {
+   "id": "painted-faces",
+   "name": "Faces",
+   "file": "painted_faces.dat",
+   "to": "baseset",
+   "what": "the painted faces of the managers and their parts"
   },
   {
    "id": "zoning-squares",

@@ -14,6 +14,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`depots/`](depots) | the four buildings for train depots and the end of the large hall, made out of the pictures of OpenGFX2 and of the CZTR tracks |
 | [`squares/`](squares) | the two thin squares with which the zoning marks the ground |
 | [`rendered/`](rendered) | the headquarters of a company and the first ships: their models for Blender, and the script that makes graphics files of the pictures |
+| [`faces/`](faces) | the faces of the managers: the paintings, what was traced on them, and the scripts that cut them into the parts of the game |
 | [`tests/`](tests) | network games, new worlds, saved games, pictures of everything the sets draw |
 | [`CHANGELOG.md`](CHANGELOG.md), [`LICENCES.md`](LICENCES.md) | what changed in which version, and the licences of the pictures and letters |
 

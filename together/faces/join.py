@@ -1,0 +1,19 @@
+"""cut.json (from cut.py) and what is laid down here: who is a woman, names, order, the colours of hair and eyes, and what the small pictures show. Writes <folder>/kit.json, from which game_files.py makes the files of the game."""
+import json, os
+def kit(D):
+    import json, sys, os
+    c = json.load(open(D + '/cut.json'))
+    F_ = ('chairwoman', 'engineer', 'aviator', 'lady', 'banker', 'conductor', 'woman-light', 'woman-dark'); WHO = {'investor': 'Investor', 'founder': 'Founder', 'chairwoman': 'Chairwoman', 'professor': 'Professor', 'director': 'Director', 'engineer': 'Engineer', 'baron': 'Railway baron', 'aviator': 'Aviator', 'captain': 'Captain', 'boss': 'Boss', 'intellectual': 'Intellectual', 'lady': 'Granny', 'banker': 'Banker', 'conductor': 'Conductor', 'man-light': '', 'woman-light': '', 'man-dark': '', 'woman-dark': ''}
+    ORDER = [p for p in ('investor', 'chairwoman', 'professor', 'director', 'founder', 'engineer', 'baron', 'aviator', 'captain', 'lady', 'boss', 'banker', 'intellectual', 'conductor') if any(h['id'] == p for h in c['heads'])]; rank = lambda e: ORDER.index(e['by'])
+    k = dict(w=c['w'], h=c['h'], heads=[]); sex = lambda i: 'f' if i in F_ else 'm'
+    for h in sorted(c['heads'], key=lambda h: (not h['proto'], ['man-light', 'woman-light', 'man-dark', 'woman-dark'].index(h['id']) if h['proto'] else ORDER.index(h['id']))): k['heads'].append(dict(id=h['id'], group=sex(h['id']), offer=True, blank=h['blank'], shirt=h['shirt'], jaw=h['jaw'], neck=h['neck'], pts=h['pts']))
+    NONE = dict(hair='Bald', beard='None', glasses='None', hat='None', clothes='T-shirt', brows='None')
+    for l, v in c['layers'].items():
+        v = sorted([e | dict(group=sex(e['by'])) for e in v], key=rank); k[l] = ([dict(name=NONE[l])] if l in NONE else []) + v
+    k['eyecolours'] = [dict(name=n, css=c_, rgb=[int(c_[i:i + 2], 16) for i in (1, 3, 5)]) for n, c_ in (('Blue', '#4f86c0'), ('Grey', '#8b98a3'), ('Green', '#5f9155'), ('Hazel', '#97793a'), ('Brown', '#7a4a26'), ('Dark brown', '#4a2c1a'))]
+    k['haircolours'] = [dict(name='As it is', css='conic-gradient(#46301f,#cda05a,#d7dbe1,#a0421a,#46301f)', ramp=None)] + [dict(name=n, css=r[1], ramp=r) for n, r in (('Black', ['#050506', '#26262b', '#8b8d97']), ('Dark brown', ['#0d0705', '#46301f', '#a98a6d']), ('Brown', ['#170c06', '#6e4627', '#cf9f70']), ('Red', ['#240a03', '#a0421a', '#f2a46a']), ('Blond', ['#4a3114', '#cda05a', '#fff0c4']), ('Grey', ['#24272c', '#8b8f97', '#eef0f3']), ('White', ['#6d737c', '#d7dbe1', '#ffffff']))]
+    k['frame'] = [0, 20, 560]; VIEW = dict(head=[40, 50, 470], eyes=[232, 178, 256], brows=[232, 138, 256], nose=[250, 220, 256], mouth=[250, 290, 244], beard=[170, 220, 340], glasses=[150, 120, 380])      # what the small pictures show: x, y, width
+    k['tabs'] = [dict(id=i, name=n) | ({'view': VIEW[i]} if i in VIEW else {}) for i, n in (('people', 'People'), ('head', 'Head'), ('eyes', 'Eyes'), ('brows', 'Brows'), ('nose', 'Nose'), ('mouth', 'Mouth'), ('hair', 'Hair'), ('beard', 'Beard'), ('glasses', 'Glasses'), ('clothes', 'Clothes'), ('hat', 'Hat')) if i in ('people', 'head') or k.get(i)]
+    k['people'] = [dict(name=WHO[p], face=dict(head=next(i for i, h in enumerate(k['heads']) if h['id'] == p), hairc=0, eyec=-1, s={}, **{l: next((j for j, e in enumerate(k[l]) if e.get('by') == p), 0) for l in c['layers']})) for p in ORDER]
+    name = lambda v: v['file'] if isinstance(v, dict) else v; k['files'] = sorted({name(e[q]) for l in c['layers'] for e in k[l] for q in ('file', 'around', 'keep', 'chest', 'cut', 'with', 'withfar', 'inside', 'hide', 'trim', 'behind', 'far', 'shade', 'under') if e.get(q)} | {h[q] for h in k['heads'] for q in ('blank', 'shirt', 'jaw')})
+    json.dump(k, open(D + '/kit.json', 'w')); print(len(k['heads']), 'heads', {l: len(k[l]) for l in c['layers']}, len(k['files']), 'files', sum(os.path.getsize(D + '/' + f) for f in k['files']) // 1024, 'KB')
