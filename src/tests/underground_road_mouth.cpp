@@ -49,6 +49,7 @@
 #include "../underground_reservation.h"
 #include "../underground_road.h"
 #include "../underground_road_cmd.h"
+#include "../vehicle_cmd.h"
 #include "../vehicle_func.h"
 #include "../whole_tunnel.h"
 
@@ -751,6 +752,41 @@ TEST_CASE_METHOD(LongLorryFixture, "Every part of a long lorry turns round in th
 	CHECK(way.size() > 4000);
 	/* It has been at both ends. */
 	for (int n : {0, int(LENGTH) - 1}) CHECK(std::ranges::any_of(way, [&](const Place &place) { return place.tile == At(first, axis, n); }));
+}
+
+TEST_CASE_METHOD(LongLorryFixture, "A long lorry turns round below the ground, and before a tunnel, when the player says so", "[underground][road-mouth]")
+{
+	SECTION("on a road below the ground") {
+		const TileIndex first = TileXY(14, 20);
+		for (int n = 0; n < 12; n++) Road(TileAddXY(first, n, 0), ROAD_X);
+		PutLorry(TileAddXY(first, 2, 0), DiagDirection::SW);
+		for (uint step = 0; step < 40; step++) Step();
+		REQUIRE(DirToDiagDir(bus->direction) == DiagDirection::SW);
+		const TileIndex there = bus->tile;
+		REQUIRE(Command<Commands::TurnRoadVehicle>::Do(DoCommandFlag::Execute, bus->index).Succeeded());
+		for (uint step = 0; step < 30; step++) {
+			Step();
+			REQUIRE(TileX(bus->tile) <= TileX(there));
+		}
+		CHECK(DirToDiagDir(bus->direction) == DiagDirection::NE);
+		CHECK(bus->reverse_ctr == 0);
+	}
+	SECTION("before the mouth of a tunnel") {
+		const TileIndex first = TileXY(40, 40);
+		BuildTunnel(first, Axis::X);
+		REQUIRE(DragRoad(TileAddXY(first, -2, 0), TileAddXY(first, -1, 0), Axis::X).Succeeded());
+		PutLorry(TileAddXY(first, 3, 0), DiagDirection::NE);
+		/* Out of the tunnel, to the end of the road, and back to the mouth. */
+		for (uint step = 0; step < 500 && (bus->tile != TileAddXY(first, -1, 0) || DirToDiagDir(bus->direction) != DiagDirection::SW || bus->frame < 9); step++) Step();
+		REQUIRE(bus->tile == TileAddXY(first, -1, 0));
+		REQUIRE(Command<Commands::TurnRoadVehicle>::Do(DoCommandFlag::Execute, bus->index).Succeeded());
+		for (uint step = 0; step < 20; step++) {
+			Step();
+			REQUIRE(TileX(bus->tile) < TileX(first));
+		}
+		CHECK(DirToDiagDir(bus->direction) == DiagDirection::NE);
+		CHECK(bus->reverse_ctr == 0);
+	}
 }
 
 TEST_CASE_METHOD(LongLorryFixture, "A long lorry whose parts were torn apart below the ground comes together again", "[underground][road-mouth]")

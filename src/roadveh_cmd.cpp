@@ -1357,12 +1357,21 @@ static Trackdir BuriedCachedTrackdir(TrackdirBits reachable, Trackdir cached)
 	return INVALID_TRACKDIR;
 }
 
+/** Whether the player has told a vehicle to turn round, so that it does not enter the next tile. While it turns round already, there is nothing left to do. */
+static bool TakeOrderToTurnRound(RoadVehicle *v, TileIndex tile)
+{
+	if (v->reverse_ctr == 0) return false;
+	v->reverse_ctr = 0;
+	return tile != v->tile;
+}
+
 static Trackdir RoadFindPathToDestBuried(RoadVehicle *v, TileIndex tile, DiagDirection enterdir, int16_t level, TrackdirBits trackdirs)
 {
 	if (trackdirs == TRACKDIR_BIT_NONE) {
 		if (v->cached_path != nullptr) v->cached_path->clear();
 		return _road_reverse_table[enterdir];
 	}
+	if (TakeOrderToTurnRound(v, tile)) return _road_reverse_table[enterdir];
 	if (v->dest_tile == INVALID_TILE) return static_cast<Trackdir>(PickRandomBit(trackdirs));
 
 	RoadVehPathCache &cache = v->GetOrCreatePathCache();
@@ -1413,7 +1422,7 @@ static Trackdir RoadFindPathToDest(RoadVehicle *v, TileIndex tile, DiagDirection
 		/* The mouth is a plain surface tile to the controller. Which exit the
 		 * buried section leads to is a pathfinder decision, made once here. */
 		const Trackdir into = DiagDirToDiagTrackdir(enterdir);
-		if (v->dest_tile == INVALID_TILE) return _road_reverse_table[enterdir];
+		if (v->dest_tile == INVALID_TILE || TakeOrderToTurnRound(v, tile)) return _road_reverse_table[enterdir];
 		RoadVehPathCache &cache = v->GetOrCreatePathCache();
 		if (!cache.empty()) {
 			if (cache.layout_ctr != _road_layout_change_counter || cache.front_tile() != tile) {
@@ -1731,7 +1740,9 @@ static Trackdir FollowPreviousRoadVehicleBuried(const RoadVehicle *v, const Road
 {
 	if (!already_reversed) {
 		/* The previous part is still on the same tile, so it must have reversed. */
-		return _road_reverse_table[entry_dir];
+		if (prev->tile == v->tile) return _road_reverse_table[entry_dir];
+		/* As long as the parts hang together, the one in front is on the tile that this one enters. */
+		if (prev->tile != tile) return INVALID_TRACKDIR;
 	}
 	if (trackdirs == TRACKDIR_BIT_NONE) return INVALID_TRACKDIR;
 	if (KillFirstBit(trackdirs) == TRACKDIR_BIT_NONE) return FindFirstTrackdir(trackdirs);
