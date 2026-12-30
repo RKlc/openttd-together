@@ -1,0 +1,35 @@
+# The window for the face of the manager: another person, other eyes and hair by chance, a whole new face, and back again. The company keeps every step.
+start --players 1 --save meadow.sav
+expect face 1
+press "Open general company information"
+choose "(Company 1)"
+press "New Face" in "(Company 1)"
+expect window "Face of the Manager"
+row "Captain" in "Face of the Manager"
+expect new face 1
+look captain
+expect button "Undo" enabled in "Face of the Manager"
+row "Eyes" in "Face of the Manager"
+press "Only this part by chance" in "Face of the Manager"
+expect new face 1
+row "Hair" in "Face of the Manager"
+press "Only this part by chance" in "Face of the Manager"
+expect new face 1
+look hair
+press "A whole new face by chance" in "Face of the Manager"
+expect new face 1
+press "Undo" in "Face of the Manager"
+expect new face 1
+press "Undo" in "Face of the Manager"
+expect new face 1
+press "Do it again" in "Face of the Manager"
+expect new face 1
+row "Clothes" in "Face of the Manager"
+expect text "T-shirt" in "Face of the Manager"
+row "T-shirt" in "Face of the Manager"
+expect new face 1
+look t-shirt
+close "Face of the Manager"
+expect window "(Company 1)"
+expect no error
+expect nobody crashed

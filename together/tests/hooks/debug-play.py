@@ -309,7 +309,10 @@ static bool ConPxPlState(std::span<std::string_view>)
 		for (const auto &[k, n] : cargo) { out += fmt::format("{}{}:[{},{}]", f ? "" : ",", PxPlJson(GetString(CargoSpec::Get(static_cast<CargoType>(k))->name)), n.first, n.second); f = false; }
 		out += "}}";
 	}
-	out += "],\\"stations\\":[";
+	out += "],\\"faces\\":{";
+	first = true;
+	for (const Company *other : Company::Iterate()) { out += fmt::format("{}\\"{}\\":{}", first ? "" : ",", other->index.base(), PxPlJson(other->face.painted)); first = false; }
+	out += "},\\"stations\\":[";
 	first = true;
 	for (const Station *st : Station::Iterate()) {
 		if (st->owner != _local_company || !st->IsInUse()) continue; // The sign of one that was removed stays for a while.

@@ -25,6 +25,7 @@ def area(r): return (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
 
 LAST = {}      # by player and vehicle: the station that a case has asked for last. A train can have been at the next one already, while the case was busy with another train
 NOTED = {}      # where the windows were at "note", by player and name
+FACES = {}      # of the managers, by company, as a case has seen them last
 WAGONS = {}     # the numbers that "count" gave to the wagons in the depots, by player: vehicle -> (number, its parts)
 class Player:
     def __init__(self, n):
@@ -436,6 +437,10 @@ class Player:
             start = self.json("state")["income"]; every(lambda: self.json("state")["income"] > start, "nobody has paid, the income stays at %d" % start)
         elif w[0] in ("vehicles", "stations"): every(lambda: len(self.json("state")[w[0]]) == int(w[1]), lambda: "not %s %s but %d" % (w[1], w[0], len(self.json("state")[w[0]])))
         elif w[0] == "company": every(lambda: self.json("state")["company"] == int(w[1]) - 1, lambda: "not company %s but %d" % (w[1], self.json("state")["company"] + 1))
+        elif w[0] == "face" or w[:2] == ["new", "face"]:      # of the manager of a company: the same for all players; and another one than a case has seen last
+            c = str(int(w[-1]) - 1); f = [None]
+            def test(): f[0] = {p.json("state")["faces"].get(c) for p in players()}; return len(f[0]) == 1 and None not in f[0] and "" not in f[0] and (w[0] == "face" or f[0] != {FACES.get(c)})
+            every(test, lambda: "company %s has the face %s, before it was %s" % (w[-1], " and ".join(map(str, f[0])), FACES.get(c))); FACES[c] = f[0].pop()
         elif w[:2] == ["track", "free"]:
             if "not found" in " ".join(self.ask("held")): raise Fault("the program does not know the command held, it was built without debug-track.py")
             def left():
@@ -507,7 +512,7 @@ def read(file, who="", values=()):
         else: yield i, (who + line if who and line.strip() and not line.strip().startswith("#") else line)
 def run(file, keep):
     """One case. Every line is an action or an expectation; the first that fails ends it, with a picture."""
-    LAST.clear(); name = os.path.basename(file).rsplit(".", 1)[0]; lines = open(file, encoding="utf-8").read().splitlines(); print("=== %s: %s" % (name, lines[0].lstrip("# "))); t0 = time.time(); line = ""
+    LAST.clear(); FACES.clear(); name = os.path.basename(file).rsplit(".", 1)[0]; lines = open(file, encoding="utf-8").read().splitlines(); print("=== %s: %s" % (name, lines[0].lstrip("# "))); t0 = time.time(); line = ""
     def one(i, line):
         text = line.strip()
         if not text or text.startswith("#"): return
