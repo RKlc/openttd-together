@@ -264,7 +264,7 @@ STR_ZONING_2x2_GRID                                             :Kaupungin 2×2-
 STR_ZONING_3x3_GRID                                             :Kaupungin 3×3-tieruudukko
 STR_ZONING_ONE_WAY_ROAD                                         :Yksisuuntaiset tiet
 STR_ZONING_OFF                                                  :Vyöhykkeet ovat pois päältä
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Näyttää kartan näillä vyöhykkeillä. Näppäin N siirtyy seuraavaan painikkeeseen, ja jokainen muistaa, mitä valitset kahdesta luettelosta
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Näyttää kartan näillä vyöhykkeillä. Näppäin siirtyy seuraavaan painikkeeseen, ja jokainen muistaa, mitä valitset kahdesta luettelosta
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Uudet päämajat ja varhaiset laivat: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Yhtiöiden päämajat ja alkuperäisen pelin laivat on piirretty uudelleen tarkkoina. Pois päältä ne näyttävät samalta kuin alkuperäisessä pelissä. NewGRF:n tuomat näytetään aina sellaisina kuin ne ovat
 STR_CONFIG_SETTING_PAINTED_FACES                                :Johtajien maalatut kasvot: {STRING}

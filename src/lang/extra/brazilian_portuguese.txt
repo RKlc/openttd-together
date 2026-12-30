@@ -264,7 +264,7 @@ STR_ZONING_2x2_GRID                                             :Grade de ruas 2
 STR_ZONING_3x3_GRID                                             :Grade de ruas 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Estradas de sentido único
 STR_ZONING_OFF                                                  :As zonas estão desligadas
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra o mapa com estas zonas. A tecla N passa para o próximo botão, e cada um lembra o que você escolhe nas duas listas
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra o mapa com estas zonas. A tecla passa para o próximo botão, e cada um lembra o que você escolhe nas duas listas
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Novas sedes e primeiros navios: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :As sedes das empresas e os navios do jogo original foram redesenhados em alta resolução. Desligado, eles têm a aparência do jogo original. O que um NewGRF traz é sempre mostrado como é
 STR_CONFIG_SETTING_PAINTED_FACES                                :Rostos pintados dos presidentes: {STRING}

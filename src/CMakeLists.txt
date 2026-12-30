@@ -334,6 +334,8 @@ add_files(
     map_trial.cpp
     map_trial.h
     map_type.h
+    menu_keys.cpp
+    menu_keys.h
     misc.cpp
     misc_cmd.cpp
     misc_cmd.h

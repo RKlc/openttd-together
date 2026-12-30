@@ -265,7 +265,7 @@ STR_ZONING_2x2_GRID                                             :2x2-es városi 
 STR_ZONING_3x3_GRID                                             :3x3-as városi úthálózat
 STR_ZONING_ONE_WAY_ROAD                                         :Egyirányú utak
 STR_ZONING_OFF                                                  :A zónák ki vannak kapcsolva
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Ezekkel a zónákkal mutatja a térképet. Az N billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Ezekkel a zónákkal mutatja a térképet. A billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Új székházak és korai hajók: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :A vállalatok székházai és az eredeti játék hajói újra vannak rajzolva, nagy felbontásban. Kikapcsolva úgy néznek ki, mint az eredeti játékban. Amit egy NewGRF hoz, az mindig úgy látszik, ahogy van
 STR_CONFIG_SETTING_PAINTED_FACES                                :Az elnökök festett arca: {STRING}

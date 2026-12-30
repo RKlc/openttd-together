@@ -271,7 +271,7 @@ STR_ZONING_2x2_GRID                                             :Grille de route
 STR_ZONING_3x3_GRID                                             :Grille de routes urbaines 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Routes à sens unique
 STR_ZONING_OFF                                                  :Les zones sont désactivées
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Affiche la carte avec ces zones. La touche N passe au bouton suivant, et chacun garde ce que vous choisissez dans les deux listes
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Affiche la carte avec ces zones. La touche passe au bouton suivant, et chacun garde ce que vous choisissez dans les deux listes
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nouveaux sièges sociaux et premiers navires : {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les sièges sociaux des compagnies et les navires du jeu original sont redessinés en haute résolution. Désactivé, ils ont l'aspect du jeu original. Ce qu'apporte un NewGRF est toujours montré tel quel
 STR_CONFIG_SETTING_PAINTED_FACES                                :Visages peints des présidents : {STRING}

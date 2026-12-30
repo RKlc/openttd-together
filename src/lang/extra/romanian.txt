@@ -262,7 +262,7 @@ STR_ZONING_2x2_GRID                                             :Grila de drumur
 STR_ZONING_3x3_GRID                                             :Grila de drumuri 3x3 a orașelor
 STR_ZONING_ONE_WAY_ROAD                                         :Drumuri cu sens unic
 STR_ZONING_OFF                                                  :Zonele sunt oprite
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Arată harta cu aceste zone. Tasta N trece la butonul următor, iar fiecare își amintește ce alegeți în cele două câmpuri
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Arată harta cu aceste zone. Tasta trece la butonul următor, iar fiecare își amintește ce alegeți în cele două câmpuri
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Sedii noi și primele nave: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sediile companiilor și navele jocului original sunt desenate din nou la rezoluție mare. Dezactivat, arată ca în jocul original. Ce aduce un NewGRF este arătat mereu așa cum este
 STR_CONFIG_SETTING_PAINTED_FACES                                :Fețe pictate ale președinților: {STRING}

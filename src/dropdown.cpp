@@ -30,6 +30,12 @@
 
 #include "safeguards.h"
 
+DropDownTooltip DropDownListItem::GetTooltip(const Rect &r, const Point &) const
+{
+	if (this->keys.empty()) return {this->tooltip, r};
+	return {this->tooltip.empty() ? GetEncodedRawString(this->GetText()) : this->tooltip, r, true};
+}
+
 /**
  * Creates new #DropDownListDividerItem.
  * @return Unique pointer to newly created drop down item.
@@ -422,7 +428,13 @@ struct DropdownWindow : Window {
 		if (item == nullptr) return false;
 		DropDownTooltip tooltip = item->GetTooltip(bounds, pt);
 		if (tooltip.text.empty()) return false;
-		GuiShowTooltips(this, std::move(tooltip.text), close_cond, tooltip.about.Translate(this->left, this->top));
+		AutoRestoreBackup keys(_tooltip_keys, item->keys);
+		Rect about = tooltip.about.Translate(this->left, this->top);
+		if (tooltip.beside) {
+			about.left = this->left;
+			about.right = this->left + this->width - 1;
+		}
+		GuiShowTooltips(this, std::move(tooltip.text), close_cond, about, tooltip.beside);
 		return true;
 	}
 

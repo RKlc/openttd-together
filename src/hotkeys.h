@@ -58,6 +58,9 @@ struct HotkeyList {
 	std::vector<uint16_t> GetKeys(std::initializer_list<int> nums) const;
 	std::vector<uint16_t> GetKeys(std::string_view name) const;
 
+	/** Get the name of this list in the file with the hotkeys. */
+	std::string_view GetGroup() const { return this->ini_group; }
+
 	GlobalHotkeyHandlerFunc global_hotkey_handler;
 private:
 	const char *ini_group;
@@ -75,6 +78,7 @@ bool IsQuitKey(uint16_t keycode);
 const HotkeyList &GetGlobalHotkeys(); // main_gui.cpp
 
 std::vector<std::string> GetKeyLabels(uint16_t keycode);
+std::vector<uint16_t> GetHotkeyKeys(std::string_view group, std::string_view name);
 
 void LoadHotkeysFromConfig();
 void SaveHotkeysToConfig();

@@ -251,7 +251,7 @@ STR_ZONING_2x2_GRID                                             :Градска 
 STR_ZONING_3x3_GRID                                             :Градска пътна мрежа 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Еднопосочни пътища
 STR_ZONING_OFF                                                  :Зоните са изключени
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Показва картата с тези зони. Клавишът N преминава към следващия бутон и всеки помни какво избирате в двете полета
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Показва картата с тези зони. Клавишът преминава към следващия бутон и всеки помни какво избирате в двете полета
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Нови седалища и ранни кораби: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Седалищата на компаниите и корабите от оригиналната игра са нарисувани наново с висока разделителна способност. Изключено, те изглеждат като в оригиналната игра. Това, което носи NewGRF, винаги се показва такова, каквото е
 STR_CONFIG_SETTING_PAINTED_FACES                                :Рисувани лица на управителите: {STRING}

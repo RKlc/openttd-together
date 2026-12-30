@@ -267,7 +267,7 @@ STR_ZONING_2x2_GRID                                             :Graella de carr
 STR_ZONING_3x3_GRID                                             :Graella de carrers 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Carreteres d'un sentit
 STR_ZONING_OFF                                                  :Les zones estan desactivades
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra el mapa amb aquestes zones. La tecla N passa al botó següent, i cadascun recorda què trieu a les dues llistes
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra el mapa amb aquestes zones. La tecla passa al botó següent, i cadascun recorda què trieu a les dues llistes
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Seus noves i primers vaixells: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les seus de les companyies i els vaixells del joc original estan dibuixats de nou en alta resolució. Desactivat, es veuen com en el joc original. El que porta un NewGRF es mostra sempre tal com és
 STR_CONFIG_SETTING_PAINTED_FACES                                :Cares pintades dels presidents: {STRING}

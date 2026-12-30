@@ -17,6 +17,7 @@
 #include "sound_func.h"
 #include "table/sprites.h"
 #include "table/strings.h"
+#include "hotkeys.h"
 #include "strings_func.h"
 #include "gfx_func.h"
 #include "core/format.hpp"
@@ -164,10 +165,16 @@ struct ZoningWindow : public Window {
 		if (IsInsideBS(widget, ZTW_PRESET_BEGIN, ZONING_PRESET_COUNT)) this->DrawPreset(r, static_cast<uint8_t>(widget - ZTW_PRESET_BEGIN));
 	}
 
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return IsInsideBS(widget, ZTW_PRESET_BEGIN, ZONING_PRESET_COUNT) ? GetHotkeyKeys("global", "next_zoning") : std::vector<uint16_t>{};
+	}
+
 	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
 	{
 		if (!IsInsideBS(widget, ZTW_PRESET_BEGIN, ZONING_PRESET_COUNT)) return false;
-		GuiShowTooltips(this, GetEncodedString(STR_ZONING_PRESET_TOOLTIP, GetZoningPresetName(_zoning_presets[widget - ZTW_PRESET_BEGIN])), close_cond);
+		std::string name = GetZoningPresetName(_zoning_presets[widget - ZTW_PRESET_BEGIN]);
+		GuiShowTooltips(this, _tooltip_keys.empty() ? GetEncodedRawString(name) : GetEncodedString(STR_ZONING_PRESET_TOOLTIP, name), close_cond);
 		return true;
 	}
 

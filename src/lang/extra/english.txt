@@ -2411,7 +2411,7 @@ STR_ZONING_2x2_GRID                                             :2x2 town road g
 STR_ZONING_3x3_GRID                                             :3x3 town road grid
 STR_ZONING_ONE_WAY_ROAD                                         :One way roads
 STR_ZONING_OFF                                                  :Zoning is off
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Look at the map with this zoning. The key N goes to the next button, and each of them remembers what you choose in the two boxes
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{RAW_STRING}{}Look at the map with this zoning. The key goes to the next button, and each of them remembers what you choose in the two boxes
 
 STR_STATION_RATING_TOOLTIP_RATING_DETAILS                       :{STRING} Rating Details
 STR_STATION_RATING_TOOLTIP_TOTAL_RATING                         :Total target rating: {LTBLUE}{NUM}%

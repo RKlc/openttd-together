@@ -262,7 +262,7 @@ STR_ZONING_2x2_GRID                                             :2x2-rutnät av 
 STR_ZONING_3x3_GRID                                             :3x3-rutnät av stadsvägar
 STR_ZONING_ONE_WAY_ROAD                                         :Enkelriktade vägar
 STR_ZONING_OFF                                                  :Zoner är avstängda
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Visar kartan med dessa zoner. Tangenten N går till nästa knapp, och var och en minns vad du väljer i de två fälten
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Visar kartan med dessa zoner. Tangenten går till nästa knapp, och var och en minns vad du väljer i de två fälten
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nya huvudkontor och tidiga fartyg: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Företagens huvudkontor och originalspelets fartyg är ritade på nytt i hög upplösning. Avstängt ser de ut som i originalspelet. Det som en NewGRF har med sig visas alltid som det är
 STR_CONFIG_SETTING_PAINTED_FACES                                :Målade ansikten på direktörerna: {STRING}

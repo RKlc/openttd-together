@@ -261,7 +261,7 @@ STR_ZONING_2x2_GRID                                             :2x2-rutenett av
 STR_ZONING_3x3_GRID                                             :3x3-rutenett av byveier
 STR_ZONING_ONE_WAY_ROAD                                         :Enveiskjørte veier
 STR_ZONING_OFF                                                  :Soner er slått av
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Viser kartet med disse sonene. Tasten N går til neste knapp, og hver av dem husker hva du velger i de to feltene
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Viser kartet med disse sonene. Tasten går til neste knapp, og hver av dem husker hva du velger i de to feltene
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nye hovedkontorer og tidlige skip: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Selskapenes hovedkontorer og skipene i det opprinnelige spillet er tegnet på nytt i høy oppløsning. Slått av ser de ut som i det opprinnelige spillet. Det en NewGRF har med seg, vises alltid som det er
 STR_CONFIG_SETTING_PAINTED_FACES                                :Malte ansikter for lederne: {STRING}

@@ -11,8 +11,13 @@
 
 #include "../3rdparty/catch2/catch.hpp"
 
+#include "../core/backup_type.hpp"
 #include "../gfx_type.h"
 #include "../hotkeys.h"
+#include "../menu_keys.h"
+#include "../openttd.h"
+
+#include "../table/strings.h"
 
 #include "../safeguards.h"
 
@@ -63,4 +68,32 @@ TEST_CASE("Keys - what the tooltip of a button says")
 	CHECK(GetKeyLabels(WKC_SLASH) == std::vector<std::string>{"/"});
 	CHECK(GetKeyLabels(WKC_NUM_PLUS) == std::vector<std::string>{"Num +"});
 	CHECK(GetKeyLabels(WKC_PAGEUP) == std::vector<std::string>{"Page Up"});
+}
+
+TEST_CASE("Keys - an entry of a menu names the key that does the same")
+{
+	auto keys = [](StringID entry) {
+		std::vector<std::string> labels;
+		for (uint16_t key : GetMenuKeys(entry)) for (std::string &label : GetKeyLabels(key)) labels.push_back(std::move(label));
+		return labels;
+	};
+	using Labels = std::vector<std::string>;
+
+	CHECK(keys(STR_SETTINGS_MENU_GAME_OPTIONS) == Labels{"F2"});
+	CHECK(keys(STR_SETTINGS_MENU_ZONING) == Labels{"Ctrl", "N"});
+	CHECK(keys(STR_SETTINGS_MENU_SHORT_TRANSPARENCY) == Labels{"Ctrl", "X"});
+	CHECK(keys(STR_TOOLBAR_SOUND_MUSIC) == Labels{"Shift", "F12"});
+	CHECK(keys(STR_MAP_MENU_MAP_OF_WORLD) == Labels{"F4"});
+	CHECK(keys(STR_TOWN_MENU_TOWN_DIRECTORY) == Labels{"F5"});
+	CHECK(keys(STR_FILE_MENU_QUIT_GAME) == Labels{"Ctrl", "W"});
+
+	/* One that has none until the player sets it, and one that no hotkey stands for. */
+	CHECK(keys(STR_FILE_MENU_LOAD_GAME).empty());
+	CHECK(keys(STR_SETTINGS_MENU_FULL_DETAIL).empty());
+
+	/* The scenario editor has keys of its own. */
+	AutoRestoreBackup editor(_game_mode, GameMode::Editor);
+	CHECK(keys(STR_TOOLBAR_SOUND_MUSIC) == Labels{"F11"});
+	CHECK(keys(STR_SCENEDIT_TOWN_MENU_BUILD_TOWN) == Labels{"F5"});
+	CHECK(keys(STR_TOWN_MENU_TOWN_DIRECTORY).empty());
 }

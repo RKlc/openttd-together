@@ -2197,7 +2197,7 @@ STR_ZONING_2x2_GRID                                             :Mriežka mestsk
 STR_ZONING_3x3_GRID                                             :Mriežka mestských ciest 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Jednosmerné cesty
 STR_ZONING_OFF                                                  :Zóny sú vypnuté
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Zobrazí mapu s týmito zónami. Kláves N prejde na ďalšie tlačidlo a každé si pamätá, čo si vyberiete v oboch poliach
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Zobrazí mapu s týmito zónami. Kláves prejde na ďalšie tlačidlo a každé si pamätá, čo si vyberiete v oboch poliach
 STR_STATION_RATING_TOOLTIP_RATING_DETAILS                       :{STRING} - hodnotenie
 STR_STATION_RATING_TOOLTIP_TOTAL_RATING                         :Cieľové hodnotenie spolu: {LTBLUE}{NUM}%
 

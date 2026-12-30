@@ -79,9 +79,9 @@ void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition
 {
 	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString(); return; }
 ''')
-sub("src/misc_gui.cpp", '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about)
+sub("src/misc_gui.cpp", '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about, bool beside)
 {
-''', '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about)
+''', '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about, bool beside)
 {
 	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString(); return; }
 ''')

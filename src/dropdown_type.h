@@ -33,6 +33,7 @@ DECLARE_ENUM_AS_BIT_SET(DropDownSyncFocus)
 struct DropDownTooltip {
 	EncodedString text{}; ///< The text. Without one there is no tooltip.
 	Rect about{}; ///< What the text is about: the item or a part of it.
+	bool beside = false; ///< Whether it stands beside the list and not over it, so that it covers no other item.
 };
 
 /**
@@ -46,6 +47,7 @@ public:
 	bool keeps_open = false; ///< The list stays open when this item is selected, because it only switches something.
 	ExtendedTextColourFlags colour_flags{};
 	EncodedString tooltip{}; ///< What is told when the pointer rests on the item.
+	std::vector<uint16_t> keys{}; ///< The keys that do the same as choosing the item. They are told with the tooltip, or with the text of the item if it has none.
 
 	explicit DropDownListItem(int result, bool masked = false, bool shaded = false) : result(result), masked(masked), shaded(shaded) {}
 	virtual ~DropDownListItem() = default;
@@ -55,6 +57,12 @@ public:
 	 * @param string_filter String filter to add text to.
 	 */
 	virtual void FilterText([[maybe_unused]] StringFilter &string_filter) const {}
+
+	/**
+	 * Get the words that stand on this item.
+	 * @return The words, empty if there are none.
+	 */
+	virtual std::string GetText() const { return {}; }
 
 	/**
 	 * Can this dropdown item be selected?
@@ -76,7 +84,7 @@ public:
 	 * @param pt The location of the pointer within the bounds.
 	 * @return The text and the place it is about.
 	 */
-	virtual DropDownTooltip GetTooltip(const Rect &r, [[maybe_unused]] const Point &pt) const { return {this->tooltip, r}; }
+	virtual DropDownTooltip GetTooltip(const Rect &r, const Point &pt) const;
 
 	/**
 	 * The height of this item.

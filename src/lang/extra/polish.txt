@@ -270,7 +270,7 @@ STR_ZONING_2x2_GRID                                             :Siatka dróg mi
 STR_ZONING_3x3_GRID                                             :Siatka dróg miejskich 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Drogi jednokierunkowe
 STR_ZONING_OFF                                                  :Strefy są wyłączone
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Pokazuje mapę z tymi strefami. Klawisz N przechodzi do następnego przycisku, a każdy z nich pamięta, co wybierzesz w obu polach
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Pokazuje mapę z tymi strefami. Klawisz przechodzi do następnego przycisku, a każdy z nich pamięta, co wybierzesz w obu polach
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nowe siedziby firm i pierwsze statki: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Siedziby firm i statki z oryginalnej gry są narysowane na nowo w wysokiej rozdzielczości. Po wyłączeniu wyglądają jak w oryginalnej grze. To, co wnosi NewGRF, zawsze jest pokazane takie, jakie jest
 STR_CONFIG_SETTING_PAINTED_FACES                                :Malowane twarze prezesów: {STRING}

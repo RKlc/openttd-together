@@ -1926,7 +1926,7 @@ STR_ZONING_2x2_GRID                                             :2x2 город�
 STR_ZONING_3x3_GRID                                             :3x3 городская дорожная сеть
 STR_ZONING_ONE_WAY_ROAD                                         :Дороги с односторонним движением
 STR_ZONING_OFF                                                  :Зонирование выключено
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Показывает карту с этим зонированием. Клавиша N переходит к следующей кнопке, и каждая помнит, что выбрано в двух полях
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Показывает карту с этим зонированием. Клавиша переходит к следующей кнопке, и каждая помнит, что выбрано в двух полях
 
 STR_STATION_RATING_TOOLTIP_RATING_DETAILS                       :{STRING} Подробности рейтинга
 STR_STATION_RATING_TOOLTIP_TOTAL_RATING                         :Общий целевой рейтинг: {LTBLUE}{NUM}%

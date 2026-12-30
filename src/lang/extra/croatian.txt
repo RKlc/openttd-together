@@ -250,7 +250,7 @@ STR_ZONING_2x2_GRID                                             :Mreža gradskih
 STR_ZONING_3x3_GRID                                             :Mreža gradskih cesta 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Jednosmjerne ceste
 STR_ZONING_OFF                                                  :Zone su isključene
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikazuje kartu s ovim zonama. Tipka N prelazi na sljedeći gumb, a svaki pamti što odaberete u oba polja
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikazuje kartu s ovim zonama. Tipka prelazi na sljedeći gumb, a svaki pamti što odaberete u oba polja
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nova sjedišta i rani brodovi: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sjedišta tvrtki i brodovi izvorne igre iznova su nacrtani u visokoj razlučivosti. Isključeno, izgledaju kao u izvornoj igri. Ono što donosi NewGRF uvijek se prikazuje takvo kakvo jest
 STR_CONFIG_SETTING_PAINTED_FACES                                :Naslikana lica direktora: {STRING}

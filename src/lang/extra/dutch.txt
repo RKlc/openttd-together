@@ -267,7 +267,7 @@ STR_ZONING_2x2_GRID                                             :2x2-raster van 
 STR_ZONING_3x3_GRID                                             :3x3-raster van stadswegen
 STR_ZONING_ONE_WAY_ROAD                                         :Eenrichtingswegen
 STR_ZONING_OFF                                                  :Zones staan uit
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Toont de kaart met deze zones. De toets N gaat naar de volgende knop, en elke knop onthoudt wat je in de twee lijsten kiest
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Toont de kaart met deze zones. De toets gaat naar de volgende knop, en elke knop onthoudt wat je in de twee lijsten kiest
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nieuwe hoofdkantoren en eerste schepen: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :De hoofdkantoren van bedrijven en de schepen van het oorspronkelijke spel zijn opnieuw getekend in hoge resolutie. Uitgeschakeld zien ze eruit als in het oorspronkelijke spel. Wat een NewGRF meebrengt, wordt altijd getoond zoals het is
 STR_CONFIG_SETTING_PAINTED_FACES                                :Geschilderde gezichten van de directeuren: {STRING}

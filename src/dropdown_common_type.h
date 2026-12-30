@@ -127,6 +127,13 @@ public:
 		this->TBase::FilterText(string_filter);
 	}
 
+	std::string GetText() const override
+	{
+		/* Of two texts the inner one is the name, and the other one a price or the like. */
+		std::string name = this->TBase::GetText();
+		return name.empty() ? this->string : name;
+	}
+
 	void SetString(std::string &&string)
 	{
 		this->string = std::move(string);

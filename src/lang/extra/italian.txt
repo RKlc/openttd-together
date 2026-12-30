@@ -267,7 +267,7 @@ STR_ZONING_2x2_GRID                                             :Griglia stradal
 STR_ZONING_3x3_GRID                                             :Griglia stradale cittadina 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Strade a senso unico
 STR_ZONING_OFF                                                  :Le zone sono disattivate
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra la mappa con queste zone. Il tasto N passa al pulsante successivo e ciascuno ricorda ciò che scegli nelle due caselle
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra la mappa con queste zone. Il tasto passa al pulsante successivo e ciascuno ricorda ciò che scegli nelle due caselle
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nuove sedi e prime navi: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Le sedi delle compagnie e le navi del gioco originale sono ridisegnate ad alta risoluzione. Disattivato, appaiono come nel gioco originale. Ciò che porta un NewGRF è sempre mostrato così com'è
 STR_CONFIG_SETTING_PAINTED_FACES                                :Volti dipinti dei presidenti: {STRING}

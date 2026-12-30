@@ -243,7 +243,7 @@ STR_ZONING_2x2_GRID                                             :Mreža mestnih 
 STR_ZONING_3x3_GRID                                             :Mreža mestnih cest 3x3
 STR_ZONING_ONE_WAY_ROAD                                         :Enosmerne ceste
 STR_ZONING_OFF                                                  :Območja so izklopljena
-STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikaže zemljevid s temi območji. Tipka N preide na naslednji gumb in vsak si zapomni, kaj izberete v obeh poljih
+STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikaže zemljevid s temi območji. Tipka preide na naslednji gumb in vsak si zapomni, kaj izberete v obeh poljih
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Novi sedeži in prve ladje: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sedeži podjetij in ladje izvirne igre so na novo narisani v visoki ločljivosti. Izklopljeno so videti kot v izvirni igri. Kar prinese NewGRF, je vedno prikazano takšno, kot je
 STR_CONFIG_SETTING_PAINTED_FACES                                :Naslikani obrazi direktorjev: {STRING}
