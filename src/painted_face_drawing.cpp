@@ -1111,6 +1111,7 @@ static BareFace MakeBareFace(const PaintedFace &face, int scale)
  * Get the bare face. Those that were needed last are kept, because under another hat or in another coat they stay the same.
  * @param face The face.
  * @param scale 1 for full size, 2 for half the size.
+ * @param forget Whether to let go of all that are kept, in place of getting one.
  * @return The bare face.
  */
 static std::shared_ptr<const BareFace> GetBareFace(const PaintedFace &face, int scale, bool forget = false)

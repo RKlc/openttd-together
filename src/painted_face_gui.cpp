@@ -185,7 +185,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_painted_face_widgets
 				NWidget(NWID_SPACER), SetFill(0, 1), SetResize(0, 1),
 			EndContainer(),
 			NWidget(NWID_VERTICAL), SetPIP(0, 6, 0),
-				NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize), SetPIP(0, 2, 0),
+				NWidget(NWID_HORIZONTAL), SetPIP(0, 2, 0),
 					NWidget(WWT_TEXTBTN, Colours::Grey, WID_PMF_TAB_BEGIN), SetFill(1, 0), SetResize(1, 0),
 					NWidget(WWT_TEXTBTN, Colours::Grey, WID_PMF_TAB_BEGIN + 1), SetFill(1, 0), SetResize(1, 0),
 					NWidget(WWT_TEXTBTN, Colours::Grey, WID_PMF_TAB_BEGIN + 2), SetFill(1, 0), SetResize(1, 0),
@@ -502,9 +502,8 @@ public:
 
 			default:
 				if (IsInsideMM(widget, WID_PMF_TAB_BEGIN, WID_PMF_TAB_END)) {
-					uint width = ScaleGUITrad(TAB_ICON);
-					for (const FaceTab &tab : _face_tabs) width = std::max(width, GetStringBoundingBox(tab.name, FontSize::Small).width);
-					size.width = std::max(size.width, width + ScaleGUITrad(8));
+					const uint width = GetStringBoundingBox(_face_tabs[widget - WID_PMF_TAB_BEGIN].name, FontSize::Small).width;
+					size.width = std::max(size.width, std::max<uint>(ScaleGUITrad(TAB_ICON), width) + ScaleGUITrad(8));
 					size.height = std::max<uint>(size.height, ScaleGUITrad(TAB_ICON) + this->line + ScaleGUITrad(8));
 				}
 				break;
