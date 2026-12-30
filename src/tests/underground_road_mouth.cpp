@@ -14,6 +14,7 @@
 #include "../company_func.h"
 #include "../core/backup_type.hpp"
 #include "../economy_func.h"
+#include "../engine_base.h"
 #include "../landscape.h"
 #include "../landscape_cmd.h"
 #include "../map_func.h"
@@ -644,6 +645,144 @@ TEST_CASE_METHOD(BuriedStopFixture, "A bus that stands across a stop below the g
 	CHECK(DiagDirToAxis(DirToDiagDir(bus->direction)) == DiagDirToAxis(along));
 	CHECK(Taken(stop, along) == 0);
 	CHECK(Taken(stop, ReverseDiagDir(along)) == 0);
+}
+
+/** A long lorry of three parts, which is driven over roads below the ground. */
+class LongLorryFixture : public BuriedStopFixture {
+protected:
+	static constexpr std::array<uint8_t, 3> LENGTHS{8, 8, 6};
+	static constexpr std::array<size_t, 3> BEHIND{0, 8, 16}; ///< How many steps each part is behind the first one.
+
+	/** Where a part is, and where in its drive data. Only the first part knows that it is in a stop. */
+	struct Place {
+		TileIndex tile;
+		int level, state, frame, x, y;
+		bool operator==(const Place &) const = default;
+	};
+	std::array<RoadVehicle *, 3> parts{};
+	std::vector<Place> way; ///< Where the first part was after each of its steps.
+
+	~LongLorryFixture() { _engine_pool.CleanPool(); }
+
+	static Place PlaceOf(const RoadVehicle *part)
+	{
+		const int state = HasBit(part->state, RVS_IN_DT_ROAD_STOP) ? part->state & RVSB_ROAD_STOP_TRACKDIR_MASK : part->state;
+		return {part->tile, part->buried_level, state, part->frame, part->x_pos, part->y_pos};
+	}
+
+	/** Put all parts at the same place. They start one after the other, as out of a depot. */
+	void PutLorry(TileIndex tile, DiagDirection heading)
+	{
+		const EngineID make = Engine::Create(VehicleType::Road, 0)->index;
+		for (size_t i = 0; i < parts.size(); i++) {
+			bus = nullptr;
+			PutBus(tile, heading);
+			parts[i] = bus;
+			bus->engine_type = make;
+			bus->gcache.cached_veh_length = LENGTHS[i];
+			if (i == 0) continue;
+			bus->ClearFrontEngine();
+			bus->SetArticulatedPart();
+			parts[i - 1]->SetNext(bus);
+		}
+		bus = parts[0];
+		bus->gcache.cached_total_length = 22;
+		bus->dest_tile = TileXY(60, 60); // No road leads there: it takes every way that there is.
+		way = {PlaceOf(bus)};
+	}
+
+	/** One step of the whole lorry. Each part has to come where the first one was when it was as far. */
+	void Step()
+	{
+		if (!IndividualRoadVehicleController(parts[0], nullptr)) return; // It waits, and the others with it.
+		way.push_back(PlaceOf(parts[0]));
+		for (size_t i = 1; i < parts.size() && way.size() > BEHIND[i] + 1; i++) {
+			CAPTURE(i, way.size(), TileX(parts[i]->tile), TileY(parts[i]->tile), int(parts[i]->state), int(parts[i]->frame));
+			CAPTURE(TileX(parts[i - 1]->tile), TileY(parts[i - 1]->tile), int(parts[i - 1]->state), int(parts[i - 1]->frame));
+			REQUIRE(IndividualRoadVehicleController(parts[i], parts[i - 1]));
+			REQUIRE(PlaceOf(parts[i]) == way[way.size() - 1 - BEHIND[i]]);
+		}
+	}
+};
+
+TEST_CASE_METHOD(LongLorryFixture, "Every part of a long lorry drives below the ground where the first one has driven", "[underground][road-mouth]")
+{
+	_settings_game.vehicle.road_side = GENERATE(RoadVehicleDrivingSide::Left, RoadVehicleDrivingSide::Right);
+	const TileIndex centre = TileXY(20, 20);
+
+	SECTION("a crossing that leads nowhere") {
+		Road(centre, ROAD_ALL);
+	}
+	SECTION("a net of crossings, bends and dead ends") {
+		for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) Road(TileAddXY(centre, x, y), ROAD_ALL);
+		Road(TileAddXY(centre, 3, 0), ROAD_X);
+		Road(TileAddXY(centre, 4, 0), ROAD_NE | ROAD_SE);
+		Road(TileAddXY(centre, 4, 1), ROAD_NW | ROAD_NE);
+		Road(TileAddXY(centre, 3, 1), ROAD_ALL ^ ROAD_NW);
+		Road(TileAddXY(centre, 1, 3), ROAD_Y);
+		Road(TileAddXY(centre, 0, -1), ROAD_ALL ^ ROAD_NE);
+	}
+	SECTION("a stop between two crossings") {
+		Road(centre, ROAD_ALL);
+		Road(TileAddXY(centre, 2, 0), ROAD_ALL);
+		Stop(TileAddXY(centre, 1, 0), DiagDirection::SW);
+	}
+
+	PutLorry(centre, DiagDirection::SW);
+	for (uint step = 0; step < 20000; step++) Step();
+	CHECK(way.size() > 15000);
+}
+
+TEST_CASE_METHOD(LongLorryFixture, "Every part of a long lorry turns round in the mouth of a tunnel as the first one did", "[underground][road-mouth]")
+{
+	_settings_game.vehicle.road_side = GENERATE(RoadVehicleDrivingSide::Left, RoadVehicleDrivingSide::Right);
+	const Axis axis = GENERATE(Axis::X, Axis::Y);
+	const int lead = GENERATE(0, 2);
+	CAPTURE(axis, lead);
+	const TileIndex first = TileXY(40, 40);
+	BuildTunnel(first, axis);
+	/* With a piece of road before each mouth, or with none, so that it turns round in the mouth itself. */
+	if (lead > 0) {
+		REQUIRE(DragRoad(At(first, axis, -lead), At(first, axis, -1), axis).Succeeded());
+		REQUIRE(DragRoad(At(first, axis, LENGTH), At(first, axis, LENGTH + lead - 1), axis).Succeeded());
+	}
+	PutLorry(At(first, axis, 2), axis == Axis::X ? DiagDirection::SW : DiagDirection::SE);
+	for (uint step = 0; step < 5000; step++) Step();
+	CHECK(way.size() > 4000);
+	/* It has been at both ends. */
+	for (int n : {0, int(LENGTH) - 1}) CHECK(std::ranges::any_of(way, [&](const Place &place) { return place.tile == At(first, axis, n); }));
+}
+
+TEST_CASE_METHOD(LongLorryFixture, "A long lorry whose parts were torn apart below the ground comes together again", "[underground][road-mouth]")
+{
+	/* The first part has driven so many steps alone, as once when the others did not know their way after a turn. */
+	const uint alone = GENERATE(1, 7, 20, 40, 77);
+	const bool depot = GENERATE(false, true);
+	CAPTURE(alone, depot);
+	const TileIndex centre = TileXY(20, 20), shed = TileAddXY(centre, 4, 0);
+	if (depot) {
+		for (int x = 0; x < 4; x++) Road(TileAddXY(centre, x, 0), ROAD_X);
+		REQUIRE(Command<Commands::BuildBuriedRoadDepot>::Do(DoCommandFlag::Execute, shed, LEVEL, ROADTYPE_ROAD, DiagDirection::NE).Succeeded());
+	} else {
+		for (int y = 0; y < 3; y++) for (int x = 0; x < 3; x++) Road(TileAddXY(centre, x, y), ROAD_ALL);
+	}
+	PutLorry(centre, DiagDirection::SW);
+	for (uint step = 0; step < 20; step++) Step();
+	for (uint step = 0; step < alone; step++) IndividualRoadVehicleController(parts[0], nullptr);
+	for (uint step = 0; step < 300; step++) {
+		for (size_t i = 0; i < parts.size(); i++) REQUIRE(IndividualRoadVehicleController(parts[i], i == 0 ? nullptr : parts[i - 1]));
+	}
+	for (size_t i = 1; i < parts.size(); i++) {
+		CAPTURE(i);
+		CHECK(abs(parts[i]->x_pos - parts[i - 1]->x_pos) <= LENGTHS[i - 1]);
+		CHECK(abs(parts[i]->y_pos - parts[i - 1]->y_pos) <= LENGTHS[i - 1]);
+		CHECK(parts[i]->buried_level == LEVEL);
+	}
+	for (const RoadVehicle *part : parts) {
+		CHECK(part->IsInDepot() == depot);
+		CHECK(part->vehstatus.Test(VehState::Hidden) == depot);
+		if (depot) CHECK(part->tile == shed);
+	}
 }
 
 TEST_CASE_METHOD(RoadMouthFixture, "A road laid below the ground up to the tile of a mouth is a whole one there", "[underground][road-mouth]")

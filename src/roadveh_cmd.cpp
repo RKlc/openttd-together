@@ -1726,10 +1726,10 @@ static Trackdir FollowPreviousRoadVehicle(const RoadVehicle *v, const RoadVehicl
  * part in front. Same reading of the leading part's state as on the surface,
  * with the sanity check done against the buried road instead of the map tile.
  */
-static Trackdir FollowPreviousRoadVehicleBuried(const RoadVehicle *v, const RoadVehicle *prev, DiagDirection entry_dir,
+static Trackdir FollowPreviousRoadVehicleBuried(const RoadVehicle *v, const RoadVehicle *prev, TileIndex tile, DiagDirection entry_dir,
 		TrackdirBits trackdirs, bool already_reversed = false)
 {
-	if (prev->tile == v->tile && !already_reversed) {
+	if (!already_reversed) {
 		/* The previous part is still on the same tile, so it must have reversed. */
 		return _road_reverse_table[entry_dir];
 	}
@@ -1737,6 +1737,12 @@ static Trackdir FollowPreviousRoadVehicleBuried(const RoadVehicle *v, const Road
 	if (KillFirstBit(trackdirs) == TRACKDIR_BIT_NONE) return FindFirstTrackdir(trackdirs);
 
 	const uint8_t prev_state = prev->state;
+	/* A short bend after a turn is over before this part has to know about it: the one in front has left the tile, or it turns
+	 * round once more. The edge where it is says which way it has taken, its state does not. */
+	for (Trackdir td : SetTrackdirBitIterator(trackdirs)) {
+		const DiagDirection edge = TrackdirToExitdir(td);
+		if (prev->tile == tile ? prev_state == _road_reverse_table[edge] : prev->tile == TileAddByDiagDir(tile, edge)) return td;
+	}
 	Trackdir dir;
 	if (HasBit(prev_state, RVS_IN_DT_ROAD_STOP) && prev_state != RVSB_WORMHOLE && prev_state != RVSB_IN_DEPOT) {
 		dir = (Trackdir)(prev_state & RVSB_ROAD_STOP_TRACKDIR_MASK);
@@ -1746,6 +1752,29 @@ static Trackdir FollowPreviousRoadVehicleBuried(const RoadVehicle *v, const Road
 		return INVALID_TRACKDIR;
 	}
 	return IsValidTrackdir(dir) && HasTrackdir(trackdirs, dir) ? dir : INVALID_TRACKDIR;
+}
+
+/**
+ * Put a part of a road vehicle below the ground where the part in front of it is, because it cannot follow it any more. That happens only in
+ * games of older versions, in which the parts were torn apart when they turned round. They get their distance again in the next depot.
+ */
+static void RejoinRoadVehiclePart(RoadVehicle *v, const RoadVehicle *prev)
+{
+	v->InvalidateImageCache();
+	v->tile = prev->tile;
+	v->buried_level = prev->buried_level;
+	/* Only the first part is counted in a stop. */
+	v->state = HasBit(prev->state, RVS_IN_DT_ROAD_STOP) && prev->state != RVSB_WORMHOLE && prev->state != RVSB_IN_DEPOT ? prev->state & RVSB_ROAD_STOP_TRACKDIR_MASK : prev->state;
+	v->frame = prev->frame;
+	v->direction = prev->direction;
+	v->x_pos = prev->x_pos;
+	v->y_pos = prev->y_pos;
+	v->vehstatus.Set(VehState::Hidden, prev->vehstatus.Test(VehState::Hidden));
+	v->UpdatePosition();
+	v->UpdateInclination(true, true);
+	v->UpdateIsDrawn();
+	v->First()->CargoChanged();
+	if (v->IsInDepot() && v->Next() == nullptr) VehicleEnterDepot(v->First());
 }
 
 static bool CanBuildTramTrackOnTile(CompanyID c, TileIndex t, RoadType rt, RoadBits r)
@@ -2129,7 +2158,11 @@ bool IndividualRoadVehicleController(RoadVehicle *v, const RoadVehicle *prev)
 			}
 		} else if (in_buried_section || into_mouth) {
 			const auto trackdirs = into_mouth ? TrackdirToTrackdirBits(DiagDirToDiagTrackdir(diagdir)) : step.trackdirs;
-			dir = FollowPreviousRoadVehicleBuried(v, prev, diagdir, trackdirs);
+			dir = FollowPreviousRoadVehicleBuried(v, prev, tile, diagdir, trackdirs);
+			if (dir == INVALID_TRACKDIR) {
+				RejoinRoadVehiclePart(v, prev);
+				return true;
+			}
 		} else if (no_advance_tile) {
 			/* Follow previous vehicle out of custom bridge wormhole */
 			dir = (Trackdir) prev->state;
@@ -2340,7 +2373,15 @@ again:
 				 * On and back there is nothing, so it would turn on the spot for ever. Then it turns into that way. */
 				if ((trackdirs | (ways & DiagdirReachesTrackdirs(ReverseDiagDir(entry)))) == TRACKDIR_BIT_NONE) trackdirs = ways;
 				dir = v->IsFrontEngine() ? RoadFindPathToDestBuried(v, v->tile, entry, v->buried_level, trackdirs) :
-						FollowPreviousRoadVehicleBuried(v, prev, entry, trackdirs, true);
+						FollowPreviousRoadVehicleBuried(v, prev, v->tile, entry, trackdirs, true);
+				if (dir == INVALID_TRACKDIR && !v->IsFrontEngine()) {
+					RejoinRoadVehiclePart(v, prev);
+					return true;
+				}
+			} else if (_unfinished_road_portals.contains(v->tile)) {
+				/* In a mouth, whose tile is no road on the map: there is one way, into the tunnel or out of it. */
+				dir = DiagDirToDiagTrackdir(entry);
+				if (v->IsFrontEngine() && v->dest_tile != INVALID_TILE && IsRoadPortalEntrance(v, v->tile, entry)) dir = RoadFindPathToDest(v, v->tile, entry);
 			} else {
 				dir = v->IsFrontEngine() ? RoadFindPathToDest(v, v->tile, entry) : FollowPreviousRoadVehicle(v, prev, v->tile, entry, true);
 			}
