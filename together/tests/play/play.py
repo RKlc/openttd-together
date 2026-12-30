@@ -326,6 +326,11 @@ class Player:
         elif verb == "note": NOTED[self.n, " ".join(w).lower()] = self.box(" ".join(w))["r"]      # where a window is, for "expect unmoved"
         elif verb == "point":      # the pointer onto a tile, and nothing is pressed
             (x, y), = self.at([(float(w[0]), float(w[1]))]); self.move(x, y); time.sleep(.2)
+        elif verb in ("turn", "middle"):      # the wheel or the middle button where the pointer is, or in the middle of a window
+            ctrl = "ctrl" in w; w = [q for q in w if q != "ctrl"]
+            if "in" in w: i = w.index("in"); r = self.box(" ".join(w[i + 1:]))["r"]; w = w[:i]; self.move((r[0] + r[2]) // 2, (r[1] + r[3]) // 2, 3)
+            n = int(w[1]) if verb == "turn" and len(w) > 1 else 1; key = 2 if verb == "middle" else 4 if w[0] == "up" else 5
+            self.x(*(["keydown", "ctrl", "sleep", ".08"] if ctrl else []), *["click", key, "sleep", ".12"] * n, *(["keyup", "ctrl"] if ctrl else [])); time.sleep(.2 * self.pace)
         elif verb == "chat": self.act(["away"]); self.x("key", "Return"); time.sleep(.4); self.act(["type", *w]); self.x("key", "Return"); time.sleep(.3)
         elif verb == "look": print("    " + self.look(w[0] if w else "look"))
         elif verb == "leave": self.end(False)

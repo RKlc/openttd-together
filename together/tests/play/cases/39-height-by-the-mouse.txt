@@ -1,0 +1,39 @@
+# Ctrl with the wheel goes up and down below the ground, the middle button comes back to the surface, with Ctrl it goes to the height under the pointer. The bar for it stays closed.
+start --players 1 --save meadow.sav
+point 20 30
+expect no label within 4
+turn down ctrl
+expect label "Elevation:"
+expect no window "Underground construction"
+expect no label within 4
+turn down 2 ctrl
+expect label "Elevation:"
+look below
+middle
+expect label "Surface"
+middle ctrl
+expect label "Elevation:"
+middle
+expect label "Surface"
+expect no window "Underground construction"
+# In a window with a view of its own as well
+press "Open map"
+choose "Extra viewport"
+expect window "Viewport 1"
+turn down ctrl in "Viewport 1"
+expect label "Elevation:"
+middle in "Viewport 1"
+expect label "Surface"
+close "Viewport 1"
+# With the bar open its number follows, and the tool stays in the hand
+include rail.inc
+press "Autorail"
+point 20 30
+turn down ctrl
+expect no text "Surface" in "Underground construction"
+expect button "Autorail" pressed in "Concrete"
+middle
+expect text "Surface" in "Underground construction"
+expect button "Autorail" pressed in "Concrete"
+expect no error
+expect nobody crashed
