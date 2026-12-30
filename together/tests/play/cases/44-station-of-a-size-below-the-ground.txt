@@ -1,0 +1,51 @@
+# A station of a chosen size goes below the ground with one click, as above it: in both directions, alone and joined with Ctrl to a station above. Drag & Drop goes on as before.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 1st
+press "2" after "Number of tracks"
+press "7" after "Platform length"
+# Above the ground, to compare
+click 20 20
+expect stations 1
+expect station 1 squares 14 0
+point 32 30
+turn up ctrl
+expect label "Elevation: 0 m"
+# Alone, two tracks of seven squares
+click 30 30
+expect no error
+expect stations 2
+expect station 2 squares 0 14
+look two-by-seven
+# In the other direction, four tracks of seven squares
+press "Select railway station orientation" 2nd
+press "4" after "Number of tracks"
+click 42 30
+expect no error
+expect stations 3
+expect station 3 squares 0 28
+look four-by-seven
+# With Ctrl it joins the station above the ground, chosen in the list
+press "Select railway station orientation" 1st
+press "2" after "Number of tracks"
+click 20 24 ctrl
+expect window "Join station"
+look asked
+row "Rinnford North" in "Join station"
+expect no error
+expect stations 3
+expect station 1 squares 14 14
+look joined
+# Drag & Drop, as before
+press "Drag & Drop"
+drag 30 36 33 38
+expect no error
+expect stations 4
+expect station 4 squares 0 12
+# And taking away
+press "Toggle build/remove"
+drag 30 36 33 36
+expect no error
+expect station 4 squares 0 8
+expect nobody crashed

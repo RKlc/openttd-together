@@ -170,6 +170,23 @@ static RailStationSize GetFixedStationSize(const StationSpec *spec)
 	};
 }
 
+/**
+ * The tiles that a station of the chosen size takes. If there is no size that the chosen design can have, it says why.
+ * @param tile The northern tile.
+ * @return The tiles, or none.
+ */
+static std::optional<TileArea> GetFixedStationArea(TileIndex tile)
+{
+	const auto size = GetFixedStationSize(_station_gui.GetSpec());
+	if (size.tracks == 0 || size.length == 0) {
+		ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_BUILD_RAILROAD_STATION),
+				GetEncodedString(size.tracks == 0 ? STR_ERROR_STATION_DISALLOWED_NUMBER_TRACKS : STR_ERROR_STATION_DISALLOWED_LENGTH), WarningLevel::Info);
+		return std::nullopt;
+	}
+	const auto footprint = size.GetFootprint(_station_gui.axis);
+	return TileArea(tile, footprint.width, footprint.height);
+}
+
 static void SetRailStationSelectionSize()
 {
 	Dimension footprint{1, 1};
@@ -494,15 +511,8 @@ static void PlaceRail_Station(TileIndex tile)
 	} else if (IsStationDragDrop()) {
 		VpStartPlaceSizing(tile, VPM_X_AND_Y_LIMITED, DDSP_BUILD_STATION);
 		VpSetPlaceSizingLimit(_settings_game.station.station_spread);
-	} else {
-		const auto size = GetFixedStationSize(_station_gui.GetSpec());
-		if (size.tracks == 0 || size.length == 0) {
-			ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_BUILD_RAILROAD_STATION),
-					GetEncodedString(size.tracks == 0 ? STR_ERROR_STATION_DISALLOWED_NUMBER_TRACKS : STR_ERROR_STATION_DISALLOWED_LENGTH), WarningLevel::Info);
-			return;
-		}
-		const auto footprint = size.GetFootprint(_station_gui.axis);
-		HandleStationPlacement(TileArea(tile, footprint.width, footprint.height));
+	} else if (const auto area = GetFixedStationArea(tile); area.has_value()) {
+		HandleStationPlacement(*area);
 	}
 }
 
@@ -1275,8 +1285,18 @@ struct BuildRailToolbarWindow : Window {
 			case WID_RAT_BUILD_STATION:
 				/* Bridge and diagonal stations use their own placement modes, even in slice view. */
 				if (!_build_bridge_platform && !_station_gui.IsDiagonal() && _underground_rail_view && GetTileMaxZ(tile) > _rail_slice_level) {
-					VpStartPlaceSizing(tile, VPM_X_AND_Y_LIMITED, DDSP_BUILD_STATION);
-					VpSetPlaceSizingLimit(_settings_game.station.station_spread);
+					if (IsStationDragDrop() || _remove_button_clicked) {
+						VpStartPlaceSizing(tile, VPM_X_AND_Y_LIMITED, DDSP_BUILD_STATION);
+						VpSetPlaceSizingLimit(_settings_game.station.station_spread);
+					} else if (const auto area = GetFixedStationArea(tile); area.has_value()) {
+						/* One click places a station of a chosen size, as on the surface. */
+						const TileIndex end = TileAddWrap(tile, area->w - 1, area->h - 1);
+						if (end == INVALID_TILE) {
+							ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_BUILD_RAILROAD_STATION), GetEncodedString(STR_ERROR_TOO_CLOSE_TO_EDGE_OF_MAP), WarningLevel::Info, pt.x, pt.y);
+						} else {
+							this->OnPlaceMouseUp(VPM_X_AND_Y_LIMITED, DDSP_BUILD_STATION, pt, tile, end);
+						}
+					}
 				} else {
 					PlaceRail_Station(tile);
 				}
