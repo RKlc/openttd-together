@@ -4794,6 +4794,7 @@ CommandCost Vehicle::SendToDepot(DoCommandFlags flags, DepotCommandFlags command
 				this->StopSeparation();
 
 				this->current_order.MakeDummy();
+				if (this->type == VehicleType::Train) _underground_reservations.DropPlan(this->index);
 				InvalidateWindowData(WindowClass::VehicleView, this->index);
 			}
 

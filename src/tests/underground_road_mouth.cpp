@@ -2039,6 +2039,33 @@ TEST_CASE_METHOD(WholeTunnelFixture, "A tunnel with another way out keeps what l
 	ClearBlueprintUndoStack();
 }
 
+TEST_CASE_METHOD(WholeTunnelFixture, "A station in a tunnel brings only its own tiles to another kind of track, and costs that much", "[underground][whole-tunnel]")
+{
+	AutoRestoreBackup<Money> rail_price{_price[Price::BuildRail], Money{800}};
+	AutoRestoreBackup<uint16_t> longest{_settings_game.construction.max_tunnel_length, uint16_t{64}};
+	Company::Get(ours)->avail_railtypes.Set(RAILTYPE_ELECTRIC);
+	/* In games of older versions a finished tunnel is one piece. It is opened for the station. */
+	const bool one_piece = GENERATE(true, false);
+	CAPTURE(one_piece);
+	Tunnel(true, Axis::X);
+	if (one_piece) {
+		REQUIRE(Command<Commands::UndergroundRail>::Do(DoCommandFlag::Execute, first, At(first, Axis::X, LENGTH - 1), RAILTYPE_RAIL).Succeeded());
+		REQUIRE(FindLaidTunnelAt(At(first, Axis::X, 2), 0) != INVALID_TILE);
+	}
+	const uint32_t plain = FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_RAIL)->label), wired = FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_ELECTRIC)->label);
+	const TileIndex from = At(first, Axis::X, 2), to = At(first, Axis::X, 3);
+	const auto build = [&](DoCommandFlags flags) {
+		return Command<Commands::BuriedFacility>::Do(flags, from, to, 0, Axis::X, STAT_CLASS_DFLT, 0, RAILTYPE_ELECTRIC, NEW_STATION, false, INVALID_TRACK);
+	};
+	const CommandCost estimate = build({});
+	const CommandCost built = build(DoCommandFlag::Execute);
+	REQUIRE(built.Succeeded());
+	CHECK(RailConvertCost(RAILTYPE_RAIL, RAILTYPE_ELECTRIC) > 0);
+	CHECK(built.GetCost() == 2 * RailConvertCost(RAILTYPE_RAIL, RAILTYPE_ELECTRIC));
+	CHECK(built.GetCost() == estimate.GetCost());
+	for (uint n = 1; n < LENGTH - 1; n++) CHECK(_buried_tracks.at({0, At(first, Axis::X, n)}).label == (n == 2 || n == 3 ? wired : plain));
+}
+
 TEST_CASE_METHOD(WholeTunnelFixture, "A tunnel goes with its signals, its station and its depot, and not at all while a train is in it", "[underground][whole-tunnel]")
 {
 	Tunnel(true, Axis::X);

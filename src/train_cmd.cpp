@@ -9266,8 +9266,8 @@ static bool IsWaitingAtRestrictedSurfaceExit(const Train *train, const Train *fr
 static bool IsLayeredSurfaceStepBlocked(const Train *consist, TileIndex tile, Track track, Trackdir td)
 {
 	/* Before the back of a one-way signal there is nothing to wait for. The train turns round there, as anywhere else,
-	 * and makes room for the one that comes out. Held, both would stand for good. */
-	if (IsValidTrackdir(td) && HasOnewaySignalBlockingTrackdir(tile, td)) return false;
+	 * and makes room for the one that comes out. Held, both would stand for good. One that is told to ignore the signal drives on instead, and has to wait. */
+	if (consist->force_proceed == TFP_NONE && IsValidTrackdir(td) && HasOnewaySignalBlockingTrackdir(tile, td)) return false;
 	if (IsValidTrackdir(td) && IsApproachToReservedUndergroundExit(tile, td)) return true;
 	if ((!IsPlainRailTile(tile) && !HasStationTileRail(tile)) || !_underground_reservations.Claims().contains(consist->index)) return false;
 	const auto reserved = GetReservedTrackbits(tile);

@@ -2637,7 +2637,9 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 		if (!waypoint && rail.label != label) {
 			auto ret = CombineBuriedRailType(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), part, level, rail, kind);
 			if (ret.Failed()) return ret;
-			cost.AddCost(ret.GetCost());
+			/* Only these tiles become another kind, also of a tunnel that was built in one piece: that is opened first. */
+			const RailType present = GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label));
+			if (kind != present) cost.AddCost(RailConvertCost(present, kind));
 		}
 		const auto rt = waypoint ? GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label)) : kind;
 		if (rt == INVALID_RAILTYPE) return CMD_ERROR;

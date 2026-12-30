@@ -10687,8 +10687,13 @@ TEST_CASE_METHOD(LostTrainFixture, "Lost train - with its head in the mouth it w
 
 TEST_CASE_METHOD(LostTrainFixture, "Lost train - before the back of a one-way signal it turns round, also when another train wants to come out of the passage behind it")
 {
+	AutoRestoreBackup<uint8_t> backoff{_settings_game.pf.path_backoff_interval, 20};
+	AutoRestoreBackup<uint8_t> pbs_wait{_settings_game.pf.wait_for_pbs_path, 30};
 	const bool other = GENERATE(false, true);
-	CAPTURE(other);
+	/* The player may tell it to ignore the signal. Then it drives on, but not into the one that comes out. */
+	const bool ignore = GENERATE(false, true);
+	CAPTURE(other, ignore);
+	if (ignore) slow->force_proceed = TFP_SIGNAL;
 	const TileIndex behind = TileXY(OUT + 1, ROW);
 	SB(_m[behind].m5, 6, 2, to_underlying(RailTileType::Signals));
 	SetPresentSignals(behind, SignalAlongTrackdir(TRACKDIR_X_SW));
@@ -10706,10 +10711,11 @@ TEST_CASE_METHOD(LostTrainFixture, "Lost train - before the back of a one-way si
 		REQUIRE(IsApproachToReservedUndergroundExit(behind, TRACKDIR_X_NE));
 	}
 
-	CHECK_FALSE(TrainController(slow, nullptr, true));
-	CHECK(slow->GetMovingDirection() == Direction::SW);
-	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::Stuck));
-	CHECK(slow->tile == TileXY(OUT + 2, ROW));
+	const bool drives_on = ignore && !other;
+	CHECK(TrainController(slow, nullptr, true) == drives_on);
+	CHECK((slow->GetMovingDirection() == Direction::SW) == !ignore);
+	if (!ignore) CHECK_FALSE(slow->flags.Test(VehicleRailFlag::Stuck));
+	CHECK(slow->tile == (drives_on ? behind : TileXY(OUT + 2, ROW)));
 }
 
 TEST_CASE_METHOD(LostTrainFixture, "Lost train - one that waits below the ground for a red signal behind the mouth is not lost, and drives nowhere else")
@@ -10811,12 +10817,19 @@ TEST_CASE_METHOD(LostTrainFixture, "Lost train - with an order to a depot it goe
 	CHECK(_underground_reservations.Claims().contains(slow->index));
 }
 
-TEST_CASE_METHOD(LostTrainFixture, "Buried plan - it is made anew when a one-way signal is set against it, or when the player skips an order")
+TEST_CASE_METHOD(LostTrainFixture, "Buried plan - it is made anew when a one-way signal is set against it, or when the player skips an order, sends the train to a depot or calls it back")
 {
-	enum class What : uint8_t { Nothing, Signal, Skip };
-	const What what = GENERATE(What::Nothing, What::Signal, What::Skip);
+	enum class What : uint8_t { Nothing, Signal, Skip, Depot, NoDepot };
+	const What what = GENERATE(What::Nothing, What::Signal, What::Skip, What::Depot, What::NoDepot);
 	CAPTURE(to_underlying(what));
 	this->MakeGoalReachable();
+	const Order to_goal = slow->current_order;
+	const TileIndex goal_tile = slow->dest_tile;
+	if (what == What::Depot || what == What::NoDepot) this->AddFarDepot();
+	if (what == What::Depot) {
+		slow->current_order = to_goal;
+		slow->dest_tile = goal_tile;
+	}
 	this->GiveOrders();
 	auto order_cleanup = scope_guard([&] { DeleteVehicleOrders(slow); });
 	UnreserveRailTrack(slow->tile, TRACK_X);
@@ -10829,10 +10842,81 @@ TEST_CASE_METHOD(LostTrainFixture, "Buried plan - it is made anew when a one-way
 	}
 	if (what == What::Skip) {
 		REQUIRE(CmdSkipToOrder(DoCommandFlag::Execute, slow->index, 1).Succeeded());
+	} else if (what == What::Depot) {
+		REQUIRE(slow->SendToDepot(DoCommandFlag::Execute, DepotCommandFlag::Specific, far_depot->xy, DepotID::Invalid()).Succeeded());
+	} else if (what == What::NoDepot) {
+		REQUIRE(slow->SendToDepot(DoCommandFlag::Execute, DepotCommandFlag::Cancel, INVALID_TILE, DepotID::Invalid()).Succeeded());
 	} else {
 		CHECK_FALSE(ReplanBlockedUndergroundSignal(slow));
 	}
 	const auto &claim = _underground_reservations.Claims().at(slow->index);
 	CHECK(claim.end == 2);
 	CHECK(claim.route.size() == (what == What::Nothing ? OUT - IN + 1 : 2));
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - right before a signal whose program holds it, it waits, also if it could go back")
+{
+	/* The program lets no train pass. Behind the signal the station can be reached, or the track to it is gone. */
+	const bool held = GENERATE(true, false);
+	CAPTURE(held);
+	this->PutGoalBehindSignal(true);
+	SetSignalType(TileXY(SIGNAL, ROW), TRACK_X, SignalType::Path); // Trains can come back past it.
+	if (!held) _buried_tracks.erase({0, TileXY(OUT - 1, ROW)});
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->GoBelow(slow, IN + 2);
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 2), 0));
+	CHECK_FALSE(ReplanBuriedSuffix(slow, true));
+	CHECK(ShouldReverseForBuriedStation(slow) != held);
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Buried plan - a train plans its way to the exit also where another one is before it, and waits behind that one")
+{
+	const bool other = GENERATE(false, true);
+	CAPTURE(other);
+	this->MakeGoalReachable();
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->GoBelow(slow, IN + 1);
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 1), 0));
+	if (other) {
+		this->GoBelow(fast, IN + 4);
+		auto ahead = Passage();
+		ahead.erase(ahead.begin(), ahead.begin() + 4);
+		REQUIRE(_underground_reservations.Restore(fast->index, ahead, 0));
+	}
+	CHECK(ReplanBuriedSuffix(slow, true));
+	const auto &claim = _underground_reservations.Claims().at(slow->index);
+	CHECK(claim.route.size() == OUT - IN + 1);
+	CHECK(IsBuriedPortalExit(claim.route.back()));
+	CHECK(claim.end == 2);
+	CHECK_FALSE(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - one that stands below the ground looks for a way less often than one that only waits")
+{
+	AutoRestoreBackup<uint8_t> backoff{_settings_game.pf.path_backoff_interval, 20};
+	AutoRestoreBackup<uint8_t> pbs_wait{_settings_game.pf.wait_for_pbs_path, 30};
+	const bool lost = GENERATE(false, true);
+	CAPTURE(lost);
+	this->MakeGoalReachable();
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->GoBelow(slow, IN + 1);
+	slow->x_pos = TileX(slow->tile) * TILE_SIZE + TILE_SIZE - 1; // At the end of what it has booked.
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 1), 0));
+	this->GiveOrders();
+	auto order_cleanup = scope_guard([&] { DeleteVehicleOrders(slow); });
+	slow->gcache.cached_power = 1000;
+	slow->gcache.cached_weight = 100;
+	slow->vehstatus.Reset(VehState::Stopped);
+	slow->cur_speed = 0;
+	BindTrainPrimary(slow, slow);
+	slow->vehicle_flags.Set(VehicleFlag::PathfinderLost, lost);
+	slow->tick_counter = 0;
+	uint found = 0;
+	for (uint n = 1; n < 200 && found == 0; ++n) {
+		++slow->tick_counter;
+		REQUIRE(slow->Tick());
+		const auto claim = _underground_reservations.Claims().find(slow->index);
+		if (claim == _underground_reservations.Claims().end() || claim->second.route.size() > 2) found = n;
+	}
+	CHECK(found == (lost ? 128 : 16));
 }
