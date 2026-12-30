@@ -14,6 +14,7 @@ Console commands: roads-below <x1> <y1> <x2> <y2>   every piece of road below th
   watch-depots                 every depot: number, place, owner, below the ground or not
   watch-order <n> <place> depot <d> <always|needed|stop>    the vehicle gets an order to this depot at this place of its list;  <n> <place> nearest <always|needed>  to the nearest one;  <n> <place> station <s>;  <n> <place> remove
   watch-timetable <n|all> <automatic|by-hand|separation|no-separation|clear>    the switches of its timetable, for all that share its orders; "clear", with "all" only, takes the times out of all orders
+  watch-timetable follow <automatic|by-hand|separation|no-separation> [own]  as if every player had changed the setting for new vehicles and said yes to the question that comes then; own: also to the second one, about times without an automatic timetable
   watch-start <n>              starts a vehicle that the player has stopped, or stops one that drives
   watch-give-depots <needed|always> <nearest|fixed> [road|train]       every list of orders with two stations or more gets a depot before each station
   watch-companies              the companies' settings for new vehicles, and the orders of every vehicle with their times
@@ -364,6 +365,15 @@ static bool ConTestWatchTimetable(std::span<std::string_view> argv)
 			}
 		}
 		Debug(misc, 0, "WATCH all {}", argv[2]);
+		return true;
+	}
+	if (argv[1] == "follow") {
+		const bool separation = argv[2] == "separation" || argv[2] == "no-separation";
+		for (const Company *c : Company::Iterate()) {
+			AutoRestoreBackup company(_current_company, c->index);
+			CmdFollowTimetableDefault(DoCommandFlag::Execute, separation, argv[2] == "separation" || argv[2] == "automatic", argv.size() > 3 && argv[3] == "own");
+		}
+		Debug(misc, 0, "WATCH follow {}", argv[2]);
 		return true;
 	}
 	for (char c : argv[1]) if (c >= '0' && c <= '9') n = n * 10 + c - '0';
