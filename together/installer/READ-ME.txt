@@ -42,7 +42,8 @@ WHAT IS IN HERE
 
 WHAT IT IS, AND WHOSE WORK
   OpenTTD Together is an unofficial edition of OpenTTD. It is the PX patch, release pxp-2612.1-p5, with repairs, light windows, a
-  new ribbon, new menus, icons and letters, a sign, airport pictures and this installer.
+  new ribbon, new menus, icons and letters, painted faces, new headquarters and ships, a sign, airport pictures and this
+  installer.
   PX patch           by pulsexlb                          https://github.com/pulsexlb/OpenTTD-patches
   which builds on
   JGR's Patch Pack   by Jonathan G. Rennison (JGR)        https://github.com/JGRennison/OpenTTD-patches

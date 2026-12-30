@@ -2,6 +2,23 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 6 — 30 December 2026
+
+- **The managers have painted faces, and you put yours together.** *New Face* in the window of your company opens fourteen people, from the *Investor* to *Granny*. Take one as it is, or mix them: the head of one, and the eyes, brows, nose, mouth, hair, beard, glasses, clothes and hat of others. Sliders change sizes, and hair, clothes and eyes take other colours. The dice makes somebody new, and every step can be undone. The face that you chose last is there again in your next company, and a company of an older saved game gets somebody of its own. The setting *Painted faces of the managers* brings back the faces of the original game and their window.
+- **New headquarters:** five buildings, from a small house with a garden and a pool to a turning tower with a place for helicopters, in high resolution and with the colour of the company.
+- **New pictures for the ships that are there from the beginning:** the tanker, the ferry, the cargo ship and the hovercraft. The setting *New headquarters and early ships* brings back the old pictures of both.
+- **The newspaper has a name and a date,** on light paper. The best companies stand in a window like all others, and a game ends with the front page: a photograph of the place where your headquarters stand, the manager, and your company in figures.
+- **The mouse changes the height below the ground.** *Ctrl* with the wheel goes deeper and higher, a middle click shows the surface, and *Ctrl* with a middle click opens the height of what is under the pointer. A text at the pointer names the height.
+- **Tooltips show the key that does the same as the button,** in a small frame, also a key that you have changed.
+- **The ribbon in a better order.** The picker stands beside the zoom. *Sound/music* is in the menu of the gear now, and *Land area info* in the menu of the towns.
+- **A depot in the orders no longer makes vehicles stand still or wander.** Train depots back to back are one hall for the orders too. A new depot, stop, tunnel or bridge is joined to its road or track as soon as nothing stands in the way, and a depot of an older world when it gets into the orders of a vehicle. Where something can never be joined, the game says so.
+- **A vehicle says when it only waits for its timetable.** When you switch automatic timetables or automatic separation on or off for new vehicles, the game asks whether those that you have shall follow.
+- **The zoning marks the ground with thin, smooth squares,** inside as well as outside.
+- **The list of bridges shows the bridges themselves,** with the track or road that you build.
+- **Clear letters in the last corners:** letters of equal width in the windows with long texts, and larger ones in the music window.
+- **30 repairs of OpenTTD, JGR's Patch Pack and the PX patch** that came after the release on which this edition stands.
+- **Repaired:** two trains that cannot be coupled no longer drive into each other. Track no longer stays booked behind two passages below the ground that follow each other. A click on a template builds its train in a depot below the ground too. A lorry that stands across a stop below the ground finds its way out. The wheels of a train turn as fast as it drives, wherever its engine stands.
+
 ## 5.8 — 29 December 2026
 
 - **The way of a vehicle is drawn in arcs.** Click on a vehicle, and yellow arcs hop from stop to stop, with smooth edges. An arc bends to the left of its direction, so the way there and the way back lie beside each other. The setting *Look of vehicle route overlay* also has white arcs and the straight lines of the original game.

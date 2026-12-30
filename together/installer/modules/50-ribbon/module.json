@@ -1,6 +1,6 @@
 {
  "name": "Icons, letters and sign",
- "version": "3.1, ours",
+ "version": "3.2, ours",
  "what": "the icons of the ribbon, the menus, the tools and the windows, the small marks, the mouse pointers, the four worlds of the window for a new game, the golden sign over the main menu, the train of the loading screen, and the letters of all windows",
  "licence": "In toolbar_icons.grf the bus comes from \"CZTR Bus set\" 1.1.0 by the CZTR Team (Creative Commons BY-SA 3.0), and the smoke of engine and factory from \"CZTR Effects\" 1.0.0 by the CZTR Team (GNU General Public License, version 2), like the smoke of the train in loading_screen.dat. Everything else in both was drawn for this package; the letters of the sign are Archivo Black by The Archivo Black Project Authors. The letters of the main menu and of the windows, OpenTTD-Menu.ttf and OpenTTD-Clear*.ttf, are Overpass and Overpass Mono by The Overpass Project Authors, changed and under other names. Both typefaces are under the SIL Open Font License 1.1, whose text lies beside the letters.",
  "files": [
