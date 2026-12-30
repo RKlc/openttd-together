@@ -309,7 +309,14 @@ static bool ConPxPlState(std::span<std::string_view>)
 		for (const auto &[k, n] : cargo) { out += fmt::format("{}{}:[{},{}]", f ? "" : ",", PxPlJson(GetString(CargoSpec::Get(static_cast<CargoType>(k))->name)), n.first, n.second); f = false; }
 		out += "}}";
 	}
-	out += "],\\"faces\\":{";
+	uint joined = 0;
+	for (const Depot *d : Depot::Iterate()) {
+		if (d->IsBuried() || !IsRoadDepotTile(d->xy) || !IsTileOwner(d->xy, _local_company)) continue;
+		const DiagDirection door = GetRoadDepotDirection(d->xy);
+		const TileIndex before = TileAddByDiagDir(d->xy, door);
+		if (IsValidTile(before) && GetAnyRoadBits(before, HasTileRoadType(d->xy, RoadTramType::Road) ? RoadTramType::Road : RoadTramType::Tram).All(DiagDirToRoadBits(ReverseDiagDir(door)))) joined++;
+	}
+	out += fmt::format("],\\"joined\\":{},\\"faces\\":{{", joined);
 	first = true;
 	for (const Company *other : Company::Iterate()) { out += fmt::format("{}\\"{}\\":{}", first ? "" : ",", other->index.base(), PxPlJson(other->face.painted)); first = false; }
 	out += "},\\"stations\\":[";

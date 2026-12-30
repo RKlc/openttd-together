@@ -4354,7 +4354,8 @@ private:
 
 	void PostInsert(const Order &order, VehicleOrderID sel)
 	{
-		JoinDepotOfOrder(order);
+		/* An order to a hangar has the number of its airport, and there can be a road depot with the same number. */
+		if (!this->HasVehicle() || this->vehicle->type == VehicleType::Road) JoinDepotOfOrder(order);
 		if (this->HasVehicle()) {
 			DoCommandP<Commands::InsertOrder>(this->CmdTile(), InsertOrderCmdData(this->vehicle->index, sel, order), STR_ERROR_CAN_T_INSERT_NEW_ORDER, CommandCallback::InsertOrder);
 		} else {

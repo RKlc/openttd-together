@@ -1,0 +1,85 @@
+# A guest puts down twenty depots and draws one road past them all, and a bus of the guest goes to one of them eighteen times. The host takes only so many orders of a player at a time: the depots are joined one after the other, and the guest stays in the game, also when coming back into it.
+start --players 2 --save meadow.sav
+player 2: close "Online Players"
+close "Online Players"
+player 2: include borrow.inc 2
+player 2: press "Build road"
+player 2: choose "2. class road - city (55"
+player 2: press "Build road vehicle depot"
+player 2: press "Select road vehicle depot orientation" 1st
+player 2: click 30 51
+player 2: click 31 51
+player 2: click 32 51
+player 2: click 33 51
+player 2: click 34 51
+player 2: click 35 51
+player 2: click 36 51
+player 2: click 37 51
+player 2: click 38 51
+player 2: click 39 51
+player 2: click 40 51
+player 2: click 41 51
+player 2: click 42 51
+player 2: click 43 51
+player 2: click 44 51
+player 2: click 45 51
+player 2: click 46 51
+player 2: click 47 51
+player 2: click 48 51
+player 2: click 49 51
+player 2: expect no error
+player 2: press "Build road section using the Autoroad"
+player 2: drag 29 50 50 50
+player 2: expect joined depots 20 within 10
+player 2: expect no error
+expect everybody in sync
+player 2: close "2. class road"
+player 2: look joined
+# A bus that goes to the same depot again and again
+player 2: click 40 51
+player 2: press "New Vehicles"
+player 2: row "Praga RND - Urban"
+player 2: press "Buy Vehicle"
+player 2: close "Road Vehicle Depot"
+player 2: press "Show vehicle's orders" in "Road Vehicle #1"
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: click 38 51
+player 2: expect bus 1 orders 18
+player 2: close "Orders"
+player 2: close "Road Vehicle #1"
+# The road goes away, and the host draws another one there: nothing leads to the depots of the guest any more, as in the world of an older version
+player 2: press "Build road"
+player 2: choose "2. class road - city (55"
+player 2: press "Demolish buildings"
+player 2: drag 29 50 50 50
+player 2: expect joined depots 0
+player 1: press "Build road"
+player 1: choose "2. class road - city (55"
+player 1: press "Build road section using the Autoroad"
+player 1: drag 29 50 50 50
+player 1: expect no error
+player 2: expect joined depots 0
+player 2: leave
+player 2: join 2
+player 2: expect joined depots 1 within 20
+player 2: expect no error
+player 2: wait 3
+player 2: expect joined depots 1
+expect everybody in sync
+expect nobody crashed

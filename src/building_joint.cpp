@@ -63,6 +63,7 @@
 static constexpr TimerWindow::TPeriod RETRY_INTERVAL{250}; ///< How often the piece is tried again. A vehicle in dense traffic leaves a tile free for less than a second.
 static constexpr uint TRIES_BEFORE_NOTICE = 40; ///< After so many tries, about ten seconds, the player gets to know that the piece is missing.
 static constexpr uint TRIES_WHILE_SENT = 8; ///< For so many tries an order that was sent to the server is given time to come back.
+static constexpr uint MOST_ORDERS_AT_ONCE = 4; ///< So many orders are sent to the server at a time. It ends the connection to a player of whom too many are waiting.
 
 /** The piece of road or track that joins a building to what is in front of it. */
 class BuildingJoint {
@@ -71,14 +72,17 @@ public:
 	const DiagDirection side; ///< The side of it that is joined.
 	const TileIndex front; ///< The tile before that side, where the piece goes.
 	const int16_t level; ///< Its level below the ground, or #ON_THE_GROUND.
+	const uint kind; ///< Tells the pieces on the same side of a building apart.
 
 	static constexpr int16_t ON_THE_GROUND = INT16_MIN;
 
-	BuildingJoint(TileIndex building, DiagDirection side, int16_t level = ON_THE_GROUND) : building(building), side(side), front(TileAddByDiagDir(building, side)), level(level) {}
+	BuildingJoint(TileIndex building, DiagDirection side, int16_t level, uint kind) : building(building), side(side), front(TileAddByDiagDir(building, side)), level(level), kind(kind) {}
 	virtual ~BuildingJoint() = default;
 
 	/** Is this another piece for the same building? */
 	bool IsForSameBuilding(const BuildingJoint &other) const { return this->building == other.building && this->level == other.level; }
+	/** Is this the very same piece? */
+	bool IsSame(const BuildingJoint &other) const { return this->IsForSameBuilding(other) && this->side == other.side && this->kind == other.kind; }
 
 	/** Does the building still stand there, with a road or track in front of it that it can be joined to? */
 	virtual bool IsWanted() const = 0;
@@ -129,7 +133,7 @@ class RoadJoint : public BuildingJoint {
 
 public:
 	RoadJoint(TileIndex building, DiagDirection side, RoadType roadtype) :
-			BuildingJoint(building, side), roadtype(roadtype), type(GetTileType(building)), depot(IsRoadDepotTile(building)), owner(GetTileOwner(building)) {}
+			BuildingJoint(building, side, ON_THE_GROUND, to_underlying(roadtype)), roadtype(roadtype), type(GetTileType(building)), depot(IsRoadDepotTile(building)), owner(GetTileOwner(building)) {}
 
 	StringID GetRefusal() const override { return STR_ERROR_CAN_T_JOIN_TO_ROAD; }
 	StringID GetNotice() const override { return STR_ERROR_NOT_JOINED_TO_ROAD_YET; }
@@ -202,7 +206,7 @@ class BuriedRoadJoint : public BuildingJoint {
 	bool IsJoined(DiagDirection side) const { return CanConnectToBuriedRoad(this->building, side, this->level, this->GetRoad(this->building)->roadtype); }
 
 public:
-	BuriedRoadJoint(TileIndex building, int16_t level, DiagDirection side) : BuildingJoint(building, side, level) {}
+	BuriedRoadJoint(TileIndex building, int16_t level, DiagDirection side) : BuildingJoint(building, side, level, 0) {}
 
 	StringID GetRefusal() const override { return STR_ERROR_CAN_T_JOIN_TO_ROAD; }
 	StringID GetNotice() const override { return STR_ERROR_NOT_JOINED_TO_ROAD_YET; }
@@ -249,7 +253,8 @@ class TrackJoint : public BuildingJoint {
 	static BuildRailTrackFlags GetFlags() { return _settings_client.gui.auto_remove_signals ? BuildRailTrackFlags::AutoRemoveSignals : BuildRailTrackFlags::None; }
 
 public:
-	TrackJoint(TileIndex building, DiagDirection side, RailType railtype, uint8_t piece) : BuildingJoint(building, side), railtype(railtype), piece(piece) {}
+	TrackJoint(TileIndex building, DiagDirection side, RailType railtype, uint8_t piece) :
+			BuildingJoint(building, side, ON_THE_GROUND, to_underlying(railtype) * static_cast<uint>(_place_depot_extra_track.size()) + piece), railtype(railtype), piece(piece) {}
 
 	StringID GetRefusal() const override { return STR_ERROR_CAN_T_JOIN_TO_TRACK; }
 	StringID GetNotice() const override { return STR_ERROR_NOT_JOINED_TO_TRACK_YET; }
@@ -277,10 +282,12 @@ struct WaitingJoint {
 	CompanyID company; ///< The company of the player who built it.
 	uint sent = 0; ///< For how many more tries the order may be on its way.
 	uint refused = 0; ///< How often something was in the way.
-	bool told = false; ///< Whether the player knows that the building is not joined yet, or need not know.
+	bool quiet = false; ///< Whether the player is told nothing about it.
+	bool told = false; ///< Whether the player knows that the building is not joined yet.
 };
 
 static std::vector<WaitingJoint> _waiting_joints; ///< What still has to be joined.
+static uint _orders_sent = 0; ///< How many orders have been sent to the server since the last try.
 static CompanyID _depots_looked_at = CompanyID::Invalid(); ///< The company whose depots have been looked at since this world was opened.
 
 /** Forget everything that still has to be joined. */
@@ -328,6 +335,18 @@ static void TellAboutJoint(const BuildingJoint &joint, StringID message, Command
 }
 
 /**
+ * Give the order to lay a piece, unless the server has enough to do with those that were given just now.
+ * @param joint The piece.
+ * @return Whether the order was given.
+ */
+static bool GiveOrder(const BuildingJoint &joint)
+{
+	if (_networking && !_network_server && _orders_sent++ >= MOST_ORDERS_AT_ONCE) return false;
+	joint.Lay();
+	return true;
+}
+
+/**
  * Try to lay a piece that is not there yet.
  * @param joints All pieces that are not there yet.
  * @param waiting The one to try.
@@ -345,8 +364,7 @@ static bool TryWaitingJoint(std::vector<WaitingJoint> &joints, WaitingJoint &wai
 	if (refusal.Succeeded()) {
 		if (waiting.sent > 0) {
 			waiting.sent--;
-		} else {
-			joint.Lay();
+		} else if (GiveOrder(joint)) {
 			waiting.sent = TRIES_WHILE_SENT;
 		}
 		return true;
@@ -354,13 +372,13 @@ static bool TryWaitingJoint(std::vector<WaitingJoint> &joints, WaitingJoint &wai
 
 	if (!IsPassing(refusal)) {
 		/* Another piece may still do. */
-		if (!waiting.told && !joint.IsReachable() && std::ranges::distance(same_building) == 1) TellAboutJoint(joint, joint.GetRefusal(), refusal);
+		if (!waiting.quiet && !joint.IsReachable() && std::ranges::distance(same_building) == 1) TellAboutJoint(joint, joint.GetRefusal(), refusal);
 		return false;
 	}
 
 	/* While the game is paused nothing drives away. */
 	if (_pause_mode.None()) waiting.refused++;
-	if (waiting.refused >= TRIES_BEFORE_NOTICE && !waiting.told && !joint.IsReachable()) {
+	if (waiting.refused >= TRIES_BEFORE_NOTICE && !waiting.quiet && !waiting.told && !joint.IsReachable()) {
 		TellAboutJoint(joint, joint.GetNotice(), refusal);
 		for (WaitingJoint &other : same_building) other.told = true;
 	}
@@ -375,10 +393,17 @@ static bool TryWaitingJoint(std::vector<WaitingJoint> &joints, WaitingJoint &wai
 static void Join(std::unique_ptr<BuildingJoint> joint, bool quiet = false)
 {
 	if (!joint->IsWanted() || joint->IsLaid()) return;
-	const bool give_order = !_shift_pressed && IsBuildingAllowedNow();
-	if (give_order) joint->Lay();
+
+	/* Many vehicles can have orders to the same depot. */
+	auto same = std::ranges::find_if(_waiting_joints, [&joint](const WaitingJoint &other) { return other.company == _local_company && other.joint->IsSame(*joint) && other.joint->IsWanted(); });
+	if (same != _waiting_joints.end()) {
+		same->quiet &= quiet;
+		return;
+	}
+
+	const bool given = !_shift_pressed && IsBuildingAllowedNow() && GiveOrder(*joint);
 	/* In a network game the order has only been sent. */
-	if (joint->IsWanted() && !joint->IsLaid()) _waiting_joints.push_back({std::move(joint), _local_company, _networking && give_order ? TRIES_WHILE_SENT : 0, 0, quiet});
+	if (joint->IsWanted() && !joint->IsLaid()) _waiting_joints.push_back({std::move(joint), _local_company, _networking && given ? TRIES_WHILE_SENT : 0, 0, quiet});
 }
 
 /**
@@ -462,7 +487,7 @@ void JoinBuildingsToNewBuriedRoad(TileIndex start, TileIndex end, int16_t level)
  */
 void JoinDepotOfOrder(const Order &order, bool quiet)
 {
-	if (!order.IsType(OT_GOTO_DEPOT) || (order.GetDepotActionType() & ODATFB_NEAREST_DEPOT) != 0) return;
+	if (!order.IsType(OT_GOTO_DEPOT) || order.IsExternalTripOrder() || (order.GetDepotActionType() & ODATFB_NEAREST_DEPOT) != 0) return;
 	const Depot *depot = Depot::GetIfValid(order.GetDestination().ToDepotID());
 	if (depot == nullptr) return;
 
@@ -492,6 +517,7 @@ static void JoinDepotsOfAllOrders()
 /** Try to lay all pieces that are not there yet. */
 void RetryBuildingJoints()
 {
+	_orders_sent = 0;
 	if (_shift_pressed) return; // The player would only be told what it costs.
 
 	if (_depots_looked_at != _local_company && _game_mode == GameMode::Normal && !IsGamePlaybackActive()) {

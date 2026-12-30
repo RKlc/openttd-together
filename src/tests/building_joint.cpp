@@ -280,6 +280,25 @@ TEST_CASE_METHOD(JointFixture, "What waits to be joined is forgotten when it is 
 	CHECK(!HasRoad(road, DiagDirection::NW));
 }
 
+TEST_CASE_METHOD(JointFixture, "Another depot in the same place, of another kind, is joined although the first one still waits", "[joint]")
+{
+	const TileIndex depot = TileXY(20, 20), road = TileXY(20, 21);
+	Road(road, AxisToRoadBits(Axis::X));
+	Road(road, AxisToRoadBits(Axis::X), ROADTYPE_TRAM);
+	RoadVehicle *lorry = Lorry(road);
+	RoadDepot(depot, DiagDirection::SE);
+	REQUIRE(CountWaitingBuildingJoints() == 1);
+	REQUIRE(Command<Commands::LandscapeClear>::Do(DoCommandFlag::Execute, depot).Succeeded());
+	const RoadType roadtype = GENERATE(ROADTYPE_ROAD, ROADTYPE_TRAM);
+	CAPTURE(roadtype);
+	RoadDepot(depot, DiagDirection::SE, roadtype);
+	Move(lorry, TileXY(30, 30));
+	Wait();
+	CHECK(CountWaitingBuildingJoints() == 0);
+	CHECK(HasRoad(road, DiagDirection::NW, roadtype));
+	CHECK(!HasRoad(road, DiagDirection::NW, roadtype == ROADTYPE_ROAD ? ROADTYPE_TRAM : ROADTYPE_ROAD));
+}
+
 TEST_CASE_METHOD(JointFixture, "The road is joined to the depot by the player before the program does it", "[joint]")
 {
 	const TileIndex depot = TileXY(20, 20), road = TileXY(20, 21);
@@ -501,6 +520,24 @@ TEST_CASE_METHOD(JointFixture, "A depot that vehicles are sent to is joined to t
 		Move(lorry, TileXY(30, 30));
 		Wait();
 		CHECK(HasRoad(road, DiagDirection::NW));
+	}
+	SECTION("many are sent to it while a lorry is in the way") {
+		RoadVehicle *lorry = Lorry(road);
+		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders});
+		for (uint i = 0; i < 20; i++) JoinDepotOfOrder(order, i < 10);
+		CHECK(CountWaitingBuildingJoints() == 1);
+		Move(lorry, TileXY(30, 30));
+		const Money money = Company::Get(ours)->money;
+		Wait();
+		CHECK(HasRoad(road, DiagDirection::NW));
+		CHECK(CountWaitingBuildingJoints() == 0);
+		CHECK(money - Company::Get(ours)->money == RoadBuildCost(ROADTYPE_ROAD));
+	}
+	SECTION("a depot that leads out of the world") {
+		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders});
+		order.SetDepotExtraFlags(OrderDepotExtraFlags{}.Set(OrderDepotExtraFlag::ExternalTrip));
+		JoinDepotOfOrder(order);
+		CHECK(!HasRoad(road, DiagDirection::NW));
 	}
 	SECTION("sent to the nearest depot") {
 		order.MakeGoToDepot(GetDepotIndex(depot), {OrderDepotTypeFlag::PartOfOrders}, ONSF_STOP_EVERYWHERE, ODATFB_NEAREST_DEPOT);

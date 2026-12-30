@@ -436,10 +436,11 @@ class Player:
         elif w[0] == "money":      # grows: somebody has paid, whatever was spent meanwhile
             start = self.json("state")["income"]; every(lambda: self.json("state")["income"] > start, "nobody has paid, the income stays at %d" % start)
         elif w[0] in ("vehicles", "stations"): every(lambda: len(self.json("state")[w[0]]) == int(w[1]), lambda: "not %s %s but %d" % (w[1], w[0], len(self.json("state")[w[0]])))
+        elif w[:2] == ["joined", "depots"]: every(lambda: self.json("state")["joined"] == int(w[2]), lambda: "a road leads to %d of the player's road vehicle depots, not to %s" % (self.json("state")["joined"], w[2]))
         elif w[0] == "company": every(lambda: self.json("state")["company"] == int(w[1]) - 1, lambda: "not company %s but %d" % (w[1], self.json("state")["company"] + 1))
         elif w[0] == "face" or w[:2] == ["new", "face"]:      # of the manager of a company: the same for all players; and another one than a case has seen last
-            c = str(int(w[-1]) - 1); f = [None]
-            def test(): f[0] = {p.json("state")["faces"].get(c) for p in players()}; return len(f[0]) == 1 and None not in f[0] and "" not in f[0] and (w[0] == "face" or f[0] != {FACES.get(c)})
+            code = w.pop() if "," in w[-1] else None; c = str(int(w[-1]) - 1); f = [None]
+            def test(): f[0] = {p.json("state")["faces"].get(c) for p in players()}; return len(f[0]) == 1 and None not in f[0] and "" not in f[0] and (w[0] == "face" or f[0] != {FACES.get(c)}) and code in (None, *f[0])
             every(test, lambda: "company %s has the face %s, before it was %s" % (w[-1], " and ".join(map(str, f[0])), FACES.get(c))); FACES[c] = f[0].pop()
         elif w[:2] == ["track", "free"]:
             if "not found" in " ".join(self.ask("held")): raise Fault("the program does not know the command held, it was built without debug-track.py")
@@ -486,7 +487,8 @@ def start(a):
         p.act(["press", "Multiplayer"]); p.act(["press", "Start server"])
         if a.get("save"): p.act(["press", "Load game"]); p.act(["row", "world"]); p.act(["press", "Load"])
         else: p.act(["press", "New Game"]); p.act(["press", "Generate"])
-        s = ready(p)
+        s = ready(p); end = time.time() + 60
+        while s["company"] < 0 and time.time() < end: time.sleep(.3); s = p.json("state")      # a new world is there before the first company in it
         if s["company"] < 0: raise Fault("player 1 has no company")
         for q in ps[1:]: join(q, "1" if a.get("same-company") else "254")
     json.dump({"players": n, **a}, open(BASE + "/game.json", "w")); return ps
