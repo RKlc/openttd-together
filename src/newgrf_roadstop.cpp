@@ -27,6 +27,7 @@
 #include "newgrf_sound.h"
 #include "newgrf_extension.h"
 #include "newgrf_dump.h"
+#include "underground_road.h"
 
 #include "table/strings.h"
 
@@ -432,6 +433,12 @@ struct RoadStopAnimationFrameAnimationHelper {
 	static bool Set(BaseStation *st, TileIndex tile, uint8_t frame) { return st->SetRoadStopAnimationFrame(tile, frame); }
 };
 
+/** Whether the map has a stop of a station on this tile. For a vehicle in a stop below the ground or on a bridge the tile is something else. */
+static bool IsRoadStopTileOf(TileIndex tile, const BaseStation *st)
+{
+	return IsAnyRoadStopTile(tile) && GetStationIndex(tile) == st->index;
+}
+
 /** Helper class for animation control. */
 struct RoadStopAnimationBase : public AnimationBase<RoadStopAnimationBase, RoadStopSpec, BaseStation, int, GetAnimRoadStopCallback, RoadStopAnimationFrameAnimationHelper> {
 	static constexpr CallbackID cb_animation_speed      = CBID_STATION_ANIMATION_SPEED;
@@ -467,6 +474,7 @@ void TriggerRoadStopAnimation(BaseStation *st, TileIndex trigger_tile, StationAn
 
 	uint16_t random_bits = Random();
 	auto process_tile = [&](TileIndex cur_tile) {
+		if (!IsRoadStopTileOf(cur_tile, st)) return;
 		const RoadStopSpec *ss = GetRoadStopSpec(cur_tile);
 		if (ss != nullptr && ss->animation.triggers.Test(trigger)) {
 			uint8_t var18_extra = 0;
@@ -527,6 +535,7 @@ void TriggerRoadStopRandomisation(BaseStation *st, TileIndex tile, StationRandom
 	}
 
 	auto process_tile = [&](TileIndex cur_tile) {
+		if (!IsRoadStopTileOf(cur_tile, st)) return;
 		const RoadStopSpec *ss = GetRoadStopSpec(cur_tile);
 		if (ss == nullptr) return;
 
@@ -697,6 +706,10 @@ void DeallocateRoadStopSpecFromStation(BaseStation *st, uint8_t specindex)
 			return;
 		}
 	}
+	for (const auto &[key, road] : _buried_roads) {
+		if (road.facility == st->index.base() && road.stop_kind != 0 && road.stop_specindex == specindex) return;
+	}
+	if (Station::IsExpected(st) && std::ranges::find(Station::From(st)->bridge_road_stop_styles, specindex) != Station::From(st)->bridge_road_stop_styles.end()) return;
 
 	/* This specindex is no longer in use, so deallocate it */
 	st->roadstop_speclist[specindex].spec     = nullptr;

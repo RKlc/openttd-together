@@ -675,6 +675,50 @@ TEST_CASE_METHOD(BuriedStopFixture, "Blueprint - a one-way road below the ground
 	CHECK(driven(target) == TransformBlueprintDiagDir(driven(source), rotation, reflected));
 }
 
+TEST_CASE_METHOD(BuriedStopFixture, "A stop below the ground or on a bridge keeps its look when the last one like it on the surface goes", "[underground][road-stop]")
+{
+	const TileIndex stop = TileXY(20, 20);
+	Stop(stop, DiagDirection::SW);
+	Station *st = Station::Get(StationID{_buried_roads.at({LEVEL, stop}).facility});
+	RoadStopSpec look;
+	st->roadstop_speclist.resize(2);
+	st->roadstop_speclist[1].spec = &look;
+	st->roadstop_speclist[1].grfid = GrfID{"\x01\x02\x03\x04"};
+	SECTION("below the ground") { _buried_roads.at({LEVEL, stop}).stop_specindex = 1; }
+	SECTION("on a bridge") { st->bridge_road_stop_styles = {1}; }
+	DeallocateRoadStopSpecFromStation(st, 1);
+	REQUIRE(st->roadstop_speclist.size() == 2);
+	CHECK(st->roadstop_speclist[1].spec == &look);
+	/* It is forgotten with the last one. */
+	_buried_roads.at({LEVEL, stop}).stop_specindex = 0;
+	st->bridge_road_stop_styles.clear();
+	DeallocateRoadStopSpecFromStation(st, 1);
+	CHECK(st->roadstop_speclist.empty());
+}
+
+TEST_CASE_METHOD(BuriedStopFixture, "What stands above a stop below the ground is not taken for a stop when a vehicle comes", "[underground][road-stop]")
+{
+	const TileIndex stop = TileXY(20, 20);
+	Stop(stop, DiagDirection::SW);
+	Station *st = Station::Get(StationID{_buried_roads.at({LEVEL, stop}).facility});
+	RoadStopSpec look;
+	look.animation.triggers.Set(StationAnimationTrigger::VehicleArrives);
+	look.cargo_triggers.Set(CargoType{0});
+	st->roadstop_speclist.resize(3);
+	st->roadstop_speclist[2].spec = &look;
+	st->roadstop_speclist[2].grfid = GrfID{"\x01\x02\x03\x04"};
+	StationUpdateRoadStopCachedTriggers(st);
+	REQUIRE(st->cached_roadstop_anim_triggers.Test(StationAnimationTrigger::VehicleArrives));
+	/* The kind of this track is kept where a stop keeps the number of its look. Where that keeps the number of its station, a house has the one of
+	 * its town: it can be the number of any station, or of none. */
+	MakeRailNormal(stop, ours, TRACK_BIT_X, static_cast<RailType>(2));
+	_m[stop].m2 = GENERATE(0, 5);
+	TriggerRoadStopRandomisation(st, stop, StationRandomTrigger::VehicleArrives);
+	TriggerRoadStopAnimation(st, stop, StationAnimationTrigger::VehicleArrives);
+	CHECK(st->custom_roadstop_tile_data.empty());
+	CHECK(st->tile_waiting_random_triggers.empty());
+}
+
 /** A long lorry of three parts, which is driven over roads below the ground. */
 class LongLorryFixture : public BuriedStopFixture {
 protected:
