@@ -34,6 +34,11 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **Repaired:** removing or exchanging the departures of a schedule that no vehicle has ended the game.
 - **Repaired:** a company no longer pays for a canal or a track that something was pasted over.
 
+**The fourth package of 6, of the same day,** gives the toolbars back their size. It plays only with itself again.
+
+- **Repaired:** the toolbars for building are as tight around their icons as in 5.8. Since the picker stood in the ribbon, all of them had been half as wide again.
+- **The entries of the menus show their key.** Rest with the mouse on *Transparency* in the menu of the gear, and beside the menu stands *Ctrl + X*. It is the key of your own `hotkeys.cfg`, as at the buttons, and an entry without a key says nothing. The zoning shows its key in the same small frame.
+
 ## 5.8 — 29 December 2026
 
 - **The way of a vehicle is drawn in arcs.** Click on a vehicle, and yellow arcs hop from stop to stop, with smooth edges. An arc bends to the left of its direction, so the way there and the way back lie beside each other. The setting *Look of vehicle route overlay* also has white arcs and the straight lines of the original game.
