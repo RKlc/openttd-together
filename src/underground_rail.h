@@ -178,6 +178,7 @@ TileIndex GetUndergroundApproach(TileIndex from, Trackdir direction);
 TileIndex GetReservedUndergroundExit(TileIndex from, Trackdir direction, const Train *owner, uint &length);
 bool IsChainedBuriedPortalExit(const std::vector<UndergroundRouteStep> &route, size_t index);
 bool CanUseUndergroundEntrance(const Train *train, TileIndex entrance);
+CommandCost CombineBuriedRailType(DoCommandFlags flags, TileIndex tile, int16_t level, const BuriedTrack &rail, RailType &rt);
 std::vector<TileIndex> PreferredUndergroundExits(const Train *train, TileIndex entrance, const UndergroundConnections &network);
 bool UndergroundRouteVisits(TileIndex entrance, TileIndex exit, uint16_t id, const Train *train = nullptr);
 bool WaitForBuriedWaypointRoute(const Train *train);

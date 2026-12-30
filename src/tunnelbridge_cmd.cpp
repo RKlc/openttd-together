@@ -1579,7 +1579,7 @@ CommandCost CheckUndergroundMouthSite(TileIndex tile)
 /** An isolated entrance occupies its slope, but offers no train path until rails reach another entrance. */
 CommandCost CmdUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t type, int16_t level)
 {
-	const RailType rt = static_cast<RailType>(type);
+	RailType rt = static_cast<RailType>(type);
 	if (!Company::IsValidID(_current_company) || !ValParamRailType(rt) || !IsValidTile(tile) || !Object::CanAllocateItem()) return CMD_ERROR;
 	if (level != INT16_MIN && (level < -16 || level > _settings_game.construction.map_height_limit)) return CMD_ERROR;
 	if (level != INT16_MIN && int(GetTileZ(tile)) > level) {
@@ -1589,7 +1589,6 @@ CommandCost CmdUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t t
 		if (rail != _buried_tracks.end() && rail->second.uphill != DiagDirection::Invalid) uphill = rail->second.uphill;
 		if (uphill == DiagDirection::Invalid) return CommandCost(STR_ERROR_UNDERGROUND_PORTALS);
 		const Track piece = DiagDirToDiagTrack(uphill);
-		const uint32_t label = FlattenNewGRFLabel(GetRailTypeInfo(rt)->label);
 		CommandCost cost(ExpensesType::Construction);
 		if (rail == _buried_tracks.end() || rail->second.bits == 0) {
 			const bool new_buried_tile = rail == _buried_tracks.end();
@@ -1603,9 +1602,14 @@ CommandCost CmdUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8_t t
 			if (!flags.Test(DoCommandFlag::Execute)) return cost;
 			rail = FindBuriedTile(z, tile);
 		} else {
-			if (rail->second.owner != _current_company.base() || rail->second.label != label || rail->second.bits != TrackToTrackBits(piece) ||
-					rail->second.uphill != uphill || rail->second.signals != 0 || rail->second.HasFacility()) return CMD_ERROR;
+			if (auto ret = CheckOwnership(static_cast<Owner>(rail->second.owner)); ret.Failed()) return ret;
+			if (rail->second.HasFacility()) return CommandCost(STR_ERROR_MUST_REMOVE_RAILWAY_STATION_FIRST);
+			if (rail->second.signals != 0) return CommandCost(STR_ERROR_MUST_REMOVE_SIGNALS_FIRST);
+			if (rail->second.bits != TrackToTrackBits(piece) || rail->second.uphill != uphill) return CommandCost(STR_ERROR_MUST_REMOVE_RAILROAD_TRACK);
 			if (rail->second.portal_mouth) return CommandCost(STR_ERROR_ALREADY_BUILT);
+			auto ret = CombineBuriedRailType(flags, tile, level, rail->second, rt);
+			if (ret.Failed()) return ret;
+			cost.AddCost(ret.GetCost());
 			cost.AddCost(_price[Price::BuildTunnel]);
 		}
 		if (flags.Test(DoCommandFlag::Execute)) {

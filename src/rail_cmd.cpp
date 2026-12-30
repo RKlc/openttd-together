@@ -1721,6 +1721,31 @@ CommandCost BuildBuriedSignalFacing(DoCommandFlags flags, TileIndex tile, int16_
 	return CmdBuriedSignalImpl(flags, tile, tile, level, track, to_underlying(type), to_underlying(variant), 1, false, style, false, {}, direction);
 }
 
+static CommandCost ConvertRailArea(DoCommandFlags flags, TileIndex end, TileIndex start, RailType to_type, bool diagonal, int16_t level);
+
+/**
+ * Bring a tile of track below the ground and what is added to it to one kind, by the rule of the surface: the kind that is there stays, if the
+ * trains of the new one can drive on it. Else the tile becomes the new kind, if its own trains can drive on that.
+ * @param flags Type of operation.
+ * @param tile The tile.
+ * @param level The plane in which it is worked on.
+ * @param rail The track there.
+ * @param[in,out] rt The kind of what is added, afterwards the one that the tile has or gets.
+ * @return What the conversion costs, or the reason why no kind suits both.
+ */
+CommandCost CombineBuriedRailType(DoCommandFlags flags, TileIndex tile, int16_t level, const BuriedTrack &rail, RailType &rt)
+{
+	const RailType present = GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label));
+	if (present == rt) return CommandCost();
+	if (present == INVALID_RAILTYPE || !IsCompatibleRail(present, rt)) return CommandCost(STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+	if (HasPowerOnRail(rt, present)) {
+		rt = present;
+		return CommandCost();
+	}
+	if (!HasPowerOnRail(present, rt)) return CommandCost(STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+	return ConvertRailArea(flags, tile, tile, rt, false, level);
+}
+
 CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start, uint8_t type, uint8_t piece, int16_t level, bool remove)
 {
 	const RailType rt = static_cast<RailType>(type);
@@ -1730,10 +1755,12 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 	Trackdir td = TrackToTrackdir(track);
 	if (start != end && ValidateAutoDrag(&td, start, end).Failed()) return CMD_ERROR;
 	const uint32_t label = FlattenNewGRFLabel(GetRailTypeInfo(rt)->label);
-	std::vector<std::tuple<TileIndex, uint8_t, Track>> changes;
+	std::vector<std::tuple<TileIndex, uint8_t, Track, RailType>> changes;
+	CommandCost conversion(ExpensesType::Construction);
 	uint new_tiles = 0;
 	uint removed_tiles = 0;
 	for (TileIndex t = start;;) {
+		RailType kind = rt;
 		const Track added_track = TrackdirToTrack(td);
 		const uint8_t bit = TrackToTrackBits(added_track);
 		if (!IsValidTile(t)) return CMD_ERROR;
@@ -1770,14 +1797,21 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 			if (remove && HasBit(_underground_reservations.GetReservedTracks(t, it->second.level), added_track)) {
 				return CommandCost(STR_ERROR_UNDERGROUND_TRACK_RESERVED);
 			}
-			if (it->second.uphill != DiagDirection::Invalid && bit != TrackToTrackBits(DiagDirToDiagTrack(it->second.uphill))) return CMD_ERROR;
-			if (!remove && it->second.bits != 0 && it->second.label != label) return CMD_ERROR;
+			if (it->second.uphill != DiagDirection::Invalid && bit != TrackToTrackBits(DiagDirToDiagTrack(it->second.uphill))) {
+				return CommandCost(remove ? STR_ERROR_THERE_IS_NO_RAILROAD_TRACK : STR_UNDERGROUND_GRADE_ERROR);
+			}
+			if (!remove && it->second.bits != 0 && it->second.label != label) {
+				auto ret = CombineBuriedRailType(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), t, level, it->second, kind);
+				/* What lies there already costs nothing and changes nothing, unless it is of quite another kind. */
+				if (ret.Failed() && (!HasBit(it->second.bits, added_track) || ret.GetErrorMessage() == STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION)) return ret;
+				if (!HasBit(it->second.bits, added_track)) conversion.AddCost(ret.GetCost());
+			}
 		}
 		const uint8_t old = it == _buried_tracks.end() ? 0 : it->second.bits;
 		if (it != _buried_tracks.end() && remove && (it->second.signals & (bit | (uint16_t(bit) << 8)))) return CommandCost(STR_ERROR_MUST_REMOVE_SIGNALS_FIRST);
 		const uint8_t updated = remove ? old & ~bit : old | bit;
 		if (old != updated) {
-			changes.emplace_back(t, updated, added_track);
+			changes.emplace_back(t, updated, added_track, kind);
 			if (!remove && it == _buried_tracks.end()) new_tiles++;
 			if (remove && updated == 0 && it != _buried_tracks.end() &&
 					(it->second.uphill == DiagDirection::Invalid || (it->second.level == z && it->second.uphill == dir))) removed_tiles++;
@@ -1788,10 +1822,14 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 	}
 	if (changes.empty()) return CommandCost(remove ? STR_ERROR_THERE_IS_NO_RAILROAD_TRACK : STR_ERROR_ALREADY_BUILT);
 	if (flags.Test(DoCommandFlag::Execute)) {
-		for (auto [t, bits, added_track] : changes) {
+		for (auto [t, bits, added_track, kind] : changes) {
 			const auto [slope, z] = GetUndergroundGround(level, t);
 			const auto uphill = GetInclinedSlopeDirection(slope);
 			auto it = FindBuriedTile(z, t);
+			if (!remove && it != _buried_tracks.end() && it->second.bits != 0) {
+				[[maybe_unused]] const auto ret = CombineBuriedRailType(flags, t, level, it->second, kind);
+				assert(ret.Succeeded());
+			}
 			if (it == _buried_tracks.end()) {
 				_buried_tracks[{z, t}] = {t, static_cast<int16_t>(z), label, bits, static_cast<uint8_t>(_current_company.base()), uphill};
 			} else if (bits == 0 && (it->second.uphill == DiagDirection::Invalid || (it->second.level == z && it->second.uphill == uphill))) {
@@ -1799,7 +1837,7 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 			} else {
 				it->second.bits = bits;
 				if (bits == 0) it->second.portal_mouth = false;
-				else it->second.label = label;
+				else if (!remove) it->second.label = FlattenNewGRFLabel(GetRailTypeInfo(kind)->label);
 			}
 			if (!remove && HasBit(bits, added_track)) {
 				SetBlueprintUndoGroupLevel(level);
@@ -1813,12 +1851,12 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 		MarkWholeScreenDirty();
 	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && !remove) {
 		trial->Later([changes, level, label, owner = Owner{_current_company}](MapTrial &trial) {
-			for (auto [t, bits, added_track] : changes) {
+			for (auto [t, bits, added_track, kind] : changes) {
 				const auto [slope, z] = GetUndergroundGround(level, t);
 				if (const auto it = FindBuriedTile(z, t); it != _buried_tracks.end()) {
 					trial.TakeBack([key = it->first, before = it->second] { _buried_tracks[key] = before; });
 					it->second.bits = bits;
-					it->second.label = label;
+					it->second.label = FlattenNewGRFLabel(GetRailTypeInfo(kind)->label);
 				} else {
 					const BuriedTrackMap::key_type key{z, t};
 					trial.TakeBack([key] { _buried_tracks.erase(key); });
@@ -1828,7 +1866,7 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 		});
 	} else if (trial != nullptr) {
 		trial->Later([changes, level](MapTrial &trial) {
-			for (auto [t, bits, added_track] : changes) {
+			for (auto [t, bits, added_track, kind] : changes) {
 				const auto [slope, z] = GetUndergroundGround(level, t);
 				const auto it = FindBuriedTile(z, t);
 				if (it == _buried_tracks.end()) continue;
@@ -1845,11 +1883,11 @@ CommandCost CmdBuriedTrack(DoCommandFlags flags, TileIndex end, TileIndex start,
 		cost.AddCost(_price[Price::ClearTunnel] * static_cast<int>(removed_tiles));
 	} else {
 		cost.AddCost(TunnelExcavationCost(new_tiles));
+		cost.AddCost(conversion.GetCost());
 	}
 	return cost;
 }
 
-static CommandCost ConvertRailArea(DoCommandFlags flags, TileIndex end, TileIndex start, RailType to_type, bool diagonal, int16_t level);
 static CommandCost ConvertRailStretch(DoCommandFlags flags, TileIndex end, TileIndex start, Track track, RailType to_type, int16_t level);
 
 /** Resolve the selection independently for each tile, including exposed mouths. */

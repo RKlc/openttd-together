@@ -539,6 +539,12 @@ static CommandCost EnsureNoVehicleOnBuriedRoad(const BuriedRoad &road)
 	return CommandCost();
 }
 
+/** Whether the vehicles of a kind of road can drive on a piece of road below the ground. What is built on it need not be of the same kind then. */
+static bool IsUsableOnBuriedRoad(RoadType rt, const BuriedRoad &road)
+{
+	return road.roadtype == static_cast<uint8_t>(rt) || HasPowerOnRoad(rt, static_cast<RoadType>(road.roadtype));
+}
+
 CommandCost CmdBuildBuriedRoadDepot(DoCommandFlags flags, TileIndex tile, int16_t level, RoadType type, DiagDirection dir)
 {
 	if (!IsValidTile(tile) || !ValParamRoadType(type) || RoadTypeIsTram(type) || !IsValidDiagDirection(dir) ||
@@ -550,9 +556,12 @@ CommandCost CmdBuildBuriedRoadDepot(DoCommandFlags flags, TileIndex tile, int16_
 	if (it != _buried_roads.end()) {
 		const BuriedRoad &road = it->second;
 		if (auto ret = CheckOwnership(static_cast<Owner>(road.owner)); ret.Failed()) return ret;
-		if (road.portal_mouth || road.uphill != DiagDirection::Invalid || road.facility != UINT16_MAX ||
-				road.stop != UINT16_MAX || road.stop_kind != 0 || road.depot != UINT16_MAX || road.one_way.Any() ||
-				road.roadtype != static_cast<uint8_t>(type) || static_cast<RoadBits>(road.bits) != required) return CMD_ERROR;
+		if (road.HasFacility() || road.stop != UINT16_MAX || road.stop_kind != 0) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_STOP_FIRST);
+		if (road.portal_mouth || road.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
+		if (road.one_way.Any() || static_cast<RoadBits>(road.bits) != required) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_FIRST);
+		/* A depot stands on the road that is there, if its own vehicles can drive on that. */
+		if (!IsUsableOnBuriedRoad(type, road)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
+		type = static_cast<RoadType>(road.roadtype);
 		if (auto ret = EnsureNoVehicleOnBuriedRoad(road); ret.Failed()) return ret;
 	} else {
 		const auto [slope, height] = GetUndergroundGround(level, tile);
@@ -676,6 +685,29 @@ bool ValidateBuriedRoadDepots()
 }
 
 /**
+ * Bring a tile of road below the ground and what is added to it to one kind, by the rule of the surface: the kind that is there stays, if the
+ * vehicles of the new one can drive on it. Else the tile becomes the new kind, if its own vehicles can drive on that.
+ * @param flags Type of operation.
+ * @param tile The tile.
+ * @param level The plane in which it is worked on.
+ * @param road The road there.
+ * @param[in,out] rt The kind of what is added, afterwards the one that the tile has or gets.
+ * @return What the conversion costs, or the reason why no kind suits both.
+ */
+static CommandCost CombineBuriedRoadType(DoCommandFlags flags, TileIndex tile, int16_t level, const BuriedRoad &road, RoadType &rt)
+{
+	const RoadType present = static_cast<RoadType>(road.roadtype);
+	if (present == rt) return CommandCost();
+	if (present >= ROADTYPE_END || GetRoadTramType(present) != GetRoadTramType(rt)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
+	if (HasPowerOnRoad(rt, present)) {
+		rt = present;
+		return CommandCost();
+	}
+	if (!HasPowerOnRoad(present, rt)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
+	return ConvertUndergroundRoadType(flags, tile, level, rt).value_or(CommandCost());
+}
+
+/**
  * Lay or remove buried road along a straight line.
  * One-way bits toggle the restrictions on a complete straight road, as on the surface.
  */
@@ -713,7 +745,9 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 		DisallowedRoadDirections one_way;
 		RoadBits added;
 		DisallowedRoadDirections old_one_way;
+		RoadType kind;
 	};
+	CommandCost conversion(ExpensesType::Construction);
 	std::vector<Change> changes;
 	uint changed_pieces = 0;
 	uint new_tiles = 0;
@@ -728,6 +762,7 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 		RoadBits updated = remove ? old & ~bits : old | bits;
 		const auto old_one_way = road == nullptr ? DRD_NONE : road->one_way;
 		auto updated_one_way = old_one_way;
+		RoadType kind = rt;
 
 		if (!remove) {
 			if (uphill == DiagDirection::Invalid) updated = CompleteRoadBitsAtMouth(tile, z, updated);
@@ -763,7 +798,11 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 
 		if (road != nullptr) {
 			if (auto owner = CheckOwnership(static_cast<Owner>(road->owner)); owner.Failed()) return owner;
-			if (road->roadtype != type && !remove) return CMD_ERROR;
+			if (road->roadtype != type && !remove) {
+				auto ret = CombineBuriedRoadType(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), tile, level, *road, kind);
+				if (ret.Failed()) return ret;
+				if (old != updated) conversion.AddCost(ret.GetCost());
+			}
 			if (road->IsDepot() && (remove || updated != old || updated_one_way != old_one_way)) {
 				return CommandCost(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED);
 			}
@@ -778,7 +817,7 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 		}
 
 		if (old == updated && old_one_way == updated_one_way) continue;
-		changes.push_back({tile, static_cast<int16_t>(z), uphill, updated, updated_one_way, updated & ~old, old_one_way});
+		changes.push_back({tile, static_cast<int16_t>(z), uphill, updated, updated_one_way, updated & ~old, old_one_way, kind});
 		if (old != updated) ++changed_pieces;
 		if (road == nullptr) ++new_tiles;
 		if (updated.None()) ++removed_tiles;
@@ -786,8 +825,9 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 	if (changes.empty()) return CommandCost(remove ? STR_ERROR_THERE_IS_NO_ROAD : STR_ERROR_ALREADY_BUILT);
 
 	if (flags.Test(DoCommandFlag::Execute)) {
-		for (const auto &[tile, z, uphill, updated, restrictions, added, old_one_way] : changes) {
+		for (auto [tile, z, uphill, updated, restrictions, added, old_one_way, kind] : changes) {
 			auto it = _buried_roads.find({z, tile});
+			if (!remove && it != _buried_roads.end() && added.Any()) CombineBuriedRoadType(flags, tile, level, it->second, kind);
 			if (updated.None()) {
 				_buried_roads.erase(it);
 			} else if (it == _buried_roads.end()) {
@@ -799,7 +839,7 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 				it->second.one_way = restrictions;
 			}
 			/* Undo resolves the selected cut again; z may be the bottom of a ramp. */
-			if (!remove) RecordBlueprintUndoBuriedRoad(tile, level, rt, added, old_one_way, restrictions);
+			if (!remove) RecordBlueprintUndoBuriedRoad(tile, level, kind, added, old_one_way, restrictions);
 		}
 		NotifyBuriedRoadLayoutChange();
 	} else if (MapTrial *trial = MapTrial::Get(); trial != nullptr && remove) {
@@ -815,11 +855,16 @@ CommandCost CmdBuriedRoad(DoCommandFlags flags, TileIndex end, TileIndex start, 
 			}
 		});
 	}
-	CommandCost cost(ExpensesType::Construction, (remove ? _price[Price::ClearRoad] : RoadBuildCost(rt)) * static_cast<int>(changed_pieces));
+	CommandCost cost(ExpensesType::Construction);
 	if (remove) {
+		cost.AddCost(_price[Price::ClearRoad] * static_cast<int>(changed_pieces));
 		cost.AddCost(_price[Price::ClearTunnel] * static_cast<int>(removed_tiles));
 	} else {
+		for (const Change &change : changes) {
+			if (change.added.Any()) cost.AddCost(RoadBuildCost(change.kind));
+		}
 		cost.AddCost(_price[Price::BuildTunnel] * static_cast<int>(new_tiles));
+		cost.AddCost(conversion.GetCost());
 	}
 	return cost;
 }
@@ -1065,9 +1110,10 @@ CommandCost CmdRoadUndergroundPortal(DoCommandFlags flags, TileIndex tile, uint8
 			if (!flags.Test(DoCommandFlag::Execute)) return cost;
 			road = FindBuriedRoadTile(z, tile);
 		} else {
-			if (road->second.owner != _current_company.base() || road->second.roadtype != rt_byte ||
-					road->second.bits != straight.base() || road->second.uphill != uphill ||
-					road->second.HasFacility()) return CMD_ERROR;
+			if (auto ret = CheckOwnership(static_cast<Owner>(road->second.owner)); ret.Failed()) return ret;
+			if (road->second.HasFacility()) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_STOP_FIRST);
+			if (road->second.bits != straight.base() || road->second.uphill != uphill) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_FIRST);
+			if (!IsUsableOnBuriedRoad(rt, road->second)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
 			if (road->second.portal_mouth) return CommandCost(STR_ERROR_ALREADY_BUILT);
 			cost.AddCost(_price[Price::BuildTunnel]);
 		}
@@ -1349,7 +1395,8 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 			/* The owner and type checks come first, so the road command only reports terrain problems. */
 			if (auto owner = CheckOwnership(static_cast<Owner>(road->second.owner)); owner.Failed()) return owner;
 			if (road->second.IsDepot()) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_STOP_FIRST);
-			if (road->second.roadtype != static_cast<uint8_t>(rt) || road->second.uphill != DiagDirection::Invalid) return CMD_ERROR;
+			if (road->second.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
+			if (!IsUsableOnBuriedRoad(rt, road->second)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
 			if (road->second.stop_kind != 0) return CommandCost(STR_ERROR_ALREADY_BUILT);
 			if (auto free = EnsureNoVehicleOnBuriedRoad(road->second); free.Failed()) return free;
 		}
@@ -1359,7 +1406,8 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 	} else {
 		if (auto owner = CheckOwnership(static_cast<Owner>(road->second.owner)); owner.Failed()) return owner;
 		if (road->second.IsDepot()) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_STOP_FIRST);
-		if (road->second.roadtype != static_cast<uint8_t>(rt) || road->second.uphill != DiagDirection::Invalid) return CMD_ERROR;
+		if (road->second.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
+		if (!IsUsableOnBuriedRoad(rt, road->second)) return CommandCost(STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
 		if (road->second.stop_kind != 0) return CommandCost(STR_ERROR_ALREADY_BUILT);
 		/* As on the surface. A stop takes the bends away, and the rear parts of a vehicle that is just driving round one would not find their way any more. */
 		if (auto free = EnsureNoVehicleOnBuriedRoad(road->second); free.Failed()) return free;
@@ -1412,7 +1460,7 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 		road->second.stop_specindex = static_cast<uint8_t>(specindex);
 		road->second.stop_axis = static_cast<uint8_t>(DiagDirToAxis(dir));
 		road->second.bay_dir = kind == 2 ? dir : DiagDirection::Invalid;
-		RecordBlueprintUndoBuriedRoadStop(tile, level, stop_type, kind == 1, dir, rt, st->index);
+		RecordBlueprintUndoBuriedRoadStop(tile, level, stop_type, kind == 1, dir, static_cast<RoadType>(road->second.roadtype), st->index);
 		/* MoveSign() short-circuits when xy is unchanged (Station::Create already
 		 * set it to this tile), so force the sign/kdtree update explicitly, as
 		 * the buried rail facility does. */

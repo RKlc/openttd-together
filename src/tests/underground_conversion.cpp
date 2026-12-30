@@ -6,11 +6,13 @@
 #include "../company_base.h"
 #include "../company_func.h"
 #include "../core/backup_type.hpp"
+#include "../depot_base.h"
 #include "../map_func.h"
 #include "../network/network.h"
 #include "../newgrf_object.h"
 #include "../newgrf_railtype.h"
 #include "../newgrf_roadtype.h"
+#include "../newgrf_station.h"
 #include "../window_type.h"
 #include "../object.h"
 #include "../object_base.h"
@@ -18,7 +20,10 @@
 #include "../rail_cmd.h"
 #include "../road.h"
 #include "../road_cmd.h"
+#include "../scope.h"
 #include "../settings_type.h"
+#include "../signal_type.h"
+#include "../station_cmd.h"
 #include "../table/strings.h"
 #include "../town.h"
 #include "../train.h"
@@ -439,4 +444,147 @@ TEST_CASE_METHOD(UndergroundConversionFixture, "Track below the ground becomes o
 	CHECK(_buried_tracks.at({level, lost}).label == RailLabel(RAILTYPE_RAIL));
 	CHECK(_buried_tracks.at({level, electric}).label == RailLabel(RAILTYPE_ELECTRIC));
 	CHECK(_unfinished_portals.at(portal) == RailLabel(RAILTYPE_RAIL));
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "Track of another kind joins the track below the ground by the rule of the surface", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10);
+	constexpr int16_t level = -3;
+	/* Trains of ordinary rail drive under wires as well, but not the other way round. */
+	struct Case { RailType present, laid, result; };
+	const Case c = GENERATE(Case{RAILTYPE_RAIL, RAILTYPE_RAIL, RAILTYPE_RAIL}, Case{RAILTYPE_ELECTRIC, RAILTYPE_RAIL, RAILTYPE_ELECTRIC},
+			Case{RAILTYPE_RAIL, RAILTYPE_ELECTRIC, RAILTYPE_ELECTRIC}, Case{RAILTYPE_RAIL, RAILTYPE_MONO, INVALID_RAILTYPE}, Case{RAILTYPE_MONO, RAILTYPE_ELECTRIC, INVALID_RAILTYPE});
+	CAPTURE(c.present, c.laid);
+	auto &rail = _buried_tracks[{level, tile}] = {tile, level, RailLabel(c.present), TRACK_BIT_X, company->index.base()};
+	const auto lay = [&](DoCommandFlags flags, Track track) { return CmdBuriedTrack(flags, tile, tile, to_underlying(c.laid), track, level, false); };
+
+	const auto test = lay({}, TRACK_Y);
+	CHECK(rail.bits == TRACK_BIT_X);
+	CHECK(rail.label == RailLabel(c.present));
+	const auto exec = lay(DoCommandFlag::Execute, TRACK_Y);
+	REQUIRE(test.Succeeded() == exec.Succeeded());
+	REQUIRE(test.Succeeded() == (c.result != INVALID_RAILTYPE));
+	if (c.result == INVALID_RAILTYPE) {
+		CHECK(test.GetErrorMessage() == STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+		CHECK(exec.GetErrorMessage() == STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+		CHECK(rail.bits == TRACK_BIT_X);
+		CHECK(rail.label == RailLabel(c.present));
+		return;
+	}
+	CHECK(exec.GetCost() == test.GetCost());
+	CHECK(test.GetCost() == RailBuildCost(c.laid) + (c.result == c.present ? Money{0} : RailConvertCost(c.present, c.laid)));
+	CHECK(rail.bits == (TRACK_BIT_X | TRACK_BIT_Y));
+	CHECK(rail.label == RailLabel(c.result));
+	CHECK(lay({}, TRACK_Y).GetErrorMessage() == STR_ERROR_ALREADY_BUILT);
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "Track below the ground does not become another kind under a train that could not drive on it", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10);
+	constexpr int16_t level = -3;
+	auto &rail = _buried_tracks[{level, tile}] = {tile, level, RailLabel(RAILTYPE_RAIL), TRACK_BIT_UPPER, company->index.base()};
+	AutoRestoreBackup claims{_underground_reservations, UndergroundReservations{}};
+	REQUIRE(_underground_reservations.Restore(VehicleID{25}, {{tile, TRACKDIR_UPPER_E, level, level}}, 0));
+	for (DoCommandFlags flags : {DoCommandFlags{}, DoCommandFlags{DoCommandFlag::Execute}}) {
+		CHECK(CmdBuriedTrack(flags, tile, tile, to_underlying(RAILTYPE_ELECTRIC), TRACK_LOWER, level, false).GetErrorMessage() == STR_ERROR_TRAIN_IN_THE_WAY);
+		CHECK(rail.bits == TRACK_BIT_UPPER);
+		CHECK(rail.label == RailLabel(RAILTYPE_RAIL));
+	}
+	/* The kind that is there stays, so there is nothing in the way of an ordinary piece beside it. */
+	CHECK(CmdBuriedTrack({}, tile, tile, to_underlying(RAILTYPE_RAIL), TRACK_LOWER, level, false).Succeeded());
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "What is left of a tile below the ground keeps its kind when a piece is taken away", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10);
+	constexpr int16_t level = -3;
+	auto &rail = _buried_tracks[{level, tile}] = {tile, level, RailLabel(RAILTYPE_RAIL), TRACK_BIT_X | TRACK_BIT_Y, company->index.base()};
+	const auto chosen = GENERATE(RAILTYPE_RAIL, RAILTYPE_ELECTRIC, RAILTYPE_MONO);
+	REQUIRE(CmdBuriedTrack(DoCommandFlag::Execute, tile, tile, to_underlying(chosen), TRACK_Y, level, true).Succeeded());
+	CHECK(rail.bits == TRACK_BIT_X);
+	CHECK(rail.label == RailLabel(RAILTYPE_RAIL));
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "Depots and mouths take the track below the ground as it is, and say what is in the way", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10);
+	constexpr int16_t level = -3;
+	const auto depot = [&](DoCommandFlags flags, RailType type) { return CmdBuildBuriedRailDepot(flags, tile, level, type, DiagDirection::SW, DepotDesign::Track); };
+	const auto mouth = [&](DoCommandFlags flags, RailType type) { return CmdUndergroundPortal(flags, tile, to_underlying(type), level); };
+	auto &rail = _buried_tracks[{level, tile}] = {tile, level, RailLabel(RAILTYPE_ELECTRIC), TRACK_BIT_X, company->index.base()};
+
+	SECTION("A depot on track of a kind that suits its own") {
+		/* It is named after the nearest town. */
+		RebuildTownKdtree();
+		const auto cleanup = scope_guard([]() { _depot_pool.CleanPool(); });
+		REQUIRE(depot(DoCommandFlag::Execute, RAILTYPE_RAIL).Succeeded());
+		CHECK(rail.IsDepot());
+		CHECK(rail.label == RailLabel(RAILTYPE_ELECTRIC));
+		CHECK(depot({}, RAILTYPE_RAIL).GetErrorMessage() == STR_ERROR_MUST_REMOVE_RAILWAY_STATION_FIRST);
+	}
+	SECTION("A depot where its own trains could not get out") {
+		CHECK(depot({}, RAILTYPE_MONO).GetErrorMessage() == STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+		rail.signals = TRACKDIR_BIT_X_SW;
+		CHECK(depot({}, RAILTYPE_ELECTRIC).GetErrorMessage() == STR_ERROR_MUST_REMOVE_SIGNALS_FIRST);
+		rail.signals = 0;
+		rail.bits = TRACK_BIT_X | TRACK_BIT_Y;
+		CHECK(depot({}, RAILTYPE_ELECTRIC).GetErrorMessage() == STR_ERROR_MUST_REMOVE_RAILROAD_TRACK);
+	}
+	SECTION("A mouth at the end of a ramp") {
+		rail.uphill = DiagDirection::SW;
+		CHECK(mouth({}, RAILTYPE_MONO).GetErrorMessage() == STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+		REQUIRE(mouth(DoCommandFlag::Execute, RAILTYPE_RAIL).Succeeded());
+		CHECK(rail.portal_mouth);
+		CHECK(rail.label == RailLabel(RAILTYPE_ELECTRIC));
+		CHECK(mouth({}, RAILTYPE_RAIL).GetErrorMessage() == STR_ERROR_ALREADY_BUILT);
+	}
+	SECTION("A piece across a ramp") {
+		rail.uphill = DiagDirection::SW;
+		CHECK(CmdBuriedTrack({}, tile, tile, to_underlying(RAILTYPE_ELECTRIC), TRACK_Y, level, false).GetErrorMessage() == STR_UNDERGROUND_GRADE_ERROR);
+	}
+	SECTION("A station") {
+		AutoRestoreBackup<uint8_t> spread{_settings_game.station.station_spread, 12};
+		if (StationClass::GetClassCount() == 0) StationClass::Reset();
+		const auto station = [&](TileIndex end) {
+			return CmdBuriedFacility({}, tile, end, level, Axis::X, STAT_CLASS_DFLT, 0, RAILTYPE_ELECTRIC, StationID::Invalid(), false, INVALID_TRACK);
+		};
+		CHECK(station(TileXY(30, 10)).GetErrorMessage() == STR_ERROR_STATION_TOO_SPREAD_OUT);
+		rail.bits = TRACK_BIT_Y;
+		CHECK(station(tile).GetErrorMessage() == STR_ERROR_MUST_REMOVE_RAILROAD_TRACK);
+		rail.bits = TRACK_BIT_X;
+		rail.signals = TRACKDIR_BIT_X_SW;
+		CHECK(station(tile).GetErrorMessage() == STR_ERROR_MUST_REMOVE_SIGNALS_FIRST);
+	}
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "Road of another kind joins the road below the ground by the rule of the surface", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10);
+	constexpr int16_t level = -3;
+	auto &road = _buried_roads[{level, tile}] = {tile, level, ROAD_X.base(), company->index.base(), static_cast<uint8_t>(ROADTYPE_ROAD)};
+	/* What drives on what: nothing, the vehicles of the new road on the old one, those of the old road on the new one. */
+	const uint powered = GENERATE(0u, 1u, 2u);
+	CAPTURE(powered);
+	AutoRestoreBackup<RoadTypes> on_new{const_cast<RoadTypeInfo *>(GetRoadTypeInfo(new_road))->powered_roadtypes, AutoRestoreBackupNoNewValueTag{}};
+	AutoRestoreBackup<RoadTypes> on_old{const_cast<RoadTypeInfo *>(GetRoadTypeInfo(ROADTYPE_ROAD))->powered_roadtypes, AutoRestoreBackupNoNewValueTag{}};
+	if (powered == 1) const_cast<RoadTypeInfo *>(GetRoadTypeInfo(new_road))->powered_roadtypes.Set(ROADTYPE_ROAD);
+	if (powered == 2) const_cast<RoadTypeInfo *>(GetRoadTypeInfo(ROADTYPE_ROAD))->powered_roadtypes.Set(new_road);
+
+	const auto lay = [&](DoCommandFlags flags) { return CmdBuriedRoad(flags, tile, tile, static_cast<uint8_t>(new_road), ROAD_Y.base(), level, false, DRD_NONE); };
+	const auto test = lay({});
+	CHECK(road.bits == ROAD_X.base());
+	CHECK(road.roadtype == ROADTYPE_ROAD);
+	const auto exec = lay(DoCommandFlag::Execute);
+	REQUIRE(test.Succeeded() == exec.Succeeded());
+	REQUIRE(test.Succeeded() == (powered != 0));
+	if (powered == 0) {
+		CHECK(test.GetErrorMessage() == STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE);
+		CHECK(road.bits == ROAD_X.base());
+		return;
+	}
+	const RoadType result = powered == 1 ? ROADTYPE_ROAD : new_road;
+	CHECK(exec.GetCost() == test.GetCost());
+	CHECK(test.GetCost() == RoadBuildCost(result) + (powered == 1 ? Money{0} : 2 * RoadConvertCost(ROADTYPE_ROAD, new_road)));
+	CHECK(road.bits == ROAD_ALL.base());
+	CHECK(road.roadtype == result);
 }

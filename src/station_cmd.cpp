@@ -2602,11 +2602,13 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 	const auto *cls = StationClass::Get(cls_id);
 	const bool waypoint = IsWaypointClass(*cls);
 	if (waypoint && (axis == Axis::X ? area.w : area.h) != 1) return CMD_ERROR;
-	if (spec_id >= cls->GetSpecCount() || std::max(area.w, area.h) > _settings_game.station.station_spread) return CMD_ERROR;
+	if (spec_id >= cls->GetSpecCount()) return CMD_ERROR;
+	if (std::max(area.w, area.h) > _settings_game.station.station_spread) return CommandCost(STR_ERROR_STATION_TOO_SPREAD_OUT);
 	const uint length = axis == Axis::X ? area.w : area.h;
 	const uint tracks = axis == Axis::X ? area.h : area.w;
 	const auto *spec = cls->GetSpec(spec_id);
-	if (spec != nullptr && (HasBit(spec->disallowed_lengths, std::min(length - 1, 7u)) || HasBit(spec->disallowed_platforms, std::min(tracks - 1, 7u)))) return CMD_ERROR;
+	if (spec != nullptr && HasBit(spec->disallowed_platforms, std::min(tracks - 1, 7u))) return CommandCost(STR_ERROR_STATION_DISALLOWED_NUMBER_TRACKS);
+	if (spec != nullptr && HasBit(spec->disallowed_lengths, std::min(length - 1, 7u))) return CommandCost(STR_ERROR_STATION_DISALLOWED_LENGTH);
 	std::vector<uint8_t> layouts(length * tracks);
 	if (!waypoint || spec != nullptr) GetStationLayout(layouts.data(), tracks, length, spec);
 	std::set<TileIndex> portals;
@@ -2654,7 +2656,9 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 			if (GetStationTileFlags((layout & ~1u) + to_underlying(axis), spec).Test(StationSpec::TileFlag::Blocked)) return CMD_ERROR;
 		}
 		if (auto ret = CheckOwnership(static_cast<Owner>(rail.owner)); ret.Failed()) return ret;
-		if (rail.uphill != DiagDirection::Invalid || rail.bits != TrackToTrackBits(AxisToTrack(axis)) || rail.signals != 0) return CMD_ERROR;
+		if (rail.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
+		if (rail.signals != 0) return CommandCost(STR_ERROR_MUST_REMOVE_SIGNALS_FIRST);
+		if (rail.bits != TrackToTrackBits(AxisToTrack(axis))) return CommandCost(STR_ERROR_MUST_REMOVE_RAILROAD_TRACK);
 		if (rail.facility != UINT16_MAX) {
 			const StationID id{rail.facility};
 			/* Never replace the old depot marker with a normal waypoint layout. Its orders
@@ -2801,15 +2805,19 @@ CommandCost CmdBuildBuriedRailDepot(DoCommandFlags flags, TileIndex tile, int16_
 			!ValParamRailType(type) || !Depot::CanAllocateItem()) return CMD_ERROR;
 	const Track piece = DiagDirToDiagTrack(dir);
 	const uint32_t label = FlattenNewGRFLabel(GetRailTypeInfo(type)->label);
+	CommandCost cost(ExpensesType::Construction);
 	auto it = _buried_tracks.find({level, tile});
 	if (it != _buried_tracks.end()) {
 		const auto &rail = it->second;
-		if (rail.portal_mouth || rail.uphill != DiagDirection::Invalid || rail.label != label ||
-				rail.bits != TrackToTrackBits(piece) || rail.signals != 0 || rail.facility != UINT16_MAX ||
-				rail.depot != UINT16_MAX) return CMD_ERROR;
 		if (auto ret = CheckOwnership(static_cast<Owner>(rail.owner)); ret.Failed()) return ret;
+		if (rail.HasFacility()) return CommandCost(STR_ERROR_MUST_REMOVE_RAILWAY_STATION_FIRST);
+		if (rail.portal_mouth || rail.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
+		if (rail.signals != 0) return CommandCost(STR_ERROR_MUST_REMOVE_SIGNALS_FIRST);
+		if (rail.bits != TrackToTrackBits(piece)) return CommandCost(STR_ERROR_MUST_REMOVE_RAILROAD_TRACK);
+		auto ret = CombineBuriedRailType(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), tile, level, rail, type);
+		if (ret.Failed()) return ret;
+		cost.AddCost(ret.GetCost());
 	}
-	CommandCost cost(ExpensesType::Construction);
 	const BuriedTrack new_track{tile, level, label, static_cast<uint8_t>(TrackToTrackBits(piece)), _current_company.base(), DiagDirection::Invalid};
 	const bool existing_tile = it != _buried_tracks.end();
 	if (it == _buried_tracks.end()) {
@@ -2837,6 +2845,7 @@ CommandCost CmdBuildBuriedRailDepot(DoCommandFlags flags, TileIndex tile, int16_
 	if (!flags.Test(DoCommandFlag::Execute)) return cost;
 
 	if (portal != INVALID_TILE) OpenLaidTunnelForSignals(flags, portal);
+	if (existing_tile) CombineBuriedRailType(flags, tile, level, _buried_tracks.at({level, tile}), type);
 	Depot *d = Depot::Create(tile);
 	d->buried_level = level;
 	d->design = design;

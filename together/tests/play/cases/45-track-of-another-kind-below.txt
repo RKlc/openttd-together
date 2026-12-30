@@ -1,0 +1,27 @@
+# Below the ground a piece of another kind of track goes across the track that is there, as above it: the kind that both can drive on stays.
+start --players 1 --save meadow.sav
+include rail.inc
+point 30 30
+turn up ctrl
+expect label "Elevation: 0 m"
+press "Build railway track using the Autorail"
+drag 25 30 35 30
+drag 33 26 33 34
+expect no error
+expect below 33 30 level 0 X Y
+expect below 28 30 level 0 X
+# The same with the second kind, which looks nearly the same. The tool stays in the hand.
+press "Build railway"
+choose "Concrete ( - ) - SSSR"
+drag 28 26 28 34
+expect no error
+expect below 28 30 level 0 X Y
+# The other way round this set says no, below the ground as on the surface, and nothing changes
+drag 23 28 37 28
+expect no error
+press "Build railway"
+choose "Concrete ( - ) - MECH/SSSR"
+drag 26 26 26 29
+expect error "impossible track combination"
+expect below 26 28 level 0 X
+look mixed
