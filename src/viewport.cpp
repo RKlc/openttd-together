@@ -5130,6 +5130,9 @@ void ViewportDoDraw(Viewport *vp, int left, int top, int right, int bottom, NWid
  */
 std::vector<Colour> PhotographMap(TileIndex tile, int width, int height, ZoomLevel zoom)
 {
+	/* What is still being drawn elsewhere belongs on the screen, and not into this memory. */
+	ViewportDoDrawProcessAllPending();
+
 	std::vector<Colour> photograph(static_cast<size_t>(width) * height, Colour(0, 0, 0));
 
 	Viewport vp{};
