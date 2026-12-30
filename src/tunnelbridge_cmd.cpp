@@ -11,6 +11,7 @@
  */
 
 #include "stdafx.h"
+#include "core/backup_type.hpp"
 #include "waypoint_func.h"
 #include <set>
 #include "newgrf_object.h"
@@ -787,8 +788,14 @@ CommandCost CmdBuildBridge(DoCommandFlags flags, TileIndex tile_end, TileIndex t
 
 		bool allow_on_slopes = (_settings_game.construction.build_on_slopes && transport_type != TransportType::Water);
 
+		extern bool _sea_stays_for_blueprint, _bare_land_for_blueprint;
+		const auto clear_end = [flags](TileIndex tile) {
+			AutoRestoreBackup bare_land(_bare_land_for_blueprint, _sea_stays_for_blueprint);
+			return Command<Commands::LandscapeClear>::Do(flags, tile);
+		};
+
 		/* Try and clear the start landscape */
-		CommandCost ret = Command<Commands::LandscapeClear>::Do(flags, tile_start);
+		CommandCost ret = clear_end(tile_start);
 		if (ret.Failed()) return ret;
 		cost = ret;
 
@@ -796,7 +803,7 @@ CommandCost CmdBuildBridge(DoCommandFlags flags, TileIndex tile_end, TileIndex t
 		cost.AddCost(terraform_cost_north.GetCost());
 
 		/* Try and clear the end landscape */
-		ret = Command<Commands::LandscapeClear>::Do(flags, tile_end);
+		ret = clear_end(tile_end);
 		if (ret.Failed()) return ret;
 		cost.AddCost(ret.GetCost());
 

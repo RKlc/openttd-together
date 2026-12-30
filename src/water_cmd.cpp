@@ -669,6 +669,9 @@ Money CanalMaintenanceCost(uint32_t num)
  */
 bool _sea_stays_for_blueprint = false;
 
+/** Whether a part of a blueprint is built on what is cleared for it. A canal below something, or a track beside a platform, would be built over then, and its owner would keep paying for it. */
+bool _bare_land_for_blueprint = false;
+
 /** @copydoc ClearTileProc */
 static CommandCost ClearTile_Water(TileIndex tile, DoCommandFlags flags)
 {

@@ -3003,8 +3003,11 @@ static bool BlueprintDoPart(BlueprintCommandState &state, DoCommandFlags flags, 
 template <Commands Tcmd, typename... Targs>
 static bool BlueprintDoCommand(BlueprintCommandState &state, DoCommandFlags flags, Targs... args)
 {
-	extern bool _sea_stays_for_blueprint;
-	AutoRestoreBackup sea_stays(_sea_stays_for_blueprint, GetCommandFlags<Tcmd>().Test(CommandFlag::NoWater));
+	extern bool _sea_stays_for_blueprint, _bare_land_for_blueprint;
+	constexpr bool on_land = GetCommandFlags<Tcmd>().Test(CommandFlag::NoWater);
+	AutoRestoreBackup sea_stays(_sea_stays_for_blueprint, on_land);
+	/* An object may stand on a canal, and a bridge may cross one: it sees to that itself where its ends are. */
+	AutoRestoreBackup bare_land(_bare_land_for_blueprint, on_land && Tcmd != Commands::BuildObject && Tcmd != Commands::BuildBridge);
 	return BlueprintDoPart(state, flags, [&](DoCommandFlags child_flags) { return Command<Tcmd>::Do(child_flags, args...); });
 }
 

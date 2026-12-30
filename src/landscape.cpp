@@ -619,17 +619,28 @@ CommandCost CmdLandscapeClear(DoCommandFlags flags, TileIndex tile)
 	CommandCost cost(ExpensesType::Construction);
 	bool do_clear = false;
 	/* Test for stuff which results in water when cleared. Then add the cost to also clear the water. */
-	if (flags.Test(DoCommandFlag::ForceClearTile) && HasTileWaterClass(tile) && IsTileOnWater(tile) && !IsWaterTile(tile) && !IsCoastTile(tile)) {
+	extern bool _sea_stays_for_blueprint, _bare_land_for_blueprint;
+	if ((flags.Test(DoCommandFlag::ForceClearTile) || _bare_land_for_blueprint) && HasTileWaterClass(tile) && IsTileOnWater(tile) && !IsWaterTile(tile) && !IsCoastTile(tile)) {
+		if (!flags.Test(DoCommandFlag::ForceClearTile) && _sea_stays_for_blueprint && GetWaterClass(tile) == WaterClass::Sea) return CommandCost(STR_ERROR_CAN_T_BUILD_ON_WATER);
 		if (flags.Test(DoCommandFlag::Auto) && GetWaterClass(tile) == WaterClass::Canal) return CommandCost(STR_ERROR_MUST_DEMOLISH_CANAL_FIRST);
 
 		const bool is_canal = GetWaterClass(tile) == WaterClass::Canal;
 		if (!is_canal && _game_mode != GameMode::Editor && !_settings_game.construction.enable_remove_water && !flags.Test(DoCommandFlag::AllowRemoveWater)) return CommandCost(STR_ERROR_CAN_T_BUILD_ON_WATER);
 
 		/* Buoy tiles are special as they can be cleared by anyone, but the underlying tile shouldn't be cleared if it has a different owner. */
-		if (!IsBuoyTile(tile) || GetTileOwner(tile) == _current_company) {
+		if (_bare_land_for_blueprint && IsBuoyTile(tile) && Company::IsValidID(GetTileOwner(tile))) {
+			CommandCost ret = CheckTileOwnership(tile);
+			if (ret.Failed()) return ret;
+		}
+		if (!IsBuoyTile(tile) || GetTileOwner(tile) == _current_company || _bare_land_for_blueprint) {
 			do_clear = true;
 			cost.AddCost(is_canal ? _price[Price::ClearCanal] : _price[Price::ClearWater]);
 		}
+	}
+
+	/* Other tracks beside a diagonal platform stay when the platform goes. */
+	if (_bare_land_for_blueprint && IsTileType(tile, TileType::Station) && IsDiagonalRailStationTile(tile) && GetRailStationTrackBits(tile) != GetRailStationPlatformBits(tile)) {
+		return CommandCost(STR_ERROR_MUST_REMOVE_RAILROAD_TRACK);
 	}
 
 	Company *c = flags.Any({DoCommandFlag::Auto, DoCommandFlag::Bankrupt}) ? nullptr : Company::GetIfValid(_current_company);
@@ -651,6 +662,10 @@ CommandCost CmdLandscapeClear(DoCommandFlags flags, TileIndex tile)
 		/* If a object is removed, it leaves either bare land or water. */
 		if (flags.Test(DoCommandFlag::NoWater) && HasTileWaterClass(tile) && IsTileOnWater(tile)) {
 			return CommandCost(STR_ERROR_CAN_T_BUILD_ON_WATER);
+		}
+		if (_bare_land_for_blueprint && IsWaterTile(tile)) {
+			do_clear = true;
+			cost.AddCost(IsCanal(tile) ? _price[Price::ClearCanal] : _price[Price::ClearWater]);
 		}
 	} else {
 		cost.AddCost(_tile_type_procs[GetTileType(tile)]->clear_tile_proc(tile, flags));

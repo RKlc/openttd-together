@@ -62,10 +62,12 @@
 #include "../newgrf.h"
 #include "../newgrf_newsignals.h"
 #include "../newgrf_object.h"
+#include "../object.h"
 #include "../object_base.h"
 #include "../object_map.h"
 #include "../core/backup_type.hpp"
 #include "../scope.h"
+#include "../sl/saveload_internal.h"
 #include "../table/strings.h"
 
 #include <source_location>
@@ -1045,6 +1047,83 @@ TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - buried rail depots at diff
 	CHECK(_buried_tracks.at({lower, target}).depot_facing == DiagDirection::SW);
 	CHECK(GetBuriedRailDepot(target, level) == upper);
 	CHECK(Depot::GetNumItems() == 4);
+}
+
+/** What a company owns, counted by the orders one after the other, is what a player who joins now counts anew. */
+static void CheckInfrastructureCount(const Company *company)
+{
+	const CompanyInfrastructure counted = company->infrastructure;
+	AfterLoadCompanyStats();
+	CHECK(counted.water == company->infrastructure.water);
+	CHECK((counted == company->infrastructure));
+}
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a paste over something on a canal does not leave the canal in the count", "[blueprint][canal]")
+{
+	const bool rail = GENERATE(true, false);
+	const int kind = GENERATE(0, 1, 2, 3);
+	CAPTURE(rail, kind);
+	const DifferentPrices prices;
+	for (TileIndex tile(0); tile < Map::Size(); ++tile) SetTileHeight(tile, 1);
+	if (ObjectSpec::Count() == 0) ResetObjects();
+	/* An object of two tiles that gives way when something is built. */
+	ObjectSpec *spec = const_cast<ObjectSpec *>(ObjectSpec::Get(OBJECT_TRANSMITTER));
+	AutoRestoreBackup object_flags(spec->flags, ObjectFlags{ObjectFlag::Autoremove, ObjectFlag::BuiltOnWater});
+	AutoRestoreBackup object_size(spec->size, uint8_t{0x12});
+	const auto objects_go = scope_guard([]() { _object_pool.CleanPool(); });
+
+	const TileIndex source = TileXY(10, 10), target = TileXY(20, 20);
+	for (uint x = 0; x < 2; x++) {
+		if (rail) {
+			MakeRailNormal(source + TileDiffXY(x, 0), _current_company, TRACK_BIT_X, RAILTYPE_RAIL);
+		} else {
+			MakeRoadNormal(source + TileDiffXY(x, 0), ROAD_X, ROADTYPE_ROAD, INVALID_ROADTYPE, TownID::Invalid(), _current_company, OWNER_NONE);
+		}
+	}
+	Blueprint copy;
+	REQUIRE(CopyAreaToBlueprint(TileArea(source, source + TileDiffXY(1, 0)), copy) == 2);
+
+	REQUIRE(Command<Commands::BuildCanal>::Do(DoCommandFlag::Execute, target + TileDiffXY(2, 0), target - TileDiffXY(1, 0), WaterClass::Canal, false).Succeeded());
+	switch (kind) {
+		case 1: REQUIRE(Command<Commands::BuildShipDepot>::Do(DoCommandFlag::Execute, target, Axis::X, false).Succeeded()); break;
+		case 2: REQUIRE(Command<Commands::BuildBuoy>::Do(DoCommandFlag::Execute, target).Succeeded()); break;
+		case 3: BuildObject(OBJECT_TRANSMITTER, target, _current_company, Town::Get(TownID{0})); break;
+		default: break;
+	}
+	AfterLoadCompanyStats();
+	const uint32_t canals = company->infrastructure.water;
+
+	const auto paste = PrepareBlueprintPaste(copy, {}, INVALID_RAILTYPE);
+	const CommandCost test = Command<Commands::PasteBlueprint>::Do({}, target, paste);
+	const CommandCost cost = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, paste);
+	REQUIRE(cost.Succeeded());
+	CHECK(test.GetCost() == cost.GetCost());
+	for (uint x = 0; x < 2; x++) CHECK(IsTileType(target + TileDiffXY(x, 0), rail ? TileType::Railway : TileType::Road));
+	CHECK(company->infrastructure.water < canals);
+	CheckInfrastructureCount(company);
+}
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - a paste over a diagonal platform does not build over the track beside it", "[blueprint][canal]")
+{
+	const DifferentPrices prices;
+	for (TileIndex tile(0); tile < Map::Size(); ++tile) SetTileHeight(tile, 1);
+	const TileIndex source = TileXY(10, 10), target = TileXY(20, 20);
+	const bool beside = GENERATE(true, false);
+	CAPTURE(beside);
+	MakeRoadNormal(source, ROAD_X, ROADTYPE_ROAD, INVALID_ROADTYPE, TownID::Invalid(), _current_company, OWNER_NONE);
+	Blueprint copy;
+	REQUIRE(CopyAreaToBlueprint(TileArea(source, source), copy) == 1);
+
+	MakeRailNormal(target, _current_company, beside ? TRACK_BIT_HORZ : TRACK_BIT_UPPER, RAILTYPE_RAIL);
+	AfterLoadCompanyStats();
+	REQUIRE(Command<Commands::BuildDiagonalRailStation>::Do(DoCommandFlag::Execute, target, target, TRACK_UPPER, NEW_STATION, false).Succeeded());
+	CheckInfrastructureCount(company);
+
+	const auto paste = PrepareBlueprintPaste(copy, {}, INVALID_RAILTYPE);
+	const CommandCost cost = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, paste);
+	CHECK(cost.Succeeded() == !beside);
+	CHECK(IsTileType(target, beside ? TileType::Station : TileType::Road));
+	CheckInfrastructureCount(company);
 }
 
 TEST_CASE("Blueprint - copy respects area and ownership")
