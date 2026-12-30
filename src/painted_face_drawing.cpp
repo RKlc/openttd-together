@@ -897,7 +897,7 @@ static PartMap MakeBrowMap(const std::array<FacePosition, 12> &from, const std::
 	const Rect area{static_cast<int>(least_x.x - REACH), static_cast<int>(least_y.y - REACH), static_cast<int>(most_x.x + REACH), static_cast<int>(most_y.y + REACH)};
 	const BentSheet sheet(held, what, 0.0005);
 	return PartMap([&](FacePosition p) -> FacePosition {
-		if (!IsInsideMM(p.x, area.left, area.right) || !IsInsideMM(p.y, area.top, area.bottom)) return {-1e5, -1e5};
+		if (p.x < area.left || p.x >= area.right || p.y < area.top || p.y >= area.bottom) return {-1e5, -1e5};
 		return sheet(p);
 	});
 }
