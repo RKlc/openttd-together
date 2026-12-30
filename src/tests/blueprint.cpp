@@ -780,18 +780,18 @@ TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - buried one-way roads survi
 	REQUIRE(decoded.Deserialise(reader, {}));
 	REQUIRE(decoded.blueprint.roads.size() == 1);
 	CHECK(decoded.blueprint.roads[0].bits == ROAD_Y);
-	CHECK(decoded.blueprint.roads[0].one_way == DRD_NORTHBOUND);
+	CHECK(decoded.blueprint.roads[0].one_way == DRD_SOUTHBOUND);
 
 	const bool existing = GENERATE(false, true);
-	if (existing) REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, target, target, ROADTYPE_ROAD, ROAD_Y.base(), level, false, DRD_SOUTHBOUND).Succeeded());
+	if (existing) REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, target, target, ROADTYPE_ROAD, ROAD_Y.base(), level, false, DRD_NORTHBOUND).Succeeded());
 	REQUIRE(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, target, decoded).Succeeded());
 	REQUIRE(_buried_roads.contains({level, target}));
-	CHECK(_buried_roads.at({level, target}).one_way == DRD_NORTHBOUND);
+	CHECK(_buried_roads.at({level, target}).one_way == DRD_SOUTHBOUND);
 	Undo(target);
 	if (existing) {
 		REQUIRE(_buried_roads.contains({level, target}));
 		CHECK(_buried_roads.at({level, target}).bits == ROAD_Y.base());
-		CHECK(_buried_roads.at({level, target}).one_way == DRD_SOUTHBOUND);
+		CHECK(_buried_roads.at({level, target}).one_way == DRD_NORTHBOUND);
 	} else {
 		CHECK_FALSE(_buried_roads.contains({level, target}));
 	}

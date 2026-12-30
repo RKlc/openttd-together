@@ -1079,11 +1079,10 @@ RoadBits TransformBlueprintRoadBits(RoadBits bits, uint8_t rotation, bool reflec
 static DisallowedRoadDirections TransformBlueprintOneWay(DisallowedRoadDirections one_way, RoadBits bits, uint8_t rotation, bool reflected)
 {
 	if (one_way.None() || one_way == DRD_BOTH || (bits != ROAD_X && bits != ROAD_Y)) return one_way;
-	const Axis axis = bits == ROAD_X ? Axis::X : Axis::Y;
-	DiagDirection dir = AxisToDiagDir(axis); // SW/SE travel is southbound.
+	DiagDirection dir = bits == ROAD_X ? DiagDirection::NE : DiagDirection::SE; // For vehicles these two are southbound, see RoadCachedOneWayState.
 	if (one_way == DRD_NORTHBOUND) dir = ReverseDiagDir(dir);
 	const DiagDirection transformed = TransformBlueprintDiagDir(dir, rotation, reflected);
-	return transformed == AxisToDiagDir(DiagDirToAxis(transformed)) ? DRD_SOUTHBOUND : DRD_NORTHBOUND;
+	return transformed == DiagDirection::NE || transformed == DiagDirection::SE ? DRD_SOUTHBOUND : DRD_NORTHBOUND;
 }
 
 /**

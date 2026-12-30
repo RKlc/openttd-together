@@ -648,6 +648,33 @@ TEST_CASE_METHOD(BuriedStopFixture, "A bus that stands across a stop below the g
 	CHECK(Taken(stop, ReverseDiagDir(along)) == 0);
 }
 
+TEST_CASE_METHOD(BuriedStopFixture, "Blueprint - a one-way road below the ground is driven in the same direction after a copy of it was turned", "[blueprint][underground]")
+{
+	const Axis axis = GENERATE(Axis::X, Axis::Y);
+	const DisallowedRoadDirections one_way = GENERATE(DRD_SOUTHBOUND, DRD_NORTHBOUND);
+	const uint8_t rotation = GENERATE(0, 1, 2, 3);
+	const bool reflected = GENERATE(false, true);
+	CAPTURE(axis, one_way.base(), int(rotation), reflected);
+	const TileIndex source = TileXY(20, 20), target = TileXY(24, 24);
+	PutBus(TileXY(28, 28), DiagDirection::SW);
+	const auto build = [](TileIndex tile, RoadBits bits, DisallowedRoadDirections one_way) {
+		REQUIRE(CmdBuriedRoad(DoCommandFlag::Execute, tile, tile, to_underlying(ROADTYPE_ROAD), bits.base(), LEVEL, false, one_way).Succeeded());
+	};
+	const auto driven = [&](TileIndex tile) {
+		const TrackdirBits ways = GetBuriedRoadTrackdirs(bus, tile, LEVEL);
+		REQUIRE(HasExactlyOneBit(ways));
+		return TrackdirToExitdir(FindFirstTrackdir(ways));
+	};
+	build(source, AxisToRoadBits(axis), one_way);
+	Blueprint bp;
+	bp.width = bp.height = 1;
+	bp.roads.push_back({TileIndexDiffC{0, 0}, AxisToRoadBits(axis), ROADTYPE_ROAD, one_way});
+	const Blueprint turned = TransformBlueprint(bp, rotation, reflected);
+	REQUIRE(turned.roads.size() == 1);
+	build(target, turned.roads[0].bits, turned.roads[0].one_way);
+	CHECK(driven(target) == TransformBlueprintDiagDir(driven(source), rotation, reflected));
+}
+
 /** A long lorry of three parts, which is driven over roads below the ground. */
 class LongLorryFixture : public BuriedStopFixture {
 protected:
