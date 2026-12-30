@@ -216,7 +216,7 @@ static size_t PxMemoryInUse() { const PxMallInfo m = mallinfo2(); return m.uordb
 /** One step of the storm: something happens to the windows, as if a player did it. */
 static void StormStep()
 {
-	if (_game_mode != GameMode::Normal) return;
+	if (_game_mode != GameMode::Normal || !Company::IsValidID(_local_company)) return; // A guest of a network game has no company in the first moment.
 	if (_storm_steps % 50 == 0) {
 		/* What the game holds: the pictures, which may take up to a limit, and everything together. */
 		extern size_t _spritecache_bytes_used;

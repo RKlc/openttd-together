@@ -1,0 +1,90 @@
+# Automatic timetables for the vehicles that exist, in a network game. The guest switches them on for new vehicles, and says yes to the question about the others: only those of the guest's company follow, for every player. Then off again, and the times that they have learned are gone.
+start --players 2 --save meadow.sav
+close "Online Players"
+player 2: close "Online Players"
+player 2: include borrow.inc 2
+# Both have a bus in a town of their own
+together
+player 1: press "Build road"
+player 1: choose "2. class road - city (55"
+player 1: press "Build bus station"
+player 1: press "Select bus station orientation" 3rd
+player 1: click 77 32
+player 1: click 86 29
+player 1: press "Build road vehicle depot"
+player 1: press "Select road vehicle depot orientation" 1st
+player 1: click 76 33
+player 1: close "2. class road"
+player 1: click 76 33
+player 1: press "New Vehicles"
+player 1: row "Praga RND - Urban"
+player 1: press "Buy Vehicle"
+player 1: close "Road Vehicle Depot"
+player 1: press "Show vehicle's orders" in "Road Vehicle #1"
+player 1: click 77 32
+player 1: click 86 29
+player 1: expect bus 1 orders 2
+player 1: close "Orders"
+player 1: press "Current vehicle action" in "Road Vehicle #1"
+player 2: press "Build road"
+player 2: choose "2. class road - city (55"
+player 2: press "Build road section using the Autoroad"
+player 2: drag 34 50 48 50
+player 2: press "Build road vehicle depot"
+player 2: press "Select road vehicle depot orientation" 1st
+player 2: click 38 51
+player 2: press "Build bus station"
+player 2: press "Select bus station orientation" 3rd
+player 2: click 35 50
+player 2: click 47 50
+player 2: close "2. class road"
+player 2: click 38 51
+player 2: press "New Vehicles"
+player 2: row "Praga RND - Urban"
+player 2: press "Buy Vehicle"
+player 2: close "Road Vehicle Depot"
+player 2: press "Show vehicle's orders" in "Road Vehicle #1"
+player 2: click 47 50
+player 2: click 35 50
+player 2: expect bus 1 orders 2
+player 2: close "Orders"
+player 2: press "Current vehicle action" in "Road Vehicle #1"
+one by one
+expect bus 1 moving within 10
+player 2: expect bus 1 moving within 10
+expect no error
+player 2: expect no error
+# The guest switches automatic timetables on for new vehicles
+player 2: press "Options, settings, sound and music"
+player 2: choose "Game options"
+player 2: press "Advanced" in "Game Options"
+player 2: press "Basic (show" in "Game Options"
+player 2: choose "Advanced (show"
+player 2: press "Enter one or more keywords" in "Game Options"
+player 2: type "timetables by default"
+player 2: switch "Use automatic timetables by default" in "Game Options"
+player 2: expect window "The vehicles that you have already"
+player 2: press "Yes" in "The vehicles that you have already"
+player 2: expect no window "The vehicles that you have already"
+player 2: expect text "timetables by default: On" in "Game Options" within 5
+# The bus of the guest has an automatic timetable now, that of the host has none
+player 2: press "Show vehicle's orders" ctrl in "Road Vehicle #1"
+player 2: expect button "Automate" pressed in "Timetable" within 5
+press "Show vehicle's orders" ctrl in "Road Vehicle #1"
+expect button "Automate" released in "Timetable"
+# It learns its times
+speed 10
+player 2: expect no text "not timetabled" in "Timetable" within 120
+speed 1
+player 2: look learned
+# Off again, and it has forgotten them
+player 2: switch "Use automatic timetables by default" in "Game Options"
+player 2: expect window "The vehicles that you have already"
+player 2: press "Yes" in "The vehicles that you have already"
+player 2: expect no window "The vehicles that you have already"
+player 2: expect button "Automate" released in "Timetable" within 5
+player 2: expect text "not timetabled" in "Timetable"
+player 2: expect no error
+expect no error
+expect everybody in sync
+expect nobody crashed

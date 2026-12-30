@@ -250,7 +250,7 @@ class Player:
         name = after = None; nth = 1
         if verb == "press" and re.fullmatch(r"[1-9](st|nd|rd|th)", w[-1]) and len(w) > 1 or verb == "press" and "in" in w and re.fullmatch(r"[1-9](st|nd|rd|th)", w[w.index("in") - 1]):
             i = next(i for i, q in enumerate(w) if i and re.fullmatch(r"[1-9](st|nd|rd|th)", q)); nth = int(w.pop(i)[0])
-        if verb in ("press", "row", "choose", "field", "size") and "in" in w[1:]: i = w.index("in", 1); name = " ".join(w[i + 1:]); w = w[:i]
+        if verb in ("press", "row", "choose", "field", "size", "switch") and "in" in w[1:]: i = w.index("in", 1); name = " ".join(w[i + 1:]); w = w[:i]
         if verb == "press" and "after" in w[1:]: i = w.index("after", 1); after = " ".join(w[i + 1:]); w = w[:i]
         button = 3 if right else 1
         if verb == "press":
@@ -305,6 +305,8 @@ class Player:
         elif verb == "type": self.x("type", "--delay", "45", "--", " ".join(w)); time.sleep(.15)
         elif verb in ("choose", "row"):
             ww, t = self.line(" ".join(w), name, ("DropdownMenu",) if verb == "choose" else None); self.hit((t[0] + t[2]) // 2, (t[1] + t[3]) // 2, button, mods, double)
+        elif verb == "switch":      # what is on or off in the window of the settings: the small switch in front of the line
+            ww, t = self.line(" ".join(w), name); self.hit(t[0] - 14, (t[1] + t[3]) // 2, button, mods)
         elif verb == "goto":
             self.ask("scrollto instant %d %d" % (float(w[0]), float(w[1]))); time.sleep(.25)
         elif verb == "zoom":

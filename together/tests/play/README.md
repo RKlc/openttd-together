@@ -19,6 +19,7 @@ python3 play.py con 1 land 1 1 126 126                # the map as letters, to f
 |---|---|
 | `press "<words>" [2nd] [after "<label>"] [in "<window>"]` | a button, by what is written on it or by its tooltip; `2nd` when several say the same, in the order of reading. The small pictures in a row of a menu count as buttons too, by their tooltip. A button that is pressed already goes out. With `ctrl`, `shift`, `right`, `double` |
 | `choose "<entry>"`, `row "<text>" [in "<window>"]` | an entry of a dropdown, a line of a list; it rolls the list with the wheel |
+| `switch "<setting>" [in "<window>"]` | the switch in front of a setting that is on or off |
 | `size <width> <height> in "<window>"` | pulls the corner of the window until it is so large, or as far as the corner goes. `any` leaves it as it is |
 | `click <x> <y>`, `drag <x1> <y1> <x2> <y2>`, `point <x> <y>` | tiles of the world; `point` presses nothing. `84.2` is a point near the upper edge of tile 84, a curve of track needs that. The view moves when a window is in the way |
 | `turn up\|down [n] [ctrl] [in "<window>"]`, `middle [ctrl] [in "<window>"]` | the wheel and the middle button where the pointer is, or in the middle of the window |
