@@ -9,9 +9,9 @@ Story book and goals cannot be used when the game has none: they fade, or in the
 import sys
 import numpy as np
 from PIL import Image
-from order import ORDER
+from order import RIBBON
 from toolbar_icons import SIZES, pixels
-GAP = {"map", "finances", "trains", "zoom-in", "rail", "sound"}          # a gap stands before these buttons
+GAP = {"map", "finances", "trains", "zoom-in", "rail", "news"}          # a gap stands before these buttons
 def button(s): return s + 2 * (s // 20)
 def width(s): return 32 * button(s) + 6 * button(s) // 4
 def expected(W, H, bigger): return max([s for s in SIZES if s <= H // (12 if bigger else 20) and width(s) <= (W if bigger else W * 4 // 5)] or [20])
@@ -21,7 +21,7 @@ def margin(s):                                                           # left,
     scale = s * 5; line = max(1, (10 * scale + 500) // 1000); hair = max(1, scale // 200); return 2 * line + hair, line + hair, 2 * line + hair, 2 * line + hair
 def places(W, s, light=False):                                           # left edge of every button
     left, _, right, _ = margin(s) if light else (0, 0, 0, 0); full = min(W, width(s) + left + right); b, room = button(s), full - left - right - 33 * button(s); x = (W - full) // 2 + left; at = []; gaps = 6
-    for n in ORDER:
+    for n in RIBBON:
         if n in GAP: add = room // gaps; x += add; room -= add; gaps -= 1
         at.append(x); x += b
     return at
@@ -29,7 +29,7 @@ FADED = np.array([210, 213, 218])                                        # what 
 def main(folder, picture, bigger=False, light=True):
     a = np.array(Image.open(picture).convert("RGB")).astype(int); H, W = a.shape[:2]; s = expected(W, H, bigger); b, bad = button(s), []; left_, top, right_, _ = margin(s) if light else (0, 0, 0, 0)
     if width(s) > W: return "%5d x %4d  the ribbon is split in two on a screen this small, not compared" % (W, H), None
-    for n, x in zip(ORDER, places(W, s, light)):
+    for n, x in zip(RIBBON, places(W, s, light)):
         i_ = drawn(s, n); m = (b - i_) // 2
         icon = np.frombuffer(pixels("%s/%s-%d.png" % (folder, n, i_), i_), np.uint8).reshape(i_, i_, 4).astype(float); al = icon[..., 3:] / 255; seen = a[top + m:top + m + i_, x + m:x + m + i_]; off = []; unusable = n in ("story", "goal")
         for part in ([np.ones((i_, i_), bool)] if light or not unusable else [np.add.outer(np.arange(i_), np.arange(i_)) % 2 == k for k in (0, 1)]):      # grey: one of the two halves shows the icon

@@ -9,7 +9,7 @@ start() { (cd "$run"; exec $prog/openttd -c "$run/openttd.cfg" -x "$@" -v sdl -r
 end() { kill -9 $G 2>/dev/null; wait $G 2>/dev/null; }; trap 'end; kill $X 2>/dev/null; rm -rf "$run"' EXIT
 start -g "$save"; xdotool key Delete; sleep .2; xdotool key grave; sleep .3; for c in pause "zoomto 1" "scrollto instant 22 218"; do xdotool type --delay 5 -- "$c"; xdotool key Return; sleep .15; done; xdotool key grave; sleep .3
 eval "$(python3 -c "
-from check import places, expected, button; from order import ORDER; s = expected($W, $H, False); print('B=%d' % button(s)); [print('X_%s=%d' % (n.replace('-', '_'), x + button(s) // 2)) for n, x in zip(ORDER, places($W, s))]")"
+from check import places, expected, button; from order import RIBBON; s = expected($W, $H, False); print('B=%d' % button(s)); [print('X_%s=%d' % (n.replace('-', '_'), x + button(s) // 2)) for n, x in zip(RIBBON, places($W, s))]")"
 for n in landscape waterways airport rail tram company news; do v=X_$n; xdotool mousemove ${!v} $((B / 2)); sleep .2; xdotool click 1; sleep .7; import -window root -crop 420x300+$(( ${!v} - 210 > 0 ? (${!v} + 210 < W ? ${!v} - 210 : W - 420) : 0 ))+0 +repage shots/menu-$n.png; xdotool key Escape; sleep .3; xdotool key Delete; sleep .3; done
 for n in save ticket pause; do v=X_$n; xdotool mousemove ${!v} $((B / 2)); sleep .2; xdotool mousedown 1; sleep .25; import -window root -crop 420x300+$(( ${!v} + 210 < W ? ${!v} - 210 : W - 420 ))+0 +repage shots/menu-$n-down.png; xdotool mouseup 1; sleep .5; xdotool key Escape; sleep .2; xdotool key Delete; sleep .3; done
 xdotool mousemove $X_ticket $((B / 2)); xdotool click 1; sleep 1; import -window root shots/menu-ticket-window.png; end
