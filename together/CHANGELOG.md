@@ -26,6 +26,14 @@ What is new in each version of OpenTTD Together. The changes of the program it s
 - **Repaired:** a world with a depot for road vehicles below the ground could be refused as damaged when the game before it had other graphics sets.
 - **Repaired:** whoever changes the graphics sets of a running game finds every track as it was.
 
+**The third package of 6, of the same day,** repairs what was found by a player who is a program and gives every order that the game knows, thousands of times. It plays only with itself again.
+
+- **Repaired:** a station can have a stop on the surface and another one exactly below it or on a bridge above it. The game took one for the other, and it could end for everybody when one of them was removed or when a lorry drove through.
+- **Repaired:** whoever wanted to join a game could be sent away again and again, when a station had a stop on a bridge and lorry stops besides, or when an airport floated on a canal.
+- **Repaired:** a row of stops that is dragged along a bridge over some that are already there no longer puts a second one into their place.
+- **Repaired:** removing or exchanging the departures of a schedule that no vehicle has ended the game.
+- **Repaired:** a company no longer pays for a canal or a track that something was pasted over.
+
 ## 5.8 — 29 December 2026
 
 - **The way of a vehicle is drawn in arcs.** Click on a vehicle, and yellow arcs hop from stop to stop, with smooth edges. An arc bends to the left of its direction, so the way there and the way back lie beside each other. The setting *Look of vehicle route overlay* also has white arcs and the straight lines of the original game.
