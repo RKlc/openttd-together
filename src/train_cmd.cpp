@@ -1591,11 +1591,11 @@ static bool HasBuriedRailStationOrder(const Train *train)
  * reached through that mouth. This is a dead end, not a signal wait. */
 static bool IsStuckAtUnreachableBuriedEntrance(const Train *train)
 {
-	if (!HasBuriedRailStationOrder(train)) return false;
 	const Order &order = train->current_order;
-	if (!order.IsBaseStationOrder()) return false;
-	const auto *station = BaseStation::GetIfValid(order.GetDestination().ToStationID());
-	if (station == nullptr) return false;
+	const bool depot = order.IsType(OT_GOTO_DEPOT);
+	if (!depot && !order.IsBaseStationOrder()) return false;
+	const auto *station = depot ? nullptr : BaseStation::GetIfValid(order.GetDestination().ToStationID());
+	if (!depot && station == nullptr) return false;
 	const Train *front = train->GetMovingFront();
 	if (front->track == TRACK_BIT_DEPOT || IsTrainOnBuriedRail(front)) return false;
 	const Trackdir td = front->GetVehicleTrackdir();
@@ -1606,20 +1606,22 @@ static bool IsStuckAtUnreachableBuriedEntrance(const Train *train)
 	/* Underground destinations are left to the regular planner: a signal
 	 * program may be holding their route. But nothing ever leads into a
 	 * mouth that trains only come out of. */
-	if (station->buried_level != INT16_MIN) {
+	if (depot || station->buried_level != INT16_MIN) {
 		return FindUndergroundConnections(mouth).exits.empty() && GetBuriedRouteFromBoundary(train, front->tile, td, mouth).empty();
 	}
 	return !BuriedEntranceHasSurfaceExitRoute(train, mouth);
 }
 
-/** Whether no way leads through the mouth behind this tile to the station below the ground that a train has to go to. */
+/** Whether no way leads through the mouth behind this tile to the depot, or to the station below the ground, that a train has to go to. */
 static bool IsLostAtBuriedEntrance(const Train *train, TileIndex tile, Trackdir td)
 {
-	if (!train->current_order.IsBaseStationOrder()) return false;
-	const auto *station = BaseStation::GetIfValid(train->current_order.GetDestination().ToStationID());
+	if (!train->current_order.IsType(OT_GOTO_DEPOT)) {
+		if (!train->current_order.IsBaseStationOrder()) return false;
+		const auto *station = BaseStation::GetIfValid(train->current_order.GetDestination().ToStationID());
+		if (station == nullptr || station->buried_level == INT16_MIN) return false;
+	}
 	const TileIndex mouth = GetUndergroundApproach(tile, td);
-	return station != nullptr && station->buried_level != INT16_MIN && mouth != INVALID_TILE && CanUseUndergroundEntrance(train, mouth) &&
-			GetBuriedRouteFromBoundary(train, tile, td, mouth).empty();
+	return mouth != INVALID_TILE && CanUseUndergroundEntrance(train, mouth) && GetBuriedRouteFromBoundary(train, tile, td, mouth).empty() && HasNoBuriedWay(train, mouth);
 }
 
 /** A stored train does not occupy the surface depot door. Keep blocking
@@ -2178,6 +2180,9 @@ static bool WaitAtBuriedSignal(Train *train)
 		if (found_front) {
 			const bool depot = train->current_order.IsType(OT_GOTO_DEPOT);
 			const bool couple = train->current_order.IsType(OT_GOTO_COUPLE);
+			/* A train that is lost searches everything that it can reach, each time. While it stands it looks less often. */
+			const bool rests = !couple && train->cur_speed == 0 && train->vehicle_flags.Test(VehicleFlag::PathfinderLost) &&
+					train->tick_counter % (8 * RESERVATION_RETRY_TICKS) != 0;
 			const bool base_order = HasBuriedRailStationOrder(train);
 			const bool unassigned = train->current_order.IsType(OT_NOTHING) && train->GetNumOrders() == 0;
 			const auto &prior = claims.at(train->index);
@@ -2186,7 +2191,7 @@ static bool WaitAtBuriedSignal(Train *train)
 			if (train->reverse_distance > 1 && train->cur_speed == 0 && prior.end == prior.route.size() && !IsBuriedPortal(last)) {
 				if (FinishBuriedWaypointRunoutAtBoundary(train)) return true;
 				ReplanBuriedSuffix(train);
-			} else if (train->reverse_distance == 0 && ((couple && train->cur_speed == 0) ||
+			} else if (!rests && train->reverse_distance == 0 && ((couple && train->cur_speed == 0) ||
 					(prior.end == prior.route.size() && (suffix_retry ?
 							(!IsBuriedPortalExit(last) && (depot || base_order || unassigned)) :
 							(!IsBuriedPortal(last) && (depot || base_order)))))) {
@@ -2202,7 +2207,7 @@ static bool WaitAtBuriedSignal(Train *train)
 			const auto &updated = claims.at(train->index);
 			if (updated.end < updated.route.size()) {
 				if (needs_following_block && !ExtendBuriedAutoYieldReservation(train)) ReplanBlockedUndergroundSignal(train);
-			} else if (train->reverse_distance == 0 && train->cur_speed == 0 && here == updated.route.back().tile && !IsBuriedPortal(updated.route.back()) &&
+			} else if (!rests && train->reverse_distance == 0 && train->cur_speed == 0 && here == updated.route.back().tile && !IsBuriedPortal(updated.route.back()) &&
 					!train->flags.Any({VehicleRailFlag::JustDecoupled, VehicleRailFlag::SameDirDecouplePending})) {
 				const bool want_reverse = base_order ? ShouldReverseForBuriedStation(train) : ShouldReverseAtBuriedDeadEnd(train);
 				if (want_reverse) {
@@ -7858,7 +7863,7 @@ static PBSTileInfo ExtendTrainReservation(const Train *v, const PBSTileInfo &ori
 
 		/* The portal is invisible to the surface follower. Let YAPF reserve
 		 * through it before considering a stopping position on its approach. */
-		if (v->current_order.IsType(OT_GOTO_STATION) || v->current_order.IsType(OT_GOTO_WAYPOINT)) {
+		if (v->current_order.IsType(OT_GOTO_STATION) || v->current_order.IsType(OT_GOTO_WAYPOINT) || v->current_order.IsType(OT_GOTO_DEPOT)) {
 			const auto portal = GetUndergroundApproach(tile, cur_td);
 			const auto owned = _underground_reservations.Claims().find(v->Primary()->index);
 			const bool has_entry = portal != INVALID_TILE && owned != _underground_reservations.Claims().end() && owned->second.first == 0 &&
@@ -9260,6 +9265,9 @@ static bool IsWaitingAtRestrictedSurfaceExit(const Train *train, const Train *fr
  * A valid reservation farther ahead does not authorise passing a vehicle here. */
 static bool IsLayeredSurfaceStepBlocked(const Train *consist, TileIndex tile, Track track, Trackdir td)
 {
+	/* Before the back of a one-way signal there is nothing to wait for. The train turns round there, as anywhere else,
+	 * and makes room for the one that comes out. Held, both would stand for good. */
+	if (IsValidTrackdir(td) && HasOnewaySignalBlockingTrackdir(tile, td)) return false;
 	if (IsValidTrackdir(td) && IsApproachToReservedUndergroundExit(tile, td)) return true;
 	if ((!IsPlainRailTile(tile) && !HasStationTileRail(tile)) || !_underground_reservations.Claims().contains(consist->index)) return false;
 	const auto reserved = GetReservedTrackbits(tile);

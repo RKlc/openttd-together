@@ -4873,6 +4873,8 @@ CommandCost Vehicle::SendToDepot(DoCommandFlags flags, DepotCommandFlags command
 		const Order old_order = this->current_order;
 		const TileIndex old_dest = this->dest_tile;
 		this->SetDestTile(closest_depot.location);
+		/* Below the ground a train plans its way anew from the end of what it has booked. */
+		if (this->type == VehicleType::Train) _underground_reservations.DropPlan(this->index);
 		this->current_order.MakeGoToDepot(closest_depot.destination, {});
 		if (command.Test(DepotCommandFlag::Sell)) {
 			this->current_order.SetDepotActionType(ODATFB_HALT | ODATFB_SELL);

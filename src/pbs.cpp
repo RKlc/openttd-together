@@ -2897,7 +2897,7 @@ bool IsSafeWaitingPosition(const Train *v, TileIndex tile, Trackdir trackdir, bo
 	if (!FollowWaitingPosition(ft, tile, trackdir)) {
 		const auto legacy_end = GetLegacyEntranceEnd(v, tile, trackdir);
 		if (legacy_end.prog != nullptr) return legacy_end.IsEndRuleSatisfied(v);
-		if (v->current_order.IsType(OT_GOTO_STATION) || v->current_order.IsType(OT_GOTO_WAYPOINT)) {
+		if (v->current_order.IsType(OT_GOTO_STATION) || v->current_order.IsType(OT_GOTO_WAYPOINT) || v->current_order.IsType(OT_GOTO_DEPOT)) {
 			const auto mouth = GetUndergroundApproach(tile, trackdir);
 			if (mouth != INVALID_TILE && CanUseUndergroundEntrance(v, mouth)) {
 				const auto claim = _underground_reservations.Claims().find(v->Primary()->index);

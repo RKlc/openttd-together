@@ -187,6 +187,7 @@ bool ShouldReverseForBuriedStation(const Train *train);
 bool ShouldReverseAtBuriedDeadEnd(const Train *train);
 bool ExtendUndergroundStationJourney(Train *train);
 bool ReplanBuriedSuffix(Train *train, bool immediate = false);
+bool HasNoBuriedWay(const Train *train, TileIndex entrance, const UndergroundRouteStep *from = nullptr);
 bool ReplanBlockedUndergroundSignal(const Train *train);
 TileIndex PlanUndergroundExit(const Train *train, TileIndex entrance, std::vector<UndergroundRouteStep> &route);
 /** Static reachability probe for a surface station/waypoint from a portal.

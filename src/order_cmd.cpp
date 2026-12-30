@@ -10,6 +10,7 @@
 #include "stdafx.h"
 #include "waypoint_func.h"
 #include "underground_rail.h"
+#include "underground_reservation.h"
 #include "company_gui.h"
 #include "depot_design.h"
 #include "passenger_journey.h"
@@ -2789,6 +2790,9 @@ CommandCost CmdSkipToOrder(DoCommandFlags flags, VehicleID veh_id, VehicleOrderI
 			v->UpdateRealOrderIndex();
 			v->cur_timetable_order_index = INVALID_VEH_ORDER_ID;
 		}
+
+		/* Below the ground a train plans its way anew from the end of what it has booked. */
+		if (v->type == VehicleType::Train) _underground_reservations.DropPlan(v->index);
 
 		/* Unbunching data is no longer valid. */
 		v->ResetDepotUnbunching();
