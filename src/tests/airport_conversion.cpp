@@ -34,7 +34,9 @@
 #include "../newgrf_airporttiles.h"
 #include "../scope.h"
 #include "../settings_type.h"
+#include "../sl/saveload_internal.h"
 #include "../station_base.h"
+#include "../tile_cmd.h"
 #include "../station_func.h"
 #include "../station_map.h"
 #include "../script/api/script_airport.hpp"
@@ -1100,6 +1102,49 @@ TEST_CASE_METHOD(AirportAppearanceFixture, "Airport appearance - a copied airpor
 
 	/* There is no mirrored look, so a mirrored airport is drawn in the style of its air type. */
 	for (const auto &tile : TransformBlueprint(loaded, 0, true).airports[0].tiles) CHECK_FALSE(tile.graphics.has_value());
+}
+
+TEST_CASE_METHOD(AirportNoiseFixture, "Airport on a canal - the canal is counted the same in a running game and after loading", "[canal]")
+{
+	AutoRestoreBackup<AirTypeInfo> surface{_airtypes[AIRTYPE_WATER], AutoRestoreBackupNoNewValueTag{}};
+	_airtypes[AIRTYPE_WATER].build_on_water = true;
+	const CompanyID owner = _current_company;
+	const uint32_t &canals = Company::Get(owner)->infrastructure.water;
+	const TileIndex own = TileXY(20, 20), nobody = TileXY(21, 20), other = TileXY(22, 20);
+	const CompanyID rival = Company::Create()->index;
+	MakeCanal(own, owner, 0);
+	MakeCanal(nobody, OWNER_NONE, 0);
+	MakeCanal(other, rival, 0);
+	auto recount = [&]() {
+		const uint32_t before = canals, before_rival = Company::Get(rival)->infrastructure.water;
+		AfterLoadCompanyStats();
+		CHECK(before == canals);
+		CHECK(before_rival == Company::Get(rival)->infrastructure.water);
+	};
+	AfterLoadCompanyStats();
+	REQUIRE(canals == 1);
+
+	/* The canal of another company stays its own. */
+	CHECK(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, own, other, true, AIRTYPE_WATER, StationID::Invalid(), false).Failed());
+	CHECK(!IsAirportTile(other));
+
+	REQUIRE(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, own, nobody, true, AIRTYPE_WATER, StationID::Invalid(), false).Succeeded());
+	REQUIRE(IsAirportTile(nobody));
+	CHECK(canals == 2);
+	recount();
+
+	SECTION("taken over by another company") {
+		ChangeTileOwner(own, owner, rival);
+		CHECK(canals == 1);
+		CHECK(Company::Get(rival)->infrastructure.water == 2);
+		recount();
+	}
+	SECTION("taken away again") {
+		REQUIRE(CmdAddRemoveAirportTiles(DoCommandFlag::Execute, own, nobody, false, AIRTYPE_WATER, StationID::Invalid(), false).Succeeded());
+		CHECK(IsCanal(nobody));
+		CHECK(canals == 2);
+		recount();
+	}
 }
 
 TEST_CASE("Aircraft - a new one is the same whatever its memory held before")

@@ -7927,6 +7927,7 @@ static void ChangeTileOwner_Station(TileIndex tile, Owner old_owner, Owner new_o
 				/* Road stops were already handled above. */
 				break;
 
+			case StationType::Airport:
 			case StationType::Buoy:
 			case StationType::Dock:
 				if (GetWaterClass(tile) == WaterClass::Canal) {

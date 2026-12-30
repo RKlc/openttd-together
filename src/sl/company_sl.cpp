@@ -134,6 +134,7 @@ void AfterLoadCompanyStats()
 						break;
 					}
 
+					case StationType::Airport:
 					case StationType::Dock:
 					case StationType::Buoy:
 						if (GetWaterClass(tile) == WaterClass::Canal) {

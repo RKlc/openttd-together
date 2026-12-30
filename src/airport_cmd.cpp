@@ -247,6 +247,15 @@ static void RecountAirportInfrastructure(Owner owner)
 	c->infrastructure.airport = count;
 }
 
+/** Give a tile to an airport. The canal that it floats on belongs to the owner of the airport from now on, who keeps it when the airport goes. */
+static void MakeAirportOnGroundOrWater(TileIndex tile, const Station *st, WaterClass wc)
+{
+	if (wc == WaterClass::Canal && !IsTileOwner(tile, st->owner)) {
+		if (Company *c = Company::GetIfValid(st->owner); c != nullptr) c->infrastructure.water++;
+	}
+	MakeAirport(tile, st->owner, st->index, 0, wc);
+}
+
 /** Every runway branch in a spec must connect a start to an end facing the same direction. */
 static bool IsAirportSpecRunwayLayoutValid(const AirportTileLayout &layout)
 {
@@ -1571,6 +1580,10 @@ static CommandCost CheckFlatLandAirport(BitmapTileArea tile_area, DoCommandFlags
 
 		if (build_on_water) {
 			if (!IsWaterTile(tile) || !IsTileFlat(tile)) return CommandCost(STR_ERROR_AIRPORT_PLAIN_WATER);
+			if (Company::IsValidID(GetTileOwner(tile))) {
+				ret = CheckTileOwnership(tile);
+				if (ret.Failed()) return ret;
+			}
 		} else {
 			if (IsTileType(tile, TileType::Water)) {
 				Slope tileh = GetTileSlope(tile);
@@ -1681,7 +1694,7 @@ static CommandCost AddAirportTiles(DoCommandFlags flags, TileIndex start_tile, T
 			WaterClass wc = WaterClass::Invalid;
 			if (ati->build_on_water && HasTileWaterClass(tile)) wc = GetWaterClass(tile);
 
-			MakeAirport(tile, st->owner, st->index, 0, wc);
+			MakeAirportOnGroundOrWater(tile, st, wc);
 			SetAirType(tile, at);
 			SetAirportTileType(tile, heliport ? ATT_APRON_HELIPORT : ATT_SIMPLE_TRACK);
 			if (heliport) SetAirportTileTracks(tile, TRACK_BIT_CROSS);
@@ -1850,7 +1863,7 @@ CommandCost CmdBuildAirport(DoCommandFlags flags, TileIndex tile, uint8_t airpor
 			uint pos = RotatedAirportSpecPosition(t, new_airport_tiles, rotation);
 			if (as->layouts[layout].tiles[pos].type == ATT_INVALID) continue; // does not belong to new airport tiles.
 			WaterClass wc = HasTileWaterClass(t) ? GetWaterClass(t) : WaterClass::Invalid;
-			MakeAirport(t, st->owner, st->index, 0, wc);
+			MakeAirportOnGroundOrWater(t, st, wc);
 			SetStationTileRandomBits(t, GB(Random(), 0, 4));
 			st->airport.Add(t);
 			MarkTileDirtyByTile(t);
