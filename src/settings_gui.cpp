@@ -811,11 +811,15 @@ struct GameOptionsWindow : Window {
 				if (this->last_clicked != nullptr) {
 					const IntSettingDesc *sd = this->last_clicked->setting;
 
+					/* The room above the first line belongs to the marks on its capital letters. Further down the line before would show there. */
+					const int scrolls_pos = this->vscroll_description->GetPosition() * GetCharacterHeight(FontSize::Normal);
+					const Rect tr = scrolls_pos == 0 ? r : r.Shrink(0, GetHelpTextMarksHeight(), 0, 0);
+					const int top = scrolls_pos == 0 ? GetHelpTextMarksHeight() : -scrolls_pos;
+
 					DrawPixelInfo tmp_dpi;
-					if (FillDrawPixelInfo(&tmp_dpi, r)) {
+					if (FillDrawPixelInfo(&tmp_dpi, tr)) {
 						AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
-						int scrolls_pos = this->vscroll_description->GetPosition() * GetCharacterHeight(FontSize::Normal);
-						DrawStringMultiLine(0, r.Width() - 1, -scrolls_pos, r.Height() - 1, sd->GetHelp(), TextColour::White);
+						DrawStringMultiLine(0, tr.Width() - 1, top, tr.Height() - 1, sd->GetHelp(), TextColour::White);
 					}
 				}
 				break;
@@ -834,6 +838,15 @@ struct GameOptionsWindow : Window {
 		if (this->last_clicked != pe) this->SetDirty();
 		this->last_clicked = pe;
 		UpdateHelpTextSize();
+	}
+
+	/**
+	 * A capital letter with a mark, such as Č, is taller than its line, and a widget cuts off what stands above it.
+	 * @return The room that the first line of the help text needs for that.
+	 */
+	static int GetHelpTextMarksHeight()
+	{
+		return CeilDiv(GetCharacterHeight(FontSize::Normal), 6);
 	}
 
 	void UpdateHelpTextSize()
@@ -948,7 +961,7 @@ struct GameOptionsWindow : Window {
 			}
 
 			case WID_GO_HELP_TEXT:
-				size.height = NUM_DESCRIPTION_LINES * GetCharacterHeight(FontSize::Normal);
+				size.height = NUM_DESCRIPTION_LINES * GetCharacterHeight(FontSize::Normal) + GetHelpTextMarksHeight();
 				break;
 
 			case WID_GO_RESTRICT_CATEGORY:
