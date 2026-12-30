@@ -159,10 +159,12 @@ void Station::IndexBridgeRoadStop(bool add)
 		}
 		return;
 	}
-	/* The stop type is only kept by the station's stop lists. */
+	/* The stop type is only kept by the station's stop lists. The stops on the surface and below the ground at the same places are there as well. */
 	std::map<TileIndex, std::pair<RoadStop *, RoadStopType>> stops;
 	for (auto [list, type] : {std::pair{this->bus_stops, RoadStopType::Bus}, std::pair{this->truck_stops, RoadStopType::Truck}}) {
-		for (const RoadStop *rs = list; rs != nullptr; rs = rs->next) stops.emplace(rs->xy, std::pair{const_cast<RoadStop *>(rs), type});
+		for (const RoadStop *rs = list; rs != nullptr; rs = rs->next) {
+			if (rs->IsDeckStop()) stops.emplace(rs->xy, std::pair{const_cast<RoadStop *>(rs), type});
+		}
 	}
 	for (TileIndex tile : this->bridge_road_stop_tiles) {
 		if (add) {

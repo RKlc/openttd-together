@@ -37,6 +37,7 @@ static const SaveLoad _roadstop_desc[] = {
 	SLE_REF(RoadStop, next,         SLRefType::RoadStop),
 	SLE_VAR(RoadStop, level, VarTypes::I16),
 	SLE_VAR(RoadStop, buried_drive_through, VarTypes::BOOL),
+	SLE_VAR(RoadStop, deck_ramp, VarTypes::U32),
 };
 
 static uint16_t _waiting_acceptance;

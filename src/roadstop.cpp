@@ -361,7 +361,7 @@ bool RoadStop::Enter(RoadVehicle *rv)
 }
 
 /**
- * Find a roadstop at given tile
+ * Find the road stop on the surface of a tile. The same station may have one below the ground and one on a bridge at the same place.
  * @param tile tile with roadstop
  * @param type roadstop type
  * @return pointer to RoadStop
@@ -372,7 +372,7 @@ bool RoadStop::Enter(RoadVehicle *rv)
 	const Station *st = Station::GetByTile(tile);
 
 	for (RoadStop *rs = st->GetPrimaryRoadStop(type);; rs = rs->next) {
-		if (rs->xy == tile) return rs;
+		if (rs->xy == tile && !rs->IsBuried() && !rs->IsDeckStop()) return rs;
 		assert(rs->next != nullptr);
 	}
 }

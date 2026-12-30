@@ -328,43 +328,72 @@ void AfterLoadRoadStops()
 }
 
 /**
+ * Which road stop of a station is the one on the bridge above a tile? The station can have another one there on the surface.
+ * @param st The station.
+ * @param tile The tile.
+ * @return The stop and its type, or nullptr if there is none.
+ */
+static std::pair<RoadStop *, RoadStopType> FindStopOnBridge(const Station *st, TileIndex tile)
+{
+	std::vector<std::pair<RoadStop *, RoadStopType>> stops;
+	for (auto [list, type] : {std::pair{st->bus_stops, RoadStopType::Bus}, std::pair{st->truck_stops, RoadStopType::Truck}}) {
+		for (RoadStop *rs = list; rs != nullptr; rs = rs->next) {
+			if (rs->xy == tile && !rs->IsBuried()) stops.emplace_back(rs, type);
+		}
+	}
+	for (const auto &stop : stops) {
+		if (stop.first->IsDeckStop()) return stop;
+	}
+
+	/* Older saved games do not say it. The map knows the one on the surface, but only its type. If they are of the same type the one on the bridge is the
+	 * one that has places of its own, and if both have some, the one that was built later. */
+	if (IsStationRoadStopTile(tile) && GetStationIndex(tile) == st->index) {
+		auto is_surface = [&](const auto &stop) { return stop.second == GetRoadStopType(tile); };
+		auto surface = std::ranges::find_if(stops, [&](const auto &stop) { return is_surface(stop) && !stop.first->status.Test(RoadStop::RoadStopStatusFlag::BaseEntry); });
+		if (surface == stops.end()) surface = std::ranges::find_if(stops, is_surface);
+		if (surface != stops.end()) stops.erase(surface);
+	}
+	return stops.empty() ? std::pair{static_cast<RoadStop *>(nullptr), RoadStopType::Bus} : stops.front();
+}
+
+/**
  * Restore which bridge each deck road stop stands on from the station it serves,
  * then index the stops again for the vehicle and drawing lookups.
  */
 static void RebuildBridgeRoadStops()
 {
-	for (RoadStop *rs : RoadStop::Iterate()) rs->deck_ramp = INVALID_TILE;
+	std::map<RoadStop *, std::pair<TileIndex, RoadStopType>> decks;
 	for (BaseStation *bst : BaseStation::Iterate()) {
 		if (!Station::IsExpected(bst)) continue;
 		Station *st = Station::From(bst);
 		if (st->bridge_road_stop_tiles.empty()) continue;
-		std::map<TileIndex, RoadStop *> stops;
-		for (auto [list, type] : {std::pair{st->bus_stops, RoadStopType::Bus}, std::pair{st->truck_stops, RoadStopType::Truck}}) {
-			for (RoadStop *rs = list; rs != nullptr; rs = rs->next) {
-				stops[rs->xy] = rs;
-				rs->deck_stop_type = to_underlying(type);
-			}
-		}
 		std::vector<TileIndex> tiles;
 		std::vector<uint16_t> styles;
 		for (size_t i = 0; i < st->bridge_road_stop_tiles.size(); ++i) {
 			const TileIndex tile = st->bridge_road_stop_tiles[i];
-			const auto it = stops.find(tile);
-			if (it == stops.end()) continue;
+			const auto [rs, type] = FindStopOnBridge(st, tile);
+			if (rs == nullptr) continue;
 			if (!IsBridgeAbove(tile) || GetTunnelBridgeTransportType(GetNorthernBridgeEnd(tile)) != TransportType::Road) continue;
-			it->second->deck_ramp = GetNorthernBridgeEnd(tile);
+			decks.emplace(rs, std::pair{GetNorthernBridgeEnd(tile), type});
 			tiles.push_back(tile);
 			/* Saves without the style vector fall back to the default layout. */
 			styles.push_back(i < st->bridge_road_stop_styles.size() ? st->bridge_road_stop_styles[i] : 0);
 		}
 		st->bridge_road_stop_tiles = std::move(tiles);
 		st->bridge_road_stop_styles = std::move(styles);
-		st->IndexBridgeRoadStop(true);
 	}
-	/* A deck stop is a one-tile drive-through like a buried one. */
 	for (RoadStop *rs : RoadStop::Iterate()) {
-		if (rs->IsDeckStop()) rs->MakeBuriedDriveThrough();
+		const auto it = decks.find(rs);
+		if (it == decks.end()) {
+			rs->deck_ramp = INVALID_TILE;
+			continue;
+		}
+		rs->deck_ramp = it->second.first;
+		rs->deck_stop_type = to_underlying(it->second.second); // The others say nothing here, as in a running game: whoever joins it is compared with it.
+		/* A deck stop is a one-tile drive-through like a buried one. */
+		rs->MakeBuriedDriveThrough();
 	}
+	for (Station *st : Station::Iterate()) st->IndexBridgeRoadStop(true);
 }
 
 static const SaveLoad _old_station_desc[] = {

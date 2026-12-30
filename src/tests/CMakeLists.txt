@@ -32,6 +32,7 @@ add_test_files(
     game_recording.cpp
     session_log.cpp
     signal_buffer.cpp
+    stops_above_each_other.cpp
     string_consumer.cpp
     string_func.cpp
     strings_func.cpp
