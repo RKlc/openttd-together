@@ -18,10 +18,13 @@ fine() { # <when>: both live, together, and without a fault
 		tail -1 "$P/pair/$w/session.log" | grep -q "ends as it should" && wrong "$1: $w is not running any more"
 	done; bash faults.sh $P/pair/a $P/pair/b | grep -v "^none" | sed "s/^/WRONG $1: /"
 }
+go_on() { # Now and then the robot clicks on the pause button by chance, and its two presses of F1 leave the game paused from then on: it would test nothing any more. Only a host who records knows it.
+	local f=$P/pair/a/recording/steps.log s; [ -f "$f" ] || return 0; s=$(grep CmdPause "$f" | tail -1 | cut -d" " -f 2,9 | tr -d "\n"); case $s in *" 0001") [ "$s" = "${still:-}" ] && { echo "a: the game stood still, it goes on"; pair do a key F1; s=; } ;; esac; still=$s
+}
 play() { # <seconds> <seed> <name>: both robots, and a look at both every five minutes
 	local t0=$SECONDS m
 	(bash monkey.sh a "$1" "$2" > /dev/null 2>&1 &); (bash monkey.sh b "$1" $(($2 + 1)) > /dev/null 2>&1 &)
-	while [ $((SECONDS - t0)) -lt "$1" ]; do sleep 20; m=$(((SECONDS - t0) / 60)); [ $((m % 5)) = 0 ] && [ "$m" -gt 0 ] && [ ! -e "$P/shots/pair-$3$m-a.png" ] && { for w in a b; do pair do $w shot $3$m-$w.png; done; fine "after $m minutes"; }; done
+	while [ $((SECONDS - t0)) -lt "$1" ]; do sleep 20; go_on; m=$(((SECONDS - t0) / 60)); [ $((m % 5)) = 0 ] && [ "$m" -gt 0 ] && [ ! -e "$P/shots/pair-$3$m-a.png" ] && { for w in a b; do pair do $w shot $3$m-$w.png; done; fine "after $m minutes"; }; done
 	sleep 6; for w in a b; do echo "$w: $(tail -1 $P/pair/$w.monkey) of building"; done
 }
 rm -f $P/shots/pair-*

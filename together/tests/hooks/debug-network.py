@@ -336,7 +336,7 @@ PLAY_ALL = PLAY_ALL.replace("PX_PLAY_LAST", "59" if hide else "58").replace("			
 # Railways below the ground can be copied, and one drag of the bulldozer takes a whole tunnel: younger still.
 if "HasRailTunnels" in open(root + "/src/blueprint.h", encoding="utf-8").read():
 	assert PLAY_ALL.count("uint what = rnd(59);") == 1
-	PLAY_ALL = PLAY_ALL.replace("uint what = rnd(59);", """uint what = rnd(65);
+	PLAY_ALL = PLAY_ALL.replace("uint what = rnd(59);", """uint what = rnd(67);
 	const auto own_rail_mouth = [&]() { std::vector<TileIndex> mouths; for (const auto &[tile, type] : _unfinished_portals) if (IsTileOwner(tile, c->index)) mouths.push_back(tile); return mouths.empty() ? INVALID_TILE : mouths[rnd(static_cast<uint>(mouths.size()))]; };""")
 	end = "				if (!many.engines.empty()) sent = DoCommandP<Commands::SetVehiclesVisibility>(many, static_cast<StringID>(0));\n				break;\n			}\n"
 	assert PLAY_ALL.count(end) == 1
@@ -379,6 +379,29 @@ if "HasRailTunnels" in open(root + "/src/blueprint.h", encoding="utf-8").read():
 			case 63: case 64: { // One drag of the bulldozer over a hill with a tunnel in it.
 				const TileIndex m = rnd(2) == 0 ? own_rail_mouth() : own_mouth();
 				if (m != INVALID_TILE) sent = Command<Commands::ClearArea>::Post(near(m, 9), near(m, 9), false);
+				break;
+			}
+			case 65: case 66: { // One more stop of a station at the place of another one: on the surface, below the ground or on a bridge over it. Or one of them is taken away.
+				std::vector<std::pair<const Station *, const RoadStop *>> stops;
+				for (const Station *s : stations) for (const RoadStop *first : {s->bus_stops, s->truck_stops}) for (const RoadStop *rs = first; rs != nullptr; rs = rs->next) stops.emplace_back(s, rs);
+				if (stops.empty()) break;
+				const auto [s, rs] = stops[rnd(static_cast<uint>(stops.size()))];
+				const TileIndex x = rs->xy;
+				const RoadStopType type = static_cast<RoadStopType>(rnd(2));
+				const int16_t level = rs->IsBuried() ? rs->level : static_cast<int16_t>(int(TileHeight(x)) - 1 - int(rnd(2)));
+				switch (rnd(9)) {
+					case 0: case 1: sent = Command<Commands::BuildRoadStop>::Post(x, 1, 1, type, rnd(2) == 0, dir, road, RoadStopClassID{}, 0, s->index, true); break;
+					case 2: case 3: sent = Command<Commands::BuriedRoadStation>::Post(x, x, level, 1 + rnd(2), to_underlying(road), to_underlying(type), to_underlying(dir), false, ROADSTOP_CLASS_DFLT, 0, s->index); break;
+					case 4: sent = Command<Commands::BuildBridge>::Post(along(x, axis, 2 + rnd(3)), along(x, axis, -2 - int(rnd(3))), TransportType::Road, static_cast<BridgeType>(rnd(MAX_BRIDGES)), to_underlying(road), BuildBridgeFlags::None); break;
+					case 5: if (IsBridgeAbove(x)) sent = Command<Commands::BridgeRoadStop>::Post(x, 1, false, type, s->index, true, ROADSTOP_CLASS_DFLT, 0); break;
+					case 6: if (!rs->IsBuried() && !rs->IsDeckStop()) sent = Command<Commands::LandscapeClear>::Post(x); break;
+					case 7: sent = Command<Commands::BuriedRoadStation>::Post(x, x, level, 1, to_underlying(road), to_underlying(type), to_underlying(dir), true, ROADSTOP_CLASS_DFLT, 0, StationID::Invalid()); break;
+					case 8: if (rs->IsDeckStop()) sent = Command<Commands::BridgeRoadStop>::Post(x, 1, true, static_cast<RoadStopType>(rs->deck_stop_type), StationID::Invalid(), false, ROADSTOP_CLASS_DFLT, 0); break;
+				}
+				if (const RoadStop *other = s->bus_stops; sent && other != nullptr) { // How often do they really stand above each other?
+					static uint pairs = 0;
+					for (const RoadStop *a = other; a != nullptr; a = a->next) for (const RoadStop *b = a->next; b != nullptr; b = b->next) if (a->xy == b->xy && ++pairs % 50 == 1) Debug(misc, 0, "ABOVE {} times two stops at one place", pairs);
+				}
 				break;
 			}
 """)
