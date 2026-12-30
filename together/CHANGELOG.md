@@ -2,6 +2,24 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 6.1 — 31 December 2026
+
+Repairs, most of them for trains that block each other and for whatever is built or driven below the ground. Its program plays only with itself, so everybody who plays together needs this version.
+
+- **Trains without a way no longer block the others for good.** When you cut a line, a train whose station can no longer be reached drives on to the next free place, also through tunnels and below the ground, and turns round where it cannot go on. Until now it could stand for ever in front of a tunnel, at the back of a one-way signal or in a mouth. A train that only waits for a signal stays where it is.
+- **A station of a chosen size goes below the ground with one click,** also with *Ctrl*, when it is to join a station above. Until now such a click laid a single square.
+- **Below the ground, track and roads of another kind join those that are there,** by the same rule as above the ground: the kind that both can use stays, or the square is converted and paid for. Until now a piece of another kind was refused without a word, also when the two look the same.
+- **A copy that you paste below the ground leaves the land above alone.** Bridges, canals, docks, airports, tram track and objects cannot be there: they are left out, and the game says so. Until now they were built on the land above, where you did not see them.
+- **Repaired: the game could end for everybody when a long lorry or bus turned round below the ground** and took a bend right after it. Its rear part lost the front one there. Vehicles that were torn apart in an older game come together again.
+- **Repaired:** a stop with moving parts out of a graphics set could end the game as well, when it lay below a house.
+- **Repaired:** a road vehicle no longer turns in the mouth of a tunnel for ever when the road before or behind it is missing, and *Turn around* works below the ground.
+- **Repaired:** a one-way road below the ground keeps its direction when you turn a copy of it.
+- **Repaired:** a train on its way to a depot goes through tunnels like one on its way to a station. It plans anew when you skip an order, send it to a depot or call it back, or set a one-way signal against its way.
+- **Repaired:** a station or a depot below the ground can be taken away while a train somewhere has only planned to go there.
+- **Repaired:** the game says why a road of another kind cannot cross a depot below the ground, and why a piece of a station without track cannot lie there.
+- **Repaired:** a damaged file with copies no longer ends the game. A copy that cannot be read is left out, and the others stay.
+- **Repaired:** the small text beside a menu no longer covers the menu, and names only keys that you can use there.
+
 ## 6 — 30 December 2026
 
 - **The managers have painted faces, and you put yours together.** *New Face* in the window of your company opens fourteen people, from the *Investor* to *Granny*. Take one as it is, or mix them: the head of one, and the eyes, brows, nose, mouth, hair, beard, glasses, clothes and hat of others. Sliders change sizes, and hair, clothes and eyes take other colours. The dice makes somebody new, and every step can be undone. The face that you chose last is there again in your next company, and a company of an older saved game gets somebody of its own. The setting *Painted faces of the managers* brings back the faces of the original game and their window.

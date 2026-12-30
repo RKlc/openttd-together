@@ -16,17 +16,17 @@
 #include <string_view>
 
 /** Name and version of this edition, as in its package. */
-static constexpr std::string_view TOGETHER_NAME = "OpenTTD Together 6";
+static constexpr std::string_view TOGETHER_NAME = "OpenTTD Together 6.1";
 
 /** The tag in the source repository from which the program of the package is built. */
-static constexpr std::string_view TOGETHER_TAG = "together-6";
+static constexpr std::string_view TOGETHER_TAG = "together-6.1";
 
 /**
  * Which program of this version this is. The package of a version can be made anew with a repair in it, under the same name and number.
  * Only the very same program may join a network game, so the second one tells other programs that it is another.
  * It is 1 again with the next version.
  */
-static constexpr uint TOGETHER_PROGRAM = 4;
+static constexpr uint TOGETHER_PROGRAM = 1;
 
 /**
  * The name of this program: name and version of the edition, and for every other build than the package's own also its revision.

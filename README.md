@@ -4,7 +4,7 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-6-f5a623" alt="Version 6"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-6.1-f5a623" alt="Version 6.1"></a>
 <img src="https://img.shields.io/badge/Windows%2010%20or%20newer-64%20bit-2d6cdf" alt="Windows 10 or newer, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
@@ -41,7 +41,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-6-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
+1. Download `OpenTTD-Together-6.1-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
 2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
 3. Start the game with *OpenTTD Together* on the desktop, or with `START.cmd` in its folder. Everybody who plays along must see the same code at the end of the installation.
 
@@ -58,9 +58,10 @@ Every change is one commit on top of the unchanged release `pxp-2612.1-p5`, with
 | **Airports** | Airports of a graphics set keep their surface, their tiles and their looks, and parts added to them have pictures in all four directions. Building on to the landing place of an oil rig is refused and no longer ends the game. |
 | **Scripts** | Two functions about the upkeep of airports are back. |
 | **Interface** | A light look for all windows, with letters, pictures and pointers of their own; the ribbon, the menus, the building tools, the main menu and the sign. The zoning toolbar holds four choices, and a key goes round them. Windows open where they were left, and the orders and details of a vehicle under its window. The windows for buying and replacing vehicles have three views, a search and a filter, and the lists of vehicles can be searched and made narrow. The menu of the gear is in groups and stays open while one ticks. The picker takes the very thing that is clicked, and the space bar pauses a game that is played alone. The first picture comes at once, and a train on a bar shows how far a start, a new world, a saved game or a search is. Undo says what it takes back and what that costs. |
-| **Trains** | Four buildings for train depots go on every kind of track, beside it, at its end or in its middle, and the depot of the original game is one of them, on the ground that is there. Below ground trains turn round at the end of a line. A train gives back all of the track that it has booked, also behind a tunnel, and turns off to the next depot ahead of it. A tunnel is converted to another kind of track as a whole, and a platform with wires over one half only serves electric trains too. |
+| **Trains** | A train whose line has been cut no longer blocks the others for good: it drives on to the next free place, also through tunnels, and turns round where it cannot go on. Four buildings for train depots go on every kind of track, beside it, at its end or in its middle, and the depot of the original game is one of them, on the ground that is there. Below ground trains turn round at the end of a line. A train gives back all of the track that it has booked, also behind a tunnel, and turns off to the next depot ahead of it. A tunnel is converted to another kind of track as a whole, and a platform with wires over one half only serves electric trains too. |
 | **Vehicles** | A depot in the orders no longer makes them stand still or wander: train depots back to back are one hall for the orders too, and a new depot or stop is joined to its road or track as soon as nothing stands in the way. One whose graphics set has no picture for its load looks as with the most similar load, and not like a vehicle of the original game. A road vehicle that is renewed with a load on board has its weight at once. |
 | **Tunnels** | A road that is dragged up to a tunnel is joined to it, and a mouth can be built again. A copied area holds its tunnels, for roads and for railways, and one drag of the bulldozer takes a whole tunnel away. An electric train that sets out below the ground keeps its power at the mouth. |
+| **Below the ground** | Track and roads of another kind join those that are there, by the same rule as above. A station of a chosen size goes down with one click. A copy that is pasted there leaves the land above alone, and the game names what cannot be there. A long lorry or bus that turns round there stays in one piece, and the game goes on. |
 | **Copy and paste** | The game tries the whole paste before the click: what does not fit is red, and the price is the one that is paid. A bridge with a road and a tram track keeps both. |
 | **Map** | The names of the towns show all five opinions of the town again, also on light glass; signs that are set to invisible are all invisible; the stops of a vehicle are marked with light glass and joined by arcs, and the cities outside the map have names like the towns. Stations on the motorways of a road set have no stray pictures on them. Two railway bridges of the CZTR set have all their pictures and no longer hide the trains, and the suspension bridges have both their sides on roads and tramways. Stations near an industry have proper names. |
 | **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
@@ -94,7 +95,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 964 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 1,013 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 

@@ -36,7 +36,7 @@ Used on Debian 13 with four cores and 16 GB of memory. The scripts install what 
 ```bash
 bash /opt/px/setup/build-windows.sh            # the same source for Windows, with MinGW
 python3 /opt/px/package/in/fetch.py            # 2.2 GB: the files that the installer will fetch, compared with the list
-python3 /opt/px/package/in/make.py 6 /opt/px/package/in
+python3 /opt/px/package/in/make.py 6.1 /opt/px/package/in
 ```
 
 `make.py` lays the finished installation out by itself in `/opt/px/package/reference`, writes the list of all files with their SHA-256, and packs the zip. The installer has to come to the same files on its own way. That is what its tests compare:
