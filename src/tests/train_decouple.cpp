@@ -10392,3 +10392,224 @@ TEST_CASE_METHOD(PassageFixture, "Booked track without a train - not touched wit
 		CHECK(Booked(OUT + 1, END) == 25);
 	}
 }
+
+/** A train that has an order to a station and no way to it. Right before the passage stands a signal, and some way behind it another one. */
+class LostTrainFixture : public PassageFixture {
+protected:
+	static constexpr uint SIGNAL = IN - 1, NEXT_SIGNAL = 30;
+	/* Mouths and track below the ground know their kind of track by its label. */
+	AutoRestoreBackup<RailTypeLabel> rail_label{const_cast<RailTypeInfo *>(GetRailTypeInfo(RAILTYPE_RAIL))->label, RAILTYPE_LABEL_RAIL};
+	AutoRestoreBackup<BuriedTrackMap> rails{_buried_tracks, BuriedTrackMap{}};
+	Station *goal;
+
+	LostTrainFixture()
+	{
+		FreeTrainTrackReservation(slow);
+		UnreserveRailTrack(slow->tile, TRACK_X);
+		const uint32_t label = FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_RAIL)->label);
+		for (uint x : {IN, OUT}) {
+			const TileIndex tile = TileXY(x, ROW);
+			_unfinished_portals.at(tile) = label;
+			SetTileType(tile, TileType::Object);
+			SetTileOwner(tile, _current_company);
+		}
+		for (uint x = IN + 1; x < OUT; ++x) _buried_tracks[{0, TileXY(x, ROW)}] = {TileXY(x, ROW), 0, label, TRACK_BIT_X, _current_company.base()};
+		for (uint x : {SIGNAL, NEXT_SIGNAL}) {
+			const TileIndex tile = TileXY(x, ROW);
+			SB(_m[tile].m5, 6, 2, to_underlying(RailTileType::Signals));
+			SetPresentSignals(tile, SignalAlongTrackdir(TRACKDIR_X_SW));
+			SetSignalType(tile, TRACK_X, SignalType::PathOneWay);
+			SetSignalStateByTrackdir(tile, TRACKDIR_X_SW, SignalState::Red);
+		}
+		goal = Station::Create(TileXY(50, 50));
+		goal->owner = _current_company;
+		goal->facilities = {StationFacility::Train};
+		slow->current_order.MakeGoToStation(goal->index);
+		slow->dest_tile = goal->xy;
+
+		this->Place(slow, SIGNAL - 1, ROW);
+		REQUIRE(TryReserveRailTrack(slow->tile, TRACK_X));
+	}
+
+	/** The station of the order lies on the line behind the passage. */
+	void MakeGoalReachable()
+	{
+		const TileIndex tile = TileXY(NEXT_SIGNAL - 2, ROW);
+		goal->xy = tile;
+		goal->train_station = TileArea(tile, 1, 1);
+		goal->rect.BeforeAddTile(tile, StationRect::ADD_FORCE);
+		MakeRailStation(tile, _current_company, goal->index, Axis::X, 0, RAILTYPE_RAIL);
+		slow->dest_tile = tile;
+	}
+
+	static SignalState State() { return GetSignalStateByTrackdir(TileXY(SIGNAL, ROW), TRACKDIR_X_SW); }
+};
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - the signal before a passage is red again when nothing behind it could be booked")
+{
+	/* Another train has the passage. Whether the station can be reached makes no difference. */
+	const bool reachable = GENERATE(true, false);
+	CAPTURE(reachable);
+	if (reachable) this->MakeGoalReachable();
+	REQUIRE(_underground_reservations.Restore(fast->index, Passage(), 0));
+
+	GameRandomSeedChecker random;
+	CHECK_FALSE(TryPathReserve(slow, true));
+	CHECK(slow->flags.Test(VehicleRailFlag::Stuck));
+	CHECK(State() == SignalState::Red);
+	CHECK(Booked(SIGNAL, END) == 0);
+	CHECK_FALSE(_underground_reservations.Claims().contains(slow->index));
+
+	/* As soon as the other one is gone, it gets its way. */
+	REQUIRE(_underground_reservations.ReleaseThrough(fast->index, OUT - IN + 1));
+	CHECK(TryPathReserve(slow, true));
+	CHECK(State() == SignalState::Green);
+	CHECK(Booked(SIGNAL, SIGNAL) == 1);
+	CHECK(_underground_reservations.Claims().contains(slow->index));
+	CHECK(random.Check());
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - it goes on through a passage to the next free place, as through a tunnel")
+{
+	/* Somebody else has a piece of the line behind the passage. */
+	const bool taken = GENERATE(false, true);
+	CAPTURE(taken);
+	if (taken) REQUIRE(TryReserveRailTrack(TileXY(20, ROW), TRACK_X));
+
+	CHECK(TryPathReserve(slow, true) != taken);
+	CHECK(slow->flags.Test(VehicleRailFlag::Stuck) == taken);
+	CHECK(State() == (taken ? SignalState::Red : SignalState::Green));
+	CHECK(Booked(SIGNAL, IN - 1) == (taken ? 0 : 1));
+	CHECK(Booked(OUT + 1, END) == (taken ? 1 : NEXT_SIGNAL - OUT - 1));
+	const auto &claims = _underground_reservations.Claims();
+	REQUIRE(claims.contains(slow->index) != taken);
+	if (!taken) CHECK(claims.at(slow->index).HasJoinedExit(TileXY(OUT, ROW)));
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - below the ground it drives up to a signal that faces it, never to the back of one")
+{
+	const bool facing = GENERATE(true, false);
+	CAPTURE(facing);
+	BuriedTrack &rail = _buried_tracks.at({0, TileXY(IN + 3, ROW)});
+	rail.signals = facing ? TRACKDIR_BIT_X_SW : TRACKDIR_BIT_X_NE;
+	rail.one_way = TRACK_BIT_X;
+	goal->buried_level = 0;
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->GoBelow(slow, IN + 1);
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 1), 0));
+
+	CHECK(ReplanBuriedSuffix(slow, true) == facing);
+	CHECK(_underground_reservations.Claims().at(slow->index).route.size() == (facing ? 3 : 2));
+	CHECK(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - from below the ground it comes out where a free place lies behind the mouth, and waits as long as there is none")
+{
+	/* A signal can stand right behind the mouth, or some way off. The mouth itself is no place to wait. */
+	const bool signal_at_mouth = GENERATE(true, false);
+	/* Somebody else has a piece of the line behind the passage. */
+	const bool taken = GENERATE(false, true);
+	CAPTURE(signal_at_mouth, taken);
+	const TileIndex behind = TileXY(OUT + 1, ROW);
+	if (signal_at_mouth) {
+		SB(_m[behind].m5, 6, 2, to_underlying(RailTileType::Signals));
+		SetPresentSignals(behind, SignalAlongTrackdir(TRACKDIR_X_SW));
+		SetSignalType(behind, TRACK_X, SignalType::PathOneWay);
+		SetSignalStateByTrackdir(behind, TRACKDIR_X_SW, SignalState::Red);
+	}
+	if (taken) REQUIRE(TryReserveRailTrack(TileXY(20, ROW), TRACK_X));
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->GoBelow(slow, IN + 1);
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 1), 0));
+
+	CHECK(ReplanBuriedSuffix(slow, true) != taken);
+	const auto &route = _underground_reservations.Claims().at(slow->index).route;
+	CHECK(route.size() == (taken ? 2 : OUT - IN + 1));
+	CHECK(IsBuriedPortalExit(route.back()) != taken);
+	CHECK(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
+	CHECK(Booked(OUT + 1, END) == (taken ? 1 : 0));
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - before a passage is no place to wait, also not where trains only come out of it")
+{
+	enum class Below : uint8_t { Nothing, BothWays, OnlyOut };
+	const Below below = GENERATE(Below::Nothing, Below::BothWays, Below::OnlyOut);
+	CAPTURE(to_underlying(below));
+	if (below == Below::Nothing) _buried_tracks.clear();
+	if (below == Below::OnlyOut) {
+		BuriedTrack &rail = _buried_tracks.at({0, TileXY(IN + 3, ROW)});
+		rail.signals = TRACKDIR_BIT_X_SW;
+		rail.one_way = TRACK_BIT_X;
+	}
+	CHECK(IsSafeWaitingPosition(slow, TileXY(OUT + 1, ROW), TRACKDIR_X_NE, true) == (below == Below::Nothing));
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - where trains only come out of a passage it turns round, elsewhere it waits for its way")
+{
+	AutoRestoreBackup<uint8_t> backoff{_settings_game.pf.path_backoff_interval, 20};
+	AutoRestoreBackup<uint8_t> pbs_wait{_settings_game.pf.wait_for_pbs_path, 30};
+	const bool only_out = GENERATE(true, false);
+	CAPTURE(only_out);
+	if (only_out) {
+		BuriedTrack &rail = _buried_tracks.at({0, TileXY(IN + 3, ROW)});
+		rail.signals = TRACKDIR_BIT_X_SW;
+		rail.one_way = TRACK_BIT_X;
+	}
+	goal->buried_level = 0;
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->Place(slow, OUT + 1, ROW);
+	slow->x_pos = TileX(slow->tile) * TILE_SIZE; // One more step, and it would be in the mouth.
+	slow->direction = Direction::NE;
+	REQUIRE(TryReserveRailTrack(slow->tile, TRACK_X));
+	Order to_goal, elsewhere;
+	to_goal.MakeGoToStation(goal->index);
+	elsewhere.MakeGoToWaypoint(goal->index);
+	slow->orders = OrderList::Create(std::vector<Order>{to_goal, elsewhere}, slow);
+	slow->primary_order = slow->orders->index;
+	slow->cur_real_order_index = slow->cur_implicit_order_index = 0;
+	auto order_cleanup = scope_guard([&] { DeleteVehicleOrders(slow); });
+	slow->gcache.cached_power = 1000;
+	slow->gcache.cached_weight = 100;
+	slow->vehstatus.Reset(VehState::Stopped);
+	BindTrainPrimary(slow, slow);
+
+	REQUIRE(slow->GetMovingDirection() == Direction::NE);
+	for (int i = 0; i < 100 && slow->GetMovingDirection() == Direction::NE; ++i) {
+		++slow->tick_counter;
+		REQUIRE(slow->Tick());
+	}
+	CHECK((slow->GetMovingDirection() == Direction::SW) == only_out);
+	CHECK(slow->tile == TileXY(OUT + 1, ROW));
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - at a dead end below the ground it turns round if it comes to some free place then")
+{
+	/* The signal before the passage lets no train pass from behind, or it does. */
+	const bool way_back = GENERATE(true, false);
+	CAPTURE(way_back);
+	if (way_back) SetSignalType(TileXY(SIGNAL, ROW), TRACK_X, SignalType::Path);
+	_buried_tracks.erase({0, TileXY(IN + 4, ROW)});
+	goal->buried_level = 0;
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->GoBelow(slow, IN + 3);
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 3), 0));
+
+	CHECK_FALSE(ReplanBuriedSuffix(slow, true));
+	CHECK(ShouldReverseForBuriedStation(slow) == way_back);
+}
+
+TEST_CASE_METHOD(LostTrainFixture, "Lost train - with its head in the mouth it waits for the track before it, also if it could get away the other way round")
+{
+	const bool in_mouth = GENERATE(true, false);
+	CAPTURE(in_mouth);
+	SetSignalType(TileXY(SIGNAL, ROW), TRACK_X, SignalType::Path);
+	if (!in_mouth) _buried_tracks.erase({0, TileXY(IN + 4, ROW)});
+	goal->buried_level = 0;
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	slow->SetNext(medium);
+	medium->ClearFrontEngine();
+	this->GoBelow(slow, in_mouth ? OUT : IN + 3);
+	this->GoBelow(medium, IN + 2);
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(in_mouth ? OUT : IN + 3), 2));
+	CHECK(ShouldReverseForBuriedStation(slow) != in_mouth);
+}

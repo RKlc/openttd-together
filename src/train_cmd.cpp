@@ -1595,9 +1595,7 @@ static bool IsStuckAtUnreachableBuriedEntrance(const Train *train)
 	const Order &order = train->current_order;
 	if (!order.IsBaseStationOrder()) return false;
 	const auto *station = BaseStation::GetIfValid(order.GetDestination().ToStationID());
-	/* Underground destinations and unsupported order shapes are left to the
-	 * regular planner: a signal program may be holding their route. */
-	if (station == nullptr || station->buried_level != INT16_MIN) return false;
+	if (station == nullptr) return false;
 	const Train *front = train->GetMovingFront();
 	if (front->track == TRACK_BIT_DEPOT || IsTrainOnBuriedRail(front)) return false;
 	const Trackdir td = front->GetVehicleTrackdir();
@@ -1605,7 +1603,23 @@ static bool IsStuckAtUnreachableBuriedEntrance(const Train *train)
 	const TileIndex mouth = AddTileIndexDiffCWrap(front->tile, TileIndexDiffCByDiagDir(TrackdirToExitdir(td)));
 	if (!IsValidTile(mouth) || !_unfinished_portals.contains(mouth) ||
 			GetUndergroundApproach(front->tile, td) != mouth || !CanUseUndergroundEntrance(train, mouth)) return false;
+	/* Underground destinations are left to the regular planner: a signal
+	 * program may be holding their route. But nothing ever leads into a
+	 * mouth that trains only come out of. */
+	if (station->buried_level != INT16_MIN) {
+		return FindUndergroundConnections(mouth).exits.empty() && GetBuriedRouteFromBoundary(train, front->tile, td, mouth).empty();
+	}
 	return !BuriedEntranceHasSurfaceExitRoute(train, mouth);
+}
+
+/** Whether no way leads through the mouth behind this tile to the station below the ground that a train has to go to. */
+static bool IsLostAtBuriedEntrance(const Train *train, TileIndex tile, Trackdir td)
+{
+	if (!train->current_order.IsBaseStationOrder()) return false;
+	const auto *station = BaseStation::GetIfValid(train->current_order.GetDestination().ToStationID());
+	const TileIndex mouth = GetUndergroundApproach(tile, td);
+	return station != nullptr && station->buried_level != INT16_MIN && mouth != INVALID_TILE && CanUseUndergroundEntrance(train, mouth) &&
+			GetBuriedRouteFromBoundary(train, tile, td, mouth).empty();
 }
 
 /** A stored train does not occupy the surface depot door. Keep blocking
@@ -8844,10 +8858,18 @@ static ChooseTrainTrackResult ChooseTrainTrackImpl(Train *consist, const TileInd
 	/* No track reservation requested -> finished. */
 	if (!do_track_reservation) return { best_track, result_flags };
 
+	/* The search begins on the tile of the signal, if a mouth lies right behind it. That tile is not booked then, so giving back
+	 * what is booked does not reach the signal. Left green, it would let the train pass without a way. */
+	auto free_reservation = [&]() {
+		const bool signal_booked = changed_signal == INVALID_TRACKDIR || HasReservedTracks(tile, TrackToTrackBits(TrackdirToTrack(changed_signal)));
+		FreeTrainTrackReservation(consist, origin.tile, origin.trackdir);
+		if (!signal_booked) SetSignalStateByTrackdir(tile, changed_signal, SignalState::Red);
+	};
+
 	/* A path was found, but could not be reserved. */
 	if (res_dest.tile != INVALID_TILE && !res_dest.okay) {
 		if (mark_stuck) MarkTrainAsStuck(consist);
-		FreeTrainTrackReservation(consist, origin.tile, origin.trackdir);
+		free_reservation();
 		return { best_track, result_flags };
 	}
 
@@ -8867,7 +8889,7 @@ static ChooseTrainTrackResult ChooseTrainTrackImpl(Train *consist, const TileInd
 			if (changed_signal != INVALID_TRACKDIR) MarkSingleSignalDirty(tile, changed_signal);
 			if (_settings_game.vehicle.train_braking_model == TBM_REALISTIC) FillTrainReservationLookAhead(consist);
 		} else {
-			FreeTrainTrackReservation(consist, origin.tile, origin.trackdir);
+			free_reservation();
 			if (mark_stuck) MarkTrainAsStuck(consist);
 		}
 		return { best_track, result_flags };;
@@ -9427,8 +9449,10 @@ TryPathReserveResultFlags TryPathReserveWithResultFlags(Train *consist, bool mar
 	if (Rail90DegTurnDisallowedTilesFromDiagDir(origin.tile, new_tile, exitdir, _settings_game.pf.forbid_90_deg)) reachable &= ~TrackCrossesTracks(TrackdirToTrack(origin.trackdir));
 
 	TryPathReserveResultFlags result_flags = TPRRF_NONE;
-	if (origin.tile == moving_front->tile && origin.trackdir == moving_front->GetVehicleTrackdir() &&
-			_unfinished_portals.contains(new_tile) && TryReserveBuriedEntry(consist, origin.tile, origin.trackdir, false)) {
+	if (origin.tile == moving_front->tile && origin.trackdir == moving_front->GetVehicleTrackdir() && _unfinished_portals.contains(new_tile) &&
+			(TryReserveBuriedEntry(consist, origin.tile, origin.trackdir, false) ||
+			/* A train without a way does not hold the mouth for good. It goes on to the next free place, as it would from a signal. */
+			(IsLostAtBuriedEntrance(consist, origin.tile, origin.trackdir) && TryReserveSafeTrack(consist, origin.tile, origin.trackdir, false)))) {
 		result_flags |= TPRRF_RESERVATION_OK;
 	}
 	if (reachable != TRACK_BIT_NONE) {

@@ -18,6 +18,7 @@
 #include "../../tracerestrict.h"
 #include "../../vehicle_func.h"
 #include "../../infrastructure_func.h"
+#include "../../underground_rail.h"
 #include "../pathfinder_func.h"
 #include "../pathfinder_type.h"
 
@@ -112,6 +113,9 @@ public:
 					return false;
 				}
 			}
+			/* The search for a train that comes out from below the ground begins in the mouth. With a signal right behind it
+			 * the mouth itself would be the place, nothing would be booked, and the train would stand in it for good. */
+			if (_unfinished_portals.contains(tile)) return false;
 			return IsSafeWaitingPosition(Yapf().GetVehicle(), tile, td, true, !TrackFollower::Allow90degTurns()) &&
 					IsWaitingPositionFree(Yapf().GetVehicle(), tile, td, !TrackFollower::Allow90degTurns());
 		}

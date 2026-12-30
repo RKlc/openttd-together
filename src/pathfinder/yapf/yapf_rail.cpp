@@ -368,6 +368,25 @@ public:
 		return true;
 	}
 
+	/** Whether nobody else has booked a piece of the way to the reservation target. Nothing is booked. */
+	bool IsWayFree()
+	{
+		bool free = true;
+		for (Node *node = this->res_dest_node; free && node->parent != nullptr; node = node->parent) {
+			node->template IterateTiles<CYapfReserveTrack>(Yapf().GetVehicle(), Yapf(), [&](TileIndex tile, Trackdir td) -> bool {
+				const TrackBits track = TrackToTrackBits(TrackdirToTrack(td));
+				if (IsRailStationTile(tile) && RailPlatformPosition{tile, td}.IsPlatform()) {
+					const RailPlatformPosition start{tile, ReverseTrackdir(td)};
+					for (auto p = start; free && p.IsContinuationOf(start); p = p.Next()) free = !HasReservedTracks(p.tile, track);
+				} else {
+					free = !HasReservedTracks(tile, track);
+				}
+				return free && (tile != this->res_dest_tile || td != this->res_dest_td);
+			});
+		}
+		return free;
+	}
+
 	/**
 	 * Try to reserve the path till the reservation target.
 	 * @param target End location of the reservation.
@@ -843,7 +862,7 @@ static void ExpandUndergroundRailEdges(Tpf &pf, typename Tpf::Node &old_node, bo
 		if (!preferred.empty() && std::ranges::find(preferred, exit) == preferred.end()) continue;
 		const auto outward = ReverseDiagDir(GetInclinedSlopeDirection(GetTileSlope(exit)));
 		typename Tpf::TrackFollower onward(v, pf.GetCompatibleRailTypes());
-		if (!pf.AllowsRailRouteStep(exit, DiagDirToDiagTrackdir(outward)) || !onward.FollowFromUndergroundExit(exit, outward)) continue;
+		if (!pf.AllowsRailRouteStep(exit, DiagDirToDiagTrackdir(outward)) || !onward.FollowFromUndergroundExit(exit, outward) || !onward.MaskReservedTracks()) continue;
 		pf.AddMultipleNodes(&old_node, onward, [&](auto &n) {
 			n.underground_entrance = entrance;
 			n.underground_exit = exit;
@@ -1024,12 +1043,17 @@ protected:
 	}
 
 public:
+	/** The nearest free place can lie behind a passage below the ground, as it can behind a tunnel. */
+	bool CanExpandUnderground() const { return !_unfinished_portals.empty(); }
+
 	/** @copydoc CYapfBaseT::PfFollowNodeFunc */
 	inline void PfFollowNode(Node &old_node)
 	{
 		TrackFollower follower{Yapf().GetVehicle(), Yapf().GetCompatibleRailTypes()};
-		if (follower.Follow(old_node.GetLastTile(), old_node.GetLastTrackdir()) && follower.MaskReservedTracks()) {
-			Yapf().AddMultipleNodes(&old_node, follower);
+		if (follower.Follow(old_node.GetLastTile(), old_node.GetLastTrackdir())) {
+			if (follower.MaskReservedTracks()) Yapf().AddMultipleNodes(&old_node, follower);
+		} else if (this->CanExpandUnderground()) {
+			ExpandUndergroundRailEdges(Yapf(), old_node, false);
 		}
 	}
 
@@ -1872,6 +1896,18 @@ bool YapfTrainFindNearestSafeTile(const Train *v, TileIndex tile, Trackdir td, b
 	return _settings_game.pf.forbid_90_deg
 		? CYapfAnySafeTileRailNo90::stFindNearestSafeTile(v, tile, td, override_railtype)
 		: CYapfAnySafeTileRail::stFindNearestSafeTile(v, tile, td, override_railtype);
+}
+
+template <class Tpf>
+static bool HasFreeSafeTile(const Train *v, TileIndex tile, Trackdir td)
+{
+	Tpf pf;
+	return pf.FindNearestSafeTile(v, tile, td, false, true) && pf.IsWayFree();
+}
+
+bool YapfTrainHasFreeSafeTile(const Train *v, TileIndex tile, Trackdir td)
+{
+	return _settings_game.pf.forbid_90_deg ? HasFreeSafeTile<CYapfAnySafeTileRailNo90>(v, tile, td) : HasFreeSafeTile<CYapfAnySafeTileRail>(v, tile, td);
 }
 
 /** if any track changes, this counter is incremented - that will invalidate segment cost cache */

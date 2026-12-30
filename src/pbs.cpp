@@ -2912,8 +2912,9 @@ bool IsSafeWaitingPosition(const Train *v, TileIndex tile, Trackdir trackdir, bo
 				if (claim == _underground_reservations.Claims().end() &&
 						v->GetMovingFront()->track == TRACK_BIT_DEPOT) return include_line_end;
 				/* A through mouth is not a dead end. A train waiting with its
-				 * nose here would block another train's exit from the tunnel. */
-				if (!FindUndergroundConnections(mouth).exits.empty()) return false;
+				 * nose here would block another train's exit from the tunnel.
+				 * So it would at a mouth that trains only come out of. */
+				if (!FindUndergroundConnections(mouth).exits.empty() || HasIncomingUndergroundConnection(mouth)) return false;
 			}
 		}
 		/* Last tile of a terminus station is a safe position. */

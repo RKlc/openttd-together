@@ -2725,6 +2725,16 @@ static UndergroundConnections SearchUnderground(TileIndex entrance, TileIndex de
 					}
 					frontier.push({link_cost, sequence++, successor, depth + 2, node.clearance_distance + 2 * TILE_SIZE});
 				}
+			} else if (stop_before_signal && YapfTrainHasFreeSafeTile(train, tile, DiagDirToDiagTrackdir(travel))) {
+				/* The way out to the surface is as good as a signal, if there is a free place behind it. */
+				for (Position pos = node.position; pos != first;) {
+					const auto &previous = predecessors.at(pos);
+					route->push_back(previous.second);
+					pos = previous.first;
+				}
+				std::reverse(route->begin(), route->end());
+				route->push_back({tile, DiagDirToDiagTrackdir(travel), portal_level, portal_level});
+				return result;
 			}
 			continue;
 			}
@@ -2749,10 +2759,11 @@ static UndergroundConnections SearchUnderground(TileIndex entrance, TileIndex de
 			if (!physical) continue;
 			if (depth >= _settings_game.construction.max_tunnel_length || rail.signals != 0 || rail.HasFacility()) result.has_junction = true; // Signalled routes require per-piece reservations.
 			const Trackdir signal_direction = follow_incoming ? ReverseTrackdir(directed) : directed;
-			const bool prohibited = HasBit(rail.one_way, piece) && !HasBit(rail.signals, signal_direction);
-			if (stop_before_signal && depth > 0 && (HasBit(rail.signals, directed) || prohibited)) {
+			if (stop_before_signal && depth > 0 && HasBit(rail.signals, directed)) {
 				/* End on the approach side. Crossing the signal will still
-				 * require a new non-conflicting reservation. */
+				 * require a new non-conflicting reservation. The back of a
+				 * one-way signal is no such place: nothing ever leads past it,
+				 * and the trains that come from there could not get out. */
 				for (Position pos = node.position; pos != first;) {
 					const auto &previous = predecessors.at(pos);
 					route->push_back(previous.second);
@@ -3129,6 +3140,20 @@ static TileIndex PlanUndergroundExitFrom(const Train *train, TileIndex entrance,
 		const UndergroundRouteStep *from, int64_t *total_cost = nullptr, const std::function<bool(const UndergroundRouteStep &)> *allow_step = nullptr,
 		bool force_route = false, bool surface_orders = false, StationID station_override = StationID::Invalid());
 
+/**
+ * Where a train below the ground goes that has no way to its goal. It must not hold the line for good, so it goes on as it would on the surface:
+ * up to the next signal that faces it, or out of the ground.
+ * @param train The train.
+ * @param from The last piece of its way until now.
+ * @return The way there, or nothing at a dead end.
+ */
+static std::vector<UndergroundRouteStep> FindNextBuriedStop(const Train *train, const UndergroundRouteStep &from)
+{
+	std::vector<UndergroundRouteStep> route;
+	SearchUnderground(train->GetMovingFront()->tile, INVALID_TILE, &route, train, StationID::Invalid(), &from, true);
+	return route;
+}
+
 /** Compare paths from the two physical ends of a stopped consist. The portal
  * stored in Vehicle::tile is not the location of either driving cab. */
 bool ShouldReverseForBuriedStation(const Train *train)
@@ -3158,7 +3183,9 @@ bool ShouldReverseForBuriedStation(const Train *train)
 	int64_t forward_cost = INT64_MAX, reverse_cost = INT64_MAX;
 	PlanUndergroundExitFrom(train, front->tile, forward, &*head, &forward_cost);
 	PlanUndergroundExitFrom(train, front->tile, reverse, &reversed, &reverse_cost);
-	return reverse_cost < forward_cost;
+	if (reverse_cost != forward_cost) return reverse_cost < forward_cost;
+	/* No way in either direction. At a dead end it turns round nevertheless, as on the surface. In a mouth it waits for the track before it. */
+	return reverse_cost == INT64_MAX && !IsBuriedPortal(*head) && FindNextBuriedStop(train, *head).empty() && !FindNextBuriedStop(train, reversed).empty();
 }
 
 static bool SameBuriedRouteStep(const UndergroundRouteStep &a, const UndergroundRouteStep &b)
@@ -3378,6 +3405,15 @@ static std::vector<UndergroundRouteStep> FindBuriedContinuation(const Train *tra
 	return route;
 }
 
+/** Whether the way of a train ends in the station or the depot that it is to go to. */
+static bool IsAtBuriedTarget(const UndergroundRouteStep &step, const BuriedRouteTarget &target)
+{
+	const auto rail = FindBuriedTile(step.exit_level, step.tile);
+	if (rail == _buried_tracks.end()) return false;
+	return target.depot != DepotID::Invalid() ? rail->second.depot == target.depot.base() :
+			target.station != StationID::Invalid() && rail->second.facility == target.station.base();
+}
+
 static bool HasOpposingBuriedReservation(const Train *train, std::span<const UndergroundRouteStep> route)
 {
 	return std::ranges::any_of(route, [train](const auto &step) {
@@ -3425,9 +3461,14 @@ bool ExtendUndergroundStationJourney(Train *train)
 	if (!depot && target.station != StationID::Invalid() && st == nullptr) return false;
 
 	const auto from = _underground_reservations.Claims().at(train->index).route.back();
-	const auto entrance = train->GetMovingFront()->tile;
 	auto next = FindBuriedContinuation(train, from);
-	if (next.empty()) SearchUnderground(entrance, INVALID_TILE, &next, train, StationID::Invalid(), &from, true);
+	if (!next.empty()) {
+		train->HandlePathfindingResult(true);
+	} else {
+		/* It is lost if its goal lies neither before it nor behind it. */
+		if (train->cur_speed == 0 && !IsAtBuriedTarget(from, target) && !ShouldReverseForBuriedStation(train)) train->HandlePathfindingResult(false);
+		next = FindNextBuriedStop(train, from);
+	}
 	if (HasOpposingBuriedReservation(train, next)) {
 		auto detour = FindBuriedDetour(train, from);
 		if (!detour.empty() && _underground_reservations.Append(train->index, detour)) {
