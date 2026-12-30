@@ -879,8 +879,10 @@ std::optional<CommandCost> ConvertUndergroundRoadType(DoCommandFlags flags, Tile
 	auto road = surface ? _buried_roads.find({floor, tile}) : FindBuriedRoadTile(floor, tile);
 	BuriedRoad *piece = road == _buried_roads.end() ? nullptr : &road->second;
 	if (!surface && (piece == nullptr || piece->bits == 0)) return std::nullopt;
-	if (piece != nullptr && piece->IsDepot()) return CMD_ERROR;
-	if (surface && piece != nullptr && piece->IsDepot()) return CMD_ERROR;
+	if (piece != nullptr && piece->IsDepot()) {
+		if (piece->roadtype == to_type) return std::nullopt;
+		return CommandCost(STR_ERROR_BUILDING_MUST_BE_DEMOLISHED);
+	}
 	const auto from_type = static_cast<RoadType>(surface ? mouth->second : piece->roadtype);
 	if (from_type >= ROADTYPE_END || GetRoadTypeInfo(from_type)->label.Empty()) return CMD_ERROR;
 	if (GetRoadTramType(from_type) != GetRoadTramType(to_type) || from_type == to_type) return std::nullopt;

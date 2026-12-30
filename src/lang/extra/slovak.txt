@@ -1513,6 +1513,7 @@ STR_ERROR_UNDERGROUND_PORTALS                                   :Portál stavajt
 STR_ERROR_UNDERGROUND_COVER                                     :Tunel by prerazil povrch
 STR_ERROR_UNDERGROUND_NO_CROSSING                               :Železnica a cesta sa pod zemou nemôžu križovať
 STR_ERROR_UNDERGROUND_NO_CLEARANCE                              :Úroveň vyššie zasahuje sem, na trať tu nie je miesto
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Tento diel stanice nemá koľaj, preto nemôže byť pod zemou
 STR_ERROR_UNDERGROUND_NO_ROAD_STOP                              :Tu nie je podzemná zastávka
 STR_ERROR_UNDERGROUND_NO_ROAD_HERE                              :Najprv tu položte podzemnú cestu a potom zastávku
 STR_RAIL_SLICE_INPUT                                            :Výška…

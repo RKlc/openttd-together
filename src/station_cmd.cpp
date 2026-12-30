@@ -2035,16 +2035,16 @@ static CommandCost RemoveBuriedFacility(DoCommandFlags flags, BaseStation *st, i
 {
 	if (st == nullptr || !st->buried_levels.contains(level)) return CMD_ERROR;
 	if (auto ret = CheckOwnership(st->owner); ret.Failed()) return ret;
-	for (const auto &[id, claim] : _underground_reservations.Claims()) {
-		if (std::any_of(claim.route.begin() + claim.first, claim.route.end(), [&](const UndergroundRouteStep &step) {
-			const auto it = removed.find(step.tile);
-			if (it == removed.end()) return false;
-			for (Track track : SetTrackBitIterator(it->second)) {
-				if (step.ConflictsWith({step.tile, TrackToTrackdir(track), level, level})) return true;
-			}
-			return false;
-		})) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
-	}
+	const auto is_removed = [&removed, level](const UndergroundRouteStep &step) {
+		const auto it = removed.find(step.tile);
+		if (it == removed.end()) return false;
+		for (Track track : SetTrackBitIterator(it->second)) {
+			if (step.ConflictsWith({step.tile, TrackToTrackdir(track), level, level})) return true;
+		}
+		return false;
+	};
+	/* What a train has only planned, it plans anew. */
+	if (_underground_reservations.IsBooked(is_removed)) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
 
 	CommandCost cost(ExpensesType::Construction);
 	const bool execute = flags.Test(DoCommandFlag::Execute);
@@ -2084,6 +2084,7 @@ static CommandCost RemoveBuriedFacility(DoCommandFlags flags, BaseStation *st, i
 		if (rail.bits == 0) _buried_tracks.erase(it);
 	}
 	if (!execute) return cost;
+	_underground_reservations.DropPlansOver(is_removed);
 
 	const bool keep_road_level = station != nullptr && HasBuriedRoadStopOnLevel(station, level);
 	if (keep_road_level) st->buried_road_levels.insert(level);
@@ -2240,15 +2241,15 @@ static CommandCost RemoveBuriedRailDepotImpl(DoCommandFlags flags, TileIndex til
 		if (part->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) && part->z_pos == level * int(TILE_HEIGHT)) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
 	}
 	const TrackBits tracks = static_cast<TrackBits>(it->second.bits);
-	for (const auto &[claim_id, claim] : _underground_reservations.Claims()) {
-		if (std::any_of(claim.route.begin() + claim.first, claim.route.end(), [&](const UndergroundRouteStep &step) {
-			if (step.tile != tile) return false;
-			for (Track track : SetTrackBitIterator(tracks)) {
-				if (step.ConflictsWith({tile, TrackToTrackdir(track), level, level})) return true;
-			}
-			return false;
-		})) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
-	}
+	const auto is_removed = [tile, tracks, level](const UndergroundRouteStep &step) {
+		if (step.tile != tile) return false;
+		for (Track track : SetTrackBitIterator(tracks)) {
+			if (step.ConflictsWith({tile, TrackToTrackdir(track), level, level})) return true;
+		}
+		return false;
+	};
+	/* What a train has only planned, it plans anew. */
+	if (_underground_reservations.IsBooked(is_removed)) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
 	CommandCost cost(ExpensesType::Construction);
 	cost.AddCost(_price[Price::ClearDepotTrain]);
 	if (!keep_rail) {
@@ -2271,6 +2272,7 @@ static CommandCost RemoveBuriedRailDepotImpl(DoCommandFlags flags, TileIndex til
 		return cost;
 	}
 
+	_underground_reservations.DropPlansOver(is_removed);
 	auto &rail = it->second;
 	DestroyBuriedDepotIdentity(id);
 	rail.depot = UINT16_MAX;
@@ -2355,11 +2357,9 @@ CommandCost ClearBuriedPlaces(DoCommandFlags flags, const std::set<BuriedPlace> 
 			if (!whole || tracks == TRACK_BIT_NONE) continue;
 		}
 		/* Ordinary tracks and waypoints keep the tile-by-tile bulldozer behavior. */
-		for (const auto &[id, claim] : _underground_reservations.Claims()) {
-			if (std::any_of(claim.route.begin() + claim.first, claim.route.end(), [&, tile = t](const auto &step) {
-				return step.tile == tile && std::min(step.entry_level, step.exit_level) == piece.level;
-			})) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
-		}
+		if (_underground_reservations.IsBooked([&, tile = t](const auto &step) {
+			return step.tile == tile && std::min(step.entry_level, step.exit_level) == piece.level;
+		})) return CommandCost(STR_ERROR_TRAIN_IN_THE_WAY);
 		if (auto mouth = FindLaidTunnelAt(t, piece.level); mouth != INVALID_TILE) mouths.insert(mouth);
 		if (piece.depot != UINT16_MAX) {
 			const Depot *d = GetBuriedRailDepot(t, piece.level);
@@ -2428,6 +2428,7 @@ CommandCost ClearBuriedPlaces(DoCommandFlags flags, const std::set<BuriedPlace> 
 			MarkTileDirtyByTile(key.second);
 		}
 		for (const auto &[t, level] : roads) ClearBuriedRoadAt(flags, t, level);
+		_underground_reservations.DropPlansOverMissingRail();
 		NotifyBuriedTrackLayoutChange();
 		MarkAllViewportMapLandscapesDirty();
 	}
@@ -2632,12 +2633,13 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 		}
 		const auto &rail = it == _buried_tracks.end() ? new_track : it->second;
 		if (rail.IsDepot()) return CommandCost(STR_ERROR_MUST_REMOVE_RAILWAY_STATION_FIRST);
+		RailType kind = requested_type;
 		if (!waypoint && rail.label != label) {
-			const auto from = GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label));
-			if (from == INVALID_RAILTYPE) return CMD_ERROR;
-			cost.AddCost(RailConvertCost(from, requested_type));
+			auto ret = CombineBuriedRailType(DoCommandFlags{flags}.Reset(DoCommandFlag::Execute), part, level, rail, kind);
+			if (ret.Failed()) return ret;
+			cost.AddCost(ret.GetCost());
 		}
-		const auto rt = waypoint ? GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label)) : requested_type;
+		const auto rt = waypoint ? GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label)) : kind;
 		if (rt == INVALID_RAILTYPE) return CMD_ERROR;
 		if (spec != nullptr) {
 			if (spec->callback_mask.Test(StationCallbackMask::Avail)) {
@@ -2653,7 +2655,7 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 			resolver.station_scope.deck_layout = gfx;
 			const uint16_t result = resolver.ResolveCallback();
 			if (result <= UINT8_MAX) layout = result & ~1u;
-			if (GetStationTileFlags((layout & ~1u) + to_underlying(axis), spec).Test(StationSpec::TileFlag::Blocked)) return CMD_ERROR;
+			if (GetStationTileFlags((layout & ~1u) + to_underlying(axis), spec).Test(StationSpec::TileFlag::Blocked)) return CommandCost(STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK);
 		}
 		if (auto ret = CheckOwnership(static_cast<Owner>(rail.owner)); ret.Failed()) return ret;
 		if (rail.uphill != DiagDirection::Invalid) return CommandCost(STR_ERROR_FLAT_LAND_REQUIRED);
@@ -2752,17 +2754,21 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 		facility->rect.BeforeAddRect(area.tile, area.w, area.h, StationRect::ADD_FORCE);
 		for (TileIndex portal : portals) OpenLaidTunnelForSignals(flags, portal);
 		const int index = AllocateSpecToStation(spec, facility, true);
+		bool new_track = false;
 		for (TileIndex part : area) {
 			auto [it, inserted] = _buried_tracks.try_emplace({level, part}, BuriedTrack{part, level, label, static_cast<uint8_t>(TrackToTrackBits(piece)), _current_company.base(), DiagDirection::Invalid});
 			auto &rail = it->second;
+			new_track |= inserted;
+			RailType kind = requested_type;
+			if (!waypoint && rail.label != label) CombineBuriedRailType(flags, part, level, rail, kind);
 			const bool new_facility = rail.facility == UINT16_MAX;
 			const uint dx = TileX(part) - TileX(area.tile), dy = TileY(part) - TileY(area.tile);
 			const uint offset = axis == Axis::X ? dy * length + dx : dx * length + dy;
 			rail.style = (index << 8) | (layouts[offset] & ~1u);
 			rail.facility = facility->index.base();
-			if (!waypoint) rail.label = label;
+			if (!waypoint) rail.label = FlattenNewGRFLabel(GetRailTypeInfo(kind)->label);
 			if (new_facility) {
-				const RailType rt = waypoint ? GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label)) : requested_type;
+				const RailType rt = waypoint ? GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label)) : kind;
 				RecordBlueprintUndoBuriedRailStation(part, level, waypoint, axis, rt, facility->index, INVALID_TRACK, inserted);
 			}
 			MarkTileDirtyByTile(part);
@@ -2790,8 +2796,8 @@ static CommandCost BuildBuriedFacility(DoCommandFlags flags, TileIndex tile, Til
 				}
 				if (Train *train = Train::GetIfValid(owner); train != nullptr) ReplanBuriedSuffix(train, true);
 			}
-			NotifyBuriedTrackLayoutChange();
 		}
+		if (new_track || !affected_reservations.empty()) NotifyBuriedTrackLayoutChange();
 		MarkAllViewportMapLandscapesDirty();
 		if (_underground_rail_view) MarkWholeNonMapViewportsDirty();
 	}

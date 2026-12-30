@@ -6,10 +6,13 @@
 #include "../company_base.h"
 #include "../company_func.h"
 #include "../core/backup_type.hpp"
+#include "../depot_base.h"
 #include "../economy_func.h"
 #include "../infrastructure_func.h"
 #include "../map_func.h"
+#include "../network/network.h"
 #include "../newgrf_newsignals.h"
+#include "../newgrf_station.h"
 #include "../rail.h"
 #include "../rail_cmd.h"
 #include "../rail_map.h"
@@ -17,10 +20,14 @@
 #include "../settings_type.h"
 #include "../signal_func.h"
 #include "../sl/extended_ver_sl.h"
+#include "../station_base.h"
+#include "../station_cmd.h"
 #include "../table/strings.h"
+#include "../town.h"
 #include "../train.h"
 #include "../tunnelbridge_cmd.h"
 #include "../underground_reservation.h"
+#include "../whole_tunnel.h"
 
 #include "../safeguards.h"
 
@@ -479,6 +486,89 @@ TEST_CASE_METHOD(PortalSignalFixture, "Whoever has planned to go over track belo
 	}
 	_underground_reservations.ExtendAtSignal(train);
 	CHECK(claim.end == (gone == 0 ? 4 : 1));
+}
+
+TEST_CASE_METHOD(PortalSignalFixture, "A station or a depot below the ground can go while a train has only planned its way there", "[buried-signals]")
+{
+	AutoRestoreBackup<bool> headless{_network_dedicated, true};
+	const auto step = [](uint x) { return UndergroundRouteStep{TileXY(x, 10), TRACKDIR_X_SW, 0, 0}; };
+	/* The signal at 14 is the end of what is booked, or nothing is booked beyond the platform. */
+	const bool booked = GENERATE(false, true);
+	enum class How : uint8_t { Station, BulldozedStation, BulldozedTrack, Depot };
+	const How how = GENERATE(How::Station, How::BulldozedStation, How::BulldozedTrack, How::Depot);
+	const bool bulldozed = how == How::BulldozedStation || how == How::BulldozedTrack;
+	CAPTURE(booked, to_underlying(how));
+	const TileIndex tile = TileXY(15, 10);
+	BuriedTrack &rail = _buried_tracks.at({0, tile});
+	auto cleanup = scope_guard([] { _station_pool.CleanPool(); _depot_pool.CleanPool(); });
+	if (how == How::Depot) {
+		Depot *depot = Depot::Create(tile);
+		depot->buried_level = 0;
+		rail.depot = depot->index.base();
+		rail.depot_facing = DiagDirection::SW;
+	} else if (how != How::BulldozedTrack) {
+		Station *st = Station::Create(tile);
+		st->owner = _current_company;
+		st->facilities = {StationFacility::Train};
+		st->buried_level = 0;
+		st->buried_levels.insert(0);
+		st->train_station = TileArea(tile, 1, 1);
+		st->rect.BeforeAddTile(tile, StationRect::ADD_FORCE);
+		rail.facility = st->index.base();
+	}
+	const VehicleID train{42};
+	REQUIRE(_underground_reservations.Restore(train, {step(13), step(14), step(15), step(16)}, 0, booked ? 3 : 1));
+	const auto remove = [&](DoCommandFlags flags) {
+		if (how == How::Depot) return CmdRemoveBuriedRailDepot(flags, tile, 0, true);
+		if (bulldozed) return ClearBuriedPlaces(flags, {{tile, 0}}, false);
+		return CmdRemoveBuriedFacility(flags, tile, 0, false, tile, true, INVALID_TRACK);
+	};
+	const auto &claim = _underground_reservations.Claims().at(train);
+	if (booked) {
+		for (DoCommandFlags flags : {DoCommandFlags{}, DoCommandFlags{DoCommandFlag::Execute}}) CHECK(remove(flags).GetErrorMessage() == STR_ERROR_TRAIN_IN_THE_WAY);
+		CHECK(claim.route.size() == 4);
+		return;
+	}
+	REQUIRE(remove({}).Succeeded());
+	CHECK(claim.route.size() == 4);
+	REQUIRE(remove(DoCommandFlag::Execute).Succeeded());
+	CHECK(claim.route.size() == 1);
+	CHECK(claim.suffix_discarded);
+	CHECK(_buried_tracks.contains({0, tile}) == !bulldozed);
+}
+
+TEST_CASE_METHOD(PortalSignalFixture, "A station laid into a gap below the ground joins the signal blocks on both sides of it", "[buried-signals]")
+{
+	AutoRestoreBackup<bool> headless{_network_dedicated, true};
+	AutoRestoreBackup<uint8_t> spread{_settings_game.station.station_spread, 12};
+	Company::Get(_current_company)->avail_railtypes.Set(RAILTYPE_RAIL);
+	if (GetRailTypeInfo(RAILTYPE_RAIL)->label.Empty()) ResetRailTypes();
+	if (StationClass::GetClassCount() == 0) StationClass::Reset();
+	Town::Create(TileXY(40, 40));
+	RebuildTownKdtree();
+	RebuildStationKdtree();
+	auto cleanup = scope_guard([] { _station_pool.CleanPool(); _town_pool.CleanPool(); RebuildStationKdtree(); RebuildTownKdtree(); });
+	constexpr int16_t level = -3;
+	constexpr uint gap = 33;
+	const auto label = FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_RAIL)->label);
+	for (uint x : {30u, 31u, 32u, 34u, 35u, 36u}) {
+		const TileIndex tile = TileXY(x, 30);
+		_buried_tracks.emplace(std::pair{level, tile}, BuriedTrack{tile, level, label, TRACK_BIT_X, _current_company.base()});
+	}
+	/* A one-way signal, and a train in the block behind the gap. */
+	const TileIndex signal = TileXY(31, 30);
+	auto &rail = _buried_tracks.at({level, signal});
+	SetBit(rail.signals, TRACKDIR_X_SW);
+	SetBit(rail.one_way, TRACK_X);
+	REQUIRE(_underground_reservations.Restore(VehicleID{42}, {{TileXY(35, 30), TRACKDIR_X_SW, level, level}}, 0));
+	InvalidateBuriedSignalBlocks();
+	UpdateSignalsInBuffer();
+	CHECK(_underground_reservations.GetSignalAspect(signal, level, TRACKDIR_X_SW) == 1);
+
+	REQUIRE(CmdBuriedFacility(DoCommandFlag::Execute, TileXY(gap, 30), TileXY(gap, 30), level, Axis::X, STAT_CLASS_DFLT, 0, RAILTYPE_RAIL,
+			NEW_STATION, true, INVALID_TRACK).Succeeded());
+	UpdateSignalsInBuffer();
+	CHECK(_underground_reservations.GetSignalAspect(signal, level, TRACKDIR_X_SW) == 0);
 }
 
 TEST_CASE_METHOD(PortalSignalFixture, "A plan that was dropped stays dropped in a saved world", "[underground-reservations]")

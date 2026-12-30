@@ -1743,6 +1743,8 @@ CommandCost CombineBuriedRailType(DoCommandFlags flags, TileIndex tile, int16_t 
 		return CommandCost();
 	}
 	if (!HasPowerOnRail(present, rt)) return CommandCost(STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+	/* Where this plane has been dug below land that is no higher than itself, a conversion in it would take the track on the land. */
+	if (IsSurfaceTileVisibleAtLevel(tile, level) && !_unfinished_portals.contains(tile)) level = rail.level;
 	return ConvertRailArea(flags, tile, tile, rt, false, level);
 }
 

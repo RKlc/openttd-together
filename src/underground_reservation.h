@@ -749,12 +749,24 @@ public:
 		if (IsBuriedPortalExit(found->second.route.back())) this->ClearSuffixDiscarded(owner);
 	}
 
-	/** Track has gone: whoever has planned to go over it plans anew. */
-	void DropPlansOverMissingRail()
+	/** Whoever has planned to go over a certain piece, but not booked it yet, plans anew. */
+	void DropPlansOver(const std::function<bool(const UndergroundRouteStep &)> &is_piece)
 	{
 		for (const auto &[id, claim] : this->claims) {
-			if (std::any_of(claim.route.begin() + claim.end, claim.route.end(), IsBuriedRailMissing)) this->DropPlan(id);
+			if (std::any_of(claim.route.begin() + claim.end, claim.route.end(), is_piece)) this->DropPlan(id);
 		}
+	}
+
+	/** Track has gone: whoever has planned to go over it plans anew. */
+	void DropPlansOverMissingRail() { this->DropPlansOver(IsBuriedRailMissing); }
+
+	/** Whether any train has booked a certain piece. */
+	bool IsBooked(const std::function<bool(const UndergroundRouteStep &)> &is_piece) const
+	{
+		return std::ranges::any_of(this->claims, [&](const auto &item) {
+			const Claim &claim = item.second;
+			return std::any_of(claim.route.begin() + claim.first, claim.route.begin() + claim.end, is_piece);
+		});
 	}
 
 	/** Trim ahead of a stopped footprint without touching its held pieces. */

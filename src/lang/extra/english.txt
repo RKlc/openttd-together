@@ -3465,6 +3465,7 @@ STR_BLUEPRINT_ERROR_ROAD_TYPE :{WHITE}... this type of road is not available for
 STR_BLUEPRINT_ERROR_RAIL_TYPE :{WHITE}... this type of track is not available
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE :{WHITE}The track below the ground is of another type here
 STR_ERROR_UNDERGROUND_NO_ROAD_STOP :There is no underground road stop here
+STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK :This piece of a station has no track, so it cannot lie below the ground
 STR_ERROR_UNDERGROUND_NO_ROAD_HERE :Lay buried road here first, then place the stop
 STR_RAIL_SLICE_INPUT :Height…
 STR_RAIL_SLICE_PROMPT :Enter elevation in metres (50 m steps)

@@ -8509,13 +8509,12 @@ TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Buried station bulldozer - whole
 	_buried_tracks.at({level, remote}).owner = company->index.base();
 
 	const std::vector<UndergroundRouteStep> route{{approach, TRACKDIR_X_SW, level, level}, {remote, TRACKDIR_X_SW, level, level}};
-	for (size_t end : {1, 2}) {
-		/* The distant platform blocks clearing both when reserved and when only planned. */
-		REQUIRE(_underground_reservations.Restore(waiting->index, route, 0, end));
-		CHECK(clear(DoCommandFlag::Execute, first.tile).GetErrorMessage() == STR_ERROR_TRAIN_IN_THE_WAY);
-		check_unchanged();
-		REQUIRE(_underground_reservations.ReleaseThrough(waiting->index, route.size()));
-	}
+	/* The distant platform blocks clearing when it is reserved, but not when a train has only planned to go there. */
+	REQUIRE(_underground_reservations.Restore(waiting->index, route, 0, 2));
+	CHECK(clear(DoCommandFlag::Execute, first.tile).GetErrorMessage() == STR_ERROR_TRAIN_IN_THE_WAY);
+	check_unchanged();
+	REQUIRE(_underground_reservations.ReleaseThrough(waiting->index, route.size()));
+	REQUIRE(_underground_reservations.Restore(waiting->index, route, 0, 1));
 
 	const auto estimate = clear({}, next.tile); // Two touched tiles must not charge for the same floor twice.
 	REQUIRE(estimate.Succeeded());
@@ -8541,6 +8540,7 @@ TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Buried station bulldozer - whole
 	CHECK(remaining.bits == TrackToTrackBits(TrackdirToTrack(bypass)));
 	CHECK(remaining.signals == signal);
 	CHECK(_underground_reservations.IsDirectionReserved(first.tile, level, bypass));
+	CHECK(_underground_reservations.Claims().at(waiting->index).route.size() == 1);
 }
 
 class BuriedTrainMovementFixture : public CoupleBlockingPartnerFixture {

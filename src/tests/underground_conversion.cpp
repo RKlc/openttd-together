@@ -23,6 +23,7 @@
 #include "../scope.h"
 #include "../settings_type.h"
 #include "../signal_type.h"
+#include "../station_base.h"
 #include "../station_cmd.h"
 #include "../table/strings.h"
 #include "../town.h"
@@ -555,6 +556,72 @@ TEST_CASE_METHOD(UndergroundConversionFixture, "Depots and mouths take the track
 		rail.signals = TRACKDIR_BIT_X_SW;
 		CHECK(station(tile).GetErrorMessage() == STR_ERROR_MUST_REMOVE_SIGNALS_FIRST);
 	}
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "A station joins track of another kind below the ground by the same rule as track", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10), end = TileXY(11, 10);
+	constexpr int16_t level = -3;
+	struct Case { RailType present, built, result; };
+	const Case c = GENERATE(Case{RAILTYPE_RAIL, RAILTYPE_RAIL, RAILTYPE_RAIL}, Case{RAILTYPE_ELECTRIC, RAILTYPE_RAIL, RAILTYPE_ELECTRIC},
+			Case{RAILTYPE_RAIL, RAILTYPE_ELECTRIC, RAILTYPE_ELECTRIC}, Case{RAILTYPE_RAIL, RAILTYPE_MONO, INVALID_RAILTYPE});
+	CAPTURE(c.present, c.built);
+	AutoRestoreBackup<uint8_t> spread{_settings_game.station.station_spread, 12};
+	if (StationClass::GetClassCount() == 0) StationClass::Reset();
+	RebuildTownKdtree();
+	RebuildStationKdtree();
+	const auto cleanup = scope_guard([]() { _station_pool.CleanPool(); RebuildStationKdtree(); });
+	/* Track lies on the first tile only. */
+	_buried_tracks[{level, tile}] = {tile, level, RailLabel(c.present), TRACK_BIT_X, company->index.base()};
+	const auto build = [&](DoCommandFlags flags) {
+		return CmdBuriedFacility(flags, tile, end, level, Axis::X, STAT_CLASS_DFLT, 0, c.built, NEW_STATION, true, INVALID_TRACK);
+	};
+	const auto test = build({});
+	const auto exec = build(DoCommandFlag::Execute);
+	REQUIRE(test.Succeeded() == (c.result != INVALID_RAILTYPE));
+	REQUIRE(exec.Succeeded() == test.Succeeded());
+	if (c.result == INVALID_RAILTYPE) {
+		CHECK(test.GetErrorMessage() == STR_ERROR_IMPOSSIBLE_TRACK_COMBINATION);
+		CHECK(_buried_tracks.at({level, tile}).label == RailLabel(c.present));
+		CHECK_FALSE(_buried_tracks.contains({level, end}));
+		return;
+	}
+	CHECK(exec.GetCost() == test.GetCost());
+	CHECK(_buried_tracks.at({level, tile}).label == RailLabel(c.result));
+	CHECK(_buried_tracks.at({level, end}).label == RailLabel(c.built));
+	for (TileIndex t : {tile, end}) CHECK(_buried_tracks.at({level, t}).facility != UINT16_MAX);
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "Track that joins another kind in a dug plane leaves the track on the land alone", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10);
+	/* The land is as high as the plane, and the plane is dug by one level here. */
+	AutoRestoreBackup corners(_underground_corners, decltype(_underground_corners){});
+	for (TileIndex corner : TileArea(tile, 2, 2)) _underground_corners.emplace(std::pair{0, corner}, int16_t{-1});
+	MakeRailNormal(tile, company->index, TRACK_BIT_X, RAILTYPE_RAIL);
+	_buried_tracks[{-1, tile}] = {tile, -1, RailLabel(RAILTYPE_RAIL), TRACK_BIT_X, company->index.base()};
+	const auto lay = [&](DoCommandFlags flags) { return CmdBuriedTrack(flags, tile, tile, to_underlying(RAILTYPE_ELECTRIC), TRACK_Y, 0, false); };
+	const auto test = lay({});
+	REQUIRE(test.Succeeded());
+	CHECK(test.GetCost() == RailBuildCost(RAILTYPE_ELECTRIC) + RailConvertCost(RAILTYPE_RAIL, RAILTYPE_ELECTRIC));
+	REQUIRE(lay(DoCommandFlag::Execute).Succeeded());
+	CHECK(GetRailType(tile) == RAILTYPE_RAIL);
+	CHECK(_buried_tracks.at({-1, tile}).label == RailLabel(RAILTYPE_ELECTRIC));
+	CHECK(_buried_tracks.at({-1, tile}).bits == (TRACK_BIT_X | TRACK_BIT_Y));
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "The road in a depot below the ground stays what it is, and the player hears why", "[underground-conversion]")
+{
+	const TileIndex tile = TileXY(10, 10);
+	constexpr int16_t level = -3;
+	RebuildTownKdtree();
+	const auto cleanup = scope_guard([]() { _depot_pool.CleanPool(); });
+	REQUIRE(CmdBuildBuriedRoadDepot(DoCommandFlag::Execute, tile, level, ROADTYPE_ROAD, DiagDirection::SW).Succeeded());
+	REQUIRE(_buried_roads.at({level, tile}).IsDepot());
+	CHECK_FALSE(ConvertUndergroundRoadType({}, tile, level, ROADTYPE_ROAD).has_value());
+	const auto other = ConvertUndergroundRoadType({}, tile, level, new_road);
+	REQUIRE(other.has_value());
+	CHECK(other->GetErrorMessage() == STR_ERROR_BUILDING_MUST_BE_DEMOLISHED);
 }
 
 TEST_CASE_METHOD(UndergroundConversionFixture, "Road of another kind joins the road below the ground by the rule of the surface", "[underground-conversion]")
