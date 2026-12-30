@@ -669,7 +669,7 @@ static void DrawTile_Object(TileInfo *ti, DrawTileProcParams params)
 
 		if (type == OBJECT_HQ) {
 			TileIndexDiffCUnsigned diff = TileIndexToTileIndexDiffCUnsigned(ti->tile, Object::GetByTile(ti->tile)->location.tile);
-			if (IsRedrawn(RedrawnPicture::Headquarters)) {
+			if (IsRedrawn(RedrawnPicture::Headquarters, SPR_HUGEHQ_NORTH_BUILD)) {
 				DrawNewHeadquarters(ti, palette, GetCompanyHQSize(ti->tile), diff.y << 1 | diff.x);
 				DrawBridgeMiddle(ti);
 				return;

@@ -252,6 +252,8 @@ static void LoadSpriteTables()
 	 */
 	LoadGrfFile(used_set->files[to_underlying(GraphicsFileType::Logos)].filename, 4793, PaletteType::DOS != used_set->palette);
 
+	RememberOriginalPictures();
+
 	/*
 	 * Load additional sprites for climates other than temperate.
 	 * This overwrites some of the temperate sprites, such as foundations
@@ -289,7 +291,6 @@ static void LoadSpriteTables()
 	if (FioCheckFileExists("headquarters.grf", Subdirectory::Baseset)) LoadGrfFile("headquarters.grf", SPR_HEADQUARTERS_BASE, false);
 	/* The ships of the original game, likewise. */
 	if (FioCheckFileExists("ships.grf", Subdirectory::Baseset)) LoadGrfFile("ships.grf", SPR_SHIPS_BASE, false);
-	RememberOriginalPictures();
 
 	/* The icons of the main toolbar. Without them it shows the pictures of the base graphics. */
 	if (FioCheckFileExists("toolbar_icons.grf", Subdirectory::Baseset)) LoadGrfFile("toolbar_icons.grf", SPR_TOOLBAR_ICONS_BASE, false);

@@ -21,7 +21,7 @@
 
 /** One of the old pictures, and the first of the new ones. */
 struct RedrawnPictures {
-	SpriteID original; ///< A picture of the base graphics. The file it comes from tells whether a NewGRF brings pictures of its own.
+	SpriteID original; ///< One of the old pictures of the base graphics. The others come from the same file, but for a climate that has some of its own.
 	SpriteID redrawn;  ///< The first of the new pictures.
 };
 
@@ -31,24 +31,24 @@ static constexpr std::array<RedrawnPictures, to_underlying(RedrawnPicture::End)>
 	{SPR_ORIGINAL_SHIPS, SPR_SHIPS_BASE},
 }};
 
-/** The files the old pictures come from as long as no NewGRF is loaded. */
+/** The files the old pictures come from as long as neither a climate nor a NewGRF has brought others. */
 static std::array<const SpriteFile *, to_underlying(RedrawnPicture::End)> _original_files{};
 
-/** Keep in mind which files the old pictures come from, before any NewGRF can bring others. */
+/** Keep in mind which files the old pictures come from, before a climate or a NewGRF can bring others. */
 void RememberOriginalPictures()
 {
 	for (size_t i = 0; i < _redrawn_pictures.size(); i++) _original_files[i] = GetOriginFile(_redrawn_pictures[i].original);
 }
 
 /**
- * Whether something is drawn with the new pictures. What a NewGRF brings is never covered by them, and there are none for a screen with 256 colours.
+ * Whether something is drawn with the new pictures. What toyland or a NewGRF brings is never covered by them, and there are none for a screen with 256 colours.
  * @param what What is drawn.
+ * @param original The old picture that it would be drawn with.
  * @return True if the new pictures are to be used.
  */
-bool IsRedrawn(RedrawnPicture what)
+bool IsRedrawn(RedrawnPicture what, SpriteID original)
 {
-	const RedrawnPictures &pictures = _redrawn_pictures[to_underlying(what)];
-	return _settings_client.gui.redrawn_pictures && SpriteExists(pictures.redrawn) &&
-			GetOriginFile(pictures.original) == _original_files[to_underlying(what)] &&
+	return _settings_client.gui.redrawn_pictures && SpriteExists(_redrawn_pictures[to_underlying(what)].redrawn) &&
+			GetOriginFile(original) == _original_files[to_underlying(what)] &&
 			BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 8;
 }

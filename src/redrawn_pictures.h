@@ -20,6 +20,6 @@ enum class RedrawnPicture : uint8_t {
 };
 
 void RememberOriginalPictures();
-bool IsRedrawn(RedrawnPicture what);
+bool IsRedrawn(RedrawnPicture what, SpriteID original);
 
 #endif /* REDRAWN_PICTURES_H */

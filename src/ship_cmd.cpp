@@ -92,7 +92,7 @@ static_assert(lengthof(_ship_sprites) == SHIP_KIND_COUNT);
  */
 static SpriteID GetOriginalShipSprite(uint8_t spritenum, Direction direction, EngineImageType image_type)
 {
-	if (!IsRedrawn(RedrawnPicture::Ships)) return _ship_sprites[spritenum] + to_underlying(direction);
+	if (!IsRedrawn(RedrawnPicture::Ships, _ship_sprites[spritenum])) return _ship_sprites[spritenum] + to_underlying(direction);
 
 	/* The windows have a picture of their own, without the water around the ship. */
 	const uint picture = image_type == EngineImageType::OnMap ? to_underlying(direction) : SHIP_SPRITES_PER_KIND - 1;
