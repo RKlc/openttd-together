@@ -1118,6 +1118,7 @@ public:
 	bool HasUnbunchingOrder() const;
 	void LeaveUnbunchingDepot();
 	bool IsWaitingForUnbunching() const;
+	bool IsWaitingForTimetable() const;
 
 	VehicleOrderID GetFirstWaitingLocation(bool require_wait_timetabled) const;
 

@@ -845,6 +845,7 @@ enum class Commands : uint16_t {
 	SendTrainToBuriedDepot,                 ///< Send a train to one particular underground workshop.
 
 	SyncJoinCaches,                         ///< rebuild the non-saved caches on every peer before a joining client receives the map
+	FollowTimetableDefault,                 ///< let the vehicles of a company follow a setting for the timetables of new ones
 
 	End,                                    ///< Must ALWAYS be on the end of this list!! (period)
 };

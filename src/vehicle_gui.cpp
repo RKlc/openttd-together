@@ -5125,7 +5125,7 @@ public:
 				}
 
 				case OT_LOADING:
-					append(STR_VEHICLE_STATUS_LOADING_UNLOADING);
+					append(v->IsWaitingForTimetable() ? STR_VEHICLE_STATUS_TRAIN_WAITING_TIMETABLE : STR_VEHICLE_STATUS_LOADING_UNLOADING);
 					break;
 
 				case OT_LOADING_ADVANCE:

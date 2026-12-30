@@ -4495,6 +4495,17 @@ static bool ShouldVehicleContinueWaiting(Vehicle *v)
 }
 
 /**
+ * Does this vehicle stand in its station only because the time to leave has not come yet?
+ * @return \c true iff it has finished loading and its timetable still holds it.
+ */
+bool Vehicle::IsWaitingForTimetable() const
+{
+	if (!this->current_order.IsType(OT_LOADING) || !this->vehicle_flags.Test(VehicleFlag::LoadingFinished) || this->current_order.GetLeaveType() == OLT_LEAVE_EARLY) return false;
+	const TimetableTicks wait_time = std::max<int>(this->current_order.GetTimetabledWait() - this->lateness_counter, 0);
+	return this->current_order_time < wait_time;
+}
+
+/**
  * Handle the loading of the vehicle; when not it skips through dummy
  * orders and does nothing in all other cases.
  * @param mode is the non-first call for this vehicle in this tick?
@@ -4503,8 +4514,6 @@ void Vehicle::HandleLoading(bool mode)
 {
 	switch (this->current_order.GetType()) {
 		case OT_LOADING: {
-			TimetableTicks wait_time = std::max<int>(this->current_order.GetTimetabledWait() - this->lateness_counter, 0);
-
 			/* Save time just loading took since that is what goes into the timetable */
 			if (!this->vehicle_flags.Test(VehicleFlag::LoadingFinished)) {
 				this->current_loading_time = this->current_order_time;
@@ -4515,7 +4524,7 @@ void Vehicle::HandleLoading(bool mode)
 
 			/* Not the first call for this tick, or still loading */
 			bool cont_wait = ShouldVehicleContinueWaiting(this);
-			if (mode || !this->vehicle_flags.Test(VehicleFlag::LoadingFinished) || (this->current_order_time < wait_time && this->current_order.GetLeaveType() != OLT_LEAVE_EARLY) || cont_wait) {
+			if (mode || !this->vehicle_flags.Test(VehicleFlag::LoadingFinished) || this->IsWaitingForTimetable() || cont_wait) {
 				if (!mode && this->type == VehicleType::Train && Train::From(this)->flags.Test(VehicleRailFlag::AdvanceInPlatform)) this->AdvanceLoadingInStation();
 				return;
 			}

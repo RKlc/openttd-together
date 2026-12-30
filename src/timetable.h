@@ -15,6 +15,8 @@
 #include <vector>
 #include <tuple>
 
+struct Window;
+
 void ShowTimetableWindow(const Vehicle *v);
 void UpdateVehicleTimetable(Vehicle *v, bool travelling);
 std::pair<struct StringParameter, struct StringParameter> GetTimetableParameters(Ticks ticks, bool long_mode = false);
@@ -27,6 +29,10 @@ enum SetTimetableWindowsDirtyFlags {
 };
 DECLARE_ENUM_AS_BIT_SET(SetTimetableWindowsDirtyFlags)
 void SetTimetableWindowsDirty(const Vehicle *v, SetTimetableWindowsDirtyFlags flags = STWDF_NONE);
+
+bool HasTimetableOfItsOwn(const Vehicle *v);
+bool WouldFollowTimetableDefault(const Vehicle *v, bool separation, bool on);
+void AskToFollowTimetableDefault(Window *parent, bool separation, bool on);
 
 struct TimetableProgress {
 	VehicleID id;

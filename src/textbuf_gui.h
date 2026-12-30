@@ -60,6 +60,7 @@ void ShowQueryString(const std::span<QueryEditboxDescription, 2> &ed, StringID w
 void ShowQueryString(std::string_view str, StringID caption, uint max_len, Window *parent, CharSetFilter afilter, QueryStringFlags flags);
 void ShowQueryString(std::string_view str, EncodedString &&caption, uint maxsize, Window *parent, CharSetFilter afilter, QueryStringFlags flags);
 void ShowQuery(EncodedString &&caption, EncodedString &&message, Window *parent, QueryCallbackProc *callback, bool focus = false);
+void CloseQuery(Window *parent, QueryCallbackProc *callback);
 
 void UpdateQueryStringDefault(std::string_view str);
 

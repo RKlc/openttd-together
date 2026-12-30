@@ -68,6 +68,9 @@
 #include "event_logs.h"
 #include "plans_func.h"
 #include "order_backup.h"
+#include "window_func.h"
+
+#include "widgets/vehicle_widget.h"
 #include "tile_cmd.h"
 #include "vehicle_cmd.h"
 #include "road_layout_func.h"
@@ -2590,6 +2593,7 @@ static void LoadUnloadVehicle(Vehicle *front, PassengerBoarding *boarding)
 		 * links die while it's loading. */
 		if (!finished_loading) LinkRefresher::Run(front, true, true);
 
+		if (finished_loading != front->vehicle_flags.Test(VehicleFlag::LoadingFinished)) SetWindowWidgetDirty(WindowClass::VehicleView, front->index, WID_VV_START_STOP); // Its status may say something else now.
 		front->vehicle_flags.Set(VehicleFlag::LoadingFinished, finished_loading);
 		{
 			int cap_total = 0, stored_total = 0;

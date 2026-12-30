@@ -45,6 +45,7 @@
 #include "../tbtr_template_vehicle_cmd.h"
 #include "../train.h"
 #include "../train_cmd.h"
+#include "../timetable_cmd.h"
 #include "../tunnelbridge_cmd.h"
 #include "../underground_rail.h"
 #include "../underground_road.h"
@@ -680,4 +681,130 @@ TEST_CASE_METHOD(VehiclesBelowFixture, "A replacement that is only tried out lea
 		CHECK(u->engine_type == newer->index);
 		CHECK(u->GetNumOrders() == (with_orders ? 1 : 0));
 	}
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "The vehicles of a company follow a setting for the timetables of new ones, and forget the times that they have learned", "[vehicles-below][timetable]")
+{
+	std::vector<Order> stops;
+	for (int x : {20, 30, 40}) {
+		Station *st = Station::Create(TileXY(x, 20));
+		st->owner = company->index;
+		stops.emplace_back().MakeGoToStation(st->index);
+	}
+	auto make = [&](bool automatic) {
+		RoadVehicle *v = MakeBus(TileXY(20, 20), INT16_MIN, false);
+		GiveOrders(v, stops);
+		v->vehicle_flags.Set(VehicleFlag::AutomateTimetable, automatic);
+		v->vehicle_flags.Set(VehicleFlag::TimetableSeparation, automatic);
+		for (VehicleOrderID i = 0; i < 3; i++) {
+			REQUIRE(CmdChangeTimetable(DoCommandFlag::Execute, OrderTargetType::Vehicle, v->index.base(), i, MTF_WAIT_TIME, 3000, {}).Succeeded());
+			REQUIRE(CmdChangeTimetable(DoCommandFlag::Execute, OrderTargetType::Vehicle, v->index.base(), i, MTF_TRAVEL_TIME, 500, {}).Succeeded());
+		}
+		return v;
+	};
+
+	/* One that has learned its times but for a locked one, and one that shares its orders and waits for its time. */
+	RoadVehicle *learned = make(true), *sharing = MakeBus(TileXY(21, 20), INT16_MIN, false);
+	REQUIRE(CmdChangeTimetable(DoCommandFlag::Execute, OrderTargetType::Vehicle, learned->index.base(), 1, MTF_SET_WAIT_FIXED, 1, {}).Succeeded());
+	REQUIRE(CmdCloneOrder(DoCommandFlag::Execute, CO_SHARE, sharing->index, learned->index).Succeeded());
+	REQUIRE(sharing->vehicle_flags.Test(VehicleFlag::AutomateTimetable));
+	sharing->cur_real_order_index = 0;
+	sharing->current_order = *sharing->GetOrder(0);
+	sharing->current_order.MakeLoading(true);
+	sharing->vehicle_flags.Set(VehicleFlag::LoadingFinished);
+	sharing->current_order_time = 100;
+	sharing->lateness_counter = -50;
+	CHECK(sharing->IsWaitingForTimetable());
+
+	/* One with a timetable of its player, one without orders, one with a schedule for departures, and one of somebody else. */
+	RoadVehicle *own = make(false), *idle = MakeBus(TileXY(22, 20), INT16_MIN, false), *scheduled = make(false), *foreign = make(true);
+	idle->vehicle_flags.Set({VehicleFlag::AutomateTimetable, VehicleFlag::TimetableSeparation});
+	for (VehicleOrderID i = 0; i < 3; i++) {
+		REQUIRE(CmdChangeTimetable(DoCommandFlag::Execute, OrderTargetType::Vehicle, scheduled->index.base(), i, MTF_WAIT_TIME, 0, ModifyTimetableCtrlFlag::ClearField).Succeeded());
+		REQUIRE(CmdChangeTimetable(DoCommandFlag::Execute, OrderTargetType::Vehicle, scheduled->index.base(), i, MTF_TRAVEL_TIME, 0, ModifyTimetableCtrlFlag::ClearField).Succeeded());
+	}
+	scheduled->vehicle_flags.Set(VehicleFlag::ScheduledDispatch);
+	Company *other = Company::Create();
+	foreign->owner = other->index;
+
+	auto times = [](const Vehicle *v) {
+		std::vector<TimetableTicks> result;
+		for (const Order *order : v->Orders()) {
+			result.push_back(order->GetTimetabledWait());
+			result.push_back(order->GetTimetabledTravel());
+		}
+		return result;
+	};
+	const std::vector<TimetableTicks> all{3000, 500, 3000, 500, 3000, 500}, only_locked{0, 0, 3000, 0, 0, 0};
+	const bool separation = GENERATE(true, false);
+	const VehicleFlag flag = separation ? VehicleFlag::TimetableSeparation : VehicleFlag::AutomateTimetable;
+	const VehicleFlag other_flag = separation ? VehicleFlag::AutomateTimetable : VehicleFlag::TimetableSeparation;
+	CAPTURE(separation);
+
+	/* Only to ask changes nothing. */
+	REQUIRE(Command<Commands::FollowTimetableDefault>::Do({}, separation, false, true).Succeeded());
+	CHECK(learned->vehicle_flags.Test(flag));
+	CHECK(times(learned) == all);
+
+	REQUIRE(Command<Commands::FollowTimetableDefault>::Do(DoCommandFlag::Execute, separation, false, false).Succeeded());
+	for (const RoadVehicle *v : {learned, sharing, idle}) {
+		CHECK_FALSE(v->vehicle_flags.Test(flag));
+		CHECK(v->vehicle_flags.Test(other_flag));
+	}
+	CHECK(times(learned) == only_locked);
+	CHECK_FALSE(sharing->IsWaitingForTimetable());
+	CHECK(sharing->lateness_counter == 0);
+	CHECK(times(own) == all);
+	CHECK(foreign->vehicle_flags.Test(flag));
+	CHECK(times(foreign) == all);
+
+	/* And back. The automatic timetable keeps away from one that its player has made, and nothing keeps a distance besides a schedule. */
+	REQUIRE(Command<Commands::FollowTimetableDefault>::Do(DoCommandFlag::Execute, separation, true, false).Succeeded());
+	for (const RoadVehicle *v : {learned, sharing, idle}) CHECK(v->vehicle_flags.Test(flag));
+	CHECK(own->vehicle_flags.Test(flag) == separation);
+	CHECK(times(own) == all);
+	CHECK_FALSE(scheduled->vehicle_flags.Test(flag));
+
+	/* What a player has made goes only on its own word, but for what is locked. The schedule stays, and so does everything of others. */
+	REQUIRE(CmdChangeTimetable(DoCommandFlag::Execute, OrderTargetType::Vehicle, scheduled->index.base(), 0, MTF_WAIT_TIME, 700, {}).Succeeded());
+	CHECK(HasTimetableOfItsOwn(own));
+	for (const RoadVehicle *v : {learned, sharing, idle, scheduled}) CHECK_FALSE(HasTimetableOfItsOwn(v));
+	REQUIRE(CmdChangeTimetable(DoCommandFlag::Execute, OrderTargetType::Vehicle, own->index.base(), 1, MTF_SET_WAIT_FIXED, 1, {}).Succeeded());
+	CHECK(Command<Commands::FollowTimetableDefault>::Do(DoCommandFlag::Execute, separation, true, true).Failed());
+	CHECK(times(own) == all);
+	REQUIRE(Command<Commands::FollowTimetableDefault>::Do(DoCommandFlag::Execute, separation, false, true).Succeeded());
+	CHECK(times(own) == only_locked);
+	CHECK_FALSE(HasTimetableOfItsOwn(own));
+	CHECK(times(scheduled) == std::vector<TimetableTicks>{700, 0, 0, 0, 0, 0});
+	CHECK(times(foreign) == all);
+
+	/* Nobody can do that for a company that does not exist. */
+	_current_company = OWNER_NONE;
+	CHECK(Command<Commands::FollowTimetableDefault>::Do(DoCommandFlag::Execute, separation, false, false).Failed());
+	_current_company = company->index;
+}
+
+TEST_CASE_METHOD(VehiclesBelowFixture, "A vehicle waits for its timetable once it has loaded, and not longer than it has to", "[vehicles-below][timetable]")
+{
+	RoadVehicle *v = MakeBus(TileXY(20, 20), INT16_MIN, false);
+	v->current_order.MakeGoToStation(StationID(1));
+	v->current_order.SetWaitTimetabled(true);
+	v->current_order.SetWaitTime(200);
+	v->current_order_time = 150;
+	CHECK_FALSE(v->IsWaitingForTimetable()); // It is still on its way.
+	v->current_order.MakeLoading(true);
+	CHECK_FALSE(v->IsWaitingForTimetable()); // It loads.
+	v->vehicle_flags.Set(VehicleFlag::LoadingFinished);
+	CHECK(v->IsWaitingForTimetable());
+	v->lateness_counter = 49;
+	CHECK(v->IsWaitingForTimetable());
+	v->lateness_counter = 50;
+	CHECK_FALSE(v->IsWaitingForTimetable()); // It is late, so it has waited long enough.
+	v->lateness_counter = -100;
+	CHECK(v->IsWaitingForTimetable()); // It has come too early.
+	v->current_order.SetLeaveType(OLT_LEAVE_EARLY);
+	CHECK_FALSE(v->IsWaitingForTimetable());
+	v->current_order.SetLeaveType(OLT_NORMAL);
+	v->current_order_time = 300;
+	CHECK_FALSE(v->IsWaitingForTimetable());
 }

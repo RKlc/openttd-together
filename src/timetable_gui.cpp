@@ -16,9 +16,11 @@
 #include "strings_func.h"
 #include "light_look.h"
 #include "vehicle_base.h"
+#include "vehicle_func.h"
 #include "string_func.h"
 #include "string_func_extra.h"
 #include "gfx_func.h"
+#include "company_base.h"
 #include "company_func.h"
 #include "date_func.h"
 #include "date_gui.h"
@@ -1562,4 +1564,81 @@ void SetTimetableWindowsDirty(const Vehicle *v, SetTimetableWindowsDirtyFlags fl
 			if (static_cast<GeneralVehicleWindow *>(w)->vehicle->FirstShared() == v) w->SetDirty();
 		}
 	}
+}
+
+/** The setting for new vehicles that the player has just changed. */
+static struct TimetableDefault {
+	bool separation = false; ///< Whether it is that for the distance between vehicles, otherwise that for the automatic timetable.
+	bool on = false;         ///< Whether it has been switched on.
+} _changed_timetable_default;
+
+/**
+ * Count the vehicles of the player for which something is true.
+ * @param is The condition.
+ * @return their number.
+ */
+static uint CountOwnVehicles(auto is)
+{
+	uint count = 0;
+	for (const Vehicle *v : Vehicle::Iterate()) {
+		if (v->owner == _local_company && IsCompanyBuildableVehicleType(v) && v->IsPrimaryVehicle() && is(v)) count++;
+	}
+	return count;
+}
+
+/**
+ * The player has answered whether the vehicles without an automatic timetable shall forget their times.
+ * @param confirmed Whether they shall.
+ */
+static void ForgetOwnTimetablesCallback(Window *, bool confirmed)
+{
+	if (confirmed) Command<Commands::FollowTimetableDefault>::Post(_changed_timetable_default.separation, false, true);
+}
+
+/**
+ * Ask whether the vehicles that wait for times in their orders without an automatic timetable shall forget them. If there are none, there is nothing to ask.
+ * @param parent The window in which the setting has been changed.
+ */
+static void AskToForgetOwnTimetables(Window *parent)
+{
+	const uint count = CountOwnVehicles(HasTimetableOfItsOwn);
+	if (count > 0) ShowQuery(GetEncodedString(STR_TIMETABLE_FOLLOW_CAPTION), GetEncodedString(STR_TIMETABLE_FOLLOW_OWN_TIMES, count), parent, ForgetOwnTimetablesCallback);
+}
+
+/**
+ * The player has answered whether the other vehicles shall follow.
+ * @param parent The window in which the setting has been changed.
+ * @param confirmed Whether they shall.
+ */
+static void FollowTimetableDefaultCallback(Window *parent, bool confirmed)
+{
+	if (!confirmed) return;
+	Command<Commands::FollowTimetableDefault>::Post(_changed_timetable_default.separation, _changed_timetable_default.on, false);
+	if (!_changed_timetable_default.on) AskToForgetOwnTimetables(parent);
+}
+
+/**
+ * Ask whether the vehicles that the company has already shall follow, after a setting for the timetables of new ones has been changed.
+ * If nothing would change for any of them, there is nothing to ask.
+ * @param parent The window in which the setting has been changed.
+ * @param separation Whether it is the setting for the distance between vehicles, otherwise that for the automatic timetable.
+ * @param on Whether it has been switched on.
+ */
+void AskToFollowTimetableDefault(Window *parent, bool separation, bool on)
+{
+	CloseQuery(parent, FollowTimetableDefaultCallback); // The questions about the change before this one.
+	CloseQuery(parent, ForgetOwnTimetablesCallback);
+	if (_game_mode != GameMode::Normal || !Company::IsValidID(_local_company)) return;
+
+	_changed_timetable_default = {separation, on};
+	if (CountOwnVehicles([&](const Vehicle *v) { return WouldFollowTimetableDefault(v, separation, on); }) == 0) {
+		if (!on) AskToForgetOwnTimetables(parent);
+		return;
+	}
+
+	static constexpr StringID questions[2][2] = {
+		{STR_TIMETABLE_FOLLOW_AUTOMATE_OFF, STR_TIMETABLE_FOLLOW_AUTOMATE_ON},
+		{STR_TIMETABLE_FOLLOW_SEPARATION_OFF, STR_TIMETABLE_FOLLOW_SEPARATION_ON},
+	};
+	ShowQuery(GetEncodedString(STR_TIMETABLE_FOLLOW_CAPTION), GetEncodedString(questions[separation][on]), parent, FollowTimetableDefaultCallback);
 }

@@ -565,6 +565,13 @@ STR_CONFIG_SETTING_AUTO_TIMETABLE_BY_DEFAULT_HELPTEXT           :Choose whether 
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION_BY_DEFAULT              :Use timetable to ensure vehicle separation by default: {STRING2}
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION_BY_DEFAULT_HELPTEXT     :Choose whether to ensure separation of vehicles should be automatically enabled for new vehicles
 
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}The vehicles that you have already
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}New vehicles get an automatic timetable from now on. Shall all your other vehicles get one as well?{}{}Timetables that you have made yourself stay as they are.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}New vehicles do not get an automatic timetable any more. Shall it be switched off for all your other vehicles as well?{}{}They forget the times that they have learned, so they do not wait for them any more. Timetables that you have made yourself stay as they are.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}New vehicles keep a distance between each other from now on. Shall all your other vehicles do so as well?{}{}Automatic timetables learn their times anew. Timetables that you have made yourself stay as they are.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}New vehicles do not keep a distance between each other any more. Shall all your other vehicles stop doing so as well?{}{}Automatic timetables learn their times anew. Timetables that you have made yourself stay as they are.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} of your vehicles still {P waits wait} for times in {P its their} orders, although {P its their} timetable is not automatic. Shall these times be forgotten as well?{}{}An automatic timetable that is switched off by hand leaves such times behind. If you have made them yourself, say no.
+
 STR_CONFIG_SETTING_TIMETABLE_LEFTOVER_TIME                      :Show leftover time in timetable: {STRING2}
 STR_CONFIG_SETTING_TIMETABLE_LEFTOVER_TIME_HELPTEXT             :When converting from ticks to days/minutes in timetables, also show any leftover ticks or seconds
 STR_CONFIG_SETTING_TIMETABLE_LEFTOVER_TIME_TICKS                :Ticks
@@ -909,12 +916,6 @@ STR_NETWORK_MESSAGE_MONEY_GIVE_SRC_DESCRIPTION                  :{RAW_STRING} ({
 STR_NEWSPAPER_NAME                                              :{BLACK}The {TOWN} Times
 STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}The Transport Times
 
-# The last line of a tooltip, and the one key that has no letters on it
-STR_TOOLTIP_KEY                                                 :{BLACK}Key:
-STR_KEY_SPACE                                                   :Space
-
-STR_TRANSPARENT_LOADING_TOOLTIP                                 :{BLACK}Toggle transparency for loading indicators. Ctrl+Click to lock
-STR_TRANSPARENT_TUNNELS_TOOLTIP                                 :{BLACK}Toggle transparency for vehicles in tunnels. Ctrl+Click to lock.
 # The last page of a game: the front page of the newspaper
 STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING} {NUM}
 STR_WEEKDAY_MONDAY                                              :Monday
@@ -933,6 +934,12 @@ STR_LAST_PAGE_INCOME                                            :Income {NUM}
 # A row of the table of the best companies: the manager, and what the points have made of the manager
 STR_TOP_COMPANIES_MANAGER                                       :{RAW_STRING}, {STRING}
 
+# The last line of a tooltip, and the one key that has no letters on it
+STR_TOOLTIP_KEY                                                 :{BLACK}Key:
+STR_KEY_SPACE                                                   :Space
+
+STR_TRANSPARENT_LOADING_TOOLTIP                                 :{BLACK}Toggle transparency for loading indicators. Ctrl+Click to lock
+STR_TRANSPARENT_TUNNELS_TOOLTIP                                 :{BLACK}Toggle transparency for vehicles in tunnels. Ctrl+Click to lock.
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :See-through
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Look at the map in this state. Each of the two remembers its own choices

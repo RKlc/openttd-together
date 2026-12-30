@@ -57,6 +57,7 @@
 #include "social_integration.h"
 #include "sound_func.h"
 #include "settingentry_gui.h"
+#include "timetable.h"
 #include "core/string_consumer.hpp"
 
 #include "widgets/settings_widget.h"
@@ -1464,6 +1465,8 @@ struct GameOptionsWindow : Window {
 
 			if (value != oldvalue) {
 				SetSettingValue(sd, value);
+				if (sd->name == "vehicle.auto_timetable_by_default") AskToFollowTimetableDefault(this, false, value != 0);
+				if (sd->name == "vehicle.auto_separation_by_default") AskToFollowTimetableDefault(this, true, value != 0);
 				this->SetDirty();
 			}
 		} else {

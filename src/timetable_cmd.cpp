@@ -967,6 +967,109 @@ CommandCost CmdAutomateTimetable(DoCommandFlags flags, VehicleID veh, bool autom
 }
 
 /**
+ * Take the times out of the orders of vehicles, so that they wait for none of them. Those that a player has locked stay.
+ * @param v One of the vehicles that share these orders.
+ */
+static void ForgetTimes(Vehicle *v)
+{
+	for (VehicleOrderID i = 0; i < v->GetNumOrders(); i++) {
+		const Order *order = v->GetOrder(i);
+		if (order->IsType(OT_IMPLICIT)) continue;
+		ChangeTimetable(v, i, 0, MTF_WAIT_TIME, false); // A conditional order keeps the time of its jump there.
+		if (!order->IsType(OT_CONDITIONAL)) ChangeTimetable(v, i, 0, MTF_TRAVEL_TIME, false);
+	}
+
+	/* Nobody is late or early any more, unless it is about a schedule for departures. */
+	if (!v->vehicle_flags.Test(VehicleFlag::ScheduledDispatch)) {
+		for (Vehicle *u = v->FirstShared(); u != nullptr; u = u->NextShared()) {
+			u->vehicle_flags.Reset(VehicleFlag::TimetableStarted);
+			u->lateness_counter = 0;
+		}
+	}
+	SetTimetableWindowsDirty(v);
+}
+
+/**
+ * Are there times in the orders of a vehicle that it waits for, and that are not locked?
+ * @param v The vehicle.
+ * @return \c true if there is at least one.
+ */
+static bool HasTimesToForget(const Vehicle *v)
+{
+	for (const Order *order : v->Orders()) {
+		if (order->IsType(OT_IMPLICIT) || order->HasNoTimetableTimes()) continue;
+		if (order->GetTimetabledTravel() != 0 && !order->IsTravelFixed()) return true;
+		if (order->GetTimetabledWait() != 0 && !order->IsWaitFixed() && !order->IsType(OT_GOTO_COUPLE)) return true;
+	}
+	return false;
+}
+
+/**
+ * Does a vehicle wait for times in its orders although its timetable is not automatic?
+ * Either a player has entered them, or an automatic timetable has left them behind when it was switched off. Nothing tells the one from the other.
+ * @param v The vehicle.
+ * @return \c true if it does.
+ */
+bool HasTimetableOfItsOwn(const Vehicle *v)
+{
+	return !v->vehicle_flags.Any({VehicleFlag::AutomateTimetable, VehicleFlag::AutofillTimetable, VehicleFlag::ScheduledDispatch}) && HasTimesToForget(v);
+}
+
+/**
+ * Does something change for a vehicle, and for all that share its orders, when it follows a setting for the timetables of new vehicles?
+ * @param v The vehicle.
+ * @param separation Whether it is the setting for the distance between vehicles, otherwise that for the automatic timetable.
+ * @param on Whether it is switched on.
+ * @return \c true if something changes, and nothing that a player has made stands against it.
+ */
+bool WouldFollowTimetableDefault(const Vehicle *v, bool separation, bool on)
+{
+	if (v->vehicle_flags.Test(separation ? VehicleFlag::TimetableSeparation : VehicleFlag::AutomateTimetable) == on) return false;
+	if (!on) return true;
+
+	/* A schedule for departures keeps them apart in its own way. */
+	if (v->vehicle_flags.Test(VehicleFlag::ScheduledDispatch)) return false;
+	if (separation) return !v->HasUnbunchingOrder();
+
+	/* The automatic timetable would change the times that a player has entered, unless they are locked. */
+	return !v->vehicle_flags.Test(VehicleFlag::AutofillTimetable) && !HasTimesToForget(v);
+}
+
+/**
+ * Let all vehicles of a company follow a setting that otherwise counts for new vehicles only: whether their timetables are automatic, or whether they keep a distance between each other.
+ * Those with an automatic timetable also forget the times that they have learned, because they would go on waiting for them. What a player has entered stays, unless it shall go as well.
+ * @param flags Operation to perform.
+ * @param separation Whether it is the setting for the distance between vehicles, otherwise that for the automatic timetable.
+ * @param on Whether it is switched on.
+ * @param own Whether those without an automatic timetable forget their times too, see #HasTimetableOfItsOwn. Only when it is switched off.
+ * @return the cost of this operation or an error
+ */
+CommandCost CmdFollowTimetableDefault(DoCommandFlags flags, bool separation, bool on, bool own)
+{
+	if (!Company::IsValidID(_current_company) || (own && on)) return CMD_ERROR;
+	if (!flags.Test(DoCommandFlag::Execute)) return CommandCost();
+
+	for (Vehicle *v : Vehicle::Iterate()) {
+		if (v->owner != _current_company || !IsCompanyBuildableVehicleType(v) || !v->IsPrimaryVehicle() || v != v->FirstShared()) continue;
+		if (own && HasTimetableOfItsOwn(v)) ForgetTimes(v);
+		if (!WouldFollowTimetableDefault(v, separation, on)) continue;
+
+		const bool automatic = v->vehicle_flags.Test(VehicleFlag::AutomateTimetable);
+		if (!separation) {
+			if (Command<Commands::AutomateTimetable>::Do(flags, v->index, on).Failed()) continue;
+		} else if (v->orders != nullptr) {
+			if (Command<Commands::TimetableSeparation>::Do(flags, OrderTargetType::Vehicle, v->index.base(), on).Failed()) continue;
+		} else {
+			v->vehicle_flags.Set(VehicleFlag::TimetableSeparation, on); // It counts as soon as the vehicle gets orders.
+			v->vehicle_flags.Reset(VehicleFlag::SeparationActive);
+		}
+		if (automatic) ForgetTimes(v);
+	}
+
+	return CommandCost();
+}
+
+/**
  * Enable or disable auto timetable separation
  * @param flags Operation to perform.
  * @param target_type The target type (vehicle or order list).

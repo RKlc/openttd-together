@@ -389,6 +389,13 @@ STR_CONFIG_SETTING_AUTO_TIMETABLE_BY_DEFAULT_HELPTEXT           :Či majú mať 
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION_BY_DEFAULT              :Rozostupy podľa cestovného poriadku predvolene: {STRING}
 STR_CONFIG_SETTING_TIMETABLE_SEPARATION_BY_DEFAULT_HELPTEXT     :Či majú mať nové vozidlá zapnuté udržiavanie rozostupov
 
+STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vozidlá, ktoré už máte
+STR_TIMETABLE_FOLLOW_AUTOMATE_ON                                :{WHITE}Nové vozidlá odteraz dostanú automatický cestovný poriadok. Majú ho dostať aj všetky ostatné vaše vozidlá?{}{}Cestovné poriadky, ktoré ste urobili sami, zostanú bez zmeny.
+STR_TIMETABLE_FOLLOW_AUTOMATE_OFF                               :{WHITE}Nové vozidlá už nedostanú automatický cestovný poriadok. Má sa vypnúť aj všetkým ostatným vašim vozidlám?{}{}Zabudnú časy, ktoré sa naučili, a už na ne nebudú čakať. Cestovné poriadky, ktoré ste urobili sami, zostanú bez zmeny.
+STR_TIMETABLE_FOLLOW_SEPARATION_ON                              :{WHITE}Nové vozidlá si odteraz budú držať rozostupy. Majú si ich držať aj všetky ostatné vaše vozidlá?{}{}Automatické cestovné poriadky sa svoje časy naučia odznova. Cestovné poriadky, ktoré ste urobili sami, zostanú bez zmeny.
+STR_TIMETABLE_FOLLOW_SEPARATION_OFF                             :{WHITE}Nové vozidlá si už nebudú držať rozostupy. Majú si ich prestať držať aj všetky ostatné vaše vozidlá?{}{}Automatické cestovné poriadky sa svoje časy naučia odznova. Cestovné poriadky, ktoré ste urobili sami, zostanú bez zmeny.
+STR_TIMETABLE_FOLLOW_OWN_TIMES                                  :{WHITE}{COMMA} z vašich vozidiel stále {P čaká čakajú čaká} na časy vo svojich príkazoch, hoci {P jeho ich ich} cestovný poriadok nie je automatický. Majú sa zabudnúť aj tieto časy?{}{}Zostávajú po automatickom cestovnom poriadku, ktorý niekto ručne vypol. Ak ste ich zadali sami, odpovedzte nie.
+
 
 STR_CONFIG_SETTING_OVERRIDE_TIME_SETTINGS                       :Vlastné nastavenie času namiesto uloženej hry: {STRING}
 STR_CONFIG_SETTING_OVERRIDE_TIME_SETTINGS_HELPTEXT              :Časy v cestovnom poriadku zobrazovať podľa miestneho nastavenia namiesto nastavenia uloženej hry.
@@ -2106,12 +2113,6 @@ STR_GROUP_RENAME_TOOLTIP_EXTRA                                  :{BLACK}{STRING}
 STR_NEWSPAPER_NAME                                              :{BLACK}Denník mesta {TOWN}
 STR_NEWSPAPER_NAME_NO_TOWN                                      :{BLACK}Dopravný denník
 
-# The last line of a tooltip, and the one key that has no letters on it
-STR_TOOLTIP_KEY                                                 :{BLACK}Kláves:
-STR_KEY_SPACE                                                   :Medzerník
-
-STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES                               :Lokomotívy a motorové vozne
-STR_BUY_VEHICLE_TRAIN_WAGONS                                    :Vagóny
 # The last page of a game: the front page of the newspaper
 STR_LAST_PAGE_DATE                                              :{STRING} {STRING} {STRING.g} {NUM}
 STR_WEEKDAY_MONDAY                                              :Pondelok
@@ -2130,6 +2131,12 @@ STR_LAST_PAGE_INCOME                                            :Príjem {NUM}
 # A row of the table of the best companies: the manager, and what the points have made of the manager
 STR_TOP_COMPANIES_MANAGER                                       :{RAW_STRING}, {STRING}
 
+# The last line of a tooltip, and the one key that has no letters on it
+STR_TOOLTIP_KEY                                                 :{BLACK}Kláves:
+STR_KEY_SPACE                                                   :Medzerník
+
+STR_BUY_VEHICLE_TRAIN_LOCOMOTIVES                               :Lokomotívy a motorové vozne
+STR_BUY_VEHICLE_TRAIN_WAGONS                                    :Vagóny
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normálne
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Priehľadne
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stave. Každý z oboch stavov si pamätá vlastné voľby
