@@ -28,6 +28,8 @@ Without a graphics card SDL shows the window of the game through a renderer that
 | `screen.sh` | the game on a screen that nobody sees, driven by mouse, keyboard and console |
 | `studio.sh` | the same kept open between the photographs: one game, any saved game, size and language, windows opened by name |
 | `storm.sh` | a storm of windows: they open, move, change their size and close many times a second, look, size and language change, and a mouse clicks everywhere. Does the program live through it? With `FROM=menu` or `FROM=editor` the wild mouse alone, in the main menu or in the scenario editor, without a way to the internet; with `FROM=guest` in the company of a player who has joined the network game of a server |
+| `window-sizes.sh` | what every window measures, as a list, so that a version can be compared with the one before: a change in one place may make windows grow that nobody looked at |
+| `menu-keys.sh` | does each key that a menu names open the same as its entry? |
 | `places.sh` | the windows open where the player left them, and orders and details beside the window of their vehicle: with a real mouse, every window of the game at a corner of the screen, every kind of vehicle everywhere |
 | `stops.sh` | the markers on the map at the stops of a vehicle: does anything of them stay behind when another vehicle is chosen, the map scrolls or is seen from nearer, or they are switched off? In both looks, compared with the screen drawn anew |
 | `speed.sh` | is the light look as fast as the old one? |
