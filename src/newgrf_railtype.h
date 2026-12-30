@@ -76,6 +76,7 @@ uint8_t GetReverseRailTypeTranslation(RailType railtype, const GRFFile *grffile)
 uint32_t GetTrackTypesRail(RailType railtype, const GRFFile *grffile);
 
 void ConvertRailTypes();
+void ConvertUndergroundRailTypes();
 void SetCurrentRailTypeLabelList();
 void ClearRailTypeLabelList();
 

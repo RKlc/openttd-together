@@ -84,6 +84,7 @@
 #include "../tunnel_map.h"
 #include "../underground_rail.h"
 #include "../underground_road.h"
+#include "../newgrf_railtype.h"
 #include "../bridge_signal_map.h"
 #include "../water.h"
 #include "../settings_func.h"
@@ -1352,6 +1353,7 @@ bool AfterLoadGame()
 
 	/* Load the sprites */
 	GfxLoadSprites();
+	ConvertUndergroundRailTypes();
 	LoadStringWidthTable();
 	ReInitAllWindows(false);
 
@@ -5350,6 +5352,7 @@ void ReloadNewGRFData()
 	/* reload vehicles */
 	ResetVehicleHash();
 	AfterLoadLabelMaps();
+	ConvertUndergroundRailTypes();
 	AfterLoadEngines();
 	AnalyseIndustrySpriteGroups();
 	AnalyseIndustryTileSpriteGroups();

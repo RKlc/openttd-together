@@ -17,6 +17,7 @@
 #include "town.h"
 #include "tunnelbridge_map.h"
 #include "newgrf_dump.h"
+#include "underground_road.h"
 
 #include "safeguards.h"
 
@@ -266,6 +267,13 @@ void ConvertRoadTypes()
 				break;
 		}
 	}
+
+	/* Roads below the ground and their mouths are not part of the map. */
+	auto convert = [&](uint8_t &roadtype) {
+		if (roadtype < roadtype_conversion_map.size()) roadtype = static_cast<uint8_t>(roadtype_conversion_map[roadtype]);
+	};
+	for (auto &[key, road] : _buried_roads) convert(road.roadtype);
+	for (auto &[tile, roadtype] : _unfinished_road_portals) convert(roadtype);
 }
 
 /** Populate road type label list with current values. */

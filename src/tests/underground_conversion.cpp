@@ -9,6 +9,8 @@
 #include "../map_func.h"
 #include "../network/network.h"
 #include "../newgrf_object.h"
+#include "../newgrf_railtype.h"
+#include "../newgrf_roadtype.h"
 #include "../window_type.h"
 #include "../object.h"
 #include "../object_base.h"
@@ -366,4 +368,75 @@ TEST_CASE_METHOD(UndergroundConversionFixture, "Two passages that cross are conv
 	CHECK(exec.GetCost() == test.GetCost());
 	for (const auto &[at, rail] : _buried_tracks) CHECK(rail.label == RailLabel(RAILTYPE_ELECTRIC));
 	for (const auto &[at, label] : _unfinished_portals) CHECK(label == RailLabel(RAILTYPE_ELECTRIC));
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "Roads below the ground stay what they are when other NewGRFs move or lose road types", "[underground-conversion][saveload]")
+{
+	const RoadType tram = AllocateRoadType(RoadTypeLabel{"TRAM"}, RoadTramType::Tram);
+	const RoadType lost_road = AllocateRoadType(RoadTypeLabel{"LOSR"}, RoadTramType::Road);
+	const RoadType lost_tram = AllocateRoadType(RoadTypeLabel{"LOST"}, RoadTramType::Tram);
+	REQUIRE(lost_tram != INVALID_ROADTYPE);
+
+	constexpr int16_t level = -3;
+	uint x = 10;
+	auto lay = [&](RoadType type) -> uint8_t & {
+		const TileIndex tile = TileXY(x++, 10);
+		return (_buried_roads[{level, tile}] = {tile, level, ROAD_X.base(), company->index.base(), type}).roadtype;
+	};
+	const uint8_t &plain = lay(ROADTYPE_ROAD), &below = lay(new_road), &below_tram = lay(tram), &without = lay(lost_road), &without_tram = lay(lost_tram), &unset = lay(INVALID_ROADTYPE);
+	const uint8_t &mouth = _unfinished_road_portals.emplace(TileXY(10, 20), new_road).first->second;
+	const uint8_t &mouth_without = _unfinished_road_portals.emplace(TileXY(11, 20), lost_road).first->second;
+	const TileIndex surface = TileXY(10, 30);
+	MakeRoadNormal(surface, ROAD_X, new_road, tram, town->index, company->index, company->index);
+	SetCurrentRoadTypeLabelList(); // As it is written into a saved game.
+
+	/* With the same types nothing changes. */
+	ConvertRoadTypes();
+	CHECK(below == new_road);
+	CHECK(below_tram == tram);
+	CHECK(without == lost_road);
+
+	/* Another NewGRF brings a tram type that takes the first place, and two types are gone. */
+	ResetRoadTypes();
+	REQUIRE(AllocateRoadType(RoadTypeLabel{"MORE"}, RoadTramType::Tram) == new_road);
+	const RoadType tram_now = AllocateRoadType(RoadTypeLabel{"TRAM"}, RoadTramType::Tram);
+	AllocateRoadType(RoadTypeLabel{"MOR2"}, RoadTramType::Road);
+	const RoadType road_now = AllocateRoadType(RoadTypeLabel{"TEST"}, RoadTramType::Road);
+	REQUIRE(road_now != new_road);
+	ConvertRoadTypes();
+	ClearRoadTypeLabelList();
+
+	CHECK(GetRoadTypeRoad(surface) == road_now);
+	CHECK(GetRoadTypeTram(surface) == tram_now);
+	CHECK(plain == ROADTYPE_ROAD);
+	CHECK(below == road_now);
+	CHECK(below_tram == tram_now);
+	CHECK(without == ROADTYPE_ROAD);
+	CHECK(without_tram == ROADTYPE_TRAM);
+	CHECK(unset == INVALID_ROADTYPE);
+	CHECK(mouth == road_now);
+	CHECK(mouth_without == ROADTYPE_ROAD);
+}
+
+TEST_CASE_METHOD(UndergroundConversionFixture, "Track below the ground becomes ordinary rail when no NewGRF brings its kind any more", "[underground-conversion][saveload]")
+{
+	const RailType set_type = AllocateRailType(RailTypeLabel{"TEST"});
+	REQUIRE(set_type != INVALID_RAILTYPE);
+	const uint32_t label = RailLabel(set_type);
+	constexpr int16_t level = -3;
+	const TileIndex lost = TileXY(10, 10), electric = TileXY(11, 10), portal = TileXY(12, 10);
+	_buried_tracks[{level, lost}] = {lost, level, label, TRACK_BIT_X, company->index.base()};
+	_buried_tracks[{level, electric}] = {electric, level, RailLabel(RAILTYPE_ELECTRIC), TRACK_BIT_X, company->index.base()};
+	_unfinished_portals.emplace(portal, label);
+
+	ConvertUndergroundRailTypes();
+	CHECK(_buried_tracks.at({level, lost}).label == label);
+	CHECK(_unfinished_portals.at(portal) == label);
+
+	ResetRailTypes();
+	REQUIRE(GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(label)) == INVALID_RAILTYPE);
+	ConvertUndergroundRailTypes();
+	CHECK(_buried_tracks.at({level, lost}).label == RailLabel(RAILTYPE_RAIL));
+	CHECK(_buried_tracks.at({level, electric}).label == RailLabel(RAILTYPE_ELECTRIC));
+	CHECK(_unfinished_portals.at(portal) == RailLabel(RAILTYPE_RAIL));
 }

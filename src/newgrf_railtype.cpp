@@ -21,6 +21,7 @@
 #include "signal_func.h"
 #include "road.h"
 #include "newgrf_dump.h"
+#include "underground_rail.h"
 
 #include "safeguards.h"
 
@@ -362,6 +363,20 @@ void ConvertRailTypes()
 				break;
 		}
 	}
+}
+
+/**
+ * Give the tracks below the ground and their mouths a rail type that exists.
+ * They keep the label of their rail type and not its place in the list, so nothing needs to be converted when it has moved.
+ * When no NewGRF brings it any more, they become ordinary rail, as a track on the surface does.
+ */
+void ConvertUndergroundRailTypes()
+{
+	auto convert = [](uint32_t &label) {
+		if (GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(label)) == INVALID_RAILTYPE) label = FlattenNewGRFLabel(GetRailTypeInfo(RAILTYPE_RAIL)->label);
+	};
+	for (auto &[key, track] : _buried_tracks) convert(track.label);
+	for (auto &[tile, label] : _unfinished_portals) convert(label);
 }
 
 /** Populate railtype label list with current values. */
