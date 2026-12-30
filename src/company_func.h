@@ -76,6 +76,7 @@ enum DoStartupNewCompanyFlag {
 	DSNC_NONE                = 0x000, ///< no flag is set
 	DSNC_AI                  = 0x001, ///< start an AI company
 	DSNC_DURING_LOAD         = 0x002, ///< the save is currently being loaded, do not perform operations which require that loading has completed
+	DSNC_FIRST               = 0x004, ///< it is the company of the player at this computer, and nobody else has joined the game yet
 };
 DECLARE_ENUM_AS_BIT_SET(DoStartupNewCompanyFlag)
 

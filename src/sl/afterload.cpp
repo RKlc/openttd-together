@@ -5312,7 +5312,7 @@ bool AfterLoadGame()
 	 * 1 exception: network-games. Those can have 0 companies
 	 *   But this exception is not true for non-dedicated network servers! */
 	if (!Company::IsValidID(GetDefaultLocalCompany()) && (!_networking || (_networking && _network_server && !_network_dedicated))) {
-		Company *c = DoStartupNewCompany(DSNC_DURING_LOAD);
+		Company *c = DoStartupNewCompany(DSNC_DURING_LOAD | DSNC_FIRST);
 		c->settings = _settings_client.company;
 	}
 

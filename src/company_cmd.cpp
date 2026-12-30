@@ -696,9 +696,10 @@ Company *DoStartupNewCompany(DoStartupNewCompanyFlag flags, CompanyID company)
 	c->display_inaugurated_period = EconTime::Detail::WallClockYearToDisplay(EconTime::CurYear());
 
 	/* If starting a player company in singleplayer and a favourite company manager face is selected, choose it. Otherwise, use a random face.
-	 * In a network game, we'll choose the favourite face later in CmdCompanyCtrl to sync it to all clients. */
+	 * In a network game, we'll choose the favourite face later in CmdCompanyCtrl to sync it to all clients. As long as there are none, the server's player gets it here. */
+	const bool own_face = !is_ai && (!_networking || (flags & DSNC_FIRST));
 	bool randomise_face = true;
-	if (!_company_manager_face.empty() && !is_ai && !_networking) {
+	if (!_company_manager_face.empty() && own_face) {
 		auto cmf = ParseCompanyManagerFaceCode(_company_manager_face);
 		if (cmf.has_value()) {
 			randomise_face = false;
@@ -706,7 +707,7 @@ Company *DoStartupNewCompany(DoStartupNewCompanyFlag flags, CompanyID company)
 		}
 	}
 	if (randomise_face) RandomiseCompanyManagerFace(c->face, _random);
-	if (!is_ai && !_networking && ParsePaintedFaceCode(_company_painted_face).has_value()) {
+	if (own_face && ParsePaintedFaceCode(_company_painted_face).has_value()) {
 		SetPaintedFace(c->face, *ParsePaintedFaceCode(_company_painted_face));
 	} else {
 		ChooseFacePerson(*c);

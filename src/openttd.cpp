@@ -1249,7 +1249,7 @@ static void MakeNewGameDone()
 	}
 
 	/* Create a single company */
-	DoStartupNewCompany(DSNC_NONE);
+	DoStartupNewCompany(DSNC_FIRST);
 
 	Company *c = Company::Get(CompanyID::Begin());
 	c->settings = _settings_client.company;

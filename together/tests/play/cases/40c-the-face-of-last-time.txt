@@ -1,0 +1,6 @@
+# The face that a player chose last is that of the next company too: for the host of a new network game, whose company is there before anybody has joined, and for a guest who founds one.
+start --players 2 --seed 7 --size 7 --set "misc.player_painted_face=4,1,0,0,0,0,1,1,0,1;4,3;0,0,0,0,0,0,0,0,0,5"
+expect face 1 4,1,0,0,0,0,1,1,0,1;4,3;0,0,0,0,0,0,0,0,0,5
+expect face 2 4,1,0,0,0,0,1,1,0,1;4,3;0,0,0,0,0,0,0,0,0,5 within 10
+expect no error
+expect nobody crashed
