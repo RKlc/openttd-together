@@ -3014,7 +3014,7 @@ static constexpr std::tuple<WidgetID, WidgetType, SpriteID> _toolbar_button_spri
 };
 
 /**
- * Get maximal square size of a toolbar image.
+ * Get maximal square size of a toolbar image. All toolbars for building have buttons of this size.
  * @return maximal toolbar image size.
  */
 Dimension GetToolbarMaximalImageSize()
@@ -3023,6 +3023,7 @@ Dimension GetToolbarMaximalImageSize()
 
 	Dimension d{};
 	for (const auto &[widget, tp, sprite] : _toolbar_button_sprites) {
+		if (widget == WID_TN_PICKER) continue; // Its picture is the one of a mouse pointer, much larger than that of a button.
 		if (!SpriteExists(sprite)) continue;
 		d = maxdim(d, GetSquareScaledSpriteSize(sprite));
 	}
