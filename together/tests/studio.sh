@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Version 5 on a screen nobody sees, always open, to photograph one case at a time. For a program with the hook debug-windows.py.
-#   studio.sh start [SIZE=1920x1080 ZOOMGUI=100 LNG=english SAVE=<file>]     studio.sh con '<console command>' ...     click <x> <y> [button]     move <x> <y>     key <keys>     type <text>     shot <name> [WxH+X+Y]     log     stop
+#   studio.sh start [SIZE=1920x1080 ZOOMGUI=100 LNG=english SAVE=<file> NEWS=full]     studio.sh con '<console command>' ...     click <x> <y> [button]     move <x> <y>     key <keys>     type <text>     shot <name> [WxH+X+Y]     log     stop
 set -u; P=/opt/px; S=${S:-95}; prog=${PROGRAM:-$P/looks}; run=$P/runs/studio-$S; out=$P/shots/studio; mkdir -p "$out"; export DISPLAY=:$S; c=${1:?}; shift
 alive() { [ -f "$run/pid" ] && kill -0 "$(cat "$run/pid")" 2>/dev/null; }
 case $c in
@@ -8,6 +8,7 @@ start) alive && { echo "it runs already"; exit 0; }; W=${SIZE:-1920x1080}; H=${W
 	[ -f "$run/xpid" ] && kill "$(cat "$run/xpid")" 2>/dev/null; rm -rf "$run"; mkdir -p "$run/newgrf" "$run/save" "$run/scripts"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2>/dev/null; ln -sf $P/parts/Airport_Parts.grf "$run/newgrf/" 2>/dev/null
 	cp "${SAVE:-$prog/baseset/opntitle_together.dat}" "$run/save/world.sav"
 	sed -e '/^gui_scale *=/d' -e '/^language *=/d' -e "s/^\[misc\].*/&\ngui_scale = ${ZOOMGUI:--1}\nlanguage = ${LNG:-english}.lng/" -e '/^\[newgrf-static\]/,/^\[/{/^\[newgrf-static\]/d;/^\[/!d}' $P/runs/show-hero/openttd.cfg > "$run/openttd.cfg"
+	[ -z "${NEWS:-}" ] || sed -i "/^\[news_display\]/,/^\[/s/= .*/= $NEWS/" "$run/openttd.cfg"      # they are off, so that they are in no photograph; NEWS=full shows them
 	printf '\n[newgrf-static]\nAirport_Parts.grf = \n' >> "$run/openttd.cfg"      # as in the package: without it a turned airport has the coarse pictures of the original game
 	setsid nohup Xvfb :$S -screen 0 ${W}x${H}x24 +extension GLX -nolisten tcp > /dev/null 2>&1 & echo $! > "$run/xpid"; sleep 1
 	args=(-g "$run/save/world.sav"); [ "${MENU:-0}" = 1 ] && args=()
