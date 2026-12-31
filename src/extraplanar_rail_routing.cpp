@@ -329,6 +329,10 @@ static UndergroundConnections SearchUnderground(TileIndex entrance, TileIndex de
 					}
 					frontier.push({link_cost, sequence++, successor, depth + 2, node.clearance_distance + 2 * TILE_SIZE});
 				}
+				/* Nearest-safe YAPF can stop at a signal inside this edge.
+				 * Advertising an interior mouth as a second, shorter edge
+				 * loses the planned continuation on the next PBS request. */
+				if (surface_exits_only) continue;
 			} else if (stop_before_signal && YapfTrainHasFreeSafeTile(train, tile, DiagDirToDiagTrackdir(travel))) {
 				/* The way out to the surface is as good as a signal, if there is a free place behind it. */
 				for (Position pos = node.position; pos != first;) {
@@ -389,9 +393,7 @@ static UndergroundConnections SearchUnderground(TileIndex entrance, TileIndex de
 				if (ExtraplanarProgramFacing(*physical) != nullptr ||
 						(train != nullptr && !GetExtraplanarReservations().IsFreeFor(train->index, *physical))) continue;
 				/* End on the approach side. Crossing the signal will still
-				 * require a new non-conflicting reservation. The back of a
-				 * one-way signal is no such place: nothing ever leads past it,
-				 * and the trains that come from there could not get out. */
+				 * require a new non-conflicting reservation. */
 				for (Position pos = node.position; pos != first;) {
 					const auto &previous = predecessors.at(pos);
 					route->push_back(previous.second);
