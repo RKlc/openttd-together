@@ -386,15 +386,19 @@ CommandCost CmdBuildObject(DoCommandFlags flags, TileIndex tile, ObjectType type
 
 		if (flags.Test(DoCommandFlag::Execute)) {
 			/* This is basically a copy of the loop above with the exception that we now
-			 * execute the commands and don't check for errors, since that's already done. */
+			 * execute the commands and don't check for errors, since that's already done.
+			 * An object of a copy that is pasted also clears houses. Each costs some of the town's good will, so it can refuse the second one although all tests
+			 * went well, and the limit for clearing land can be reached. The object must not be built over what stays. */
 			for (TileIndex t : ta) {
+				CommandCost ret;
 				if (HasTileWaterGround(t)) {
 					if (!IsWaterTile(t)) {
-						Command<Commands::LandscapeClear>::Do(DoCommandFlags{flags}.Reset(DoCommandFlag::NoWater), t);
+						ret = Command<Commands::LandscapeClear>::Do(DoCommandFlags{flags}.Reset(DoCommandFlag::NoWater), t);
 					}
 				} else {
-					Command<Commands::LandscapeClear>::Do(flags, t);
+					ret = Command<Commands::LandscapeClear>::Do(flags, t);
 				}
+				if (ret.Failed() && !flags.Test(DoCommandFlag::Auto)) return ret;
 			}
 		}
 	}

@@ -64,6 +64,7 @@
 #include "../newgrf_object.h"
 #include "../object.h"
 #include "../object_base.h"
+#include "../object_cmd.h"
 #include "../object_map.h"
 #include "../core/backup_type.hpp"
 #include "../scope.h"
@@ -491,6 +492,42 @@ protected:
 		REQUIRE(result.Succeeded());
 	}
 };
+
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Object - one that is refused at a later tile is not built over what stays there")
+{
+	if (ObjectSpec::Count() == 0) ResetObjects();
+	AutoRestoreBackup<GameMode> mode{_game_mode, GameMode::Normal};
+	company->location_of_HQ = INVALID_TILE;
+	const TileIndex tile = TileXY(20, 20);
+	const size_t before = Object::GetNumItems();
+	/* Land of the company on all four tiles. Whoever clears it sells it. */
+	for (TileIndex t : TileArea(tile, 2, 2)) BuildObject(OBJECT_OWNED_LAND, t, _current_company);
+	REQUIRE(Object::GetNumItems() == before + 4);
+
+	/* Enough for one tile. The test asks for each tile alone, so it finds nothing wrong. */
+	company->clear_limit = 1U << 16;
+	REQUIRE(Command<Commands::BuildObject>::Do(DoCommandFlags{}, tile, OBJECT_HQ, 0).Succeeded());
+	const CommandCost ret = Command<Commands::BuildObject>::Do(DoCommandFlag::Execute, tile, OBJECT_HQ, 0);
+	CHECK(ret.Failed());
+	CHECK(ret.GetErrorMessage() == STR_ERROR_CLEARING_LIMIT_REACHED);
+	CHECK(company->location_of_HQ == INVALID_TILE);
+	CHECK(IsTileType(tile, TileType::Clear));
+	for (TileIndex t : TileArea(tile, 2, 2)) if (t != tile) CHECK(IsObjectTypeTile(t, OBJECT_OWNED_LAND));
+	CHECK(Object::GetNumItems() == before + 3);
+
+	/* With room enough it is built, and the land is gone. The headquarters can move on by one tile, over their own old place, as every player may do it. */
+	company->clear_limit = 64U << 16;
+	REQUIRE(Command<Commands::BuildObject>::Do(DoCommandFlag::Execute, tile, OBJECT_HQ, 0).Succeeded());
+	CHECK(Object::GetNumItems() == before + 1);
+	const TileIndex next = TileXY(21, 20);
+	const auto moved = Command<Commands::BuildObject>::Do({DoCommandFlag::Execute, DoCommandFlag::Auto}, next, OBJECT_HQ, 0);
+	CAPTURE(moved.GetErrorMessage().base());
+	REQUIRE(moved.Succeeded());
+	CHECK(company->location_of_HQ == next);
+	for (TileIndex t : TileArea(next, 2, 2)) CHECK(IsObjectTypeTile(t, OBJECT_HQ));
+	for (uint y : {20, 21}) CHECK(IsTileType(TileXY(20, y), TileType::Clear));
+	CHECK(Object::GetNumItems() == before + 1);
+}
 
 TEST_CASE_METHOD(BridgeBlueprintFixture, "Bridge - one that is refused at a later obstacle leaves no mark on the tiles before it")
 {
