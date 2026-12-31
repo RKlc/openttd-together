@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""Makes the files of a release out of the finished game, signs the text about the newest version, and checks all of it the way the game does. README.md says what each file is for.
+
+    release.py files  <game> <files.csv> <sources.csv> <out> --version 6.3 --date 2027-01-14 [--computer win64] [--before files.txt] [--tag together-6.3] [--look <address>]
+    release.py newest <out> --news <file> [--needs 6.2]
+    release.py sign   <out> <key.pem>
+    release.py check  <out> [--game <game>] [--store <folder with what is fetched from elsewhere>]
+
+<game> is the folder that together/installer/make.py lays out, with its two lists. <out> gets the parts, files-<computer>.txt and newest.txt. Needs Python 3.11 and, for the signature, openssl.
+"""
+import argparse, csv, gzip, hashlib, io, lzma, os, re, subprocess, sys, tarfile
+from concurrent.futures import ThreadPoolExecutor
+
+HOME = "https://github.com/RKlc/openttd-together/releases"      # where our own files lie
+SMALL = 1_000_000                                                 # our files that are smaller go into one part
+STORE = {"newgrf": 2, "base-sounds": 7, "base-music": 8}          # the kinds of content of OpenTTD's server (ContentType)
+
+
+def checksum(data):
+    """The checksum that the game uses: BLAKE2b with 256 bits, as "b2sum -l 256" writes it."""
+    return hashlib.blake2b(data, digest_size=32).hexdigest()
+
+
+def serial(version):
+    """A number that grows with every release: 6.2 is 60200, 6.2.1 is 60201, and 6.2-trial-3 is 60103, so that every trial comes before the version that it tries."""
+    m = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?(?:-trial-(\d+))?", version)
+    if not m: raise SystemExit("not a version: " + version)
+    major, minor, repair, trial = (int(x or 0) for x in m.groups())
+    assert minor < 100 and repair < 100 and trial < 100
+    return major * 10000 + minor * 100 + repair - (100 - trial if trial else 0)
+
+
+def pack_xz(data, program=False):
+    """Pack with xz as tightly as it can. For a program its jumps are made alike first."""
+    filters = [{"id": lzma.FILTER_X86}] if program else []
+    return lzma.compress(data, format=lzma.FORMAT_XZ, check=lzma.CHECK_CRC64, filters=filters + [{"id": lzma.FILTER_LZMA2, "preset": 9 | lzma.PRESET_EXTREME, "dict_size": max(4096, min(len(data), 1 << 26))}])
+
+
+def pack_tar(files):
+    """Put files under their paths into a tar that is the same every time."""
+    out = io.BytesIO()
+    with tarfile.open(fileobj=out, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        for path, data in sorted(files):
+            info = tarfile.TarInfo(path)
+            info.size, info.mode = len(data), 0o644
+            tar.addfile(info, io.BytesIO(data))
+    return out.getvalue()
+
+
+def read_list(text):
+    """Read a list of files: what it says about the version, the parts with their files, and the files."""
+    about, parts, files = {}, [], []
+    lines = text.split("\n")
+    assert lines[0] == "together-files 1" and lines[-2:] == ["end", ""], "not a whole list of files"
+    for line in lines[1:-2]:
+        word, rest = line.split(" ", 1)
+        if word == "part":
+            bytes_, sum_, kind, where = rest.split(" ", 3)
+            what = where.split(" ", 4 if where.startswith("store ") else 1)
+            parts.append(dict(line=line, bytes=int(bytes_), sum=sum_, kind=kind, address=None if what[0] == "store" else what[0], store=what[1:4] if what[0] == "store" else None, name=what[-1], files=[]))
+        elif word in ("file", "run"):
+            bytes_, sum_, part, path = rest.split(" ", 3)
+            files.append(dict(path=path, bytes=int(bytes_), sum=sum_, part=int(part) - 1, runs=word == "run"))
+            parts[int(part) - 1]["files"].append((path, sum_))
+        else: about.setdefault(word, []).append(rest)
+    return about, parts, files
+
+
+def make_files(a):
+    """Cut the game into parts, pack what is ours, and write the list."""
+    sources = {r["id"]: r for r in csv.DictReader(open(a.sources))}
+    game = []
+    for r in csv.DictReader(open(a.files)):
+        data = open(os.path.join(a.game, r["path"]), "rb").read()
+        assert hashlib.sha256(data).hexdigest() == r["sha256"], "not what the list says: " + r["path"]
+        game.append(dict(path=r["path"], data=data, source=sources[r["source"]], sum=checksum(data), runs=r["source"] == "program"))
+    before = read_list(open(a.before, newline="").read())[1] if a.before else []
+    tag = a.tag or "together-" + a.version
+
+    # what comes from elsewhere, as it is there; what is ours, each large file for itself, the languages together, and everything small together
+    parts = {}
+    for f in game:
+        s = f["source"]
+        where = "elsewhere" if s["url"] and s["how"] != "zip" else "ours"
+        if where == "elsewhere" or s["id"] in ("languages", "program"): key = (where, s["id"])
+        else: key = (where, f["path"] if len(f["data"]) >= SMALL else "small")
+        parts.setdefault(key, []).append(f)
+    assert len({os.path.basename(k[1]) for k in parts}) == len(parts), "two large files have the same name"
+    order = sorted(parts, key=lambda k: (k[0] == "ours", k[1] != "opengfx2", k[1].startswith("4f"), k[1] == "program"))      # the base graphics first, sounds and music after the graphics sets, ours at the end, the program last
+
+    def make(key):
+        files = parts[key]
+        s = files[0]["source"]
+        if key[0] == "elsewhere":
+            packed = open(a.store + "/" + s["file"], "rb").read() if a.store and os.path.exists(a.store + "/" + s["file"]) else None
+            if packed is None:
+                for folder in ("/opt/px/downloads", "/opt/px/pinned/gz"):
+                    if os.path.exists(folder + "/" + s["file"]): packed = open(folder + "/" + s["file"], "rb").read()
+            assert packed is not None and hashlib.sha256(packed).hexdigest() == s["sha256"], "not the file that was tested: " + s["file"]
+            kind = {"file": "file", "gz": "gz", "gztar": "tar.gz"}[s["how"]]
+            where = s["url"]
+            if m := re.match(r"https://bananas-cdn\.openttd\.org/([a-z-]+)/([0-9a-f]{8})/([0-9a-f]{32})/", where):
+                number = m[2] if m[1] == "newgrf" else bytes.fromhex(m[2])[::-1].hex()      # that server counts the bytes of a name the other way round
+                where = "store %d %s %s" % (STORE[m[1]], number, m[3])
+            return "part %d %s %s %s %s" % (len(packed), checksum(packed), kind, where, s["name"])
+
+        # what did not change since the version before stays where it is
+        same = sorted((f["path"], f["sum"]) for f in files)
+        for p in before:
+            if sorted(p["files"]) == same and p["address"]: return p["line"]
+        if len(files) == 1 and key[1] != "languages":
+            packed, kind, file = pack_xz(files[0]["data"], files[0]["runs"]), "xz", os.path.basename(files[0]["path"]) + ".xz"
+        else: packed, kind, file = pack_xz(pack_tar([(f["path"], f["data"]) for f in files])), "tar.xz", ("languages" if key[1] == "languages" else "small-files-" + a.computer) + ".tar.xz"
+        name = {"languages": "Languages", "small": "Small files", "program": "The program"}.get(key[1], os.path.basename(key[1]) if s["how"] == "zip" else s["name"])
+        assert re.fullmatch(r"[A-Za-z0-9._-]+", file), "GitHub would change this name: " + file
+        open(os.path.join(a.out, file), "wb").write(packed)
+        return "part %d %s %s %s/download/%s/%s %s" % (len(packed), checksum(packed), kind, HOME, tag, file, name)
+
+    os.makedirs(a.out, exist_ok=True)
+    with ThreadPoolExecutor(os.cpu_count()) as pool: lines = list(pool.map(make, order))
+    number = {id(f): i + 1 for i, key in enumerate(order) for f in parts[key]}
+    head = ["together-files 1", "serial %d" % serial(a.version), "version " + a.version, "date " + a.date, "program " + (a.program or tag), "look " + (a.look or HOME + "/latest/download/newest.txt"), "page " + HOME]
+    body = ["%s %d %s %d %s" % ("run" if f["runs"] else "file", len(f["data"]), f["sum"], number[id(f)], f["path"]) for key in order for f in parts[key]]
+    text = "\n".join(head + lines + body + ["end", ""])
+    open(os.path.join(a.out, "files-%s.txt" % a.computer), "w", newline="").write(text)
+    ours = sum(int(l.split(" ")[1]) for l in lines if "/openttd-together/" in l)
+    code = checksum("".join("%s\n%s" % (f["path"], f["sum"]) for f in game).encode())
+    print("%s: %d files, %d bytes, in %d parts; %d bytes to fetch, %d of them ours, %d new" % (a.version, len(game), sum(len(f["data"]) for f in game), len(lines), sum(int(l.split(" ")[1]) for l in lines), ours, sum(int(l.split(" ")[1]) for l in lines if "/%s/" % tag in l)))
+
+
+def make_newest(a):
+    """Write the text about this version. It still lacks its signature."""
+    lists = sorted(f for f in os.listdir(a.out) if re.fullmatch(r"files-\w+\.txt", f))
+    assert lists, "there is no list of files"
+    head, files = None, []
+    for f in lists:
+        text = open(os.path.join(a.out, f), "rb").read()
+        about = read_list(text.decode())[0]
+        mine = [(w, about[w][0]) for w in ("serial", "version", "date", "program")]
+        assert head in (None, mine), "the lists are of different versions"
+        head = mine
+        tag = a.tag or "together-" + about["version"][0]
+        files.append("files %s %d %s %s/download/%s/%s" % (f[6:-4], len(text), checksum(text), HOME, tag, f))
+    news = [n.strip() for n in open(a.news, encoding="utf-8") if n.strip()]
+    assert news[0] == "Version " + dict(head)["version"], "the news are of another version: " + news[0]
+    assert 3 <= len(news[1:]) <= 5 and all(len(n) <= 90 for n in news[1:]), "three to five short points, please"
+    needs = ["needs %d" % serial(a.needs)] if a.needs else []
+    text = "\n".join(["together-newest 1"] + ["%s %s" % x for x in head] + ["new " + n for n in news[1:]] + needs + files + [""])
+    open(os.path.join(a.out, "newest.txt"), "w", newline="", encoding="utf-8").write(text)
+    print(text, end="")
+
+
+def unsigned(text):
+    """What a signature covers: everything behind the lines with signatures."""
+    while text.startswith(b"signature "): text = text.split(b"\n", 1)[1]
+    return text
+
+
+def sign(a):
+    """Put a signature before the text. One of another key may stand there already."""
+    path = os.path.join(a.out, "newest.txt")
+    text = open(path, "rb").read()
+    body = path + ".body"
+    open(body, "wb").write(unsigned(text))
+    try:
+        signature = subprocess.run(["openssl", "pkeyutl", "-sign", "-rawin", "-inkey", a.key, "-in", body], capture_output=True, check=True).stdout
+        public = subprocess.run(["openssl", "pkey", "-in", a.key, "-pubout", "-outform", "DER"], capture_output=True, check=True).stdout[-32:]
+    finally: os.remove(body)
+    lines = [l for l in text[:len(text) - len(unsigned(text))].decode().splitlines() if not l.startswith("signature " + public[:4].hex())]
+    open(path, "wb").write("".join(l + "\n" for l in lines + ["signature %s %s" % (public[:4].hex(), signature.hex())]).encode() + unsigned(text))
+    print("signed with the key " + public.hex())
+
+
+def check(a):
+    """Compare every part with the list, and what comes out of it, as the game does."""
+    faults = []
+    for f in sorted(os.listdir(a.out)):
+        if not re.fullmatch(r"files-\w+\.txt", f): continue
+        about, parts, files = read_list(open(os.path.join(a.out, f), newline="").read())
+        paths = [x["path"].lower() for x in files]
+        if len(set(paths)) != len(paths): faults.append(f + ": a path stands there twice")
+        here = 0
+        for i, p in enumerate(parts):
+            name = p["address"].rsplit("/", 1)[1] if p["address"] else None
+            wanted = {x["path"]: x for x in files if x["part"] == i}
+            if not wanted: faults.append("%s: nothing comes out of %s" % (f, p["name"]))
+            if not name or not os.path.exists(os.path.join(a.out, name)) or "/download/%s/" % (a.tag or "together-" + about["version"][0]) not in p["address"]: continue
+            here += 1
+            packed = open(os.path.join(a.out, name), "rb").read()
+            if len(packed) != p["bytes"] or checksum(packed) != p["sum"]: faults.append("%s: %s is not what the list says" % (f, name))
+            data = lzma.decompress(packed)
+            if p["kind"] == "xz": out = {next(iter(wanted)): data}
+            else:
+                with tarfile.open(fileobj=io.BytesIO(data)) as tar: out = {m.name: tar.extractfile(m).read() for m in tar.getmembers()}
+            if set(out) != set(wanted): faults.append("%s: %s brings other files than the list says" % (f, name))
+            faults += ["%s: %s is not what the list says" % (f, path) for path, d in out.items() if path in wanted and checksum(d) != wanted[path]["sum"]]
+        if a.game:
+            for x in files:
+                path = os.path.join(a.game, x["path"])
+                if not os.path.exists(path) or checksum(open(path, "rb").read()) != x["sum"]: faults.append("%s: the game has another %s" % (f, x["path"]))
+        print("%s: %d files in %d parts, %d of them made here" % (f, len(files), len(parts), here))
+    print("\n".join(faults) or "everything is as the lists say")
+    sys.exit(bool(faults))
+
+
+p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+sub = p.add_subparsers(required=True)
+q = sub.add_parser("files"); q.set_defaults(run=make_files)
+for n in ("game", "files", "sources", "out"): q.add_argument(n)
+for n in ("--version", "--date"): q.add_argument(n, required=True)
+q.add_argument("--computer", default="win64", choices=("win64", "linux64"))
+for n in ("--before", "--tag", "--look", "--program", "--store"): q.add_argument(n)
+q = sub.add_parser("newest"); q.set_defaults(run=make_newest); q.add_argument("out"); q.add_argument("--news", required=True); q.add_argument("--needs"); q.add_argument("--tag")
+q = sub.add_parser("sign"); q.set_defaults(run=sign); q.add_argument("out"); q.add_argument("key")
+q = sub.add_parser("check"); q.set_defaults(run=check); q.add_argument("out"); q.add_argument("--game"); q.add_argument("--tag")
+a = p.parse_args(); a.run(a)
