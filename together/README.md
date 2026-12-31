@@ -7,6 +7,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`lay-out.sh`](lay-out.sh) | copies the tools of this folder to the places in the work folder where they expect each other |
 | [`build/`](build) | builds the program for Linux and for Windows, on Linux |
 | [`installer/`](installer) | the package: installer, removal of older games, its modules, and the script that puts the zip together |
+| [`release/`](release) | what lies beside the setup file in a release, so that an installed game can fetch what it needs and what is new, and the tool that makes it |
 | [`icons/`](icons) | icons of the ribbon, the menus, the tools and the windows; small marks, mouse pointers and the worlds for a new game; the sign; the letters |
 | [`start-screen/`](start-screen) | the world behind the main menu: a script that builds a city, its railway, airports and harbour |
 | [`airports/`](airports) | the graphics set for parts of airports and for turned airports |

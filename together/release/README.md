@@ -1,0 +1,78 @@
+# A release that the game fetches by itself
+
+An installed game looks after its files. At its first start it fetches what the setup file did not bring, later it finds new versions, fetches only what is new in them, and puts files right that are damaged or gone. For that, each release on GitHub has two texts and a few packed files beside the setup file. `release.py` makes them.
+
+The code of the game for it: [`src/game_files.h`](../../src/game_files.h) reads the texts, `game_files_fetch.h` fetches, `game_files_unpack.h` unpacks and compares, `game_files_change.h` puts the files in their places, and `game_updates.h` joins it all.
+
+## The two texts
+
+Both are plain text, one thing on each line. A game skips a line that it does not know, so a later version can say more.
+
+**`newest.txt`** says which version there is. The game asks for it at `releases/latest/download/newest.txt`, so the release that GitHub calls the latest is the one that everybody gets.
+
+```
+signature 1a2b3c4d <128 signs>
+together-newest 1
+serial 60300
+version 6.3
+date 2027-01-14
+program together-6.3
+new <one point of what is new>
+files win64 <bytes> <checksum> <address of files-win64.txt>
+```
+
+**`files-win64.txt`** lists the whole version. It lies in the installed game as `files.txt`.
+
+```
+together-files 1
+serial 60300
+version 6.3
+date 2027-01-14
+program together-6.3
+look <address of newest.txt>
+page <address for a person>
+part <bytes> <checksum> <kind of packing> <address> <name>
+file <bytes> <checksum> <number of its part> <path>
+run <bytes> <checksum> <number of its part> <path of a program>
+gone <path that has to go>
+end
+```
+
+- **Checksums** are BLAKE2b with 256 bits. `newest.txt` is signed with Ed25519, and it names the size and the checksum of the list, which names those of every file. So one signature holds for all.
+- **The serial** puts versions in order: 60300 is 6.3, 60301 is 6.3.1, and 60203 is the third trial of 6.3. A trial comes before the version that it is for.
+- **A part** is one thing to fetch: a file as it is, or packed with `xz` or `gz`, or several files as `tar.xz` or `tar.gz`. A part whose files have not changed keeps the address of the release that brought it, so an update stays small. **For that reason a release is never deleted.**
+- **A graphics set of OpenTTD's own server** has the address `store <type> <id> <checksum>`, and the game asks that server for it in the usual way. We do not pass such sets on.
+- **`look`** lies in the installed list and not in the program. So a trial package can hold the very program of the version, and still look for its updates at the address of the trials.
+
+## Making a release
+
+`release.py` stands on the finished game that [`installer/make.py`](../installer/make.py) lays out, and its two tables.
+
+```bash
+cd /opt/px/package
+R=PX-Together/files; T=/opt/px/src/together/release/release.py
+python3 $T files reference $R/files.csv $R/sources.csv out --version 6.3 --date 2027-01-14 --before 6.2/files-win64.txt
+python3 $T newest out --news news.txt          # the first line is "Version 6.3", then three to five points
+python3 $T sign out key.pem                    # only the one who has the key
+python3 $T check out --game reference          # unpacks and compares everything that is ours
+```
+
+`--before` is the list of the version before: what has not changed since then is not made again. For a trial, `--version 6.3-trial-1` and `--look <address of newest.txt of the trials>`.
+
+All of `out` belongs to the release `together-6.3` on GitHub, beside the setup file. The names of the files matter, because the lists name them.
+
+**The key** is an Ed25519 key. Its public half stands in [`src/together.h`](../../src/together.h), `RELEASE_KEYS`, which has room for a second one: a new key is put there one version before it is used. The private half lies neither here nor on GitHub.
+
+## The tests
+
+The unit tests are called *Game files*. They cut the power at every step of a change, twice in a row, and look whether the game is whole afterwards.
+
+[`tests/updates/`](../tests/updates) tries the real program, for Linux and for Windows, in a small internet of its own: GitHub and OpenTTD's servers with their real names, two versions of a small game, and every fault that we could think of. Nothing outside is reached, and no rights of the administrator are needed.
+
+```bash
+cd /opt/px/src/together/tests; bash hooks.sh /opt/px/try-updates debug-updates.py                # the program with the hook; WIN=1 before it makes the one for Windows
+python3 updates/make-try.py /opt/px/package/reference /opt/px/try-updates/openttd /opt/px/try-updates/lang /opt/px/try
+bash updates/test.sh /opt/px/try               # three minutes: first start, update, broken lines, lies, killed, a version that does not start, a full disk ...
+```
+
+The key of these tests is made anew each time, and only the program with the hook knows it.

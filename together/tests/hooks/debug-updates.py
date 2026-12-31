@@ -2,7 +2,7 @@
 """For tests only, never in a program that is handed out. Usage: <this> <source folder> [undo]
 
 The updater works without a window. PX_UPDATES says what to do, one after the other, with points between, as soon as the program runs and nothing else is under way:
-look, update, check, restart, quit, and sleep, which waits for a second. Every change of its state is written out, in lines with UPDATES. PX_UPDATES_KEY is the key of the test,
+look, update, check, restart, quit, and sleep, which waits for a second. Every change of its state goes into the file PX_UPDATES_OUT, in lines with UPDATES. PX_UPDATES_KEY is the key of the test,
 and PX_UPDATES_FAULT the version that ends by itself before it runs.
 """
 import sys
@@ -15,7 +15,7 @@ sub("src/game_updates.cpp", '''	this->HandleText();
 	this->HandleReader();
 	if (this->fetcher == nullptr) return;
 ''', '''	{
-		static const auto say = [](const std::string &text) { fmt_print_no_system_error("UPDATES {}\\n", text); fflush(stdout); };
+		static const auto say = [](const std::string &text) { if (const char *out = std::getenv("PX_UPDATES_OUT"); out != nullptr) std::ofstream(out, std::ios::app) << "UPDATES " << text << "\\n"; };
 		static constexpr std::string_view STEPS[] = {"idle", "looking", "no answer", "up to date", "offer", "too old", "reading", "all right", "fetching", "not writable", "in use", "decided"};
 		static constexpr std::string_view STATES[] = {"fetching", "paused", "offline", "no answer", "disk full", "not written", "missing", "finished"};
 		static std::string last;
@@ -44,6 +44,6 @@ sub("src/game_updates.cpp", '''	this->HandleText();
 	this->HandleReader();
 	if (this->fetcher == nullptr) return;
 ''')
-sub("src/game_updates.cpp", '''	if (GameFilesChange(this->game).Confirm()) SessionLog''', '''	if (const char *fault = std::getenv("PX_UPDATES_FAULT"); fault != nullptr && this->own->version.name == fault) { fmt_print_no_system_error("UPDATES version {} ends by itself\\n", fault); fflush(stdout); _exit(3); }
+sub("src/game_updates.cpp", '''	if (GameFilesChange(this->game).Confirm()) SessionLog''', '''	if (const char *fault = std::getenv("PX_UPDATES_FAULT"); fault != nullptr && this->own->version.name == fault) { if (const char *out = std::getenv("PX_UPDATES_OUT"); out != nullptr) { std::ofstream(out, std::ios::app) << "UPDATES version " << fault << " ends by itself\\n"; } _exit(3); }
 	if (GameFilesChange(this->game).Confirm()) SessionLog''')
 sub("src/game_updates.cpp", '''ReadNewestVersion(came->text, RELEASE_KEYS)''', '''ReadNewestVersion(came->text, []() { std::array<ReleaseKey, 1> keys{}; if (const char *key = std::getenv("PX_UPDATES_KEY"); key != nullptr) ConvertHexToBytes(key, keys[0]); return keys; }())''')

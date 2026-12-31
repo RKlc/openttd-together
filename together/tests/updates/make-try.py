@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Lays out a small game that looks after its files, and the internet that has its versions, for test.sh. Runs on the machine where the program was built.
 
-    make-try.py <finished game> <program with the hook debug-updates.py> <its languages> <out>
+    make-try.py <finished game> <program with the hook debug-updates.py> <its languages> <out>        the program may be the one for Windows
 
 <out>/internet is for internet.py: releases together-6.2 and together-6.3, signed with a key of its own, and what comes from elsewhere. <out>/6.2 and <out>/6.3 are the finished games, <out>/setup is version 6.2 as a setup file leaves it: without the graphics.
 The key is written into <out>/key.txt; the program has to know it (RELEASE_KEYS in src/together.h).
 """
 import csv, hashlib, os, shutil, subprocess, sys
-GAME, PROGRAM, LANG, OUT = sys.argv[1:5]; HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = HERE + "/../../release/release.py"; NET = OUT + "/internet"
+GAME, PROGRAM, LANG, OUT = sys.argv[1:5]; COMPUTER, EXE = ("win64", "openttd-together.exe") if open(PROGRAM, "rb").read(2) == b"MZ" else ("linux64", "openttd-together"); HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = HERE + "/../../release/release.py"; NET = OUT + "/internet"
 SETS = ["4d490320", "4d490401", "54454d09", "4f534658", "4f4d5358"]      # small graphics sets, sounds and music
 pinned = {r["id"]: r for r in csv.DictReader(open(HERE + "/../../installer/pinned.csv"))}
 sha = lambda d: hashlib.sha256(d).hexdigest()
@@ -42,7 +42,7 @@ def files(version):
     if version == "6.3": yield "baseset/large.dat", os.urandom(3_000_000), "pictures"
     for n in sorted(os.listdir(LANG)):
         if n.endswith(".lng"): yield "lang/%s/%s" % (version, n), open(LANG + "/" + n, "rb").read(), "languages"
-    yield "openttd-together", program + b"version " + version.encode(), "program"      # what stands behind the end of a program does it no harm
+    yield EXE, program + b"version " + version.encode(), "program"      # what stands behind the end of a program does it no harm
 
 subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", OUT + "/key.pem"], check=True) if not os.path.exists(OUT + "/key.pem") else None
 open(OUT + "/key.txt", "w").write(subprocess.run(["openssl", "pkey", "-in", OUT + "/key.pem", "-pubout", "-outform", "DER"], capture_output=True, check=True).stdout[-32:].hex() + "\n")
@@ -51,14 +51,14 @@ for version in ("6.2", "6.3"):
     rows = []
     for path, data, source in files(version):
         t = "%s/%s/%s" % (OUT, version, path); os.makedirs(os.path.dirname(t), exist_ok=True); open(t, "wb").write(data); rows.append(dict(path=path, bytes=len(data), sha256=sha(data), source=source))
-    os.chmod("%s/%s/openttd-together" % (OUT, version), 0o755)
+    os.chmod("%s/%s/%s" % (OUT, version, EXE), 0o755)
     for name, r in (("files.csv", rows), ("sources.csv", sources)):
         with open(OUT + "/" + name, "w", newline="") as o: w = csv.DictWriter(o, r[0].keys()); w.writeheader(); w.writerows(r)
     out = "%s/github/together-%s" % (NET, version); run = lambda *a: subprocess.run([sys.executable, TOOL, *a], check=True)
-    run("files", OUT + "/" + version, OUT + "/files.csv", OUT + "/sources.csv", out, "--version", version, "--date", "2027-01-14", "--computer", "linux64", *before)
+    run("files", OUT + "/" + version, OUT + "/files.csv", OUT + "/sources.csv", out, "--version", version, "--date", "2027-01-14", "--computer", COMPUTER, *before)
     open(OUT + "/news.txt", "w").write("Version %s\nThe first point.\nA second one.\nAnd a third.\n" % version)
     run("newest", out, "--news", OUT + "/news.txt"); run("sign", out, OUT + "/key.pem"); run("check", out, "--game", OUT + "/" + version)
-    shutil.copy(out + "/files-linux64.txt", "%s/%s/files.txt" % (OUT, version)); before = ["--before", out + "/files-linux64.txt"]
+    shutil.copy("%s/files-%s.txt" % (out, COMPUTER), "%s/%s/files.txt" % (OUT, version)); before = ["--before", "%s/files-%s.txt" % (out, COMPUTER)]
 open(NET + "/github/latest", "w").write("together-6.2")
 
 # ---- version 6.2 as the setup file leaves it
@@ -66,4 +66,4 @@ elsewhere = {s["id"] for s in sources[:6]}
 for path, data, source in files("6.2"):
     if source in elsewhere: continue
     t = OUT + "/setup/" + path; os.makedirs(os.path.dirname(t), exist_ok=True); open(t, "wb").write(data)
-os.chmod(OUT + "/setup/openttd-together", 0o755); shutil.copy(OUT + "/6.2/files.txt", OUT + "/setup/files.txt")
+os.chmod(OUT + "/setup/" + EXE, 0o755); shutil.copy(OUT + "/6.2/files.txt", OUT + "/setup/files.txt")
