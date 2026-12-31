@@ -1,0 +1,30 @@
+# A guest has the arcs, their window, the map and the list open while the host starts another world. The guest comes along, nothing of the old world is left, and the arcs can be opened anew
+start --players 2 --save meadow.sav
+include line.inc 40 41
+speed 20
+wait 30
+speed 1
+press "Current train action" in "Train #1"
+close "Train #1"
+player 2: con setting gui.hover_delay_ms 250
+player 2: away
+player 2: key y
+player 2: expect window "Cargo Flow Legend"
+player 2: press "Show all cargoes" in "Cargo Flow Legend"
+player 2: press "Show all companies" in "Cargo Flow Legend"
+player 2: key F4
+player 2: press "Show cargo flow on map"
+player 2: goto 36 70
+player 2: point 34.52 68.38
+player 2: expect label "Passengers" within 5
+player 2: look before
+con newgame
+wait 40
+player 2: look after
+look host-after
+player 2: away
+player 2: key y
+player 2: expect window "Cargo Flow Legend" within 5
+player 2: press "Show all cargoes" in "Cargo Flow Legend"
+player 2: look again
+expect nobody crashed

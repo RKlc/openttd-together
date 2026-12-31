@@ -43,6 +43,7 @@
 #include "settings_table.h"
 #include "ship.h"
 #include "smallmap_gui.h"
+#include "linkgraph/linkgraph_gui.h"
 #include "spritecache.h"
 #include "statusbar_gui.h"
 #include "strings_type.h"
@@ -941,6 +942,26 @@ static void MarkAllViewportsDirty(int32_t new_value)
 
 	extern void MarkWholeNonMapViewportsDirty();
 	MarkWholeNonMapViewportsDirty();
+}
+
+static void CargoFlowLookChanged(int32_t)
+{
+	Window *main = GetMainWindow();
+	if (main != nullptr && main->viewport != nullptr && main->viewport->overlay != nullptr) {
+		main->viewport->overlay->SetDirty();
+		main->viewport->overlay_pixel_cache.clear();
+	}
+	if (const Window *legend = FindWindowById(WindowClass::LinkGraphLegend, 0); legend != nullptr) {
+		const Point place{legend->left, legend->top};
+		CloseWindowById(WindowClass::LinkGraphLegend, 0); // The other look has a window of its own, which stays at this place.
+		ShowLinkGraphLegend();
+		if (Window *w = FindWindowById(WindowClass::LinkGraphLegend, 0); w != nullptr) {
+			w->left = Clamp(place.x, 0, std::max(0, _screen.width - w->width));
+			w->top = Clamp(place.y, GetMainViewTop(), std::max(GetMainViewTop(), GetMainViewBottom() - w->height));
+		}
+	}
+	InvalidateWindowClassesData(WindowClass::SmallMap, 1);
+	MarkWholeScreenDirty();
 }
 
 static void UpdateLinkgraphColours(int32_t new_value)

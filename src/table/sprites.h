@@ -521,8 +521,12 @@ static const uint8_t SHIP_KIND_COUNT = 4;       ///< Number of kinds of ships.
 static const uint8_t SHIP_SPRITES_PER_KIND = 9; ///< Number of pictures of one kind.
 static const SpriteID SPR_ORIGINAL_SHIPS = 0x0E55; ///< The first of their pictures in the base graphics.
 
+/** The pictures of the cargoes, see cargo_icons.h: all of them in the smallest size, then all in the next one, and so on. */
+static const SpriteID SPR_CARGO_ICONS_BASE = SPR_SHIPS_BASE + SHIP_KIND_COUNT * SHIP_SPRITES_PER_KIND;
+static const uint16_t SPR_CARGO_ICONS_COUNT = 13 * 84; ///< Number of all of them.
+
 /* From where can we start putting NewGRFs? */
-static const SpriteID SPR_NEWGRFS_BASE = SPR_SHIPS_BASE + SHIP_KIND_COUNT * SHIP_SPRITES_PER_KIND;
+static const SpriteID SPR_NEWGRFS_BASE = SPR_CARGO_ICONS_BASE + SPR_CARGO_ICONS_COUNT;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

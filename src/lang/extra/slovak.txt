@@ -359,6 +359,34 @@ STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Nikdy
 STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :Ako hostiteľ
 STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Vždy
 
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Vzhľad toku nákladu: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Ako sa tok nákladu ukáže na mape a v okne mapy. Oblúky vedú zo stanice do stanice, majú pruh pre každý smer a nesú obrázky svojich nákladov. Rovné čiary a okno s písmenami sú tie z pôvodnej hry
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Rovné čiary
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Oblúky s obrázkami nákladov
+
+STR_CARGO_FLOW_PLATE_MORE                                       :+{COMMA}
+STR_CARGO_FLOW_FROM_TO                                          :{STATION} {RIGHT_ARROW} {STATION}
+STR_CARGO_FLOW_EACH_MONTH                                       :za mesiac
+STR_CARGO_FLOW_EACH_MINUTE                                      :za minútu
+STR_CARGO_FLOW_EACH_INTERVAL                                    :za výrobný interval
+STR_CARGO_FLOW_AMOUNT                                           :{CARGO_SHORT}
+STR_CARGO_FLOW_CAPACITY                                         :z {CARGO_SHORT}
+STR_CARGO_FLOW_PERCENT                                          :{COMMA} %
+STR_CARGO_FLOW_UNUSED                                           :nevyužité
+STR_CARGO_FLOW_SATURATED                                        :vyťažené
+STR_CARGO_FLOW_OVERLOADED                                       :preťažené
+STR_CARGO_FLOW_MORE                                             :a ešte {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Priemerný čas cesty: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Priemerný čas cesty: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Vzdialenosť: {COMMA} políč{P ko ka ok}, vzdušnou čiarou {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Kliknutie tento náklad ukáže alebo vynechá. Ctrl+Klik ukáže iba tento a ešte raz znova všetky
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Kliknutie túto spoločnosť ukáže alebo vynechá. Ctrl+Klik ukáže iba túto a ešte raz znova všetky
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Ukázať všetky náklady
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Neukázať žiadny náklad
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Ukázať všetky spoločnosti
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Neukázať žiadnu spoločnosť
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Aké plné sú vozidlá. Potiahnite dva posúvače: mapa ukáže iba spojenia, ktorých farba leží medzi nimi. Dvojité kliknutie ukáže znova všetky
+
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Vzhľad trasy vozidla: {STRING}
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Ako sa trasa vozidla ukáže na mape. Oblúky majú hladké okraje a cesta tam a cesta späť sú dve čiary. Pri žltých oblúkoch sú jemne žlté aj značky. Trasa, ktorá má vlastnú farbu, si ju nechá
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Rovné čiary

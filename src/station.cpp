@@ -394,6 +394,8 @@ Station::~Station()
 		return;
 	}
 
+	MarkAllViewportOverlayStationLinksDirty(this); // Its arcs go with it.
+
 	/* A stop on a bridge deck has no map tile, so clearing tiles never reaches its
 	 * record; the station has to take it with it. */
 	for (RoadStop **list : {&this->bus_stops, &this->truck_stops}) {

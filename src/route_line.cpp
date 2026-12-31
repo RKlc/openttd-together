@@ -46,33 +46,46 @@ bool IsRouteArcNear(Point from, Point to, ZoomLevel zoom, const Rect &part)
 }
 
 /**
+ * Get one point of the arc from one stop of a vehicle to the next one. It bends to the left of its direction.
+ * @param from The one stop, in the pixels of the nearest zoom.
+ * @param to The next one.
+ * @param zoom How near the map is.
+ * @param hop How much higher the arc is than the way of a vehicle.
+ * @param t How far along the arc, from 0 to 1.
+ * @return The point, in the pixels of this zoom.
+ */
+RoutePoint GetRouteArcPoint(Point from, Point to, ZoomLevel zoom, float hop, float t)
+{
+	const float scale = static_cast<float>(ScaleByZoom(1, zoom));
+	const float dx = static_cast<float>(to.x - from.x);
+	const float dy = static_cast<float>(to.y - from.y);
+	const float length = std::hypot(dx, dy);
+	const float h = length < 1.0f ? 0.0f : 4.0f * t * (1.0f - t) * GetRouteArcHeight(length) * hop / length;
+	return {(from.x + dx * t + dy * h) / scale, (from.y + dy * t - dx * h) / scale};
+}
+
+/**
  * Get the arc from one stop of a vehicle to the next one. It bends to the left of its direction, so the way there and the way back are two lines.
  * Its shape is the same in every zoom.
  * @param from The one stop, in the pixels of the nearest zoom.
  * @param to The next one.
  * @param zoom How near the map is.
+ * @param hop How much higher it is than the way of a vehicle.
  * @return Points on the arc, in the pixels of this zoom. They are close enough to each other for straight pieces between them. If both stops are the same place, there is only one.
  */
-std::vector<RoutePoint> GetRouteArc(Point from, Point to, ZoomLevel zoom)
+std::vector<RoutePoint> GetRouteArc(Point from, Point to, ZoomLevel zoom, float hop)
 {
 	static constexpr float PIECE = 7.0f; // Length of the pieces in pixels, as long as there are not too many of them.
 
 	const float scale = static_cast<float>(ScaleByZoom(1, zoom));
-	const float dx = static_cast<float>(to.x - from.x);
-	const float dy = static_cast<float>(to.y - from.y);
-	const float length = std::hypot(dx, dy);
+	const float length = std::hypot(static_cast<float>(to.x - from.x), static_cast<float>(to.y - from.y));
 	if (length < 1.0f) return {{from.x / scale, from.y / scale}};
 
-	const float height = GetRouteArcHeight(length);
 	const int pieces = std::clamp(static_cast<int>(length / scale / PIECE), 8, 160);
 
 	std::vector<RoutePoint> points;
 	points.reserve(pieces + 1);
-	for (int i = 0; i <= pieces; i++) {
-		const float t = static_cast<float>(i) / pieces;
-		const float h = 4.0f * t * (1.0f - t) * height / length;
-		points.push_back({(from.x + dx * t + dy * h) / scale, (from.y + dy * t - dx * h) / scale});
-	}
+	for (int i = 0; i <= pieces; i++) points.push_back(GetRouteArcPoint(from, to, zoom, hop, static_cast<float>(i) / pieces));
 	return points;
 }
 

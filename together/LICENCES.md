@@ -9,6 +9,7 @@ The program, and every script in this folder, is under the [GNU General Public L
 | the smoke over the train and the factory among the icons, [`smoke-59.png` and `smoke-65.png`](icons/drawings/from-sets) | *CZTR Effects* 1.0.0, by the CZTR Team; two pictures of its smoke | GNU GPL, version 2 |
 | `Airport_Parts.grf` | drawn for this edition | GNU GPL, version 2 |
 | [`zoning_squares.grf`](squares) | drawn for this edition | GNU GPL, version 2 |
+| [`cargo_icons.grf`](icons/cargoes.py) | drawn for this edition | GNU GPL, version 2 |
 | [`headquarters.grf`, `ships.grf`](rendered) | modelled and rendered for this edition | GNU GPL, version 2 |
 | [`painted_faces.dat`](faces) | fourteen invented people, painted for this edition with the picture generator FLUX.2 [klein] 4B, and cut into their parts | GNU GPL, version 2 |
 | `CZTR_Bridges_roads.grf` | *CZTR Bridges* 0.9.1, by the CZTR Team; two road bridges and two railway bridges finished with the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |

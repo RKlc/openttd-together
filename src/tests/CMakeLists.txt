@@ -8,6 +8,7 @@ add_test_files(
     command.cpp
     blueprint.cpp
     building_joint.cpp
+    cargo_flow.cpp
     default_fonts.cpp
     depot_plan.cpp
     enum_over_optimisation.cpp
@@ -47,6 +48,7 @@ add_test_files(
     test_window_desc.cpp
     tilearea.cpp
     toolbar_icons.cpp
+    cargo_icons.cpp
     train_decouple.cpp
     train_depot_move.cpp
     underground_conversion.cpp

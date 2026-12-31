@@ -2,7 +2,7 @@
  "name": "The program",
  "version": "@REV@",
  "what": "OpenTTD with the PX patch, with our repairs, the new ribbon, the new menus and light windows. Not signed",
- "licence": "The source of this program is the release pxp-2612.1-p5 of https://github.com/pulsexlb/OpenTTD-patches with the patch file beside it applied (git apply), and toolbar_icons.grf, loading_screen.dat, CZTR_Rails_hall_end.grf, CZTR_Rails_depots.grf, OpenGFX2_depots.grf, headquarters.grf, ships.grf, zoning_squares.grf, painted_faces.dat and the files OpenTTD-*.ttf of this package put into its folder media\\baseset. The licence is in COPYING.md of the installed game.",
+ "licence": "The source of this program is the release pxp-2612.1-p5 of https://github.com/pulsexlb/OpenTTD-patches with the patch file beside it applied (git apply), and toolbar_icons.grf, loading_screen.dat, CZTR_Rails_hall_end.grf, CZTR_Rails_depots.grf, OpenGFX2_depots.grf, headquarters.grf, ships.grf, cargo_icons.grf, zoning_squares.grf, painted_faces.dat and the files OpenTTD-*.ttf of this package put into its folder media\\baseset. The licence is in COPYING.md of the installed game.",
  "files": [
   {
    "id": "program",

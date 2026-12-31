@@ -1,0 +1,35 @@
+# A player without a company looks at the cargo flow of another one: the arcs, the window, the map and the list at the mouse are there for everybody. Then the company goes, and with its arcs the list goes too, though the mouse still rests there
+start --players 2 --save meadow.sav
+include line.inc 40 41
+speed 20
+wait 30
+speed 1
+press "Current train action" in "Train #1"
+close "Train #1"
+con move 2 255
+wait 2
+player 2: con setting gui.hover_delay_ms 250
+player 2: away
+player 2: key y
+player 2: expect window "Cargo Flow Legend"
+player 2: press "Show all cargoes" in "Cargo Flow Legend"
+player 2: press "Show all companies" in "Cargo Flow Legend"
+player 2: key F4
+player 2: press "Show cargo flow on map"
+player 2: goto 36 70
+player 2: point 34.52 68.38
+player 2: expect label "Passengers" within 5
+player 2: look spectator
+con move 1 255
+wait 1
+con reset_company 1
+wait 3
+player 2: expect no label
+player 2: look company-gone
+# Whoever hosts the game sees the same without a company
+away
+key y
+press "Show all cargoes" in "Cargo Flow Legend"
+press "Show all companies" in "Cargo Flow Legend"
+expect everybody in sync
+expect nobody crashed

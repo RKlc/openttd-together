@@ -98,6 +98,7 @@ protected:
 
 	GUITimer refresh{}; ///< Refresh timer.
 	std::unique_ptr<LinkGraphOverlay> overlay{};
+	CargoFlowScaleMouse flow_scale{}; ///< The mouse on the scale of the cargo flow.
 
 	static void BreakIndustryChainLink();
 
@@ -150,6 +151,7 @@ protected:
 	 */
 	inline uint GetLegendHeight(uint num_columns) const
 	{
+		if (IsCargoFlowLayer()) return WidgetDimensions::scaled.framerect.Vertical() + GetCargoFlowLegendHeight(num_columns * this->column_width - WidgetDimensions::scaled.framerect.Horizontal());
 		return WidgetDimensions::scaled.framerect.Vertical() +
 				this->GetNumberRowsLegend(num_columns) * GetCharacterHeight(FontSize::Small);
 	}
@@ -169,6 +171,12 @@ protected:
 		}
 		return mask;
 	}
+
+	/** Does the map show the cargo flow with arcs? Then its legend is another one too. */
+	static bool IsCargoFlowLayer() { return map_type == SmallMapType::LinkStats && HasCargoFlowArcs(); }
+	DrawPixelInfo GetCargoFlowDpi(const DrawPixelInfo &dpi) const;
+	void DrawLinks(DrawPixelInfo *dpi) const;
+	Rect GetCargoFlowLegendRect() const;
 
 	uint GetNumberRowsLegend(uint columns) const;
 	void SelectLegendItem(int click_pos, LegendAndColour *legend, int end_legend_item, int begin_legend_item = 0);
@@ -220,6 +228,7 @@ public:
 	void OnRealtimeTick(uint delta_ms) override;
 	void OnScroll(Point delta) override;
 	void OnMouseOver(Point pt, WidgetID widget) override;
+	bool OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond) override;
 
 	void TakeScreenshot();
 	void ScreenshotCallbackHandler(void *buf, uint y, uint pitch, uint n);

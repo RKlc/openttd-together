@@ -90,6 +90,13 @@ void LinkGraphOverlay::MarkStationViewportLinksDirty(const Station *st)
 {
 	if (this->window->viewport) {
 		Viewport *vp = this->window->viewport;
+		if (HasCargoFlowArcs()) {
+			if (this->cargo_mask.Any() && this->company_mask.Any()) {
+				this->SetDirty(); // Its arcs begin at another place now.
+				this->window->SetDirty();
+			}
+			return;
+		}
 		const Point pt = RemapCoords2(TileX(st->xy) * TILE_SIZE, TileY(st->xy) * TILE_SIZE);
 		const int padding = ScaleByZoom(3 * this->scale, vp->zoom);
 		MarkViewportDirty(vp, pt.x - padding, pt.y - padding, pt.x + padding, pt.y - padding, VMDF_NOT_LANDSCAPE);
@@ -133,6 +140,8 @@ bool LinkGraphOverlay::RebuildCacheCheckChanged()
 	return true;
 }
 
+static uint64_t _link_graph_rebuilds = 0; ///< Counts for all overlays together, so that one in a new world is never taken for one of the world before it.
+
 /**
  * Rebuild the cache and recalculate which links and stations to be shown.
  */
@@ -143,7 +152,7 @@ void LinkGraphOverlay::RebuildCache(bool incremental)
 		this->cached_links.clear();
 		this->cached_stations.clear();
 		this->last_update_number = GetWindowUpdateNumber();
-		this->rebuild_counter++;
+		this->rebuild_counter = ++_link_graph_rebuilds;
 	}
 	if (this->company_mask.None()) return;
 
@@ -164,6 +173,11 @@ void LinkGraphOverlay::RebuildCache(bool incremental)
 		}
 		this->cached_region = Rect({ vp->virtual_left - vp_margin, vp->virtual_top - vp_margin,
 				vp->virtual_left + vp->virtual_width + vp_margin, vp->virtual_top + vp->virtual_height + vp_margin });
+		if (HasCargoFlowArcs()) {
+			/* An arc goes far beside the straight line, and where the plates have room depends on all others. */
+			cache_all = true;
+			this->cached_region = {INT32_MIN, INT32_MIN, INT32_MAX, INT32_MAX};
+		}
 	} else {
 		this->GetWidgetDpi(&dpi);
 		cache_all = true;
@@ -173,6 +187,7 @@ void LinkGraphOverlay::RebuildCache(bool incremental)
 		Point from_pt;
 		Point to_pt;
 		LinkProperties prop;
+		std::vector<CargoLoad> loads;
 	};
 	btree::btree_map<std::pair<StationID, StationID>, LinkCacheItem> link_cache_map;
 	std::vector<StationID> incremental_station_exclude;
@@ -212,6 +227,7 @@ void LinkGraphOverlay::RebuildCache(bool incremental)
 						edge.TravelTime(),
 						from->owner == OWNER_NONE || to->owner == OWNER_NONE,
 						item->prop);
+				item->loads.push_back({c, lg.Monthly(edge.Capacity()), std::max<uint>(lg.Monthly(edge.Usage()), ge.data != nullptr ? ge.data->flows.GetFlowVia(to->index) : 0), from->owner == OWNER_NONE || to->owner == OWNER_NONE, edge.TravelTime()});
 			}
 		}
 	};
@@ -270,16 +286,17 @@ void LinkGraphOverlay::RebuildCache(bool incremental)
 	const size_t previous_cached_links_count = this->cached_links.size();
 	this->cached_links.reserve(this->cached_links.size() + link_cache_map.size());
 	for (auto &iter : link_cache_map) {
-		this->cached_links.push_back({ iter.first.first, iter.first.second, iter.second.from_pt, iter.second.to_pt, iter.second.prop });
+		this->cached_links.push_back({ iter.first.first, iter.first.second, iter.second.from_pt, iter.second.to_pt, iter.second.prop, iter.second.loads });
 	}
 
 	if (incremental && (this->cached_stations.size() > previous_cached_stations_count || this->cached_links.size() > previous_cached_links_count)) {
-		/* Check if newly added stations/links are visible in previous cached area */
+		/* Check if newly added stations/links are visible in previous cached area. With arcs this is the whole world. */
+		const bool all_visible = old_cached_region.left == INT32_MIN;
 		DrawPixelInfo old_dpi;
 		old_dpi.left = old_cached_region.left;
 		old_dpi.top = old_cached_region.top;
-		old_dpi.width = old_cached_region.right - old_cached_region.left;
-		old_dpi.height = old_cached_region.bottom - old_cached_region.top;
+		old_dpi.width = all_visible ? INT32_MAX : old_cached_region.right - old_cached_region.left;
+		old_dpi.height = all_visible ? INT32_MAX : old_cached_region.bottom - old_cached_region.top;
 
 		auto check_found = [&]() -> bool {
 			for (size_t i = previous_cached_stations_count; i < this->cached_stations.size(); i++) {
@@ -290,7 +307,8 @@ void LinkGraphOverlay::RebuildCache(bool incremental)
 			}
 			return false;
 		};
-		if (check_found()) this->rebuild_counter++;
+		if (all_visible || check_found()) this->rebuild_counter = ++_link_graph_rebuilds;
+		if (all_visible) this->window->SetDirty(); // A new arc can move the plates of all others.
 	}
 
 	if (previous_cached_stations_count > 0) {
@@ -562,6 +580,8 @@ void LinkGraphOverlay::DrawStationDots(Blitter *blitter, const DrawPixelInfo *dp
 
 bool LinkGraphOverlay::ShowTooltip(Point pt, TooltipCloseCondition close_cond)
 {
+	if (this->window->viewport != nullptr && HasCargoFlowArcs() && this->cargo_mask.Any() && this->company_mask.Any()) return ShowCargoFlowTooltip(CargoFlowPlace::World, this->window, pt, close_cond);
+
 	for (LinkList::const_reverse_iterator i(this->cached_links.rbegin()); i != this->cached_links.rend(); ++i) {
 		if (!Station::IsValidID(i->from_id)) continue;
 		if (!Station::IsValidID(i->to_id)) continue;
@@ -791,6 +811,7 @@ static WindowDesc _linkgraph_legend_desc(__FILE__, __LINE__,
  */
 void ShowLinkGraphLegend()
 {
+	if (HasCargoFlowArcs()) return ShowCargoFlowLegend();
 	AllocateWindowDescFront<LinkGraphLegendWindow>(_linkgraph_legend_desc, 0);
 }
 

@@ -71,6 +71,19 @@ bash pack-all.sh                                                        # every 
 
 Each icon is modelled in Blender by a few lines of Python and drawn for every size from 16 to 100 pixels, so that the game never stretches one. [`icons/drawings/`](icons/drawings) holds the rendered drawings, so that one can be changed without drawing all.
 
+The pictures of the cargoes are drawn as lines and faces by `cargoes.py` and lie in a file of their own, `cargo_icons.grf`. A program that does not find it shows the cargo flow as the original game does, with straight lines and letters.
+
+## The cargo flow
+
+| In `src/` | |
+|---|---|
+| `cargo_flow.cpp` | what is shown: the arcs, the plates on them and where they have room, the list under the mouse. The main view and the window with the map each keep their own; it is worked out anew only when the links, the zoom, the settings or the handles change, not while the map moves |
+| `cargo_flow_gui.cpp` | the window with the scale and the buttons, and the same for the window with the map |
+| `route_line.cpp` | how a line is drawn, for this and for the way of a vehicle |
+| `linkgraph/linkgraph_gui.cpp` | which links there are, and the straight lines of the original game. The setting *Look of cargo flow overlay* chooses between both |
+
+What can be worked out without a screen is tested in `src/tests/cargo_flow.cpp`, the rest is played in `tests/play/cases/`: `47-cargo-flow.txt`, `52-cargo-flow-of-a-company-that-goes.txt` and `53-another-world-with-the-arcs-open.txt`.
+
 ## Traps
 
 What has cost the most time so far.

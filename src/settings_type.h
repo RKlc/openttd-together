@@ -475,6 +475,7 @@ struct GUISettings : public TimeSettings {
 	bool        show_depot_sell_gui;                             ///< Show go to depot and sell in UI
 	bool        open_vehicle_gui_clone_share;                    ///< Open vehicle GUI when share-cloning vehicle from depot GUI
 	uint8_t     linkgraph_colours;                               ///< linkgraph overlay colours
+	uint8_t     cargo_flow_look;                                 ///< How the cargo flow is shown on the map. @see CargoFlowLook
 	uint8_t     vehicle_names;                                   ///< Vehicle naming scheme
 	bool        shade_trees_on_slopes;                           ///< Shade trees on slopes
 	uint8_t     demolish_confirm_mode;                           ///< Demolition confirmation mode

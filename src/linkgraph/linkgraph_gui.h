@@ -10,6 +10,7 @@
 #ifndef LINKGRAPH_GUI_H
 #define LINKGRAPH_GUI_H
 
+#include "../cargo_flow.h"
 #include "../company_func.h"
 #include "../station_base.h"
 #include "../widget_type.h"
@@ -55,6 +56,7 @@ public:
 		Point from_pt;
 		Point to_pt;
 		LinkProperties prop;
+		std::vector<CargoLoad> loads; ///< Every cargo of the link, not only the fullest one.
 
 		bool operator==(const LinkInfo&) const = default;
 	};
@@ -96,6 +98,8 @@ public:
 	/** Get a bitmask of the currently shown companies. */
 	CompanyMask GetCompanyMask() const { return this->company_mask; }
 
+	const LinkList &GetLinks() const { return this->cached_links; }
+	const StationSupplyList &GetStations() const { return this->cached_stations; }
 	uint64_t GetRebuildCounter() const { return this->rebuild_counter; }
 
 protected:

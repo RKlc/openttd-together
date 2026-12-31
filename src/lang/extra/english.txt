@@ -527,6 +527,35 @@ STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Straight lines
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_WHITE_ARCS                :White arcs
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_YELLOW_ARCS               :Yellow arcs
 
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Look of cargo flow overlay: {STRING2}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :How the cargo flow is shown on the map and in the map window. Arcs run from station to station with a lane for each direction and carry pictures of their cargoes. Straight lines and the window with letters are those of the original game
+###length 2
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Straight lines
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Arcs with pictures of the cargoes
+
+STR_CARGO_FLOW_PLATE_MORE                                       :+{COMMA}
+STR_CARGO_FLOW_FROM_TO                                          :{STATION} {RIGHT_ARROW} {STATION}
+STR_CARGO_FLOW_EACH_MONTH                                       :per month
+STR_CARGO_FLOW_EACH_MINUTE                                      :per minute
+STR_CARGO_FLOW_EACH_INTERVAL                                    :per production interval
+STR_CARGO_FLOW_AMOUNT                                           :{CARGO_SHORT}
+STR_CARGO_FLOW_CAPACITY                                         :of {CARGO_SHORT}
+STR_CARGO_FLOW_PERCENT                                          :{COMMA}%
+STR_CARGO_FLOW_UNUSED                                           :unused
+STR_CARGO_FLOW_SATURATED                                        :saturated
+STR_CARGO_FLOW_OVERLOADED                                       :overloaded
+STR_CARGO_FLOW_MORE                                             :and {COMMA} more
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Average travel time: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Average travel time: {STRING1}
+STR_CARGO_FLOW_DISTANCE                                         :Distance: {COMMA} tile{P "" s}, {COMMA} in a straight line
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{RAW_STRING}{}Click to show this cargo or to leave it out. Ctrl+Click shows only this one, and once more all of them again
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Click to show this company or to leave it out. Ctrl+Click shows only this one, and once more all of them again
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Show all cargoes
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Show no cargo
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Show all companies
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Show no company
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}How full the vehicles are. Drag the two handles: the map shows only the links whose colour lies between them. Double-click shows all of them again
+
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :New headquarters and early ships: {STRING2}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Headquarters of companies and the ships of the original game are drawn anew in high resolution. Turned off, they look as in the original game. What a NewGRF brings is always shown as it is
 

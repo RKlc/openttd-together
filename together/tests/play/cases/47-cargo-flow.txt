@@ -1,0 +1,58 @@
+# The cargo flow between two stations: choose what is shown, read the list under the mouse, move the handles of the scale, choose only one cargo, and go back to the straight lines and again to the arcs
+start --players 1 --save meadow.sav
+# As a player has it: the list comes when the mouse rests
+con setting gui.hover_delay_ms 250
+include line.inc 40 41
+speed 20
+wait 30
+speed 1
+press "Current train action" in "Train #1"
+close "Train #1"
+away
+key y
+expect window "Cargo Flow Legend"
+press "Show all cargoes" in "Cargo Flow Legend"
+press "Show all companies" in "Cargo Flow Legend"
+goto 36 70
+# Nothing lies on the straight line between the stations, for the arc is above it
+point 40 74
+wait 2
+expect no label
+point 34.52 68.38
+expect label "Passengers" within 5
+expect label "Average travel time"
+look arc
+# The scale: a click in its middle leaves only what is overloaded, and that is nothing here. A double click shows everything again
+press "How full the vehicles are" in "Cargo Flow Legend"
+point 34.52 68.38
+wait 2
+expect no label
+look overloaded
+press "How full the vehicles are" double in "Cargo Flow Legend"
+point 34.52 68.38
+expect label "Passengers" within 5
+# Without passengers they are not in the list, and with Ctrl they are alone
+press "Passengers" in "Cargo Flow Legend"
+point 34.52 68.38
+wait 2
+expect no label
+press "Passengers" ctrl in "Cargo Flow Legend"
+point 34.52 68.38
+expect label "Passengers" within 5
+# The setting works at once, and the window changes with it
+press "Options, settings, sound and music"
+choose "Game options"
+press "Advanced" in "Game Options"
+press "Enter one or more keywords" in "Game Options"
+type "cargo flow overlay"
+switch "Look of cargo flow overlay" in "Game Options"
+choose "Straight lines"
+expect window "Cargo Flow Legend"
+expect text "PS" in "Cargo Flow Legend"
+look straight
+switch "Look of cargo flow overlay" in "Game Options"
+choose "Arcs"
+expect no text "PS" in "Cargo Flow Legend"
+close "Game Options"
+expect no error
+expect nobody crashed

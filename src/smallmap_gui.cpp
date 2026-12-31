@@ -1096,10 +1096,7 @@ void SmallMapWindow::DrawSmallMap(DrawPixelInfo *dpi, bool draw_indicators) cons
 	if (this->map_type == SmallMapType::Contour || this->map_type == SmallMapType::Vehicles) this->DrawVehicles(dpi, blitter);
 
 	/* Draw link stat overlay */
-	if (this->map_type == SmallMapType::LinkStats) {
-		this->overlay->PrepareDraw();
-		this->overlay->Draw(BlitterFactory::GetCurrentBlitter(), dpi);
-	}
+	if (this->map_type == SmallMapType::LinkStats) this->DrawLinks(dpi);
 
 	const int map_labels_vertical_padding = ScaleGUITrad(2);
 
@@ -1108,6 +1105,7 @@ void SmallMapWindow::DrawSmallMap(DrawPixelInfo *dpi, bool draw_indicators) cons
 
 	/* Draw industry names */
 	if (this->show_ind_names) this->DrawIndustryNames(dpi, map_labels_vertical_padding);
+	if (IsCargoFlowLayer()) DrawCargoFlowPlates(CargoFlowPlace::MapWindow, this->GetCargoFlowDpi(*dpi));
 
 	/* Draw map indicators */
 	if (draw_indicators) this->DrawMapIndicators();
@@ -1139,6 +1137,50 @@ void SmallMapWindow::DrawSmoothTowns(const DrawPixelInfo *dpi, int vertical_padd
 	}
 }
 
+/** Get the part that is drawn now, counted from where the map begins and not from the corner of the window, so that nothing has to be worked out anew while the map moves. */
+DrawPixelInfo SmallMapWindow::GetCargoFlowDpi(const DrawPixelInfo &dpi) const
+{
+	DrawPixelInfo result = dpi;
+	result.left -= this->scroll_x;
+	result.top -= this->scroll_y;
+	return result;
+}
+
+/** Draw the cargo flow. */
+void SmallMapWindow::DrawLinks(DrawPixelInfo *dpi) const
+{
+	this->overlay->PrepareDraw();
+	if (!IsCargoFlowLayer()) {
+		this->overlay->Draw(BlitterFactory::GetCurrentBlitter(), dpi);
+		return;
+	}
+	const DrawPixelInfo part = this->GetCargoFlowDpi(*dpi);
+	/* All that the window shows, not only the piece that is drawn now, or what a screenshot shows beyond that. */
+	const NWidgetBase *wid = this->GetWidget<NWidgetBase>(WID_SM_MAP);
+	const Rect seen{std::min(part.left, -this->scroll_x), std::min(part.top, -this->scroll_y),
+			std::max<int>(part.left + part.width, wid->current_x - this->scroll_x), std::max<int>(part.top + part.height, wid->current_y - this->scroll_y)};
+	PrepareCargoFlow(*this->overlay, static_cast<uint64_t>(this->tile_zoom) << 32 | this->ui_zoom, seen, [this](int x, int y) {
+		const Point pt = this->TileToPixel(x, y);
+		return Point{pt.x - this->scroll_x, pt.y - this->scroll_y};
+	});
+	DrawCargoFlowArcs(CargoFlowPlace::MapWindow, part);
+}
+
+/** Get the place of the legend of the cargo flow. */
+Rect SmallMapWindow::GetCargoFlowLegendRect() const
+{
+	return this->GetWidget<NWidgetBase>(WID_SM_LEGEND)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect);
+}
+
+/* virtual */ bool SmallMapWindow::OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond)
+{
+	if (!IsCargoFlowLayer()) return false;
+	if (widget == WID_SM_LEGEND) return ShowCargoFlowLegendTooltip(this, this->GetCargoFlowLegendRect(), pt, close_cond);
+	if (widget != WID_SM_MAP) return false;
+	const Rect r = this->GetWidget<NWidgetBase>(WID_SM_MAP)->GetCurrentRect().Shrink(WidgetDimensions::scaled.bevel);
+	return ShowCargoFlowTooltip(CargoFlowPlace::MapWindow, this, {pt.x - r.left - this->scroll_x, pt.y - r.top - this->scroll_y}, close_cond);
+}
+
 /**
  * Draws the small map with smooth edges.
  * @param dpi The part of the map that is drawn now.
@@ -1149,10 +1191,7 @@ void SmallMapWindow::DrawSmoothPicture(DrawPixelInfo *dpi, bool draw_indicators)
 	const SmoothMapView view{this->map_type, this->tile_zoom, this->ui_zoom, this->scroll_x, this->scroll_y, _smallmap_show_heightmap, _smallmap_industry_highlight, _smallmap_industry_highlight_state};
 	DrawSmoothMap(*dpi, view);
 	if (this->map_type == SmallMapType::Contour || this->map_type == SmallMapType::Vehicles) DrawSmoothMapVehicles(*dpi, view);
-	if (this->map_type == SmallMapType::LinkStats) {
-		this->overlay->PrepareDraw();
-		this->overlay->Draw(BlitterFactory::GetCurrentBlitter(), dpi);
-	}
+	if (this->map_type == SmallMapType::LinkStats) this->DrawLinks(dpi);
 	const int padding = ScaleGUITrad(2);
 	if (draw_indicators) {
 		const Viewport *vp = GetMainWindow()->viewport;
@@ -1164,6 +1203,7 @@ void SmallMapWindow::DrawSmoothPicture(DrawPixelInfo *dpi, bool draw_indicators)
 	}
 	if (this->show_towns) this->DrawTowns(dpi, padding);
 	if (this->show_ind_names) this->DrawIndustryNames(dpi, padding);
+	if (IsCargoFlowLayer()) DrawCargoFlowPlates(CargoFlowPlace::MapWindow, this->GetCargoFlowDpi(*dpi));
 }
 
 /**
@@ -1411,6 +1451,10 @@ void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool shown, 
 		}
 
 		case WID_SM_LEGEND: {
+			if (IsCargoFlowLayer()) {
+				DrawCargoFlowLegend(this->GetCargoFlowLegendRect(), this->overlay->GetCargoMask());
+				break;
+			}
 			uint columns = this->GetNumberColumnsLegend(r.Width());
 			uint number_of_rows = this->GetNumberRowsLegend(columns);
 			bool rtl = _current_text_dir == TD_RTL;
@@ -1662,6 +1706,19 @@ int SmallMapWindow::GetPositionOnLegend(Point pt)
 			break;
 
 		case WID_SM_LEGEND: // Legend
+			if (IsCargoFlowLayer()) {
+				const Rect r = this->GetCargoFlowLegendRect();
+				const auto i = GetCargoFlowLegendButton(r, pt);
+				if (click_count == 0 || GetCargoFlowLegendScale(r).Contains(pt)) {
+					if (click_count == 1) this->mouse_capture_widget = widget;
+					this->flow_scale.OnClick(GetCargoFlowLegendScale(r), pt.x, click_count);
+				} else if (i.has_value()) {
+					this->SelectLegendItem(static_cast<int>(*i), _legend_linkstats, _smallmap_cargo_count);
+					this->SetOverlayCargoMask();
+					this->SetDirty();
+				}
+				break;
+			}
 			if (this->map_type == SmallMapType::Industries || this->map_type == SmallMapType::LinkStats || this->map_type == SmallMapType::Owners) {
 				int click_pos = this->GetPositionOnLegend(pt);
 				if (click_pos < 0) break;

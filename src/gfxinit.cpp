@@ -295,6 +295,9 @@ static void LoadSpriteTables()
 	/* The icons of the main toolbar. Without them it shows the pictures of the base graphics. */
 	if (FioCheckFileExists("toolbar_icons.grf", Subdirectory::Baseset)) LoadGrfFile("toolbar_icons.grf", SPR_TOOLBAR_ICONS_BASE, false);
 
+	/* The pictures of the cargoes. Without them the cargo flow looks as in the original. */
+	if (FioCheckFileExists("cargo_icons.grf", Subdirectory::Baseset)) LoadGrfFile("cargo_icons.grf", SPR_CARGO_ICONS_BASE, false);
+
 	/* Initialize the unicode to sprite mapping table */
 	InitializeUnicodeGlyphMap();
 

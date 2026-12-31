@@ -1,8 +1,8 @@
 {
- "name": "Headquarters, ships, faces and squares",
- "version": "1.0, ours",
- "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, the painted faces of the managers, and the thin squares with which the zoning marks the ground",
- "licence": "All four were made for this package, the people of the faces with the picture generator FLUX.2 [klein] 4B. They are under the GNU General Public License, version 2.",
+ "name": "Headquarters, ships, faces, squares and cargoes",
+ "version": "1.1, ours",
+ "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, the painted faces of the managers, the thin squares with which the zoning marks the ground, and the pictures of the cargoes",
+ "licence": "All five were made for this package, the people of the faces with the picture generator FLUX.2 [klein] 4B. They are under the GNU General Public License, version 2.",
  "files": [
   {
    "id": "headquarters",
@@ -31,6 +31,13 @@
    "file": "zoning_squares.grf",
    "to": "baseset",
    "what": "the thin squares with which the zoning marks the ground"
+  },
+  {
+   "id": "cargo-icons",
+   "name": "Pictures of the cargoes",
+   "file": "cargo_icons.grf",
+   "to": "baseset",
+   "what": "the pictures of the cargoes in the cargo flow"
   }
  ]
 }

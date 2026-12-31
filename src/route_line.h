@@ -33,7 +33,8 @@ struct RoutePoint {
 };
 
 bool IsRouteArcNear(Point from, Point to, ZoomLevel zoom, const Rect &part);
-std::vector<RoutePoint> GetRouteArc(Point from, Point to, ZoomLevel zoom);
+RoutePoint GetRouteArcPoint(Point from, Point to, ZoomLevel zoom, float hop, float t);
+std::vector<RoutePoint> GetRouteArc(Point from, Point to, ZoomLevel zoom, float hop = 1.0f);
 void DrawRouteLine(const DrawPixelInfo &dpi, std::span<const RoutePoint> points, float width, Colour colour, int dash);
 
 #endif /* ROUTE_LINE_H */

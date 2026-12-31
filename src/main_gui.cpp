@@ -265,6 +265,7 @@ struct MainWindow : Window
 		nvp->InitializeViewport(this, TileXY(32, 32).base(), ScaleZoomGUI(ZoomLevel::Viewport));
 
 		this->viewport->map_type = (ViewportMapType) _settings_client.gui.default_viewport_map_mode;
+		_cargo_flow_range = {};
 		this->viewport->overlay = new LinkGraphOverlay(this, WID_M_VIEWPORT, CargoTypes{}, CompanyMask{}, 2);
 		this->refresh.SetInterval(LINKGRAPH_DELAY);
 	}

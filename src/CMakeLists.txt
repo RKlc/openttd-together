@@ -106,6 +106,11 @@ add_files(
     building_joint.cpp
     building_joint.h
     cachecheck.cpp
+    cargo_flow.cpp
+    cargo_flow.h
+    cargo_flow_gui.cpp
+    cargo_icons.cpp
+    cargo_icons.h
     cargo_type.h
     cargoaction.cpp
     cargoaction.h
