@@ -208,6 +208,8 @@ struct MapColours {
 	Colour industry_ground;            ///< What belongs to an industry in the map of the owners.
 	Colour name, name_edge;            ///< The name of a town and the edge of its letters.
 	int relief;                        ///< How strong the light on the hills is.
+	int lines;                         ///< How strong the lines of height are.
+	int scheme;                        ///< The colours of the original by which the land is coloured, or -1 if it has its own.
 	std::array<HeightStep, 7> heights; ///< The land by its height.
 };
 
@@ -216,7 +218,8 @@ static constexpr Colour Rgb(uint32_t rgb)
 	return Colour(static_cast<uint8_t>(rgb >> 16), static_cast<uint8_t>(rgb >> 8), static_cast<uint8_t>(rgb));
 }
 
-static constexpr MapColours COLOURS = {
+/** Light. */
+static constexpr MapColours LIGHT_COLOURS = {
 	.outside = Rgb(0xD5DADF), .water = Rgb(0x8FC4E8), .shallow = Rgb(0xBFE1F5), .land = Rgb(0xEAEDDC), .urban = Rgb(0xE9DACD),
 	.building = Rgb(0xD07F66), .building_line = Rgb(0xA95843), .quiet_building = Rgb(0xD8CCC0), .quiet_line = Rgb(0xC3B6A8),
 	.road = Rgb(0xFFFFFF), .road_edge = Rgb(0x8D8A84), .road_far = Rgb(0xA7A39B), .rail = Rgb(0x3F4650), .rail_edge = Rgb(0xF4F4EF), .bridge_side = Rgb(0x6A6F76), .tunnel = Rgb(0x2B3036), .route = Rgb(0x7E8790),
@@ -225,14 +228,70 @@ static constexpr MapColours COLOURS = {
 	.train = Rgb(0xE2231A), .road_vehicle = Rgb(0xFFC400), .ship = Rgb(0x0A6FC2), .aircraft = Rgb(0xFFFFFF), .vehicle = Rgb(0xFFD400), .vehicle_edge = Rgb(0x2B3036),
 	.rough = Rgb(0xCBD29B), .grass = Rgb(0xBFE096), .bare = Rgb(0xD8C4A0), .rainforest = Rgb(0x74BE7C), .fields = Rgb(0xF2DA62), .trees = Rgb(0x3E9142), .forest = Rgb(0x17703A),
 	.rocks = Rgb(0xA6A9AD), .desert = Rgb(0xF6DFAE), .snow = Rgb(0xF3F9FF), .industry_ground = Rgb(0x6D737A),
-	.name = Rgb(0x23282E), .name_edge = Rgb(0xFFFFFF), .relief = 20,
+	.name = Rgb(0x23282E), .name_edge = Rgb(0xFFFFFF), .relief = 20, .lines = 0, .scheme = -1,
 	.heights = {{{0.0f, Rgb(0xCDE6AF)}, {0.12f, Rgb(0xDDEBB2)}, {0.25f, Rgb(0xF0EBB6)}, {0.40f, Rgb(0xEFD79C)}, {0.60f, Rgb(0xDCB082)}, {0.80f, Rgb(0xC39A86)}, {1.0f, Rgb(0xFAF7F4)}}},
 };
 
-/** Whether the map can be drawn with smooth edges. It needs a screen with all colours; with 256 of them the coarse picture of the original stays. */
+/** Dark, in the colours of the original. */
+static constexpr MapColours DARK_COLOURS = {
+	.outside = Rgb(0x0B0F12), .water = Rgb(0x1C4A8C), .shallow = Rgb(0x2F66AC), .land = Rgb(0x2C4420), .urban = Rgb(0x4A2A22),
+	.building = Rgb(0x9C1C14), .building_line = Rgb(0x4E0A08), .quiet_building = Rgb(0x6E6A5C), .quiet_line = Rgb(0x35382C),
+	.road = Rgb(0x0E1110), .road_edge = Rgb(0x55604A), .road_far = Rgb(0x0E1110), .rail = Rgb(0xC2C6C4), .rail_edge = Rgb(0x1B241B), .bridge_side = Rgb(0x8C928C), .tunnel = Rgb(0x0A0D0A), .route = Rgb(0x0E1110),
+	.station = Rgb(0x7CC4FC), .station_edge = Rgb(0x14344C),
+	.rail_station = Rgb(0x7A4A24), .truck_stop = Rgb(0xF08A24), .bus_stop = Rgb(0xFCE038), .airport = Rgb(0xF03A30), .dock = Rgb(0x7CC4FC),
+	.train = Rgb(0xFC3A2C), .road_vehicle = Rgb(0xFCE038), .ship = Rgb(0x7CC4FC), .aircraft = Rgb(0xFFFFFF), .vehicle = Rgb(0xFFFFFF), .vehicle_edge = Rgb(0x101410),
+	.rough = Rgb(0x55632F), .grass = Rgb(0x4B7A2E), .bare = Rgb(0x8C7446), .rainforest = Rgb(0x1F5A30), .fields = Rgb(0xC6B04A), .trees = Rgb(0x1E4A1C), .forest = Rgb(0x2FA03C),
+	.rocks = Rgb(0x8E9294), .desert = Rgb(0xE0A85C), .snow = Rgb(0xBFE0F8), .industry_ground = Rgb(0x5A5E60),
+	.name = Rgb(0xFFFFFF), .name_edge = Rgb(0x10160E), .relief = 26, .lines = 0, .scheme = 0, .heights = {},
+};
+
+/** An atlas, with stronger hills and lines of height. */
+static constexpr MapColours ATLAS_COLOURS = {
+	.outside = Rgb(0x26323B), .water = Rgb(0x2D6DA3), .shallow = Rgb(0x7DB8D8), .land = Rgb(0xC9CDA6), .urban = Rgb(0xD9C3AE),
+	.building = Rgb(0xA32E22), .building_line = Rgb(0x5F140D), .quiet_building = Rgb(0xA89C8C), .quiet_line = Rgb(0x80766A),
+	.road = Rgb(0xFFF4D2), .road_edge = Rgb(0x5E4A38), .road_far = Rgb(0xF6E3B8), .rail = Rgb(0x23262A), .rail_edge = Rgb(0xE9E4D2), .bridge_side = Rgb(0x4A4038), .tunnel = Rgb(0x1A1E22), .route = Rgb(0x4C4F4E),
+	.station = Rgb(0x35A3F5), .station_edge = Rgb(0x0F2F4C),
+	.rail_station = Rgb(0x6E3B1C), .truck_stop = Rgb(0xF28A1E), .bus_stop = Rgb(0xFFD21F), .airport = Rgb(0xE3342F), .dock = Rgb(0x35A3F5),
+	.train = Rgb(0xE8231A), .road_vehicle = Rgb(0xFFC400), .ship = Rgb(0x5CC4FF), .aircraft = Rgb(0xFFFFFF), .vehicle = Rgb(0xFFFFFF), .vehicle_edge = Rgb(0x1A1E22),
+	.rough = Rgb(0xA9AF6E), .grass = Rgb(0x8FBB62), .bare = Rgb(0xBFA477), .rainforest = Rgb(0x3E8C52), .fields = Rgb(0xE3C64C), .trees = Rgb(0x2B6B30), .forest = Rgb(0x0F5A2C),
+	.rocks = Rgb(0x8E9296), .desert = Rgb(0xE9C384), .snow = Rgb(0xEEF6FD), .industry_ground = Rgb(0x555A60),
+	.name = Rgb(0xFFFFFF), .name_edge = Rgb(0x1C2428), .relief = 40, .lines = 34, .scheme = -1,
+	.heights = {{{0.0f, Rgb(0x79AE63)}, {0.10f, Rgb(0xA0C171)}, {0.22f, Rgb(0xD9D08A)}, {0.38f, Rgb(0xD3A566)}, {0.58f, Rgb(0xAE744C)}, {0.80f, Rgb(0x8F6E62)}, {1.0f, Rgb(0xF4F1EC)}}},
+};
+
+/** Get the look that the player has chosen. */
+static MapLook GetMapLook()
+{
+	return static_cast<MapLook>(_settings_client.gui.smallmap_look);
+}
+
+/** Get the colours of that look. */
+static const MapColours &GetMapColours()
+{
+	switch (GetMapLook()) {
+		case MapLook::Dark: return DARK_COLOURS;
+		case MapLook::Atlas: return ATLAS_COLOURS;
+		default: return LIGHT_COLOURS;
+	}
+}
+
+/** The mean of the four colours with which the original fills a square. */
+static Colour GetMeanColour(uint32_t pixels)
+{
+	uint r = 0, g = 0, b = 0;
+	for (int i = 0; i < 4; i++) {
+		const Colour c = _cur_palette.palette[(pixels >> (8 * i)) & 0xFF];
+		r += c.r;
+		g += c.g;
+		b += c.b;
+	}
+	return Colour(r / 4, g / 4, b / 4);
+}
+
+/** Whether the map is drawn with smooth edges. The player can choose the old maps. It needs a screen with all colours; with 256 of them the coarse picture of the original stays. */
 bool HasSmoothMap()
 {
-	return BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 32;
+	return GetMapLook() < MapLook::OldGreen && BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 32;
 }
 
 /**
@@ -241,13 +300,16 @@ bool HasSmoothMap()
  */
 Colour GetSmoothMapHeightColour(uint height)
 {
+	const MapColours &c = GetMapColours();
+	if (c.scheme >= 0) return GetMeanColour(_heightmap_schemes[c.scheme].height_colours[std::min<uint>(height, MAX_TILE_HEIGHT)]);
+
 	const float at = std::min(1.0f, static_cast<float>(height) / std::max<int>(1, _settings_game.construction.map_height_limit));
-	for (size_t i = 1; i < COLOURS.heights.size(); i++) {
-		const HeightStep &a = COLOURS.heights[i - 1];
-		const HeightStep &b = COLOURS.heights[i];
+	for (size_t i = 1; i < c.heights.size(); i++) {
+		const HeightStep &a = c.heights[i - 1];
+		const HeightStep &b = c.heights[i];
 		if (at <= b.at) return MixColours(a.colour, b.colour, static_cast<uint8_t>(100.0f * (at - a.at) / (b.at - a.at)));
 	}
-	return COLOURS.heights.back().colour;
+	return c.heights.back().colour;
 }
 
 /**
@@ -258,7 +320,7 @@ Colour GetSmoothMapHeightColour(uint height)
  */
 Colour GetSmoothMapColour(SmallMapType type, PixelColour colour, uint height)
 {
-	constexpr const MapColours &c = COLOURS;
+	const MapColours &c = GetMapColours();
 	const uint8_t p = colour.p;
 	const Colour same = _cur_palette.palette[p];
 	switch (type) {
@@ -309,7 +371,7 @@ Colour GetSmoothMapColour(SmallMapType type, PixelColour colour, uint height)
 			if (p == PC_WATER.p) return c.water;
 			if (p == PC_DARK_RED.p) return c.building;
 			if (p == PC_DARK_GREY.p) return c.industry_ground;
-			return COLOURS.land;
+			return c.land;
 
 		default:
 			return same;
@@ -393,13 +455,14 @@ static MapPicture MakePicture(const SmoothMapView &view)
 static inline bool IsNearLand(uint32_t colour)
 {
 	const Colour c(colour);
-	return std::abs(c.r - COLOURS.land.r) + std::abs(c.g - COLOURS.land.g) + std::abs(c.b - COLOURS.land.b) < 110;
+	const Colour land = GetMapColours().land;
+	return std::abs(c.r - land.r) + std::abs(c.g - land.g) + std::abs(c.b - land.b) < 110;
 }
 
 /** A thing that owns a square in the map of the owners. */
 static inline uint32_t GetOwnerColour(const MapPicture &p, Owner owner)
 {
-	if (owner == OWNER_TOWN) return COLOURS.building.data;
+	if (owner == OWNER_TOWN) return GetMapColours().building.data;
 	return owner < MAX_COMPANIES ? p.company[owner.base()] : 0;
 }
 
@@ -414,11 +477,11 @@ static MapSquare LookAtSquare(const MapPicture &p, TileIndex t)
 	MapSquare s;
 	TileType type = GetTileType(t);
 	if (type == TileType::Void) {
-		s.ground = COLOURS.outside.data;
+		s.ground = GetMapColours().outside.data;
 		return s;
 	}
 
-	const MapColours &c = COLOURS;
+	const MapColours &c = GetMapColours();
 	const SmallMapType map = p.view.type;
 	const uint x = TileX(t);
 	const uint y = TileY(t);
@@ -641,8 +704,8 @@ static MapSquare LookAtSquare(const MapPicture &p, TileIndex t)
 			if (map == SmallMapType::Industries) {
 				const uint32_t colour = p.industry[Industry::Get(id)->type];
 				if (colour == 0) break;
-				/* A pale one would not be seen on the pale land without a darker edge. */
-				put_block(colour, Mix32(colour, 0xFF202020, IsNearLand(colour) ? 215 : 170), 16);
+				/* A pale one would not be seen on the pale land without a darker edge, nor a dark one on the dark land without a lighter one. */
+				put_block(colour, GetMapLook() == MapLook::Dark && IsNearLand(colour) ? Mix32(colour, 0xFFF0F0F0, 170) : Mix32(colour, 0xFF202020, IsNearLand(colour) ? 215 : 170), 16);
 			} else if (map == SmallMapType::Owners) {
 				put_block(c.industry_ground.data, Mix32(c.industry_ground.data, 0xFF101010, 100), 4);
 			} else if (map == SmallMapType::Vegetation && IsTileForestIndustry(t)) {
@@ -1079,7 +1142,7 @@ static void LookAtSquares(const MapPicture &p, int bx, int by, int margin, Squar
 	sq.height = std::max(0, std::min<int>(Map::SizeY() + 2, last_y) - sq.top + 1);
 
 	MapSquare outside;
-	outside.ground = COLOURS.outside.data;
+	outside.ground = GetMapColours().outside.data;
 	sq.squares.assign(static_cast<size_t>(sq.width) * sq.height, outside);
 	if (sq.squares.empty()) return;
 
@@ -1161,15 +1224,15 @@ static inline uint32_t Lighten(uint32_t c, float factor)
 static float GetLight(const MapPicture &p, float rise_x, float rise_y)
 {
 	/* The light comes from the left and a little from above. The land that has only one colour is nearly white, and a bright side would lose all of it. */
-	const float light = COLOURS.relief * 0.01f * (0.35f * rise_x + rise_y);
-	const bool pale = p.view.type != SmallMapType::Contour && p.view.type != SmallMapType::Vegetation && !p.view.heights;
+	const float light = GetMapColours().relief * 0.01f * (0.35f * rise_x + rise_y);
+	const bool pale = GetMapLook() == MapLook::Light && p.view.type != SmallMapType::Contour && p.view.type != SmallMapType::Vegetation && !p.view.heights;
 	return pale && light > 0.0f ? 1.0f + 0.06f * light / (light + 0.12f) : Clamp(1.0f + light, 0.5f, 1.4f);
 }
 
 /** Draw a block in which a square covers several pixels. */
 static void DrawNearBlock(const MapPicture &p, const Stamps &stamps, const Weights &weights, int bx, int by, const Squares &sq, std::vector<uint32_t> &pixels)
 {
-	const MapColours &c = COLOURS;
+	const MapColours &c = GetMapColours();
 	const int ui = p.view.ui_zoom;
 	const int side = 4 * ui;
 	pixels.resize(BLOCK * BLOCK);
@@ -1225,19 +1288,26 @@ static void DrawNearBlock(const MapPicture &p, const Stamps &stamps, const Weigh
 			const int fv = along - v * side;
 			const auto &part = weights.parts[fu * side + fv];
 			float light = 1.0f;
+			float line = 0.0f;
 			if (what & 4) {
 				const auto &sx = weights.slopes[fu];
 				const auto &sy = weights.slopes[fv];
-				float rise_x = 0.0f, rise_y = 0.0f;
+				float rise_x = 0.0f, rise_y = 0.0f, height = 0.0f;
 				for (int i = 0; i < 3; i++) {
 					const float h0 = around[3 * i]->height, h1 = around[3 * i + 1]->height, h2 = around[3 * i + 2]->height;
 					const float row = h0 * sy[0] + h1 * sy[1] + h2 * sy[2];
 					rise_x += sx[3 + i] * row;
 					rise_y += sx[i] * (h0 * sy[3] + h1 * sy[4] + h2 * sy[5]);
+					height += sx[i] * row;
 				}
 				rise_x *= 0.25f;
 				rise_y *= 0.25f;
 				light = GetLight(p, rise_x, rise_y);
+				if (c.lines != 0 && p.view.type == SmallMapType::Contour && ui >= 2) {
+					height = height * 0.25f + 0.5f;
+					const float steep = std::hypot(rise_y - rise_x, 2.0f * (rise_x + rise_y)) / side;
+					if (steep > 0.004f) line = Clamp(1.0f - std::abs(height - std::round(height)) / steep, 0.0f, 1.0f) * std::min(1.0f, steep / 0.03f);
+				}
 			}
 			uint32_t colour;
 			if ((what & 3) != 3) {
@@ -1247,7 +1317,10 @@ static void DrawNearBlock(const MapPicture &p, const Stamps &stamps, const Weigh
 					for (int i = 0; i < 9; i++) sum += Spread(around[i]->ground) * part[i];
 					colour = Gather(sum);
 				}
-				if (around[4]->kind != GK_WATER && light != 1.0f) colour = Lighten(colour, light);
+				if (around[4]->kind != GK_WATER) {
+					if (light != 1.0f) colour = Lighten(colour, light);
+					if (line > 0.0f) colour = Mix32(colour, 0xFF3A2A1A, static_cast<uint>(line * c.lines * 2.56f));
+				}
 			} else {
 				/* Each kind of ground gets its own mean, and those that have the largest part here push the others away. */
 				uint8_t kinds[9];
@@ -1331,7 +1404,7 @@ static void DrawNearBlock(const MapPicture &p, const Stamps &stamps, const Weigh
  */
 static uint32_t GetFarColour(const MapPicture &p, const MapSquare &s, float &weight)
 {
-	constexpr const MapColours &c = COLOURS;
+	const MapColours &c = GetMapColours();
 	uint32_t colour = s.ground;
 	weight = 1.0f;
 	if ((s.slope_x | s.slope_y) != 0 && s.kind != GK_WATER) colour = Lighten(colour, GetLight(p, s.slope_x * 0.5f, s.slope_y * 0.5f));
@@ -1350,7 +1423,7 @@ static uint32_t GetFarColour(const MapPicture &p, const MapSquare &s, float &wei
 		weight = 3.0f;
 	}
 	if (s.bridge_axis != 0) {
-		colour = Mix32(colour, s.bridge == COLOURS.road.data ? COLOURS.road_far.data : s.bridge, 230);
+		colour = Mix32(colour, s.bridge == GetMapColours().road.data ? GetMapColours().road_far.data : s.bridge, 230);
 		weight = 3.0f;
 	}
 	return colour;
@@ -1449,7 +1522,7 @@ public:
 			for (int x = 0; x < this->size; x++) {
 				const Sum &s = from[x];
 				if (s.all <= 0.001f) {
-					to[x] = COLOURS.outside.data;
+					to[x] = GetMapColours().outside.data;
 					continue;
 				}
 				const float each = 1.0f / s.all;
@@ -1489,7 +1562,7 @@ static void WorkOnBlocks(BlockWork *work)
 			const uint64_t hash = HashBytes(1, squares.squares.data(), squares.squares.size() * sizeof(MapSquare));
 			if (block->pixels.empty() || hash != block->hash) {
 				block->hash = hash;
-				DrawShallows(squares, COLOURS);
+				DrawShallows(squares, GetMapColours());
 				if (near) {
 					DrawNearBlock(p, *work->stamps, *work->weights, bx, by, squares, block->pixels);
 				} else {
@@ -1529,7 +1602,7 @@ void DrawSmoothMap(const DrawPixelInfo &dpi, const SmoothMapView &view)
 	/* All that a block depends on, beside the squares. */
 	uint64_t look = HashBytes(2, picture.heights.data(), sizeof(picture.heights));
 	const uint32_t rest[] = {
-		static_cast<uint32_t>(view.type), static_cast<uint32_t>(view.tile_zoom), static_cast<uint32_t>(view.ui_zoom), static_cast<uint32_t>(view.heights), 
+		static_cast<uint32_t>(view.type), static_cast<uint32_t>(view.tile_zoom), static_cast<uint32_t>(view.ui_zoom), static_cast<uint32_t>(view.heights), static_cast<uint32_t>(GetMapLook()),
 	};
 	look = HashBytes(look, rest, sizeof(rest));
 	if (view.type == SmallMapType::Industries) look = HashBytes(look, picture.industry.data(), sizeof(picture.industry));
@@ -1643,7 +1716,7 @@ static void BlendPart(const DrawPixelInfo &dpi, int x, int y, int width, int hei
  */
 void DrawSmoothMapVehicles(const DrawPixelInfo &dpi, const SmoothMapView &view)
 {
-	constexpr const MapColours &c = COLOURS;
+	const MapColours &c = GetMapColours();
 	const bool about = view.type == SmallMapType::Vehicles;
 	static constexpr int SIZE = 16; // The pixels of a dot, with room at its edge.
 	static constexpr int STEPS = 4; // It may begin at so many places within a pixel.

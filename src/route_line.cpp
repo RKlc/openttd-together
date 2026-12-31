@@ -99,7 +99,8 @@ std::vector<RoutePoint> GetRouteArc(Point from, Point to, ZoomLevel zoom, float 
  */
 void DrawRouteLine(const DrawPixelInfo &dpi, std::span<const RoutePoint> points, float width, Colour colour, int dash)
 {
-	static constexpr int ROWS = 32; // So many rows are drawn at a time, so that a large view needs no large mask.
+	static constexpr int ROWS = 8; // So many rows are drawn at a time, so that a large view needs no large mask.
+	static constexpr int BLOCK = 16; // The mask is looked at in blocks of so many columns. Most of them have nothing of a long line.
 
 	const float half = width / 2.0f;
 	const float reach = half + 1.0f;
@@ -136,12 +137,11 @@ void DrawRouteLine(const DrawPixelInfo &dpi, std::span<const RoutePoint> points,
 	if (pieces.empty()) return;
 
 	Blitter *blitter = BlitterFactory::GetCurrentBlitter();
-	std::vector<uint8_t> coverage(static_cast<size_t>(dpi.width) * ROWS);
+	static thread_local std::vector<uint8_t> coverage; // It is always left empty.
+	if (coverage.size() < static_cast<size_t>(dpi.width) * ROWS) coverage.resize(static_cast<size_t>(dpi.width) * ROWS);
+	std::vector<uint8_t> touched(dpi.width / BLOCK + 1);
 	for (int top = 0; top < dpi.height; top += ROWS) {
 		const int rows = std::min(ROWS, dpi.height - top);
-		int left = dpi.width;
-		int right = -1;
-
 		/* All pieces go into one mask first, so that nothing is drawn twice where they meet. */
 		for (const Piece &piece : pieces) {
 			const float dx = piece.x1 - piece.x0;
@@ -150,6 +150,7 @@ void DrawRouteLine(const DrawPixelInfo &dpi, std::span<const RoutePoint> points,
 			const float length2 = dx * dx + dy * dy;
 			const int first = std::max(0, static_cast<int>(std::floor(std::min(y0, y0 + dy) - reach)));
 			const int last = std::min(rows - 1, static_cast<int>(std::ceil(std::max(y0, y0 + dy) + reach)));
+			if (first > last) continue;
 			for (int y = first; y <= last; y++) {
 				/* The part of the piece that can be near this row. */
 				float from = 0.0f;
@@ -162,20 +163,27 @@ void DrawRouteLine(const DrawPixelInfo &dpi, std::span<const RoutePoint> points,
 				const float x_to = piece.x0 + dx * to;
 				const int x_first = std::max(0, static_cast<int>(std::floor(std::min(x_from, x_to) - reach)));
 				const int x_last = std::min(dpi.width - 1, static_cast<int>(std::ceil(std::max(x_from, x_to) + reach)));
+				for (int block = x_first / BLOCK; block <= x_last / BLOCK; block++) touched[block] = 1;
 				for (int x = x_first; x <= x_last; x++) {
 					const float t = length2 > 0.0f ? std::clamp(((x - piece.x0) * dx + (y - y0) * dy) / length2, 0.0f, 1.0f) : 0.0f;
-					const float distance = std::hypot(x - piece.x0 - t * dx, y - y0 - t * dy);
-					const uint8_t covered = static_cast<uint8_t>(std::clamp(half + 0.5f - distance, 0.0f, 1.0f) * 0xFF);
+					const float away_x = x - piece.x0 - t * dx;
+					const float away_y = y - y0 - t * dy;
+					const float distance2 = away_x * away_x + away_y * away_y;
+					if (distance2 >= (half + 0.5f) * (half + 0.5f)) continue;
+					const uint8_t covered = static_cast<uint8_t>(std::min(half + 0.5f - std::sqrt(distance2), 1.0f) * 0xFF);
 					uint8_t &c = coverage[static_cast<size_t>(y) * dpi.width + x];
-					if (covered <= c) continue;
-					c = covered;
-					left = std::min(left, x);
-					right = std::max(right, x);
+					c = std::max(c, covered);
 				}
 			}
 		}
-		if (right < left) continue;
-		blitter->BlendRect(blitter->MoveTo(dpi.dst_ptr, left, top), right - left + 1, rows, colour, coverage.data() + left, dpi.width);
-		std::ranges::fill(coverage, 0);
+		for (size_t block = 0; block < touched.size(); block++) {
+			if (touched[block] == 0) continue;
+			const size_t first = block;
+			for (; block < touched.size() && touched[block] != 0; block++) touched[block] = 0;
+			const int left = static_cast<int>(first) * BLOCK;
+			const int width = std::min(static_cast<int>(block) * BLOCK, dpi.width) - left;
+			blitter->BlendRect(blitter->MoveTo(dpi.dst_ptr, left, top), width, rows, colour, coverage.data() + left, dpi.width);
+			for (int y = 0; y < rows; y++) std::fill_n(coverage.data() + static_cast<size_t>(y) * dpi.width + left, width, 0);
+		}
 	}
 }

@@ -1146,6 +1146,14 @@ DrawPixelInfo SmallMapWindow::GetCargoFlowDpi(const DrawPixelInfo &dpi) const
 	return result;
 }
 
+/** Get all that the window shows, not only the piece that is drawn now, or what a screenshot shows beyond that. */
+Rect SmallMapWindow::GetSeenPart(const DrawPixelInfo &part) const
+{
+	const NWidgetBase *wid = this->GetWidget<NWidgetBase>(WID_SM_MAP);
+	return {std::min(part.left, -this->scroll_x), std::min(part.top, -this->scroll_y),
+			std::max<int>(part.left + part.width, wid->current_x - this->scroll_x), std::max<int>(part.top + part.height, wid->current_y - this->scroll_y)};
+}
+
 /** Draw the cargo flow. */
 void SmallMapWindow::DrawLinks(DrawPixelInfo *dpi) const
 {
@@ -1155,15 +1163,68 @@ void SmallMapWindow::DrawLinks(DrawPixelInfo *dpi) const
 		return;
 	}
 	const DrawPixelInfo part = this->GetCargoFlowDpi(*dpi);
-	/* All that the window shows, not only the piece that is drawn now, or what a screenshot shows beyond that. */
-	const NWidgetBase *wid = this->GetWidget<NWidgetBase>(WID_SM_MAP);
-	const Rect seen{std::min(part.left, -this->scroll_x), std::min(part.top, -this->scroll_y),
-			std::max<int>(part.left + part.width, wid->current_x - this->scroll_x), std::max<int>(part.top + part.height, wid->current_y - this->scroll_y)};
-	PrepareCargoFlow(*this->overlay, static_cast<uint64_t>(this->tile_zoom) << 32 | this->ui_zoom, seen, [this](int x, int y) {
+	PrepareCargoFlow(*this->overlay, static_cast<uint64_t>(this->tile_zoom) << 32 | this->ui_zoom, this->GetSeenPart(part), [this](int x, int y) {
 		const Point pt = this->TileToPixel(x, y);
 		return Point{pt.x - this->scroll_x, pt.y - this->scroll_y};
 	});
 	DrawCargoFlowArcs(CargoFlowPlace::MapWindow, part);
+}
+
+/** Get the place of the picture with the map. */
+Rect SmallMapWindow::GetMapRect() const
+{
+	return this->GetWidget<NWidgetBase>(WID_SM_MAP)->GetCurrentRect().Shrink(WidgetDimensions::scaled.bevel);
+}
+
+/** Draw the arcs of the industry chains. */
+void SmallMapWindow::DrawIndustryChain(const DrawPixelInfo &dpi) const
+{
+	const DrawPixelInfo part = this->GetCargoFlowDpi(dpi);
+	IndustryChainView view;
+	for (int i = 0; i != _smallmap_industry_count; i++) {
+		if (_legend_from_industries[i].show_on_map) view.types.set(_legend_from_industries[i].type);
+	}
+	view.zoom = static_cast<uint64_t>(this->tile_zoom) << 32 | this->ui_zoom;
+	view.square = 2.0f * this->ui_zoom / this->tile_zoom;
+	view.part = this->GetSeenPart(part);
+	view.town_names = this->show_towns;
+	view.industry_names = this->show_ind_names;
+	view.place = [this](int x, int y) {
+		const Point pt = this->TileToPixel(x, y);
+		return Point{pt.x - this->scroll_x, pt.y - this->scroll_y};
+	};
+	PrepareIndustryChain(view);
+	DrawIndustryChainArcs(part);
+}
+
+/** Get the industry at a place of the window. */
+IndustryID SmallMapWindow::GetIndustryAt(Point pt) const
+{
+	static constexpr int NEAR = 5; // So near the mouse has to come to an industry that is very small.
+
+	const Rect map = this->GetMapRect();
+	pt.x -= map.left;
+	pt.y -= map.top;
+	IndustryID found = IndustryID::Invalid();
+	int best = INT_MAX;
+	for (const Industry *i : Industry::Iterate()) {
+		if (!_legend_from_industries[_industry_to_list_pos[i->type]].show_on_map) continue;
+		const Point middle = this->TileToPixel((TileX(i->location.tile) * 2 + i->location.w) * TILE_SIZE / 2, (TileY(i->location.tile) * 2 + i->location.h) * TILE_SIZE / 2);
+		const int way = std::abs(pt.x - middle.x) + 2 * std::abs(pt.y - middle.y);
+		if (way >= best || way > std::max(ScaleGUITrad(NEAR), (i->location.w + i->location.h) * this->ui_zoom / this->tile_zoom)) continue;
+		best = way;
+		found = i->index;
+	}
+	return found;
+}
+
+/** Show the industry chains or hide them. */
+void SmallMapWindow::ShowIndustryChain(bool show)
+{
+	SmallMapWindow::show_chain = show;
+	this->SetWidgetLoweredState(WID_SM_SHOW_CHAIN, show);
+	if (!show) ClearIndustryChain();
+	this->SetDirty();
 }
 
 /** Get the place of the legend of the cargo flow. */
@@ -1174,6 +1235,15 @@ Rect SmallMapWindow::GetCargoFlowLegendRect() const
 
 /* virtual */ bool SmallMapWindow::OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond)
 {
+	if (this->HasIndustryChain() && widget == WID_SM_MAP) {
+		const Rect map = this->GetMapRect();
+		if (IsOnIndustryChainButtons(map, pt)) {
+			ShowIndustryChainButtonTooltip(this, map, pt, close_cond);
+			return true;
+		}
+		if (this->GetIndustryAt(pt) != IndustryID::Invalid()) return true; // Its arcs say enough, and nothing may lie over them.
+		return ShowIndustryChainTooltip(this, {pt.x - map.left - this->scroll_x, pt.y - map.top - this->scroll_y}, close_cond);
+	}
 	if (!IsCargoFlowLayer()) return false;
 	if (widget == WID_SM_LEGEND) return ShowCargoFlowLegendTooltip(this, this->GetCargoFlowLegendRect(), pt, close_cond);
 	if (widget != WID_SM_MAP) return false;
@@ -1192,6 +1262,7 @@ void SmallMapWindow::DrawSmoothPicture(DrawPixelInfo *dpi, bool draw_indicators)
 	DrawSmoothMap(*dpi, view);
 	if (this->map_type == SmallMapType::Contour || this->map_type == SmallMapType::Vehicles) DrawSmoothMapVehicles(*dpi, view);
 	if (this->map_type == SmallMapType::LinkStats) this->DrawLinks(dpi);
+	if (this->HasIndustryChain()) this->DrawIndustryChain(*dpi);
 	const int padding = ScaleGUITrad(2);
 	if (draw_indicators) {
 		const Viewport *vp = GetMainWindow()->viewport;
@@ -1204,6 +1275,7 @@ void SmallMapWindow::DrawSmoothPicture(DrawPixelInfo *dpi, bool draw_indicators)
 	if (this->show_towns) this->DrawTowns(dpi, padding);
 	if (this->show_ind_names) this->DrawIndustryNames(dpi, padding);
 	if (IsCargoFlowLayer()) DrawCargoFlowPlates(CargoFlowPlace::MapWindow, this->GetCargoFlowDpi(*dpi));
+	if (this->HasIndustryChain()) DrawIndustryChainPlates(this->GetCargoFlowDpi(*dpi));
 }
 
 /**
@@ -1269,6 +1341,10 @@ void SmallMapWindow::SetupWidgetData()
 	this->GetWidget<NWidgetCore>(WID_SM_ENABLE_ALL)->SetStringTip(STR_SMALLMAP_ENABLE_ALL, enable_all_tooltip);
 	this->GetWidget<NWidgetCore>(WID_SM_DISABLE_ALL)->SetStringTip(STR_SMALLMAP_DISABLE_ALL, disable_all_tooltip);
 	this->GetWidget<NWidgetStacked>(WID_SM_SHOW_IND_NAMES_SEL)->SetDisplayedPlane(industry_names_select_plane);
+	this->GetWidget<NWidgetStacked>(WID_SM_SHOW_CHAIN_SEL)->SetDisplayedPlane(industry_names_select_plane == 0 && HasSmoothMap() ? 0 : SZSP_NONE);
+	/* Short names, so that there is room for one more without a wider window. */
+	this->GetWidget<NWidgetCore>(WID_SM_SHOW_HEIGHT)->SetString(HasSmoothMap() ? STR_SMALLMAP_HEIGHT : STR_SMALLMAP_SHOW_HEIGHT);
+	this->GetWidget<NWidgetCore>(WID_SM_SHOW_IND_NAMES)->SetString(HasSmoothMap() ? STR_SMALLMAP_NAMES : STR_SMALLMAP_SHOW_INDUSTRY_NAMES);
 	this->GetWidget<NWidgetStacked>(WID_SM_SELECT_BUTTONS)->SetDisplayedPlane(select_buttons_plane);
 }
 
@@ -1285,6 +1361,9 @@ SmallMapWindow::SmallMapWindow(WindowDesc &desc, int window_number) : Window(des
 
 	this->SetWidgetLoweredState(WID_SM_TOGGLETOWNNAME, this->show_towns);
 	this->SetWidgetLoweredState(WID_SM_SHOW_IND_NAMES, this->show_ind_names);
+
+	this->SetWidgetLoweredState(WID_SM_SHOW_CHAIN, SmallMapWindow::show_chain);
+	this->linked = GetIndustryChainLink().has_value();
 
 	this->SetupWidgetData();
 	this->FinishInitNested(window_number);
@@ -1306,6 +1385,7 @@ SmallMapWindow::SmallMapWindow(WindowDesc &desc, int window_number) : Window(des
 
 	ClearSmoothMap();
 	this->BreakIndustryChainLink();
+	ClearIndustryChain();
 	this->Window::Close();
 }
 
@@ -1416,6 +1496,7 @@ void SmallMapWindow::RebuildColourIndexIfNecessary()
 		}
 	}
 
+	this->linked = GetIndustryChainLink().has_value();
 	this->DrawWidgets();
 }
 
@@ -1447,6 +1528,7 @@ void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool shown, 
 			if (!FillDrawPixelInfo(&new_dpi, ir)) return;
 			AutoRestoreBackup light_ground(_light_ground, false); // The names of towns stand on the map.
 			this->DrawSmallMap(&new_dpi);
+			if (this->HasIndustryChain()) DrawIndustryChainButtons(ir);
 			break;
 		}
 
@@ -1634,6 +1716,10 @@ int SmallMapWindow::GetPositionOnLegend(Point pt)
 
 /* virtual */ void SmallMapWindow::OnMouseOver([[maybe_unused]] Point pt, WidgetID widget)
 {
+	if (this->HasIndustryChain()) {
+		const bool on_map = widget == WID_SM_MAP && !IsOnIndustryChainButtons(this->GetMapRect(), pt);
+		if (SetIndustryChainFocus(on_map ? this->GetIndustryAt(pt) : IndustryID::Invalid())) this->SetWidgetDirty(WID_SM_MAP);
+	}
 	IndustryType new_highlight = IT_INVALID;
 	if (widget == WID_SM_LEGEND && this->map_type == SmallMapType::Industries) {
 		int industry_pos = GetPositionOnLegend(pt);
@@ -1653,6 +1739,11 @@ int SmallMapWindow::GetPositionOnLegend(Point pt)
 {
 	switch (widget) {
 		case WID_SM_MAP: { // Map window
+			if (this->HasIndustryChain() && this->mouse_capture_widget != widget && IsOnIndustryChainButtons(this->GetMapRect(), pt)) {
+				if (click_count > 0) ClickIndustryChainButton(this->GetMapRect(), pt);
+				this->SetWidgetDirty(widget);
+				break;
+			}
 			if (click_count > 0) this->mouse_capture_widget = widget;
 
 			const NWidgetBase *wid = this->GetWidget<NWidgetBase>(WID_SM_MAP);
@@ -1702,6 +1793,11 @@ int SmallMapWindow::GetPositionOnLegend(Point pt)
 			this->SetWidgetLoweredState(WID_SM_SHOW_IND_NAMES, this->show_ind_names);
 
 			this->SetDirty();
+			SndClickBeep();
+			break;
+
+		case WID_SM_SHOW_CHAIN: // Toggle industry chains
+			this->ShowIndustryChain(!SmallMapWindow::show_chain);
 			SndClickBeep();
 			break;
 
@@ -1798,12 +1894,14 @@ int SmallMapWindow::GetPositionOnLegend(Point pt)
 
 	switch (data) {
 		case 1:
-			/* The owner legend has already been rebuilt. */
+			/* The owner legend has already been rebuilt. The look may be another one. */
+			this->SetupWidgetData();
 			this->ReInit();
 			break;
 
 		case 0: {
 			if (this->map_type != SmallMapType::Industries) this->SwitchMapType(SmallMapType::Industries);
+			if (!this->linked && GetIndustryChainLink().has_value()) this->ShowIndustryChain(true);
 			break;
 		}
 
@@ -2009,6 +2107,7 @@ void SmallMapWindow::ScreenshotCallbackHandler(void *buf, uint y, uint pitch, ui
 SmallMapType SmallMapWindow::map_type = SmallMapType::Contour;
 bool SmallMapWindow::show_towns = true;
 bool SmallMapWindow::show_ind_names = false;
+bool SmallMapWindow::show_chain = false;
 int SmallMapWindow::map_height_limit = -1;
 
 /**
@@ -2231,6 +2330,9 @@ static constexpr std::initializer_list<NWidgetPart> _nested_smallmap_widgets = {
 				/* 'show industry names' button and container. Only shown for the industry map type. */
 				NWidget(NWID_SELECTION, Colours::Invalid, WID_SM_SHOW_IND_NAMES_SEL),
 					NWidget(WWT_TEXTBTN, Colours::Brown, WID_SM_SHOW_IND_NAMES), SetStringTip(STR_SMALLMAP_SHOW_INDUSTRY_NAMES, STR_SMALLMAP_TOOLTIP_SHOW_INDUSTRY_NAMES),
+				EndContainer(),
+				NWidget(NWID_SELECTION, Colours::Invalid, WID_SM_SHOW_CHAIN_SEL),
+					NWidget(WWT_TEXTBTN, Colours::Brown, WID_SM_SHOW_CHAIN), SetStringTip(STR_SMALLMAP_CHAIN, STR_SMALLMAP_CHAIN_TOOLTIP),
 				EndContainer(),
 
 				NWidget(WWT_PANEL, Colours::Brown), SetFill(1, 0), SetResize(1, 0),

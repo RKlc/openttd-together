@@ -36,6 +36,7 @@ enum class CargoFlowLook : uint8_t {
 enum class CargoFlowPlace : uint8_t {
 	World,     ///< In the main view.
 	MapWindow, ///< In the window with the map.
+	IndustryChain, ///< In the window with the map, but it is not the cargo flow, it is the industry chain.
 	End,       ///< End marker.
 };
 
@@ -95,6 +96,7 @@ StringID GetCargoFlowWord(const CargoLoad &load);
 std::string GetCargoNameWithoutSpace(CargoType cargo);
 
 bool HasCargoFlowArcs();
+bool HasCargoFlowArcs(const Viewport &vp);
 Colour GetCargoFlowColour(uint step);
 
 void PrepareCargoFlow(const LinkGraphOverlay &overlay, const Viewport &vp);

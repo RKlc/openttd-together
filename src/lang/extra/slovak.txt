@@ -76,6 +76,10 @@ STR_GRAPH_LAST_N_PRODUCTION_INTERVALS_TIME_LABEL                :{TINY_FONT}{BLA
 STR_GRAPH_LAST_N_LABEL                                          :{TINY_FONT}{BLACK}Posledných {NUM}
 
 STR_SMALLMAP_SCREENSHOT                                         :{BLACK}Snímka
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Výška
+STR_SMALLMAP_NAMES                                              :{BLACK}Názvy
+STR_SMALLMAP_CHAIN                                              :{BLACK}Reťazec
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Zobraziť/skryť reťazce priemyslu{}Od každého podniku vedie oblúk k najbližšiemu, ktorý berie jeho náklad, vo farbe podniku, kde sa začína
 
 STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} nemá v príkazoch depo
 STR_NEWS_TRAIN_OVERSHOT_STATION                                 :{WHITE}{VEHICLE} nezastavil v {STRING} pre vysokú rýchlosť
@@ -385,7 +389,21 @@ STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Ukázať
 STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Neukázať žiadny náklad
 STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Ukázať všetky spoločnosti
 STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Neukázať žiadnu spoločnosť
+STR_INDUSTRY_CHAIN_FROM_TO                                      :{INDUSTRY} {RIGHT_ARROW} {INDUSTRY}
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :minulý mesiac
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :posledná minúta
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :posledný výrobný interval
+STR_INDUSTRY_CHAIN_MADE                                         :vyrobené: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odvezené: {CARGO_SHORT}
 STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Aké plné sú vozidlá. Potiahnite dva posúvače: mapa ukáže iba spojenia, ktorých farba leží medzi nimi. Dvojité kliknutie ukáže znova všetky
+
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Ako sa kreslí mapa, v jej okne aj v hlavnom pohľade z veľkej diaľky. Svetlá, tmavá a atlas majú jemné okraje. Staré mapy sú z pôvodnej hry, bez oblúkov a obrázkov
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Svetlá
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tmavá
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Stará mapa, zelená
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Stará mapa, tmavozelená
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Stará mapa, fialová
 
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Vzhľad trasy vozidla: {STRING}
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Ako sa trasa vozidla ukáže na mape. Oblúky majú hladké okraje a cesta tam a cesta späť sú dve čiary. Pri žltých oblúkoch sú jemne žlté aj značky. Trasa, ktorá má vlastnú farbu, si ju nechá

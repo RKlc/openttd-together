@@ -145,6 +145,10 @@ STR_GRAPH_LAST_N_PRODUCTION_INTERVALS_TIME_LABEL                :{TINY_FONT}{BLA
 STR_GRAPH_LAST_N_LABEL                                          :{TINY_FONT}{BLACK}Last {NUM}
 
 STR_SMALLMAP_SCREENSHOT                                         :{BLACK}Screenshot
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Height
+STR_SMALLMAP_NAMES                                              :{BLACK}Names
+STR_SMALLMAP_CHAIN                                              :{BLACK}Chain
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Toggle display of industry chains{}An arc goes from each industry to the nearest one that takes its cargo, in the colour of the industry where it starts
 
 STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} does not have a depot order in its schedule
 STR_NEWS_TRAIN_OVERSHOT_STATION                                 :{WHITE}{VEHICLE} failed to stop at {STRING1} due to excessive speed
@@ -520,6 +524,15 @@ STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Never
 STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :As the host
 STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Always
 
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :How the map is drawn, in its window and in the main view when it is far away. Light, dark and atlas have soft edges. The old maps are those of the original game, without arcs and pictures
+###length 6
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Light
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Dark
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Old map, green
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Old map, dark green
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Old map, violet
+
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Look of vehicle route overlay: {STRING2}
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :How the way of a vehicle is shown on the map. Arcs have smooth edges, and the way there and the way back are two lines. With yellow arcs the markers are slightly yellow too. A route that has a colour of its own keeps it
 ###length 3
@@ -554,6 +567,12 @@ STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Show all
 STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Show no cargo
 STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Show all companies
 STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Show no company
+STR_INDUSTRY_CHAIN_FROM_TO                                      :{INDUSTRY} {RIGHT_ARROW} {INDUSTRY}
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :last month
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :last minute
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :last production interval
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} made
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} taken away
 STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}How full the vehicles are. Drag the two handles: the map shows only the links whose colour lies between them. Double-click shows all of them again
 
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :New headquarters and early ships: {STRING2}

@@ -109,6 +109,7 @@ add_files(
     cargo_flow.cpp
     cargo_flow.h
     cargo_flow_gui.cpp
+    cargo_flow_map.h
     cargo_icons.cpp
     cargo_icons.h
     cargo_type.h
@@ -302,6 +303,8 @@ add_files(
     house.h
     house_type.h
     industry.h
+    industry_chain.cpp
+    industry_chain.h
     industry_cmd.cpp
     industry_cmd.h
     industry_gui.cpp

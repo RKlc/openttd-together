@@ -236,6 +236,19 @@ static void RedrawSmallmap(int32_t new_value)
 	MarkAllViewportMapLandscapesDirty();
 }
 
+/**
+ * The player has chosen another look of the map.
+ * @param new_value The look.
+ */
+static void SmallmapLookChanged(int32_t new_value)
+{
+	/* The old maps ask for their colour where the original does. */
+	if (const int old = new_value - to_underlying(MapLook::OldGreen); old >= 0) _settings_client.gui.smallmap_land_colour = old;
+	RedrawSmallmap(new_value);
+	InvalidateWindowClassesData(WindowClass::SmallMap, 1);
+	MarkWholeScreenDirty();
+}
+
 static void StationSpreadChanged(int32_t new_value)
 {
 	InvalidateWindowData(WindowClass::JoinStation, 0);
