@@ -266,6 +266,31 @@ STR_ZONING_OFF                                                  :Soner er slått
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Viser kartet med disse sonene. Tasten går til neste knapp, og hver av dem husker hva du velger i de to feltene
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nye hovedkontorer og tidlige skip: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Selskapenes hovedkontorer og skipene i det opprinnelige spillet er tegnet på nytt i høy oppløsning. Slått av ser de ut som i det opprinnelige spillet. Det en NewGRF har med seg, vises alltid som det er
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nye trær i det varme og det kalde landet: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Trærne i det subtropiske og det subarktiske landet er tegnet på nytt i høy oppløsning, også med snø på, og hvert utvokst tre har fire former. Slått av ser de ut som i det opprinnelige spillet. Trær som en NewGRF har med seg, vises alltid som de er
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Vareflytens utseende: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hvordan vareflyten vises på kartet og i kartvinduet. Buer går fra stasjon til stasjon med en bane for hver retning og bærer bilder av varene sine. Rette linjer og vinduet med bokstaver er de fra det opprinnelige spillet
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Rette linjer
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Buer med bilder av varene
+STR_CARGO_FLOW_EACH_MONTH                                       :per måned
+STR_CARGO_FLOW_EACH_MINUTE                                      :per minutt
+STR_CARGO_FLOW_EACH_INTERVAL                                    :per produksjonsintervall
+STR_CARGO_FLOW_CAPACITY                                         :av {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :ubrukt
+STR_CARGO_FLOW_SATURATED                                        :mettet
+STR_CARGO_FLOW_OVERLOADED                                       :overbelastet
+STR_CARGO_FLOW_MORE                                             :og {COMMA} til
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Gjennomsnittlig reisetid: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Gjennomsnittlig reisetid: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Avstand: {COMMA} rute{P "" r}, {COMMA} i rett linje
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klikk for å vise denne varen eller utelate den. Ctrl+Klikk viser bare denne, og en gang til alle igjen
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klikk for å vise dette selskapet eller utelate det. Ctrl+Klikk viser bare dette, og en gang til alle igjen
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Vis alle varer
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Vis ingen vare
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Vis alle selskaper
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Vis ikke noe selskap
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Hvor fulle kjøretøyene er. Dra i de to håndtakene: kartet viser bare forbindelsene med en farge mellom dem. Dobbeltklikk viser alle igjen
 STR_CONFIG_SETTING_PAINTED_FACES                                :Malte ansikter for lederne: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Selskapenes ledere har malte ansikter, og ditt eget setter du sammen av delene. Slått av har alle et ansikt fra det opprinnelige spillet, og vinduet for det er også det opprinnelige
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Kjøretøyene du allerede har

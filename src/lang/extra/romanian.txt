@@ -267,6 +267,31 @@ STR_ZONING_OFF                                                  :Zonele sunt opr
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Arată harta cu aceste zone. Tasta trece la butonul următor, iar fiecare își amintește ce alegeți în cele două câmpuri
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Sedii noi și primele nave: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sediile companiilor și navele jocului original sunt desenate din nou la rezoluție mare. Dezactivat, arată ca în jocul original. Ce aduce un NewGRF este arătat mereu așa cum este
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Copaci noi în ținuturile calde și reci: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Copacii climei subtropicale și subarctice sunt desenați din nou la rezoluție mare, și cu zăpadă, iar fiecare copac matur are patru forme. Dezactivat, arată ca în jocul original. Copacii aduși de un NewGRF sunt arătați mereu așa cum sunt
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspectul fluxului de încărcătură: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Cum este arătat fluxul de încărcătură pe hartă și în fereastra hărții. Arcele merg din stație în stație, cu o bandă pentru fiecare sens, și poartă imaginile încărcăturilor lor. Liniile drepte și fereastra cu litere sunt cele din jocul original
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Linii drepte
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Arce cu imaginile încărcăturilor
+STR_CARGO_FLOW_EACH_MONTH                                       :pe lună
+STR_CARGO_FLOW_EACH_MINUTE                                      :pe minut
+STR_CARGO_FLOW_EACH_INTERVAL                                    :pe interval de producție
+STR_CARGO_FLOW_CAPACITY                                         :din {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :nefolosit
+STR_CARGO_FLOW_SATURATED                                        :saturat
+STR_CARGO_FLOW_OVERLOADED                                       :supraîncărcat
+STR_CARGO_FLOW_MORE                                             :și încă {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Durată medie de călătorie: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Durată medie de călătorie: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Distanță: {COMMA} {P pătrățel pătrățele "de pătrățele"}, {COMMA} în linie dreaptă
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Clic pentru a arăta această încărcătură sau a o lăsa deoparte. Ctrl+Clic o arată numai pe aceasta, încă o dată din nou pe toate
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Clic pentru a arăta această companie sau a o lăsa deoparte. Ctrl+Clic o arată numai pe aceasta, încă o dată din nou pe toate
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Arată toate încărcăturile
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Nu arăta nicio încărcătură
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Arată toate companiile
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Nu arăta nicio companie
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Cât de pline sunt vehiculele. Trage cele două mânere: harta arată numai legăturile a căror culoare se află între ele. Un dublu clic le arată din nou pe toate
 STR_CONFIG_SETTING_PAINTED_FACES                                :Fețe pictate ale președinților: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Președinții companiilor au fețe pictate, iar pe a ta o alcătuiești din părțile ei. Dezactivat, fiecare are o față din jocul original, iar fereastra pentru alegerea ei este tot cea originală
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vehiculele pe care le ai deja

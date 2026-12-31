@@ -270,6 +270,31 @@ STR_ZONING_OFF                                                  :A zónák ki va
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Ezekkel a zónákkal mutatja a térképet. A billentyű a következő gombra lép, és mindegyik megjegyzi, mit választasz a két mezőben
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Új székházak és korai hajók: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :A vállalatok székházai és az eredeti játék hajói újra vannak rajzolva, nagy felbontásban. Kikapcsolva úgy néznek ki, mint az eredeti játékban. Amit egy NewGRF hoz, az mindig úgy látszik, ahogy van
+STR_CONFIG_SETTING_REDRAWN_TREES                                :A forró és a hideg táj új fái: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :A szubtrópusi és a szubarktikus táj fái újra vannak rajzolva, nagy felbontásban, hóval is, és minden kifejlett fának négy alakja van. Kikapcsolva úgy néznek ki, mint az eredeti játékban. Azok a fák, amelyeket egy NewGRF hoz, mindig úgy látszanak, ahogy vannak
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :A rakományáramlás megjelenése: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hogyan látszik a rakományáramlás a térképen és a térképablakban. Az ívek állomástól állomásig futnak, minden iránynak külön sávja van, és a rakományaik képét viselik. Az egyenes vonalak és a betűs ablak az eredeti játékból valók
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Egyenes vonalak
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Ívek a rakományok képeivel
+STR_CARGO_FLOW_EACH_MONTH                                       :havonta
+STR_CARGO_FLOW_EACH_MINUTE                                      :percenként
+STR_CARGO_FLOW_EACH_INTERVAL                                    :termelési időközönként
+STR_CARGO_FLOW_CAPACITY                                         :/ {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :nem használt
+STR_CARGO_FLOW_SATURATED                                        :telített
+STR_CARGO_FLOW_OVERLOADED                                       :túlterhelt
+STR_CARGO_FLOW_MORE                                             :és még {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Átlagos utazási idő: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Átlagos utazási idő: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Távolság: {COMMA} mező, légvonalban {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Kattintásra ez a rakomány megjelenik vagy kimarad. Ctrl+kattintásra csak ez látszik, még egyszer újra mind
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Kattintásra ez a vállalat megjelenik vagy kimarad. Ctrl+kattintásra csak ez látszik, még egyszer újra mind
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Minden rakomány mutatása
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Egy rakomány se látsszon
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Minden vállalat mutatása
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Egy vállalat se látsszon
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Mennyire vannak tele a járművek. Húzd a két fogantyút: a térkép csak azokat a kapcsolatokat mutatja, amelyek színe közéjük esik. Dupla kattintásra újra mind látszik
 STR_CONFIG_SETTING_PAINTED_FACES                                :Az elnökök festett arca: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :A vállalatok elnökeinek festett arcuk van, a sajátodat a részeiből rakod össze. Kikapcsolva mindenkinek az eredeti játék egyik arca van, és az ablak is az eredeti
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}A már meglévő járműveid

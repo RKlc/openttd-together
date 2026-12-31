@@ -267,6 +267,31 @@ STR_ZONING_OFF                                                  :Zoner är avst�
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Visar kartan med dessa zoner. Tangenten går till nästa knapp, och var och en minns vad du väljer i de två fälten
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nya huvudkontor och tidiga fartyg: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Företagens huvudkontor och originalspelets fartyg är ritade på nytt i hög upplösning. Avstängt ser de ut som i originalspelet. Det som en NewGRF har med sig visas alltid som det är
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nya träd i det varma och det kalla landet: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Träden i det subtropiska och det subarktiska landet är ritade på nytt i hög upplösning, även med snö på, och varje fullvuxet träd har fyra former. Avstängt ser de ut som i originalspelet. Träd som en NewGRF har med sig visas alltid som de är
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Godsflödets utseende: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hur godsflödet visas på kartan och i kartfönstret. Bågar går från station till station med en bana för varje riktning och bär bilder av sina godstyper. Raka linjer och fönstret med bokstäver är de från originalspelet
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Raka linjer
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Bågar med bilder av godset
+STR_CARGO_FLOW_EACH_MONTH                                       :per månad
+STR_CARGO_FLOW_EACH_MINUTE                                      :per minut
+STR_CARGO_FLOW_EACH_INTERVAL                                    :per produktionsintervall
+STR_CARGO_FLOW_CAPACITY                                         :av {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :oanvänd
+STR_CARGO_FLOW_SATURATED                                        :mättad
+STR_CARGO_FLOW_OVERLOADED                                       :överbelastad
+STR_CARGO_FLOW_MORE                                             :och {COMMA} till
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Genomsnittlig restid: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Genomsnittlig restid: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Avstånd: {COMMA} rut{P a or}, {COMMA} i rak linje
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klicka för att visa denna godstyp eller utelämna den. Ctrl+Klick visar bara denna, och en gång till alla igen
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klicka för att visa detta företag eller utelämna det. Ctrl+Klick visar bara detta, och en gång till alla igen
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Visa alla godstyper
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Visa ingen godstyp
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Visa alla företag
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Visa inget företag
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Hur fulla fordonen är. Dra i de två handtagen: kartan visar bara de förbindelser vars färg ligger mellan dem. Dubbelklick visar alla igen
 STR_CONFIG_SETTING_PAINTED_FACES                                :Målade ansikten på direktörerna: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Företagens direktörer har målade ansikten, och ditt eget sätter du ihop av dess delar. Avstängt har alla ett ansikte från originalspelet, och fönstret för det är också originalets
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Fordonen som du redan har

@@ -266,6 +266,31 @@ STR_ZONING_OFF                                                  :Tsoonid on väl
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Näitab kaarti nende tsoonidega. Klahv läheb järgmisele nupule ja igaüks mäletab, mida sa kahest loendist valid
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Uued peakorterid ja varased laevad: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Ettevõtete peakorterid ja algse mängu laevad on uuesti joonistatud suure lahutusega. Väljalülitatult näevad nad välja nagu algses mängus. Mida NewGRF kaasa toob, näidatakse alati sellisena, nagu see on
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Kuuma ja külma maa uued puud: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Lähistroopilise ja lähisarktilise maa puud on uuesti joonistatud suure lahutusega, ka lumega, ja igal täiskasvanud puul on neli kuju. Väljalülitatult näevad nad välja nagu algses mängus. Puid, mille NewGRF kaasa toob, näidatakse alati sellistena, nagu need on
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Kaubavoo välimus: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kuidas kaubavoogu kaardil ja kaardiaknas näidatakse. Kaared kulgevad jaamast jaama, neil on kummagi suuna jaoks oma rada ja nad kannavad oma kaupade pilte. Sirged jooned ja tähtedega aken on algsest mängust
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Sirged jooned
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Kaared kaupade piltidega
+STR_CARGO_FLOW_EACH_MONTH                                       :kuus
+STR_CARGO_FLOW_EACH_MINUTE                                      :minutis
+STR_CARGO_FLOW_EACH_INTERVAL                                    :tootmisintervallis
+STR_CARGO_FLOW_CAPACITY                                         :/ {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :ei kasutata
+STR_CARGO_FLOW_SATURATED                                        :küllastunud
+STR_CARGO_FLOW_OVERLOADED                                       :ülekoormatud
+STR_CARGO_FLOW_MORE                                             :ja veel {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Keskmine sõidukestus: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Keskmine sõidukestus: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Kaugus: {COMMA} ruut{P "" u}, linnulennul {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klõps näitab seda kaupa või jätab selle välja. Ctrl+klõps näitab ainult seda, veel üks kord jälle kõiki
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klõps näitab seda ettevõtet või jätab selle välja. Ctrl+klõps näitab ainult seda, veel üks kord jälle kõiki
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Näita kõiki kaupu
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Ära näita ühtegi kaupa
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Näita kõiki ettevõtteid
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Ära näita ühtegi ettevõtet
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Kui täis sõidukid on. Lohista kahte pidet: kaart näitab ainult ühendusi, mille värv jääb nende vahele. Topeltklõps näitab jälle kõiki
 STR_CONFIG_SETTING_PAINTED_FACES                                :Presidentide maalitud näod: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Ettevõtete presidentidel on maalitud näod ja enda oma paned kokku selle osadest. Väljalülitatult on igaühel algse mängu nägu ja ka selle aken on algne
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Sõidukid, mis sul juba on

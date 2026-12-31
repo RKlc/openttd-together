@@ -270,6 +270,31 @@ STR_ZONING_OFF                                                  :Zoner er slået
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Viser kortet med disse zoner. Tasten går til den næste knap, og hver af dem husker, hvad du vælger i de to felter
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nye hovedkvarterer og tidlige skibe: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Selskabernes hovedkvarterer og det oprindelige spils skibe er tegnet på ny i høj opløsning. Slået fra ser de ud som i det oprindelige spil. Det, som en NewGRF har med, vises altid, som det er
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nye træer i det varme og det kolde land: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Træerne i det subtropiske og det subarktiske land er tegnet på ny i høj opløsning, også med sne på, og hvert udvokset træ har fire former. Slået fra ser de ud som i det oprindelige spil. Træer, som en NewGRF har med, vises altid, som de er
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Lastflowets udseende: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hvordan lastflowet vises på kortet og i kortvinduet. Buer går fra station til station med en bane for hver retning og bærer billeder af deres laster. Lige linjer og vinduet med bogstaver er dem fra det oprindelige spil
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Lige linjer
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Buer med billeder af lasterne
+STR_CARGO_FLOW_EACH_MONTH                                       :pr. måned
+STR_CARGO_FLOW_EACH_MINUTE                                      :pr. minut
+STR_CARGO_FLOW_EACH_INTERVAL                                    :pr. produktionsinterval
+STR_CARGO_FLOW_CAPACITY                                         :af {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :ubrugt
+STR_CARGO_FLOW_SATURATED                                        :mættet
+STR_CARGO_FLOW_OVERLOADED                                       :overbelastet
+STR_CARGO_FLOW_MORE                                             :og {COMMA} mere
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Gennemsnitlig rejsetid: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Gennemsnitlig rejsetid: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Afstand: {COMMA} felt{P "" er}, {COMMA} i lige linje
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klik for at vise denne last eller udelade den. Ctrl+Klik viser kun denne, og en gang til alle igen
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klik for at vise dette selskab eller udelade det. Ctrl+Klik viser kun dette, og en gang til alle igen
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Vis alle laster
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Vis ingen last
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Vis alle selskaber
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Vis intet selskab
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Hvor fulde køretøjerne er. Træk i de to håndtag: kortet viser kun de forbindelser, hvis farve ligger imellem dem. Dobbeltklik viser dem alle igen
 STR_CONFIG_SETTING_PAINTED_FACES                                :Malede ansigter til direktørerne: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Selskabernes direktører har malede ansigter, og dit eget sætter du sammen af dets dele. Slået fra har alle et ansigt fra det oprindelige spil, og vinduet til det er også det oprindelige
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}De køretøjer, du allerede har

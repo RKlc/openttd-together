@@ -275,6 +275,31 @@ STR_ZONING_OFF                                                  :Strefy są wył
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Pokazuje mapę z tymi strefami. Klawisz przechodzi do następnego przycisku, a każdy z nich pamięta, co wybierzesz w obu polach
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nowe siedziby firm i pierwsze statki: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Siedziby firm i statki z oryginalnej gry są narysowane na nowo w wysokiej rozdzielczości. Po wyłączeniu wyglądają jak w oryginalnej grze. To, co wnosi NewGRF, zawsze jest pokazane takie, jakie jest
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nowe drzewa gorącej i zimnej krainy: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Drzewa krainy podzwrotnikowej i subarktycznej są narysowane na nowo w wysokiej rozdzielczości, także ze śniegiem, a każde dorosłe drzewo ma cztery kształty. Po wyłączeniu wyglądają jak w oryginalnej grze. Drzewa, które wnosi NewGRF, zawsze są pokazane takie, jakie są
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Wygląd przepływu ładunków: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Jak przepływ ładunków jest pokazany na mapie i w oknie mapy. Łuki biegną od stacji do stacji, mają pas dla każdego kierunku i niosą obrazki swoich ładunków. Proste linie i okno z literami pochodzą z oryginalnej gry
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Proste linie
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Łuki z obrazkami ładunków
+STR_CARGO_FLOW_EACH_MONTH                                       :na miesiąc
+STR_CARGO_FLOW_EACH_MINUTE                                      :na minutę
+STR_CARGO_FLOW_EACH_INTERVAL                                    :na okres produkcji
+STR_CARGO_FLOW_CAPACITY                                         :z {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :nieużywany
+STR_CARGO_FLOW_SATURATED                                        :nasycony
+STR_CARGO_FLOW_OVERLOADED                                       :przeładowany
+STR_CARGO_FLOW_MORE                                             :i jeszcze {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Średni czas podróży: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Średni czas podróży: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Odległość: {COMMA} p{P ole ola ól}, w linii prostej {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Kliknięcie pokazuje ten ładunek lub go pomija. Ctrl+Klik pokazuje tylko ten, a jeszcze raz znowu wszystkie
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Kliknięcie pokazuje tę firmę lub ją pomija. Ctrl+Klik pokazuje tylko tę, a jeszcze raz znowu wszystkie
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Pokaż wszystkie ładunki
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Nie pokazuj żadnego ładunku
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Pokaż wszystkie firmy
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Nie pokazuj żadnej firmy
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Jak pełne są pojazdy. Przeciągnij dwa uchwyty: mapa pokazuje tylko połączenia, których kolor leży między nimi. Podwójne kliknięcie znowu pokazuje wszystkie
 STR_CONFIG_SETTING_PAINTED_FACES                                :Malowane twarze prezesów: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Prezesi firm mają malowane twarze, a swoją składasz z jej części. Po wyłączeniu każdy ma twarz z oryginalnej gry i oryginalne jest też okno jej wyboru
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Pojazdy, które już masz

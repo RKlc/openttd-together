@@ -263,6 +263,31 @@ STR_ZONING_OFF                                                  :Zonos išjungto
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Rodo žemėlapį su šiomis zonomis. Klavišas pereina prie kito mygtuko, ir kiekvienas atsimena, ką pasirenkate abiejuose laukuose
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Naujos būstinės ir ankstyvieji laivai: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Įmonių būstinės ir pradinio žaidimo laivai nupiešti iš naujo didele raiška. Išjungus jie atrodo kaip pradiniame žaidime. Tai, ką atsineša NewGRF, visada rodoma taip, kaip yra
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nauji karšto ir šalto krašto medžiai: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Subtropinio ir subarktinio krašto medžiai nupiešti iš naujo didele raiška, taip pat su sniegu, ir kiekvienas suaugęs medis turi keturias formas. Išjungus jie atrodo kaip pradiniame žaidime. Medžiai, kuriuos atsineša NewGRF, visada rodomi tokie, kokie yra
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Krovinių srauto išvaizda: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kaip krovinių srautas rodomas žemėlapyje ir žemėlapio lange. Lankai eina iš stoties į stotį, turi po juostą kiekvienai krypčiai ir neša savo krovinių paveikslėlius. Tiesios linijos ir langas su raidėmis yra iš pradinio žaidimo
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Tiesios linijos
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Lankai su krovinių paveikslėliais
+STR_CARGO_FLOW_EACH_MONTH                                       :per mėnesį
+STR_CARGO_FLOW_EACH_MINUTE                                      :per minutę
+STR_CARGO_FLOW_EACH_INTERVAL                                    :per gamybos intervalą
+STR_CARGO_FLOW_CAPACITY                                         :iš {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :nenaudojamas
+STR_CARGO_FLOW_SATURATED                                        :optimalus
+STR_CARGO_FLOW_OVERLOADED                                       :perkrautas
+STR_CARGO_FLOW_MORE                                             :ir dar {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Vidutinis kelionės laikas: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Vidutinis kelionės laikas: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Atstumas: {COMMA} langel{P is iai ių}, tiesia linija {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Spustelėjus šis krovinys rodomas arba praleidžiamas. Ctrl+spustelėjimas rodo tik šį, dar kartą vėl visus
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Spustelėjus ši įmonė rodoma arba praleidžiama. Ctrl+spustelėjimas rodo tik šią, dar kartą vėl visas
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Rodyti visus krovinius
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Nerodyti jokio krovinio
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Rodyti visas įmones
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Nerodyti jokios įmonės
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Kiek pilnos yra transporto priemonės. Vilkite dvi rankenėles: žemėlapis rodo tik jungtis, kurių spalva yra tarp jų. Dukart spustelėjus vėl rodomos visos
 STR_CONFIG_SETTING_PAINTED_FACES                                :Tapyti direktorių veidai: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Įmonių direktoriai turi tapytus veidus, o savąjį sudedate iš jo dalių. Išjungus kiekvienas turi pradinio žaidimo veidą, ir jo pasirinkimo langas taip pat yra pradinis
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Transporto priemonės, kurias jau turite

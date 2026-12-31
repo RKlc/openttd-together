@@ -266,6 +266,31 @@ STR_ZONING_OFF                                                  :Οι ζώνες
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Δείχνει τον χάρτη με αυτές τις ζώνες. Το πλήκτρο πηγαίνει στο επόμενο κουμπί, και το καθένα θυμάται τι επιλέγετε στα δύο πεδία
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Νέες έδρες και πρώτα πλοία: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Οι έδρες των εταιρειών και τα πλοία του αρχικού παιχνιδιού έχουν σχεδιαστεί ξανά σε υψηλή ανάλυση. Αν είναι ανενεργό, φαίνονται όπως στο αρχικό παιχνίδι. Ό,τι φέρνει ένα NewGRF εμφανίζεται πάντα όπως είναι
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Νέα δέντρα της θερμής και της ψυχρής γης: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Τα δέντρα της υποτροπικής και της υποαρκτικής γης έχουν σχεδιαστεί ξανά σε υψηλή ανάλυση, και με χιόνι, και κάθε μεγάλο δέντρο έχει τέσσερις μορφές. Αν είναι ανενεργό, φαίνονται όπως στο αρχικό παιχνίδι. Τα δέντρα που φέρνει ένα NewGRF εμφανίζονται πάντα όπως είναι
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Εμφάνιση της ροής φορτίου: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Πώς φαίνεται η ροή φορτίου στον χάρτη και στο παράθυρο του χάρτη. Τα τόξα πηγαίνουν από σταθμό σε σταθμό, έχουν μια λωρίδα για κάθε κατεύθυνση και φέρουν εικόνες των φορτίων τους. Οι ευθείες γραμμές και το παράθυρο με τα γράμματα είναι του αρχικού παιχνιδιού
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Ευθείες γραμμές
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Τόξα με εικόνες των φορτίων
+STR_CARGO_FLOW_EACH_MONTH                                       :τον μήνα
+STR_CARGO_FLOW_EACH_MINUTE                                      :το λεπτό
+STR_CARGO_FLOW_EACH_INTERVAL                                    :ανά διάστημα παραγωγής
+STR_CARGO_FLOW_CAPACITY                                         :από {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :μη χρησιμοποιημένο
+STR_CARGO_FLOW_SATURATED                                        :κορεσμένο
+STR_CARGO_FLOW_OVERLOADED                                       :υπερφορτωμένο
+STR_CARGO_FLOW_MORE                                             :και άλλα {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Μέσος χρόνος ταξιδιού: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Μέσος χρόνος ταξιδιού: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Απόσταση: {COMMA} τετραγωνίδι{P ο α}, {COMMA} σε ευθεία γραμμή
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Κλικ για εμφάνιση ή απόκρυψη αυτού του φορτίου. Ctrl+Κλικ εμφανίζει μόνο αυτό, και άλλη μία φορά πάλι όλα
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Κλικ για εμφάνιση ή απόκρυψη αυτής της εταιρείας. Ctrl+Κλικ εμφανίζει μόνο αυτήν, και άλλη μία φορά πάλι όλες
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Εμφάνιση όλων των φορτίων
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Κανένα φορτίο
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Εμφάνιση όλων των εταιρειών
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Καμία εταιρεία
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Πόσο γεμάτα είναι τα οχήματα. Σύρετε τις δύο λαβές: ο χάρτης δείχνει μόνο τις συνδέσεις που το χρώμα τους βρίσκεται ανάμεσα. Διπλό κλικ τις δείχνει πάλι όλες
 STR_CONFIG_SETTING_PAINTED_FACES                                :Ζωγραφιστά πρόσωπα των διευθυντών: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Οι διευθυντές των εταιρειών έχουν ζωγραφιστά πρόσωπα και το δικό σας το συνθέτετε από τα μέρη του. Αν είναι ανενεργό, όλοι έχουν ένα πρόσωπο του αρχικού παιχνιδιού, και το παράθυρο για την επιλογή του είναι επίσης το αρχικό
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Τα οχήματα που έχετε ήδη

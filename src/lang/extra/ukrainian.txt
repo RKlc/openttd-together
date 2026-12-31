@@ -266,6 +266,31 @@ STR_ZONING_OFF                                                  :Зони вим
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Показує карту з цими зонами. Клавіша переходить до наступної кнопки, і кожна пам'ятає, що ви вибираєте в обох полях
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Нові штаб-квартири та ранні кораблі: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Штаб-квартири компаній і кораблі оригінальної гри намальовано заново у високій роздільності. Якщо вимкнено, вони мають вигляд як в оригінальній грі. Те, що приносить NewGRF, завжди показується таким, яким воно є
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Нові дерева спекотної та холодної місцевості: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Дерева субтропічної та субарктичної місцевості намальовано заново у високій роздільності, також зі снігом, і кожне доросле дерево має чотири форми. Якщо вимкнено, вони мають вигляд як в оригінальній грі. Дерева, які приносить NewGRF, завжди показуються такими, якими вони є
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вигляд вантажопотоків: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Як вантажопотоки показано на карті та у вікні карти. Дуги йдуть від станції до станції, мають смугу для кожного напрямку й несуть зображення своїх вантажів. Прямі лінії та вікно з літерами взято з оригінальної гри
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Прямі лінії
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Дуги із зображеннями вантажів
+STR_CARGO_FLOW_EACH_MONTH                                       :на місяць
+STR_CARGO_FLOW_EACH_MINUTE                                      :на хвилину
+STR_CARGO_FLOW_EACH_INTERVAL                                    :за виробничий інтервал
+STR_CARGO_FLOW_CAPACITY                                         :з {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :не використовується
+STR_CARGO_FLOW_SATURATED                                        :заповнено
+STR_CARGO_FLOW_OVERLOADED                                       :перевантажено
+STR_CARGO_FLOW_MORE                                             :і ще {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Середній час поїздки: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Середній час поїздки: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Відстань: {COMMA} клітин{P ка ки ок}, навпростець {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Клацання показує цей вантаж або прибирає його. Ctrl+клацання показує лише його, ще раз — знову всі
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Клацання показує цю компанію або прибирає її. Ctrl+клацання показує лише її, ще раз — знову всі
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Показати всі вантажі
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Не показувати вантажі
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Показати всі компанії
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Не показувати компанії
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Наскільки заповнений транспорт. Перетягніть два повзунки: карта покаже лише лінії, колір яких лежить між ними. Подвійне клацання знову показує всі
 STR_CONFIG_SETTING_PAINTED_FACES                                :Мальовані обличчя керівників: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Керівники компаній мають мальовані обличчя, а своє ви складаєте з його частин. Якщо вимкнено, кожен має обличчя з оригінальної гри, і вікно для його вибору теж оригінальне
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Транспорт, який у вас уже є

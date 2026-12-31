@@ -272,6 +272,31 @@ STR_ZONING_OFF                                                  :Les zones estan
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra el mapa amb aquestes zones. La tecla passa al botó següent, i cadascun recorda què trieu a les dues llistes
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Seus noves i primers vaixells: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les seus de les companyies i els vaixells del joc original estan dibuixats de nou en alta resolució. Desactivat, es veuen com en el joc original. El que porta un NewGRF es mostra sempre tal com és
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Arbres nous de les terres càlida i freda: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Els arbres dels climes subtropical i subàrtic estan dibuixats de nou en alta resolució, també amb neu, i cada arbre adult té quatre formes. Desactivat, es veuen com en el joc original. Els arbres que porta un NewGRF es mostren sempre tal com són
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspecte del flux de càrrega: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Com es mostra el flux de càrrega al mapa i a la finestra del mapa. Els arcs van d'estació a estació, amb un carril per a cada sentit, i porten dibuixos de les seves càrregues. Les línies rectes i la finestra amb lletres són les del joc original
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Línies rectes
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Arcs amb dibuixos de les càrregues
+STR_CARGO_FLOW_EACH_MONTH                                       :al mes
+STR_CARGO_FLOW_EACH_MINUTE                                      :per minut
+STR_CARGO_FLOW_EACH_INTERVAL                                    :per interval de producció
+STR_CARGO_FLOW_CAPACITY                                         :de {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :no utilitzat
+STR_CARGO_FLOW_SATURATED                                        :saturat
+STR_CARGO_FLOW_OVERLOADED                                       :sobrecarregat
+STR_CARGO_FLOW_MORE                                             :i {COMMA} més
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Temps de viatge mitjà: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Temps de viatge mitjà: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Distància: {COMMA} cel·l{P a es}, {COMMA} en línia recta
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Clic per mostrar aquesta càrrega o treure-la. Ctrl+Clic mostra només aquesta, i un cop més totes de nou
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Clic per mostrar aquesta companyia o treure-la. Ctrl+Clic mostra només aquesta, i un cop més totes de nou
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Mostra totes les càrregues
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}No mostris cap càrrega
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Mostra totes les companyies
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}No mostris cap companyia
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Com de plens van els vehicles. Arrossegueu les dues nanses: el mapa mostra només els enllaços amb el color entremig. Un doble clic els mostra tots de nou
 STR_CONFIG_SETTING_PAINTED_FACES                                :Cares pintades dels presidents: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Els presidents de les companyies tenen cares pintades, i la vostra la componeu a partir de les seves parts. Desactivat, tothom té una cara del joc original, i la finestra per triar-la també és l'original
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Els vehicles que ja teniu

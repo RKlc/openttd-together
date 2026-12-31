@@ -272,6 +272,31 @@ STR_ZONING_OFF                                                  :Le zone sono di
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra la mappa con queste zone. Il tasto passa al pulsante successivo e ciascuno ricorda ciò che scegli nelle due caselle
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nuove sedi e prime navi: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Le sedi delle compagnie e le navi del gioco originale sono ridisegnate ad alta risoluzione. Disattivato, appaiono come nel gioco originale. Ciò che porta un NewGRF è sempre mostrato così com'è
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nuovi alberi delle terre calde e fredde: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Gli alberi dei climi subtropicale e subartico sono ridisegnati ad alta risoluzione, anche con la neve, e ogni albero adulto ha quattro forme. Disattivato, appaiono come nel gioco originale. Gli alberi che porta un NewGRF sono sempre mostrati così come sono
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspetto delle rotte commerciali: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Come le rotte commerciali appaiono sulla mappa e nella finestra della mappa. Gli archi vanno da stazione a stazione, con una corsia per ogni direzione, e portano le immagini dei loro carichi. Le linee rette e la finestra con le lettere sono quelle del gioco originale
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Linee rette
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Archi con immagini dei carichi
+STR_CARGO_FLOW_EACH_MONTH                                       :al mese
+STR_CARGO_FLOW_EACH_MINUTE                                      :al minuto
+STR_CARGO_FLOW_EACH_INTERVAL                                    :per intervallo di produzione
+STR_CARGO_FLOW_CAPACITY                                         :di {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :inutilizzata
+STR_CARGO_FLOW_SATURATED                                        :satura
+STR_CARGO_FLOW_OVERLOADED                                       :sovraccarica
+STR_CARGO_FLOW_MORE                                             :e altri {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Tempo medio di percorrenza: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Tempo medio di percorrenza: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Distanza: {COMMA} casell{P a e}, {COMMA} in linea retta
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Clic per mostrare questo carico o toglierlo. Ctrl+Clic mostra solo questo, e ancora una volta di nuovo tutti
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Clic per mostrare questa compagnia o toglierla. Ctrl+Clic mostra solo questa, e ancora una volta di nuovo tutte
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Mostra tutti i carichi
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Non mostrare alcun carico
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Mostra tutte le compagnie
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Non mostrare alcuna compagnia
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Quanto sono pieni i veicoli. Trascina le due maniglie: la mappa mostra solo i collegamenti il cui colore sta tra di esse. Un doppio clic li mostra di nuovo tutti
 STR_CONFIG_SETTING_PAINTED_FACES                                :Volti dipinti dei presidenti: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :I presidenti delle compagnie hanno volti dipinti, e il proprio si compone dalle sue parti. Disattivato, tutti hanno un volto del gioco originale, e anche la finestra per sceglierlo è quella originale
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}I veicoli che possiedi già

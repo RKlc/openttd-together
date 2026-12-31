@@ -256,6 +256,31 @@ STR_ZONING_OFF                                                  :Зоните с
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Показва картата с тези зони. Клавишът преминава към следващия бутон и всеки помни какво избирате в двете полета
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Нови седалища и ранни кораби: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Седалищата на компаниите и корабите от оригиналната игра са нарисувани наново с висока разделителна способност. Изключено, те изглеждат като в оригиналната игра. Това, което носи NewGRF, винаги се показва такова, каквото е
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Нови дървета в горещата и студената земя: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Дърветата от субтропичния и субарктичния климат са нарисувани наново с висока разделителна способност, също и със сняг, и всяко пораснало дърво има четири форми. Изключено, те изглеждат като в оригиналната игра. Дърветата, които носи NewGRF, винаги се показват такива, каквито са
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вид на товарните потоци: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Как се показват товарните потоци на картата и в прозореца на картата. Дъгите водят от гара до гара, имат лента за всяка посока и носят картинки на своите товари. Правите линии и прозорецът с букви са от оригиналната игра
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Прави линии
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Дъги с картинки на товарите
+STR_CARGO_FLOW_EACH_MONTH                                       :на месец
+STR_CARGO_FLOW_EACH_MINUTE                                      :на минута
+STR_CARGO_FLOW_EACH_INTERVAL                                    :на производствен интервал
+STR_CARGO_FLOW_CAPACITY                                         :от {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :неизползван
+STR_CARGO_FLOW_SATURATED                                        :наситен
+STR_CARGO_FLOW_OVERLOADED                                       :претоварен
+STR_CARGO_FLOW_MORE                                             :и още {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Средно време за пътуване: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Средно време за пътуване: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Разстояние: {COMMA} поле{P "" та}, по права линия {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Щракване показва този товар или го пропуска. Ctrl+Щракване показва само него, а още веднъж отново всички
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Щракване показва тази компания или я пропуска. Ctrl+Щракване показва само нея, а още веднъж отново всички
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Покажи всички товари
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Не показвай никой товар
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Покажи всички компании
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Не показвай никоя компания
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Колко пълни са превозните средства. Плъзнете двете дръжки: картата показва само връзките, чийто цвят е между тях. Двойно щракване показва отново всички
 STR_CONFIG_SETTING_PAINTED_FACES                                :Рисувани лица на управителите: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Управителите на компаниите имат рисувани лица, а своето сглобявате от частите му. Изключено, всеки има лице от оригиналната игра и прозорецът за избора му също е оригиналният
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Превозните средства, които вече имате

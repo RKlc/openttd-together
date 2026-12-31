@@ -269,6 +269,31 @@ STR_ZONING_OFF                                                  :Vyöhykkeet ova
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Näyttää kartan näillä vyöhykkeillä. Näppäin siirtyy seuraavaan painikkeeseen, ja jokainen muistaa, mitä valitset kahdesta luettelosta
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Uudet päämajat ja varhaiset laivat: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Yhtiöiden päämajat ja alkuperäisen pelin laivat on piirretty uudelleen tarkkoina. Pois päältä ne näyttävät samalta kuin alkuperäisessä pelissä. NewGRF:n tuomat näytetään aina sellaisina kuin ne ovat
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Kuuman ja kylmän maan uudet puut: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Subtrooppisen ja subarktisen maan puut on piirretty uudelleen tarkkoina, myös lumisina, ja jokaisella täysikasvuisella puulla on neljä muotoa. Pois päältä ne näyttävät samalta kuin alkuperäisessä pelissä. NewGRF:n tuomat puut näytetään aina sellaisina kuin ne ovat
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Rahtivirran ulkoasu: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Miten rahtivirta näytetään kartalla ja karttaikkunassa. Kaaret kulkevat asemalta asemalle, niissä on kaista kumpaankin suuntaan ja ne kantavat rahtiensa kuvia. Suorat viivat ja kirjainikkuna ovat alkuperäisestä pelistä
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Suorat viivat
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Kaaret ja rahtien kuvat
+STR_CARGO_FLOW_EACH_MONTH                                       :kuukaudessa
+STR_CARGO_FLOW_EACH_MINUTE                                      :minuutissa
+STR_CARGO_FLOW_EACH_INTERVAL                                    :tuotantojaksossa
+STR_CARGO_FLOW_CAPACITY                                         :/ {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :käyttämätön
+STR_CARGO_FLOW_SATURATED                                        :sopiva
+STR_CARGO_FLOW_OVERLOADED                                       :kuormittunut
+STR_CARGO_FLOW_MORE                                             :ja {COMMA} muuta
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Keskimääräinen matka-aika: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Keskimääräinen matka-aika: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Etäisyys: {COMMA} ruutu{P "" a}, suoraan {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Napsauta näyttääksesi tämän rahdin tai jättääksesi sen pois. Ctrl+napsautus näyttää vain tämän, ja uudelleen taas kaikki
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Napsauta näyttääksesi tämän yhtiön tai jättääksesi sen pois. Ctrl+napsautus näyttää vain tämän, ja uudelleen taas kaikki
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Näytä kaikki rahdit
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Älä näytä mitään rahtia
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Näytä kaikki yhtiöt
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Älä näytä mitään yhtiötä
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Kuinka täynnä kulkuneuvot ovat. Vedä kahta kahvaa: kartta näyttää vain yhteydet, joiden väri on niiden välissä. Kaksoisnapsautus näyttää taas kaikki
 STR_CONFIG_SETTING_PAINTED_FACES                                :Johtajien maalatut kasvot: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Yhtiöiden johtajilla on maalatut kasvot, ja omasi kokoat osista. Pois päältä kaikilla on alkuperäisen pelin kasvot, ja myös niiden ikkuna on alkuperäinen
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Kulkuneuvot, jotka sinulla jo on

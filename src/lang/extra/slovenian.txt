@@ -248,6 +248,31 @@ STR_ZONING_OFF                                                  :Območja so izk
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikaže zemljevid s temi območji. Tipka preide na naslednji gumb in vsak si zapomni, kaj izberete v obeh poljih
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Novi sedeži in prve ladje: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sedeži podjetij in ladje izvirne igre so na novo narisani v visoki ločljivosti. Izklopljeno so videti kot v izvirni igri. Kar prinese NewGRF, je vedno prikazano takšno, kot je
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nova drevesa vroče in mrzle pokrajine: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Drevesa subtropske in subarktične pokrajine so na novo narisana v visoki ločljivosti, tudi s snegom, in vsako odraslo drevo ima štiri oblike. Izklopljeno so videti kot v izvirni igri. Drevesa, ki jih prinese NewGRF, so vedno prikazana takšna, kot so
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Videz pretoka tovora: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kako je pretok tovora prikazan na zemljevidu in v oknu zemljevida. Loki tečejo od postaje do postaje, imajo pas za vsako smer in nosijo sličice svojih tovorov. Ravne črte in okno s črkami so iz izvirne igre
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Ravne črte
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Loki s sličicami tovorov
+STR_CARGO_FLOW_EACH_MONTH                                       :na mesec
+STR_CARGO_FLOW_EACH_MINUTE                                      :na minuto
+STR_CARGO_FLOW_EACH_INTERVAL                                    :na proizvodni interval
+STR_CARGO_FLOW_CAPACITY                                         :od {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :neuporabljeno
+STR_CARGO_FLOW_SATURATED                                        :nasičeno
+STR_CARGO_FLOW_OVERLOADED                                       :prenasičeno
+STR_CARGO_FLOW_MORE                                             :in še {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Povprečni čas potovanja: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Povprečni čas potovanja: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Razdalja: {COMMA} plošč{P a i e ""}, v ravni črti {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klik ta tovor prikaže ali izpusti. Ctrl+Klik prikaže samo tega, še enkrat spet vse
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klik to podjetje prikaže ali izpusti. Ctrl+Klik prikaže samo to, še enkrat spet vsa
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Prikaži vse tovore
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Ne prikaži nobenega tovora
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Prikaži vsa podjetja
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Ne prikaži nobenega podjetja
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Kako polna so vozila. Povleci oba ročaja: zemljevid prikaže samo povezave, katerih barva je med njima. Dvojni klik spet prikaže vse
 STR_CONFIG_SETTING_PAINTED_FACES                                :Naslikani obrazi direktorjev: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Direktorji podjetij imajo naslikane obraze, svojega pa sestavite iz njegovih delov. Izklopljeno ima vsak obraz iz izvirne igre in izvirno je tudi okno za izbiro
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vozila, ki jih že imate

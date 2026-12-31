@@ -272,6 +272,31 @@ STR_ZONING_OFF                                                  :As zonas estão
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Mostra o mapa com estas zonas. A tecla passa ao botão seguinte, e cada um recorda o que escolhe nas duas listas
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Novas sedes e primeiros navios: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :As sedes das empresas e os navios do jogo original estão desenhados de novo em alta resolução. Desligado, têm o aspeto do jogo original. O que um NewGRF traz é sempre mostrado tal como é
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Novas árvores das terras quentes e frias: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :As árvores dos climas subtropical e subártico estão desenhadas de novo em alta resolução, também com neve, e cada árvore adulta tem quatro formas. Desligado, têm o aspeto do jogo original. As árvores que um NewGRF traz são sempre mostradas tal como são
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspeto do fluxo de carga: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Como o fluxo de carga é mostrado no mapa e na janela do mapa. Os arcos vão de estação em estação, com uma faixa para cada sentido, e levam imagens das suas cargas. As linhas retas e a janela com letras são as do jogo original
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Linhas retas
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Arcos com imagens das cargas
+STR_CARGO_FLOW_EACH_MONTH                                       :por mês
+STR_CARGO_FLOW_EACH_MINUTE                                      :por minuto
+STR_CARGO_FLOW_EACH_INTERVAL                                    :por intervalo de produção
+STR_CARGO_FLOW_CAPACITY                                         :de {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :não usado
+STR_CARGO_FLOW_SATURATED                                        :saturado
+STR_CARGO_FLOW_OVERLOADED                                       :sobrecarregado
+STR_CARGO_FLOW_MORE                                             :e mais {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Tempo médio de viagem: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Tempo médio de viagem: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Distância: {COMMA} mosaico{P "" s}, {COMMA} em linha reta
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Clique para mostrar esta carga ou retirá-la. Ctrl+Clique mostra só esta, e mais uma vez de novo todas
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Clique para mostrar esta empresa ou retirá-la. Ctrl+Clique mostra só esta, e mais uma vez de novo todas
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Mostrar todas as cargas
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Não mostrar nenhuma carga
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Mostrar todas as empresas
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Não mostrar nenhuma empresa
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Quão cheios vão os veículos. Arraste as duas pegas: o mapa mostra só as ligações cuja cor fica entre elas. Um duplo clique mostra-as todas de novo
 STR_CONFIG_SETTING_PAINTED_FACES                                :Rostos pintados dos presidentes: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Os presidentes das empresas têm rostos pintados, e o seu é composto por si a partir das suas partes. Desligado, todos têm um rosto do jogo original, e a janela para o escolher também é a original
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Os veículos que já tem

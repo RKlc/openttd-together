@@ -2434,6 +2434,31 @@ STR_TRANSPARENCY_LOADING                                        :Погрузк�
 STR_TRANSPARENCY_TUNNELS                                        :Транспорт в туннелях
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Новые штаб-квартиры и ранние корабли: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Штаб-квартиры компаний и корабли исходной игры нарисованы заново в высоком разрешении. Если выключено, они выглядят как в исходной игре. То, что приносит NewGRF, всегда показывается таким, какое оно есть
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Новые деревья жаркой и холодной местности: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Деревья субтропической и субарктической местности нарисованы заново в высоком разрешении, в том числе со снегом, и у каждого взрослого дерева четыре формы. Если выключено, они выглядят как в исходной игре. Деревья, которые приносит NewGRF, всегда показываются такими, какие они есть
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вид грузопотоков: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Как грузопотоки показываются на карте и в окне карты. Дуги идут от станции к станции, у каждого направления своя полоса, и они несут изображения своих грузов. Прямые линии и окно с буквами взяты из исходной игры
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Прямые линии
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Дуги с изображениями грузов
+STR_CARGO_FLOW_EACH_MONTH                                       :в месяц
+STR_CARGO_FLOW_EACH_MINUTE                                      :в минуту
+STR_CARGO_FLOW_EACH_INTERVAL                                    :за производственный интервал
+STR_CARGO_FLOW_CAPACITY                                         :из {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :не используется
+STR_CARGO_FLOW_SATURATED                                        :загружено
+STR_CARGO_FLOW_OVERLOADED                                       :перегружено
+STR_CARGO_FLOW_MORE                                             :и ещё {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Среднее время в пути: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Среднее время в пути: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Расстояние: {COMMA} клет{P ка ки ок}, по прямой {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Щелчок показывает этот груз или убирает его. Ctrl+щелчок показывает только его, ещё раз — снова все
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Щелчок показывает эту компанию или убирает её. Ctrl+щелчок показывает только её, ещё раз — снова все
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Показать все грузы
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Не показывать грузы
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Показать все компании
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Не показывать компании
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Насколько заполнен транспорт. Перетащите два ползунка: карта покажет только линии, цвет которых лежит между ними. Двойной щелчок снова показывает все
 STR_CONFIG_SETTING_PAINTED_FACES                                :Рисованные лица директоров: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :У директоров компаний рисованные лица, а своё вы собираете из его частей. Если выключено, у каждого лицо из исходной игры, и окно для его выбора тоже прежнее
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Транспорт, который у вас уже есть

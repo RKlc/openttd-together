@@ -255,6 +255,31 @@ STR_ZONING_OFF                                                  :Zone su isklju�
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Prikazuje kartu s ovim zonama. Tipka prelazi na sljedeći gumb, a svaki pamti što odaberete u oba polja
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nova sjedišta i rani brodovi: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sjedišta tvrtki i brodovi izvorne igre iznova su nacrtani u visokoj razlučivosti. Isključeno, izgledaju kao u izvornoj igri. Ono što donosi NewGRF uvijek se prikazuje takvo kakvo jest
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nova stabla vruće i hladne zemlje: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Stabla suptropske i subarktičke zemlje iznova su nacrtana u visokoj razlučivosti, i sa snijegom, a svako odraslo stablo ima četiri oblika. Isključeno, izgledaju kao u izvornoj igri. Stabla koja donosi NewGRF uvijek se prikazuju takva kakva jesu
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Izgled toka tereta: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kako se tok tereta prikazuje na karti i u prozoru karte. Lukovi idu od postaje do postaje, imaju traku za svaki smjer i nose sličice svojih tereta. Ravne crte i prozor sa slovima su iz izvorne igre
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Ravne crte
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Lukovi sa sličicama tereta
+STR_CARGO_FLOW_EACH_MONTH                                       :mjesečno
+STR_CARGO_FLOW_EACH_MINUTE                                      :u minuti
+STR_CARGO_FLOW_EACH_INTERVAL                                    :po proizvodnom razdoblju
+STR_CARGO_FLOW_CAPACITY                                         :od {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :nekorišten
+STR_CARGO_FLOW_SATURATED                                        :zasićen
+STR_CARGO_FLOW_OVERLOADED                                       :prekrcan
+STR_CARGO_FLOW_MORE                                             :i još {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Prosječno vrijeme putovanja: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Prosječno vrijeme putovanja: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Udaljenost u poljima: {COMMA}, zračnom crtom {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klik prikazuje ovaj teret ili ga izostavlja. Ctrl+Klik prikazuje samo njega, a još jednom ponovno sve
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klik prikazuje ovu tvrtku ili je izostavlja. Ctrl+Klik prikazuje samo nju, a još jednom ponovno sve
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Prikaži sve terete
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Ne prikazuj nijedan teret
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Prikaži sve tvrtke
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Ne prikazuj nijednu tvrtku
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Koliko su vozila puna. Povuci dvije ručke: karta prikazuje samo veze čija je boja između njih. Dvostruki klik ponovno prikazuje sve
 STR_CONFIG_SETTING_PAINTED_FACES                                :Naslikana lica direktora: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Direktori tvrtki imaju naslikana lica, a svoje slažete od njegovih dijelova. Isključeno, svatko ima lice iz izvorne igre, a i prozor za njegov odabir je izvorni
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vozila koja već imate

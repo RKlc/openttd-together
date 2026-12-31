@@ -2146,6 +2146,31 @@ STR_TRANSPARENCY_LOADING                                        :Nakládka nad m
 STR_TRANSPARENCY_TUNNELS                                        :Vozidla v tunelech
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nová sídla společností a první lodě: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sídla společností a lodě původní hry jsou nakresleny znovu ve vysokém rozlišení. Po vypnutí vypadají jako v původní hře. Co přináší NewGRF, se vždy ukáže takové, jaké je
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nové stromy horké a studené krajiny: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Stromy subtropické a subarktické krajiny jsou nakresleny znovu ve vysokém rozlišení, i se sněhem, a každý dospělý strom má čtyři podoby. Po vypnutí vypadají jako v původní hře. Stromy, které přináší NewGRF, se vždy ukážou takové, jaké jsou
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Vzhled toku nákladu: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Jak se tok nákladu ukáže na mapě a v okně mapy. Oblouky vedou ze stanice do stanice, mají pruh pro každý směr a nesou obrázky svých nákladů. Rovné čáry a okno s písmeny jsou ty z původní hry
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Rovné čáry
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Oblouky s obrázky nákladů
+STR_CARGO_FLOW_EACH_MONTH                                       :za měsíc
+STR_CARGO_FLOW_EACH_MINUTE                                      :za minutu
+STR_CARGO_FLOW_EACH_INTERVAL                                    :za výrobní interval
+STR_CARGO_FLOW_CAPACITY                                         :z {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :nepoužívaný
+STR_CARGO_FLOW_SATURATED                                        :nasycený
+STR_CARGO_FLOW_OVERLOADED                                       :přetížený
+STR_CARGO_FLOW_MORE                                             :a ještě {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Průměrná doba cesty: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Průměrná doba cesty: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Vzdálenost: {COMMA} pol{P e e í}, vzdušnou čarou {COMMA}
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Kliknutí tento náklad ukáže nebo vynechá. Ctrl+Klik ukáže jen tento a ještě jednou znovu všechny
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Kliknutí tuto společnost ukáže nebo vynechá. Ctrl+Klik ukáže jen tuto a ještě jednou znovu všechny
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Ukázat všechny náklady
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Neukázat žádný náklad
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Ukázat všechny společnosti
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Neukázat žádnou společnost
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Jak plná jsou vozidla. Táhněte dva jezdce: mapa ukáže jen spojení, jejichž barva leží mezi nimi. Dvojité kliknutí ukáže znovu všechna
 STR_CONFIG_SETTING_PAINTED_FACES                                :Malované tváře prezidentů: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Prezidenti společností mají malované tváře a tu svou si složíte z jednotlivých částí. Po vypnutí má každý tvář z původní hry a původní je i okno pro její výběr
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Vozidla, která už máte

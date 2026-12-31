@@ -276,6 +276,31 @@ STR_ZONING_OFF                                                  :Les zones sont 
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Affiche la carte avec ces zones. La touche passe au bouton suivant, et chacun garde ce que vous choisissez dans les deux listes
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nouveaux sièges sociaux et premiers navires : {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les sièges sociaux des compagnies et les navires du jeu original sont redessinés en haute résolution. Désactivé, ils ont l'aspect du jeu original. Ce qu'apporte un NewGRF est toujours montré tel quel
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nouveaux arbres des pays chaud et froid{NBSP}: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Les arbres des climats subtropical et subarctique sont redessinés en haute résolution, aussi sous la neige, et chaque arbre adulte a quatre formes. Désactivé, ils ont l'aspect du jeu original. Les arbres qu'apporte un NewGRF sont toujours montrés tels quels
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspect du flux de marchandises{NBSP}: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Comment le flux de marchandises est montré sur la carte et dans la fenêtre de la carte. Des arcs vont de station en station, avec une voie pour chaque sens, et portent les images de leurs marchandises. Les lignes droites et la fenêtre avec des lettres sont celles du jeu original
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Lignes droites
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Arcs avec les images des marchandises
+STR_CARGO_FLOW_EACH_MONTH                                       :par mois
+STR_CARGO_FLOW_EACH_MINUTE                                      :par minute
+STR_CARGO_FLOW_EACH_INTERVAL                                    :par intervalle de production
+STR_CARGO_FLOW_CAPACITY                                         :sur {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :inutilisé
+STR_CARGO_FLOW_SATURATED                                        :saturé
+STR_CARGO_FLOW_OVERLOADED                                       :surchargé
+STR_CARGO_FLOW_MORE                                             :et {COMMA} de plus
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Temps de trajet moyen{NBSP}: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Temps de trajet moyen{NBSP}: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Distance{NBSP}: {COMMA} case{P "" s}, {COMMA} en ligne droite
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Cliquer pour montrer cette marchandise ou la masquer. Ctrl+Clic ne montre qu'elle, et une fois de plus toutes à nouveau
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Cliquer pour montrer cette compagnie ou la masquer. Ctrl+Clic ne montre qu'elle, et une fois de plus toutes à nouveau
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Montrer toutes les marchandises
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Ne montrer aucune marchandise
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Montrer toutes les compagnies
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Ne montrer aucune compagnie
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Remplissage des véhicules. Faire glisser les deux poignées{NBSP}: la carte ne montre que les liaisons dont la couleur est entre elles. Un double clic les montre toutes à nouveau
 STR_CONFIG_SETTING_PAINTED_FACES                                :Visages peints des présidents : {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Les présidents des compagnies ont des visages peints, et vous composez le vôtre à partir de ses éléments. Désactivé, chacun a un visage du jeu original, et la fenêtre pour le choisir est aussi celle d'origine
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Les véhicules que vous avez déjà

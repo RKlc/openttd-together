@@ -270,6 +270,31 @@ STR_ZONING_OFF                                                  :Las zonas está
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Muestra el mapa con estas zonas. La tecla pasa al botón siguiente, y cada uno recuerda lo que eliges en las dos listas
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nuevas sedes y primeros barcos: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Las sedes de las empresas y los barcos del juego original están dibujados de nuevo en alta resolución. Desactivado, se ven como en el juego original. Lo que trae un NewGRF se muestra siempre tal como es
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nuevos árboles de las tierras cálidas y frías: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Los árboles de los climas subtropical y subártico están dibujados de nuevo en alta resolución, también con nieve, y cada árbol adulto tiene cuatro formas. Desactivado, se ven como en el juego original. Los árboles que trae un NewGRF se muestran siempre tal como son
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspecto del flujo de carga: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Cómo se muestra el flujo de carga en el mapa y en la ventana del mapa. Los arcos van de estación a estación, con un carril para cada sentido, y llevan dibujos de sus cargas. Las líneas rectas y la ventana con letras son las del juego original
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Líneas rectas
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Arcos con dibujos de las cargas
+STR_CARGO_FLOW_EACH_MONTH                                       :al mes
+STR_CARGO_FLOW_EACH_MINUTE                                      :por minuto
+STR_CARGO_FLOW_EACH_INTERVAL                                    :por intervalo de producción
+STR_CARGO_FLOW_CAPACITY                                         :de {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :sin uso
+STR_CARGO_FLOW_SATURATED                                        :saturado
+STR_CARGO_FLOW_OVERLOADED                                       :sobrecargado
+STR_CARGO_FLOW_MORE                                             :y {COMMA} más
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Tiempo de viaje promedio: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Tiempo de viaje promedio: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Distancia: {COMMA} casilla{P "" s}, {COMMA} en línea recta
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Clic para mostrar esta carga o quitarla. Ctrl+Clic muestra solo esta, y otra vez de nuevo todas
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Clic para mostrar esta empresa o quitarla. Ctrl+Clic muestra solo esta, y otra vez de nuevo todas
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Mostrar todas las cargas
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}No mostrar ninguna carga
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Mostrar todas las empresas
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}No mostrar ninguna empresa
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Lo llenos que van los vehículos. Arrastra los dos tiradores: el mapa muestra solo los enlaces cuyo color queda entre ellos. Un doble clic los muestra todos de nuevo
 STR_CONFIG_SETTING_PAINTED_FACES                                :Caras pintadas de los presidentes: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Los presidentes de las empresas tienen caras pintadas, y la suya la compone usted a partir de sus partes. Desactivado, todos tienen una cara del juego original, y la ventana para elegirla también es la original
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Los vehículos que ya tiene

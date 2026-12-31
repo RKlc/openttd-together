@@ -1842,6 +1842,31 @@ STR_TRANSPARENCY_LOADING                                        :Beladung über 
 STR_TRANSPARENCY_TUNNELS                                        :Fahrzeuge in Tunneln
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Neue Firmensitze und frühe Schiffe: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Die Firmensitze und die Schiffe des ursprünglichen Spiels sind neu und in hoher Auflösung gezeichnet. Ausgeschaltet sehen sie aus wie im ursprünglichen Spiel. Was ein NewGRF mitbringt, wird immer so gezeigt, wie es ist
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Neue Bäume des heißen und des kalten Landes: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Die Bäume des subtropischen und des subarktischen Landes sind neu und in hoher Auflösung gezeichnet, auch mit Schnee, und jeder ausgewachsene Baum hat vier Formen. Ausgeschaltet sehen sie aus wie im ursprünglichen Spiel. Bäume, die ein NewGRF mitbringt, werden immer so gezeigt, wie sie sind
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aussehen der Frachtverbindungen: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Wie die Frachtverbindungen auf der Karte und im Kartenfenster gezeigt werden. Bögen führen von Station zu Station, haben eine Spur für jede Richtung und tragen Bilder ihrer Frachten. Gerade Linien und das Fenster mit Buchstaben sind die des ursprünglichen Spiels
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Gerade Linien
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Bögen mit Bildern der Frachten
+STR_CARGO_FLOW_EACH_MONTH                                       :pro Monat
+STR_CARGO_FLOW_EACH_MINUTE                                      :pro Minute
+STR_CARGO_FLOW_EACH_INTERVAL                                    :pro Produktionsintervall
+STR_CARGO_FLOW_CAPACITY                                         :von {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :unbenutzt
+STR_CARGO_FLOW_SATURATED                                        :ausgeglichen
+STR_CARGO_FLOW_OVERLOADED                                       :überlastet
+STR_CARGO_FLOW_MORE                                             :und {COMMA} weitere
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Durchschnittliche Reisezeit: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Durchschnittliche Reisezeit: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Entfernung: {COMMA} Feld{P "" er}, {COMMA} in gerader Linie
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klicken zeigt diese Fracht oder lässt sie weg. Strg+Klick zeigt nur diese, noch einmal wieder alle
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klicken zeigt diese Firma oder lässt sie weg. Strg+Klick zeigt nur diese, noch einmal wieder alle
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Alle Frachten zeigen
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Keine Fracht zeigen
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Alle Firmen zeigen
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Keine Firma zeigen
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Wie voll die Fahrzeuge sind. Die beiden Griffe ziehen: Die Karte zeigt nur die Verbindungen, deren Farbe dazwischen liegt. Ein Doppelklick zeigt wieder alle
 STR_CONFIG_SETTING_PAINTED_FACES                                :Gemalte Gesichter der Manager: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Die Manager der Firmen haben gemalte Gesichter, und Ihr eigenes setzen Sie aus seinen Teilen zusammen. Ausgeschaltet hat jeder ein Gesicht des ursprünglichen Spiels, und auch das Fenster dafür ist das ursprüngliche
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}Die Fahrzeuge, die Sie schon haben

@@ -272,6 +272,31 @@ STR_ZONING_OFF                                                  :Zones staan uit
 STR_ZONING_PRESET_TOOLTIP                                       :{BLACK}{STRING}{}Toont de kaart met deze zones. De toets gaat naar de volgende knop, en elke knop onthoudt wat je in de twee lijsten kiest
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nieuwe hoofdkantoren en eerste schepen: {STRING}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :De hoofdkantoren van bedrijven en de schepen van het oorspronkelijke spel zijn opnieuw getekend in hoge resolutie. Uitgeschakeld zien ze eruit als in het oorspronkelijke spel. Wat een NewGRF meebrengt, wordt altijd getoond zoals het is
+STR_CONFIG_SETTING_REDRAWN_TREES                                :Nieuwe bomen van het hete en het koude land: {STRING}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :De bomen van het subtropische en het subarctische land zijn opnieuw getekend in hoge resolutie, ook met sneeuw, en elke volgroeide boom heeft vier vormen. Uitgeschakeld zien ze eruit als in het oorspronkelijke spel. Bomen die een NewGRF meebrengt, worden altijd getoond zoals ze zijn
+
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Uiterlijk van de vrachtstroom: {STRING}
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hoe de vrachtstroom op de kaart en in het kaartvenster wordt getoond. Bogen lopen van station naar station, met een baan voor elke richting, en dragen plaatjes van hun vrachten. Rechte lijnen en het venster met letters zijn die van het oorspronkelijke spel
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_STRAIGHT                     :Rechte lijnen
+STR_CONFIG_SETTING_CARGO_FLOW_LOOK_ARCS                         :Bogen met plaatjes van de vrachten
+STR_CARGO_FLOW_EACH_MONTH                                       :per maand
+STR_CARGO_FLOW_EACH_MINUTE                                      :per minuut
+STR_CARGO_FLOW_EACH_INTERVAL                                    :per productie-interval
+STR_CARGO_FLOW_CAPACITY                                         :van {CARGO_SHORT}
+STR_CARGO_FLOW_UNUSED                                           :ongebruikt
+STR_CARGO_FLOW_SATURATED                                        :verzadigd
+STR_CARGO_FLOW_OVERLOADED                                       :overbelast
+STR_CARGO_FLOW_MORE                                             :en nog {COMMA}
+STR_CARGO_FLOW_TRAVEL_TIME                                      :Gemiddelde reistijd: {UNITS_DAYS_OR_SECONDS}
+STR_CARGO_FLOW_TRAVEL_TIME_GENERAL                              :Gemiddelde reistijd: {STRING}
+STR_CARGO_FLOW_DISTANCE                                         :Afstand: {COMMA} tegel{P "" s}, {COMMA} in rechte lijn
+STR_CARGO_FLOW_CARGO_TOOLTIP                                    :{BLACK}{STRING}{}Klik om deze vracht te tonen of weg te laten. Ctrl+Klik toont alleen deze, en nog een keer weer alle
+STR_CARGO_FLOW_COMPANY_TOOLTIP                                  :{BLACK}{COMPANY}{}Klik om dit bedrijf te tonen of weg te laten. Ctrl+Klik toont alleen dit, en nog een keer weer alle
+STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Alle vrachten tonen
+STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Geen vracht tonen
+STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Alle bedrijven tonen
+STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Geen bedrijf tonen
+STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Hoe vol de voertuigen zijn. Sleep de twee grepen: de kaart toont alleen de verbindingen waarvan de kleur ertussen ligt. Dubbelklikken toont ze weer allemaal
 STR_CONFIG_SETTING_PAINTED_FACES                                :Geschilderde gezichten van de directeuren: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :De directeuren van de bedrijven hebben geschilderde gezichten, en je eigen gezicht stel je uit de delen samen. Uitgeschakeld heeft iedereen een gezicht van het oorspronkelijke spel, en ook het venster ervoor is het oorspronkelijke
 STR_TIMETABLE_FOLLOW_CAPTION                                    :{WHITE}De voertuigen die je al hebt
