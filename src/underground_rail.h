@@ -229,7 +229,7 @@ struct RailTunnelPlan {
 	std::vector<Piece> pieces;
 };
 class CommandCost BuildRailTunnel(DoCommandFlags flags, const RailTunnelPlan &plan);
-class CommandCost BuildBuriedSignalFacing(DoCommandFlags flags, TileIndex tile, int16_t level, Trackdir direction, SignalType type, SignalVariant variant, uint8_t style);
+class CommandCost BuildBuriedSignalFacing(DoCommandFlags flags, TileIndex tile, int16_t level, Trackdir direction, SignalType type, SignalVariant variant, uint8_t style, bool both_directions = false);
 void RemoveUnfinishedPortal(TileIndex tile);
 struct TileInfo;
 void DrawUnfinishedPortal(TileInfo *ti, uint32_t label);

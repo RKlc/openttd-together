@@ -1598,7 +1598,7 @@ CommandCost CmdUndergroundGrade(DoCommandFlags flags, TileIndex tile, TileIndex 
 static CommandCost CmdBuriedSignalAutofill(DoCommandFlags flags, TileIndex start, TileIndex end, int16_t level, Track track,
 		SignalType type, SignalVariant variant, uint8_t spacing, bool remove, uint8_t style, bool convert, SignalDragFlags drag_flags);
 
-static CommandCost CmdBuriedSignalImpl(DoCommandFlags flags, TileIndex end, TileIndex start, int16_t level, uint8_t piece, uint8_t type, uint8_t variant, uint8_t spacing, bool remove, uint8_t style, bool convert, SignalDragFlags drag_flags, Trackdir direction = INVALID_TRACKDIR)
+static CommandCost CmdBuriedSignalImpl(DoCommandFlags flags, TileIndex end, TileIndex start, int16_t level, uint8_t piece, uint8_t type, uint8_t variant, uint8_t spacing, bool remove, uint8_t style, bool convert, SignalDragFlags drag_flags, Trackdir direction = INVALID_TRACKDIR, bool both_directions = false)
 {
 	const Track track = static_cast<Track>(piece);
 	if (!IsValidTile(start) || !IsValidTile(end) || !IsValidTrack(track) || level < -16 || level > _settings_game.construction.map_height_limit ||
@@ -1670,6 +1670,7 @@ static CommandCost CmdBuriedSignalImpl(DoCommandFlags flags, TileIndex end, Tile
 			ClrBit(rail->signals, dir);
 			ClrBit(rail->signals, reverse);
 			if (!remove) SetBit(rail->signals, flip ? reverse : dir);
+			if (!remove && both_directions) SetBit(rail->signals, flip ? dir : reverse);
 			AssignBit(rail->one_way, TrackdirToTrack(dir), !remove && type == to_underlying(SignalType::PathOneWay));
 			AssignBit(rail->semaphore, TrackdirToTrack(dir), !remove && variant == to_underlying(SignalVariant::Semaphore));
 		}
@@ -1707,18 +1708,19 @@ CommandCost CmdBuriedSignal(DoCommandFlags flags, TileIndex end, TileIndex start
  * @param type A path signal, for one or for both directions.
  * @param variant Whether it is a semaphore.
  * @param style Its style.
+ * @param both_directions Whether there is one for trains the other way, too.
  * @return The cost, or why it cannot stand there. The very same signal is built already.
  */
-CommandCost BuildBuriedSignalFacing(DoCommandFlags flags, TileIndex tile, int16_t level, Trackdir direction, SignalType type, SignalVariant variant, uint8_t style)
+CommandCost BuildBuriedSignalFacing(DoCommandFlags flags, TileIndex tile, int16_t level, Trackdir direction, SignalType type, SignalVariant variant, uint8_t style, bool both_directions)
 {
 	if (!IsValidTrackdir(direction)) return CMD_ERROR;
 	const Track track = TrackdirToTrack(direction);
 	if (const auto it = FindBuriedTile(level, tile); it != _buried_tracks.end()) {
 		const BuriedTrack &rail = it->second;
-		if (HasBit(rail.signals, direction) && !HasBit(rail.signals, ReverseTrackdir(direction)) && HasBit(rail.one_way, track) == (type == SignalType::PathOneWay) &&
+		if (HasBit(rail.signals, direction) && HasBit(rail.signals, ReverseTrackdir(direction)) == both_directions && HasBit(rail.one_way, track) == (type == SignalType::PathOneWay) &&
 				HasBit(rail.semaphore, track) == (variant == SignalVariant::Semaphore) && rail.signal_styles[track] == style) return CommandCost(STR_ERROR_ALREADY_BUILT);
 	}
-	return CmdBuriedSignalImpl(flags, tile, tile, level, track, to_underlying(type), to_underlying(variant), 1, false, style, false, {}, direction);
+	return CmdBuriedSignalImpl(flags, tile, tile, level, track, to_underlying(type), to_underlying(variant), 1, false, style, false, {}, direction, both_directions);
 }
 
 static CommandCost ConvertRailArea(DoCommandFlags flags, TileIndex end, TileIndex start, RailType to_type, bool diagonal, int16_t level);

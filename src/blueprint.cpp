@@ -3919,9 +3919,22 @@ CommandCost CmdPasteBlueprint(DoCommandFlags flags, TileIndex origin, const Blue
 		state.NoteLast(rt.offset);
 	}
 	auto paste_buried_signal = [&](const BlueprintSignal &sig, TileIndex tile, int16_t level) {
+		if (IsNoEntrySignal(sig.type)) {
+			state.NoteMisfit(sig.offset);
+			if (state.first_error.Succeeded()) state.first_error = CommandCost(STR_BLUEPRINT_ERROR_NOT_BELOW);
+			return;
+		}
+		/* Below the ground there are only path signals. */
+		const bool is_path = IsPbsSignalNonExtended(sig.type);
+		const SignalType type = is_path ? sig.type : sig.along && sig.against ? SignalType::Path : SignalType::PathOneWay;
+		uint8_t style = *ResolveBlueprintSignalStyle(sig.spec);
+		if (!is_path && style != 0) {
+			const NewSignalStyle &look = _new_signal_styles[style - 1];
+			if (!(sig.variant == SignalVariant::Semaphore ? look.semaphore_mask : look.electric_mask).Test(type)) style = 0;
+		}
 		const Trackdir td = TrackToTrackdir(sig.track);
 		BlueprintDoPart(state, flags, [&](DoCommandFlags child_flags) {
-			return BuildBuriedSignalFacing(child_flags, tile, level, sig.along ? td : ReverseTrackdir(td), sig.type, sig.variant, *ResolveBlueprintSignalStyle(sig.spec));
+			return BuildBuriedSignalFacing(child_flags, tile, level, sig.along ? td : ReverseTrackdir(td), type, sig.variant, style, sig.along && sig.against);
 		});
 		state.NoteLast(sig.offset);
 	};

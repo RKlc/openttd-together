@@ -1126,6 +1126,72 @@ TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - a waypoint from the land c
 	CHECK(_buried_tracks.empty());
 }
 
+TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - signals of the older kinds become path signals below the ground", "[blueprint][underground]")
+{
+	const TileIndex origin = TileXY(20, 20);
+	const SignalType type = GENERATE(SignalType::Block, SignalType::Entry, SignalType::Exit, SignalType::Combo, SignalType::Path, SignalType::PathOneWay, SignalType::Prog, SignalType::NoEntry);
+	const SignalVariant variant = GENERATE(SignalVariant::Electric, SignalVariant::Semaphore);
+	const bool along = GENERATE(true, false);
+	const bool against = GENERATE(true, false);
+	const Track track = GENERATE(TRACK_X, TRACK_Y, TRACK_UPPER);
+	if (!along && !against) return;
+	CAPTURE(to_underlying(type), to_underlying(variant), along, against, track);
+	BlueprintPasteData paste;
+	paste.underground_level = level;
+	paste.blueprint.width = paste.blueprint.height = 1;
+	paste.blueprint.rail_tracks.push_back({{0, 0}, track, RAILTYPE_RAIL});
+	paste.blueprint.signals.push_back({{0, 0}, track, type, variant, along, against});
+
+	const auto test = Command<Commands::PasteBlueprint>::Do({}, origin, paste);
+	const auto exec = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, origin, paste);
+	REQUIRE(test.Succeeded());
+	REQUIRE(exec.Succeeded());
+	CHECK(exec.GetCost() == test.GetCost());
+	const BuriedTrack &rail = _buried_tracks.at({level, origin});
+	const TrackBits bits = TrackToTrackBits(track);
+	CHECK(rail.bits == bits);
+	if (type == SignalType::NoEntry) {
+		CHECK(rail.signals == 0);
+	} else {
+		const Trackdir td = TrackToTrackdir(track);
+		CHECK(rail.signals == ((along ? 1U << td : 0U) | (against ? 1U << ReverseTrackdir(td) : 0U)));
+		const bool is_path = type == SignalType::Path || type == SignalType::PathOneWay;
+		CHECK(rail.one_way == ((is_path ? type == SignalType::PathOneWay : along != against) ? bits : TRACK_BIT_NONE));
+		CHECK(rail.semaphore == (variant == SignalVariant::Semaphore ? bits : TRACK_BIT_NONE));
+		/* The same once more finds everything as it wants it. */
+		const auto again = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, origin, paste);
+		CHECK(again.GetCost() == 0);
+		CHECK(rail.signals == ((along ? 1U << td : 0U) | (against ? 1U << ReverseTrackdir(td) : 0U)));
+	}
+}
+
+TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - signals keep their kind on the land, and a no-entry signal is named below the ground", "[blueprint][underground]")
+{
+	const TileIndex origin = TileXY(20, 20);
+	BlueprintPasteData paste;
+	paste.blueprint.width = paste.blueprint.height = 1;
+	SECTION("on the land") {
+		const SignalType type = GENERATE(SignalType::Block, SignalType::Entry, SignalType::Exit, SignalType::Combo);
+		paste.underground_level = INT16_MIN;
+		paste.blueprint.corner_heights = {0, 0, 0, 0};
+		paste.blueprint.rail_tracks.push_back({{0, 0}, TRACK_X, RAILTYPE_RAIL});
+		paste.blueprint.signals.push_back({{0, 0}, TRACK_X, type, SignalVariant::Electric, true, true});
+		Company::Get(_current_company)->clear_limit = UINT32_MAX;
+		AutoRestoreBackup<uint16_t> styles{_enabled_new_signal_styles_mask, 1};
+		REQUIRE(Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, origin, paste).Succeeded());
+		REQUIRE(HasSignalOnTrack(origin, TRACK_X));
+		CHECK(GetSignalType(origin, TRACK_X) == type);
+		CHECK((GetPresentSignals(origin) & SignalOnTrack(TRACK_X)) == SignalOnTrack(TRACK_X));
+	}
+	SECTION("nothing but a no-entry signal") {
+		paste.underground_level = level;
+		paste.blueprint.signals.push_back({{0, 0}, TRACK_X, SignalType::NoEntry, SignalVariant::Electric, true, false});
+		const auto exec = Command<Commands::PasteBlueprint>::Do(DoCommandFlag::Execute, origin, paste);
+		REQUIRE(exec.Failed());
+		CHECK(exec.GetErrorMessage().base() == STR_BLUEPRINT_ERROR_NOT_BELOW.base());
+	}
+}
+
 TEST_CASE_METHOD(BuriedBlueprintFixture, "Blueprint - the land above a paste below the ground stays as it is", "[blueprint][underground]")
 {
 	const TileIndex origin = TileXY(20, 20);
