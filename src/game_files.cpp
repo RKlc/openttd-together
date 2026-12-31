@@ -9,7 +9,7 @@
  * @file game_files.cpp The files that a version of the game consists of: the list of them, and the signed text that says which version is the newest.
  *
  * Both are texts with one thing in a line: a word that says what it is, and what belongs to it, with single spaces between. Lines with an unknown word are skipped,
- * so that a later version can add some. together/release/ writes them.
+ * so that a later version can add some. together/release/ writes them, and its README says what each line means.
  */
 
 #include "stdafx.h"
@@ -29,6 +29,15 @@ static constexpr std::string_view NEWEST_VERSION_FORM = "together-newest 1";
 
 /** The first line of a list of files. */
 static constexpr std::string_view FILE_LIST_FORM = "together-files 1";
+
+/** The kind of computer this program is made for, as the text about the newest version names it. Empty when there are no files for it. */
+#if defined(_WIN32) && defined(_M_X64) || defined(__MINGW64__)
+static constexpr std::string_view THIS_COMPUTER = "win64";
+#elif defined(__linux__) && defined(__x86_64__)
+static constexpr std::string_view THIS_COMPUTER = "linux64";
+#else
+static constexpr std::string_view THIS_COMPUTER = "";
+#endif
 
 /** No text about a version is longer. Whatever is, did not come from us. */
 static constexpr size_t MAX_NEWEST_VERSION_BYTES = 64 * 1024;
@@ -167,27 +176,37 @@ static bool ReadBytes(StringConsumer &line, std::span<uint8_t> bytes)
 }
 
 /**
- * Take off the signature that is the first line of a text.
+ * Take off the signatures at the beginning of a text. Each is a line with the first four bytes of its key and the signature itself. There may be several, so that a
+ * release can be read by programs that know the new key, and by older ones that know only the key before it.
  * @param text The text.
  * @param keys The keys of which one has to have signed it. One that is all zeros is none.
  * @return What is signed, or nothing if it was not signed by one of the keys.
  */
 std::optional<std::string_view> ReadSignedText(std::string_view text, std::span<const ReleaseKey> keys)
 {
+	/** A line with a signature. */
+	struct Signature {
+		std::array<uint8_t, 4> key;
+		std::array<uint8_t, 64> signature;
+	};
+	std::vector<Signature> signatures;
 	StringConsumer all{text};
-	StringConsumer line{all.ReadUntilChar('\n', StringConsumer::SKIP_ONE_SEPARATOR)};
-	if (ReadWord(line) != "signature") return std::nullopt;
-
-	const auto number = ReadNumber<uint8_t>(line);
-	std::array<uint8_t, 64> signature;
-	if (!number.has_value() || *number < 1 || *number > keys.size() || !ReadBytes(line, signature) || line.AnyBytesLeft()) return std::nullopt;
-
-	const ReleaseKey &key = keys[*number - 1];
-	if (std::ranges::all_of(key, [](uint8_t b) { return b == 0; })) return std::nullopt;
+	while (all.PeekIf("signature ")) {
+		StringConsumer line{all.ReadUntilChar('\n', StringConsumer::SKIP_ONE_SEPARATOR)};
+		ReadWord(line);
+		Signature s;
+		if (ReadBytes(line, s.key) && ReadBytes(line, s.signature) && !line.AnyBytesLeft()) signatures.push_back(s); // Any other is of a kind that came later.
+	}
 
 	const std::string_view signed_text = all.GetLeftData();
-	if (crypto_ed25519_check(signature.data(), key.data(), reinterpret_cast<const uint8_t *>(signed_text.data()), signed_text.size()) != 0) return std::nullopt;
-	return signed_text;
+	for (const ReleaseKey &key : keys) {
+		if (std::ranges::all_of(key, [](uint8_t b) { return b == 0; })) continue;
+		for (const Signature &s : signatures) {
+			if (!std::ranges::equal(s.key, std::span{key}.first(s.key.size()))) continue;
+			if (crypto_ed25519_check(s.signature.data(), key.data(), reinterpret_cast<const uint8_t *>(signed_text.data()), signed_text.size()) == 0) return signed_text;
+		}
+	}
+	return std::nullopt;
 }
 
 /** Is this the address of something on the internet that nobody on the way can change? */
@@ -243,13 +262,15 @@ std::optional<NewestVersion> ReadNewestVersion(std::string_view text, std::span<
 		StringConsumer line{all.ReadUntilChar('\n', StringConsumer::SKIP_ONE_SEPARATOR)};
 		const std::string_view word = ReadWord(line);
 		ReadVersion(word, line, newest.version);
-		if (word == "files") {
+		if (word == "needs") newest.needs = ReadNumber<uint32_t>(line).value_or(UINT32_MAX);
+		if (word == "files" && ReadWord(line) == THIS_COMPUTER) {
 			newest.list_bytes = ReadNumber<uint64_t>(line).value_or(0);
 			if (!ReadBytes(line, newest.list_checksum)) return std::nullopt;
 			newest.list_address = ReadWord(line);
+			if (newest.list_bytes == 0 || !IsSafeAddress(newest.list_address)) return std::nullopt;
 		}
 	}
-	if (!IsWhole(newest.version) || newest.list_bytes == 0 || !IsSafeAddress(newest.list_address)) return std::nullopt;
+	if (!IsWhole(newest.version)) return std::nullopt;
 	return newest;
 }
 
@@ -316,8 +337,9 @@ std::optional<GameFileList> ReadGameFileList(std::string_view text)
 			auto part = ReadPart(line);
 			if (!part.has_value()) return std::nullopt;
 			list.parts.push_back(std::move(*part));
-		} else if (word == "file") {
+		} else if (word == "file" || word == "run") {
 			GameFile file;
+			file.runs = word == "run";
 			const auto bytes = ReadNumber<uint64_t>(line);
 			if (!bytes.has_value() || !ReadBytes(line, file.checksum)) return std::nullopt;
 			const auto part = ReadNumber<uint32_t>(line);
@@ -331,6 +353,10 @@ std::optional<GameFileList> ReadGameFileList(std::string_view text)
 			std::string path{line.GetLeftData()};
 			if (!IsPathOfGameFile(path)) return std::nullopt;
 			list.gone.push_back(std::move(path));
+		} else if (word == "look" || word == "page") {
+			const std::string_view address = ReadWord(line);
+			if (!IsSafeAddress(address)) return std::nullopt;
+			(word == "look" ? list.newest_address : list.page_address) = address;
 		} else if (word == "end") {
 			ended = true;
 		}

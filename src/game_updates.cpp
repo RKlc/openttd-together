@@ -257,13 +257,13 @@ void GameUpdates::BeginFirstStart()
  */
 void GameUpdates::Look(bool asked)
 {
-	if (!this->IsActive() || (this->step != Step::Idle && !asked)) return;
+	if (!this->IsActive() || this->own->newest_address.empty() || (this->step != Step::Idle && !asked)) return;
 	this->Cancel();
 	if (asked) this->failed_serial = 0;
 	this->step = Step::Looking;
 	this->text = std::make_shared<Text>(64 * 1024);
 	if (this->network == nullptr) this->network = MakePartNetwork();
-	this->network->Connect(std::string{NEWEST_VERSION_ADDRESS}, this->text, 0);
+	this->network->Connect(this->own->newest_address, this->text, 0);
 }
 
 /** Is there a newer version that the player should hear of without having asked? */
@@ -275,7 +275,7 @@ bool GameUpdates::IsOfferNews() const
 /** Fetch the version that is offered. */
 void GameUpdates::BeginUpdate()
 {
-	if (!this->offer.has_value()) return;
+	if (!this->offer.has_value() || this->offer->needs > this->own->version.serial) return;
 	this->Cancel();
 	this->reason = Reason::Update;
 	this->step = Step::Fetching;
@@ -291,14 +291,15 @@ void GameUpdates::HandleText()
 
 	if (this->step == Step::Looking) {
 		auto newest = came->failed ? std::nullopt : ReadNewestVersion(came->text, RELEASE_KEYS);
+		const uint32_t serial = this->own->version.serial;
+		this->offer.reset();
 		if (!newest.has_value()) {
 			this->step = Step::NoAnswer;
-		} else if (newest->version.serial > this->own->version.serial) {
-			this->offer = std::move(newest);
-			this->step = Step::Offer;
-		} else {
-			this->offer.reset();
+		} else if (newest->version.serial <= serial || newest->list_address.empty()) {
 			this->step = Step::UpToDate;
+		} else {
+			this->step = newest->needs > serial ? Step::TooOld : Step::Offer;
+			this->offer = std::move(newest);
 		}
 		return;
 	}
@@ -439,7 +440,11 @@ void GameUpdates::Cancel()
 	this->fetcher.reset();
 	if (this->step == Step::Decided) return; // That cannot be taken back: the next start does it.
 	this->next.reset();
-	this->step = this->offer.has_value() ? Step::Offer : Step::Idle;
+	if (this->offer.has_value()) {
+		this->step = this->offer->needs > this->own->version.serial ? Step::TooOld : Step::Offer;
+	} else {
+		this->step = Step::Idle;
+	}
 }
 
 /** Look what there is to do. Is called again and again. */

@@ -62,13 +62,14 @@ public:
 
 	const size_t index;               ///< Which part it is.
 	const uint64_t bytes;             ///< Its size.
+	const bool may_differ;            ///< Whether it may have another size: the content server of OpenTTD packs its files as it likes, and only what comes out of them counts.
 	uint64_t here = 0;                ///< How much of it is here.
 	uint64_t received = 0;            ///< How much of that came now.
 	Result result = Result::Running;  ///< What became of it.
 	bool dropped = false;             ///< Whether nobody waits for it any more.
 	FileChecksum checksum{};          ///< Its checksum, when it is whole.
 
-	Download(size_t index, uint64_t bytes) : index(index), bytes(bytes) {}
+	Download(size_t index, uint64_t bytes, bool may_differ) : index(index), bytes(bytes), may_differ(may_differ) {}
 
 	/**
 	 * Go on with what is on the disk already.
@@ -78,7 +79,7 @@ public:
 	bool Open(const std::filesystem::path &path)
 	{
 		std::error_code error;
-		if (std::filesystem::file_size(path, error) > this->bytes) std::filesystem::remove(path, error);
+		if (const auto size = std::filesystem::file_size(path, error); !error && size > this->GetMaxBytes()) std::filesystem::remove(path, error);
 
 		const std::string name = FS2OTTD(path.native());
 		if (auto file = FileHandle::Open(name, "rb"); file.has_value()) {
@@ -111,8 +112,8 @@ public:
 	{
 		if (this->IsCancelled()) return;
 		if (data == nullptr) {
-			if (this->here == this->bytes) this->Finish(); else this->End(Result::Broken);
-		} else if (this->here + data.size() > this->bytes) {
+			if (this->here == this->bytes || this->may_differ) this->Finish(); else this->End(Result::Broken);
+		} else if (this->here + data.size() > this->GetMaxBytes()) {
 			this->End(Result::TooLong);
 		} else if (fwrite(data.get(), 1, data.size(), *this->file) != data.size()) {
 			this->End(Result::NotWritten);
@@ -126,6 +127,8 @@ public:
 private:
 	std::optional<FileHandle> file{}; ///< The file it goes into.
 	FileChecksummer sum{};            ///< The checksum so far.
+
+	uint64_t GetMaxBytes() const { return this->may_differ ? this->bytes * 2 : this->bytes; }
 
 	void End(Result result)
 	{
@@ -176,7 +179,7 @@ GameFilesFetcher::GameFilesFetcher(PartNetwork &network, std::filesystem::path g
 			w.step = Step::Fetched;
 			w.here = part.bytes;
 		} else if (const auto size = std::filesystem::file_size(this->GetFetchedPath(w, false), error); !error) {
-			w.here = std::min(size, part.bytes);
+			w.here = size;
 		}
 		this->total += part.bytes;
 		this->work.push_back(std::move(w));
@@ -258,14 +261,15 @@ bool GameFilesFetcher::HasRoom(size_t index)
 	};
 	const uint64_t room = this->network.GetRoom(this->game);
 	const Work &w = this->work[index];
-	if (room == UINT64_MAX || room >= w.part->bytes - w.here + get_files(w) + SPARE_ROOM) return true;
+	const auto get_rest = [](const Work &w) { return w.part->bytes - std::min(w.here, w.part->bytes); };
+	if (room == UINT64_MAX || room >= get_rest(w) + get_files(w) + SPARE_ROOM) return true;
 
 	uint64_t files = 0, parts = 0, largest = 0;
 	for (const Work &other : this->work) {
 		if (other.step == Step::Ready) continue;
 		files += get_files(other);
-		parts += other.part->bytes - other.here;
-		largest = std::max(largest, other.part->bytes - other.here);
+		parts += get_rest(other);
+		largest = std::max(largest, get_rest(other));
 	}
 	/* When the files go to their places at once, a part goes as soon as it is unpacked. */
 	const uint64_t needed = files + (this->into_place ? largest : parts) + SPARE_ROOM;
@@ -340,7 +344,7 @@ void GameFilesFetcher::StartDownload(size_t index)
 	Work &w = this->work[index];
 	this->present = index;
 	w.step = Step::Fetching;
-	this->download = std::make_shared<Download>(index, w.part->bytes);
+	this->download = std::make_shared<Download>(index, w.part->bytes, w.part->IsFromContentServer());
 	if (!this->download->Open(this->GetFetchedPath(w, false))) {
 		this->StopDownload();
 		this->SetState(State::NotWritten);
@@ -386,7 +390,7 @@ void GameFilesFetcher::HandleDownload()
 
 		case Download::Result::TooLong:
 		case Download::Result::Whole:
-			if (finished->result == Download::Result::Whole && finished->checksum == w.part->checksum && WriteToDisk(this->GetFetchedPath(w, false))) {
+			if (finished->result == Download::Result::Whole && (finished->checksum == w.part->checksum || finished->may_differ) && WriteToDisk(this->GetFetchedPath(w, false))) {
 				std::filesystem::rename(this->GetFetchedPath(w, false), this->GetFetchedPath(w, true), error);
 				if (error) {
 					this->SetState(State::NotWritten);
@@ -505,8 +509,8 @@ void GameFilesFetcher::StartUnpacking(size_t index)
 	this->unpack_result = -1;
 
 	std::error_code error;
-	if (w.part->kind == PartKind::File && this->into_place) {
-		/* It is the file already, and nobody needs it twice. */
+	if (w.part->kind == PartKind::File && this->into_place && !w.part->IsFromContentServer()) {
+		/* It is the file already, it was compared, and nobody needs it twice. */
 		const std::filesystem::path place = this->GetPlace(*w.files.front());
 		std::filesystem::create_directories(place.parent_path(), error);
 		std::filesystem::rename(this->GetFetchedPath(w, true), place, error);
@@ -567,7 +571,10 @@ void GameFilesFetcher::HandleUnpacking()
 uint64_t GameFilesFetcher::GetDone() const
 {
 	uint64_t done = 0;
-	for (const Work &w : this->work) done += w.step == Step::Fetching && this->download != nullptr ? this->download->here : w.here;
+	for (const Work &w : this->work) {
+		const uint64_t here = w.step == Step::Fetching && this->download != nullptr ? this->download->here : w.here;
+		done += w.step == Step::Waiting || w.step == Step::Fetching ? std::min(here, w.part->bytes) : w.part->bytes;
+	}
 	return done;
 }
 

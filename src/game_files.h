@@ -56,9 +56,10 @@ struct GameVersion {
 /** The newest version there is. */
 struct NewestVersion {
 	GameVersion version{};        ///< The version.
+	uint32_t needs = 0;           ///< A program of a version with a lower number cannot put it in: its files are packed in a way that came later.
 	uint64_t list_bytes = 0;      ///< The size of the list of its files.
 	FileChecksum list_checksum{}; ///< The checksum of that list.
-	std::string list_address{};   ///< Where that list is.
+	std::string list_address{};   ///< Where that list is. Empty when there are no files for this kind of computer.
 };
 
 /** How one part of the game is packed. */
@@ -91,6 +92,7 @@ struct GameFile {
 	uint64_t bytes = 0;      ///< Its size.
 	FileChecksum checksum{}; ///< Its checksum.
 	uint32_t part = 0;       ///< The part that brings it.
+	bool runs = false;       ///< Whether it is a program. Some systems have to be told.
 };
 
 /** All files of a version. */
@@ -99,6 +101,8 @@ struct GameFileList {
 	std::vector<FilePart> parts{};   ///< The parts that bring them.
 	std::vector<GameFile> files{};   ///< The files.
 	std::vector<std::string> gone{}; ///< Files of earlier versions that have to go.
+	std::string newest_address{};    ///< Where the text is that says which version is the newest.
+	std::string page_address{};      ///< Where a person finds the newest version.
 
 	uint64_t GetBytes() const;
 	std::string GetCode() const;

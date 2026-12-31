@@ -24,6 +24,7 @@ public:
 		NoAnswer,    ///< GitHub did not say it, or does not have the list of files.
 		UpToDate,    ///< This is the newest version.
 		Offer,       ///< There is a newer one.
+		TooOld,      ///< There is a newer one that this program cannot put in by itself: it takes the setup file.
 		Reading,     ///< Every file is read.
 		AllRight,    ///< Every file is what it should be.
 		Fetching,    ///< Files are fetched. The fetcher knows how far it is, as soon as there is one.

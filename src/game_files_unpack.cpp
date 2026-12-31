@@ -73,6 +73,13 @@ public:
 		if (!this->handle.has_value() || this->bytes != this->file.bytes || this->sum.Finish() != this->file.checksum) return false;
 		const bool closed = this->handle->Close() == 0;
 		this->handle.reset();
+#ifndef _WIN32
+		if (this->file.runs) {
+			std::error_code error;
+			std::filesystem::permissions(this->path, std::filesystem::perms::owner_exec | std::filesystem::perms::group_exec | std::filesystem::perms::others_exec, std::filesystem::perm_options::add, error);
+			if (error) return false;
+		}
+#endif
 		return closed && WriteToDisk(this->path);
 	}
 };

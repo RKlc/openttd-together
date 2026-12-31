@@ -31,7 +31,7 @@ static constexpr ReleaseKey TEST_KEY = {
 };
 
 /** What "openssl pkeyutl -sign -rawin" says to #TEST_BODY with that key. */
-static const std::string TEST_SIGNATURE = "f067e344af3203cc6cd2140a37f8f56da711cb720109cf1345ad8f8d6c042ae264a068c0fe237e087dd07334f2b5354186e3fd1b6e93298b5f7359be52b9f809";
+static const std::string TEST_SIGNATURE = "0c84de7257698cbb65e2c7c1aa8c9dd97c5dd825a6cd3e3cdf5eb93bc94d064cfc8cd6cb167d09f311bf8db1c6de20db09153d29ef3f5cf302cabc0e4510f509";
 
 static const std::string TEST_BODY =
 	"together-newest 1\n"
@@ -42,7 +42,8 @@ static const std::string TEST_BODY =
 	"new The map has colours.\n"
 	"new A second point.\n"
 	"something that a later version adds\n"
-	"files 25000 d161d71145abeec5ef15abcf0459cec60a27321e2f0ac0ef7ace5254f5944476 https://github.com/somebody/something/releases/download/together-6.3/files.txt\n";
+	"files win64 25000 d161d71145abeec5ef15abcf0459cec60a27321e2f0ac0ef7ace5254f5944476 https://github.com/somebody/something/releases/download/together-6.3/files.txt\n"
+	"files linux64 25000 d161d71145abeec5ef15abcf0459cec60a27321e2f0ac0ef7ace5254f5944476 https://github.com/somebody/something/releases/download/together-6.3/files.txt\n";
 
 TEST_CASE("Game files - checksums are those of b2sum")
 {
@@ -55,7 +56,7 @@ TEST_CASE("Game files - only a text that was signed by one of our keys says what
 	const ReleaseKey none{};
 	const std::array<ReleaseKey, 2> first = {TEST_KEY, none};
 	const std::array<ReleaseKey, 2> second = {none, TEST_KEY};
-	const std::string text = "signature 1 " + TEST_SIGNATURE + "\n" + TEST_BODY;
+	const std::string text = "signature b2a80b57 " + TEST_SIGNATURE + "\n" + TEST_BODY;
 
 	const auto newest = ReadNewestVersion(text, first);
 	REQUIRE(newest.has_value());
@@ -68,12 +69,14 @@ TEST_CASE("Game files - only a text that was signed by one of our keys says what
 	CHECK(newest->list_checksum == GetChecksum("x"));
 	CHECK(newest->list_address.ends_with("/together-6.3/files.txt"));
 
-	/* The reserve key signs as well, under its own number only. */
-	CHECK(ReadNewestVersion("signature 2 " + TEST_SIGNATURE + "\n" + TEST_BODY, second).has_value());
-	CHECK_FALSE(ReadNewestVersion(text, second).has_value());
-	CHECK_FALSE(ReadNewestVersion("signature 2 " + TEST_SIGNATURE + "\n" + TEST_BODY, first).has_value());
-	CHECK_FALSE(ReadNewestVersion("signature 3 " + TEST_SIGNATURE + "\n" + TEST_BODY, first).has_value());
-	CHECK_FALSE(ReadNewestVersion("signature 0 " + TEST_SIGNATURE + "\n" + TEST_BODY, first).has_value());
+	/* The other key counts as well, and among several signatures one is enough: those of keys that this program does not know, or of a kind that it does not know, are skipped. */
+	CHECK(ReadNewestVersion(text, second).has_value());
+	const std::string other_key = "signature 01234567 " + TEST_SIGNATURE + "\n";
+	CHECK(ReadNewestVersion(other_key + text, first).has_value());
+	CHECK(ReadNewestVersion("signature b2a80b57 " + TEST_SIGNATURE + "\n" + other_key + TEST_BODY, first).has_value());
+	CHECK(ReadNewestVersion("signature of a kind that came later\n" + text, first).has_value());
+	CHECK_FALSE(ReadNewestVersion(other_key + TEST_BODY, first).has_value());
+	CHECK_FALSE(ReadNewestVersion(text + other_key, first).has_value());
 
 	/* One letter more, one less, one other, and no signature at all. */
 	CHECK_FALSE(ReadNewestVersion(text + "\n", first).has_value());
@@ -85,7 +88,7 @@ TEST_CASE("Game files - only a text that was signed by one of our keys says what
 	}
 	CHECK_FALSE(ReadNewestVersion(TEST_BODY, first).has_value());
 	CHECK_FALSE(ReadNewestVersion("", first).has_value());
-	CHECK_FALSE(ReadNewestVersion("signature 1 " + std::string(128, '0') + "\n" + TEST_BODY, std::array{none, none}).has_value());
+	CHECK_FALSE(ReadNewestVersion("signature 00000000 " + std::string(128, '0') + "\n" + TEST_BODY, std::array{none, none}).has_value());
 	CHECK_FALSE(ReadNewestVersion("Not Found", first).has_value());
 }
 
@@ -104,14 +107,14 @@ TEST_CASE("Game files - a path stays in the folder of the game and away from wha
 TEST_CASE("Game files - half a list, or one that contradicts itself, counts as none")
 {
 	const std::string sum(64, 'a');
-	const std::string head = "together-files 1\nserial 63\nversion 6.3\nprogram together-6.3\n";
+	const std::string head = "together-files 1\nserial 63\nversion 6.3\nprogram together-6.3\nlook https://github.com/a/b/releases/latest/download/newest.txt\npage https://github.com/a/b/releases\n";
 	const std::string parts = "part 100 " + sum + " xz https://github.com/a/b/releases/download/c/program.xz The program\n"
 			"part 200 " + sum + " gz store 2 4d490102 " + std::string(32, 'b') + " CZTR Ground set\n"
 			"part 300 " + sum + " tar.xz https://github.com/a/b/releases/download/c/languages.tar.xz Languages\n";
 	const std::string files = "file 1000 " + sum + " 2 content_download/newgrf/ground.tar\n"
 			"file 10 " + sum + " 3 lang/6.2/a file.lng\n"
 			"file 11 " + sum + " 3 lang/6.2/b.lng\n"
-			"file 2000 " + sum + " 1 openttd-together.exe\n";
+			"run 2000 " + sum + " 1 openttd-together.exe\n";
 	const std::string gone = "gone lang/6.1/a.lng\n";
 
 	const auto list = ReadGameFileList(head + parts + "a line of a later version\n" + files + gone + "end\n");
@@ -132,6 +135,10 @@ TEST_CASE("Game files - half a list, or one that contradicts itself, counts as n
 	CHECK(list->version.serial == 63);
 	CHECK(list->FindFile("OpenTTD-Together.exe") == &list->files[3]);
 	CHECK(list->FindFile("x") == nullptr);
+	CHECK(list->files[3].runs);
+	CHECK_FALSE(list->files[0].runs);
+	CHECK(list->newest_address == "https://github.com/a/b/releases/latest/download/newest.txt");
+	CHECK(list->page_address == "https://github.com/a/b/releases");
 	CHECK(list->GetCode().size() == 9);
 
 	CHECK_FALSE(ReadGameFileList(head + parts + files + gone).has_value());                                                      // Cut off before its end.
@@ -143,6 +150,7 @@ TEST_CASE("Game files - half a list, or one that contradicts itself, counts as n
 	CHECK_FALSE(ReadGameFileList(head + parts + files + "file 5 " + sum + " 1 x\nend\n").has_value());                           // Two files out of one.
 	CHECK_FALSE(ReadGameFileList(head + parts + files + "file 5 " + sum + " 3 ../x\nend\n").has_value());                        // Out of the folder.
 	CHECK_FALSE(ReadGameFileList(head + parts + files + "gone openttd-together.exe\nend\n").has_value());                       // It cannot go and stay.
+	CHECK_FALSE(ReadGameFileList(head + parts + files + "look http://github.com/x\nend\n").has_value());                          // Not safe on the way.
 	CHECK_FALSE(ReadGameFileList(head + parts + files + "gone save/world.sav\nend\n").has_value());                             // That belongs to the player.
 	CHECK_FALSE(ReadGameFileList(head + "part 5 " + sum + " xz http://github.com/x a\nfile 5 " + sum + " 1 x\nend\n").has_value()); // Not safe on the way.
 	CHECK_FALSE(ReadGameFileList(head + "part 5 " + sum + " rar https://github.com/x a\nfile 5 " + sum + " 1 x\nend\n").has_value());
@@ -432,6 +440,20 @@ TEST_CASE("Game files - files come out of a tar whole, or not at all")
 	CHECK_FALSE(unpack_file(PartKind::File, "x"));
 }
 
+TEST_CASE("Game files - a program that is unpacked may be started")
+{
+	const SmallGame game;
+	const std::vector<GameFile> files = {{"program", 3, GetChecksum("run"), 0, true}, {"text", 4, GetChecksum("read"), 0, false}};
+	const std::vector<const GameFile *> wanted = {&files[0], &files[1]};
+	game.Put("x", MakeTar({{"program", "run"}, {"text", "read"}}));
+	REQUIRE(system(fmt::format("cd '{}' && xz x", game.folder.string()).c_str()) == 0);
+	const std::atomic<bool> stop = false;
+	REQUIRE(UnpackGameFiles(PartKind::TarXz, game.folder / "x.xz", wanted, [&](const GameFile &file) { return game.folder / "out" / file.path; }, stop));
+	const auto may_run = [&](std::string_view name) { return (std::filesystem::status(game.folder / "out" / name).permissions() & std::filesystem::perms::owner_exec) != std::filesystem::perms::none; };
+	CHECK(may_run("program"));
+	CHECK_FALSE(may_run("text"));
+}
+
 /** An internet that does what a test wants. */
 class FakeNetwork : public PartNetwork {
 public:
@@ -533,6 +555,7 @@ struct FakeRelease {
 
 	size_t Count(std::string_view text) const { return std::ranges::count_if(this->network.log, [&](const std::string &line) { return line.starts_with(text); }); }
 	std::string Read() const { return this->game.Read(); }
+	bool IsWhole() const { return this->Read() == this->Expect(); } // Compared here, because they are long.
 	std::string Expect() const
 	{
 		return fmt::format("data/base={} data/one={} data/two={} ", std::string(50000, 'b'), std::string(30000, '1'), std::string(20000, '2'));
@@ -550,7 +573,7 @@ TEST_CASE("Game files - everything is fetched and goes to its place")
 	CHECK(fetcher.GetDone() == 100000);
 	CHECK(release.Count("find") == 1);
 	if (into_place) {
-		CHECK(release.Read() == release.Expect()); // And nothing else is left.
+		CHECK(release.IsWhole()); // And nothing else is left.
 	} else {
 		CHECK(std::filesystem::file_size(release.game.folder / "update/new/data/two") == 20000);
 		CHECK_FALSE(std::filesystem::exists(release.game.folder / "data"));
@@ -581,7 +604,7 @@ TEST_CASE("Game files - a connection that breaks goes on where it was, also afte
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
 	CHECK(release.Count("https://ours/base@0") == 1);
 	CHECK(release.Count("https://ours/base@28000") >= 1);
-	CHECK(release.Read() == release.Expect());
+	CHECK(release.IsWhole());
 }
 
 TEST_CASE("Game files - what comes wrong is fetched anew, and in the end the player is asked")
@@ -599,7 +622,7 @@ TEST_CASE("Game files - what comes wrong is fetched anew, and in the end the pla
 	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
 	if (wrong_times == 1) {
 		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
-		CHECK(release.Read() == release.Expect());
+		CHECK(release.IsWhole());
 	} else {
 		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Missing);
 		CHECK(times == 3);
@@ -609,7 +632,7 @@ TEST_CASE("Game files - what comes wrong is fetched anew, and in the end the pla
 		release.network.obstacle = {};
 		fetcher.GoOn();
 		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
-		CHECK(release.Read() == release.Expect());
+		CHECK(release.IsWhole());
 	}
 }
 
@@ -642,7 +665,7 @@ TEST_CASE("Game files - without the internet it waits and goes on by itself, and
 	CHECK(pass(std::chrono::seconds(61)) == GameFilesFetcher::State::Finished);
 	CHECK(release.Count("https://store/1@12000") > 0);
 	CHECK(release.network.log.back() == "https://store/2@0");
-	CHECK(release.Read() == release.Expect());
+	CHECK(release.IsWhole());
 }
 
 TEST_CASE("Game files - it says which of the two servers does not answer")
@@ -678,7 +701,7 @@ TEST_CASE("Game files - a server that cannot begin in the middle is asked from t
 	};
 	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
-	CHECK(release.Read() == release.Expect());
+	CHECK(release.IsWhole());
 }
 
 TEST_CASE("Game files - it asks for room on the disk before it fetches")
@@ -692,5 +715,29 @@ TEST_CASE("Game files - it asks for room on the disk before it fetches")
 	release.network.room += fetcher.GetMissingRoom();
 	fetcher.GoOn();
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
-	CHECK(release.Read() == release.Expect());
+	CHECK(release.IsWhole());
+}
+
+TEST_CASE("Game files - the content server may pack its files anew, ours stay as they are")
+{
+	FakeRelease release;
+	const std::string packed_anew(31000, '1'); // One part more than the list says, but what comes out of it is right.
+	FilePart &part = release.list.parts[1];
+	const std::string content = release.network.files["https://store/1"];
+	release.network.files["https://store/1"] = packed_anew;
+	release.list.files[1].bytes = packed_anew.size();
+	release.list.files[1].checksum = GetChecksum(packed_anew);
+	CHECK(part.checksum != GetChecksum(packed_anew));
+	{
+		GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, false);
+		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+		CHECK(fetcher.GetDone() == fetcher.GetTotal());
+	}
+
+	/* Something else in it counts as not come. */
+	std::filesystem::remove_all(release.game.folder / "update");
+	release.network.files["https://store/1"] = content;
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, false);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Missing);
+	CHECK(fetcher.GetMissingNames() == std::vector<std::string_view>{"one"});
 }
