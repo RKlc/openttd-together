@@ -546,7 +546,8 @@ void Tick()
 	const auto now = _state_ticks.base();
 	if (!session) {
 		if (suspended || now < next_scan) return;
-		if (_network_dedicated && std::getenv("PXP_AUTO_RELIEF_COMPANY") == nullptr) return;
+		/* No train of a player is stopped or turned without being asked: only the console command looks for a blockage, or a dedicated server that was told to. */
+		if (!_network_dedicated || std::getenv("PXP_AUTO_RELIEF_COMPANY") == nullptr) return;
 		next_scan = now + 512;
 		try {
 			auto plan = Find();
