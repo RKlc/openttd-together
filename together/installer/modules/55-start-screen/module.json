@@ -2,7 +2,7 @@
  "name": "Start screen",
  "version": "1.1, ours",
  "what": "the world that lives behind the main menu: a city with trams, trains, planes and ships, drawn by the graphics sets of the game",
- "licence": "The world in opntitle_together.dat was built for this package.",
+ "licence": "The world in opntitle_together.dat was built for this edition.",
  "files": [
   {
    "id": "start-screen",

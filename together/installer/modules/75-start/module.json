@@ -2,7 +2,7 @@
  "name": "Start file",
  "version": "1.0, ours",
  "what": "START.cmd, which starts the game from its folder or from a command line, for everybody who wants no icon on the desktop",
- "licence": "Written for this package. GNU General Public License, version 2.",
+ "licence": "Written for this edition. GNU General Public License, version 2.",
  "files": [
   {
    "id": "start",

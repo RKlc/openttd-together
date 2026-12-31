@@ -38,6 +38,9 @@ static constexpr uint64_t MAX_LIST_BYTES = 4 * 1024 * 1024;
 /** The file that says which version did not start. */
 static constexpr std::string_view FAILED_VERSION_FILE = "update/failed";
 
+/** The setup file leaves this one when it has gone over a game that was there already: the rest of the files, which it does not bring, are to be compared. */
+static constexpr std::string_view CHECK_FILE = "update/check";
+
 /** The file that says which game is joined after the program has started again. */
 static constexpr std::string_view JOIN_FILE = "update/join";
 
@@ -168,6 +171,7 @@ void GameUpdates::HandleRunning()
 {
 	this->runs = true;
 	if (!this->IsActive()) return;
+	TellSystemAboutGame(this->game, this->own->version.name);
 	if (GameFilesChange(this->game).Confirm()) SessionLog(fmt::format("version {} has taken its place", this->own->version.name));
 	if (!this->failed_name.empty()) {
 		SessionLog(fmt::format("version {} did not start, so version {} is back", this->failed_name, this->own->version.name));
@@ -436,11 +440,15 @@ bool GameUpdates::StartAgain()
 	return true;
 }
 
-/** Read every file and compare it. */
-void GameUpdates::BeginCheck()
+/**
+ * Read every file and compare it.
+ * @param quiet Whether nobody has asked for it. Then something is said only when a file is wrong.
+ */
+void GameUpdates::BeginCheck(bool quiet)
 {
 	if (!this->IsActive() || this->step == Step::Decided) return;
 	this->Cancel();
+	this->quiet = quiet;
 	this->step = Step::Reading;
 	this->read = 0;
 	this->read_ended = this->read_stop = false;
@@ -461,8 +469,11 @@ void GameUpdates::HandleReader()
 {
 	if (this->step != Step::Reading || !this->read_ended) return;
 	if (this->reader.joinable()) this->reader.join();
+	const bool quiet = std::exchange(this->quiet, false);
+	if (quiet) SessionLog(fmt::format("after the setup {} files were compared, {} of them are wrong", this->own->files.size(), this->read_result.size()));
 	if (this->read_result.empty()) {
-		this->step = Step::AllRight;
+		this->step = quiet ? Step::Idle : Step::AllRight;
+		if (quiet && _settings_client.gui.look_for_new_version) this->Look(false);
 		return;
 	}
 	this->wrong.clear();
@@ -477,6 +488,7 @@ void GameUpdates::HandleReader()
 	this->next = this->own;
 	this->wanted = this->read_result;
 	this->BeginFetching(Reason::Repair);
+	if (quiet && _game_mode == GameMode::Menu) ShowRepair();
 }
 
 /** Stop what it is busy with. What was fetched stays for the next time. */
@@ -503,7 +515,14 @@ void GameUpdates::Loop()
 	if (!this->runs && _game_mode != GameMode::Bootstrap && _switch_mode == SwitchMode::None && this->missing.empty()) {
 		this->HandleRunning();
 		/* Nobody is disturbed in the middle of a game, and on a server there is nobody to ask. */
-		if (_settings_client.gui.look_for_new_version && _game_mode == GameMode::Menu && BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 0) this->Look(false);
+		if (_game_mode == GameMode::Menu && BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 0) {
+			std::error_code error;
+			if (std::filesystem::remove(this->game / std::filesystem::path(CHECK_FILE), error)) {
+				this->BeginCheck(true);
+			} else if (_settings_client.gui.look_for_new_version) {
+				this->Look(false);
+			}
+		}
 	}
 	this->HandleText();
 	this->HandleReader();

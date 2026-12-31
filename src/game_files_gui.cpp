@@ -1233,6 +1233,13 @@ void ShowCheckFiles()
 	ShowFilesWindow(FilesTopic::Check);
 }
 
+/** Show the files that are wrong, and that are being fetched already. */
+void ShowRepair()
+{
+	CloseWindowByClass(WindowClass::GameFiles);
+	ShowFilesWindow(FilesTopic::Check);
+}
+
 /**
  * A game is played with another version. Say so, and offer what can be done about it.
  * @param address Where the game is.

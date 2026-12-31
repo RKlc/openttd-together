@@ -757,6 +757,40 @@ TEST_CASE("Game files - without the internet it waits and goes on by itself, and
 	CHECK(release.IsWhole());
 }
 
+TEST_CASE("Game files - without the internet it says so after the first thing that does not come")
+{
+	FakeRelease release;
+	release.network.obstacle = [](const FakeNetwork::Request &r) { r.callback->OnFailure(); return true; };
+	release.network.content_server = false;
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Offline);
+	CHECK(release.network.log.size() == 3); // One part, and one question to each server.
+	CHECK_FALSE(fetcher.GetSkippedName().has_value());
+}
+
+TEST_CASE("Game files - while one server is away, what the other one has is fetched")
+{
+	FakeRelease release;
+	release.network.obstacle = [](const FakeNetwork::Request &r) {
+		if (!r.address.starts_with("https://ours/") && !r.address.starts_with("https://github.com/")) return false;
+		r.callback->OnFailure();
+		return true;
+	};
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NoAnswer);
+	CHECK(fetcher.GetSilentServer() == PartServer::GitHub);
+	CHECK(release.Count("https://ours/base@0") == 1);
+	CHECK(std::filesystem::exists(release.game.folder / "data/one"));
+	CHECK(std::filesystem::exists(release.game.folder / "data/two"));
+
+	/* It is there again. */
+	release.network.obstacle = nullptr;
+	release.network.now += std::chrono::seconds(20);
+	fetcher.Loop();
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+	CHECK(release.IsWhole());
+}
+
 TEST_CASE("Game files - it says which of the two servers does not answer")
 {
 	FakeRelease release;
@@ -768,10 +802,20 @@ TEST_CASE("Game files - it says which of the two servers does not answer")
 	CHECK(fetcher.GetMissingBytes() == 50000);
 	CHECK(std::filesystem::exists(release.game.folder / "data/base"));
 
-	/* The server is there again, but has one of its parts no more. */
+	/* It gives one of its parts no more, and what shows that it is there does not come either. It is not asked for the same part again and again. */
 	release.network.content_server = true;
 	release.network.files.erase("https://store/1");
-	release.network.now += std::chrono::seconds(20);
+	for (int i = 0; i < 2; i++) {
+		release.network.now += std::chrono::seconds(61);
+		fetcher.Loop();
+		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NoAnswer);
+	}
+	CHECK(std::filesystem::exists(release.game.folder / "data/two"));
+	CHECK(fetcher.GetMissingBytes() == 30000);
+
+	/* The server is there again, but has one of its parts no more. */
+	release.network.files["https://www.openttd.org/robots.txt"] = "x";
+	release.network.now += std::chrono::seconds(61);
 	fetcher.Loop();
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Missing);
 	CHECK(fetcher.GetMissingNames() == std::vector<std::string_view>{"one"});

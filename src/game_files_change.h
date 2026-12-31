@@ -91,6 +91,7 @@ public:
 
 bool WriteToDisk(const std::filesystem::path &path);
 void KeepAwake(bool awake);
+void TellSystemAboutGame(const std::filesystem::path &game, std::string_view version);
 std::filesystem::path GetPathOfProgram();
 bool StartProgram(const std::filesystem::path &program, std::span<char * const> arguments);
 

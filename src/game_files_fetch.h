@@ -116,6 +116,7 @@ private:
 		Step step = Step::Waiting;            ///< How far it is.
 		uint64_t here = 0;                    ///< How much of it is here.
 		uint tries = 0;                       ///< How often it did not come, or came wrong.
+		uint silences = 0;                    ///< How often nothing came at all. Among those that were tried equally often, the one with the fewest is next.
 		uint breaks = 0;                      ///< How often the connection broke in the middle of it.
 
 		PartServer GetServer() const { return this->part->IsFromContentServer() ? PartServer::Content : PartServer::GitHub; }
@@ -134,7 +135,8 @@ private:
 	State state = State::Fetching;       ///< What it does.
 	std::shared_ptr<Download> download{}; ///< What comes now.
 	size_t present = 0;                  ///< The part that is fetched, or was fetched last.
-	std::array<uint, to_underlying(PartServer::End)> silent{}; ///< How often in a row each server did not answer.
+	std::array<bool, to_underlying(PartServer::End)> silent{}; ///< Which servers did not answer when they were asked last. Nothing more is asked of them until it is known whether they are there.
+	std::optional<size_t> silent_part{}; ///< The part that did not come when a server was silent, if it is known.
 	PartServer silent_server = PartServer::GitHub; ///< The one that does not, for #State::NoAnswer.
 	std::shared_ptr<bool> finding{};     ///< There while the content server is being asked for addresses. It is false when nobody waits for the answer any more.
 	std::array<std::shared_ptr<Probe>, to_underlying(PartServer::End)> probes{}; ///< There while it is tried whether the servers are there at all.
@@ -156,7 +158,6 @@ private:
 	void StartNext();
 	void StartDownload(size_t index);
 	void HandleDownload();
-	void HandleSilence(size_t index);
 	void CountTry(Work &w);
 	void StartUnpacking(size_t index);
 	void HandleUnpacking();

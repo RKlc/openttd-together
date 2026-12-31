@@ -63,7 +63,7 @@ public:
 	void EndFirstStart();
 	void Look(bool asked);
 	void BeginUpdate();
-	void BeginCheck();
+	void BeginCheck(bool quiet = false);
 	void Cancel();
 	void Loop();
 	bool CanStartAgain() const;
@@ -115,6 +115,7 @@ private:
 
 	std::thread reader{};                   ///< Reads every file.
 	std::vector<uint32_t> read_result{};    ///< The files that it found to be wrong.
+	bool quiet = false;                     ///< Whether nobody has asked for the check, so nothing is said when all is right.
 	std::atomic<bool> read_ended = false;   ///< Whether it has finished.
 	std::atomic<bool> read_stop = false;    ///< Ends its work.
 	std::atomic<uint64_t> read = 0;         ///< How much it has read.

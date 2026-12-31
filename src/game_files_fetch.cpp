@@ -27,11 +27,11 @@
 #include "thread.h"
 
 #include <numeric>
+#include <tuple>
 
 #include "safeguards.h"
 
 static constexpr uint MAX_TRIES = 3;    ///< How often a part is tried before the player is asked.
-static constexpr uint MAX_SILENCE = 3;  ///< How often in a row a server may not answer before it is taken to be away.
 static constexpr uint MAX_BREAKS = 20;  ///< How often a connection may break within one part before that counts as a try.
 static constexpr uint64_t SPARE_ROOM = 200 * 1000 * 1000; ///< What stays free on the disk, for saved games and for Windows.
 static constexpr std::chrono::seconds TIMES_TO_NEXT_TRY[] = {std::chrono::seconds(15), std::chrono::seconds(30), std::chrono::seconds(60)}; ///< How long it waits when nobody answers.
@@ -246,7 +246,7 @@ void GameFilesFetcher::GoOn()
 {
 	if (this->state == State::Fetching || this->state == State::Finished) return;
 	for (Work &w : this->work) w.tries = w.breaks = 0;
-	this->silent.fill(0);
+	this->silent.fill(false);
 	this->SetState(State::Fetching);
 }
 
@@ -287,8 +287,7 @@ void GameFilesFetcher::Loop()
 
 	const auto now = this->network.GetTime();
 	if ((this->state == State::Offline || this->state == State::NoAnswer) && now >= this->next_try) {
-		/* One try each shows whether somebody is there again. */
-		this->silent.fill(MAX_SILENCE - 1);
+		this->silent.fill(false);
 		this->SetState(State::Fetching);
 	}
 	if (this->state != State::Fetching) return;
@@ -315,9 +314,9 @@ void GameFilesFetcher::StartNext()
 		if (w.step != Step::Waiting) continue;
 		waiting = true;
 		if (w.tries >= MAX_TRIES) continue;
-		if (this->silent[to_underlying(w.GetServer())] >= MAX_SILENCE) {
+		if (this->silent[to_underlying(w.GetServer())]) {
 			silence = true;
-		} else if (next == nullptr || w.tries < next->tries) {
+		} else if (next == nullptr || std::tie(w.tries, w.silences) < std::tie(next->tries, next->silences)) {
 			next = &w;
 		}
 	}
@@ -331,9 +330,11 @@ void GameFilesFetcher::StartNext()
 		} else {
 			this->StartDownload(index);
 		}
+	} else if (this->unpacker.joinable() || std::ranges::find(this->work, Step::Fetched, &Work::step) != this->work.end()) {
+		return; // First all that is here goes to its place.
 	} else if (silence) {
 		this->StartProbes();
-	} else if (!this->unpacker.joinable() && std::ranges::none_of(this->work, [](const Work &w) { return w.step == Step::Fetched; })) {
+	} else {
 		this->SetState(waiting ? State::Missing : State::Finished);
 	}
 }
@@ -363,10 +364,7 @@ void GameFilesFetcher::HandleDownload()
 	Work &w = this->work[index];
 	this->received += this->download->here - w.here;
 	w.here = this->download->here;
-	if (this->download->received > 0) {
-		this->silent[to_underlying(w.GetServer())] = 0;
-		this->rounds = 0;
-	}
+	if (this->download->received > 0) this->rounds = 0;
 	if (this->download->result == Download::Result::Running) return;
 
 	const std::shared_ptr<Download> finished = std::exchange(this->download, nullptr);
@@ -377,7 +375,11 @@ void GameFilesFetcher::HandleDownload()
 
 		case Download::Result::Broken:
 			if (finished->received == 0) {
-				this->HandleSilence(index);
+				/* Nothing came at all. It is seen at once whether the server is there. */
+				this->silent[to_underlying(w.GetServer())] = true;
+				this->silent_part = index;
+				w.silences++;
+				this->StartProbes();
 			} else if (++w.breaks > MAX_BREAKS) {
 				w.breaks = 0;
 				w.tries++;
@@ -405,16 +407,6 @@ void GameFilesFetcher::HandleDownload()
 			w.tries++;
 			break;
 	}
-}
-
-/**
- * Nothing came at all.
- * @param index The part that was asked for.
- */
-void GameFilesFetcher::HandleSilence(size_t index)
-{
-	Work &w = this->work[index];
-	if (++this->silent[to_underlying(w.GetServer())] < MAX_SILENCE) this->CountTry(w); // Otherwise it is first to be seen whether the server is there at all.
 }
 
 /**
@@ -449,10 +441,11 @@ void GameFilesFetcher::FindAddresses()
 		if (!*finding) return;
 		this->finding.reset();
 		if (addresses.size() != indices.size()) {
-			this->silent[to_underlying(PartServer::Content)]++;
+			this->silent[to_underlying(PartServer::Content)] = true;
+			this->silent_part.reset();
+			this->StartProbes();
 			return;
 		}
-		this->silent[to_underlying(PartServer::Content)] = 0;
 		for (size_t i = 0; i < indices.size(); i++) {
 			Work &w = this->work[indices[i]];
 			w.address = addresses[i];
@@ -476,28 +469,33 @@ void GameFilesFetcher::HandleProbes()
 	if (this->probes[0] == nullptr || !std::ranges::all_of(this->probes, [](const auto &probe) { return probe->answers.has_value(); })) return;
 
 	uint away = 0;
-	bool waits = false;
+	std::array<bool, to_underlying(PartServer::End)> answers{};
 	for (size_t i = 0; i < this->probes.size(); i++) {
-		const bool answers = *this->probes[i]->answers;
+		answers[i] = *this->probes[i]->answers;
 		this->probes[i].reset();
-		if (!answers) away++;
-		if (this->silent[i] < MAX_SILENCE) continue;
-		this->silent[i] = 0;
-		for (Work &w : this->work) {
-			if (w.step != Step::Waiting || to_underlying(w.GetServer()) != i) continue;
-			if (answers) {
-				this->CountTry(w); // The server is there and does not give it.
-				continue;
-			}
+		if (!answers[i]) away++;
+	}
+
+	bool waits = false;  // Whether something is needed from a server that is away.
+	bool others = false; // Whether something else can be fetched meanwhile.
+	for (size_t i = 0; i < this->work.size(); i++) {
+		Work &w = this->work[i];
+		if (w.step != Step::Waiting) continue;
+		const size_t server = to_underlying(w.GetServer());
+		if (this->silent[server] && !answers[server]) {
 			w.tries = 0;
 			waits = true;
-			this->silent_server = static_cast<PartServer>(i);
+			this->silent_server = w.GetServer();
+			continue;
 		}
+		if (this->silent[server] && (i == this->silent_part || w.address.empty())) this->CountTry(w); // The server is there and does not give it.
+		if (w.tries < MAX_TRIES) others = true;
 	}
-	if (!waits) return;
+	for (size_t i = 0; i < answers.size(); i++) if (answers[i]) this->silent[i] = false;
+	if (!waits || (others && away < answers.size())) return;
 
 	this->next_try = this->network.GetTime() + TIMES_TO_NEXT_TRY[std::min<size_t>(this->rounds++, std::size(TIMES_TO_NEXT_TRY) - 1)];
-	this->SetState(away == this->probes.size() ? State::Offline : State::NoAnswer);
+	this->SetState(away == answers.size() ? State::Offline : State::NoAnswer);
 }
 
 /** Take the wanted files out of a part, in a thread of its own. */
@@ -601,9 +599,10 @@ size_t GameFilesFetcher::GetPresentNumber() const
 /** Get the name of a part that did not come at first and is tried again later, while others come. */
 std::optional<std::string_view> GameFilesFetcher::GetSkippedName() const
 {
+	if (this->download == nullptr) return std::nullopt;
 	for (size_t i = 0; i < this->work.size(); i++) {
 		const Work &w = this->work[i];
-		if (w.step == Step::Waiting && w.tries > 0 && i != this->present) return w.part->name;
+		if (w.step == Step::Waiting && i != this->present && (w.tries > 0 || this->silent[to_underlying(w.GetServer())])) return w.part->name;
 	}
 	return std::nullopt;
 }

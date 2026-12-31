@@ -26,6 +26,7 @@ void ClickNewVersionLine();
 void ShowWhatIsNew();
 void ShowLookForNewVersion();
 void ShowCheckFiles();
+void ShowRepair();
 
 std::string GetOwnVersion();
 std::optional<std::strong_ordering> CompareWithHost(std::string_view revision);

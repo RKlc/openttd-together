@@ -412,6 +412,42 @@ void KeepAwake([[maybe_unused]] bool awake)
 #endif
 }
 
+/**
+ * Windows has the game in its list of programs, with its version and with the place where it was laid down. Both change without the setup file: when the game fetches a new version, and when somebody
+ * moves its folder. Only an entry that is there already is changed.
+ * @param game The folder of the game.
+ * @param version Its version.
+ */
+void TellSystemAboutGame([[maybe_unused]] const std::filesystem::path &game, [[maybe_unused]] std::string_view version)
+{
+#ifdef _WIN32
+	HKEY key;
+	if (RegOpenKeyExW(HKEY_CURRENT_USER, L"Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\OpenTTD-Together", 0, KEY_QUERY_VALUE | KEY_SET_VALUE, &key) != ERROR_SUCCESS) return;
+	const auto read = [&](const wchar_t *name) {
+		std::wstring text(1024, L'\0');
+		DWORD bytes = static_cast<DWORD>(text.size() * sizeof(wchar_t));
+		if (RegGetValueW(key, nullptr, name, RRF_RT_REG_SZ, nullptr, text.data(), &bytes) != ERROR_SUCCESS) return std::wstring{};
+		return std::wstring{text.c_str()};
+	};
+	const auto write = [&](const wchar_t *name, const std::wstring &text) {
+		if (read(name) != text) RegSetValueExW(key, name, 0, REG_SZ, reinterpret_cast<const BYTE *>(text.c_str()), static_cast<DWORD>((text.size() + 1) * sizeof(wchar_t)));
+	};
+
+	std::error_code error;
+	const std::filesystem::path place = read(L"InstallLocation");
+	const std::filesystem::path program = GetPathOfProgram();
+	bool here = std::filesystem::equivalent(place, game, error);
+	if (!here && !place.empty() && !std::filesystem::exists(place / program.filename(), error)) {
+		write(L"InstallLocation", game.wstring());
+		write(L"DisplayIcon", program.wstring());
+		write(L"UninstallString", L"\"" + (game / L"remove-the-game.exe").wstring() + L"\"");
+		here = true;
+	}
+	if (here) write(L"DisplayVersion", OTTD2FS(version));
+	RegCloseKey(key);
+#endif
+}
+
 /** Get the place of the program that runs. */
 std::filesystem::path GetPathOfProgram()
 {

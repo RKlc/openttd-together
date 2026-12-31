@@ -4,9 +4,9 @@
     release.py files  <game> <files.csv> <sources.csv> <out> --version 6.3 --date 2027-01-14 --news <file> [--computer win64] [--before files.txt] [--tag together-6.3] [--look <address>]
     release.py newest <out> [--needs 6.2]
     release.py sign   <out> <key.pem>
-    release.py check  <out> [--game <game>] [--store <folder with what is fetched from elsewhere>]
+    release.py check  <out> [--game <game>]
 
-<game> is the folder that together/installer/make.py lays out, with its two lists. <out> gets the parts, files-<computer>.txt and newest.txt. Needs Python 3.11 and, for the signature, openssl.
+<game> is the folder that together/installer/make.py lays out, beside its two lists. <out> gets the parts, files-<computer>.txt and newest.txt. Needs Python 3.11 and, for the signature, openssl.
 """
 import argparse, csv, gzip, hashlib, io, lzma, os, re, subprocess, sys, tarfile
 from concurrent.futures import ThreadPoolExecutor
@@ -79,9 +79,14 @@ def make_files(a):
     sources = {r["id"]: r for r in csv.DictReader(open(a.sources))}
     game = []
     for r in csv.DictReader(open(a.files)):
-        data = open(os.path.join(a.game, r["path"]), "rb").read()
-        assert hashlib.sha256(data).hexdigest() == r["sha256"], "not what the list says: " + r["path"]
-        game.append(dict(path=r["path"], data=data, source=sources[r["source"]], sum=checksum(data), runs=r["source"] == "program"))
+        source = sources[r["source"]]
+        path = os.path.join(a.game, r["path"])
+        fetched = source["url"] and source["how"] != "zip"
+        data = None
+        if not fetched or os.path.exists(path):                    # what the game fetches from elsewhere need not lie here
+            data = open(path, "rb").read()
+            assert checksum(data) == r["blake2b"], "not what the list says: " + r["path"]
+        game.append(dict(path=r["path"], data=None if fetched else data, bytes=int(r["bytes"]), source=source, sum=r["blake2b"], fetched=fetched, runs=r["source"] == "program"))
     before = read_list(open(a.before, newline="", encoding="utf-8").read())[1] if a.before else []
     tag = a.tag or "together-" + a.version
 
@@ -89,9 +94,9 @@ def make_files(a):
     parts = {}
     for f in game:
         s = f["source"]
-        where = "elsewhere" if s["url"] and s["how"] != "zip" else "ours"
+        where = "elsewhere" if f["fetched"] else "ours"
         if where == "elsewhere" or s["id"] in ("languages", "program"): key = (where, s["id"])
-        else: key = (where, f["path"] if len(f["data"]) >= SMALL else "small")
+        else: key = (where, f["path"] if f["bytes"] >= SMALL else "small")
         parts.setdefault(key, []).append(f)
     assert len({os.path.basename(k[1]) for k in parts}) == len(parts), "two large files have the same name"
     order = sorted(parts, key=lambda k: (k[0] == "ours", k[1] != "opengfx2", k[1].startswith("4f"), k[1] == "program"))      # the base graphics first, sounds and music after the graphics sets, ours at the end, the program last
@@ -100,17 +105,12 @@ def make_files(a):
         files = parts[key]
         s = files[0]["source"]
         if key[0] == "elsewhere":
-            packed = open(a.store + "/" + s["file"], "rb").read() if a.store and os.path.exists(a.store + "/" + s["file"]) else None
-            if packed is None:
-                for folder in ("/opt/px/downloads", "/opt/px/pinned/gz"):
-                    if os.path.exists(folder + "/" + s["file"]): packed = open(folder + "/" + s["file"], "rb").read()
-            assert packed is not None and hashlib.sha256(packed).hexdigest() == s["sha256"], "not the file that was tested: " + s["file"]
             kind = {"file": "file", "gz": "gz", "gztar": "tar.gz"}[s["how"]]
             where = s["url"]
             if m := re.match(r"https://bananas-cdn\.openttd\.org/([a-z-]+)/([0-9a-f]{8})/([0-9a-f]{32})/", where):
                 number = m[2] if m[1] == "newgrf" else bytes.fromhex(m[2])[::-1].hex()      # that server counts the bytes of a name the other way round
                 where = "store %d %s %s" % (STORE[m[1]], number, m[3])
-            return "part %d %s %s %s %s" % (len(packed), checksum(packed), kind, where, s["name"])
+            return "part %d %s %s %s %s" % (int(s["bytes"]), s["blake2b"], kind, where, s["name"])
 
         # what did not change since the version before stays where it is
         same = sorted((f["path"], f["sum"]) for f in files)
@@ -128,12 +128,11 @@ def make_files(a):
     with ThreadPoolExecutor(os.cpu_count()) as pool: lines = list(pool.map(make, order))
     number = {id(f): i + 1 for i, key in enumerate(order) for f in parts[key]}
     head = ["together-files 1", "serial %d" % serial(a.version), "version " + a.version, "date " + a.date, "program " + (a.program or tag), "look " + (a.look or HOME + "/latest/download/newest.txt"), "page " + HOME] + ["new " + n for n in read_news(a.news, a.version)]
-    body = ["%s %d %s %d %s" % ("run" if f["runs"] else "file", len(f["data"]), f["sum"], number[id(f)], f["path"]) for key in order for f in parts[key]]
+    body = ["%s %d %s %d %s" % ("run" if f["runs"] else "file", f["bytes"], f["sum"], number[id(f)], f["path"]) for key in order for f in parts[key]]
     text = "\n".join(head + lines + body + ["end", ""])
     open(os.path.join(a.out, "files-%s.txt" % a.computer), "w", newline="", encoding="utf-8").write(text)
     ours = sum(int(l.split(" ")[1]) for l in lines if "/openttd-together/" in l)
-    code = checksum("".join("%s\n%s" % (f["path"], f["sum"]) for f in game).encode())
-    print("%s: %d files, %d bytes, in %d parts; %d bytes to fetch, %d of them ours, %d new" % (a.version, len(game), sum(len(f["data"]) for f in game), len(lines), sum(int(l.split(" ")[1]) for l in lines), ours, sum(int(l.split(" ")[1]) for l in lines if "/%s/" % tag in l)))
+    print("%s: %d files, %d bytes, in %d parts; %d bytes to fetch, %d of them ours, %d new" % (a.version, len(game), sum(f["bytes"] for f in game), len(lines), sum(int(l.split(" ")[1]) for l in lines), ours, sum(int(l.split(" ")[1]) for l in lines if "/%s/" % tag in l)))
 
 
 def make_newest(a):
@@ -202,6 +201,7 @@ def check(a):
         if a.game:
             for x in files:
                 path = os.path.join(a.game, x["path"])
+                if not os.path.exists(path) and "/openttd-together/" not in (parts[x["part"]]["address"] or ""): continue      # it is fetched from elsewhere
                 if not os.path.exists(path) or checksum(open(path, "rb").read()) != x["sum"]: faults.append("%s: the game has another %s" % (f, x["path"]))
         print("%s: %d files in %d parts, %d of them made here" % (f, len(files), len(parts), here))
     print("\n".join(faults) or "everything is as the lists say")
@@ -214,7 +214,7 @@ q = sub.add_parser("files"); q.set_defaults(run=make_files)
 for n in ("game", "files", "sources", "out"): q.add_argument(n)
 for n in ("--version", "--date", "--news"): q.add_argument(n, required=True)
 q.add_argument("--computer", default="win64", choices=("win64", "linux64"))
-for n in ("--before", "--tag", "--look", "--program", "--store"): q.add_argument(n)
+for n in ("--before", "--tag", "--look", "--program"): q.add_argument(n)
 q = sub.add_parser("newest"); q.set_defaults(run=make_newest); q.add_argument("out"); q.add_argument("--needs"); q.add_argument("--tag")
 q = sub.add_parser("sign"); q.set_defaults(run=sign); q.add_argument("out"); q.add_argument("key")
 q = sub.add_parser("check"); q.set_defaults(run=check); q.add_argument("out"); q.add_argument("--game"); q.add_argument("--tag")
