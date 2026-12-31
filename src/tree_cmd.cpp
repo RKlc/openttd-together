@@ -19,6 +19,7 @@
 #include "genworld.h"
 #include "clear_func.h"
 #include "company_func.h"
+#include "redrawn_pictures.h"
 #include "sound_func.h"
 #include "water.h"
 #include "company_base.h"
@@ -1089,7 +1090,7 @@ void DrawTreeTileOverlay(TileInfo *ti, TreeType tree_type, TreeGrowthStage growt
 			pal = s[0].pal | palette_adjust;
 		}
 
-		te[i].sprite = sprite;
+		te[i].sprite = GetTreePicture(sprite, ti->tile.base() * 4 + i);
 		te[i].pal    = pal;
 		te[i].x = d->x;
 		te[i].y = d->y;

@@ -17,6 +17,7 @@
 #include "command_func.h"
 #include "core/backup_type.hpp"
 #include "core/random_func.hpp"
+#include "redrawn_pictures.h"
 #include "sound_func.h"
 #include "strings_func.h"
 #include "zoom_func.h"
@@ -210,13 +211,14 @@ public:
 	{
 		if (widget >= WID_BT_TYPE_BUTTON_FIRST) {
 			const int index = widget - WID_BT_TYPE_BUTTON_FIRST;
-			if (HasLightLook()) {
+			const SpriteID picture = GetTreePicture(_tree_sprites[index].sprite);
+			if (HasLightLook() || picture != _tree_sprites[index].sprite) {
 				/* The ground a tree stands on, and its shadow, stay inside the button. */
 				const Rect inside = GetPictureArea(r);
 				DrawPixelInfo tmp_dpi;
 				if (!FillDrawPixelInfo(&tmp_dpi, inside)) return;
 				AutoRestoreBackup dpi_backup(_cur_dpi, &tmp_dpi);
-				DrawSprite(_tree_sprites[index].sprite, _tree_sprites[index].pal, inside.Width() / 2, r.bottom - inside.top - ScaleGUITrad(BUTTON_BOTTOM_OFFSET + TREE_FOOT_HEIGHT));
+				DrawSprite(picture, _tree_sprites[index].pal, inside.Width() / 2, r.bottom - inside.top - ScaleGUITrad(BUTTON_BOTTOM_OFFSET + (HasLightLook() ? TREE_FOOT_HEIGHT : 0)));
 				return;
 			}
 

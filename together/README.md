@@ -13,7 +13,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`bridges/`](bridges) | the CZTR bridges with their two unfinished road bridges and two unfinished railway bridges finished |
 | [`depots/`](depots) | the four buildings for train depots and the end of the large hall, made out of the pictures of OpenGFX2 and of the CZTR tracks |
 | [`squares/`](squares) | the two thin squares with which the zoning marks the ground |
-| [`rendered/`](rendered) | the headquarters of a company and the first ships: their models for Blender, and the script that makes graphics files of the pictures |
+| [`rendered/`](rendered) | the headquarters of a company, the first ships, and the trees of the sub-arctic and the sub-tropical land: their models for Blender, and the script that makes graphics files of the pictures |
 | [`faces/`](faces) | the faces of the managers: the paintings, what was traced on them, and the scripts that cut them into the parts of the game |
 | [`tests/`](tests) | network games, new worlds, saved games, pictures of everything the sets draw |
 | [`CHANGELOG.md`](CHANGELOG.md), [`LICENCES.md`](LICENCES.md) | what changed in which version, and the licences of the pictures and letters |
@@ -83,6 +83,17 @@ The pictures of the cargoes are drawn as lines and faces by `cargoes.py` and lie
 | `linkgraph/linkgraph_gui.cpp` | which links there are, and the straight lines of the original game. The setting *Look of cargo flow overlay* chooses between both |
 
 What can be worked out without a screen is tested in `src/tests/cargo_flow.cpp`, the rest is played in `tests/play/cases/`: `47-cargo-flow.txt`, `52-cargo-flow-of-a-company-that-goes.txt` and `53-another-world-with-the-arcs-open.txt`.
+
+## The headquarters, the ships and the trees
+
+```bash
+cd /opt/px/src/together/rendered; export THREADS=1
+blender -b --python-exit-code 1 -P trees.py -- /tmp/trees blue-palm fir-snow-3      # all ten pictures of a tree, or one of them; without names all 340. SAMPLES=16 is enough for a look. headquarters.py and ships.py likewise
+for i in 0 1 2 3 4; do PART=$i/5 blender -b --python-exit-code 1 -P trees.py -- /tmp/trees & done; wait      # all of them with five processors, half an hour
+python3 pack.py trees /tmp/trees ../../media/baseset/trees.grf                      # a minute and a half
+```
+
+The first seven pictures of a tree are its stages from young to dead, the last three are further shapes of the grown one. The game draws them instead of the old pictures of the base graphics, never instead of those of a NewGRF: [`src/redrawn_pictures.cpp`](../src/redrawn_pictures.cpp).
 
 ## Traps
 

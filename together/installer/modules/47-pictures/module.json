@@ -1,8 +1,8 @@
 {
- "name": "Headquarters, ships, faces, squares and cargoes",
+ "name": "Headquarters, ships, trees, faces, squares and cargoes",
  "version": "1.1, ours",
- "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, the painted faces of the managers, the thin squares with which the zoning marks the ground, and the pictures of the cargoes",
- "licence": "All five were made for this package, the people of the faces with the picture generator FLUX.2 [klein] 4B. They are under the GNU General Public License, version 2.",
+ "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, the trees of the sub-tropical and the sub-arctic land, the painted faces of the managers, the thin squares with which the zoning marks the ground, and the pictures of the cargoes",
+ "licence": "All of them were made for this package, the people of the faces with the picture generator FLUX.2 [klein] 4B. They are under the GNU General Public License, version 2.",
  "files": [
   {
    "id": "headquarters",
@@ -17,6 +17,13 @@
    "file": "ships.grf",
    "to": "baseset",
    "what": "the ships that the original game offers first"
+  },
+  {
+   "id": "trees",
+   "name": "Trees",
+   "file": "trees.grf",
+   "to": "baseset",
+   "what": "the trees of the sub-tropical and the sub-arctic land, also with snow"
   },
   {
    "id": "painted-faces",

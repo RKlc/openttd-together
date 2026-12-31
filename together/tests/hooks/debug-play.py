@@ -142,6 +142,7 @@ sub("src/console_cmds.cpp", '''static bool ConScrollToTile(std::span<std::string
 ''', '''#include "window_gui.h"
 #include "viewport_type.h"
 #include "order_base.h"
+#include "redrawn_pictures.h"
 #include "depot_base.h"
 #include "timer/timer_window.h"
 #include "zoom_func.h"
@@ -351,7 +352,9 @@ static bool ConPxPlState(std::span<std::string_view>)
 	out += fmt::format("],\\"joined\\":{},\\"faces\\":{{", joined);
 	first = true;
 	for (const Company *other : Company::Iterate()) { out += fmt::format("{}\\"{}\\":{}", first ? "" : ",", other->index.base(), PxPlJson(other->face.painted)); first = false; }
-	out += "},\\"stations\\":[";
+	const SpriteID tree = _settings_game.game_creation.landscape == LandscapeType::Tropic ? 0x71D : _settings_game.game_creation.landscape == LandscapeType::Arctic ? 0x6B4 : 0x652;
+	out += fmt::format("}},\\"trees\\":\\"{}\\"", GetTreePicture(tree) == tree ? "old" : "new");
+	out += ",\\"stations\\":[";
 	first = true;
 	for (const Station *st : Station::Iterate()) {
 		if (st->owner != _local_company || !st->IsInUse()) continue; // The sign of one that was removed stays for a while.

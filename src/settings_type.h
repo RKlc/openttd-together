@@ -522,6 +522,7 @@ struct GUISettings : public TimeSettings {
 
 	bool        light_windows;                                   ///< windows have light grounds, thin lines and round corners instead of bevels.
 	bool        redrawn_pictures;                                ///< headquarters and the ships of the original game are drawn with new pictures instead of those of the base graphics.
+	bool        redrawn_trees;                                   ///< the trees of the sub-arctic and the sub-tropical land are drawn with new pictures instead of those of the base graphics.
 	bool        painted_faces;                                   ///< the managers have painted faces, instead of those of the original game.
 	bool        scale_bevels;                                    ///< bevels are scaled with GUI scale.
 	bool        bigger_main_toolbar;                             ///< bigger main toolbar.

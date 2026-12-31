@@ -12,14 +12,19 @@
 
 #include "gfx_type.h"
 
+#include <optional>
+
 /** What is drawn anew. */
 enum class RedrawnPicture : uint8_t {
 	Headquarters, ///< The headquarters of the companies.
 	Ships,        ///< The ships of the original game.
+	Trees,        ///< The trees of the sub-arctic and the sub-tropical land.
 	End,          ///< Number of them.
 };
 
 void RememberOriginalPictures();
 bool IsRedrawn(RedrawnPicture what, SpriteID original);
+std::optional<uint> GetTreePictureNumber(SpriteID original, uint place);
+SpriteID GetTreePicture(SpriteID original, uint place = 0);
 
 #endif /* REDRAWN_PICTURES_H */

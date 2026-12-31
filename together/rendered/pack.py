@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Cuts what headquarters.py and ships.py have rendered and packs it into the two files that the program loads by itself, media/baseset/headquarters.grf and media/baseset/ships.grf.
+"""Cuts what headquarters.py, ships.py and trees.py have rendered and packs it into the files that the program loads by itself, media/baseset/headquarters.grf, ships.grf and trees.grf.
 
     python3 pack.py headquarters <folder of the renderings> <the new file>          with numpy and Pillow
     python3 pack.py ships        <folder of the renderings> <the new file>
+    python3 pack.py trees        <folder of the renderings> <the new file>
 
 Headquarters: six pictures for each of the five sizes: the ground of the four tiles, in the order north, west, east, south, and the left and the right half of what stands on them. The left half
 belongs to the west tile and the right one to the east tile, so nothing is wider than its tile, and the game can sort it among its neighbours.
 Ships: nine pictures for each of the four: the eight directions of the game from 0, up on the screen, on to the right, and the one for the windows.
-src/table/sprites.h knows both orders.
+Trees: ten pictures for each kind: its seven stages of growth, and three more that are fully grown.
+src/table/sprites.h knows these orders.
 """
 import struct, sys
 import numpy as np
@@ -60,4 +62,14 @@ def ships(folder, target):
             if d < 8: x, y = corner[d]; out.add(raw[..., :3], a, mask[..., 0] * mask[..., 3], -w // 2 - (y - x) * 8, -h // 2 - (x + y) * 4); continue
             ys, xs = np.nonzero(a > .02); out.add(raw[..., :3], a, mask[..., 0] * mask[..., 3], 4 - int(xs.min() + xs.max()) // 2, 12 - int(ys.min() + ys.max()) // 2)      # in the windows its middle lies where that of the old picture lay
     out.write(target)
-if __name__ == '__main__': {'headquarters': headquarters, 'ships': ships}[sys.argv[1]](*sys.argv[2:4])
+def tree(path):
+    """One tree in the largest size of the game. Its shadow becomes as light as those of the CZTR tree set, and what the sky alone darkens around it goes away."""
+    q = load(path); h, w = q.shape[:2]; a = q[..., 3:]; f = lambda v: v.reshape(h // 2, 2, w // 2, 2, -1).mean((1, 3)); c = f(q[..., :3] * a); a = f(a); c /= np.maximum(a, 1e-6); shade = np.clip((.055 - c.max(2, keepdims=True)) / .05, 0, 1)
+    c = np.clip(c, 0, 1) ** .92      # as light as the CZTR trees
+    return c * (1 - shade) + np.array((.03, .045, .015)) * shade, (a * (1 - shade) + np.clip((a - .11) / .89, 0, 1) * .78 * shade)[..., 0]
+def trees(folder, target):
+    import ast, os, re; text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trees.py')).read(); foot = ast.literal_eval(re.search(r'^FOOT = (\(.*?\))', text, re.M)[1]); cold, hot = (re.findall(r"^    \('([a-z-]+)', ", text[text.index(name + ' = ['):].split('\n]')[0], re.M) for name in ('COLD', 'HOT')); out = File()
+    for name in cold + [n + '-snow' for n in cold] + hot:
+        for d in range(10): rgb, a = tree('%s/%s-%d.png' % (folder, name, d)); ys, xs = np.nonzero(a > .012); a[a <= .012] = 0; y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; out.add(rgb[y0:y1, x0:x1], a[y0:y1, x0:x1], np.zeros((y1 - y0, x1 - x0)), int(x0) - foot[0] + 8, int(y0) - foot[1] + 16)      # where the foot of the CZTR trees stands
+    out.write(target)
+if __name__ == '__main__': {'headquarters': headquarters, 'ships': ships, 'trees': trees}[sys.argv[1]](*sys.argv[2:4])

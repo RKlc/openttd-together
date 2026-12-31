@@ -1,0 +1,45 @@
+# The trees of the hot land have new pictures. A player plants some, turns the switch off and sees the old ones at once, and turns it on again. The second player keeps the new ones, and both have the same world.
+start --players 2 --seed 7 --size 7 --years 1995 --set game_creation.landscape=tropic
+player 2: close "Online Players"
+close "Online Players"
+expect trees new
+player 2: expect trees new
+look new
+press "Open landscaping menu, tree menu"
+choose "Plant trees"
+expect window "Trees"
+note "Trees"
+look window-new
+press "Options, settings, sound and music"
+choose "Game options"
+press "Advanced" in "Game Options"
+press "Enter one or more keywords" in "Game Options"
+type "hot and the cold"
+expect text "cold land: On" in "Game Options" within 5
+switch "New trees of the hot and the cold land" in "Game Options"
+expect text "cold land: Off" in "Game Options" within 5
+expect trees old within 5
+player 2: expect trees new
+look settings
+close "Game Options"
+# The window for planting trees has not become larger or smaller, and planting goes on as before
+expect unmoved "Trees"
+look window-old
+press "Trees of random type" in "Trees"
+drag 40 40 46 46
+wait 2
+expect no error
+look planted-old
+press "Options, settings, sound and music"
+choose "Game options"
+press "Advanced" in "Game Options"
+press "Enter one or more keywords" in "Game Options"
+type "hot and the cold"
+switch "New trees of the hot and the cold land" in "Game Options"
+expect trees new within 5
+close "Game Options"
+expect unmoved "Trees"
+look planted-new
+# A world of another climate while the window is open
+expect everybody in sync
+expect nobody crashed

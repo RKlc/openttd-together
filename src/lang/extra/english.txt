@@ -558,6 +558,8 @@ STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}How full
 
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :New headquarters and early ships: {STRING2}
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Headquarters of companies and the ships of the original game are drawn anew in high resolution. Turned off, they look as in the original game. What a NewGRF brings is always shown as it is
+STR_CONFIG_SETTING_REDRAWN_TREES                                :New trees of the hot and the cold land: {STRING2}
+STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :The trees of the sub-tropical and the sub-arctic land are drawn anew in high resolution, also with snow on them, and every grown tree has four shapes. Turned off, they look as in the original game. Trees that a NewGRF brings are always shown as they are
 
 STR_CONFIG_SETTING_PAINTED_FACES                                :Painted faces of the managers: {STRING2}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :The managers of the companies have painted faces, and you put your own together from its parts. Turned off, everybody has a face of the original game, and the window for it is the original one, too

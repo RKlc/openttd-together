@@ -51,6 +51,7 @@ add_test_files(
     cargo_icons.cpp
     train_decouple.cpp
     train_depot_move.cpp
+    tree_pictures.cpp
     underground_conversion.cpp
     underground_reservations.cpp
     underground_road_mouth.cpp

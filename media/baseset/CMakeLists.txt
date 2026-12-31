@@ -31,6 +31,7 @@ set(BASESET_OTHER_SOURCE_FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/zoning_squares.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/headquarters.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/ships.grf
+        ${CMAKE_CURRENT_SOURCE_DIR}/trees.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/cargo_icons.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/progsignals.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/extra_signals.grf

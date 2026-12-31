@@ -525,8 +525,20 @@ static const SpriteID SPR_ORIGINAL_SHIPS = 0x0E55; ///< The first of their pictu
 static const SpriteID SPR_CARGO_ICONS_BASE = SPR_SHIPS_BASE + SHIP_KIND_COUNT * SHIP_SPRITES_PER_KIND;
 static const uint16_t SPR_CARGO_ICONS_COUNT = 13 * 84; ///< Number of all of them.
 
+/**
+ * The trees of the sub-arctic land, then the same with snow, and those of the sub-tropical land, in the order of the base graphics. For each kind there are its seven stages of growth, and then further
+ * trees that are fully grown, so that a wood has not only one shape.
+ */
+static const SpriteID SPR_TREES_BASE = SPR_CARGO_ICONS_BASE + SPR_CARGO_ICONS_COUNT;
+static const uint8_t TREE_KIND_COUNT = 34;           ///< Number of kinds of trees.
+static const uint8_t TREE_STAGE_COUNT = 7;           ///< Number of stages of growth.
+static const uint8_t TREE_MORE_GROWN_COUNT = 3;      ///< Number of further trees that are fully grown.
+static const uint8_t TREE_SPRITES_PER_KIND = TREE_STAGE_COUNT + TREE_MORE_GROWN_COUNT; ///< Number of pictures of one kind.
+static const SpriteID SPR_ORIGINAL_TREES = 0x06AD;   ///< The first of their pictures in the base graphics.
+static const SpriteID SPR_DUP_TREES_BASE = SPR_TREES_BASE + TREE_KIND_COUNT * TREE_SPRITES_PER_KIND; ///< The old picture of every kind, fully grown, as the first file of the base graphics has it.
+
 /* From where can we start putting NewGRFs? */
-static const SpriteID SPR_NEWGRFS_BASE = SPR_CARGO_ICONS_BASE + SPR_CARGO_ICONS_COUNT;
+static const SpriteID SPR_NEWGRFS_BASE = SPR_DUP_TREES_BASE + TREE_KIND_COUNT;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

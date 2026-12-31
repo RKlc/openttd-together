@@ -53,7 +53,7 @@ try {
     $about.Add('OpenTTD Together, log of ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')); $about.Add('PowerShell ' + $PSVersionTable.PSVersion)
     # since version 5.1 each version has a folder of its own for its languages
     $words = @(Get-ChildItem -LiteralPath $game -Filter 'lang' -Directory | Get-ChildItem -Recurse -Filter 'english.lng' -File | ForEach-Object { $_.FullName.Substring($game.TrimEnd('\', '/').Length + 1) }); if ($words.Count -eq 0) { $words = @('lang\english.lng') }
-    foreach ($name in @('openttd-together.exe', 'baseset\toolbar_icons.grf', 'baseset\loading_screen.dat', 'baseset\CZTR_Rails_hall_end.grf', 'baseset\CZTR_Rails_depots.grf', 'baseset\OpenGFX2_depots.grf', 'baseset\headquarters.grf', 'baseset\ships.grf', 'baseset\cargo_icons.grf', 'baseset\zoning_squares.grf', 'baseset\painted_faces.dat') + $words) {
+    foreach ($name in @('openttd-together.exe', 'baseset\toolbar_icons.grf', 'baseset\loading_screen.dat', 'baseset\CZTR_Rails_hall_end.grf', 'baseset\CZTR_Rails_depots.grf', 'baseset\OpenGFX2_depots.grf', 'baseset\headquarters.grf', 'baseset\ships.grf', 'baseset\trees.grf', 'baseset\cargo_icons.grf', 'baseset\zoning_squares.grf', 'baseset\painted_faces.dat') + $words) {
         $path = Join-Path $game $name
         if (Test-Path -LiteralPath $path) { $about.Add(('{0}  {1:N0} bytes  SHA-256 {2}' -f $name, (Get-Item -LiteralPath $path).Length, (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLower())) } else { $about.Add($name + ' IS MISSING') }
     }
