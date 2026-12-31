@@ -365,6 +365,13 @@ static bool PadSprites(SpriteLoader::SpriteCollection &sprite, LowZoomLevels spr
 		min_yoffs = std::min(min_yoffs, ScaleByZoom(sprite[zoom].y_offs, zoom));
 	}
 
+	/* Squares of land join at every zoom only if all of them leave out the same rows when they are made smaller.
+	 * So a picture whose empty rows at the top were cut off gets them back, up to a row that is there at every zoom. */
+	const auto &root_sprite = sprite.Root();
+	if (root_sprite.width == 2 * TILE_PIXELS * ZOOM_BASE && min_xoffs == -static_cast<int>((TILE_PIXELS - 1) * ZOOM_BASE)) {
+		min_yoffs &= ~((1 << to_underlying(ZoomLevel::SpriteMax)) - 1);
+	}
+
 	/* Get maximum dimensions taking necessary padding at the top left into account. */
 	int max_width  = INT32_MIN;
 	int max_height = INT32_MIN;
