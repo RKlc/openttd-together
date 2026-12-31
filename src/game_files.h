@@ -44,16 +44,21 @@ public:
 FileChecksum GetChecksum(std::string_view data);
 std::optional<FileChecksum> GetChecksumOfFile(const std::string &path, const std::atomic<bool> *stop = nullptr, std::atomic<uint64_t> *done = nullptr);
 
-/** The newest version there is. */
-struct NewestVersion {
+/** A version of the game. */
+struct GameVersion {
 	uint32_t serial = 0;             ///< A number that grows with every release.
-	std::string version{};           ///< Its name, such as 6.3.
+	std::string name{};              ///< Its name, such as 6.3.
 	std::string date{};              ///< The day it came out, such as 2027-01-14.
 	std::string program{};           ///< What its program calls itself in a network game.
 	std::vector<std::string> news{}; ///< What is new in it, one line for each point.
-	uint64_t list_bytes = 0;         ///< The size of the list of its files.
-	FileChecksum list_checksum{};    ///< The checksum of that list.
-	std::string list_address{};      ///< Where that list is.
+};
+
+/** The newest version there is. */
+struct NewestVersion {
+	GameVersion version{};        ///< The version.
+	uint64_t list_bytes = 0;      ///< The size of the list of its files.
+	FileChecksum list_checksum{}; ///< The checksum of that list.
+	std::string list_address{};   ///< Where that list is.
 };
 
 /** How one part of the game is packed. */
@@ -90,12 +95,14 @@ struct GameFile {
 
 /** All files of a version. */
 struct GameFileList {
+	GameVersion version{};           ///< The version.
 	std::vector<FilePart> parts{};   ///< The parts that bring them.
 	std::vector<GameFile> files{};   ///< The files.
 	std::vector<std::string> gone{}; ///< Files of earlier versions that have to go.
 
 	uint64_t GetBytes() const;
 	std::string GetCode() const;
+	const GameFile *FindFile(std::string_view path) const;
 };
 
 bool IsPathOfGameFile(std::string_view path);

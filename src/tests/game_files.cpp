@@ -59,11 +59,11 @@ TEST_CASE("Game files - only a text that was signed by one of our keys says what
 
 	const auto newest = ReadNewestVersion(text, first);
 	REQUIRE(newest.has_value());
-	CHECK(newest->serial == 63);
-	CHECK(newest->version == "6.3");
-	CHECK(newest->date == "2027-01-14");
-	CHECK(newest->program == "together-6.3");
-	CHECK(newest->news == std::vector<std::string>{"The map has colours.", "A second point."});
+	CHECK(newest->version.serial == 63);
+	CHECK(newest->version.name == "6.3");
+	CHECK(newest->version.date == "2027-01-14");
+	CHECK(newest->version.program == "together-6.3");
+	CHECK(newest->version.news == std::vector<std::string>{"The map has colours.", "A second point."});
 	CHECK(newest->list_bytes == 25000);
 	CHECK(newest->list_checksum == GetChecksum("x"));
 	CHECK(newest->list_address.ends_with("/together-6.3/files.txt"));
@@ -104,7 +104,7 @@ TEST_CASE("Game files - a path stays in the folder of the game and away from wha
 TEST_CASE("Game files - half a list, or one that contradicts itself, counts as none")
 {
 	const std::string sum(64, 'a');
-	const std::string head = "together-files 1\n";
+	const std::string head = "together-files 1\nserial 63\nversion 6.3\nprogram together-6.3\n";
 	const std::string parts = "part 100 " + sum + " xz https://github.com/a/b/releases/download/c/program.xz The program\n"
 			"part 200 " + sum + " gz store 2 4d490102 " + std::string(32, 'b') + " CZTR Ground set\n"
 			"part 300 " + sum + " tar.xz https://github.com/a/b/releases/download/c/languages.tar.xz Languages\n";
@@ -129,10 +129,13 @@ TEST_CASE("Game files - half a list, or one that contradicts itself, counts as n
 	CHECK(list->files[1].part == 2);
 	CHECK(list->gone == std::vector<std::string>{"lang/6.1/a.lng"});
 	CHECK(list->GetBytes() == 3021);
+	CHECK(list->version.serial == 63);
+	CHECK(list->FindFile("OpenTTD-Together.exe") == &list->files[3]);
+	CHECK(list->FindFile("x") == nullptr);
 	CHECK(list->GetCode().size() == 9);
 
 	CHECK_FALSE(ReadGameFileList(head + parts + files + gone).has_value());                                                      // Cut off before its end.
-	CHECK_FALSE(ReadGameFileList("together-files 2\n" + parts + files + "end\n").has_value());                                   // Another form.
+	CHECK_FALSE(ReadGameFileList("together-files 2\nserial 63\nversion 6.3\nprogram together-6.3\n" + parts + files + "end\n").has_value());                                   // Another form.
 	CHECK_FALSE(ReadGameFileList(head + files + parts + "end\n").has_value());                                                   // A file of a part that is not known yet.
 	CHECK_FALSE(ReadGameFileList(head + parts + "end\n").has_value());                                                           // No files.
 	CHECK_FALSE(ReadGameFileList(head + parts + files + "file 5 " + sum + " 3 Lang/6.2/B.lng\nend\n").has_value());              // The same file twice, for Windows.
@@ -143,6 +146,7 @@ TEST_CASE("Game files - half a list, or one that contradicts itself, counts as n
 	CHECK_FALSE(ReadGameFileList(head + parts + files + "gone save/world.sav\nend\n").has_value());                             // That belongs to the player.
 	CHECK_FALSE(ReadGameFileList(head + "part 5 " + sum + " xz http://github.com/x a\nfile 5 " + sum + " 1 x\nend\n").has_value()); // Not safe on the way.
 	CHECK_FALSE(ReadGameFileList(head + "part 5 " + sum + " rar https://github.com/x a\nfile 5 " + sum + " 1 x\nend\n").has_value());
+	CHECK_FALSE(ReadGameFileList("together-files 1\n" + parts + files + "end\n").has_value());                                   // Nobody knows which version it is.
 	CHECK_FALSE(ReadGameFileList("").has_value());
 }
 

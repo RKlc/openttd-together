@@ -12,6 +12,7 @@
 
 #include "rev.h"
 #include "core/format.hpp"
+#include <array>
 #include <string>
 #include <string_view>
 
@@ -27,6 +28,12 @@ static constexpr std::string_view TOGETHER_TAG = "together-6.1";
  * It is 1 again with the next version.
  */
 static constexpr uint TOGETHER_PROGRAM = 3;
+
+/** Where the newest version is named. GitHub answers with the file of the release that is marked as the latest. */
+static constexpr std::string_view NEWEST_VERSION_ADDRESS = "https://github.com/RKlc/openttd-together/releases/latest/download/newest.txt";
+
+/** The public halves of the keys that sign releases: the one in use, and one in reserve whose other half lies apart. All zeros is no key. */
+static constexpr std::array<std::array<uint8_t, 32>, 2> RELEASE_KEYS = {};
 
 /**
  * The name of this program: name and version of the edition, and for every other build than the package's own also its revision.

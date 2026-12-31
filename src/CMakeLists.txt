@@ -568,6 +568,8 @@ add_files(
     game_files_fetch.h
     game_files_unpack.cpp
     game_files_unpack.h
+    game_updates.cpp
+    game_updates.h
     game_recording.cpp
     game_recording.h
     session_log.cpp

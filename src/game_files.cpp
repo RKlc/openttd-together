@@ -98,6 +98,17 @@ std::string GameFileList::GetCode() const
 }
 
 /**
+ * Find a file.
+ * @param path Its path.
+ * @return The file, or nullptr if this version has none with that path.
+ */
+const GameFile *GameFileList::FindFile(std::string_view path) const
+{
+	const auto it = std::ranges::find_if(this->files, [path](const GameFile &file) { return StrEqualsIgnoreCase(file.path, path); });
+	return it == this->files.end() ? nullptr : &*it;
+}
+
+/**
  * May a file with this path belong to the game? It has to stay in the folder of the game, and away from what belongs to the player.
  * @param path The path.
  * @return Whether it may.
@@ -186,6 +197,33 @@ static bool IsSafeAddress(std::string_view address)
 }
 
 /**
+ * Read a line that says something about a version.
+ * @param word The first word of the line.
+ * @param line The rest of the line.
+ * @param[in,out] version What is known about it.
+ */
+static void ReadVersion(std::string_view word, StringConsumer &line, GameVersion &version)
+{
+	if (word == "serial") {
+		version.serial = ReadNumber<uint32_t>(line).value_or(0);
+	} else if (word == "version") {
+		version.name = ReadWord(line);
+	} else if (word == "date") {
+		version.date = ReadWord(line);
+	} else if (word == "program") {
+		version.program = ReadWord(line);
+	} else if (word == "new") {
+		version.news.push_back(StrMakeValid(line.GetLeftData()));
+	}
+}
+
+/** Is everything known about a version that has to be? */
+static bool IsWhole(const GameVersion &version)
+{
+	return version.serial != 0 && !version.name.empty() && !version.program.empty();
+}
+
+/**
  * Read which version is the newest.
  * @param text The text, with its signature.
  * @param keys The keys of which one has to have signed it.
@@ -204,23 +242,14 @@ std::optional<NewestVersion> ReadNewestVersion(std::string_view text, std::span<
 	while (all.AnyBytesLeft()) {
 		StringConsumer line{all.ReadUntilChar('\n', StringConsumer::SKIP_ONE_SEPARATOR)};
 		const std::string_view word = ReadWord(line);
-		if (word == "serial") {
-			newest.serial = ReadNumber<uint32_t>(line).value_or(0);
-		} else if (word == "version") {
-			newest.version = ReadWord(line);
-		} else if (word == "date") {
-			newest.date = ReadWord(line);
-		} else if (word == "program") {
-			newest.program = ReadWord(line);
-		} else if (word == "new") {
-			newest.news.push_back(StrMakeValid(line.GetLeftData()));
-		} else if (word == "files") {
+		ReadVersion(word, line, newest.version);
+		if (word == "files") {
 			newest.list_bytes = ReadNumber<uint64_t>(line).value_or(0);
 			if (!ReadBytes(line, newest.list_checksum)) return std::nullopt;
 			newest.list_address = ReadWord(line);
 		}
 	}
-	if (newest.serial == 0 || newest.version.empty() || newest.program.empty() || newest.list_bytes == 0 || !IsSafeAddress(newest.list_address)) return std::nullopt;
+	if (!IsWhole(newest.version) || newest.list_bytes == 0 || !IsSafeAddress(newest.list_address)) return std::nullopt;
 	return newest;
 }
 
@@ -282,6 +311,7 @@ std::optional<GameFileList> ReadGameFileList(std::string_view text)
 	while (all.AnyBytesLeft() && !ended) {
 		StringConsumer line{all.ReadUntilChar('\n', StringConsumer::SKIP_ONE_SEPARATOR)};
 		const std::string_view word = ReadWord(line);
+		ReadVersion(word, line, list.version);
 		if (word == "part") {
 			auto part = ReadPart(line);
 			if (!part.has_value()) return std::nullopt;
@@ -306,7 +336,7 @@ std::optional<GameFileList> ReadGameFileList(std::string_view text)
 		}
 	}
 	/* Without its last line the list was cut off. */
-	if (!ended || list.files.empty()) return std::nullopt;
+	if (!ended || !IsWhole(list.version) || list.files.empty()) return std::nullopt;
 	/* A part that is one file brings one, and only that. */
 	std::vector<size_t> counts(list.parts.size());
 	for (const GameFile &file : list.files) counts[file.part]++;
