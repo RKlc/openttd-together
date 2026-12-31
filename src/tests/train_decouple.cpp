@@ -92,6 +92,7 @@ extern void AdjustVehicleStateTicksBase(StateTicksDelta delta);
 #include "../strings_func.h"
 #include "../table/strings.h"
 #include "../script/api/script_rail.hpp"
+#include "../infrastructure_func.h"
 
 extern std::string _savegame_format;
 extern void RebuildVehicleTickCaches();
@@ -13453,6 +13454,57 @@ TEST_CASE_METHOD(PassageFixture, "Booked way - all of it is given back, also wha
 	CHECK_FALSE(_underground_reservations.Claims().contains(slow->index));
 }
 
+TEST_CASE_METHOD(PassageFixture, "Booked way - nothing stays booked behind a passage when the company goes that it belongs to")
+{
+	AutoRestoreBackup sharing(_settings_game.economy.infrastructure_sharing[to_underlying(VehicleType::Train)], true);
+	AutoRestoreBackup<uint8_t> braking(_settings_game.vehicle.train_braking_model, TBM_ORIGINAL);
+	const CompanyID other = Company::Create()->index;
+	SECTION("the train has not come in yet, and its way in goes") {
+		SetTileOwner(TileXY(IN, ROW), other);
+		CHECK_FALSE(HandleRemovedWayBelowGround(*slow, other));
+		CHECK_FALSE(_underground_reservations.Claims().contains(slow->index));
+		CHECK(Booked(6, END) == 0);
+	}
+	SECTION("the train is inside, and its way out goes") {
+		this->GoBelow(slow, IN + 1);
+		for (uint x = 5; x < IN; ++x) UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
+		SetTileOwner(TileXY(OUT, ROW), other);
+		CHECK_FALSE(HandleRemovedWayBelowGround(*slow, other));
+		REQUIRE(_underground_reservations.Claims().contains(slow->index));
+		CHECK(_underground_reservations.Claims().at(slow->index).route.size() == OUT - IN);
+		CHECK(Booked(1, END) == 0);
+	}
+	SECTION("the train is inside, and only what lies behind it goes") {
+		this->GoBelow(slow, IN + 2);
+		SetTileOwner(TileXY(IN, ROW), other);
+		CHECK_FALSE(HandleRemovedWayBelowGround(*slow, other));
+		CHECK(Booked(OUT + 1, END) == END - OUT);
+	}
+}
+
+bool TryClearOrphanedStationPlatform(TileIndex tile);
+
+TEST_CASE_METHOD(PassageFixture, "Booked way - a platform is not taken from a train that comes from below the ground")
+{
+	const TileIndex platform = TileXY(30, ROW);
+	Station *station = Station::Create(platform);
+	UnreserveRailTrack(platform, TRACK_X);
+	MakeRailStation(platform, _current_company, station->index, Axis::X, 0, RAILTYPE_RAIL);
+	REQUIRE(TryReserveRailTrack(platform, TRACK_X));
+	SECTION("the train is below the ground") {
+		this->GoBelow(slow, IN + 2);
+		for (uint x = 5; x < IN; ++x) UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
+		CHECK_FALSE(TryClearOrphanedStationPlatform(platform));
+		CHECK(HasStationReservation(platform));
+	}
+	SECTION("no train has booked it") {
+		this->Place(slow, 5, 40);
+		_underground_reservations.ReleaseThrough(slow->index, OUT - IN + 1);
+		CHECK(TryClearOrphanedStationPlatform(platform));
+		CHECK_FALSE(HasStationReservation(platform));
+	}
+}
+
 TEST_CASE_METHOD(PassageFixture, "Booked way - what lies behind some place is given back, the passage with it only if it is behind that place too")
 {
 	const bool before = GENERATE(true, false);
@@ -14449,4 +14501,45 @@ TEST_CASE_METHOD(LostTrainFixture, "Lost train - one that stands below the groun
 		if (claim == _underground_reservations.Claims().end() || claim->second.route.size() > 2) found = n;
 	}
 	CHECK(found == (lost ? 128 : 16));
+}
+
+TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Booked way - a platform is not taken from a train that is inside a tunnel")
+{
+	/* The train `waiting` comes through a tunnel; its way is booked from the tunnel over 9..11 into the platform at 12. */
+	const TileIndex entrance = TileXY(3, 10), exit = TileXY(8, 10);
+	REQUIRE(Tunnel::CanAllocateItem());
+	const auto *tunnel = Tunnel::Create(entrance, exit, 0, false);
+	auto cleanup = scope_guard([] { _tunnel_pool.CleanPool(); });
+	MakeRailTunnel(entrance, _current_company, tunnel->index, DiagDirection::SW, RAILTYPE_RAIL);
+	MakeRailTunnel(exit, _current_company, tunnel->index, DiagDirection::NE, RAILTYPE_RAIL);
+	/* The other train of the fixture stands far away on a track of its own. */
+	UnreserveRailTrack(moving->tile, TRACK_X);
+	MakeRailNormal(TileXY(40, 10), _current_company, TRACK_BIT_X, RAILTYPE_RAIL);
+	Place(moving, 40);
+	SetTunnelReservation(entrance, true);
+	SetTunnelReservation(exit, true);
+	for (uint x = 9; x <= 11; ++x) REQUIRE(TryReserveRailTrack(TileXY(x, 10), TRACK_X));
+	REQUIRE(HasStationReservation(station->xy));
+
+	SECTION("control: the train stands in the open on its booked way") {
+		Place(waiting, 9);
+		CHECK_FALSE(TryClearOrphanedStationPlatform(station->xy));
+		CHECK(HasStationReservation(station->xy));
+	}
+	SECTION("inside the tunnel, counted at the mouth it went in by") {
+		Place(waiting, 3);
+		waiting->track = TRACK_BIT_WORMHOLE;
+		waiting->vehstatus.Set(VehState::Hidden);
+		waiting->x_pos += 2 * TILE_SIZE;
+		CHECK_FALSE(TryClearOrphanedStationPlatform(station->xy));
+		CHECK(HasStationReservation(station->xy));
+	}
+	SECTION("inside the tunnel, counted at the mouth it comes out of") {
+		Place(waiting, 8);
+		waiting->track = TRACK_BIT_WORMHOLE;
+		waiting->vehstatus.Set(VehState::Hidden);
+		waiting->x_pos -= 2 * TILE_SIZE;
+		CHECK_FALSE(TryClearOrphanedStationPlatform(station->xy));
+		CHECK(HasStationReservation(station->xy));
+	}
 }

@@ -7349,6 +7349,9 @@ bool TryClearOrphanedStationPlatform(TileIndex tile)
 
 	const DiagDirection dir = AxisToDiagDir(GetRailStationAxis(tile));
 
+	/* The train that has booked it can be inside a tunnel or below the ground, where the search below does not look. */
+	if (GetTrainForReservation(tile, DiagDirToDiagTrack(dir)) != nullptr) return false;
+
 	/* A train standing anywhere on the platform still owns this reservation. */
 	for (DiagDirection d : {dir, ReverseDiagDir(dir)}) {
 		for (TileIndex t = tile; IsCompatibleTrainStationTile(t, tile); t = TileAddByDiagDir(t, d)) {
@@ -15866,6 +15869,7 @@ bool TrainController(Train *v, Vehicle *nomove, bool reverse)
 								consist->subspeed = 0;
 								return false;
 							}
+							const Trackdir exit_td = piece->direction; // The way moves when the next passage is added to it below.
 							/* A braking preview or a cleared first tile does not establish
 							 * ownership of the native continuation. */
 							if (v->IsMovingFront() && !it->second.HasJoinedExit(here)) {
@@ -15886,7 +15890,7 @@ bool TrainController(Train *v, Vehicle *nomove, bool reverse)
 							buried_anchor_hidden = v->vehstatus.Test(VehState::Hidden);
 							gp.old_tile = v->tile = here;
 							rebuild_surface_lookahead = v->IsMovingFront() && consist->UsingRealisticBraking() && consist->lookahead == nullptr;
-							v->track = TrackToTrackBits(TrackdirToTrack(piece->direction));
+							v->track = TrackToTrackBits(TrackdirToTrack(exit_td));
 							v->vehstatus.Reset(VehState::Hidden);
 							v->flags.Reset(VehicleRailFlag::OnBuriedTrack);
 							v->UpdateIsDrawn();

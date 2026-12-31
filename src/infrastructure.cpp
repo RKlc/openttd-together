@@ -396,6 +396,14 @@ bool HandleRemovedWayBelowGround(Vehicle &v, Owner owner)
 	if (v.type != VehicleType::Train || !IsInfrastructureSharingEnabled(VehicleType::Train)) return false;
 	const VehicleID leader = Train::From(&v)->Primary()->index;
 	const auto &claims = _underground_reservations.Claims();
+	/* What a train has booked above the ground behind a passage that it loses would stay booked by nobody. */
+	bool freed = false;
+	const auto free_above_ground = [&](const auto &claim, size_t from) {
+		if (freed || std::none_of(claim.route.begin() + from, claim.route.begin() + claim.end, [&claim](const UndergroundRouteStep &step) { return IsBuriedPortalExit(step) && claim.HasJoinedExit(step.tile); })) return false;
+		freed = true;
+		FreeTrainTrackReservation(Train::From(&v)->Primary());
+		return true;
+	};
 	for (auto it = claims.find(leader); it != claims.end(); it = claims.find(leader)) {
 		const auto &claim = it->second;
 		size_t i = claim.first;
@@ -413,6 +421,7 @@ bool HandleRemovedWayBelowGround(Vehicle &v, Owner owner)
 		/* Physical occupants were handled by VehiclePositionIsAllowed. Ahead of the train,
 		 * keep the intact reserved prefix but discard any stale plan. */
 		if (i > claim.first) {
+			if (free_above_ground(claim, i)) continue;
 			_underground_reservations.TrimTo(leader, i - 1);
 			return false;
 		}
@@ -424,6 +433,7 @@ bool HandleRemovedWayBelowGround(Vehicle &v, Owner owner)
 			return false;
 		};
 		if (!is_on_its_way()) {
+			if (free_above_ground(claim, claim.first)) continue;
 			_underground_reservations.ReleaseThrough(leader, claim.route.size());
 			return false;
 		}
