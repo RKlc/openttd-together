@@ -4736,7 +4736,7 @@ static void ViewportMapDrawBridgeTunnel(Viewport * const vp, const TunnelBridgeT
 }
 
 template <bool is_32bpp>
-static void ViewportMapDrawUndergroundRail(Viewport *vp, int w, int h)
+static void ViewportMapDrawUndergroundRail(Viewport *vp, Blitter *blitter, int w, int h)
 {
 	extern LegendAndColour _legend_land_owners[NUM_NO_COMPANY_ENTRIES + MAX_COMPANIES + 1];
 	extern TypedIndexContainer<std::array<uint32_t, MAX_COMPANIES>, CompanyID> _company_to_list_pos;
@@ -4744,38 +4744,86 @@ static void ViewportMapDrawUndergroundRail(Viewport *vp, int w, int h)
 	auto visible = [](Owner owner) {
 		return owner >= MAX_COMPANIES || _legend_land_owners[_company_to_list_pos[owner]].show_on_map;
 	};
+	auto project = [&](int x, int y, int level) {
+		const Point p = RemapCoords(x, y, level * int(TILE_HEIGHT));
+		return Point{UnScaleByZoomLower(p.x - _vdd->dpi.left, vp->zoom), UnScaleByZoomLower(p.y - _vdd->dpi.top, vp->zoom)};
+	};
+	auto centre = [&](TileIndex tile, int level) {
+		return project(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2, level);
+	};
+	const auto plot = [&](int x, int y) {
+		const int index = x + _vdd->offset_x + (y + _vdd->offset_y) * vp->width;
+		if constexpr (is_32bpp) {
+			reinterpret_cast<uint32_t *>(vp->land_pixel_cache.data())[index] = COL8TO32(PC_LIGHT_BLUE);
+		} else {
+			vp->land_pixel_cache[index] = PC_LIGHT_BLUE.p;
+		}
+	};
+	auto draw = [&](Point a, Point b) {
+		if ((a.x < 0 && b.x < 0) || (a.y < 0 && b.y < 0) || (a.x >= w && b.x >= w) || (a.y >= h && b.y >= h)) return;
+		blitter->DrawLineGeneric(a.x, a.y, b.x, b.y, w, h, 1, 0, plot);
+	};
 
-	/* Map zooms always show the surface network. Depth selection belongs
-	 * to the close-up construction view, including when zooming back in. */
+	/* Draw independently laid rails, including ramps, station tracks and lines without portals. */
+	/* The endpoints are at tile-edge midpoints. Include a full height step for ramps. */
+	const int edge_margin_x = UnScaleByZoom(TILE_SIZE * ZOOM_BASE, vp->zoom);
+	const int edge_margin_y = UnScaleByZoom((TILE_SIZE / 2 + TILE_HEIGHT) * ZOOM_BASE, vp->zoom);
 	for (const auto &[key, rail] : _buried_tracks) {
-		const Owner owner = static_cast<Owner>(rail.owner);
-		if (rail.bits == 0 || !visible(owner)) continue;
-		ViewportMapDrawSpanTile<is_32bpp>(vp, rail.tile, (rail.level - 1) * int(TILE_HEIGHT), w, h, [&]() {
-			const auto type = vp->map_type == VPMT_ROUTES ? GetRailTypeByLabel(UnflattenNewGRFLabel<RailTypeLabel>(rail.label)) : INVALID_RAILTYPE;
-			return ViewportRailTunnelColour(vp, owner, type);
-		});
+		if (rail.bits == 0) continue;
+		if (_underground_rail_view && rail.level != _rail_slice_level &&
+				!(IsValidDiagDirection(rail.uphill) && rail.level + 1 == _rail_slice_level)) continue;
+		const Point middle = centre(rail.tile, rail.level);
+		if (middle.x < -edge_margin_x || middle.x >= w + edge_margin_x ||
+				middle.y < -edge_margin_y || middle.y >= h + edge_margin_y ||
+				!visible(static_cast<Owner>(rail.owner))) continue;
+		auto edge = [&](DiagDirection dir) {
+			const auto offset = TileIndexDiffCByDiagDir(dir);
+			return project(TileX(rail.tile) * TILE_SIZE + (1 + offset.x) * TILE_SIZE / 2,
+					TileY(rail.tile) * TILE_SIZE + (1 + offset.y) * TILE_SIZE / 2, rail.level + (dir == rail.uphill));
+		};
+		for (Track track : SetTrackBitIterator(static_cast<TrackBits>(rail.bits))) {
+			const auto td = TrackToTrackdir(track);
+			draw(edge(TrackdirToExitdir(ReverseTrackdir(td))), edge(TrackdirToExitdir(td)));
+		}
 	}
 
-	/* Straight tunnels already use the ordinary tunnel cache. */
+	/* The normal map's tunnel cache covers straight tunnels only. The layer
+	 * selector draws rail tunnels here so it can filter both kinds by level. */
 	for (const Tunnel *tunnel : Tunnel::Iterate()) {
 		const auto north = tunnel->tile_n;
 		const auto south = tunnel->tile_s;
-		if (tunnel->laid_route.empty() && !HasTunnelBends(north, south)) continue;
-		if (!IsRailTunnelTile(north) || !visible(GetTileOwner(north))) continue;
-
-		const auto colour = ViewportRailTunnelColour(vp, GetTileOwner(north), GetRailType(north));
-		auto interior = [&](TileIndex tile, int level) {
-			if (tile != north && tile != south) ViewportMapDrawSpanTile<is_32bpp>(vp, tile, (level - 1) * int(TILE_HEIGHT), w, h, [colour]() { return colour; });
-		};
 		if (tunnel->laid_route.empty()) {
-			UndergroundAlignment(north, south).Walk([&](TileIndex tile) {
-				interior(tile, tunnel->height);
-				return true;
-			});
-		} else {
-			for (size_t i = 0; i < tunnel->laid_route.size(); ++i) {
-				interior(tunnel->laid_route[i], tunnel->route_levels.empty() ? tunnel->height : tunnel->route_levels[i]);
+			if (_underground_rail_view ? tunnel->height != _rail_slice_level : !HasTunnelBends(north, south)) continue;
+		}
+		/* Outside the underground view the ordinary tunnel cache already draws
+		 * road tunnels. In the underground view that cache is suppressed, so
+		 * include native road tunnels here just like rail ones. */
+		if (!visible(GetTileOwner(north)) || (!_underground_rail_view && !IsRailTunnelTile(north))) continue;
+		Point from = centre(north, tunnel->height);
+		if (tunnel->laid_route.empty()) {
+			const UndergroundAlignment alignment(north, south);
+			for (TileIndex tile : std::span(alignment.points).subspan(1)) {
+				const Point to = centre(tile, tunnel->height);
+				draw(from, to);
+				from = to;
 			}
+		} else {
+			TileIndex previous = north;
+			int previous_level = tunnel->height;
+			for (size_t i = 0; i < tunnel->laid_route.size(); ++i) {
+				const auto tile = tunnel->laid_route[i];
+				const int level = tunnel->route_levels.empty() ? tunnel->height : tunnel->route_levels[i];
+				const auto to = project((TileX(previous) + TileX(tile) + 1) * TILE_SIZE / 2,
+						(TileY(previous) + TileY(tile) + 1) * TILE_SIZE / 2, level);
+				if (!_underground_rail_view || level == _rail_slice_level || previous_level == _rail_slice_level) draw(from, to);
+				from = to;
+				previous = tile;
+				previous_level = level;
+			}
+			const auto last_edge = project((TileX(previous) + TileX(south) + 1) * TILE_SIZE / 2,
+					(TileY(previous) + TileY(south) + 1) * TILE_SIZE / 2, tunnel->height);
+			if (!_underground_rail_view || previous_level == _rail_slice_level || tunnel->height == _rail_slice_level) draw(from, last_edge);
+			if (!_underground_rail_view || tunnel->height == _rail_slice_level) draw(last_edge, centre(south, tunnel->height));
 		}
 	}
 }
@@ -4874,18 +4922,18 @@ void ViewportMapDraw(Viewport * const vp)
 
 	if (cache_updated) {
 		/* Render tunnels */
-		if (_settings_client.gui.show_tunnels_on_map && !_vd.tunnel_to_map_x.tunnels.empty()) {
+		if (!_underground_rail_view && _settings_client.gui.show_tunnels_on_map && !_vd.tunnel_to_map_x.tunnels.empty()) {
 			const int y_intercept_min = _vdd->dpi.top + (_vdd->dpi.left / 2);
 			const int y_intercept_max = _vdd->dpi.top + _vdd->dpi.height + ((_vdd->dpi.left + _vdd->dpi.width) / 2);
 			draw_tunnels(y_intercept_min, y_intercept_max, _vd.tunnel_to_map_x);
 		}
-		if (_settings_client.gui.show_tunnels_on_map && !_vd.tunnel_to_map_y.tunnels.empty()) {
+		if (!_underground_rail_view && _settings_client.gui.show_tunnels_on_map && !_vd.tunnel_to_map_y.tunnels.empty()) {
 			const int y_intercept_min = _vdd->dpi.top - ((_vdd->dpi.left + _vdd->dpi.width) / 2);
 			const int y_intercept_max = _vdd->dpi.top + _vdd->dpi.height - (_vdd->dpi.left / 2);
 			draw_tunnels(y_intercept_min, y_intercept_max, _vd.tunnel_to_map_y);
 		}
 
-		if (_settings_client.gui.show_tunnels_on_map) ViewportMapDrawUndergroundRail<is_32bpp>(vp, w, h);
+		if (_underground_rail_view || _settings_client.gui.show_tunnels_on_map) ViewportMapDrawUndergroundRail<is_32bpp>(vp, blitter, w, h);
 
 		/* Render bridges */
 		if (_settings_client.gui.show_bridges_on_map && _vdd->bridge_to_map_x.size() != 0) {
@@ -5301,8 +5349,8 @@ void SetUndergroundRailView(bool enabled, int level)
 	_rail_slice_level = level;
 	for (Viewport *vp : _viewport_window_cache) {
 		vp->update_vehicles = true; // What is below ground was not drawn until now, and nobody kept the pictures of the vehicles there up to date.
+		if (vp->zoom >= ZoomLevel::DrawMap) ClearViewportLandPixelCache(vp); // Seen from far away, the tracks of the chosen level alone are drawn.
 	}
-	/* The bird's-eye land cache is independent of the construction layer. */
 	InvalidateWindowData(WindowClass::BuildToolbar, TransportType::Rail);
 	InvalidateWindowData(WindowClass::BuildToolbar, TransportType::Road);
 	MarkWholeScreenDirty();
