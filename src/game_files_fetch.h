@@ -138,6 +138,7 @@ private:
 	std::array<bool, to_underlying(PartServer::End)> silent{}; ///< Which servers did not answer when they were asked last. Nothing more is asked of them until it is known whether they are there.
 	std::optional<size_t> silent_part{}; ///< The part that did not come when a server was silent, if it is known.
 	PartServer silent_server = PartServer::GitHub; ///< The one that does not, for #State::NoAnswer.
+	uint find_tries = 0;                 ///< How often in a row the content server was there, but did not say where it has its parts.
 	std::shared_ptr<bool> finding{};     ///< There while the content server is being asked for addresses. It is false when nobody waits for the answer any more.
 	std::array<std::shared_ptr<Probe>, to_underlying(PartServer::End)> probes{}; ///< There while it is tried whether the servers are there at all.
 	uint rounds = 0;                     ///< How often it has waited because nobody answers.

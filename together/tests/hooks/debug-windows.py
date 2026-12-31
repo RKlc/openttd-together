@@ -22,6 +22,7 @@ def sub(path, a, b):
 sub("src/console_cmds.cpp", '''static bool ConZoomToLevel(std::span<std::string_view> argv)
 {
 ''', '''#include "gui.h"
+#include "game_files_gui.h"
 #include "session_log.h"
 #include "ai/ai_gui.hpp"
 #include "aircraft.h"
@@ -145,6 +146,8 @@ static bool OpenTestWindow(std::string_view wanted, uint number)
 		{"industry-graph", [&]() { if (Industry::IsValidID(industry())) ShowIndustryProductionGraph(industry()); }}, {"subsidies", [&]() { ShowSubsidiesList(); }},
 		{"graph-profit", [&]() { ShowOperatingProfitGraph(); }}, {"graph-income", [&]() { ShowIncomeGraph(); }}, {"graph-cargo", [&]() { ShowDeliveredCargoGraph(); }}, {"graph-rating", [&]() { ShowPerformanceHistoryGraph(); }},
 		{"graph-value", [&]() { ShowCompanyValueGraph(); }}, {"graph-rates", [&]() { ShowCargoPaymentRates(); }}, {"league", [&]() { ShowPerformanceLeagueTable(); }}, {"rating", [&]() { ShowPerformanceRatingDetail(); }},
+		{"version-news", [&]() { ShowWhatIsNew(); }}, {"version-look", [&]() { ShowLookForNewVersion(); }}, {"version-check", [&]() { ShowCheckFiles(); }},
+		{"version-other", [&]() { static constexpr std::string_view HOSTS[] = {"together-1.0", "together-99.0", ""}; ShowOtherVersion("127.0.0.1:3979", "Trestown and the long way", HOSTS[number < 3 ? number : 0]); }},
 		{"news", [&]() { ShowMessageHistory(); }}, {"last-news", [&]() { ShowLastNewsMessage(); }}, {"about", [&]() { ShowAboutWindow(); }}, {"help", [&]() { ShowHelpWindow(); }}, {"land", [&]() { ShowLandInfo(TileXY(TileX(Town::Get(town())->xy) + 1, TileY(Town::Get(town())->xy))); }},
 		{"cheats", [&]() { ShowCheatWindow(); }}, {"players", [&]() { ShowClientList(); }}, {"music", [&]() { ShowMusicWindow(); }}, {"save", [&]() { ShowSaveLoadDialog(AbstractFileType::Savegame, SaveLoadOperation::Save); }},
 		{"load", [&]() { ShowSaveLoadDialog(AbstractFileType::Savegame, SaveLoadOperation::Load); }}, {"options", [&]() { ShowGameOptions(); }}, {"newgrf", [&]() { ShowNewGRFSettings(false, true, false, _grfconfig); }},
@@ -232,7 +235,7 @@ static void StormStep()
 	auto say = [](std::string what) { SessionLog(fmt::format("STORM {} {}", _storm_steps, what)); };
 	const uint what = pick(1000);
 	if (what < 600) {
-		static const std::set<std::string_view> not_these{"content", "network", "progress", "scores", "end-chart", "newgrf", "newgrf-edit"};      // They ask the internet, fill the screen, or change the sets of a running game, which may end it.
+		static const std::set<std::string_view> not_these{"content", "version-look", "version-other", "version-check", "network", "progress", "scores", "end-chart", "newgrf", "newgrf-edit"};      // They ask the internet, fill the screen, or change the sets of a running game, which may end it.
 		if (_test_window_names.empty()) OpenTestWindow({}, UINT_MAX);
 		const std::string &name = _test_window_names[pick(static_cast<uint>(_test_window_names.size()))];
 		if (not_these.contains(name)) return;

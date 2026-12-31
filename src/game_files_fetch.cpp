@@ -449,6 +449,7 @@ void GameFilesFetcher::FindAddresses()
 		for (size_t i = 0; i < indices.size(); i++) {
 			Work &w = this->work[indices[i]];
 			w.address = addresses[i];
+			this->find_tries = 0;
 			if (w.address.empty()) w.tries = MAX_TRIES; // The server does not have it any more.
 		}
 	});
@@ -476,6 +477,9 @@ void GameFilesFetcher::HandleProbes()
 		if (!answers[i]) away++;
 	}
 
+	const bool finds = this->silent[to_underlying(PartServer::Content)] && !this->silent_part.has_value();
+	if (finds && answers[to_underlying(PartServer::Content)]) this->find_tries++;
+
 	bool waits = false;  // Whether something is needed from a server that is away.
 	bool others = false; // Whether something else can be fetched meanwhile.
 	for (size_t i = 0; i < this->work.size(); i++) {
@@ -488,7 +492,9 @@ void GameFilesFetcher::HandleProbes()
 			this->silent_server = w.GetServer();
 			continue;
 		}
-		if (this->silent[server] && (i == this->silent_part || w.address.empty())) this->CountTry(w); // The server is there and does not give it.
+		/* The server is there and does not give it. */
+		if (this->silent[server] && i == this->silent_part) this->CountTry(w);
+		if (w.address.empty() && this->find_tries >= MAX_TRIES) w.tries = MAX_TRIES;
 		if (w.tries < MAX_TRIES) others = true;
 	}
 	for (size_t i = 0; i < answers.size(); i++) if (answers[i]) this->silent[i] = false;
@@ -749,6 +755,8 @@ public:
 	{
 		if (!success && this->search != nullptr && !this->search->asks_addresses) this->Answer({});
 	}
+
+	void OnDisconnect() override { this->OnConnect(false); }
 
 	void OnReceiveContentInfo(const ContentInfo &ci) override
 	{

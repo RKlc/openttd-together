@@ -1051,8 +1051,8 @@ int openttd_main(std::span<char * const> arguments)
 	AdjustGUIZoom(AGZM_STARTUP);
 	NoteTimeOfStart("window");
 
-	/* From here on a player sees how far the program is. */
-	if (BaseGraphics::GetUsedSet() != nullptr) {
+	/* From here on a player sees how far the program is. When files are missing, their window comes first. */
+	if (BaseGraphics::GetUsedSet() != nullptr && !_game_updates.HasMissingFiles()) {
 		ChooseFirstBlitter();
 		StartLoadingScreen();
 	}

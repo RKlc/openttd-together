@@ -142,6 +142,7 @@ bool GameUpdates::HandleStart(std::span<char * const> arguments)
 	this->ReadFailure();
 	for (size_t i = 0; i < this->own->files.size(); i++) {
 		const GameFile &file = this->own->files[i];
+		if (file.runs) continue; // It runs, so it is there. Whether it is the right one is seen when all files are compared.
 		if (std::filesystem::file_size(change.GetPath(file.path), error) != file.bytes || error) this->missing.push_back(static_cast<uint32_t>(i));
 	}
 	return false;
