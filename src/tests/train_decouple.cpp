@@ -4715,9 +4715,9 @@ TEST_CASE_METHOD(AutomaticYieldNativeLayoutFixture, "PBS - reserve through conse
 			_buried_tracks.emplace(std::pair{0, at(x)}, BuriedTrack{at(x), 0, label, TRACK_BIT_X, _current_company.base()});
 		}
 	};
-	enum class Request { Station, EntrySignal, Free, Safe, FreeToEnd, SafeToEnd, AtEntry, ToEntry, NearSignal, InsideSignal, SignalBack, OrderedSignal, ContinueInside, ExitStart, ExitStop, ExitLink, SavedLink, Sighting, ShortBlocks, StoppedLink, BuriedStop, BuriedDepot, ViaOutlet, ViaCouple };
+	enum class Request { Station, EntrySignal, Free, Safe, FreeToEnd, SafeToEnd, AtEntry, ToEntry, NearSignal, InsideSignal, SignalBack, OrderedSignal, ContinueInside, ExitStart, ExitStop, ExitLink, SavedLink, Sighting, ShortBlocks, StoppedLink, BuriedStop, BuriedDepot, BuriedCouple, ViaOutlet, ViaCouple };
 	const auto request = GENERATE(Request::Station, Request::EntrySignal, Request::Free, Request::Safe, Request::FreeToEnd, Request::SafeToEnd, Request::AtEntry, Request::ToEntry, Request::NearSignal, Request::InsideSignal, Request::SignalBack, Request::OrderedSignal, Request::ContinueInside,
-			Request::ExitStart, Request::ExitStop, Request::ExitLink, Request::SavedLink, Request::Sighting, Request::ShortBlocks, Request::StoppedLink, Request::BuriedStop, Request::BuriedDepot, Request::ViaOutlet, Request::ViaCouple);
+			Request::ExitStart, Request::ExitStop, Request::ExitLink, Request::SavedLink, Request::Sighting, Request::ShortBlocks, Request::StoppedLink, Request::BuriedStop, Request::BuriedDepot, Request::BuriedCouple, Request::ViaOutlet, Request::ViaCouple);
 	const uint origin = request == Request::AtEntry ? 13 : 11;
 	Place(slow, origin, 24);
 	slow->gcache.cached_weight = 100;
@@ -5087,6 +5087,46 @@ TEST_CASE_METHOD(AutomaticYieldNativeLayoutFixture, "PBS - reserve through conse
 		const auto &path = GetExtraplanarReservations().Claims().at(slow->index);
 		CHECK(path.end == path.route.size());
 		CHECK(path.route.back().tile == depot->xy);
+		return;
+	}
+	if (request == Request::BuriedCouple) {
+		/* A train that waits on a platform in such a tunnel: the way to the mouth is booked first, and from there the way to the partner. */
+		AutoRestoreBackup nodes(_settings_game.pf.yapf.max_search_nodes, uint32_t{10000});
+		crossing(14);
+		_buried_tracks.erase({0, at(17)});
+		Station *target = Station::Create(at(16));
+		target->owner = _current_company;
+		target->facilities = {StationFacility::Train};
+		target->train_station = TileArea(target->xy, 1, 1);
+		target->rect.BeforeAddTile(target->xy, StationRect::ADD_FORCE);
+		target->buried_level = 0;
+		target->buried_levels.insert(0);
+		_buried_tracks.at({0, target->xy}).facility = target->index.base();
+		Place(fast, 16, 24);
+		fast->cur_speed = 0;
+		fast->z_pos = 0;
+		fast->vehstatus.Set(VehState::Hidden);
+		fast->flags.Set(VehicleRailFlag::OnBuriedTrack);
+		fast->current_order.MakeWaitCouple();
+		fast->last_station_visited = target->index;
+		REQUIRE(GetExtraplanarReservations().Restore(fast->index, {{target->xy, TRACKDIR_X_SW, 0, 0}}, 0));
+		slow->current_order.MakeGoToCouple();
+		slow->current_order.SetCoupleSlot(TraceRestrictSlotID::Invalid());
+		slow->couple_target = fast->index;
+		fast->couple_claimant = slow->index;
+		slow->dest_tile = target->xy;
+		REQUIRE(IsCoupleTargetBuried(slow));
+		REQUIRE(TryPathReserve(slow));
+		CHECK(HasReservedTracks(at(13), TRACK_BIT_X));
+		if (!GetExtraplanarReservations().Claims().contains(slow->index)) {
+			for (uint x = 11; x <= 13; ++x) UnreserveRailTrack(at(x), TRACK_X);
+			if (slow->lookahead != nullptr) slow->lookahead.reset();
+			Place(slow, 13, 24);
+			REQUIRE(TryReserveRailTrack(at(13), TRACK_X));
+			REQUIRE(TryPathReserve(slow));
+		}
+		REQUIRE(GetExtraplanarReservations().Claims().contains(slow->index));
+		CHECK(GetExtraplanarReservations().Claims().at(slow->index).route.back().tile == target->xy);
 		return;
 	}
 	if (request == Request::BuriedStop) {
