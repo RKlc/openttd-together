@@ -1596,6 +1596,12 @@ void FillTrainReservationLookAhead(Train *v)
 		old_reservation_end_position = lookahead->reservation_end_position;
 		tile = lookahead->reservation_end_tile;
 		trackdir = lookahead->reservation_end_trackdir;
+		if (IsRailDepotTile(tile) && TrackdirToExitdir(trackdir) != GetRailDepotDirection(tile)) {
+			/* The way ends in the depot. The follower would turn round there and go back along the train's own way. */
+			FlushDeferredDetermineCombineNormalShuntMode(v);
+			SetTrainReservationLookaheadEnd(v);
+			return;
+		}
 		if (IsTunnelBridgeSignalSimulationEntranceTile(tile) && TrackdirEntersTunnelBridge(tile, trackdir)) {
 			TileIndex end = GetOtherTunnelBridgeEnd(tile);
 			int raw_free_tiles;

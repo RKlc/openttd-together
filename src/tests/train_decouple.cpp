@@ -4609,6 +4609,32 @@ TEST_CASE_METHOD(AutomaticYieldNativeLayoutFixture, "PBS - reversing a stuck app
 	CHECK(GetTunnelBridgeEntranceSignalState(entrance) == SignalState::Red);
 }
 
+TEST_CASE_METHOD(AutomaticYieldNativeLayoutFixture, "PBS - a look-ahead that ends in a depot does not come out of it again")
+{
+	AutoRestoreBackup braking(_settings_game.vehicle.train_braking_model, uint8_t{TBM_REALISTIC});
+	const TileIndex depot = TileXY(15, 12);
+	Place(slow, 11, 12);
+	for (uint x = 11; x < 15; ++x) {
+		MakeRailNormal(TileXY(x, 12), _current_company, TRACK_BIT_X, RAILTYPE_RAIL);
+		REQUIRE(TryReserveRailTrack(TileXY(x, 12), TRACK_X));
+	}
+	MakeRailDepot(depot, _current_company, DepotID{0}, DiagDirection::NE, RAILTYPE_RAIL);
+	SetDepotReservation(depot, true);
+	slow->lookahead.reset();
+	slow->gcache.cached_weight = 100;
+	slow->tcache.cached_deceleration = slow->tcache.cached_uncapped_decel = 4;
+	FillTrainReservationLookAhead(slow);
+	REQUIRE(slow->lookahead != nullptr);
+	REQUIRE(slow->lookahead->reservation_end_tile == depot);
+	const int32_t end = slow->lookahead->reservation_end_position;
+	/* Whoever books a piece in front of the depot can ask for it again. */
+	for (int i = 0; i < 3; ++i) {
+		FillTrainReservationLookAhead(slow);
+		CHECK(slow->lookahead->reservation_end_tile == depot);
+		CHECK(slow->lookahead->reservation_end_position == end);
+	}
+}
+
 TEST_CASE_METHOD(AutomaticYieldNativeLayoutFixture, "PBS - retry while the previous indication is still visible", "[pbs-visible-retry]")
 {
 	enum class Obstruction { Held, Cleared, ShortAspect };
