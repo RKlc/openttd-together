@@ -145,27 +145,51 @@ function StartScreen::Railway()
 	foreach (rt, _ in GSRailTypeList()) { local k = 0; foreach (e, _ in GSEngineList(GSVehicle.VT_RAIL)) if (!GSEngine.IsWagon(e) && GSEngine.HasPowerOnRail(e, rt)) k++; if (k > n) { n = k; best = rt; } }
 	GSRail.SetCurrentRailType(best); Say("rails " + GSRail.GetName(best));
 	Ring(R); Ring(R - 1);
-	/* one station on the lower right side, one on the lower left; two platforms each on the rings, and two more where trains stand */
-	local L = 9, sy = C + R, x0 = C - 13, y0 = C + 2;
-	for (local k = 0; k < L; k++) foreach (q in [R - 1, R]) { GSRail.RemoveRailTrack(T(x0 + k, C + q), GSRail.RAILTRACK_NE_SW); GSRail.RemoveRailTrack(T(C + q, y0 + k), GSRail.RAILTRACK_NW_SE); }
-	Try(GSRail.BuildRailStation(T(x0, C + R - 1), GSRail.RAILTRACK_NE_SW, 4, L, GSStation.STATION_NEW), "station right"); Try(GSRail.BuildRailStation(T(C + R - 1, y0), GSRail.RAILTRACK_NW_SE, 4, L, GSStation.STATION_NEW), "station left");
 	/* a depot for each ring, outside the outer one and inside the inner one */
 	local dx = C + 6, out = T(dx, C + R + 1), inn = T(dx, C + R - 2);
 	Try(GSRail.BuildRailDepot(out, T(dx, C + R)), "depot"); GSRail.BuildRailTrack(T(dx, C + R), GSRail.RAILTRACK_NE_SE); GSRail.BuildRailTrack(T(dx, C + R), GSRail.RAILTRACK_SW_SE);
 	Try(GSRail.BuildRailDepot(inn, T(dx, C + R - 1)), "depot"); GSRail.BuildRailTrack(T(dx, C + R - 1), GSRail.RAILTRACK_NW_NE); GSRail.BuildRailTrack(T(dx, C + R - 1), GSRail.RAILTRACK_NW_SW);
-	AllSignals(); this.Trains();
+	this.Stations(); AllSignals(); this.Trains();
+}
+/* ---- one station on the lower right side, one on the lower left, each with four tracks: the inner ring has one of them, the outer ring the other three. What they are made of
+ * says pieces.scr: no script can name the pieces of a graphics set, so the program's test command lays them. This makes room, waits for them, and joins the tracks. */
+SX <- 48;           // the first tile of the station on the lower right side, along x
+SY <- 64;           // and of the one on the lower left side, along y
+SL <- 12;           // both are so long
+function StartScreen::Stations()
+{
+	local b = C + R;
+	foreach (z in [[SX - 2, b - 1, SX + SL + 1, b + 3], [SX + 1, b - 4, SX + 7, b - 2], [b - 1, SY - 2, b + 3, SY + SL + 1], [b - 2, SY, b - 2, SY + SL - 1]]) for (local x = z[0]; x <= z[2]; x++) for (local y = z[1]; y <= z[3]; y++) {
+		local t = T(x, y); if (x == C - R + 1 && y == b - 1) continue;      // the corner of the inner ring stays
+		if (!GSTile.IsBuildable(t) || GSTile.HasTreeOnTile(t)) Try(GSTile.DemolishTile(t), "making room at " + x + "," + y);
+	}
+	Say("PIECES"); local ends = [T(SX + SL - 1, b + 2), T(b + 2, SY + SL - 1)];
+	for (local k = 0; k < 200000 && !(GSRail.IsRailStationTile(ends[0]) && GSRail.IsRailStationTile(ends[1])); k++) GSController.Sleep(1);
+	foreach (e in ends) if (!GSRail.IsRailStationTile(e)) { Say("FAIL no pieces of a station came"); return; }
+	GSController.Sleep(30);
+	/* the rings up to the platforms, and the two outer tracks joined to the outer ring at both ends */
+	foreach (k in [SX - 2, SX - 1, SX + SL, SX + SL + 1]) foreach (y in [b - 1, b]) Track(k, y, GSRail.RAILTRACK_NE_SW);
+	foreach (k in [SY - 2, SY - 1, SY + SL, SY + SL + 1]) foreach (x in [b - 1, b]) Track(x, k, GSRail.RAILTRACK_NW_SE);
+	local e = SX + SL, s = SY + SL;
+	foreach (q in [[e, b + 1, GSRail.RAILTRACK_NW_NE], [e, b, GSRail.RAILTRACK_SW_SE], [e, b + 2, GSRail.RAILTRACK_NW_NE], [e, b + 1, GSRail.RAILTRACK_SW_SE], [e + 1, b + 1, GSRail.RAILTRACK_NW_NE], [e + 1, b, GSRail.RAILTRACK_SW_SE],
+	               [SX - 1, b + 1, GSRail.RAILTRACK_NW_SW], [SX - 1, b, GSRail.RAILTRACK_NE_SE], [SX - 1, b + 2, GSRail.RAILTRACK_NW_SW], [SX - 1, b + 1, GSRail.RAILTRACK_NE_SE], [SX - 2, b + 1, GSRail.RAILTRACK_NW_SW], [SX - 2, b, GSRail.RAILTRACK_NE_SE],
+	               [b + 1, SY - 1, GSRail.RAILTRACK_NE_SE], [b, SY - 1, GSRail.RAILTRACK_NW_SW], [b + 2, SY - 1, GSRail.RAILTRACK_NE_SE], [b + 1, SY - 1, GSRail.RAILTRACK_NW_SW], [b + 1, SY - 2, GSRail.RAILTRACK_NE_SE], [b, SY - 2, GSRail.RAILTRACK_NW_SW],
+	               [b + 1, s, GSRail.RAILTRACK_NW_NE], [b, s, GSRail.RAILTRACK_SW_SE], [b + 2, s, GSRail.RAILTRACK_NW_NE], [b + 1, s, GSRail.RAILTRACK_SW_SE], [b + 1, s + 1, GSRail.RAILTRACK_NW_NE], [b, s + 1, GSRail.RAILTRACK_SW_SE]])
+		Try(GSRail.BuildRailTrack(T(q[0], q[1]), q[2]), "switch " + q[0] + "," + q[1]);
+	/* the street of the city goes on to the entrance of the station on the right */
+	Road("2. class road - city"); Try(GSRoad.BuildRoad(T(SX + 7, C + 16), T(SX + 9, C + 16)), "street to the station");
 }
 /* None beside a station or a depot. */
 function AllSignals()
 {
-	local L = 9, x0 = C - 13, y0 = C + 2, dx = C + 6;
-	local busy = function(x, y) : (x0, y0, L, dx) { return (y >= C + R - 1 && x >= x0 - 1 && x <= x0 + L) || (x >= C + R - 1 && y >= y0 - 1 && y <= y0 + L) || (y >= C + R - 1 && x >= dx - 1 && x <= dx + 1); };
+	local dx = C + 6;
+	local busy = function(x, y) : (dx) { return (y >= C + R - 1 && x >= SX - 2 && x <= SX + SL + 1) || (x >= C + R - 1 && y >= SY - 2 && y <= SY + SL + 1) || (y >= C + R - 1 && x >= dx - 1 && x <= dx + 1); };
 	Signals(R, true, busy); Signals(R - 1, false, busy);
 }
 function StartScreen::Trains()
 {
-	local st = [T(C - 13, C + R - 1), T(C + R - 1, C + 2)], out = T(C + 6, C + R + 1), inn = T(C + 6, C + R - 2);
-	local trains = [[["1216", ["Bmz", "Bmz", "WRmz", "Bmz", "Bmz", "Bmz"]], ["363 ", ["Falls (", "Falls (", "Falls (", "Falls (", "Falls (", "Falls (", "Falls ("]], ["471 ", ["071 ", "971 "]], ["475.1", ["Bam", "Bam", "Bam", "Bam"]]],
+	local st = [T(SX + 4, C + R - 1), T(C + R - 1, SY + 4)], out = T(C + 6, C + R + 1), inn = T(C + 6, C + R - 2);
+	local trains = [[["1216", ["Bmz", "Bmz", "WRmz", "Bmz", "Bmz", "Bmz"]], ["363 ", ["Falls (", "Falls (", "Falls (", "Falls (", "Falls (", "Falls (", "Falls ("]], ["471 ", ["071 ", "971 "]], ["475.1", ["Bam", "Bam", "Bam", "Bam"]], ["498.1", ["Bam", "Bam", "Bam", "Bam", "Bam"]], ["556.0", ["Eas", "Eas", "Eas", "Eas", "Eas", "Eas"]]],
 	                [["362 ", ["Aee145", "Bee273", "Bee273", "Bee238", "Bee238"]], ["1216", ["Sgnss", "Sgnss", "Sgnss", "Sgnss", "Sgnss"]], ["754 ", ["Bdmtee", "Bdmtee", "Bdmtee", "BDs"]], ["163 ", ["Eas", "Eas", "Eas", "Eas", "Eas", "Eas", "Eas", "Eas"]]]];
 	foreach (i, set in trains) foreach (t in set) {
 		local d = i == 0 ? out : inn, e = Engine(GSVehicle.VT_RAIL, t[0]); if (e == null) continue;
@@ -202,7 +226,7 @@ function StartScreen::Harbour()
 	}
 }
 
-/* ---- the finished world is put right: the city stays as it is, house by house, and only the ground beside the rings, the rings and the trams are done anew */
+/* ---- the finished world is changed: the city stays as it is, house by house, and only the stations and the trains are done anew */
 /* Sells the vehicles of a list in their depots, and gives back those that did not get there in time. */
 function SellAll(list, ticks)
 {
@@ -228,25 +252,8 @@ function AnyIn(type, x0, y0, x1, y1)
 function StartScreen::Mend()
 {
 	local trains = GSVehicleList(); trains.Valuate(GSVehicle.GetVehicleType); trains.KeepValue(GSVehicle.VT_RAIL); GSRail.SetCurrentRailType(GSRail.GetRailType(T(C, C - R)));
-	SellAll(trains, 6000); Say(trains.Count() + " trains are still on their way"); foreach (v, _ in trains) Say("  " + GSVehicle.GetName(v) + " at " + GSMap.GetTileX(GSVehicle.GetLocation(v)) + "," + GSMap.GetTileY(GSVehicle.GetLocation(v)) + ", " + GSVehicle.GetCurrentSpeed(v) + " km/h");
-	/* the rails go wherever the ground beside them is not level, and lie there again afterwards */
-	local a = C - R, b = C + R; for (local k = 0; k < 2000 && AnyIn(GSVehicle.VT_RAIL, a, b - 20, a + 5, b); k++) GSController.Sleep(1);
-	foreach (z in [[a, b - 10, a + 5, b], [a, C - 11, a + 1, C - 6]]) for (local x = z[0]; x <= z[2]; x++) for (local y = z[1]; y <= z[3]; y++) if (GSRail.IsRailTile(T(x, y))) Try(GSTile.DemolishTile(T(x, y)), "clearing " + x + "," + y);
-	Level(a - 13, C - 11, a + 9, b - 2); Level(a - 4, b - 1, a + 5, b + 3); Level(a - 4, b + 6, a + 5, b + 13);
-	/* the road outside goes over the same ground, so this waits for a moment without trucks */
-	local far = C + R + 4; Road("1. class road - countryside"); for (local k = 0; k < 9000 && AnyIn(GSVehicle.VT_ROAD, a - 12, far, a + 12, far); k++) GSController.Sleep(1);
-	Try(GSRoad.RemoveRoad(T(a - 6, far), T(a + 4, far)), "the road goes"); Level(a - 4, far, a + 5, far + 1); Try(GSRoad.BuildRoad(T(a - 6, far), T(a + 4, far)), "the road is back");
-	Ring(R); Ring(R - 1); AllSignals();
 	SellAll(trains, 9000); if (trains.Count() > 0) Say("FAIL " + trains.Count() + " trains did not get to a depot");
-	/* the trams: what lies outside their loops goes */
-	local trams = GSVehicleList(); trams.Valuate(function(v) { return GSVehicle.GetVehicleType(v) == GSVehicle.VT_ROAD && GSRoad.GetRoadTramType(GSEngine.GetRoadType(GSVehicle.GetEngineType(v))) == GSRoad.ROADTRAMTYPES_TRAM ? 1 : 0; }); trams.KeepValue(1);
-	local type = GSEngine.GetRoadType(GSVehicle.GetEngineType(trams.Begin())); SellAll(trams, 9000); if (trams.Count() > 0) Say("FAIL " + trams.Count() + " trams did not get to a depot");
-	GSRoad.SetCurrentRoadType(type);
-	foreach (k in [-1, 1]) foreach (q in [[k, 0], [0, k]]) {
-		local stop = T(C + q[0] * 13, C + q[1] * 13); if (GSRoad.IsDriveThroughRoadStationTile(stop)) Try(GSRoad.RemoveRoadStation(stop), "an old tram stop");
-		Try(GSRoad.RemoveRoad(T(C + q[0] * 16, C + q[1] * 16), T(C + q[0] * A, C + q[1] * A)), "the end of an avenue");
-	}
-	this.Trains(); this.Trams();
+	this.Stations(); AllSignals(); this.Trains();
 }
 
 /* Outside the city: whatever of these the set of industries has, each near its place. These are the map's own acts, not a company's. */

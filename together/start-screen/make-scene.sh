@@ -7,7 +7,7 @@
 # 2. The same world loaded once more where that script is not to be found, so that the saved file does not ask for it: <out folder>/opntitle_together.dat.
 set -uo pipefail
 P=/opt/px; H=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); out=$(readlink -m "$1"); seed=${2:-1}; prog=${PROGRAM:-$P/dev}; run=$P/runs/start-screen-$seed; D=${S:-$((300 + seed))}; Y=${YEAR:-2010}; mkdir -p "$out"
-rm -rf "$run"; mkdir -p "$run/game" "$run/scripts" "$run/save" "$run/newgrf"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2> /dev/null; cp -f $P/parts/Airport_Parts.grf "$run/newgrf/"; cp -r "$H/scene" "$run/game/start-screen"
+rm -rf "$run"; mkdir -p "$run/game" "$run/scripts" "$run/save" "$run/newgrf"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2> /dev/null; cp -f $P/parts/Airport_Parts.grf "$run/newgrf/"; cp -r "$H/scene" "$run/game/start-screen"; cp "$H/scene/pieces.scr" "$run/scripts/"
 python3 - "$P/package/PX-Together/files/openttd.cfg" "$run/openttd.cfg" "$Y" <<'Q'
 import re, sys
 d, cur = {}, None
@@ -31,8 +31,9 @@ end() { kill -9 $G; wait $G 2> /dev/null; G=; }
 if [ -n "${SCAN:-}" ]; then N=1; play -g -G "$seed"; for i in $(seq 60); do sleep .4; grep -q "tiles of water" "$run/log1" && break; done; end; echo "$seed: $(grep -h "village\|tiles of water" "$run/log1" | sed "s/.*\[I\] //" | tr "\n" ";")"; exit; fi      # only where the village and the water of a seed lie
 first=(-G "$seed"); if [ -n "${WORLD:-}" ]; then python3 -I "$H/add-script.py" "$WORLD" "$run/save/start.sav" StartScreen || exit 1; first=("$run/save/start.sav"); fi
 N=1; play -g "${first[@]}"; for i in $(seq 60); do sleep .5; grep -q "\[I\] company" "$run/log1" && break; done; sleep 1; xdotool key Delete; sleep .3; xdotool keydown Tab
-for i in $(seq 500); do sleep .5; grep -q "\[I\] DONE\|script died" "$run/log1" && break; kill -0 $G 2> /dev/null || break; done; sleep "${RUN:-6}"; xdotool keyup Tab; sleep .3; store built; end
-grep -h "\[I\]\|\[S\]\|\[E\]" "$run/log1" | sed 's/.*\[\([ISE]\)\] /\1 /' | sort | uniq -c | sort -rn | cut -c1-150 | head -${LINES_:-40}
+laid=; for i in $(seq 700); do sleep .5; grep -q "\[I\] DONE\|script died" "$run/log1" && break; kill -0 $G 2> /dev/null || break
+	[ -z "$laid" ] && grep -q "\[I\] PIECES" "$run/log1" && { laid=1; xdotool keyup Tab; sleep .5; con "exec scripts/pieces.scr"; xdotool keydown Tab; }; done; sleep "${RUN:-6}"; xdotool keyup Tab; sleep .3; store built; end
+grep -h "\[I\]\|\[S\]\|\[E\]" "$run/log1" | sed 's/.*\[\([ISE]\)\] /\1 /' | sort | uniq -c | sort -rn | cut -c1-150 | head -${LINES_:-40}; grep -ah "SCENE no" "$run/log1" | sed 's/.*SCENE //' 
 [ -f "$run/save/built.sav" ] || { echo "nothing was built"; tail -5 "$run/log1"; exit 1; }
 rm -rf "$run/game/start-screen"; N=2; play -g "$run/save/built.sav"; sleep 5; xdotool key Escape; sleep .2; xdotool key Delete; sleep .3
 rm -f "$out/opntitle_together.dat"; store bare
