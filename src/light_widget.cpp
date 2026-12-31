@@ -850,6 +850,21 @@ void DrawLegendColour(const Rect &r, PixelColour colour, PixelColour line)
 }
 
 /**
+ * Draw the small square that says which colour something has on a map, in a colour that is not in the palette.
+ * @param r The place of the square.
+ * @param colour The colour.
+ */
+void DrawLegendColour(const Rect &r, Colour colour)
+{
+	if (HasLightLook()) {
+		DrawRoundedBox(r, colour, MixColours(colour, LIGHT_INK, 40), GetLightHairWidth(), GetLightButtonRadius());
+	} else {
+		GfxFillRect(r, PC_BLACK);
+		DrawRoundedRect(r.Shrink(WidgetDimensions::scaled.bevel), colour, 0);
+	}
+}
+
+/**
  * Draw the warning sign, larger than in a list.
  * @param r The place for it. The sign gets the width of this place.
  */

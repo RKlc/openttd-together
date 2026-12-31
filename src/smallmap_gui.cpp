@@ -33,6 +33,7 @@
 
 #include "smallmap_colours.h"
 #include "smallmap_gui.h"
+#include "smooth_map.h"
 #include "core/enum_type.hpp"
 
 #include "widgets/smallmap_widget.h"
@@ -676,10 +677,8 @@ static constexpr VehicleTypeIndexArray<PixelColour, VehicleType::End> _vehicle_t
 
 inline Point SmallMapWindow::TileToPixel(int tx, int ty) const
 {
-	return {
-		(ty - tx) * 2 / this->zoom + this->scroll_x,
-		(ty + tx) / this->zoom + this->scroll_y,
-	};
+	const Point p = GetMapPixel(tx, ty, this->zoom);
+	return {p.x + this->scroll_x, p.y + this->scroll_y};
 }
 
 /**
@@ -690,13 +689,7 @@ inline Point SmallMapWindow::TileToPixel(int tx, int ty) const
  */
 inline Point SmallMapWindow::PixelToTile(int px, int py) const
 {
-	px -= this->scroll_x;
-	py -= this->scroll_y;
-
-	return {
-		(py * 2 - px) * this->zoom / 4,
-		(py * 2 + px) * this->zoom / 4,
-	};
+	return GetMapPlace(px - this->scroll_x, py - this->scroll_y, this->zoom);
 }
 
 /**
@@ -707,18 +700,16 @@ inline Point SmallMapWindow::PixelToTile(int px, int py) const
  */
 void SmallMapWindow::SetZoomLevel(ZoomLevelChange change, const Point *zoom_pt)
 {
-	static const int tile_zoomlevels[] = {1, 1, 1, 2, 4, 6, 8}; // Available zoom levels. Bigger number means more zoom-out (further away).
-	static const int ui_zoomlevels[] = {4, 2, 1, 1, 1, 1, 1};
 	static const int MIN_ZOOM_INDEX = 0;
-	static const int MAX_ZOOM_INDEX = lengthof(tile_zoomlevels) - 1;
+	static const int MAX_ZOOM_INDEX = (int)MAP_STEPS.size() - 1;
 
 	int new_index, cur_index;
 	Point tile;
 	switch (change) {
 		case ZoomLevelChange::Init:
 			cur_index = - 1; // Definitely different from new_index.
-			new_index = (int)_gui_zoom;
-			if (const int8_t zoom = this->window_desc.GetPreferences().pref_zoom; zoom != WindowDescPreferences::NO_ZOOM && this->OpensAsLeft()) new_index = zoom;
+			new_index = (int)_gui_zoom + 1; // Only by hand one gets as near as the first level.
+			if (const int8_t zoom = this->window_desc.GetPreferences().pref_zoom; zoom != WindowDescPreferences::NO_ZOOM && this->OpensAsLeft()) new_index = GetMapStep(zoom);
 			new_index = Clamp(new_index, MIN_ZOOM_INDEX, MAX_ZOOM_INDEX);
 			tile.x = tile.y = 0;
 			break;
@@ -726,29 +717,29 @@ void SmallMapWindow::SetZoomLevel(ZoomLevelChange change, const Point *zoom_pt)
 		case ZoomLevelChange::ZoomIn:
 		case ZoomLevelChange::ZoomOut:
 			for (cur_index = MIN_ZOOM_INDEX; cur_index <= MAX_ZOOM_INDEX; cur_index++) {
-				if (this->tile_zoom == tile_zoomlevels[cur_index] && this->ui_zoom == ui_zoomlevels[cur_index]) break;
+				if (this->tile_zoom == MAP_STEPS[cur_index].tile_zoom && this->ui_zoom == MAP_STEPS[cur_index].ui_zoom) break;
 			}
 			assert(cur_index <= MAX_ZOOM_INDEX);
 
 			tile = this->PixelToTile(zoom_pt->x, zoom_pt->y);
 			new_index = Clamp(cur_index + ((change == ZoomLevelChange::ZoomIn) ? -1 : 1), MIN_ZOOM_INDEX, MAX_ZOOM_INDEX);
-			if (_settings_client.gui.keep_window_places) this->window_desc.GetPreferences().pref_zoom = new_index;
+			if (_settings_client.gui.keep_window_places) this->window_desc.GetPreferences().pref_zoom = GetSavedMapStep(new_index);
 			break;
 
 		default: NOT_REACHED();
 	}
 
 	if (new_index != cur_index) {
-		this->tile_zoom = tile_zoomlevels[new_index];
-		this->ui_zoom = ui_zoomlevels[new_index];
+		this->tile_zoom = MAP_STEPS[new_index].tile_zoom;
+		this->ui_zoom = MAP_STEPS[new_index].ui_zoom;
 		this->zoom = this->tile_zoom * TILE_SIZE / this->ui_zoom;
 		if (cur_index >= 0) {
 			Point new_tile = this->TileToPixel(tile.x, tile.y);
 			this->scroll_x += zoom_pt->x - new_tile.x;
 			this->scroll_y += zoom_pt->y - new_tile.y;
 		}
-		this->SetWidgetDisabledState(WID_SM_ZOOM_IN,  this->ui_zoom == ui_zoomlevels[MIN_ZOOM_INDEX]);
-		this->SetWidgetDisabledState(WID_SM_ZOOM_OUT, this->tile_zoom == tile_zoomlevels[MAX_ZOOM_INDEX]);
+		this->SetWidgetDisabledState(WID_SM_ZOOM_IN,  this->ui_zoom == MAP_STEPS[MIN_ZOOM_INDEX].ui_zoom);
+		this->SetWidgetDisabledState(WID_SM_ZOOM_OUT, this->tile_zoom == MAP_STEPS[MAX_ZOOM_INDEX].tile_zoom);
 		this->SetDirty();
 	}
 }
@@ -950,6 +941,11 @@ void SmallMapWindow::DrawVehicles(const DrawPixelInfo *dpi, Blitter *blitter) co
  */
 void SmallMapWindow::DrawTowns(const DrawPixelInfo *dpi, const int vertical_padding) const
 {
+	if (HasSmoothMap()) {
+		this->DrawSmoothTowns(dpi, vertical_padding);
+		return;
+	}
+
 	for (const Town *t : Town::Iterate()) {
 		/* Remap the town coordinate */
 		Point pt = this->TileToPixel(TileX(t->xy) * TILE_SIZE, TileY(t->xy) * TILE_SIZE);
@@ -1001,6 +997,10 @@ void SmallMapWindow::DrawIndustryNames(const DrawPixelInfo *dpi, const int verti
 				y < dpi->top + dpi->height) {
 
 			/* And draw it. */
+			if (HasSmoothMap()) {
+				DrawSmoothMapName(x, x + legend_text_width, y, GetString(tbl.legend));
+				continue;
+			}
 			DrawString(x, x + legend_text_width, y, tbl.legend, TextColour::White, AlignmentH::Start, false, FontSize::Small);
 		}
 	}
@@ -1042,6 +1042,11 @@ void SmallMapWindow::DrawSmallMap(DrawPixelInfo *dpi, bool draw_indicators) cons
 {
 	Blitter *blitter = BlitterFactory::GetCurrentBlitter();
 	AutoRestoreBackup dpi_backup(_cur_dpi, dpi);
+
+	if (HasSmoothMap()) {
+		this->DrawSmoothPicture(dpi, draw_indicators);
+		return;
+	}
 
 	/* Clear it */
 	const PixelColour map_clear_color = (_settings_game.construction.map_edge_mode == MapEdgeMode::InfiniteWater) ? PC_WATER : PC_BLACK;
@@ -1106,6 +1111,74 @@ void SmallMapWindow::DrawSmallMap(DrawPixelInfo *dpi, bool draw_indicators) cons
 
 	/* Draw map indicators */
 	if (draw_indicators) this->DrawMapIndicators();
+}
+
+/**
+ * Adds town names to the map with smooth edges. Far out, where they would lie on each other, the larger town has its name and the smaller one waits.
+ * @param dpi The part of the map that is drawn now.
+ * @param vertical_padding So far below the middle of the town its name begins.
+ */
+void SmallMapWindow::DrawSmoothTowns(const DrawPixelInfo *dpi, int vertical_padding) const
+{
+	const std::vector<const Town *> towns = GetTownsBySize();
+	const int height = GetCharacterHeight(FontSize::Small);
+	std::vector<Rect> places;
+	for (const Town *t : towns) {
+		const Point pt = GetMapPixel(TileX(t->xy) * TILE_SIZE, TileY(t->xy) * TILE_SIZE, this->zoom);
+		const int width = t->cache.sign.width_small;
+		places.push_back({pt.x - width / 2 - 1, pt.y + vertical_padding, pt.x - width / 2 + width + 1, pt.y + vertical_padding + height});
+	}
+
+	/* Which ones have room does not depend on what the window shows, so that they stay while it scrolls. */
+	const std::vector<bool> shown = this->tile_zoom > 1 ? ChooseNames(places) : std::vector<bool>(places.size(), true);
+	for (size_t i = 0; i < towns.size(); i++) {
+		if (!shown[i]) continue;
+		const Rect r = places[i].Translate(this->scroll_x, this->scroll_y);
+		if (r.right <= dpi->left || r.left >= dpi->left + dpi->width || r.bottom <= dpi->top || r.top >= dpi->top + dpi->height) continue;
+		DrawSmoothMapName(r.left + 1, r.right - 1, r.top, GetString(STR_TOWN_NAME, towns[i]->index));
+	}
+}
+
+/**
+ * Draws the small map with smooth edges.
+ * @param dpi The part of the map that is drawn now.
+ * @param draw_indicators Whether to draw the frame around what the main view shows.
+ */
+void SmallMapWindow::DrawSmoothPicture(DrawPixelInfo *dpi, bool draw_indicators) const
+{
+	const SmoothMapView view{this->map_type, this->tile_zoom, this->ui_zoom, this->scroll_x, this->scroll_y, _smallmap_show_heightmap, _smallmap_industry_highlight, _smallmap_industry_highlight_state};
+	DrawSmoothMap(*dpi, view);
+	if (this->map_type == SmallMapType::Contour || this->map_type == SmallMapType::Vehicles) DrawSmoothMapVehicles(*dpi, view);
+	if (this->map_type == SmallMapType::LinkStats) {
+		this->overlay->PrepareDraw();
+		this->overlay->Draw(BlitterFactory::GetCurrentBlitter(), dpi);
+	}
+	const int padding = ScaleGUITrad(2);
+	if (draw_indicators) {
+		const Viewport *vp = GetMainWindow()->viewport;
+		const Point upper_left = InverseRemapCoords2(vp->virtual_left, vp->virtual_top);
+		const Point lower_right = InverseRemapCoords2(vp->virtual_left + vp->virtual_width - 1, vp->virtual_top + vp->virtual_height - 1);
+		const Point from = this->TileToPixel(upper_left.x, upper_left.y);
+		const Point to = this->TileToPixel(lower_right.x, lower_right.y);
+		DrawSmoothMapFrame(*dpi, {from.x, from.y, to.x, to.y});
+	}
+	if (this->show_towns) this->DrawTowns(dpi, padding);
+	if (this->show_ind_names) this->DrawIndustryNames(dpi, padding);
+}
+
+/**
+ * Draw the square with the colour of an entry of the legend, in the colour that the picture uses.
+ * @param icon The place of the square.
+ * @param colour The colour that the original uses.
+ * @param height The height that the entry stands for.
+ */
+void SmallMapWindow::DrawLegendSquare(const Rect &icon, PixelColour colour, uint height) const
+{
+	if (HasSmoothMap()) {
+		DrawLegendColour(icon, GetSmoothMapColour(this->map_type, colour, height));
+	} else {
+		DrawLegendColour(icon, colour);
+	}
 }
 
 /**
@@ -1191,6 +1264,7 @@ SmallMapWindow::SmallMapWindow(WindowDesc &desc, int window_number) : Window(des
 	const Point centre = this->GetMapCentre();
 	this->window_desc.last_seen.Set(this->PixelToTile(centre.x, centre.y));
 
+	ClearSmoothMap();
 	this->BreakIndustryChainLink();
 	this->Window::Close();
 }
@@ -1385,7 +1459,7 @@ void SmallMapWindow::DrawLegend(const Rect &text, const Rect &icon, bool shown, 
 
 					default:
 						/* Anything that is not an industry or a company is using normal process */
-						DrawLegendColour(icon, legend_colour);
+						this->DrawLegendSquare(icon, legend_colour, tbl.height);
 						if (this->map_type == SmallMapType::Contour) {
 							DrawString(text, GetString(tbl.legend, tbl.height * TILE_HEIGHT_STEP));
 						} else {
@@ -1825,6 +1899,10 @@ Point SmallMapWindow::GetStationMiddle(const Station *st) const
  */
 void SmallMapWindow::TakeScreenshot()
 {
+	/* The nearest step would make a picture of two thousand million pixels of a large world. It gets the size of the next one. */
+	AutoRestoreBackup ui_zoom_backup(this->ui_zoom, std::min(this->ui_zoom, MAP_STEPS[1].ui_zoom));
+	AutoRestoreBackup zoom_backup(this->zoom, this->tile_zoom * static_cast<int>(TILE_SIZE) / this->ui_zoom);
+
 	int32_t width = (((Map::MaxX() + Map::MaxY()) * 2) * this->ui_zoom) / this->tile_zoom;
 	int32_t height = ((Map::MaxX() + Map::MaxY() + 1) * this->ui_zoom) / this->tile_zoom;
 

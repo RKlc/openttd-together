@@ -68,6 +68,7 @@
 #include "tree_map.h"
 #include "industry.h"
 #include "smallmap_gui.h"
+#include "smooth_map.h"
 #include "smallmap_colours.h"
 #include "table/tree_land.h"
 #include "blitter/32bpp_base.hpp"
@@ -2547,6 +2548,8 @@ static void ViewportAddKdtreeSigns(ViewportDrawerDynamic *vdd, DrawPixelInfo *dp
 		}
 	});
 
+	LeaveOutHiddenTowns(towns, dpi->zoom, GetViewportSignHeight(true));
+
 	/* Small versions of signs are used zoom level 4X and higher. */
 	bool small = dpi->zoom >= ZoomLevel::Out4x;
 
@@ -4490,6 +4493,22 @@ uint32_t ViewportMapGetColour(const Viewport * const vp, int x, int y, const uin
 	}
 }
 
+/** Get the colour of a pixel as the mean of four places in it, so that edges are soft and no pattern is seen. */
+template <bool show_slope>
+static uint32_t ViewportMapGetSmoothColour(const Viewport * const vp, int x, int y, int incr_a, int incr_b)
+{
+	uint r = 0, g = 0, b = 0;
+	for (uint8_t i = 0; i < 4; i++) {
+		const int a = HasBit(i, 0) ? incr_a / 4 : -incr_a / 4;
+		const int d = HasBit(i, 1) ? incr_b / 4 : -incr_b / 4;
+		const Colour colour{ViewportMapGetColour<true, show_slope>(vp, x - a + d, y + a + d, i)};
+		r += colour.r;
+		g += colour.g;
+		b += colour.b;
+	}
+	return Colour(r / 4, g / 4, b / 4).data;
+}
+
 /* Taken from http://stereopsis.com/doubleblend.html, PixelBlend() is faster than ComposeColourRGBANoCheck() */
 static inline void PixelBlend(uint32_t * const d, const uint32_t s)
 {
@@ -4812,6 +4831,8 @@ void ViewportMapDraw(Viewport * const vp)
 
 	bool cache_updated = false;
 
+	const bool smooth = is_32bpp && HasSmoothMap();
+
 	/* Render base map. */
 	do { // For each line
 		int i = w;
@@ -4822,7 +4843,7 @@ void ViewportMapDraw(Viewport * const vp)
 		do { // For each pixel of a line
 			if (is_32bpp) {
 				if (*land_cache_ptr32 == 0xD7D7D7D7) {
-					*land_cache_ptr32 = ViewportMapGetColour<is_32bpp, show_slope>(vp, c, d, colour_index);
+					*land_cache_ptr32 = smooth ? ViewportMapGetSmoothColour<show_slope>(vp, c, d, incr_a, incr_b) : ViewportMapGetColour<is_32bpp, show_slope>(vp, c, d, colour_index);
 					cache_updated = true;
 				}
 				land_cache_ptr32++;
@@ -6577,7 +6598,10 @@ static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y)
 			case ViewportSignKdtreeItem::VKI_TOWN:
 				if (!show_towns) break;
 				t = Town::Get(item.GetIdAs<TownID>());
-				if (CheckClickOnViewportSign(vp, x, y, &t->cache.sign)) last_t = t;
+				if (std::vector<const Town *> shown{t}; CheckClickOnViewportSign(vp, x, y, &t->cache.sign)) {
+					LeaveOutHiddenTowns(shown, vp->zoom, GetViewportSignHeight(true));
+					if (!shown.empty()) last_t = t;
+				}
 				break;
 
 			case ViewportSignKdtreeItem::VKI_SIGN:

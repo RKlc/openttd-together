@@ -28,6 +28,7 @@ add_test_files(
     painted_face.cpp
     purchase_window.cpp
     route_line.cpp
+    smooth_map.cpp
     serialisation.cpp
     game_recording.cpp
     session_log.cpp

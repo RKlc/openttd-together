@@ -1,0 +1,61 @@
+# The map: every layer, near and far, as near as it goes and the whole world. It opens again where it was left, and another world is loaded while it is open.
+start --players 1 --save meadow.sav
+key m
+expect window "Map - Contours"
+size 1000 800 in "Map - "
+look contours
+# as near as it goes: eight steps, the nearest one is new
+turn up 9 in "Map - "
+expect button "Zoom in" disabled in "Map - "
+look nearest
+press "Zoom out" in "Map - "
+expect button "Zoom in" enabled in "Map - "
+press "Show vehicles on map" in "Map - "
+expect window "Map - Vehicles"
+press "Show industries on map" in "Map - "
+expect window "Map - Industries"
+look industries
+press "Display no industries" in "Map - "
+press "Display all industries" in "Map - "
+press "Toggle display of heightmap" in "Map - "
+press "Toggle display of heightmap" in "Map - "
+press "Show transport routes" in "Map - "
+expect window "Map - Routes"
+press "Show vegetation" in "Map - "
+expect window "Map - Vegetation"
+look vegetation
+press "Show land owners" in "Map - "
+expect window "Map - Owners"
+press "Show cargo flow" in "Map - "
+expect window "Map - Cargo Flow"
+press "Show land contours" in "Map - "
+expect window "Map - Contours"
+# the whole world
+turn down 9 in "Map - "
+expect button "Zoom out" disabled in "Map - "
+look world
+# it opens where it was left, as far away as it was
+press "Zoom in" in "Map - "
+close "Map - "
+key m
+expect window "Map - Contours"
+expect button "Zoom out" enabled in "Map - "
+press "Zoom out" in "Map - "
+expect button "Zoom out" disabled in "Map - "
+# another world while the map is open and the wheel still turns
+turn up 6 in "Map - "
+con save case48
+con load case48
+wait 4
+key m
+expect window "Map - " within 5
+turn up 9 in "Map - "
+expect button "Zoom in" disabled in "Map - "
+close "Map - "
+# the main view so far away that it is a map
+away
+zoom out 9
+look far
+zoom in 9
+expect no error
+expect nobody crashed

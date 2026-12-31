@@ -182,6 +182,9 @@ protected:
 	void DrawTowns(const DrawPixelInfo *dpi, const int vertical_padding) const;
 	void DrawIndustryNames(const DrawPixelInfo *dpi, const int vertical_padding) const;
 	void DrawSmallMap(DrawPixelInfo *dpi, bool draw_indicators = true) const;
+	void DrawSmoothTowns(const DrawPixelInfo *dpi, int vertical_padding) const;
+	void DrawSmoothPicture(DrawPixelInfo *dpi, bool draw_indicators) const;
+	void DrawLegendSquare(const Rect &icon, PixelColour colour, uint height) const;
 
 	Point TileToPixel(int tx, int ty) const;
 	Point PixelToTile(int px, int py) const;

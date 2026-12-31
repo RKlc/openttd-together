@@ -586,6 +586,8 @@ add_files(
     smallmap_colours.h
     smallmap_gui.cpp
     smallmap_gui.h
+    smooth_map.cpp
+    smooth_map.h
     smallmap_table.cpp
     social_integration.cpp
     social_integration.h
