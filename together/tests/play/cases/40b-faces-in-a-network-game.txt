@@ -9,12 +9,14 @@ player 1: press "New Face" in "(Company 1)"
 player 1: row "Boss" in "Face of the Manager"
 player 1: row "Glasses" in "Face of the Manager"
 player 1: press "Only this part by chance" in "Face of the Manager"
+player 1: press "A whole new face by chance" in "Face of the Manager"
 player 2: press "Open general company information"
 player 2: choose "(Company 2)"
 player 2: press "New Face" in "(Company 2)"
 player 2: row "Aviator" in "Face of the Manager"
 player 2: row "Hat" in "Face of the Manager"
-player 2: press "Only this part by chance" in "Face of the Manager"
+# The dice for one part can throw the same one again, the one for the whole face hardly
+player 2: press "A whole new face by chance" in "Face of the Manager"
 one by one
 expect new face 1 within 6
 expect new face 2 within 6
