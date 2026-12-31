@@ -39,8 +39,10 @@ public:
 		Repair,     ///< Some are not what they should be.
 	};
 
+	~GameUpdates();
+
 	bool HandleStart(std::span<char * const> arguments);
-	void HandleRunning();
+	void HandleMissingFiles();
 	void HandleEnd(std::span<char * const> arguments);
 
 	/** Does the program look after its files at all? A program that somebody has built does not. */
@@ -54,6 +56,7 @@ public:
 	void BeginCheck();
 	void Cancel();
 	void Loop();
+	bool CanStartAgain() const;
 	bool StartAgain();
 
 	Step GetStep() const { return this->step; }
@@ -87,6 +90,7 @@ private:
 	std::vector<uint32_t> wanted{};         ///< Those of them that are fetched.
 	std::unique_ptr<GameFilesFetcher> fetcher{}; ///< Fetches them.
 	std::vector<std::string> wrong{};       ///< The paths of the files that were not what they should be.
+	bool runs = false;                      ///< Whether the program has come as far as the main menu, or a game.
 	bool was_updated = false;               ///< Whether this is the first start of this version.
 	bool start_again = false;               ///< Whether the program starts again after its end.
 	uint32_t failed_serial = 0;             ///< The number of a version that did not start.
@@ -98,8 +102,11 @@ private:
 	std::atomic<bool> read_stop = false;    ///< Ends its work.
 	std::atomic<uint64_t> read = 0;         ///< How much it has read.
 
+	void HandleRunning();
 	void HandleText();
 	void HandleReader();
+	void FetchWithoutWindow();
+	void EndFirstStart();
 	void BeginFetching(Reason reason);
 	void Decide();
 	void ReadFailure();

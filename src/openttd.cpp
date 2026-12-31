@@ -11,6 +11,8 @@
 #include "tracerestrict_overtaking.h"
 #include "session_log.h"
 #include "game_recording.h"
+#include "game_updates.h"
+#include "scope.h"
 #include "language.h"
 
 #include "blitter/factory.hpp"
@@ -742,6 +744,11 @@ int openttd_main(std::span<char * const> arguments)
 	NoteTimeOfStart("program");
 	SetSelfAsMainThread();
 	PerThreadSetup(false);
+
+	/* New files of the game go to their places before any of them is opened. */
+	if (_game_updates.HandleStart(arguments)) return 0;
+	auto end_of_updates = scope_guard([arguments]() { _game_updates.HandleEnd(arguments); });
+
 	SlXvSetStaticCurrentVersions();
 
 	_game_session_stats.start_time = std::chrono::steady_clock::now();
@@ -1052,6 +1059,8 @@ int openttd_main(std::span<char * const> arguments)
 
 	SocialIntegration::Initialize();
 	NetworkStartUp(); // initialize network-core
+
+	if (_game_updates.HasMissingFiles()) _game_updates.HandleMissingFiles();
 
 	if (!HandleBootstrap()) {
 		ShutdownGame();
@@ -1933,6 +1942,7 @@ void GameLoop()
 	if (_game_mode == GameMode::Bootstrap) {
 		/* Check for UDP stuff */
 		if (_network_available) NetworkBackgroundLoop();
+		_game_updates.Loop();
 		return;
 	}
 
@@ -1977,6 +1987,7 @@ void GameLoop()
 
 	/* Check for UDP stuff */
 	if (_network_available) NetworkBackgroundLoop();
+	_game_updates.Loop();
 
 	DebugSendRemoteMessages();
 	if (DebugPort::Enabled()) DebugPort::BeginTrainSample(_state_ticks.base(), _frame_counter);

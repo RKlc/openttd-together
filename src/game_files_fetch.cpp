@@ -21,6 +21,7 @@
 #include "game_files_change.h"
 #include "game_files_unpack.h"
 #include "network/core/config.h"
+#include "network/network.h"
 #include "network/network_content.h"
 #include "string_func.h"
 #include "thread.h"
@@ -711,12 +712,21 @@ public:
 
 	void Connect(const std::string &address, std::shared_ptr<HTTPCallback> callback, uint64_t from) override
 	{
-		NetworkHTTPSocketHandler::Connect(address, std::move(callback), {}, from);
+		if (_network_available) {
+			NetworkHTTPSocketHandler::Connect(address, std::move(callback), {}, from);
+		} else {
+			callback->OnFailure();
+		}
 	}
 
 	void FindAddresses(const std::vector<const FilePart *> &parts, std::function<void(std::vector<std::string>)> answer) override
 	{
 		if (this->search != nullptr) this->search->answer = nullptr;
+		this->search.reset();
+		if (!_network_available) {
+			answer({});
+			return;
+		}
 		this->search = std::make_shared<Search>(Search{parts, std::vector<ContentID>(parts.size(), INVALID_CONTENT_ID), std::move(answer), this->GetTime()});
 		ContentVector wanted;
 		for (const FilePart *part : parts) {
