@@ -240,6 +240,7 @@ static void Save_UGRS()
 {
 	auto table = SlTableHeader(_underground_path_desc);
 	for (const auto &[owner, claim] : _underground_reservations.Claims()) {
+		if (claim.first >= claim.end) continue; // It holds nothing, and no game with it could be opened.
 		SavedUndergroundPath record{};
 		record.end = static_cast<uint32_t>(claim.end);
 		record.first = static_cast<uint32_t>(claim.first);
