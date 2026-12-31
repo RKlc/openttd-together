@@ -13,6 +13,7 @@
 #include "underground_reservation.h"
 #include "company_gui.h"
 #include "depot_design.h"
+#include "schedule_group_gui.h"
 #include "passenger_journey.h"
 #include "external_city.h"
 #include <map>
@@ -662,7 +663,9 @@ void CargoStationIDVectorSet::FillNextStoppingStation(const Vehicle *v, const Or
 
 void OrderList::PostDestructor(size_t index)
 {
-	CloseScheduleTariff(OrderListID{static_cast<uint16_t>(index)});
+	const OrderListID id{static_cast<uint16_t>(index)};
+	EraseRecentSchedule(id);
+	CloseScheduleTariff(id);
 }
 
 void OrderList::CopyOrderListContents(const OrderList &other)
@@ -1610,6 +1613,7 @@ static void InvalidateStandaloneOrderListWindows()
 	InvalidateWindowClassesData(WindowClass::OrderListEditor, VIWD_MODIFY_ORDERS);
 	InvalidateWindowClassesData(WindowClass::OrderListTimetable, VIWD_MODIFY_ORDERS);
 	InvalidateWindowClassesData(WindowClass::OrderListSchedule, VIWD_MODIFY_ORDERS);
+	InvalidateWindowClassesData(WindowClass::DecoupleSchedulePicker, VIWD_MODIFY_ORDERS);
 }
 
 /** Invalidate every GUI that displays a standalone player-created order list. */

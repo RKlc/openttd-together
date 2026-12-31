@@ -24,6 +24,7 @@
 #include "hotkeys.h"
 #include "vehicle_gui_base.h"
 #include "core/backup_type.hpp"
+#include "orderlist_gui.h"
 #include "core/geometry_func.hpp"
 #include "company_base.h"
 #include "company_gui.h"
@@ -1309,6 +1310,10 @@ public:
 						ShowTraceRestrictCounterWindow(this->owner);
 						break;
 					}
+
+					case ADI_ORDER_LIST_MGMT:
+						ShowOrderListManager();
+						break;
 
 					case ADI_EXPORT_ORDERS:
 						ShowSaveLoadDialog(AbstractFileType::Orderlist, SaveLoadOperation::Save, this->vli);

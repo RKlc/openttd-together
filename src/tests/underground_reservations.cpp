@@ -28,6 +28,10 @@
 #include "../tunnelbridge_cmd.h"
 #include "../underground_reservation.h"
 #include "../whole_tunnel.h"
+#include "../infrastructure_func.h"
+#include "../rail.h"
+#include "../sl/extended_ver_sl.h"
+#include "../train.h"
 
 #include "../safeguards.h"
 

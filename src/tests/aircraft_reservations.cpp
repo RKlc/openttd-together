@@ -67,6 +67,17 @@ static Station *MakeReservationAirport(TrackBits tracks = TRACK_BIT_CROSS, uint 
 	return st;
 }
 
+TEST_CASE("Aircraft auxiliary parts start with deterministic network range caches")
+{
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); });
+	for (auto type : {AIR_SHADOW, AIR_ROTOR}) {
+		Aircraft *part = Aircraft::Create();
+		part->subtype = type;
+		CHECK(part->acache.cached_max_range == 0);
+		CHECK(part->acache.cached_max_range_sqr == 0);
+	}
+}
+
 TEST_CASE("Aircraft rolling reservations - exclusive current and one tile ahead")
 {
 	AllocateMap(64, 64);
@@ -697,6 +708,28 @@ TEST_CASE("A helicopter on approach keeps its landing tile through save and load
 	SetAirportTracksReservation(TileXY(18, 11), TRACK_BIT_X);
 	heli->reserved_path.push_back({TileXY(18, 11), TRACK_BIT_X});
 	CHECK_THROWS(AfterLoadAircraftReservations(false));
+}
+
+TEST_CASE("A new aircraft does not begin with what was in the memory before")
+{
+	auto cleanup = scope_guard([] { _vehicle_pool.CleanPool(); });
+	for (uint i = 0; i < 4; i++) {
+		Aircraft *v = Aircraft::Create();
+		CHECK(v->crashed_counter == 0);
+		CHECK(v->trackdir == INVALID_TRACKDIR);
+		CHECK(v->next_trackdir == INVALID_TRACKDIR);
+		CHECK(v->targetairport == StationID::Invalid());
+		CHECK(v->last_direction == Direction::Invalid);
+		CHECK(v->number_consecutive_turns == 0);
+		CHECK(v->turn_counter == 0);
+		/* The next one gets the memory of this one. On another computer something else lies in it. */
+		v->crashed_counter = 7;
+		v->trackdir = v->next_trackdir = TRACKDIR_Y_NW;
+		v->targetairport = StationID{7};
+		v->last_direction = Direction::S;
+		v->number_consecutive_turns = v->turn_counter = 7;
+		_vehicle_pool.CleanPool();
+	}
 }
 
 TEST_CASE("Aircraft without a destination repairs an invalid holding anchor and keeps moving")

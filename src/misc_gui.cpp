@@ -1701,12 +1701,7 @@ static WindowDesc _query_desc(__FILE__, __LINE__,
 	_nested_query_widgets
 );
 
-/**
- * Close a confirmation window that waits for an answer.
- * @param parent The window that it belongs to.
- * @param callback The function that gets its answer.
- */
-void CloseQuery(Window *parent, QueryCallbackProc *callback)
+void RemoveExistingQueryWindow(Window *parent, QueryCallbackProc *callback)
 {
 	if (!HaveWindowByClass(WindowClass::ConfirmPopupQuery)) return;
 	for (Window *w : Window::IterateFromBack()) {
@@ -1735,7 +1730,7 @@ void ShowQuery(EncodedString &&caption, EncodedString &&message, Window *parent,
 {
 	if (parent == nullptr) parent = GetMainWindow();
 
-	CloseQuery(parent, callback);
+	RemoveExistingQueryWindow(parent, callback);
 
 	QueryWindow *q = new QueryWindow(_query_desc, std::move(caption), std::move(message), parent, callback);
 	if (focus) SetFocusedWindow(q);

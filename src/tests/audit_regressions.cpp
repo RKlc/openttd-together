@@ -57,6 +57,8 @@
 #include "../underground_road_cmd.h"
 #include "../viewport_kdtree.h"
 #include "../water_map.h"
+#include "../pbs.h"
+#include "../rail_platform_geometry.h"
 
 #include "../safeguards.h"
 

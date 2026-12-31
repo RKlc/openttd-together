@@ -100,7 +100,15 @@ public:
 	/** @copydoc CYapfBaseT::PfDetectDestinationFunc */
 	inline bool PfDetectDestination(Node &n)
 	{
-		return this->PfDetectDestination(n.GetLastTile(), n.GetLastTrackdir());
+		/* The outlet is a temporary origin for a request beyond an
+		 * existing block. A signal on the next tile makes the origin a
+		 * safe place to wait, but accepting it reserves no new track. */
+		if (n.parent == nullptr) {
+			const auto &ahead = Yapf().GetVehicle()->lookahead;
+			if (ahead && ahead->flags.Test(TrainReservationLookAheadFlag::BuriedExitApproach) &&
+					ahead->reservation_end_tile == n.GetLastTile() && ahead->reservation_end_trackdir == n.GetLastTrackdir()) return false;
+		}
+		return n.extraplanar_signal_end != 0 || this->PfDetectDestination(n.GetLastTile(), n.GetLastTrackdir());
 	}
 
 	/** @copydoc CYapfBaseT::PfDetectDestinationTileFunc */
@@ -113,9 +121,6 @@ public:
 					return false;
 				}
 			}
-			/* The search for a train that comes out from below the ground begins in the mouth. With a signal right behind it
-			 * the mouth itself would be the place, nothing would be booked, and the train would stand in it for good. */
-			if (_unfinished_portals.contains(tile)) return false;
 			return IsSafeWaitingPosition(Yapf().GetVehicle(), tile, td, true, !TrackFollower::Allow90degTurns()) &&
 					IsWaitingPositionFree(Yapf().GetVehicle(), tile, td, !TrackFollower::Allow90degTurns());
 		}

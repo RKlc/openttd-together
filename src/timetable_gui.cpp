@@ -1626,8 +1626,8 @@ static void FollowTimetableDefaultCallback(Window *parent, bool confirmed)
  */
 void AskToFollowTimetableDefault(Window *parent, bool separation, bool on)
 {
-	CloseQuery(parent, FollowTimetableDefaultCallback); // The questions about the change before this one.
-	CloseQuery(parent, ForgetOwnTimetablesCallback);
+	RemoveExistingQueryWindow(parent, FollowTimetableDefaultCallback); // The questions about the change before this one.
+	RemoveExistingQueryWindow(parent, ForgetOwnTimetablesCallback);
 	if (_game_mode != GameMode::Normal || !Company::IsValidID(_local_company)) return;
 
 	_changed_timetable_default = {separation, on};

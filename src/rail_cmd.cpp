@@ -3373,7 +3373,7 @@ static bool CanTrainUseConvertedRail(const Train *v, RailType from_type, RailTyp
 /** A layered train must keep both its booked path and the compatible continuation it will reserve next. Rails that it can use as well do not take them away. */
 static CommandCost CheckBuriedRailConversionOccupancy(TileIndex tile, int floor, TrackBits bits, RailType from_type, RailType to_type)
 {
-	for (const auto &[id, claim] : _underground_reservations.Claims()) {
+	for (const auto &[id, claim] : GetExtraplanarReservations().Claims()) {
 		if (std::none_of(claim.route.begin() + claim.first, claim.route.end(), [&](const auto &step) {
 			return step.tile == tile && std::min(step.entry_level, step.exit_level) == floor && HasBit(bits, TrackdirToTrack(step.direction));
 		})) continue;
@@ -3580,7 +3580,7 @@ static std::optional<CommandCost> ConvertPassageBelowGround(DoCommandFlags flags
 /** The track below ground has changed: an engine there can have power now that had none, or the other way round. */
 static void IncludeTrainsBelowGround(TrainList &trains)
 {
-	for (const auto &[id, claim] : _underground_reservations.Claims()) {
+	for (const auto &[id, claim] : GetExtraplanarReservations().Claims()) {
 		if (Train *v = Train::GetIfValid(id); v != nullptr) include(trains, v->First());
 	}
 }

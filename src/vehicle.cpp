@@ -486,12 +486,20 @@ uint Vehicle::Crash(bool)
  */
 void Vehicle::UpdateIsDrawn()
 {
-	bool drawn = !(this->IsVirtualOrCarried()) && (!this->vehstatus.Test(VehState::Hidden) ||
-			(IsTransparencySet(TransparencyOption::Tunnels) &&
-				((this->type == VehicleType::Train && Train::From(this)->track == TRACK_BIT_WORMHOLE) ||
-				(this->type == VehicleType::Road && RoadVehicle::From(this)->state == RVSB_WORMHOLE))));
+	bool drawn = !this->vehstatus.Test(VehState::Hidden);
+	if (!drawn && IsTransparencySet(TransparencyOption::Tunnels)) {
+		if (this->type == VehicleType::Train) {
+			/* Underground parts retain their individual track and direction.
+			 * Use the normal shadow sprite, except inside a closed depot. */
+			const Train *part = Train::From(this);
+			drawn = IsTrainPartInsideRailSpan(part) ||
+					(!part->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) && IsTrainOnBuriedRail(part));
+		} else if (this->type == VehicleType::Road) {
+			drawn = RoadVehicle::From(this)->state == RVSB_WORMHOLE;
+		}
+	}
 
-	AssignBit(this->vcache.cached_veh_flags, VCF_IS_DRAWN, drawn);
+	AssignBit(this->vcache.cached_veh_flags, VCF_IS_DRAWN, drawn && !this->IsVirtualOrCarried());
 }
 
 void UpdateAllVehiclesIsDrawn()
@@ -1304,6 +1312,7 @@ void Vehicle::PreDestructor()
 	if (CleaningPool()) return;
 	if (this->type == VehicleType::Train) {
 		Train::From(this)->ClearSplitPartner();
+		LeaveCoupleSlotQueue(this->index);
 		_underground_detector_approaches.erase(this->index);
 		/* The vehicle ID is immediately reusable after deletion. Release only
 		 * this train's layered claim before another vehicle obtains the ID. */
@@ -1868,6 +1877,9 @@ void CallVehicleTicks()
 		for (VehicleID::BaseType i = (VehicleID::BaseType)(_scaled_tick_counter & 0x1FF); i < Vehicle::GetPoolSize(); i += 0x200) {
 			v = Vehicle::Get(static_cast<VehicleID>(i));
 			if (v == nullptr) continue;
+			const bool record_rng = _record_sync_records;
+			const uint64_t rng_before = record_rng ? GetGameRandomDrawCount() : 0;
+			const uint32_t vehicle_id = v->index.base();
 
 			/* This is called once per day for each vehicle, but not in the first tick of the day */
 			switch (v->type) {
@@ -1885,6 +1897,9 @@ void CallVehicleTicks()
 					break;
 				default:
 					break;
+			}
+			if (record_rng && GetGameRandomDrawCount() != rng_before) {
+				RecordSyncEvent(NSRE_VEH_PERIODIC_RNG, vehicle_id);
 			}
 		}
 	}
@@ -1939,6 +1954,9 @@ void CallVehicleTicks()
 		auto hint = _tick_train_prefetch.cbegin();
 		for (Train *front : _tick_train_front_cache) {
 			v = front;
+			const bool record_rng = _record_sync_records;
+			const uint64_t rng_before = record_rng ? GetGameRandomDrawCount() : 0;
+			const uint32_t front_id = front->index.base();
 			if (!record_parts && _tick_caches_valid) {
 				while (const Train *part = *hint++) {
 					/* The next link, tick counter, engine bit and cargo ageing fields are adjacent. */
@@ -1956,6 +1974,9 @@ void CallVehicleTicks()
 				}
 			}
 			if (record_parts) _tick_train_prefetch.push_back(nullptr);
+			if (record_rng && GetGameRandomDrawCount() != rng_before) {
+				RecordSyncEvent(NSRE_VEH_TRAIN_RNG, front_id);
+			}
 		}
 	}
 	RecordSyncEvent(NSRE_VEH_TRAIN);
@@ -1963,12 +1984,19 @@ void CallVehicleTicks()
 		PerformanceMeasurer framerate(PerformanceElement::GameLoopRoadVehicles);
 		for (RoadVehicle *front : _tick_road_veh_front_cache) {
 			v = front;
-			if (!front->RoadVehicle::Tick()) continue;
-			for (RoadVehicle *u = front; u != nullptr; u = u->Next()) {
-				u->tick_counter++;
-				VehicleTickCargoAging(u);
+			const bool record_rng = _record_sync_records;
+			const uint64_t rng_before = record_rng ? GetGameRandomDrawCount() : 0;
+			const uint32_t front_id = front->index.base();
+			if (front->RoadVehicle::Tick()) {
+				for (RoadVehicle *u = front; u != nullptr; u = u->Next()) {
+					u->tick_counter++;
+					VehicleTickCargoAging(u);
+				}
+				if (!front->vehstatus.Test(VehState::Stopped)) VehicleTickMotion(front, front);
 			}
-			if (!front->vehstatus.Test(VehState::Stopped)) VehicleTickMotion(front, front);
+			if (record_rng && GetGameRandomDrawCount() != rng_before) {
+				RecordSyncEvent(NSRE_VEH_ROAD_RNG, front_id);
+			}
 		}
 	}
 	if (!_tick_road_veh_front_cache.empty()) RecordSyncEvent(NSRE_VEH_ROAD);
@@ -1976,11 +2004,18 @@ void CallVehicleTicks()
 		PerformanceMeasurer framerate(PerformanceElement::GameLoopAircraft);
 		for (Aircraft *front : _tick_aircraft_front_cache) {
 			v = front;
-			if (!front->Aircraft::Tick()) continue;
-			for (Aircraft *u = front; u != nullptr; u = u->Next()) {
-				VehicleTickCargoAging(u);
+			const bool record_rng = _record_sync_records;
+			const uint64_t rng_before = record_rng ? GetGameRandomDrawCount() : 0;
+			const uint32_t front_id = front->index.base();
+			if (front->Aircraft::Tick()) {
+				for (Aircraft *u = front; u != nullptr; u = u->Next()) {
+					VehicleTickCargoAging(u);
+				}
+				if (!front->vehstatus.Test(VehState::Stopped)) VehicleTickMotion(front, front);
 			}
-			if (!front->vehstatus.Test(VehState::Stopped)) VehicleTickMotion(front, front);
+			if (record_rng && GetGameRandomDrawCount() != rng_before) {
+				RecordSyncEvent(NSRE_VEH_AIR_RNG, front_id);
+			}
 		}
 	}
 	if (!_tick_aircraft_front_cache.empty()) RecordSyncEvent(NSRE_VEH_AIR);
@@ -1988,11 +2023,18 @@ void CallVehicleTicks()
 		PerformanceMeasurer framerate(PerformanceElement::GameLoopShips);
 		for (Ship *s : _tick_ship_front_cache) {
 			v = s;
-			if (!s->Ship::Tick()) continue;
-			for (Ship *u = s; u != nullptr; u = u->Next()) {
-				VehicleTickCargoAging(u);
+			const bool record_rng = _record_sync_records;
+			const uint64_t rng_before = record_rng ? GetGameRandomDrawCount() : 0;
+			const uint32_t front_id = s->index.base();
+			if (s->Ship::Tick()) {
+				for (Ship *u = s; u != nullptr; u = u->Next()) {
+					VehicleTickCargoAging(u);
+				}
+				if (!s->vehstatus.Test(VehState::Stopped)) VehicleTickMotion(s, s);
 			}
-			if (!s->vehstatus.Test(VehState::Stopped)) VehicleTickMotion(s, s);
+			if (record_rng && GetGameRandomDrawCount() != rng_before) {
+				RecordSyncEvent(NSRE_VEH_SHIP_RNG, front_id);
+			}
 		}
 	}
 	if (!_tick_ship_front_cache.empty()) RecordSyncEvent(NSRE_VEH_SHIP);
@@ -2183,15 +2225,17 @@ void RemoveVirtualTrainsOfUser(ClientID user)
 /**
  * Add vehicle sprite for drawing to the screen.
  * @param v Vehicle to draw.
+ * @param draw_hidden Draw a normally hidden vehicle in its visible layer.
+ * @param clip Visible portion at the tunnel mouth, or nullptr for a complete sprite.
  */
-static void DoDrawVehicle(const Vehicle *v, bool inside_cut = false)
+static void DoDrawVehicle(const Vehicle *v, bool draw_hidden = false, const SubSprite *clip = nullptr)
 {
 	PaletteID pal = PAL_NONE;
 
 	if (v->vehstatus.Test(VehState::DefaultPalette)) pal = v->vehstatus.Test(VehState::Crashed) ? PALETTE_CRASH : GetVehiclePalette(v);
 
 	/* Check whether the vehicle shall be transparent due to the game state */
-	bool shadowed = !inside_cut && v->vehstatus.Any({VehState::Shadow, VehState::Hidden});
+	bool shadowed = !draw_hidden && v->vehstatus.Any({VehState::Shadow, VehState::Hidden});
 
 	if (v->type == VehicleType::Effect) {
 		/* Check whether the vehicle shall be transparent/invisible due to GUI settings.
@@ -2217,7 +2261,7 @@ static void DoDrawVehicle(const Vehicle *v, bool inside_cut = false)
 	for (uint i = 0; i < v->sprite_seq.count; ++i) {
 		PaletteID pal2 = v->sprite_seq.seq[i].pal;
 		if (!pal2 || v->vehstatus.Test(VehState::Crashed)) pal2 = pal;
-		AddSortableSpriteToDraw(v->sprite_seq.seq[i].sprite, pal2, v->x_pos, v->y_pos, v->z_pos, v->bounds, shadowed, nullptr, special_flags);
+		AddSortableSpriteToDraw(v->sprite_seq.seq[i].sprite, pal2, v->x_pos, v->y_pos, v->z_pos, v->bounds, shadowed, clip, special_flags);
 	}
 	EndSpriteCombine();
 }
@@ -2262,6 +2306,41 @@ static bool IsRoadVehicleVisibleInCut(const Vehicle *v)
 	return level != INT16_MIN && level == _rail_slice_level;
 }
 
+/** A PXP train changes simulation layer at the tile edge. On the surface,
+ * keep drawing the exposed part of the train up to the native tunnel mask.
+ * Use the physical position: the train's tile can still be the entry anchor. */
+static const SubSprite *GetSurfaceTrainPortalClip(const Vehicle *v)
+{
+	if (v->type != VehicleType::Train || !v->vehstatus.Test(VehState::Hidden)) return nullptr;
+	const Train *part = Train::From(v);
+	if (!IsTrainOnBuriedRail(part) || part->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot)) return nullptr;
+	const auto portal = GetBuriedRailPortal(TileVirtXY(part->x_pos, part->y_pos));
+	if (!portal || part->z_pos != portal->entry_level * int(TILE_HEIGHT) ||
+			part->track != TrackToTrackBits(TrackdirToTrack(portal->direction))) return nullptr;
+
+	const DiagDirection dir = TrackdirToExitdir(portal->direction);
+	const int pos = (DiagDirToAxis(dir) == Axis::X ? part->x_pos : part->y_pos) & TILE_UNIT_MASK;
+	const int frame = (dir == DiagDirection::NE || dir == DiagDirection::NW) ? TILE_SIZE - 1 - pos : pos;
+	extern const DiagDirectionIndexArray<uint8_t> _tunnel_visibility_frame;
+	if (frame >= _tunnel_visibility_frame[dir]) return nullptr;
+
+	/* The portal overlays the train, but tall sprites can poke through the far
+	 * side of the roof. Clip at the back of the opening in projected sprite
+	 * coordinates. The viewport retains these pointers until the draw pass. */
+	static constexpr int extent = TILE_SIZE;
+	static constexpr auto clips = [] {
+		std::array<std::array<SubSprite, 2>, 2 * extent + 1> result{};
+		for (int offset = -extent; offset <= extent; ++offset) {
+			const int centre = 2 * offset;
+			result[extent + offset][0] = {INT16_MIN, INT16_MIN, centre + extent / 2 - 1, INT16_MAX};
+			result[extent + offset][1] = {centre - extent / 2, INT16_MIN, INT16_MAX, INT16_MAX};
+		}
+		return result;
+	}();
+	const int offset = int(part->x_pos & TILE_UNIT_MASK) - int(part->y_pos & TILE_UNIT_MASK);
+	return &clips[extent + offset][dir == DiagDirection::SW || dir == DiagDirection::NW];
+}
+
 static bool IsTrainVisibleInCut(const Vehicle *v)
 {
 	if (!_underground_rail_view || v->type != VehicleType::Train || !IsTrainInsideRailTunnel(Train::From(v))) return false;
@@ -2272,6 +2351,15 @@ static bool IsTrainVisibleInCut(const Vehicle *v)
 	if (rail == nullptr || visible == TRACK_BIT_NONE) return false;
 	const int base = rail->level * int(TILE_HEIGHT);
 	return v->z_pos >= base && v->z_pos <= base + (rail->uphill == DiagDirection::Invalid ? 0 : int(TILE_HEIGHT));
+}
+
+/** Tunnel transparency is a surface overlay. In a cutaway, only the
+ * selected tunnel layer may draw (or pick) a hidden train, in full colour. */
+static bool IsVehicleAtViewDepth(const Vehicle *v)
+{
+	if (!_underground_rail_view) return true;
+	if (v->type == VehicleType::Train && v->vehstatus.Test(VehState::Hidden)) return false;
+	return v->z_pos <= _rail_slice_level * int(TILE_HEIGHT);
 }
 
 template <bool update_vehicles>
@@ -2298,12 +2386,13 @@ void ViewportAddVehiclesIntl(DrawPixelInfo *dpi)
 
 			while (v != nullptr) {
 
-				const bool inside_cut = IsTrainVisibleInCut(v);
+				const SubSprite *portal_clip = _underground_rail_view ? nullptr : GetSurfaceTrainPortalClip(v);
+				const bool tunnel_train = portal_clip != nullptr || IsTrainVisibleInCut(v);
 				const bool road_cut = IsRoadVehicleVisibleInCut(v);
 				/* Like a train on buried rail: a buried road vehicle is only shown at its own cut plane. */
 				const bool road_hidden = v->type == VehicleType::Road && RoadVehicle::From(v)->buried_level != INT16_MIN && !road_cut;
 				if (road_hidden) { v = v->hash_viewport_next; continue; }
-				if (inside_cut || road_cut || v->IsDrawn()) {
+				if (tunnel_train || road_cut || v->IsDrawn()) {
 					if (update_vehicles &&
 							HasBit(v->vcache.cached_veh_flags, VCF_IMAGE_REFRESH) &&
 							ul <= v->coord.right &&
@@ -2326,7 +2415,7 @@ void ViewportAddVehiclesIntl(DrawPixelInfo *dpi)
 							t <= v->coord.bottom &&
 							r >= v->coord.left &&
 							b >= v->coord.top) {
-						if (inside_cut || road_cut || !_underground_rail_view || v->z_pos <= _rail_slice_level * int(TILE_HEIGHT)) DoDrawVehicle(v, inside_cut || road_cut);
+						if (tunnel_train || road_cut || IsVehicleAtViewDepth(v)) DoDrawVehicle(v, tunnel_train || road_cut, portal_clip);
 					}
 				}
 				v = v->hash_viewport_next;
@@ -2375,7 +2464,10 @@ void ViewportMapDrawVehicles(DrawPixelInfo *dpi, Viewport *vp)
 					const Vehicle *v = _vehicle_viewport_hash[x + y]; // already masked & 0xFFF
 
 					while (v != nullptr) {
-						if (!v->vehstatus.Any({VehState::Hidden, VehState::Unclickable}) && (v->type != VehicleType::Effect)) {
+						/* Map zooms share the surface tunnel mask even with a depth
+						 * selected. Show only the exposed part at either mouth. */
+						if (v->type != VehicleType::Effect && !v->vehstatus.Test(VehState::Unclickable) &&
+								(!v->vehstatus.Test(VehState::Hidden) || GetSurfaceTrainPortalClip(v) != nullptr)) {
 							Point pt = { v->coord.left, v->coord.top };
 							if (pt.x >= l && pt.x < r && pt.y >= t && pt.y < b) {
 								const int pixel_x = UnScaleByZoomLower(pt.x - l, dpi->zoom);
@@ -2444,12 +2536,20 @@ Vehicle *CheckClickOnVehicle(const Viewport *vp, int x, int y)
 			Vehicle *v = _vehicle_viewport_hash[hx + hy]; // already masked & 0xFFF
 
 			while (v != nullptr) {
+				const SubSprite *portal_clip = _underground_rail_view ? nullptr : GetSurfaceTrainPortalClip(v);
 				if (!v->vehstatus.Test(VehState::Unclickable) &&
 					((IsRoadVehicleVisibleInCut(v) || v->type != VehicleType::Road || RoadVehicle::From(v)->buried_level == INT16_MIN) &&
-					(IsTrainVisibleInCut(v) || IsRoadVehicleVisibleInCut(v) || (v->IsDrawn() && (!_underground_rail_view || v->z_pos <= _rail_slice_level * int(TILE_HEIGHT))))) &&
+					(portal_clip != nullptr || IsTrainVisibleInCut(v) || IsRoadVehicleVisibleInCut(v) || (v->IsDrawn() && IsVehicleAtViewDepth(v)))) &&
 					x >= v->coord.left && x <= v->coord.right &&
 					y >= v->coord.top && y <= v->coord.bottom) {
 
+					if (portal_clip != nullptr) {
+						const int dx = x - RemapCoords(v->x_pos, v->y_pos, v->z_pos).x;
+						if (dx < portal_clip->left * int(ZOOM_BASE) || dx >= (portal_clip->right + 1) * int(ZOOM_BASE)) {
+							v = v->hash_viewport_next;
+							continue;
+						}
+					}
 					dist = std::max(
 						abs(((v->coord.left + v->coord.right) >> 1) - x),
 						abs(((v->coord.top + v->coord.bottom) >> 1) - y)

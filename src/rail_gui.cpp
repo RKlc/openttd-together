@@ -42,6 +42,7 @@
 #include "tilehighlight_func.h"
 #include "core/geometry_func.hpp"
 #include "hotkeys.h"
+#include "progress.h"
 #include "engine_base.h"
 #include "vehicle_func.h"
 #include "zoom_func.h"
@@ -1819,12 +1820,17 @@ struct UndergroundViewWindow : Window {
 		return Window::GetWidgetString(widget, id);
 	}
 
+	static void ReturnToSurface()
+	{
+		if (!_underground_rail_view) return;
+		if (auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0)); w != nullptr) w->StopPicking();
+		SetUndergroundRailView(false, _rail_slice_level);
+	}
+
 	void OnClick(Point, WidgetID widget, int) override
 	{
 		if (widget == WID_RAT_VIEW_SURFACE) {
-			if (!_underground_rail_view) return;
-			this->StopPicking();
-			SetUndergroundRailView(false, _rail_slice_level);
+			ReturnToSurface();
 		} else if (widget == WID_RAT_SLICE_INPUT) {
 			ShowQueryString(std::to_string(_rail_slice_level * TILE_HEIGHT_STEP), STR_RAIL_SLICE_PROMPT, 8, this, CS_NUMERAL_SIGNED, QueryStringFlag::AcceptUnchanged);
 		} else if (widget == WID_RAT_SLICE_DOWN || widget == WID_RAT_SLICE_UP) {
@@ -1918,15 +1924,22 @@ static WindowDesc _underground_view_desc(__FILE__, __LINE__, WindowPosition::Man
 void ShowUndergroundView(bool activate, bool linked)
 {
 	auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0));
-	if (w == nullptr) {
-		w = new UndergroundViewWindow(_underground_view_desc, activate);
+	const bool create = w == nullptr;
+	if (create || !activate) {
+		if (create) w = new UndergroundViewWindow(_underground_view_desc, activate);
 		if (!activate) {
 			/* The linked toolbar need not be the rail one: the road toolbar also
 			 * opens this window. Anchor to whichever construction toolbar exists. */
 			Window *rail = FindWindowById(WindowClass::BuildToolbar, TransportType::Rail);
 			if (rail == nullptr) rail = FindWindowById(WindowClass::BuildToolbar, TransportType::Road);
 			Window *terrain = _settings_client.gui.link_terraform_toolbar ? FindWindowById(WindowClass::ScenarioGenerateLandscape, 0) : nullptr;
-			if (rail != nullptr) {
+			/* Opening a construction toolbar after a slice hotkey can hide the
+			 * standalone controls. Preserve a manually positioned window otherwise. */
+			const auto overlaps = [w](const Window *other) {
+				return other != nullptr && w->left < other->left + other->width && other->left < w->left + w->width &&
+						w->top < other->top + other->height && other->top < w->top + w->height;
+			};
+			if (rail != nullptr && (create || overlaps(rail) || overlaps(terrain))) {
 				/* What the player moved somewhere stays there. The others stand in a row that begins with the construction toolbar, or beside it. */
 				std::vector<Window *> row;
 				int total = 0;
@@ -1966,13 +1979,12 @@ void ShowUndergroundView(bool activate, bool linked)
 					row_height = std::max(row_height, tool->height);
 				}
 			}
+			if (linked) w->linked = true;
 		}
-	} else if (activate) {
+	} else {
 		BringWindowToFrontById(WindowClass::UndergroundView, 0);
 		w->linked = false;
 		w->Activate();
-	} else if (linked) {
-		w->linked = true;
 	}
 }
 
@@ -2039,6 +2051,32 @@ void HandleUndergroundViewClick()
 	const TileIndex tile = GetTileAtPointer();
 	if (IsValidTile(tile)) SetUndergroundViewByMouse(true, ClampUndergroundLevel(GetUndergroundViewLevel(tile)));
 }
+
+/** Run after window shortcuts so orders, signals and blueprints retain their own G key. */
+static EventState HandleUndergroundViewHotkey(int hotkey)
+{
+	if (_game_mode != GameMode::Normal || HasModalProgress() || EditBoxInGlobalFocus()) return EventState::NotHandled;
+
+	if (hotkey == WID_RAT_VIEW_SURFACE) {
+		if (!_underground_rail_view) return EventState::NotHandled;
+		UndergroundViewWindow::ReturnToSurface();
+		return EventState::Handled;
+	}
+
+	/* A linked toolbar must stay linked. Only open a standalone one if missing. */
+	Window *view = FindWindowById(WindowClass::UndergroundView, 0);
+	if (view == nullptr) {
+		ShowUndergroundView();
+		view = FindWindowById(WindowClass::UndergroundView, 0);
+	}
+	return view == nullptr ? EventState::NotHandled : view->OnHotkey(hotkey);
+}
+
+static HotkeyList _underground_view_hotkeys{"underground_view", {
+	Hotkey(WKC_GLOBAL_HOTKEY | WKC_PAGEUP, "slice_up", WID_RAT_SLICE_UP),
+	Hotkey(WKC_GLOBAL_HOTKEY | WKC_PAGEDOWN, "slice_down", WID_RAT_SLICE_DOWN),
+	Hotkey(WKC_GLOBAL_HOTKEY | 'G', "surface", WID_RAT_VIEW_SURFACE),
+}, HandleUndergroundViewHotkey};
 
 /* TODO: For custom stations, respect their allowed platforms/lengths bitmasks!
  * --pasky */

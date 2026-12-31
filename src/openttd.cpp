@@ -135,6 +135,7 @@
 #	include <emscripten/html5.h>
 #endif
 
+#include "pxp_relief.h"
 #include "safeguards.h"
 
 void CallLandscapeTick();
@@ -1432,6 +1433,7 @@ static void UpdateSocialIntegration(GameMode game_mode)
 
 void SwitchToMode(SwitchMode new_mode)
 {
+	if (new_mode != SwitchMode::SaveGame) RailRelief::Reset();
 	static constexpr std::string_view names[] = {"nothing", "a new game", "the same game from its beginning", "the same file again", "the scenario editor", "a saved game", "the main menu", "saving", "saving a heightmap", "random land in the editor", "a scenario in the editor",
 			"a new game on a heightmap", "a heightmap in the editor", "the same heightmap again", "a game of somebody else"};
 	SessionLog(fmt::format("the program goes to: {}", to_underlying(new_mode) < std::size(names) ? names[to_underlying(new_mode)] : "?"));
@@ -1994,6 +1996,7 @@ void GameLoop()
 		StateGameLoop();
 	}
 	ExecuteCommandQueue();
+	RailRelief::Tick();
 
 	if (DebugPort::Enabled() && !HasModalProgress()) {
 		const char *mode = _game_mode == GameMode::Normal ? "game" : _game_mode == GameMode::Editor ? "editor" : "menu";

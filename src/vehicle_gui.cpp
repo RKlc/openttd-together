@@ -14,6 +14,7 @@
 #include "textbuf_gui.h"
 #include "command_func.h"
 #include "vehicle_gui_base.h"
+#include "orderlist_gui.h"
 #include "viewport_func.h"
 #include "newgrf_text.h"
 #include "newgrf_debug.h"
@@ -325,7 +326,12 @@ void BaseVehicleListWindow::BuildVehicleList()
 	this->vehgroups.clear();
 
 	GenerateVehicleSortList(&this->vehicles, this->vli);
+	this->BuildVehicleGroups();
+}
 
+/** Group and filter an already populated vehicle list. Clear the old groups before changing its backing storage. */
+void BaseVehicleListWindow::BuildVehicleGroups()
+{
 	CargoTypes used{};
 	for (const Vehicle *v : this->vehicles) {
 		for (const Vehicle *u = v; u != nullptr; u = u->Next()) {
@@ -580,6 +586,9 @@ Dimension BaseVehicleListWindow::GetActionDropdownSize(bool show_autoreplace, bo
 	}
 
 	d = maxdim(d, GetStringBoundingBox(STR_VEHICLE_LIST_CREATE_GROUP));
+	if (this->vli.vtype == VehicleType::Train && (this->vli.type == VehicleListType::Company || this->vli.type == VehicleListType::Group)) {
+		d = maxdim(d, GetStringBoundingBox(STR_ORDER_LIST_MANAGE));
+	}
 
 	return d;
 }
@@ -844,6 +853,9 @@ DropDownList BaseVehicleListWindow::BuildActionDropdownList(bool show_autoreplac
 	list.push_back(MakeDropDownListStringItem(STR_TRACE_RESTRICT_SLOT_MANAGE, ADI_TRACERESTRICT_SLOT_MGMT, false));
 	if (_settings_client.gui.show_adv_tracerestrict_features) {
 		list.push_back(MakeDropDownListStringItem(STR_TRACE_RESTRICT_COUNTER_MANAGE, ADI_TRACERESTRICT_COUNTER_MGMT, false));
+	}
+	if (this->vli.vtype == VehicleType::Train && (this->vli.type == VehicleListType::Company || this->vli.type == VehicleListType::Group)) {
+		list.push_back(MakeDropDownListStringItem(STR_ORDER_LIST_MANAGE, ADI_ORDER_LIST_MGMT, false));
 	}
 	if (this->owner == _local_company) {
 		/* The keys open those of one's own company, and the slots of the trains. */
@@ -3219,6 +3231,10 @@ public:
 						break;
 					}
 
+					case ADI_ORDER_LIST_MGMT:
+						ShowOrderListManager();
+						break;
+
 					case ADI_EXPORT_ORDERS:
 						ShowSaveLoadDialog(AbstractFileType::Orderlist, SaveLoadOperation::Save, this->vli);
 						break;
@@ -5167,7 +5183,14 @@ public:
 					break;
 
 				case OT_WAITING: {
-					append(STR_VEHICLE_STATUS_TRAIN_WAITING_TIMETABLE);
+					/* A reversing checkpoint keeps the waypoint wait order while looking for a partner. */
+					if (v->type == VehicleType::Train && v->cur_speed == 0 &&
+							Train::From(v)->flags.Test(VehicleRailFlag::CoupleCheckReversePending) &&
+							Train::From(v)->couple_target == VehicleID::Invalid()) {
+						append(STR_VEHICLE_STATUS_WAITING_TO_DEPART_FOR_COUPLING);
+					} else {
+						append(STR_VEHICLE_STATUS_TRAIN_WAITING_TIMETABLE);
+					}
 					break;
 				}
 
@@ -5257,24 +5280,25 @@ public:
 				break;
 			}
 
-			case WID_VV_LOCATION: // center main view
-				if (_ctrl_pressed) {
-					const Vehicle *shown = RVTransportGetFollowVehicle(v);
+			case WID_VV_LOCATION: { // center main view
+				const Vehicle *shown = RVTransportGetFollowVehicle(v);
+				const Vehicle *front = shown->GetMovingFront();
+				const Window *mainwindow = GetMainWindow();
+				if (!_ctrl_pressed && click_count > 1 && mainwindow->viewport->zoom < ZoomLevel::DrawMap) {
+					/* A carried road vehicle is followed at its carrier. */
+					mainwindow->viewport->follow_vehicle = v->index;
+				} else if (front->type == VehicleType::Train && front->IsInDepot()) {
+					const bool buried = Train::From(front)->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot);
+					LocateTrainDepot(front->tile, buried ? GetUndergroundDisplayLevel(front->z_pos) : INT16_MIN, _ctrl_pressed);
+				} else if (_ctrl_pressed) {
 					ShowExtraViewportWindow(TileVirtXY(shown->x_pos, shown->y_pos));
-					this->HandleButtonClick(widget);
 				} else {
-					const Window *mainwindow = GetMainWindow();
-					if (click_count > 1 && mainwindow->viewport->zoom < ZoomLevel::DrawMap) {
-						/* main window 'follows' vehicle (a carried road vehicle is followed at its carrier) */
-						mainwindow->viewport->follow_vehicle = v->index;
-					} else {
-						if (mainwindow->viewport->follow_vehicle == v->index) mainwindow->viewport->follow_vehicle = VehicleID::Invalid();
-						const Vehicle *moving_front = RVTransportGetFollowVehicle(v)->GetMovingFront();
-						ScrollMainWindowTo(moving_front->x_pos, moving_front->y_pos, moving_front->z_pos);
-					}
-					this->HandleButtonClick(widget);
+					if (mainwindow->viewport->follow_vehicle == v->index) mainwindow->viewport->follow_vehicle = VehicleID::Invalid();
+					ScrollMainWindowTo(front->x_pos, front->y_pos, front->z_pos);
 				}
+				this->HandleButtonClick(widget);
 				break;
+			}
 
 			case WID_VV_ROUTE_SETTINGS: {
 				DropDownList list;
@@ -5704,6 +5728,25 @@ bool VehicleClicked(VehicleList::const_iterator begin, VehicleList::const_iterat
 bool VehicleClicked(const GUIVehicleGroup &vehgroup)
 {
 	return VehicleClicked(vehgroup.vehicles_begin, vehgroup.vehicles_end);
+}
+
+/** Centre a train or depot window on its actual layer. INT16_MIN denotes the surface. */
+void LocateTrainDepot(TileIndex tile, int level, bool extra_viewport)
+{
+	const bool buried = level != INT16_MIN;
+	const int z = buried ? level * int(TILE_HEIGHT) : -1;
+	if (extra_viewport) {
+		ShowExtraViewportWindow(tile, z);
+	} else {
+		Window *main = GetMainWindow();
+		/* A map zoom cannot display a cutaway. Preserve an existing close-up. */
+		if (buried && main->viewport->zoom >= ZoomLevel::DrawMap) {
+			while (main->viewport->zoom > ZoomLevel::Normal && DoZoomInOutWindow(ZOOM_IN, main)) {}
+		}
+		ScrollMainWindowTo(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2, z);
+	}
+	/* Scrolling first cancels a previous follow and restores its slice. */
+	SetUndergroundRailView(buried, buried ? level : _rail_slice_level);
 }
 
 void StopGlobalFollowVehicle(const Vehicle *v)

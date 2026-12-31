@@ -55,6 +55,7 @@ add_test_files(
     underground_conversion.cpp
     underground_reservations.cpp
     underground_road_mouth.cpp
+    underground_road_traffic.cpp
     underground_undo.cpp
     underground_vehicles.cpp
     undo_price.cpp

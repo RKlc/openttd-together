@@ -1817,7 +1817,7 @@ STR_ORDER_TRY_ACQUIRE_SLOT_BUTTON                               :尝试领取路
 STR_ORDER_EXECUTE_SCHEDULE_BUTTON                               :执行调度计划
 STR_ORDER_EXECUTE_SCHEDULE                                      :执行调度计划：{STRING}
 STR_ORDER_EXECUTE_SCHEDULE_UNDEFINED                             :执行调度计划：{STRING}
-STR_ORDER_EXECUTE_SCHEDULE_TOOLTIP                              :{BLACK}到达该指令后要执行的调度计划。按住 Shift 键可同时显示其他公司公开的调度计划
+STR_ORDER_EXECUTE_SCHEDULE_TOOLTIP                              :{BLACK}点击选择本公司的调度计划。按住 Shift 点击只显示其他公司公开的调度计划。按住 Ctrl 点击显示本公司最近使用的 8 个调度计划。
 STR_ORDERS_END_OF_EXECUTE_SCHEDULE                              :- - {STRING} 执行结束 - -
 STR_ORDERS_EXIT_EXECUTE_BUTTON                                  :{BLACK}退出当前执行
 STR_ORDERS_EXIT_EXECUTE_TOOLTIP                                 :{BLACK}退出当前正在执行的调度计划，返回本载具自己的调度计划
@@ -2060,11 +2060,11 @@ STR_ORDER_COUPLE_SERVICE_NUMBER_SUFFIX                         :；车次 {STRIN
 STR_COUPLE_DIAGNOSTIC_SERVICE_NUMBER                           :车次不匹配
 STR_ORDER_LIST_EDIT                                             :{BLACK}编辑
 STR_ORDER_LIST_DELETE                                           :{BLACK}删除
-STR_ORDER_LIST_DELETE_TOOLTIP                                   :{BLACK}删除选中的调度表
+STR_ORDER_LIST_DELETE_TOOLTIP                                   :{BLACK}删除选中的调度表或分组
 STR_ORDER_LIST_PUBLIC                                           :{BLACK}公开
-STR_ORDER_LIST_PUBLIC_TOOLTIP                                   :{BLACK}切换调度表的可见性。公开的调度表会对其他公司显示。
-STR_ORDER_LIST_MAKE_PUBLIC                                      :{BLACK}设为公开
-STR_ORDER_LIST_MAKE_PRIVATE                                     :{BLACK}设为私有
+STR_ORDER_LIST_PUBLIC_TOOLTIP                                   :{BLACK}请选择一张调度表来切换公开或私有
+STR_ORDER_LIST_MAKE_PUBLIC                                      :{BLACK}当前为私有。点击设为公开，允许其他公司使用这张调度表。
+STR_ORDER_LIST_MAKE_PRIVATE                                     :{BLACK}当前为公开。点击设为私有，其他公司调度表中对此表的引用将被清除。
 STR_ORDER_LIST_LIST_TOOLTIP                                     :{BLACK}点击编辑按钮在订单窗口打开该调度表。把调度表或分组拖到分组上，可将其移入该分组。
 STR_ORDER_LIST_QUERY_RENAME                                     :{WHITE}重命名调度表
 STR_ORDER_LIST_DEFAULT_NAME                                     :调度表 {NUM}
@@ -2966,6 +2966,32 @@ STR_PXP_DEBUG_COUNTS :{BLACK}监测列车   {BLUE}{NUM}   {BLACK}累计触发   
 STR_PXP_DEBUG_TOOL_ACTIVE :{BLACK}本机工具   {DKGREEN}最近 5 秒内有连接
 STR_PXP_DEBUG_TOOL_IDLE :{BLACK}本机工具   暂无连接
 STR_PXP_DEBUG_FOLDER :打开记录目录
+STR_TQ_ROLL :未来 {NUM} 小时
+STR_TQ_TODAY :今天
+STR_TQ_TOMORROW :明天
+STR_TQ_NEXTDAY :后天
+STR_TQ_DAY :第 +{NUM} 日
+STR_TQ_OTHER :其他日期 · 每个车次最近一班（{NUM}）
+STR_TQ_UNKNOWN :时刻待确认（{NUM}）
+STR_TQ_PREV :前一天
+STR_TQ_NEXT :后一天
+STR_TQ_PENDING :余票待确认
+
+STR_PXP_RELIEF_HELP :pxp_relief 检查单机中的隧道互占。确认前不会调动车辆。
+STR_PXP_RELIEF_UNAVAILABLE :仅支持单机，请以所属公司玩家身份操作。
+STR_PXP_RELIEF_BUSY :正在检查或调车，请勿重复操作。
+STR_PXP_RELIEF_SCAN :将观察停车状态 512 刻。若游戏暂停，请恢复运行。
+STR_PXP_RELIEF_NONE :无法确定唯一适用的互占或安全退让区，未发令。
+STR_PXP_RELIEF_OWNER :{NUM} 号和 {NUM} 号属于第 {NUM} 公司，当前玩家无权调度，未发令。
+STR_PXP_RELIEF_TITLE :疑似隧道互占
+STR_PXP_RELIEF_ASK :第 {NUM} 公司，洞口 ({NUM}, {NUM})。{}暂停 {NUM} 号，让 {NUM} 号退让。等 {NUM} 号整列出清，再依次恢复。{}执行前将另存备份，中断时需重读备份。确认调车吗？
+STR_PXP_RELIEF_CANCEL :已取消，未发出调车命令。
+STR_PXP_RELIEF_STALE :方案已过期或现场发生变化，未发令。
+STR_PXP_RELIEF_FAILED :未能创建独立备份，未发令。
+STR_PXP_RELIEF_RUN :已备份到 {STRING}。调车期间请勿改线、修改订单或操作车辆。
+STR_PXP_RELIEF_ABORT :调车中断，车辆可能仍停驶或方向已改变。请重读 {STRING}。
+STR_PXP_RELIEF_DONE :冲突区已出清，两车已解除手动停车，仍需按信号行车。备份文件为 {STRING}
+STR_PXP_JOIN_OUTSIDE_LOCAL_CONTEXT :模拟更新期间无法切换公司。请在游戏控制台中执行 join。
 
 STR_CONFIG_SETTING_FIXED_PASSENGER_DESTINATIONS                 :按最终目的站分配
 STR_CONFIG_SETTING_FIXED_PASSENGER_DESTINATIONS_TITLE           :按最终目的站分配：{STRING}
@@ -3203,3 +3229,10 @@ STR_UNDERGROUND_ROUTE_INCOMPLETE :两个洞口之间需要连续、无分岔且�
 ##override on
 STR_CONFIG_SETTING_DISTRIBUTION_PAX_HELPTEXT                    :假设有交通路线连接甲、乙两站。“对称”指甲站往乙站的旅客数量与乙站往甲站的旅客数量大致相同。“不对称”指任何一站往另一站的旅客数量皆由系统随意决定。“手动”指系统不会自动分配旅客的目的地。选择“按最终目的站分配”后，每组旅客出发时确定最终目的站，分批上车或换乘后继续前往同一站。
 ##override off
+
+STR_ORDER_LIST_MANAGE                                           :管理调度表
+STR_ORDER_LIST_TRAIN_COUNT                                      :{WHITE}执行调度的列车（显示 {COMMA} / 共 {COMMA}）
+STR_ORDER_LIST_RENAME_TOOLTIP                                   :{BLACK}重命名选中的调度表或分组
+STR_ORDER_LIST_PUBLIC_IN_USE_TOOLTIP                            :{BLACK}当前为公开。其他公司的车辆正在使用这张调度表，暂时不能设为私有。
+
+STR_VEHICLE_STATUS_WAITING_TO_DEPART_FOR_COUPLING               :{LTBLUE}等待前往连接

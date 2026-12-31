@@ -12,11 +12,11 @@
 
 #include "depot_type.h"
 #include "direction_type.h"
+#include "extraplanar_rail_type.h"
 #include "gfx_type.h"
 #include "rail_type.h"
 #include "tile_type.h"
 
-struct BuriedTrack;
 struct ObjectSpec;
 
 extern DepotDesign _last_depot_design;

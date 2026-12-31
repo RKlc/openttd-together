@@ -10,6 +10,7 @@
 #ifndef RAIL_GUI_H
 #define RAIL_GUI_H
 
+#include "extraplanar_rail_type.h"
 #include "rail_gui_type.h"
 #include "rail_type.h"
 #include "dropdown_type.h"
@@ -24,7 +25,7 @@ void CloseLinkedUndergroundView();
 bool PickRailTool(TileIndex tile);
 bool PickRailBridgeTool(TileIndex ramp);
 bool PickRailTunnelTool(RailType railtype);
-bool PickBuriedRailTool(const struct BuriedTrack &rail);
+bool PickBuriedRailTool(const BuriedTrack &rail);
 bool ShowBuildRailStationPickerAndSelect(StationType station_type, const StationSpec *spec);
 RailType GetCurrentRailType();
 void ReinitGuiAfterToggleElrail(bool disable);

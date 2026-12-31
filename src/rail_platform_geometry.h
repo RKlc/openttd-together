@@ -11,6 +11,7 @@
 #define RAIL_PLATFORM_GEOMETRY_H
 
 #include <optional>
+#include "extraplanar_rail_type.h"
 #include "rail_type.h"
 #include "station_map.h"
 
@@ -48,9 +49,7 @@ int GetRailPlatformLengthAhead(RailPlatformPosition origin, RailTypes usable = {
 int RetreatToUsableRailPlatform(RailPlatformPosition &p, RailTypes usable);
 
 /** Buried platforms use the same piece lengths as surface platforms, but live in per-level rail records. */
-struct BuriedTrack;
 struct Train;
-struct UndergroundRouteStep;
 
 /** Tracks of a buried rail record that actually carry platforms. */
 TrackBits GetBuriedPlatformTrackBits(const BuriedTrack &rail);

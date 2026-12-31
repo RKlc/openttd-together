@@ -55,7 +55,8 @@ enum class VehicleRailFlag : uint8_t {
 	CoupleDirectionChecked    = 26, ///< The current partner's direction has been checked after it was claimed.
 	OnBuriedTrack             = 27, ///< This part is on layered rail, independent of its consist's route claim.
 	ShelteredInBuriedDepot    = 28, ///< Hidden in a buried depot, even without an approach or departure claim.
-	WaitsForWay               = 29, ///< Stays at its platform until a way leads to its next stop. Only valid while it is leaving a station.
+	CoupleApproachBraking     = 29, ///< Brake on the protected approach after losing permission to make contact.
+	WaitsForWay               = 30, ///< Stays at its platform until a way leads to its next stop. Only valid while it is leaving a station. It was 29 in the games of version 6.1.
 };
 using VehicleRailFlags = EnumBitSet<VehicleRailFlag, uint32_t>;
 
@@ -365,6 +366,7 @@ struct Train final : public GroundVehicle<Train, VehicleType::Train> {
 	};
 
 	int UpdateSpeed(MaxSpeedInfo max_speed_info);
+	bool CanCoastOffCoupleTurnout() const;
 
 	void UpdateAcceleration();
 
@@ -671,7 +673,7 @@ protected: // These functions should not be called outside acceleration code.
 	 */
 	inline AccelStatus GetAccelerationStatus() const
 	{
-		return (this->vehstatus.Test(VehState::Stopped) || this->flags.Any({VehicleRailFlag::Reversing, VehicleRailFlag::Stuck, VehicleRailFlag::BreakdownBraking})) ? AS_BRAKE : AS_ACCEL;
+		return (this->vehstatus.Test(VehState::Stopped) || this->flags.Any({VehicleRailFlag::Reversing, VehicleRailFlag::Stuck, VehicleRailFlag::BreakdownBraking, VehicleRailFlag::CoupleApproachBraking})) ? AS_BRAKE : AS_ACCEL;
 	}
 
 	/**
