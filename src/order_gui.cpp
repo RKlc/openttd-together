@@ -8677,6 +8677,7 @@ struct DecoupleSchedulePickerWindow : Window {
 		filter_editbox(64 * MAX_CHAR_LENGTH, 64)
 	{
 		this->invalidation_policy = WindowInvalidationPolicy::QueueSingle;
+		this->parent = orders_window; // It goes with that window, also when that has another number by then: the first vehicle of a train can change.
 		this->CreateNestedTree();
 		this->vscroll = this->GetScrollbar(WID_DSP_SCROLL);
 		this->FinishInitNested(orders_window != nullptr ? (WindowNumber)(uint32_t)orders_window->window_number : (WindowNumber)0);

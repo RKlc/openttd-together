@@ -3879,7 +3879,7 @@ struct TicketQueryWindow : Window {
 	}
 
 	/* The window follows the local company's colour scheme, though the query lists every company's services. */
-	static Colours CompanyColour() { return _company_colours[_local_company]; }
+	static Colours CompanyColour() { return Company::IsValidID(_local_company) ? _company_colours[_local_company] : Colours::Grey; }
 	static PixelColour Shade(Shade shade) { return GetColourGradient(CompanyColour(), shade); }
 	/** The action buttons take the company colour. The title bar widgets stay grey, as in the vehicle
 	 *  lists: DrawCaption() frames them in grey and fills them with the owner's colour. */
