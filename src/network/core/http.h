@@ -56,8 +56,9 @@ public:
 	 * @param callback the callback to send data back on. Ownership is shared with the HTTP layer, so
 	 *                 the caller may release its reference as soon as the transfer ended or failed.
 	 * @param data     the data we want to send. When non-empty, this will be a POST request, otherwise a GET request.
+	 * @param from     the first byte that is wanted. A server that does not begin there counts as a failure.
 	 */
-	static void Connect(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string &&data = {});
+	static void Connect(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string &&data = {}, uint64_t from = 0);
 
 	/**
 	 * Do the receiving for all HTTP connections.

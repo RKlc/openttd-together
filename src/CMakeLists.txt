@@ -560,6 +560,12 @@ add_files(
     scope_info.h
     screenshot_type.h
     screenshot_pcx.cpp
+    game_files.cpp
+    game_files.h
+    game_files_change.cpp
+    game_files_change.h
+    game_files_unpack.cpp
+    game_files_unpack.h
     game_recording.cpp
     game_recording.h
     session_log.cpp
