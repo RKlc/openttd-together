@@ -2906,6 +2906,7 @@ static void ExtendBuriedEntryLookAhead(Train *train)
 			return rail == nullptr || (!rail->HasFacility() &&
 					rail->label == mouth_info->rail_label);
 		});
+		const Trackdir entry_td = entry->direction; // The way moves when the next passage is added to it.
 		if (plain) {
 			const int to_entry = std::max(0, ahead.reservation_end_position - ahead.current_position) + ExtraplanarTrackLength(*entry);
 			auto approach = std::move(train->lookahead);
@@ -2918,7 +2919,7 @@ static void ExtendBuriedEntryLookAhead(Train *train)
 		}
 		PBSTileInfo reserved;
 		bool path_found = false;
-		YapfTrainChooseTrack(train, mouth, TrackdirToExitdir(entry->direction), TRACK_BIT_NONE, path_found, true, &reserved, nullptr);
+		YapfTrainChooseTrack(train, mouth, TrackdirToExitdir(entry_td), TRACK_BIT_NONE, path_found, true, &reserved, nullptr);
 		if (reserved.okay) FillTrainReservationLookAhead(train);
 	}
 }
@@ -7346,6 +7347,7 @@ static void ClearPathReservation(const Train *v, TileIndex tile, Trackdir track_
 bool TryClearOrphanedStationPlatform(TileIndex tile)
 {
 	if (!IsValidTile(tile) || !IsRailStationTile(tile) || !HasStationReservation(tile)) return false;
+	if (IsDiagonalRailStationTile(tile)) return false; // There is no axis to walk along.
 
 	const DiagDirection dir = AxisToDiagDir(GetRailStationAxis(tile));
 

@@ -14526,6 +14526,12 @@ TEST_CASE_METHOD(CoupleBlockingPartnerFixture, "Booked way - a platform is not t
 		CHECK_FALSE(TryClearOrphanedStationPlatform(station->xy));
 		CHECK(HasStationReservation(station->xy));
 	}
+	SECTION("a diagonal platform, which no train has booked, stays as it is") {
+		SetDiagonalRailStationTracks(station->xy, TRACK_BIT_HORZ, TRACK_BIT_UPPER);
+		SetRailStationReservation(station->xy, TRACK_UPPER, true);
+		CHECK_FALSE(TryClearOrphanedStationPlatform(station->xy));
+		CHECK(GetReservedTrackbits(station->xy) == TRACK_BIT_UPPER);
+	}
 	SECTION("inside the tunnel, counted at the mouth it went in by") {
 		Place(waiting, 3);
 		waiting->track = TRACK_BIT_WORMHOLE;
