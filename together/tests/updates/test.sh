@@ -47,7 +47,7 @@ silent) # a connection goes silent: after half a minute it is given up, and the 
 	fresh setup 6.2; echo '1 stall 4000000 Trucks' > "$N/faults"; start quit; verdict "$c" "$(asked 'Trucks.*bytes=4000000-'; says 'All files are here.'; is 6.2)" ;;
 back) # the new version ends before it runs: the next start has the old one again, and it is offered only when somebody asks
 	fresh 6.2 6.3; export PX_UPDATES_FAULT=6.3; start look.update.restart.quit; says 'version 6.3 ends by itself' > "$T/first"; start check.look.quit; unset PX_UPDATES_FAULT
-	verdict "$c" "$(cat "$T/first"; says '6.2: all right' '6.2: offer 6.3'; is 6.2; grep -q '^60300 6.3' "$T/run/update/failed" || echo 'it does not remember which version did not start')" ;;
+	verdict "$c" "$(cat "$T/first"; says '6.2: all right' '6.2: offer 6.3'; is 6.2; grep -q '^6030099 6.3' "$T/run/update/failed" || echo 'it does not remember which version did not start')" ;;
 spoiled) # one file changed, one is cut off, one is gone, and one of the player's own lies there: the check repairs the first three
 	fresh 6.2 6.2; echo mine > "$T/run/mine.txt"; printf X | dd of="$T/run/baseset/ships.grf" bs=1 seek=5000000 conv=notrunc 2> /dev/null; truncate -s 100000 "$T/run/content_download/newgrf/4d490401-CZTR_Effects-1.0.0.tar"; rm "$T/run/docs/changes.txt"
 	sed -i 's/^file [0-9]* \(.*Effects\)/&/' "$T/run/files.txt"; start check.restart.check.quit; verdict "$c" "$(says '6.2: all right'; is 6.2; grep -q mine "$T/run/mine.txt" || echo 'a file of the player is gone')" ;;

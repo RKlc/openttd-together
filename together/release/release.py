@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Makes the files of a release out of the finished game, signs the text about the newest version, and checks all of it the way the game does. README.md says what each file is for.
 
-    release.py files  <game> <files.csv> <sources.csv> <out> --version 6.3 --date 2027-01-14 [--computer win64] [--before files.txt] [--tag together-6.3] [--look <address>]
-    release.py newest <out> --news <file> [--needs 6.2]
+    release.py files  <game> <files.csv> <sources.csv> <out> --version 6.3 --date 2027-01-14 --news <file> [--computer win64] [--before files.txt] [--tag together-6.3] [--look <address>]
+    release.py newest <out> [--needs 6.2]
     release.py sign   <out> <key.pem>
     release.py check  <out> [--game <game>] [--store <folder with what is fetched from elsewhere>]
 
@@ -22,12 +22,12 @@ def checksum(data):
 
 
 def serial(version):
-    """A number that grows with every release: 6.2 is 60200, 6.2.1 is 60201, and 6.2-trial-3 is 60103, so that every trial comes before the version that it tries."""
+    """A number that grows with every release, and that none of them shares: 6.2 is 6020099, 6.2.1 is 6020199, and 6.2-trial-3 is 6020003, so that every trial comes before the version that it tries."""
     m = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?(?:-trial-(\d+))?", version)
     if not m: raise SystemExit("not a version: " + version)
-    major, minor, repair, trial = (int(x or 0) for x in m.groups())
-    assert minor < 100 and repair < 100 and trial < 100
-    return major * 10000 + minor * 100 + repair - (100 - trial if trial else 0)
+    major, minor, repair = (int(x or 0) for x in m.groups()[:3]); trial = 99 if m[4] is None else int(m[4])
+    assert minor < 100 and repair < 100 and (m[4] is None or 0 < trial < 99)
+    return ((major * 100 + minor) * 100 + repair) * 100 + trial
 
 
 def pack_xz(data, program=False):
@@ -66,6 +66,14 @@ def read_list(text):
     return about, parts, files
 
 
+def read_news(path, version):
+    """Read what is new in a version: its name in the first line, then three to five short points."""
+    news = [n.strip() for n in open(path, encoding="utf-8") if n.strip()]
+    assert news[0] == "Version " + version, "the news are of another version: " + news[0]
+    assert 3 <= len(news[1:]) <= 5 and all(len(n) <= 90 for n in news[1:]), "three to five short points, please"
+    return news[1:]
+
+
 def make_files(a):
     """Cut the game into parts, pack what is ours, and write the list."""
     sources = {r["id"]: r for r in csv.DictReader(open(a.sources))}
@@ -74,7 +82,7 @@ def make_files(a):
         data = open(os.path.join(a.game, r["path"]), "rb").read()
         assert hashlib.sha256(data).hexdigest() == r["sha256"], "not what the list says: " + r["path"]
         game.append(dict(path=r["path"], data=data, source=sources[r["source"]], sum=checksum(data), runs=r["source"] == "program"))
-    before = read_list(open(a.before, newline="").read())[1] if a.before else []
+    before = read_list(open(a.before, newline="", encoding="utf-8").read())[1] if a.before else []
     tag = a.tag or "together-" + a.version
 
     # what comes from elsewhere, as it is there; what is ours, each large file for itself, the languages together, and everything small together
@@ -119,10 +127,10 @@ def make_files(a):
     os.makedirs(a.out, exist_ok=True)
     with ThreadPoolExecutor(os.cpu_count()) as pool: lines = list(pool.map(make, order))
     number = {id(f): i + 1 for i, key in enumerate(order) for f in parts[key]}
-    head = ["together-files 1", "serial %d" % serial(a.version), "version " + a.version, "date " + a.date, "program " + (a.program or tag), "look " + (a.look or HOME + "/latest/download/newest.txt"), "page " + HOME]
+    head = ["together-files 1", "serial %d" % serial(a.version), "version " + a.version, "date " + a.date, "program " + (a.program or tag), "look " + (a.look or HOME + "/latest/download/newest.txt"), "page " + HOME] + ["new " + n for n in read_news(a.news, a.version)]
     body = ["%s %d %s %d %s" % ("run" if f["runs"] else "file", len(f["data"]), f["sum"], number[id(f)], f["path"]) for key in order for f in parts[key]]
     text = "\n".join(head + lines + body + ["end", ""])
-    open(os.path.join(a.out, "files-%s.txt" % a.computer), "w", newline="").write(text)
+    open(os.path.join(a.out, "files-%s.txt" % a.computer), "w", newline="", encoding="utf-8").write(text)
     ours = sum(int(l.split(" ")[1]) for l in lines if "/openttd-together/" in l)
     code = checksum("".join("%s\n%s" % (f["path"], f["sum"]) for f in game).encode())
     print("%s: %d files, %d bytes, in %d parts; %d bytes to fetch, %d of them ours, %d new" % (a.version, len(game), sum(len(f["data"]) for f in game), len(lines), sum(int(l.split(" ")[1]) for l in lines), ours, sum(int(l.split(" ")[1]) for l in lines if "/%s/" % tag in l)))
@@ -132,20 +140,17 @@ def make_newest(a):
     """Write the text about this version. It still lacks its signature."""
     lists = sorted(f for f in os.listdir(a.out) if re.fullmatch(r"files-\w+\.txt", f))
     assert lists, "there is no list of files"
-    head, files = None, []
+    head, news, files = None, None, []
     for f in lists:
         text = open(os.path.join(a.out, f), "rb").read()
         about = read_list(text.decode())[0]
         mine = [(w, about[w][0]) for w in ("serial", "version", "date", "program")]
-        assert head in (None, mine), "the lists are of different versions"
-        head = mine
+        assert head in (None, mine) and news in (None, about["new"]), "the lists are of different versions"
+        head, news = mine, about["new"]
         tag = a.tag or "together-" + about["version"][0]
         files.append("files %s %d %s %s/download/%s/%s" % (f[6:-4], len(text), checksum(text), HOME, tag, f))
-    news = [n.strip() for n in open(a.news, encoding="utf-8") if n.strip()]
-    assert news[0] == "Version " + dict(head)["version"], "the news are of another version: " + news[0]
-    assert 3 <= len(news[1:]) <= 5 and all(len(n) <= 90 for n in news[1:]), "three to five short points, please"
     needs = ["needs %d" % serial(a.needs)] if a.needs else []
-    text = "\n".join(["together-newest 1"] + ["%s %s" % x for x in head] + ["new " + n for n in news[1:]] + needs + files + [""])
+    text = "\n".join(["together-newest 1"] + ["%s %s" % x for x in head] + ["new " + n for n in news] + needs + files + [""])
     open(os.path.join(a.out, "newest.txt"), "w", newline="", encoding="utf-8").write(text)
     print(text, end="")
 
@@ -176,7 +181,7 @@ def check(a):
     faults = []
     for f in sorted(os.listdir(a.out)):
         if not re.fullmatch(r"files-\w+\.txt", f): continue
-        about, parts, files = read_list(open(os.path.join(a.out, f), newline="").read())
+        about, parts, files = read_list(open(os.path.join(a.out, f), newline="", encoding="utf-8").read())
         paths = [x["path"].lower() for x in files]
         if len(set(paths)) != len(paths): faults.append(f + ": a path stands there twice")
         here = 0
@@ -207,10 +212,10 @@ p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDes
 sub = p.add_subparsers(required=True)
 q = sub.add_parser("files"); q.set_defaults(run=make_files)
 for n in ("game", "files", "sources", "out"): q.add_argument(n)
-for n in ("--version", "--date"): q.add_argument(n, required=True)
+for n in ("--version", "--date", "--news"): q.add_argument(n, required=True)
 q.add_argument("--computer", default="win64", choices=("win64", "linux64"))
 for n in ("--before", "--tag", "--look", "--program", "--store"): q.add_argument(n)
-q = sub.add_parser("newest"); q.set_defaults(run=make_newest); q.add_argument("out"); q.add_argument("--news", required=True); q.add_argument("--needs"); q.add_argument("--tag")
+q = sub.add_parser("newest"); q.set_defaults(run=make_newest); q.add_argument("out"); q.add_argument("--needs"); q.add_argument("--tag")
 q = sub.add_parser("sign"); q.set_defaults(run=sign); q.add_argument("out"); q.add_argument("key")
 q = sub.add_parser("check"); q.set_defaults(run=check); q.add_argument("out"); q.add_argument("--game"); q.add_argument("--tag")
 a = p.parse_args(); a.run(a)

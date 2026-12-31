@@ -566,6 +566,8 @@ add_files(
     game_files_change.h
     game_files_fetch.cpp
     game_files_fetch.h
+    game_files_gui.cpp
+    game_files_gui.h
     game_files_unpack.cpp
     game_files_unpack.h
     game_updates.cpp

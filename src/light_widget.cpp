@@ -425,7 +425,7 @@ static void DrawRows(const Rect &r, Colours colour, const NWidgetLeaf *widget)
  */
 static bool IsMainButton(const NWidgetLeaf *widget)
 {
-	return widget->type == WWT_PUSHTXTBTN && widget->colour == Colours::Green && _light_window.window->window_class == WindowClass::GenerateLandscape;
+	return widget->type == WWT_PUSHTXTBTN && widget->colour == Colours::Green && (_light_window.window->window_class == WindowClass::GenerateLandscape || _light_window.window->window_class == WindowClass::GameFiles);
 }
 
 /**

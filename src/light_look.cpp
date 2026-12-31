@@ -1040,7 +1040,7 @@ bool HasLightFrame(const Window *w)
  */
 bool HasProgressBar(const Window *w)
 {
-	return w->window_class == WindowClass::ModalProgress || w->window_class == WindowClass::NetworkStatus;
+	return w->window_class == WindowClass::ModalProgress || w->window_class == WindowClass::NetworkStatus || w->window_class == WindowClass::GameFiles;
 }
 
 /**

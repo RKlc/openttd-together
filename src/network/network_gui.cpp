@@ -42,6 +42,7 @@
 #include "../error.h"
 #include "../guitimer_func.h"
 #include "../zoom_func.h"
+#include "../game_files_gui.h"
 #include "../sprite.h"
 #include "../settings_internal.h"
 #include "../textfile_gui.h"
@@ -603,7 +604,7 @@ protected:
 			if (cur_item->info.use_password) DrawSpriteIgnorePadding(SPR_LOCK, PAL_NONE, info.WithWidth(this->lock.width, rtl), {AlignmentH::Centre, AlignmentV::Middle});
 
 			/* draw red or green icon, depending on compatibility with server */
-			PaletteID pal = cur_item->info.compatible ? PALETTE_TO_GREEN : (cur_item->info.version_compatible ? PALETTE_TO_YELLOW : PALETTE_TO_RED);
+			PaletteID pal = cur_item->info.compatible ? PALETTE_TO_GREEN : (cur_item->info.version_compatible || CompareWithHost(cur_item->info.server_revision).has_value() ? PALETTE_TO_YELLOW : PALETTE_TO_RED);
 			DrawSpriteIgnorePadding(SPR_BLOT, pal, info.WithWidth(this->blot.width, !rtl), {AlignmentH::Centre, AlignmentV::Middle});
 		}
 	}
@@ -770,7 +771,7 @@ public:
 		this->SetWidgetDisabledState(WID_NG_JOIN, sel == nullptr || // no Selected Server
 				sel->status != NetworkGameStatus::Online || // Server offline
 				sel->info.clients_on >= sel->info.clients_max || // Server full
-				!sel->info.compatible); // Revision mismatch
+				(!sel->info.compatible && !(HasOtherVersion(*sel)))); // Revision mismatch
 
 		this->SetWidgetLoweredState(WID_NG_REFRESH, sel != nullptr && sel->refreshing);
 
@@ -791,6 +792,21 @@ public:
 #endif
 
 		this->DrawWidgets();
+	}
+
+	/**
+	 * Is a game played with another version of this edition? Then the button to join it tells what can be done.
+	 * @param game The game.
+	 */
+	static bool HasOtherVersion(const NetworkGame &game)
+	{
+		return !game.info.version_compatible && CompareWithHost(game.info.server_revision).has_value();
+	}
+
+	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
+	{
+		if (widget == WID_NG_JOIN && this->server != nullptr && this->server->status == NetworkGameStatus::Online && HasOtherVersion(*this->server) && *CompareWithHost(this->server->info.server_revision) > 0) return GetString(STR_GAME_FILES_UPDATE_AND_JOIN);
+		return this->Window::GetWidgetString(widget, stringid);
 	}
 
 	/**
@@ -862,7 +878,9 @@ public:
 
 			tr.top += WidgetDimensions::scaled.vsep_wide;
 
-			if (!sel->info.compatible) {
+			if (HasOtherVersion(*sel)) {
+				DrawStringMultiLine(tr, GetString(*CompareWithHost(sel->info.server_revision) > 0 ? STR_GAME_FILES_LIST_NEWER : STR_GAME_FILES_LIST_OLDER, GetOwnVersion()), TextColour::Orange, AlignmentH::Centre);
+			} else if (!sel->info.compatible) {
 				DrawStringMultiLine(tr, sel->info.version_compatible ? STR_NETWORK_SERVER_LIST_GRF_MISMATCH : STR_NETWORK_SERVER_LIST_VERSION_MISMATCH, TextColour::FromString, AlignmentH::Centre); // server mismatch
 			} else if (sel->info.clients_on == sel->info.clients_max) {
 				/* Show: server full, when clients_on == max_clients */
@@ -941,6 +959,7 @@ public:
 
 			case WID_NG_JOIN: // Join Game
 				if (this->server != nullptr) {
+					if (HasOtherVersion(*this->server) && ShowOtherVersion(this->server->connection_string, this->server->info.server_name, this->server->info.server_revision)) break;
 					NetworkClientConnectGame(this->server->connection_string, COMPANY_SPECTATOR);
 				}
 				break;

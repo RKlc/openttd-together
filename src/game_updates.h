@@ -40,18 +40,27 @@ public:
 		Repair,     ///< Some are not what they should be.
 	};
 
+	/** A file that was not what it should be. */
+	struct WrongFile {
+		std::string name{};   ///< What the player calls it: the graphics set, or the file.
+		bool missing = false; ///< Whether it was not there at all.
+	};
+
 	~GameUpdates();
 
 	bool HandleStart(std::span<char * const> arguments);
-	void HandleMissingFiles();
+	bool HandleMissingFiles();
 	void HandleEnd(std::span<char * const> arguments);
 
 	/** Does the program look after its files at all? A program that somebody has built does not. */
 	bool IsActive() const { return this->own.has_value(); }
 	const GameFileList &GetOwnFiles() const { return *this->own; }
+	const std::filesystem::path &GetFolder() const { return this->game; }
 	bool HasMissingFiles() const { return !this->missing.empty(); }
+	bool HasBaseGraphics() const;
 
 	void BeginFirstStart();
+	void EndFirstStart();
 	void Look(bool asked);
 	void BeginUpdate();
 	void BeginCheck();
@@ -64,11 +73,13 @@ public:
 	Reason GetReason() const { return this->reason; }
 	GameFilesFetcher *GetFetcher() const { return this->fetcher.get(); }
 	const NewestVersion *GetOffer() const { return this->offer.has_value() ? &*this->offer : nullptr; }
+	uint64_t GetOfferBytes() const { return this->offer_bytes; }
 	bool IsOfferNews() const;
 	bool WasUpdated() const { return this->was_updated; }
 	const std::string &GetFailedVersion() const { return this->failed_name; }
 	uint64_t GetRead() const { return this->read; }
-	const std::vector<std::string> &GetWrongFiles() const { return this->wrong; }
+	const std::vector<WrongFile> &GetWrongFiles() const { return this->wrong; }
+	size_t GetWrongCount() const { return this->read_result.size(); }
 
 	std::string join{}; ///< The game that is joined after the program has started again. Empty for none.
 
@@ -85,17 +96,22 @@ private:
 	Reason reason = Reason::FirstStart;     ///< What the files are fetched for.
 	std::unique_ptr<PartNetwork> network{}; ///< The way to the internet.
 	std::shared_ptr<Text> text{};           ///< A text that is being fetched.
+	std::optional<NewestVersion> newest{};  ///< A newer version of which the list of files is still to come.
 	std::optional<NewestVersion> offer{};   ///< A newer version.
+	std::optional<GameFileList> offer_files{}; ///< All its files. There are none if this program cannot put it in.
+	std::string offer_text{};               ///< The list of them as it came.
+	std::vector<uint32_t> offer_wanted{};   ///< Those of them that are not here.
+	uint64_t offer_bytes = 0;               ///< How much there is to fetch for them.
 	std::optional<GameFileList> next{};     ///< All files of the version that is being fetched.
 	std::string next_text{};                ///< The list of them as it came.
 	std::vector<uint32_t> wanted{};         ///< Those of them that are fetched.
 	std::unique_ptr<GameFilesFetcher> fetcher{}; ///< Fetches them.
-	std::vector<std::string> wrong{};       ///< The paths of the files that were not what they should be.
+	std::vector<WrongFile> wrong{};         ///< The files that were not what they should be, a graphics set only once.
 	bool runs = false;                      ///< Whether the program has come as far as the main menu, or a game.
 	bool was_updated = false;               ///< Whether this is the first start of this version.
 	bool start_again = false;               ///< Whether the program starts again after its end.
 	uint32_t failed_serial = 0;             ///< The number of a version that did not start.
-	std::string failed_name{};              ///< Its name. Empty if there was none.
+	std::string failed_name{};              ///< Its name, if that has just happened. Empty otherwise.
 
 	std::thread reader{};                   ///< Reads every file.
 	std::vector<uint32_t> read_result{};    ///< The files that it found to be wrong.
@@ -107,7 +123,6 @@ private:
 	void HandleText();
 	void HandleReader();
 	void FetchWithoutWindow();
-	void EndFirstStart();
 	void BeginFetching(Reason reason);
 	void Decide();
 	void ReadFailure();

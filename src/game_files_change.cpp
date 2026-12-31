@@ -398,6 +398,20 @@ void GameFilesInUse::Release()
 #endif
 }
 
+/**
+ * Keep the computer from falling asleep while something is fetched, or let it sleep again. Whoever closes a notebook sends it to sleep all the same.
+ * @param awake Whether it has to stay awake.
+ */
+void KeepAwake([[maybe_unused]] bool awake)
+{
+#ifdef _WIN32
+	static bool kept = false;
+	if (awake == kept) return;
+	kept = awake;
+	SetThreadExecutionState(awake ? ES_CONTINUOUS | ES_SYSTEM_REQUIRED : ES_CONTINUOUS);
+#endif
+}
+
 /** Get the place of the program that runs. */
 std::filesystem::path GetPathOfProgram()
 {

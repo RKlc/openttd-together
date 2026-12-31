@@ -67,6 +67,8 @@ enum GameOptionsWidgets : WidgetID {
 	WID_GO_VIDEO_VSYNC_TEXT,       ///< Text for video vsync toggle.
 	WID_GO_REFRESH_RATE_DROPDOWN,  ///< Dropdown for all available refresh rates.
 	WID_GO_VIDEO_DRIVER_INFO,      ///< Label showing details about the current video driver.
+	WID_GO_NEW_VERSION_BUTTON,     ///< Toggle for looking for a new version at each start.
+	WID_GO_NEW_VERSION_TEXT,       ///< Text for it.
 	WID_GO_SURVEY_SEL,             ///< Selection to hide survey if no JSON library is compiled in.
 	WID_GO_SURVEY_PARTICIPATE_BUTTON, ///< Toggle for participating in the automated survey.
 	WID_GO_SURVEY_PARTICIPATE_TEXT, ///< Text for automated survey toggle.

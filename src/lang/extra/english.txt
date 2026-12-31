@@ -14,6 +14,7 @@ STR_JUST_TT_TIME                                                :{TT_TIME}
 STR_JUST_TT_TIME_ABS                                            :{TT_TIME_ABS}
 
 STR_RED_INT                                                     :{RED}{NUM}
+STR_GAME_FILES_BAR                                              :{BLACK}{RAW_STRING}
 
 STR_VIEWPORT_TOWN_LABEL                                         :{VP_TOWN_LABEL1}
 STR_VIEWPORT_TOWN_LABEL_TINY                                    :{VP_TOWN_LABEL2}
@@ -3642,4 +3643,123 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}A whole 
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Only this part by chance
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Undo
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Do it again
+
+STR_GAME_FILES_MEGABYTES                                        :{NUM} MB
+STR_GAME_FILES_GIGABYTES                                        :{DECIMAL} GB
+STR_GAME_FILES_PROGRESS                                         :{RAW_STRING} of {RAW_STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :about {NUM} hour{P "" s} left
+STR_GAME_FILES_MINUTES_LEFT                                     :about {NUM} minute{P "" s} left
+STR_GAME_FILES_SOON                                             :less than a minute left
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+
+STR_GAME_FILES_FETCHING                                         :Fetching the graphics
+STR_GAME_FILES_FETCHING_NOW                                     :This is needed only once. Now: {RAW_STRING}, file {NUM} of {NUM}
+STR_GAME_FILES_SKIPPED                                          :{RAW_STRING} does not come at the moment. The others go on, and it is tried again at the end.
+STR_GAME_FILES_PAUSED                                           :Paused
+STR_GAME_FILES_PAUSED_KEPT                                      :Everything fetched so far is kept. Go on whenever you like.
+STR_GAME_FILES_STOP_HERE                                        :Stop here?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Everything fetched so far is kept. The next start goes on from here.
+STR_GAME_FILES_OFFLINE                                          :No connection to the internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Everything fetched so far is kept. The game tries again by itself in {NUM} second{P "" s}.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub does not answer
+STR_GAME_FILES_NO_OPENTTD                                       :The server of OpenTTD does not answer
+STR_GAME_FILES_STILL_MISSING                                    :Still missing: {NUM} file{P "" s}, {RAW_STRING}. Everything else is here.{}The game tries again by itself in {NUM} second{P "" s}.
+STR_GAME_FILES_DISK_FULL                                        :The disk is full
+STR_GAME_FILES_DISK_NEEDS                                       :The disk needs {RAW_STRING} more. Make room there, then go on.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Drive {RAW_STRING} needs {RAW_STRING} more. Make room there, then go on.
+STR_GAME_FILES_ONE_MISSING                                      :One of {NUM} files did not come
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} of {NUM} files did not come
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{RAW_STRING} could not be fetched, also not at the second try.{}You can play without it. The game asks for it again at the next start.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Among them is {RAW_STRING}. They could not be fetched, also not at the second try.{}You can play without them. The game asks for them again at the next start.
+STR_GAME_FILES_NEEDED                                           :The base graphics are among them. The game cannot start without them.
+STR_GAME_FILES_NOT_WRITABLE                                     :The game cannot write into its folder
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Start the setup file once more, and choose another folder.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Fetch the setup file and start it: it puts everything right. Your saved games and settings stay.
+STR_GAME_FILES_IN_USE                                           :Another window of the game is open
+STR_GAME_FILES_IN_USE_FIRST                                     :The graphics are fetched there. This window is not needed.
+STR_GAME_FILES_IN_USE_LATER                                     :Close it first. Nothing has changed yet.
+STR_GAME_FILES_TIP_WHEEL                                        :Good to know: the mouse wheel goes nearer and farther.
+STR_GAME_FILES_TIP_BUTTON                                       :Good to know: hold the right mouse button to move the land.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Good to know: the mouse on a button tells what it does, and its key.
+
+STR_GAME_FILES_PAUSE                                            :Pause
+STR_GAME_FILES_GO_ON                                            :Go on
+STR_GAME_FILES_QUIT                                             :Quit
+STR_GAME_FILES_QUIT_NOW                                         :Quit now
+STR_GAME_FILES_TRY_NOW                                          :Try now
+STR_GAME_FILES_TRY_AGAIN                                        :Try again
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Play without it
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Play without them
+STR_GAME_FILES_CLOSE                                            :Close
+STR_GAME_FILES_CANCEL                                           :Cancel
+STR_GAME_FILES_LATER                                            :Later
+STR_GAME_FILES_NOT_NOW                                          :Not now
+STR_GAME_FILES_UPDATE_NOW                                       :Update now
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Update and join
+STR_GAME_FILES_START_AGAIN                                      :Start again
+STR_GAME_FILES_COPY_CODE                                        :Copy the code
+STR_GAME_FILES_OPEN_PAGE                                        :Open the page
+
+STR_GAME_FILES_MENU_OFFER                                       :Version {RAW_STRING} is here{}{RAW_STRING} to fetch
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Version {RAW_STRING} is here{}See what is new
+STR_GAME_FILES_MENU_NEWS                                        :Updated to {RAW_STRING}{}See what is new
+STR_GAME_FILES_MENU_FAILED                                      :Version {RAW_STRING} did not start{}You have {RAW_STRING} again
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Shows what is new
+
+STR_GAME_FILES_CAPTION_NEW                                      :New version
+STR_GAME_FILES_CAPTION_UPDATING                                 :Updating to version {RAW_STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Look for a new version
+STR_GAME_FILES_CAPTION_NEWS                                     :What is new
+STR_GAME_FILES_CAPTION_CHECK                                    :Check all files
+STR_GAME_FILES_CAPTION_JOIN                                     :Join a game
+
+STR_GAME_FILES_THEN_RESTART                                     :{RAW_STRING} are fetched, then the game starts again. Your saved games and settings stay.
+STR_GAME_FILES_WILL_RESTART                                     :Then the game closes and starts again by itself.
+STR_GAME_FILES_ALL_HERE                                         :All is here
+STR_GAME_FILES_RESTARTS                                         :The game closes now and starts again by itself.
+STR_GAME_FILES_NEXT_START                                       :Version {RAW_STRING} takes its place when the game starts the next time. You can go on playing.
+STR_GAME_FILES_KEPT                                             :{RAW_STRING} are here and stay. Nothing in your game has changed.
+STR_GAME_FILES_TRIES_AGAIN                                      :The game tries again by itself in {NUM} second{P "" s}.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :You can play version {RAW_STRING} as before. The game asks again at the next start.
+STR_GAME_FILES_ASKING                                           :Asking GitHub ...
+STR_GAME_FILES_NEWEST                                           :You have the newest version
+STR_GAME_FILES_NEWEST_IS                                        :It is version {RAW_STRING}.
+STR_GAME_FILES_TOO_OLD                                          :This version is too old to fetch the new one by itself. Fetch the setup file and start it: your saved games and settings stay.
+STR_GAME_FILES_FAILED                                           :Version {RAW_STRING} did not start
+STR_GAME_FILES_FAILED_BACK                                      :You have version {RAW_STRING} again, with all your saved games and settings.
+
+STR_GAME_FILES_READING                                          :Every file of the game is read once.
+STR_GAME_FILES_ALL_RIGHT                                        :All {NUM} files are right
+STR_GAME_FILES_CODE                                             :Friends who play together have the same code:
+STR_GAME_FILES_REPAIRING                                        :{NUM} file{P " is" "s are"} not right and {P 0 is are} fetched anew.
+STR_GAME_FILES_REPAIRED                                         :{NUM} file{P " is" "s are"} repaired
+STR_GAME_FILES_WAS_DAMAGED                                      :{RAW_STRING} was damaged and is fetched anew.
+STR_GAME_FILES_WAS_MISSING                                      :{RAW_STRING} was missing and is fetched anew.
+STR_GAME_FILES_AND_MORE                                         :and {NUM} more
+STR_GAME_FILES_REPAIRED_RESTART                                 :Now all {NUM} files are right. The game has to start again to use them.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Now all {NUM} files are right. The game uses them when it starts the next time.
+
+STR_GAME_FILES_HOST_NEWER                                       :The host has a newer version
+STR_GAME_FILES_HOST_OLDER                                       :The host has an older version
+STR_GAME_FILES_HOST_OTHER                                       :The host has another version
+STR_GAME_FILES_HOST_VERSIONS                                    :"{RAW_STRING}" is played with version {RAW_STRING}. You have version {RAW_STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :You have version {RAW_STRING}, and that game is played with another one.
+STR_GAME_FILES_THEN_JOIN                                        :{RAW_STRING} are fetched, then the game starts again and joins by itself.
+STR_GAME_FILES_BOTH_UPDATE                                      :Version {RAW_STRING} is the newest. Update, and ask the host to do the same.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub does not have that version yet. Try again in a few minutes.
+STR_GAME_FILES_HOST_UPDATES                                     :The host has to update first.
+STR_GAME_FILES_HOST_KNOWS                                       :The host has to update first. A line in the chat there says so already.
+STR_GAME_FILES_LIST_NEWER                                       :You have version {RAW_STRING}, and the host has a newer one.
+STR_GAME_FILES_LIST_OLDER                                       :You have version {RAW_STRING}, and the host has an older one.
+STR_GAME_FILES_CHAT_NEWER                                       :A player with version {RAW_STRING} could not join: this game has version {RAW_STRING}. Update it in the main menu, then they can.
+STR_GAME_FILES_CHAT_OLDER                                       :A player with version {RAW_STRING} could not join: this game has version {RAW_STRING}. Their game offers them the update.
+STR_GAME_FILES_CHAT_OLD                                         :A player with version {RAW_STRING} could not join: this game has version {RAW_STRING}. They have to install that first.
+
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}This game
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}What Is New
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Look for a New Version
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Check All Files
+STR_GAME_FILES_OPTION_FRAME                                     :New versions
+STR_GAME_FILES_OPTION                                           :Look for a new version when the game starts
+STR_GAME_FILES_OPTION_TOOLTIP                                   :The game asks GitHub whether there is a new version. It sends nothing about you, and fetches nothing without a click
 ##end-after

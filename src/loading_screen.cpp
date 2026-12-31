@@ -247,7 +247,7 @@ void SetPositionInLoadingFile(uint64_t position)
  * Get the bar as it has to be drawn now. Everything is measured by the program's window, for nobody has chosen a size for the interface when it is seen for the first time.
  * @return The bar.
  */
-static TrainBar GetLoadingBar()
+TrainBar GetLoadingBar()
 {
 	const int width = _screen.width;
 	const int height = _screen.height;
@@ -262,6 +262,16 @@ static TrainBar GetLoadingBar()
 	b.frame = LOADING_LINE;
 	b.empty = LOADING_GROUND;
 	return b;
+}
+
+/** Draw the sign above the bar. */
+void DrawLoadingSign()
+{
+	const int width = _screen.width;
+	const int height = _screen.height;
+	if (const LoadingPicture *sign = GetLoadingSign(std::max(width * 2 / 5, std::min(width, 340)), height / 3); sign != nullptr) {
+		DrawLoadingPicture(*sign, (width - sign->width) / 2, height * 36 / 100 - sign->height / 2, LOADING_GROUND);
+	}
 }
 
 /**
@@ -364,9 +374,7 @@ void DrawLoadingScreen()
 			const int height = _screen.height;
 			GfxFillRect(0, 0, width - 1, height - 1, PC_BLACK);
 
-			if (const LoadingPicture *sign = GetLoadingSign(std::max(width * 2 / 5, std::min(width, 340)), height / 3); sign != nullptr) {
-				DrawLoadingPicture(*sign, (width - sign->width) / 2, height * 36 / 100 - sign->height / 2, LOADING_GROUND);
-			}
+			DrawLoadingSign();
 			DrawBar();
 
 			const std::string word = GetString(STR_LOADING_SCREEN);

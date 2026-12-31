@@ -17,6 +17,7 @@
 #include "../game_files_fetch.h"
 #include "../game_files_unpack.h"
 #include "../string_func.h"
+#include "../together.h"
 
 #include <fstream>
 #include <map>
@@ -90,6 +91,51 @@ TEST_CASE("Game files - only a text that was signed by one of our keys says what
 	CHECK_FALSE(ReadNewestVersion("", first).has_value());
 	CHECK_FALSE(ReadNewestVersion("signature 00000000 " + std::string(128, '0') + "\n" + TEST_BODY, std::array{none, none}).has_value());
 	CHECK_FALSE(ReadNewestVersion("Not Found", first).has_value());
+}
+
+TEST_CASE("Game files - the keys of this edition take what they have signed, and nothing else")
+{
+	/* The same text, signed by each of them. It names no files, and its number is lower than that of every version. */
+	const std::string body =
+		"together-newest 1\n"
+		"serial 1\n"
+		"version 0\n"
+		"date 2027-01-01\n"
+		"program together-try\n"
+		"new This text only tries a signature. It names no files.\n";
+	const std::string signatures[] = {
+		"signature f2cd78c8 8293443b1c4905f87d7f9f022a45d4caa0fb31388a527ce43d64b38e6adcd862fb2a774efad4c960cb1f749b88de1382da965842ed6c4e9db12ef0d4b817960c\n",
+		"signature e914c7b8 99dc4b6eb797eba281a46fb301489ee1b4e8ecc8b9b6d9bec73e546d88ab60bdd8ba44baeff5fe3948f46934a872f6aa77c5d77761aece3ecd7424790339a00e\n",
+	};
+	for (const std::string &signature : signatures) {
+		const auto newest = ReadNewestVersion(signature + body, RELEASE_KEYS);
+		REQUIRE(newest.has_value());
+		CHECK(newest->version.serial == 1);
+		CHECK(newest->list_address.empty());
+		for (size_t i = 0; i < signature.size() + body.size(); i++) {
+			std::string other = signature + body;
+			other[i] ^= 1;
+			CHECK_FALSE(ReadNewestVersion(other, RELEASE_KEYS).has_value());
+		}
+	}
+}
+
+TEST_CASE("Game files - of two programs it is known which one is newer")
+{
+	const auto version = [](std::string_view name) { return ReadProgramName(name).value_or(ProgramName{}); };
+	CHECK(version("together-6.2") == ProgramName{{6, 2, 0}, 1});
+	CHECK(version("together-6.1-3") == ProgramName{{6, 1, 0}, 3});
+	CHECK(version("together-6.2.1").GetVersion() == "6.2.1");
+	CHECK(version("together-6.10").GetVersion() == "6.10");
+	CHECK(version("together-6.1-3").GetVersion() == "6.1");
+	CHECK(version("together-6.1") < version("together-6.1-2"));
+	CHECK(version("together-6.1-3") < version("together-6.2"));
+	CHECK(version("together-6.2") < version("together-6.2.1"));
+	CHECK(version("together-6.9") < version("together-6.10"));
+	for (std::string_view name : {"", "together-", "together-6", "together-6.", "together-6.2.", "together-6.2-", "together-6.2-trial-1", "together-6.2 ", "together-6.2.1.1", "6.2", "14.1", "jgrpp-0.70", "20270101-main-g0123456789", "dbg_sync-together-6.2"}) {
+		INFO(name);
+		CHECK_FALSE(ReadProgramName(name).has_value());
+	}
 }
 
 TEST_CASE("Game files - a path stays in the folder of the game and away from what belongs to the player")

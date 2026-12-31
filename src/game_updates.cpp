@@ -15,10 +15,11 @@
 #include "core/format.hpp"
 #include "core/string_consumer.hpp"
 #include "fileio_func.h"
-#include "loading_screen.h"
+#include "game_files_gui.h"
 #include "network/network_func.h"
 #include "openttd.h"
 #include "session_log.h"
+#include "settings_type.h"
 #include "string_func.h"
 #include "thread.h"
 #include "together.h"
@@ -119,7 +120,7 @@ bool GameUpdates::HandleStart(std::span<char * const> arguments)
 			if (state == GameFilesChange::State::Tried) {
 				const auto text = ReadText(list);
 				const auto files = text.has_value() ? ReadGameFileList(*text) : std::nullopt;
-				if (files.has_value()) WriteText(this->game / std::filesystem::path(FAILED_VERSION_FILE), fmt::format("{} {}\n", files->version.serial, files->version.name));
+				if (files.has_value()) WriteText(this->game / std::filesystem::path(FAILED_VERSION_FILE), fmt::format("{} {}\nnew\n", files->version.serial, files->version.name));
 			}
 			const bool changed = change.HandleStart();
 			this->in_use.Release();
@@ -151,7 +152,8 @@ void GameUpdates::ReadFailure()
 	StringConsumer words{*text};
 	this->failed_serial = words.ReadIntegerBase<uint32_t>(10, 0);
 	words.SkipUntilCharNotIn(" ");
-	this->failed_name = words.ReadUntilCharIn("\n");
+	const std::string name{words.ReadUntilChar('\n', StringConsumer::SKIP_ONE_SEPARATOR)};
+	if (words.GetLeftData().starts_with("new")) this->failed_name = name;
 	/* A later version, or the same one after all, has come since. */
 	if (this->failed_serial <= this->own->version.serial) {
 		this->failed_serial = 0;
@@ -167,7 +169,10 @@ void GameUpdates::HandleRunning()
 	this->runs = true;
 	if (!this->IsActive()) return;
 	if (GameFilesChange(this->game).Confirm()) SessionLog(fmt::format("version {} has taken its place", this->own->version.name));
-	if (!this->failed_name.empty()) SessionLog(fmt::format("version {} did not start, so version {} is back", this->failed_name, this->own->version.name));
+	if (!this->failed_name.empty()) {
+		SessionLog(fmt::format("version {} did not start, so version {} is back", this->failed_name, this->own->version.name));
+		WriteText(this->game / std::filesystem::path(FAILED_VERSION_FILE), fmt::format("{} {}\n", this->failed_serial, this->failed_name));
+	}
 	const std::filesystem::path file = this->game / std::filesystem::path(JOIN_FILE);
 	if (const auto text = ReadText(file); text.has_value()) {
 		if (this->was_updated) this->join = *text;
@@ -190,11 +195,19 @@ void GameUpdates::HandleEnd(std::span<char * const> arguments)
 	if (this->start_again) StartProgram(this->program, arguments);
 }
 
-/** Some files are not there. */
-void GameUpdates::HandleMissingFiles()
+/**
+ * Some files are not there. They are fetched before the program goes on.
+ * @return Whether it goes on. If not, the player has left it.
+ */
+bool GameUpdates::HandleMissingFiles()
 {
 	SessionLog(fmt::format("{} of {} files are not there", this->missing.size(), this->own->files.size()));
-	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 0) this->FetchWithoutWindow();
+	GameFilesChange(this->game).Confirm(); // The program has come as far as this, so nothing is wrong with it.
+	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 0) {
+		this->FetchWithoutWindow();
+		return true;
+	}
+	return RunFirstStart();
 }
 
 /** Fetch the files that are not there where nobody looks at a window, such as on a server. */
@@ -230,6 +243,7 @@ void GameUpdates::FetchWithoutWindow()
 		CSleep(20);
 	}
 	if (this->step == Step::NotWritable) say("The folder of the game cannot be written.");
+	if (this->step == Step::InUse) say("Another copy of the game runs.");
 	this->EndFirstStart();
 }
 
@@ -243,10 +257,27 @@ void GameUpdates::EndFirstStart()
 	if (BaseGraphics::GetUsedSet() == nullptr) BaseGraphics::SetSet(nullptr);
 }
 
+/** Are the graphics there without which there is no game? */
+bool GameUpdates::HasBaseGraphics() const
+{
+	std::error_code error;
+	return std::ranges::none_of(this->own->files, [&](const GameFile &file) {
+		return file.path.starts_with("baseset/") && (std::filesystem::file_size(GameFilesChange(this->game).GetPath(file.path), error) != file.bytes || error);
+	});
+}
+
 /** Fetch the files that are not there. */
 void GameUpdates::BeginFirstStart()
 {
 	this->Cancel();
+	/* Two copies would write into the same files. */
+	const bool alone = this->in_use.Hold(this->game, true);
+	this->in_use.Hold(this->game, false);
+	if (!alone) {
+		this->reason = Reason::FirstStart;
+		this->step = Step::InUse;
+		return;
+	}
 	this->next = this->own;
 	this->wanted = this->missing;
 	this->BeginFetching(Reason::FirstStart);
@@ -258,7 +289,7 @@ void GameUpdates::BeginFirstStart()
  */
 void GameUpdates::Look(bool asked)
 {
-	if (!this->IsActive() || this->own->newest_address.empty() || (this->step != Step::Idle && !asked)) return;
+	if (!this->IsActive() || this->own->newest_address.empty() || this->step == Step::Decided || (this->step != Step::Idle && !asked)) return;
 	this->Cancel();
 	if (asked) this->failed_serial = 0;
 	this->step = Step::Looking;
@@ -276,12 +307,12 @@ bool GameUpdates::IsOfferNews() const
 /** Fetch the version that is offered. */
 void GameUpdates::BeginUpdate()
 {
-	if (!this->offer.has_value() || this->offer->needs > this->own->version.serial) return;
+	if (!this->offer_files.has_value() || this->step == Step::Decided) return;
 	this->Cancel();
-	this->reason = Reason::Update;
-	this->step = Step::Fetching;
-	this->text = std::make_shared<Text>(std::min(this->offer->list_bytes, MAX_LIST_BYTES));
-	this->network->Connect(this->offer->list_address, this->text, 0);
+	this->next = this->offer_files;
+	this->next_text = this->offer_text;
+	this->wanted = this->offer_wanted;
+	this->BeginFetching(Reason::Update);
 }
 
 /** Look what became of a text that is fetched. */
@@ -290,39 +321,50 @@ void GameUpdates::HandleText()
 	if (this->text == nullptr || !this->text->ended) return;
 	const std::shared_ptr<Text> came = std::exchange(this->text, nullptr);
 
-	if (this->step == Step::Looking) {
-		auto newest = came->failed ? std::nullopt : ReadNewestVersion(came->text, RELEASE_KEYS);
+	/* First comes the text that says which version is the newest. */
+	if (!this->newest.has_value()) {
 		const uint32_t serial = this->own->version.serial;
 		this->offer.reset();
-		if (!newest.has_value()) {
+		this->offer_files.reset();
+		if (!came->failed) this->newest = ReadNewestVersion(came->text, RELEASE_KEYS);
+		if (!this->newest.has_value()) {
 			this->step = Step::NoAnswer;
-		} else if (newest->version.serial <= serial || newest->list_address.empty()) {
+		} else if (this->newest->version.serial <= serial || this->newest->list_address.empty()) {
 			this->step = Step::UpToDate;
+			this->newest.reset();
+		} else if (this->newest->needs > serial) {
+			this->step = Step::TooOld;
+			this->offer = std::exchange(this->newest, std::nullopt);
 		} else {
-			this->step = newest->needs > serial ? Step::TooOld : Step::Offer;
-			this->offer = std::move(newest);
+			this->text = std::make_shared<Text>(std::min(this->newest->list_bytes, MAX_LIST_BYTES));
+			this->network->Connect(this->newest->list_address, this->text, 0);
 		}
 		return;
 	}
 
-	if (!came->failed && GetChecksum(came->text) == this->offer->list_checksum) this->next = ReadGameFileList(came->text);
-	if (!this->next.has_value() || this->next->version.serial != this->offer->version.serial) {
-		this->next.reset();
+	/* Then the list of its files, which says how much there is to fetch. */
+	auto newer = std::exchange(this->newest, std::nullopt);
+	std::optional<GameFileList> files;
+	if (!came->failed && GetChecksum(came->text) == newer->list_checksum) files = ReadGameFileList(came->text);
+	if (!files.has_value() || files->version.serial != newer->version.serial) {
 		this->step = Step::NoAnswer;
 		return;
 	}
 
 	/* Only what is not here already is fetched. */
-	this->next_text = std::move(came->text);
-	this->wanted.clear();
+	this->offer_wanted.clear();
 	std::error_code error;
-	for (size_t i = 0; i < this->next->files.size(); i++) {
-		const GameFile &file = this->next->files[i];
+	for (size_t i = 0; i < files->files.size(); i++) {
+		const GameFile &file = files->files[i];
 		const GameFile *present = this->own->FindFile(file.path);
 		const bool here = present != nullptr && present->checksum == file.checksum && std::filesystem::file_size(GameFilesChange(this->game).GetPath(file.path), error) == file.bytes && !error;
-		if (!here) this->wanted.push_back(static_cast<uint32_t>(i));
+		if (!here) this->offer_wanted.push_back(static_cast<uint32_t>(i));
 	}
-	this->BeginFetching(Reason::Update);
+	this->offer_bytes = files->GetBytesToFetch(this->offer_wanted);
+	this->offer_files = std::move(files);
+	this->offer_text = std::move(came->text);
+	this->offer = std::move(newer);
+	this->step = Step::Offer;
 }
 
 /**
@@ -397,7 +439,7 @@ bool GameUpdates::StartAgain()
 /** Read every file and compare it. */
 void GameUpdates::BeginCheck()
 {
-	if (!this->IsActive()) return;
+	if (!this->IsActive() || this->step == Step::Decided) return;
 	this->Cancel();
 	this->step = Step::Reading;
 	this->read = 0;
@@ -424,9 +466,13 @@ void GameUpdates::HandleReader()
 		return;
 	}
 	this->wrong.clear();
+	std::error_code error;
 	for (uint32_t index : this->read_result) {
-		this->wrong.push_back(this->own->files[index].path);
-		SessionLog(fmt::format("not what it should be: {}", this->wrong.back()));
+		const GameFile &file = this->own->files[index];
+		const FilePart &part = this->own->parts[file.part];
+		WrongFile found{part.IsFromContentServer() ? part.name : file.path, !std::filesystem::exists(GameFilesChange(this->game).GetPath(file.path), error)};
+		SessionLog(fmt::format("{}: {}", found.missing ? "not there" : "not what it should be", file.path));
+		if (std::ranges::find(this->wrong, found.name, &WrongFile::name) == this->wrong.end()) this->wrong.push_back(std::move(found));
 	}
 	this->next = this->own;
 	this->wanted = this->read_result;
@@ -441,6 +487,7 @@ void GameUpdates::Cancel()
 	this->read_stop = true;
 	if (this->reader.joinable()) this->reader.join();
 	this->fetcher.reset();
+	this->newest.reset();
 	if (this->step == Step::Decided) return; // That cannot be taken back: the next start does it.
 	this->next.reset();
 	if (this->offer.has_value()) {
@@ -453,9 +500,14 @@ void GameUpdates::Cancel()
 /** Look what there is to do. Is called again and again. */
 void GameUpdates::Loop()
 {
-	if (!this->runs && _game_mode != GameMode::Bootstrap && _switch_mode == SwitchMode::None && this->missing.empty()) this->HandleRunning();
+	if (!this->runs && _game_mode != GameMode::Bootstrap && _switch_mode == SwitchMode::None && this->missing.empty()) {
+		this->HandleRunning();
+		/* Nobody is disturbed in the middle of a game, and on a server there is nobody to ask. */
+		if (_settings_client.gui.look_for_new_version && _game_mode == GameMode::Menu && BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 0) this->Look(false);
+	}
 	this->HandleText();
 	this->HandleReader();
+	KeepAwake(this->fetcher != nullptr && this->fetcher->GetState() == GameFilesFetcher::State::Fetching);
 	if (this->fetcher == nullptr) return;
 	this->fetcher->Loop();
 	if (this->step == Step::Fetching && this->reason != Reason::FirstStart && this->fetcher->GetState() == GameFilesFetcher::State::Finished) {

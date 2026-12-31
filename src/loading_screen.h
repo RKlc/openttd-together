@@ -10,6 +10,8 @@
 #ifndef LOADING_SCREEN_H
 #define LOADING_SCREEN_H
 
+struct TrainBar;
+
 /** The work that the bar shows, in this order. */
 enum class LoadingWork : uint8_t {
 	Graphics, ///< The base graphics are read.
@@ -27,6 +29,8 @@ void SetLoadingProgress(LoadingWork work, uint64_t done, uint64_t total);
 void StartLoadingFiles(LoadingWork work, uint64_t size);
 void StartLoadingFile(uint64_t size);
 void SetPositionInLoadingFile(uint64_t position);
+TrainBar GetLoadingBar();
+void DrawLoadingSign();
 void DrawLoadingScreen();
 void DrawLoadingTrain();
 void PostponeRelocationOfWindows();

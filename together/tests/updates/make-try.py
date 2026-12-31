@@ -55,9 +55,9 @@ for version in ("6.2", "6.3"):
     for name, r in (("files.csv", rows), ("sources.csv", sources)):
         with open(OUT + "/" + name, "w", newline="") as o: w = csv.DictWriter(o, r[0].keys()); w.writeheader(); w.writerows(r)
     out = "%s/github/together-%s" % (NET, version); run = lambda *a: subprocess.run([sys.executable, TOOL, *a], check=True)
-    run("files", OUT + "/" + version, OUT + "/files.csv", OUT + "/sources.csv", out, "--version", version, "--date", "2027-01-14", "--computer", COMPUTER, *before)
-    open(OUT + "/news.txt", "w").write("Version %s\nThe first point.\nA second one.\nAnd a third.\n" % version)
-    run("newest", out, "--news", OUT + "/news.txt"); run("sign", out, OUT + "/key.pem"); run("check", out, "--game", OUT + "/" + version)
+    open(OUT + "/news.txt", "w").write("Version %s\nThe first point says what is new, in one line.\nThe second one too. There are three to five of them.\nA repair says what went wrong, and that it works now.\n" % version)
+    run("files", OUT + "/" + version, OUT + "/files.csv", OUT + "/sources.csv", out, "--version", version, "--date", "2027-01-14", "--news", OUT + "/news.txt", "--computer", COMPUTER, *before)
+    run("newest", out); run("sign", out, OUT + "/key.pem"); run("check", out, "--game", OUT + "/" + version)
     shutil.copy("%s/files-%s.txt" % (out, COMPUTER), "%s/%s/files.txt" % (OUT, version)); before = ["--before", "%s/files-%s.txt" % (out, COMPUTER)]
 open(NET + "/github/latest", "w").write("together-6.2")
 

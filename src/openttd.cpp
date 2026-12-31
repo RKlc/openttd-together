@@ -1060,7 +1060,10 @@ int openttd_main(std::span<char * const> arguments)
 	SocialIntegration::Initialize();
 	NetworkStartUp(); // initialize network-core
 
-	if (_game_updates.HasMissingFiles()) _game_updates.HandleMissingFiles();
+	if (_game_updates.HasMissingFiles() && !_game_updates.HandleMissingFiles()) {
+		ShutdownGame();
+		return 0;
+	}
 
 	if (!HandleBootstrap()) {
 		ShutdownGame();

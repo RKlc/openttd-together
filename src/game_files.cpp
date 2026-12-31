@@ -91,6 +91,20 @@ uint64_t GameFileList::GetBytes() const
 }
 
 /**
+ * Get how much has to be fetched for some of the files.
+ * @param wanted The numbers of the files.
+ * @return The size of all parts that bring them.
+ */
+uint64_t GameFileList::GetBytesToFetch(std::span<const uint32_t> wanted) const
+{
+	std::set<uint32_t> parts;
+	for (uint32_t index : wanted) parts.insert(this->files[index].part);
+	uint64_t bytes = 0;
+	for (uint32_t part : parts) bytes += this->parts[part].bytes;
+	return bytes;
+}
+
+/**
  * Get the short code that stands for all files. Players who have the same one have the same game.
  * @return The code, such as BCAF-F086.
  */
@@ -104,6 +118,41 @@ std::string GameFileList::GetCode() const
 	const FileChecksum checksum = sum.Finish();
 	const std::string code = FormatArrayAsHex(std::span{checksum}.first(4));
 	return fmt::format("{}-{}", std::string_view{code}.substr(0, 4), std::string_view{code}.substr(4));
+}
+
+/** Get the version of the program, as a player knows it. */
+std::string ProgramName::GetVersion() const
+{
+	if (this->numbers[2] == 0) return fmt::format("{}.{}", this->numbers[0], this->numbers[1]);
+	return fmt::format("{}.{}.{}", this->numbers[0], this->numbers[1], this->numbers[2]);
+}
+
+/**
+ * Read what a program calls itself in a network game.
+ * @param name The name.
+ * @return What it says, or nothing if it is not a version of this edition that was handed out.
+ */
+std::optional<ProgramName> ReadProgramName(std::string_view name)
+{
+	StringConsumer rest{name};
+	if (!rest.ReadIf("together-")) return std::nullopt;
+	ProgramName program;
+	for (size_t i = 0; i < program.numbers.size(); i++) {
+		if (i != 0 && !rest.ReadCharIf('.')) {
+			if (i == 1) return std::nullopt;
+			break;
+		}
+		const auto number = rest.TryReadIntegerBase<uint32_t>(10);
+		if (!number.has_value()) return std::nullopt;
+		program.numbers[i] = *number;
+	}
+	if (rest.ReadCharIf('-')) {
+		const auto number = rest.TryReadIntegerBase<uint32_t>(10);
+		if (!number.has_value()) return std::nullopt;
+		program.program = *number;
+	}
+	if (rest.AnyBytesLeft()) return std::nullopt;
+	return program;
 }
 
 /**

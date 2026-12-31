@@ -37,6 +37,8 @@
 #include "toolbar_icons.h"
 #include "together.h"
 #include "last_game.h"
+#include "game_files_gui.h"
+#include "light_look.h"
 #include "menu_keys.h"
 #include "progress.h"
 #include "sl/saveload_func.h"
@@ -269,6 +271,15 @@ static void SetupContinueButton(Window *w)
 	button->SetToolTip(tooltip);
 }
 
+/**
+ * Show the line about a new version, or hide it if there is nothing to say.
+ * @param w The main menu.
+ */
+static void SetupNewVersionLine(Window *w)
+{
+	w->GetWidget<NWidgetStacked>(WID_SGI_NEW_VERSION_SELECTION)->SetDisplayedPlane(HasNewVersionLine() ? 0 : SZSP_NONE);
+}
+
 struct SelectGameWindow : public Window {
 	std::unique_ptr<IntroViewportCommandsHandler> intro_command_handler;
 
@@ -307,6 +318,7 @@ struct SelectGameWindow : public Window {
 
 	void OnInit() override
 	{
+		SetupNewVersionLine(this);
 		SetupContinueButton(this);
 		SetWindowDirty(WindowClass::MainWindow, 0); // The big sign follows the height of the menu, and pieces of it must not stay behind.
 
@@ -319,6 +331,7 @@ struct SelectGameWindow : public Window {
 		this->GetWidget<NWidgetStacked>(WID_SGI_TRANSLATION_SELECTION)->SetDisplayedPlane(missing_lang ? 0 : SZSP_NONE);
 
 		static constexpr std::tuple<WidgetID, ToolbarIcon, SpriteID> pictures[] = {
+			{WID_SGI_NEW_VERSION,      ToolbarIcon::Online,      SPR_IMG_SHOW_VEHICLES},
 			{WID_SGI_CONTINUE,         ToolbarIcon::Continue,    SPR_IMG_FASTFORWARD},
 			{WID_SGI_GENERATE_GAME,    ToolbarIcon::Newgame,     SPR_IMG_LANDSCAPING},
 			{WID_SGI_PLAY_HEIGHTMAP,   ToolbarIcon::Heightmap,   SPR_IMG_SHOW_COUNTOURS},
@@ -345,12 +358,13 @@ struct SelectGameWindow : public Window {
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		/* The button with two lines is a little higher than the others. */
-		if (widget == WID_SGI_CONTINUE) size.height += ScaleGUITrad(SECOND_LINE_ROOM);
+		if (widget == WID_SGI_CONTINUE || widget == WID_SGI_NEW_VERSION) size.height += ScaleGUITrad(SECOND_LINE_ROOM);
 	}
 
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		if (widget == WID_SGI_CAPTION) return std::string{TOGETHER_NAME};
+		if (widget == WID_SGI_NEW_VERSION) return GetNewVersionLine();
 		std::string text = this->Window::GetWidgetString(widget, stringid);
 		if (const auto &last_game = GetLastGame(); widget == WID_SGI_CONTINUE && last_game.has_value()) {
 			text += '\n';
@@ -362,6 +376,10 @@ struct SelectGameWindow : public Window {
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		switch (widget) {
+			case WID_SGI_NEW_VERSION:
+				if (HasLightLook()) DrawNewVersionLine(r, ScaleGUITrad(SECOND_LINE_ROOM));
+				break;
+
 			case WID_SGI_BASESET:
 				DrawStringMultiLine(r, GetString(STR_INTRO_BASESET, _missing_extra_graphics), TextColour::FromString, {AlignmentH::Centre, AlignmentV::Middle});
 				break;
@@ -395,6 +413,8 @@ struct SelectGameWindow : public Window {
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
 		switch (widget) {
+			case WID_SGI_NEW_VERSION: ClickNewVersionLine(); break;
+
 			case WID_SGI_CONTINUE:
 				ContinueLastGame();
 				break;
@@ -450,6 +470,10 @@ static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets 
 	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetTextStyle(TextColour::White, FontSize::MenuTitle), SetStringTip(STR_INTRO_CAPTION),
 	NWidget(WWT_PANEL, Colours::Brown),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
+
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_SGI_NEW_VERSION_SELECTION),
+				NWidget(WWT_PUSHIMGTEXTBTN, Colours::Orange, WID_SGI_NEW_VERSION), SetTextStyle(TextColour::Black, FontSize::Menu), SetToolbarMinimalSize(1), SetSpriteTip(SPR_IMG_SHOW_VEHICLES, STR_GAME_FILES_MENU_TOOLTIP), SetAlignment({AlignmentH::Start, AlignmentV::Middle}), SetFill(1, 0),
+			EndContainer(),
 
 			NWidget(NWID_SELECTION, Colours::Invalid, WID_SGI_CONTINUE_SELECTION),
 				NWidget(WWT_PUSHIMGTEXTBTN, Colours::Orange, WID_SGI_CONTINUE), SetTextStyle(TextColour::Black, FontSize::Menu), SetToolbarMinimalSize(1), SetSpriteStringTip(SPR_IMG_FASTFORWARD, STR_INTRO_CONTINUE, STR_INTRO_TOOLTIP_CONTINUE), SetAlignment({AlignmentH::Start, AlignmentV::Middle}), SetFill(1, 0),
@@ -543,6 +567,7 @@ struct TraditionalSelectGameWindow : public Window {
 
 	void OnInit() override
 	{
+		SetupNewVersionLine(this);
 		SetupContinueButton(this);
 		SetWindowDirty(WindowClass::MainWindow, 0); // The big sign follows the height of the menu, and pieces of it must not stay behind.
 
@@ -558,6 +583,10 @@ struct TraditionalSelectGameWindow : public Window {
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		if (widget == WID_SGI_CAPTION) return std::string{TOGETHER_NAME};
+		if (widget == WID_SGI_NEW_VERSION) {
+			const std::string text = GetNewVersionLine();
+			return text.substr(0, text.find('\n'));
+		}
 		return this->Window::GetWidgetString(widget, stringid);
 	}
 
@@ -612,6 +641,8 @@ struct TraditionalSelectGameWindow : public Window {
 		if (IsInsideMM(widget, WID_SGI_GENERATE_GAME, WID_SGI_EDIT_SCENARIO + 1)) _is_network_server = false;
 
 		switch (widget) {
+			case WID_SGI_NEW_VERSION: ClickNewVersionLine(); break;
+
 			case WID_SGI_CONTINUE:
 				ContinueLastGame();
 				break;
@@ -664,6 +695,10 @@ static constexpr NWidgetPart _nested_traditional_select_game_widgets[] = {
 	NWidget(WWT_CAPTION, Colours::Brown, WID_SGI_CAPTION), SetStringTip(STR_INTRO_CAPTION_TRADITIONAL),
 	NWidget(WWT_PANEL, Colours::Brown),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
+
+			NWidget(NWID_SELECTION, Colours::Invalid, WID_SGI_NEW_VERSION_SELECTION),
+				NWidget(WWT_PUSHTXTBTN, Colours::White, WID_SGI_NEW_VERSION), SetToolTip(STR_GAME_FILES_MENU_TOOLTIP), SetFill(1, 0),
+			EndContainer(),
 
 			NWidget(NWID_SELECTION, Colours::Invalid, WID_SGI_CONTINUE_SELECTION),
 				NWidget(WWT_PUSHTXTBTN, Colours::Orange, WID_SGI_CONTINUE), SetStringTip(STR_INTRO_CONTINUE, STR_INTRO_TOOLTIP_CONTINUE), SetFill(1, 0),
@@ -766,7 +801,12 @@ void ShowSelectGameWindow()
 void OfferLastGame()
 {
 	FindLastGame();
+	RefreshMainMenu();
+}
 
+/** Lay the main menu out anew, because something in it has come or gone. */
+void RefreshMainMenu()
+{
 	Window *w = FindWindowById(WindowClass::SelectGame, 0);
 	if (w == nullptr) return;
 

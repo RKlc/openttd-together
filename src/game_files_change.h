@@ -90,6 +90,7 @@ public:
 };
 
 bool WriteToDisk(const std::filesystem::path &path);
+void KeepAwake(bool awake);
 std::filesystem::path GetPathOfProgram();
 bool StartProgram(const std::filesystem::path &program, std::span<char * const> arguments);
 

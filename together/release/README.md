@@ -13,11 +13,12 @@ Both are plain text, one thing on each line. A game skips a line that it does no
 ```
 signature 1a2b3c4d <128 signs>
 together-newest 1
-serial 60300
+serial 6030099
 version 6.3
 date 2027-01-14
 program together-6.3
 new <one point of what is new>
+needs <serial>                                    only when an older program cannot unpack this version
 files win64 <bytes> <checksum> <address of files-win64.txt>
 ```
 
@@ -25,12 +26,13 @@ files win64 <bytes> <checksum> <address of files-win64.txt>
 
 ```
 together-files 1
-serial 60300
+serial 6030099
 version 6.3
 date 2027-01-14
 program together-6.3
 look <address of newest.txt>
 page <address for a person>
+new <one point of what is new>
 part <bytes> <checksum> <kind of packing> <address> <name>
 file <bytes> <checksum> <number of its part> <path>
 run <bytes> <checksum> <number of its part> <path of a program>
@@ -39,7 +41,7 @@ end
 ```
 
 - **Checksums** are BLAKE2b with 256 bits. `newest.txt` is signed with Ed25519, and it names the size and the checksum of the list, which names those of every file. So one signature holds for all.
-- **The serial** puts versions in order: 60300 is 6.3, 60301 is 6.3.1, and 60203 is the third trial of 6.3. A trial comes before the version that it is for.
+- **The serial** puts versions in order: 6030099 is 6.3, 6030199 is 6.3.1, and 6030003 is the third trial of 6.3. A trial comes before the version that it is for, and no two releases share a number.
 - **A part** is one thing to fetch: a file as it is, or packed with `xz` or `gz`, or several files as `tar.xz` or `tar.gz`. A part whose files have not changed keeps the address of the release that brought it, so an update stays small. **For that reason a release is never deleted.**
 - **A graphics set of OpenTTD's own server** has the address `store <type> <id> <checksum>`, and the game asks that server for it in the usual way. We do not pass such sets on.
 - **`look`** lies in the installed list and not in the program. So a trial package can hold the very program of the version, and still look for its updates at the address of the trials.
@@ -51,8 +53,8 @@ end
 ```bash
 cd /opt/px/package
 R=PX-Together/files; T=/opt/px/src/together/release/release.py
-python3 $T files reference $R/files.csv $R/sources.csv out --version 6.3 --date 2027-01-14 --before 6.2/files-win64.txt
-python3 $T newest out --news news.txt          # the first line is "Version 6.3", then three to five points
+python3 $T files reference $R/files.csv $R/sources.csv out --version 6.3 --date 2027-01-14 --news news.txt --before 6.2/files-win64.txt      # the first line of news.txt is "Version 6.3", then come three to five points
+python3 $T newest out
 python3 $T sign out key.pem                    # only the one who has the key
 python3 $T check out --game reference          # unpacks and compares everything that is ours
 ```

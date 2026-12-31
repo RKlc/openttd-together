@@ -105,10 +105,22 @@ struct GameFileList {
 	std::string page_address{};      ///< Where a person finds the newest version.
 
 	uint64_t GetBytes() const;
+	uint64_t GetBytesToFetch(std::span<const uint32_t> wanted) const;
 	std::string GetCode() const;
 	const GameFile *FindFile(std::string_view path) const;
 };
 
+/** What a program of this edition calls itself in a network game, such as together-6.2 or together-6.1-3. */
+struct ProgramName {
+	std::array<uint32_t, 3> numbers{}; ///< The numbers of its version.
+	uint32_t program = 1;              ///< Which program of that version it is. A version of the first years could have several.
+
+	auto operator<=>(const ProgramName &other) const = default;
+
+	std::string GetVersion() const;
+};
+
+std::optional<ProgramName> ReadProgramName(std::string_view name);
 bool IsPathOfGameFile(std::string_view path);
 std::optional<std::string_view> ReadSignedText(std::string_view text, std::span<const ReleaseKey> keys);
 std::optional<NewestVersion> ReadNewestVersion(std::string_view text, std::span<const ReleaseKey> keys);

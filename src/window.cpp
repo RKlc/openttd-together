@@ -1713,6 +1713,7 @@ static uint GetWindowZPriority(WindowClass wc)
 		case WindowClass::NetworkAskRelay:
 		case WindowClass::ModalProgress:
 		case WindowClass::NetworkStatus:
+		case WindowClass::GameFiles:
 		case WindowClass::SavePreset:
 			++z_priority;
 			[[fallthrough]];

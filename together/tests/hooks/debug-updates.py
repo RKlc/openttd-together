@@ -13,6 +13,7 @@ def sub(path, a, b):
     assert s.count(a) == 1, (path, s.count(a), a[:70]); open(p, "w", encoding="utf-8").write(s.replace(a, b))
 sub("src/game_updates.cpp", '''	this->HandleText();
 	this->HandleReader();
+	KeepAwake(this->fetcher != nullptr && this->fetcher->GetState() == GameFilesFetcher::State::Fetching);
 	if (this->fetcher == nullptr) return;
 ''', '''	{
 		static const auto say = [](const std::string &text) { if (const char *out = std::getenv("PX_UPDATES_OUT"); out != nullptr) std::ofstream(out, std::ios::app) << "UPDATES " << text << "\\n"; };
@@ -42,6 +43,7 @@ sub("src/game_updates.cpp", '''	this->HandleText();
 	}
 	this->HandleText();
 	this->HandleReader();
+	KeepAwake(this->fetcher != nullptr && this->fetcher->GetState() == GameFilesFetcher::State::Fetching);
 	if (this->fetcher == nullptr) return;
 ''')
 sub("src/game_updates.cpp", '''	if (GameFilesChange(this->game).Confirm()) SessionLog''', '''	if (const char *fault = std::getenv("PX_UPDATES_FAULT"); fault != nullptr && this->own->version.name == fault) { if (const char *out = std::getenv("PX_UPDATES_OUT"); out != nullptr) { std::ofstream(out, std::ios::app) << "UPDATES version " << fault << " ends by itself\\n"; } _exit(3); }
