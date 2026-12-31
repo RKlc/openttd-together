@@ -424,7 +424,7 @@ template <typename T> static void TestFreshType(const char *name, int byte)
 void TestFreshTypes(int byte)
 {
 ''' + "".join('	TestFreshType<%s>("%s", byte);\n' % (t, t) for t in "EngineRenew Sign ExternalCity ExternalBoundary Tunnel CargoPacket LinkGraph TraceRestrictProgram TraceRestrictSlot TraceRestrictSlotGroup TraceRestrictCounter StoryPageElement StoryPage RoadStop Group Subsidy LeagueTableElement LeagueTable Industry TemplateVehicle CargoPayment Company Plan Town Goal OrderPoolItem OrderList Object Depot Station Waypoint Train RoadVehicle Ship Aircraft EffectVehicle DisasterVehicle".split()) + "}\n" + PLAY_ALL)
-for f, a in (("src/network/network.cpp", "			_sync_seed_1 = _random.state[0];\n			_sync_state_checksum"), ("src/network/network_client.cpp", "	_network_sync_records.push_back({ NSRE_FRAME_DONE")):
+for f, a in (("src/network/network.cpp", "			_sync_seed_1 = _random.state[0];\n			_sync_state_checksum"), ("src/network/network_client.cpp", "	RecordSyncEventData(NSRE_FRAME_DONE);")):
     sub(f, "StateGameLoop();\n\n" + a, "StateGameLoop();\n			extern void TestAircraftFrame(); TestAircraftFrame();\n\n" + a)
 sub("src/pbs_air.cpp", '#include "date_func.h"\n\n#include "safeguards.h"', '#include "date_func.h"\n#include "debug.h"\n#include "core/format.hpp"\n\n#include "safeguards.h"')
 sub("src/pbs_air.cpp", '''bool IsAircraftTerminalAvailable(const Aircraft *v, TileIndex tile)

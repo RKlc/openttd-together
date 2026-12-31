@@ -13,7 +13,7 @@ sub("src/ground_vehicle.cpp", '''	if (this->gcache.cached_power != total_power |
 	if (Type == VehicleType::Train && (total_power == 0) != (this->gcache.cached_power == 0) && v->GetEngine() != nullptr) SayTrainParts(total_power == 0 ? "loses its power" : "has power", this);
 	if (this->gcache.cached_power != total_power || this->gcache.cached_max_te != max_te) {
 ''')
-sub("src/tunnelbridge_cmd.cpp", '''RailType Train::GetUndergroundRunningRailType() const
+sub("src/extraplanar_rail_routing.cpp", '''RailType Train::GetUndergroundRunningRailType() const
 ''', '''#include "date_func.h"
 #include "core/string_consumer.hpp"
 static uint32_t WantedPowerSave() { auto s = GetEnv("PX_SAVE_POWER"); return s.has_value() ? ParseInteger<uint32_t>(*s).value_or(UINT32_MAX) : UINT32_MAX; }
