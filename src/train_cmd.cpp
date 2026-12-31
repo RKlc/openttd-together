@@ -6153,6 +6153,8 @@ static bool HasOwnWayBooked(const Train *consist)
 	if (!consist->flags.Test(VehicleRailFlag::Stuck)) return true;
 	if (!consist->UsingRealisticBraking() || consist->lookahead == nullptr) return false;
 	const PBSTileInfo end = FollowTrainReservation(consist, nullptr, {FollowTrainReservationFlag::IgnoreLookahead, FollowTrainReservationFlag::OkayUnused});
+	/* The mouth of a bridge or tunnel with signals is shared with the trains that are in it. ReleaseReversedSignalApproach looks at them one by one. */
+	if (IsValidTile(end.tile) && IsTunnelBridgeSignalSimulationEntranceTile(end.tile) && HasVehicleOnTile<VehicleType::Train>(end.tile, [first = consist->First()](const Train *v) { return v->First() != first; })) return false;
 	return end.tile == consist->lookahead->reservation_end_tile && end.trackdir == consist->lookahead->reservation_end_trackdir;
 }
 
