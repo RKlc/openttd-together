@@ -11904,6 +11904,7 @@ TEST_CASE_METHOD(BuriedTurnFixture, "Buried train backs out of a curve, a slope 
 	SECTION("a part that is not in the tunnel yet") {
 		/* It cannot turn astride a portal. It does not wait there for ever either. */
 		this->parts[2]->vehstatus.Reset(VehState::Hidden);
+		this->parts[2]->flags.Reset(VehicleRailFlag::OnBuriedTrack);
 		this->moving->flags.Set(VehicleRailFlag::Reversing);
 		REQUIRE(CmdReverseTrainDirection(DoCommandFlag::Execute, this->moving->index, false).Succeeded());
 		CHECK(this->moving->GetMovingDirection() == Direction::SW);
