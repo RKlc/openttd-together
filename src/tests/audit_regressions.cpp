@@ -62,6 +62,8 @@
 
 #include "../safeguards.h"
 
+extern CommandCost BuildStationPart(Station **st, DoCommandFlags flags, bool reuse, TileArea area, StationNaming name_class);
+
 namespace {
 
 class AuditRegressionFixture {
@@ -247,6 +249,17 @@ TEST_CASE_METHOD(AuditRegressionFixture, "A platform of two kinds of track is on
 	CHECK(booked() == length);
 	SetRailStationPlatformReservation(piece(6 - length), TRACKDIR_X_SW, false);
 	CHECK(booked() == 0);
+}
+
+TEST_CASE_METHOD(AuditRegressionFixture, "Nothing is built on to the market of a company in a distant city", "[audit][station]")
+{
+	Station *station = Station::Create(TileXY(10, 10));
+	station->owner = _current_company;
+	const TileArea area(TileXY(12, 12), 1, 1);
+	CHECK(BuildStationPart(&station, {}, true, area, StationNaming::Airport).Succeeded());
+	station->external_city = 0;
+	CHECK(BuildStationPart(&station, {}, true, area, StationNaming::Airport).Failed());
+	station->external_city = UINT16_MAX;
 }
 
 TEST_CASE_METHOD(AuditRegressionFixture, "CmdBuriedRoadStation drag removal matches test and execute across gaps", "[audit][underground]")

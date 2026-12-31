@@ -878,7 +878,8 @@ CommandCost BuildStationPart(Station **st, DoCommandFlags flags, bool reuse, Til
 	if (*st == nullptr && reuse) *st = GetClosestDeletedStation(area.tile);
 
 	if (*st != nullptr) {
-		if ((*st)->owner != _current_company) {
+		/* The market of a company in a distant city is no place on the map that one can build on to. */
+		if ((*st)->owner != _current_company || (*st)->IsExternalMarket()) {
 			return CommandCost(CMD_ERROR);
 		}
 
