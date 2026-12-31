@@ -1994,6 +1994,8 @@ STR_CONFIG_SETTING_RECORD_GAME                                  :Nahrávať hru 
 STR_CONFIG_SETTING_RECORD_GAME_HELPTEXT                         :Uloží hru a potom zapisuje každý krok všetkých hráčov, aby sa chyba dala nájsť prehratím tej istej hry. Dá sa zapnúť kedykoľvek, v sieťovej hre najlepšie u hostiteľa. Rýchlosť hry sa citeľne nezmení, len na začiatku chvíľu trvá uloženie. Uchovajú sa posledné dve nahrávky a SEND-LOG ich zabalí. Chat, heslá ani adresy v nich nie sú
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Otvárať okná tam, kde zostali: {STRING}
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :Mapa, nástroje, zoznamy a všetky ostatné okná, ktoré existujú len raz, sa otvoria tam, kde ste ich nechali. Zoznamy vozidiel sa otvoria aj také široké a vysoké, ako ste ich nechali. Príkazy a detaily vozidla sa otvoria pod jeho oknom a môžu byť otvorené naraz. Po vypnutí sa všetky okná otvárajú na svojich obvyklých miestach a v obvyklej veľkosti a vaše zmeny sa zabudnú
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Otvárať panel stavby pod zemou s panelmi koľají a ciest: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Spolu s panelom na stavbu koľají, ciest alebo električkových tratí a po postavení ústia tunela otvoriť aj panel na stavbu pod zemou. Po vypnutí sa otvára len z ponuky Úprava terénu. Výšku aj tak zmeníte klávesom Ctrl s kolieskom myši a na povrch sa vrátite kliknutím stredným tlačidlom
 
 STR_MAPGEN_WORLD_TEMPERATE                                      :{BLACK}Mierne pásmo
 STR_MAPGEN_WORLD_ARCTIC                                         :{BLACK}Subarktické

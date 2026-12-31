@@ -1,0 +1,61 @@
+# Whoever knows the wheel can turn off that the bar for building below the ground comes along with the toolbars. Then it opens only by hand, and the view goes below the ground all the same: with the wheel, with the keys, and after a mouth was built. A label at the pointer says the height.
+start --players 1 --save meadow.sav --set gui.link_underground_toolbar=false
+include rail.inc
+expect no window "Underground construction"
+press "Build railway tunnel"
+click 7 30
+expect no error
+expect label "Elevation: 50 m" within 2
+expect no window "Underground construction"
+look after-a-mouth
+press "Autorail"
+drag 8 30 15 30
+expect no error
+# The toolbar closes, and the view stays where it is
+close "Concrete"
+expect no window "Underground construction"
+expect no label within 4
+point 20 30
+key Next
+expect label "Elevation: 0 m"
+key Prior
+expect label "Elevation: 50 m"
+expect no window "Underground construction"
+middle
+expect label "Surface"
+# The toolbar for roads, and another road out of the list while it is open
+press "Build road"
+choose "2. class road - city (55"
+expect no window "Underground construction"
+press "Build road"
+choose "3. class road - city"
+expect window "3. class road - city"
+expect no window "Underground construction"
+press "Build road tunnel"
+click 7 32
+expect no error
+expect label "Elevation: 50 m" within 2
+expect no window "Underground construction"
+middle
+close "3. class road"
+# Opened by hand it is there as always, and stays in its place while the toolbars come and go
+press "Landscaping"
+choose "Underground construction"
+expect window "Underground construction"
+include rail.inc
+expect uncovered "Underground construction"
+note "Underground construction"
+press "Build road"
+choose "2. class road - city (55"
+expect uncovered "Underground construction"
+close "2. class road"
+expect unmoved "Underground construction"
+close "Underground construction"
+# Turned on again it comes along, and goes with the toolbar
+con setting gui.link_underground_toolbar true
+include rail.inc
+expect window "Underground construction"
+close "Concrete"
+expect no window "Underground construction"
+expect no error
+expect nobody crashed

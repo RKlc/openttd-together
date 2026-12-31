@@ -643,10 +643,26 @@ void CcBuildRailTunnel(const CommandCost &result, TileIndex tile)
 	}
 }
 
-/** Open the underground view at a given terrain elevation. */
-static void EnterUndergroundViewAt(int level)
+static void SetUndergroundViewByMouse(bool below, int level);
+
+/**
+ * Whether the bar for the view below the ground comes along with something else that the player does. If not, only a bar that is open already is of interest.
+ * @return Whether to open it, or to look after the one that there is.
+ */
+static bool UndergroundViewComesAlong()
 {
-	SetUndergroundRailView(true, std::clamp(level, -16, int(_settings_game.construction.map_height_limit)));
+	return _settings_client.gui.link_underground_toolbar || FindWindowById(WindowClass::UndergroundView, 0) != nullptr;
+}
+
+/** Open the underground view at a given terrain elevation. */
+void EnterUndergroundViewAt(int level)
+{
+	level = std::clamp(level, -16, int(_settings_game.construction.map_height_limit));
+	if (!UndergroundViewComesAlong()) {
+		SetUndergroundViewByMouse(true, level); // It says at the pointer where the view is now.
+		return;
+	}
+	SetUndergroundRailView(true, level);
 	ShowUndergroundView(true);
 }
 
@@ -1918,11 +1934,12 @@ static WindowDesc _underground_view_desc(__FILE__, __LINE__, WindowPosition::Man
 
 /**
  * Open the bar for the view below the ground, if it is not open yet.
- * @param activate Whether to go below the ground at once.
+ * @param activate Whether to go below the ground at once. Without that it comes along with a construction toolbar, if the player wants so.
  * @param linked Whether an open bar is to close together with the construction toolbar.
  */
 void ShowUndergroundView(bool activate, bool linked)
 {
+	if (!activate && !UndergroundViewComesAlong()) return;
 	auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0));
 	const bool create = w == nullptr;
 	if (create || !activate) {
@@ -2065,6 +2082,10 @@ static EventState HandleUndergroundViewHotkey(int hotkey)
 
 	/* A linked toolbar must stay linked. Only open a standalone one if missing. */
 	Window *view = FindWindowById(WindowClass::UndergroundView, 0);
+	if (!UndergroundViewComesAlong()) {
+		ChangeUndergroundViewLevel(hotkey == WID_RAT_SLICE_UP ? 1 : -1);
+		return EventState::Handled;
+	}
 	if (view == nullptr) {
 		ShowUndergroundView();
 		view = FindWindowById(WindowClass::UndergroundView, 0);
