@@ -185,6 +185,7 @@ void GameUpdates::HandleEnd(std::span<char * const> arguments)
 	this->Cancel();
 	/* It ends as it should, also if it only had to say which version it is: nothing is wrong with it. */
 	if (!this->runs) this->HandleRunning();
+	if (this->IsActive() && this->in_use.Hold(this->game, true)) GameFilesChange(this->game).TidyUp();
 	this->in_use.Release();
 	if (this->start_again) StartProgram(this->program, arguments);
 }
@@ -360,7 +361,9 @@ void GameUpdates::Decide()
 		for (const GameFile &file : this->own->files) add_gone(file.path);
 		for (const std::string &path : this->next->gone) add_gone(path);
 	}
-	for (uint32_t index : this->wanted) files.push_back(this->next->files[index].path);
+	for (bool runs : {false, true}) {
+		for (uint32_t index : this->wanted) if (this->next->files[index].runs == runs) files.push_back(this->next->files[index].path);
+	}
 	this->step = change.Decide(files, gone) ? Step::Decided : Step::NotWritable;
 }
 

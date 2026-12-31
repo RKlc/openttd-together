@@ -53,19 +53,20 @@ public:
 	bool Try();
 	bool Confirm();
 	bool HandleStart();
+	void TidyUp();
 
 	std::filesystem::path GetPath(std::string_view path) const;
 
 protected:
 	virtual bool Move(const std::filesystem::path &from, const std::filesystem::path &to);
-	virtual bool Remove(const std::filesystem::path &path);
+	virtual bool Remove(const std::filesystem::path &path, bool patient = true);
 	virtual bool Write(const std::filesystem::path &path, std::string_view text);
 
 private:
 	const std::filesystem::path game; ///< The folder of the game.
 
 	bool SetState(State from, State to);
-	bool Clear();
+	bool Clear(bool patient);
 	std::optional<std::pair<std::vector<std::string>, std::vector<std::string>>> ReadPaths(State state) const;
 	bool MoveBack(State state);
 };

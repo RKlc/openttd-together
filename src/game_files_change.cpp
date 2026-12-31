@@ -60,12 +60,13 @@ static bool IsThere(const std::filesystem::path &path)
 /**
  * Do something with a file, and try again for a while when somebody else holds it.
  * @param action What to do. It says whether it worked.
+ * @param patience How long to try.
  * @return Whether it worked in the end.
  */
 template <typename F>
-static bool DoWithPatience(F action)
+static bool DoWithPatience(F action, std::chrono::seconds patience = PATIENCE)
 {
-	const auto end = std::chrono::steady_clock::now() + PATIENCE;
+	const auto end = std::chrono::steady_clock::now() + patience;
 	for (;;) {
 		if (action()) return true;
 #ifndef _WIN32
@@ -96,15 +97,16 @@ bool GameFilesChange::Move(const std::filesystem::path &from, const std::filesys
 /**
  * Remove a file, or a folder with all that is in it.
  * @param path What to remove. It need not be there.
+ * @param patient Whether to try again for a while when somebody else holds it.
  * @return Whether it is gone.
  */
-bool GameFilesChange::Remove(const std::filesystem::path &path)
+bool GameFilesChange::Remove(const std::filesystem::path &path, bool patient)
 {
 	return DoWithPatience([&]() {
 		std::error_code error;
 		std::filesystem::remove_all(path, error);
 		return !error;
-	});
+	}, patient ? PATIENCE : std::chrono::seconds{});
 }
 
 /**
@@ -167,12 +169,28 @@ bool GameFilesChange::SetState(State from, State to)
 	return this->Move(this->GetPath(GetStateFile(from)), this->GetPath(GetStateFile(to)));
 }
 
-/** Remove what is left of a change that is over. What was fetched for it goes as well. */
-bool GameFilesChange::Clear()
+/**
+ * Remove what is left of a change that is over. What was fetched for it goes as well.
+ * @param patient Whether to try again for a while when somebody else holds a part of it.
+ * @return Whether it is gone.
+ */
+bool GameFilesChange::Clear(bool patient)
 {
 	bool result = true;
-	for (std::string_view folder : {NEW_FILES_FOLDER, FETCHED_FOLDER, std::string_view{"update/old"}}) result &= this->Remove(this->GetPath(folder));
+	for (std::string_view folder : {NEW_FILES_FOLDER, FETCHED_FOLDER, std::string_view{"update/old"}}) result &= this->Remove(this->GetPath(folder), patient);
 	return result;
+}
+
+/**
+ * Remove what could not be removed so far. Windows does not let go of a program while it runs, and it still runs when it puts another one in its place.
+ * No other copy of the program may run.
+ */
+void GameFilesChange::TidyUp()
+{
+	const State state = this->GetState();
+	if (state == State::Done) this->Confirm();
+	if (state != State::None) return;
+	for (std::string_view folder : {NEW_FILES_FOLDER, std::string_view{"update/old"}}) this->Remove(this->GetPath(folder), false);
 }
 
 /**
@@ -293,7 +311,9 @@ bool GameFilesChange::TakeBack()
 {
 	const State state = this->GetState();
 	if (state == State::None || state == State::Done || !this->MoveBack(state)) return false;
-	return this->Remove(this->GetPath(GetStateFile(state))) && this->Clear();
+	if (!this->Remove(this->GetPath(GetStateFile(state)))) return false;
+	this->Clear(false); // Not the program that runs, which is the one of the new version. The old one tidies up.
+	return true;
 }
 
 /** The new version starts for the first time. */
@@ -304,7 +324,7 @@ bool GameFilesChange::Try()
 
 /**
  * The new version runs, so nobody needs the old files any more.
- * @return Whether there was a change that is over now.
+ * @return Whether it has taken its place just now.
  */
 bool GameFilesChange::Confirm()
 {
@@ -312,7 +332,9 @@ bool GameFilesChange::Confirm()
 	if (state != State::Tried && state != State::Done) return false;
 	/* First it is written down. Whoever finds only some of the old files must not put them back. */
 	if (state == State::Tried && !this->SetState(State::Tried, State::Done)) return false;
-	return this->Clear() && this->Remove(this->GetPath(GetStateFile(State::Done)));
+	/* The program that was replaced can still be about to end. Then this goes on the next time. */
+	if (this->Clear(false)) this->Remove(this->GetPath(GetStateFile(State::Done)));
+	return state == State::Tried;
 }
 
 /**

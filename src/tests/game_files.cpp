@@ -174,7 +174,7 @@ protected:
 		return this->GameFilesChange::Move(from, to);
 	}
 
-	bool Remove(const std::filesystem::path &path) override
+	bool Remove(const std::filesystem::path &path, bool patient) override
 	{
 		this->Step();
 		/* A folder does not go at once. */
@@ -187,7 +187,7 @@ protected:
 			}
 			this->Step();
 		}
-		return this->GameFilesChange::Remove(path);
+		return this->GameFilesChange::Remove(path, patient);
 	}
 
 public:
@@ -301,6 +301,49 @@ TEST_CASE("Game files - whenever the power goes, the game is whole afterwards")
 		if (!was_cut) break;
 	}
 	CHECK(cases > (second_cut ? 250 : 20));
+}
+
+TEST_CASE("Game files - a program that still runs is left where it is, and goes later")
+{
+	static const std::string FRESH[] = {"changed.grf", "folder/changed.grf", "folder/fresh.grf", "program"};
+	static const std::string GONE[] = {"gone.txt"};
+	class RunningProgram : public GameFilesChange {
+	public:
+		std::filesystem::path held{}; ///< What cannot be removed.
+		using GameFilesChange::GameFilesChange;
+	protected:
+		bool Remove(const std::filesystem::path &path, bool patient) override
+		{
+			if (!this->held.empty() && this->held.native().starts_with(path.native())) {
+				CHECK_FALSE(patient); // Nobody waits for it.
+				return false;
+			}
+			return this->GameFilesChange::Remove(path, patient);
+		}
+	};
+	const bool back = GENERATE(true, false);
+	SmallGame game;
+	RunningProgram change(game.folder);
+	REQUIRE(change.Begin());
+	for (const std::string &path : FRESH) game.Put(fmt::format("{}/{}", NEW_FILES_FOLDER, path), "new");
+	REQUIRE(change.Decide(FRESH, GONE));
+	REQUIRE(change.HandleStart());
+	REQUIRE_FALSE(change.HandleStart());
+	REQUIRE(change.GetState() == GameFilesChange::State::Tried);
+	/* Put back by the new program, or removed by it while the old one is still about to end. */
+	change.held = game.folder / (back ? "update/new/program" : "update/old/program");
+	CHECK((back ? change.HandleStart() : change.Confirm()));
+	CHECK(change.GetState() == (back ? GameFilesChange::State::None : GameFilesChange::State::Done));
+	CHECK(std::filesystem::exists(change.held));
+	change.held.clear();
+	change.TidyUp();
+	CHECK(change.GetState() == GameFilesChange::State::None);
+	CHECK_FALSE(std::filesystem::exists(game.folder / "update/new"));
+	CHECK_FALSE(std::filesystem::exists(game.folder / "update/old"));
+	if (back) {
+		std::filesystem::remove_all(game.folder / "update");
+		CHECK(game.Read() == SmallGame::OLD);
+	}
 }
 
 TEST_CASE("Game files - a change goes back as a whole when one file cannot be moved")
