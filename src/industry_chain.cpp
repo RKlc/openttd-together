@@ -85,25 +85,6 @@ std::vector<IndustryChainArc> FindIndustryChainArcs(const std::vector<IndustryCh
 				}
 			}
 		}
-		/* And each of the others to and from the nearest one of the type in the middle. */
-		for (const IndustryChainPlace &other : places) {
-			if (!link->from_others) break;
-			for (const bool out : {false, true}) {
-				if (out ? !link->customers : !link->producers) continue;
-				const IndustryChainPlace *best = nullptr;
-				for (const IndustryChainPlace &middle : places) {
-					if (middle.type != link->type || &other == &middle) continue;
-					if (!(out ? middle.produced & other.accepted : other.produced & middle.accepted).Any()) continue;
-					if (best == nullptr || GetWay(middle, other) < GetWay(*best, other)) best = &middle;
-				}
-				if (best == nullptr) continue;
-				if (out) {
-					arcs[{best->index, other.index}] |= best->produced & other.accepted;
-				} else {
-					arcs[{other.index, best->index}] |= other.produced & best->accepted;
-				}
-			}
-		}
 	} else {
 		CargoTypes wanted{};
 		wanted.Set();

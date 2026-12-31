@@ -74,11 +74,6 @@ TEST_CASE("IndustryChain - a linked window asks for the nearest one of each type
 	CHECK(FindCargoes(arcs, 0, 1).Test(COAL));
 	CHECK(FindCargoes(arcs, 0, 2).Test(COAL));
 
-	/* The plant that is farther away has an arc too, if each of them is to have one. */
-	arcs = FindIndustryChainArcs(places, IndustryChainLink{.type = MINE, .from_others = true});
-	CHECK(arcs.size() == 4);
-	CHECK(FindCargoes(arcs, 0, 3).Test(COAL));
-
 	/* Only who brings something, or only who gets something. */
 	arcs = FindIndustryChainArcs(places, IndustryChainLink{.type = MILL, .customers = false});
 	CHECK(arcs.size() == 2);

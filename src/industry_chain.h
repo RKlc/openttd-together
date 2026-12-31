@@ -29,7 +29,6 @@ struct IndustryChainLink {
 	CargoType cargo = INVALID_CARGO; ///< The cargo, if the window shows one and no industry.
 	bool producers = true;           ///< Whether the map shows who brings something.
 	bool customers = true;           ///< Whether it shows who gets something.
-	bool from_others = false;        ///< Whether each industry beside the middle has an arc of its own too, and not only the nearest ones.
 
 	bool operator==(const IndustryChainLink &) const = default;
 };
