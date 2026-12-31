@@ -10,7 +10,10 @@
 #ifndef SMALLMAP_GUI_H
 #define SMALLMAP_GUI_H
 
+#include "cargo_icons.h"
+#include "industry_chain.h"
 #include "industry_type.h"
+#include "smooth_map.h"
 #include "company_base.h"
 #include "window_gui.h"
 #include "blitter/factory.hpp"
@@ -77,6 +80,7 @@ protected:
 	static SmallMapType map_type; ///< Currently displayed legends.
 	static bool show_towns;       ///< Display town names in the smallmap.
 	static bool show_ind_names;   ///< Display industry names in the smallmap.
+	static bool show_chain;       ///< Display the industry chains in the smallmap.
 	static int map_height_limit;  ///< Currently used/cached map height limit.
 
 	static const uint INDUSTRY_MIN_NUMBER_OF_COLUMNS = 2;     ///< Minimal number of columns in the #WID_SM_LEGEND widget for the #SMT_INDUSTRY legend.
@@ -99,6 +103,7 @@ protected:
 	GUITimer refresh{}; ///< Refresh timer.
 	std::unique_ptr<LinkGraphOverlay> overlay{};
 	CargoFlowScaleMouse flow_scale{}; ///< The mouse on the scale of the cargo flow.
+	bool linked = false;   ///< Whether the window with the industry chain was linked to this one when it was drawn.
 
 	static void BreakIndustryChainLink();
 
@@ -177,6 +182,14 @@ protected:
 	DrawPixelInfo GetCargoFlowDpi(const DrawPixelInfo &dpi) const;
 	void DrawLinks(DrawPixelInfo *dpi) const;
 	Rect GetCargoFlowLegendRect() const;
+	Rect GetSeenPart(const DrawPixelInfo &part) const;
+
+	/** Does the map show the industry chains? */
+	static bool HasIndustryChain() { return show_chain && map_type == SmallMapType::Industries && HasSmoothMap() && HasCargoIcons(); }
+	Rect GetMapRect() const;
+	void DrawIndustryChain(const DrawPixelInfo &dpi) const;
+	IndustryID GetIndustryAt(Point pt) const;
+	void ShowIndustryChain(bool show);
 
 	uint GetNumberRowsLegend(uint columns) const;
 	void SelectLegendItem(int click_pos, LegendAndColour *legend, int end_legend_item, int begin_legend_item = 0);

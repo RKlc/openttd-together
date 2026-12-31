@@ -145,6 +145,10 @@ STR_GRAPH_LAST_N_PRODUCTION_INTERVALS_TIME_LABEL                :{TINY_FONT}{BLA
 STR_GRAPH_LAST_N_LABEL                                          :{TINY_FONT}{BLACK}Last {NUM}
 
 STR_SMALLMAP_SCREENSHOT                                         :{BLACK}Screenshot
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Height
+STR_SMALLMAP_NAMES                                              :{BLACK}Names
+STR_SMALLMAP_CHAIN                                              :{BLACK}Chain
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Toggle display of industry chains{}An arc goes from each industry to the nearest one that takes its cargo, in the colour of the industry where it starts
 
 STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} does not have a depot order in its schedule
 STR_NEWS_TRAIN_OVERSHOT_STATION                                 :{WHITE}{VEHICLE} failed to stop at {STRING1} due to excessive speed
@@ -554,6 +558,12 @@ STR_CARGO_FLOW_CARGOES_ALL_TOOLTIP                              :{BLACK}Show all
 STR_CARGO_FLOW_CARGOES_NONE_TOOLTIP                             :{BLACK}Show no cargo
 STR_CARGO_FLOW_COMPANIES_ALL_TOOLTIP                            :{BLACK}Show all companies
 STR_CARGO_FLOW_COMPANIES_NONE_TOOLTIP                           :{BLACK}Show no company
+STR_INDUSTRY_CHAIN_FROM_TO                                      :{INDUSTRY} {RIGHT_ARROW} {INDUSTRY}
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :last month
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :last minute
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :last production interval
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} made
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} taken away
 STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}How full the vehicles are. Drag the two handles: the map shows only the links whose colour lies between them. Double-click shows all of them again
 
 STR_CONFIG_SETTING_REDRAWN_PICTURES                             :New headquarters and early ships: {STRING2}

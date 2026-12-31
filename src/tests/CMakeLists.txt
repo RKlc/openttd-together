@@ -16,6 +16,7 @@ add_test_files(
     format_target.cpp
     history_func.cpp
     hotkeys.cpp
+    industry_chain.cpp
     landscape_partial_pixel_z.cpp
     last_game.cpp
     light_look.cpp

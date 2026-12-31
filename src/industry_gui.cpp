@@ -18,6 +18,7 @@
 #include "command_func.h"
 #include "viewport_func.h"
 #include "industry.h"
+#include "industry_chain.h"
 #include "industry_cmd.h"
 #include "town.h"
 #include "cargo_type.h"
@@ -3326,6 +3327,20 @@ struct IndustryCargoesWindow : public Window {
  * Open the industry and cargoes window.
  * @param id Industry type to display, \c NUM_INDUSTRYTYPES selects a default industry type.
  */
+/** Get what the window with the chain shows, if the map is linked to it. */
+std::optional<IndustryChainLink> GetIndustryChainLink()
+{
+	const auto *w = dynamic_cast<const IndustryCargoesWindow *>(FindWindowByClass(WindowClass::IndustryCargoes));
+	if (w == nullptr || !w->IsWidgetLowered(WID_IC_NOTIFY)) return std::nullopt;
+	IndustryChainLink link{.producers = _link_mode != ILM_OUT, .customers = _link_mode != ILM_IN};
+	if (w->ind_cargo < NUM_INDUSTRYTYPES) {
+		link.type = static_cast<IndustryType>(w->ind_cargo);
+	} else {
+		link.cargo = static_cast<CargoType>(w->ind_cargo - NUM_INDUSTRYTYPES);
+	}
+	return link;
+}
+
 static void ShowIndustryCargoesWindow(IndustryType id)
 {
 	if (id >= NUM_INDUSTRYTYPES) {

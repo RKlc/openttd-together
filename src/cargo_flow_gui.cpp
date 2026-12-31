@@ -8,7 +8,7 @@
 /** @file cargo_flow_gui.cpp The window that says which part of the cargo flow is shown on the map, and the same for the window with the map. */
 
 #include "stdafx.h"
-#include "cargo_flow.h"
+#include "cargo_flow_map.h"
 #include "cargo_icons.h"
 #include "cargotype.h"
 #include "company_base.h"
@@ -44,7 +44,7 @@ static void DrawFlowTile(const Rect &r, Colour ground, Colour line, bool chosen)
 }
 
 /** Draw the button of a cargo: its picture on its colour, or both grey if it is not chosen. */
-static void DrawFlowCargoButton(const Rect &tile, CargoType cargo, bool chosen)
+void DrawFlowCargoButton(const Rect &tile, CargoType cargo, bool chosen)
 {
 	const Colour colour = GetCargoColour(cargo);
 	DrawFlowTile(tile, chosen ? colour : CARGO_FLOW_OFF, chosen ? MixColours(colour, {20, 26, 36}, 45) : CARGO_FLOW_OFF_LINE, chosen);
@@ -53,7 +53,7 @@ static void DrawFlowCargoButton(const Rect &tile, CargoType cargo, bool chosen)
 }
 
 /** Get the text for the button of a cargo. */
-static EncodedString GetFlowCargoTooltip(CargoType cargo)
+EncodedString GetFlowCargoTooltip(CargoType cargo)
 {
 	return GetEncodedString(STR_CARGO_FLOW_CARGO_TOOLTIP, GetCargoNameWithoutSpace(cargo));
 }

@@ -9,12 +9,14 @@
 
 #include "stdafx.h"
 #include "cargo_flow.h"
+#include "cargo_flow_map.h"
 #include "blitter/factory.hpp"
 #include "cargo_icons.h"
 #include "cargotype.h"
 #include "company_base.h"
 #include "core/backup_type.hpp"
 #include "gfx_func.h"
+#include "industry.h"
 #include "landscape.h"
 #include "light_look.h"
 #include "linkgraph/linkgraph_gui.h"
@@ -44,90 +46,13 @@
 
 CargoFlowRange _cargo_flow_range; ///< The part of the scale that is shown on the map.
 
-static constexpr Colour CARGO_FLOW_RIM{22, 28, 38}; ///< The dark line around the arcs, so that white can be seen on snow and yellow on sand.
 static constexpr Colour CARGO_FLOW_LINE{64, 74, 92}; ///< The line around the plates, as around the markers.
 static constexpr Colour CARGO_FLOW_GREY{150, 156, 166}; ///< For a cargo that could be carried but is not.
 
-/** One direction of a flow. */
-struct CargoFlowSide {
-	std::vector<CargoLoad> loads{};   ///< The cargoes, the fullest first. None if nothing goes this way.
-	uint step = 0;                    ///< How full it is: that of the fullest cargo.
-	bool shown = false;               ///< Whether it is on the map.
-	std::vector<RoutePoint> points{}; ///< Its line, in the direction of the cargo. Only worked out for what can be seen.
-};
+static std::array<CargoFlowMap, to_underlying(CargoFlowPlace::End)> _cargo_flows; ///< What is drawn now in each place.
 
-/** The flow between two stations. */
-struct CargoFlowRoute {
-	StationID stations[2]{};  ///< Its two ends.
-	Point ends[2]{};          ///< Where they are, in the pixels of the nearest zoom.
-	CargoFlowSide sides[2]{}; ///< First from the first to the second one, then back.
-	std::vector<RoutePoint> middle{}; ///< The line between the lanes. Only worked out for what can be seen.
-	Rect area{};              ///< All that the lines cover, in the pixels of this zoom.
-
-	/** Get which of the two ends comes first, so that the arc between them goes up. */
-	int GetFirstEnd() const { return this->ends[0].x > this->ends[1].x ? 1 : 0; }
-	bool AreBothShown() const { return this->sides[0].shown && this->sides[1].shown; }
-	uint GetFullness() const { return std::max(this->sides[0].shown ? this->sides[0].step : 0, this->sides[1].shown ? this->sides[1].step : 0); }
-};
-
-/** A small plate at the top of an arc, with the cargoes. */
-struct CargoFlowPlate {
-	size_t route = 0;                ///< The flow that it belongs to.
-	CargoFlowPlateContent content{}; ///< The cargoes that are shown.
-	std::string more{};              ///< How many there are beside them, as a text.
-	int text_width = 0;              ///< The width of this text.
-	Rect box{};                      ///< The place of the plate, in the pixels of this zoom.
-};
-
-/** A dot at a station. */
-struct CargoFlowDot {
-	RoutePoint middle{}; ///< Where it is.
-	float size = 0.0f;   ///< Its width in pixels.
-	Colour colour{};     ///< The colour of the company.
-};
-
-/** What the picture was made of. As long as it is the same, nothing has to be worked out anew. */
-struct CargoFlowState {
-	uint64_t counter = UINT64_MAX;   ///< The state of the links.
-	uint64_t zoom = 0;               ///< How near the map is.
-	int scale = 0;                   ///< The size of the interface.
-	uint8_t thickness = 0;           ///< The thickness of lines.
-	uint8_t colours = 0;             ///< The scale of colours.
-	CargoFlowRange range{};          ///< The part of the scale that is shown.
-	uint64_t companies = 0;          ///< The colours of the companies, which their dots have.
-	size_t stations = 0;             ///< The number of stations. The arcs of one that is gone go with it.
-
-	bool operator==(const CargoFlowState &) const = default;
-};
-
-/** All that is drawn of the cargo flow in one place. */
-struct CargoFlowMap {
-	CargoFlowState state{};            ///< What it was made of.
-	ZoomLevel zoom = ZoomLevel::Min;   ///< So much farther away than the places of the stations the map is.
-	bool small = false;                ///< Whether lines and plates are smaller than in the main view.
-
-	float width = 0.0f;                ///< The width of a lane in pixels.
-	float rim = 0.0f;                  ///< The width of the dark line on each side of it.
-	std::vector<CargoFlowRoute> routes{}; ///< The flows, the least full first, so that the full ones lie on top.
-	std::vector<CargoFlowPlate> plates{}; ///< The plates.
-	std::vector<CargoFlowDot> dots{};     ///< The dots.
-
-	Rect part{0, 0, -1, -1};           ///< The part of the map that can be seen.
-	std::vector<uint32_t> near_routes{}; ///< The flows that can be seen there.
-	std::vector<uint32_t> near_plates{}; ///< The plates that can be seen there.
-	std::vector<uint32_t> near_dots{};   ///< The dots that can be seen there.
-
-	int GetIconSize() const { return GetCargoIconSize(ScaleGUITrad(this->small ? 11 : 16)); }
-	int GetPadding() const { return ScaleGUITrad(this->small ? 2 : 3); }
-	int GetGap() const { return ScaleGUITrad(this->small ? 2 : 3); }
-	int GetBarHeight() const { return std::max(3, ScaleGUITrad(this->small ? 1 : 2) + 1); }
-	int GetPointer() const { return ScaleGUITrad(this->small ? 4 : 5); }
-	FontSize GetFont() const { return this->small ? FontSize::Small : FontSize::Normal; }
-};
-
-static std::array<CargoFlowMap, to_underlying(CargoFlowPlace::End)> _cargo_flows; ///< What is drawn now, in the main view and in the window with the map.
-
-static CargoFlowMap &GetCargoFlowMap(CargoFlowPlace place) { return _cargo_flows[to_underlying(place)]; }
+/** Get what is drawn in one place. */
+CargoFlowMap &GetCargoFlowMap(CargoFlowPlace place) { return _cargo_flows[to_underlying(place)]; }
 
 /** Get the look that the player has chosen. */
 static CargoFlowLook GetCargoFlowLook()
@@ -290,7 +215,7 @@ Colour GetCargoFlowColour(uint step)
 }
 
 /** Is a colour so dark that what lies on it has to be light? */
-static bool IsDarkColour(Colour c)
+bool IsDarkColour(Colour c)
 {
 	return c.r * 299 + c.g * 587 + c.b * 114 < 105 * 1000;
 }
@@ -337,7 +262,7 @@ static std::vector<RoutePoint> MoveLineAside(const std::vector<RoutePoint> &poin
 static constexpr float CARGO_FLOW_HOP = 1.5f; ///< An arc with two lanes is higher than the way of a vehicle.
 
 /** Get a point in the middle of an arc, between its lanes. */
-static RoutePoint GetCargoFlowPoint(const CargoFlowMap &map, const CargoFlowRoute &route, float t)
+RoutePoint GetCargoFlowPoint(const CargoFlowMap &map, const CargoFlowRoute &route, float t)
 {
 	/* It always goes up: seen from the station that lies farther to the left the arc bends upwards. */
 	const int first = route.GetFirstEnd();
@@ -345,7 +270,7 @@ static RoutePoint GetCargoFlowPoint(const CargoFlowMap &map, const CargoFlowRout
 }
 
 /** Work out what a flow covers. */
-static void FindCargoFlowArea(const CargoFlowMap &map, CargoFlowRoute &route)
+void FindCargoFlowArea(const CargoFlowMap &map, CargoFlowRoute &route)
 {
 	const RoutePoint a = GetCargoFlowPoint(map, route, 0.0f);
 	const RoutePoint b = GetCargoFlowPoint(map, route, 1.0f);
@@ -353,6 +278,24 @@ static void FindCargoFlowArea(const CargoFlowMap &map, CargoFlowRoute &route)
 	const float height = std::hypot(top.x - (a.x + b.x) / 2.0f, top.y - (a.y + b.y) / 2.0f);
 	const int margin = static_cast<int>(height + map.width * 2.0f + map.rim) + 2;
 	route.area = Rect{static_cast<int>(std::min(a.x, b.x)), static_cast<int>(std::min(a.y, b.y)), static_cast<int>(std::max(a.x, b.x)), static_cast<int>(std::max(a.y, b.y))}.Expand(margin);
+}
+
+/**
+ * Let a line end beside what stands at its end. Everything in the world looks twice as wide as high.
+ * @param points The line.
+ * @param end Where its last point goes to.
+ * @param room Half the width of what stands there.
+ */
+static void EndLineBeside(std::vector<RoutePoint> &points, const RoutePoint &end, int room)
+{
+	auto get_way = [&](const RoutePoint &p) { return std::abs(p.x - end.x) + 2.0f * std::abs(p.y - end.y) - room; };
+	while (points.size() > 2 && get_way(points[points.size() - 2]) < 0.0f) points.pop_back();
+	const RoutePoint &before = points[points.size() - 2];
+	const float outside = get_way(before);
+	const float inside = get_way(points.back());
+	if (outside <= 0.0f || inside >= 0.0f) return;
+	const float t = outside / (outside - inside);
+	points.back() = {before.x + (points.back().x - before.x) * t, before.y + (points.back().y - before.y) * t};
 }
 
 /** Work out the lines of a flow. */
@@ -368,6 +311,18 @@ static void MakeCargoFlowLines(const CargoFlowMap &map, CargoFlowRoute &route)
 		route.sides[1].points = MoveLineAside(route.middle, -offset);
 		std::ranges::reverse(route.sides[1].points);
 	}
+	if (route.middle.size() < 2) return;
+	for (int s = 0; s < 2; s++) {
+		std::vector<RoutePoint> &points = route.sides[s].points;
+		if (points.empty()) continue;
+		const RoutePoint ends[]{route.middle.front(), route.middle.back()};
+		if (route.room[1 - s] > 0) EndLineBeside(points, ends[1 - s], route.room[1 - s]);
+		if (route.room[s] > 0) {
+			std::ranges::reverse(points);
+			EndLineBeside(points, ends[s], route.room[s]);
+			std::ranges::reverse(points);
+		}
+	}
 }
 
 /**
@@ -375,10 +330,10 @@ static void MakeCargoFlowLines(const CargoFlowMap &map, CargoFlowRoute &route)
  * @param map What is drawn.
  * @param names The places of the names on the map.
  */
-static void PlaceCargoFlowPlates(CargoFlowMap &map, const PlaceGrid &names)
+void PlaceCargoFlowPlates(CargoFlowMap &map, const PlaceGrid &names)
 {
 	const int icon = map.GetIconSize();
-	const int height = icon + map.GetBarHeight() + 2 * map.GetPadding() + ScaleGUITrad(1);
+	const int height = icon + map.GetBarHeight() + 2 * map.GetPadding();
 	const int apart = ScaleGUITrad(map.small ? 2 : 4);
 	const float every = _gui_scale * 11.0f; // On a very long arc there is one for each such piece.
 	const float up = map.width + map.rim * 1.5f;
@@ -389,6 +344,7 @@ static void PlaceCargoFlowPlates(CargoFlowMap &map, const PlaceGrid &names)
 		const CargoFlowRoute &route = map.routes[i];
 		static const std::vector<CargoLoad> NOTHING;
 		CargoFlowPlate plate;
+		if (route.pale) continue;
 		plate.route = i;
 		plate.content = ChoosePlateContent(MergeCargoLoads(route.sides[0].shown ? route.sides[0].loads : NOTHING, route.sides[1].shown ? route.sides[1].loads : NOTHING));
 		if (plate.content.loads.empty()) continue;
@@ -495,7 +451,7 @@ static void MakeCargoFlowMap(CargoFlowMap &map, const LinkGraphOverlay &overlay,
  * @param map What is drawn.
  * @param part The part of the map that can be seen.
  */
-static void FindNearCargoFlows(CargoFlowMap &map, const Rect &part)
+void FindNearCargoFlows(CargoFlowMap &map, const Rect &part)
 {
 	if (map.part.left == part.left && map.part.top == part.top && map.part.right == part.right && map.part.bottom == part.bottom) return;
 	map.part = part;
@@ -584,6 +540,21 @@ void PrepareCargoFlow(const LinkGraphOverlay &overlay, const Viewport &vp)
 }
 
 /**
+ * Write down where the names of the towns are in the window with the map.
+ * @param names The places of the names.
+ * @param place Where a point of the world is, in pixels, counted from where the map begins.
+ */
+void AddTownNames(PlaceGrid &names, const std::function<Point(int, int)> &place)
+{
+	const int height = GetCharacterHeight(FontSize::Small);
+	for (const Town *t : Town::Iterate()) {
+		const Point pt = place(TileX(t->xy) * TILE_SIZE, TileY(t->xy) * TILE_SIZE);
+		const int half = t->cache.sign.width_small / 2;
+		names.Add({pt.x - half, pt.y + ScaleGUITrad(2), pt.x + half, pt.y + ScaleGUITrad(2) + height});
+	}
+}
+
+/**
  * Get everything ready to be drawn in the window with the map.
  * @param overlay The links between the stations.
  * @param zoom A number that is another one for every zoom of the map.
@@ -596,12 +567,7 @@ void PrepareCargoFlow(const LinkGraphOverlay &overlay, uint64_t zoom, const Rect
 	if (BeginCargoFlowMap(CargoFlowPlace::MapWindow, overlay, zoom)) {
 		map.small = true;
 		PlaceGrid names;
-		const int height = GetCharacterHeight(FontSize::Small);
-		for (const Town *t : Town::Iterate()) {
-			const Point pt = place(TileX(t->xy) * TILE_SIZE, TileY(t->xy) * TILE_SIZE);
-			const int half = t->cache.sign.width_small / 2;
-			names.Add({pt.x - half, pt.y + ScaleGUITrad(2), pt.x + half, pt.y + ScaleGUITrad(2) + height});
-		}
+		AddTownNames(names, place);
 		MakeCargoFlowMap(map, overlay, names, [&](const Station &st) {
 			return place((st.rect.right + st.rect.left + 1) * static_cast<int>(TILE_SIZE) / 2, (st.rect.bottom + st.rect.top + 1) * static_cast<int>(TILE_SIZE) / 2);
 		});
@@ -610,7 +576,7 @@ void PrepareCargoFlow(const LinkGraphOverlay &overlay, uint64_t zoom, const Rect
 }
 
 /** Does a place have something in common with the part of the map that is drawn now? */
-static bool IsInDrawnPart(const Rect &r, const DrawPixelInfo &dpi)
+bool IsInDrawnPart(const Rect &r, const DrawPixelInfo &dpi)
 {
 	return r.left < dpi.left + dpi.width && r.right >= dpi.left && r.top < dpi.top + dpi.height && r.bottom >= dpi.top;
 }
@@ -621,7 +587,7 @@ static bool IsInDrawnPart(const Rect &r, const DrawPixelInfo &dpi)
  * @param dpi The part of the map that is drawn now.
  * @return The piece.
  */
-static DrawPixelInfo GetPieceToDraw(const Rect &r, const DrawPixelInfo &dpi)
+DrawPixelInfo GetPieceToDraw(const Rect &r, const DrawPixelInfo &dpi)
 {
 	DrawPixelInfo piece = dpi;
 	piece.left = std::max(r.left, dpi.left);
@@ -732,8 +698,7 @@ void DrawCargoFlowPlates(CargoFlowPlace place, DrawPixelInfo dpi)
 		for (const CargoLoad &load : plate.content.loads) {
 			if (!CargoSpec::Get(load.cargo)->IsValid()) continue;
 			DrawCargoIcon(load.cargo, x, y, icon, load.usage == 0 ? CargoIconLook::Faint : CargoIconLook::Normal);
-			const int bar = y + icon + ScaleGUITrad(1);
-			DrawCargoFlowBar({x + 1, bar, x + icon - 2, bar + map.GetBarHeight() - 1}, load.GetStep());
+			if (map.bars) DrawCargoFlowBar({x + 1, y + icon + ScaleGUITrad(1), x + icon - 2, y + icon + map.GetBarHeight() - 1}, load.GetStep());
 			x += icon + map.GetGap();
 		}
 		if (!plate.more.empty()) {
@@ -787,6 +752,7 @@ struct CargoFlowTooltipWindow : Window {
 	CargoFlowPlace place{};             ///< Where the arc is.
 	CargoFlowState state{};             ///< What the arcs were made of when the list was written.
 	StationID stations[2]{};            ///< Between which stations.
+	IndustryID industries[2]{};         ///< Between which industries, if it is a chain.
 	std::vector<CargoLoad> loads[2]{};  ///< The cargoes of both directions, the fullest first.
 	std::string titles[2]{};            ///< From where to where.
 	std::string distance{};             ///< How far it is.
@@ -796,12 +762,24 @@ struct CargoFlowTooltipWindow : Window {
 	uint columns[5]{};                  ///< The widths of the texts.
 
 	CargoFlowTooltipWindow(Window *parent, CargoFlowPlace place, const CargoFlowRoute &route, TooltipCloseCondition close_cond) :
-			Window(_cargo_flow_tooltip_desc), close_cond(close_cond), place(place), state(GetCargoFlowMap(place).state), stations{route.stations[0], route.stations[1]}, loads{route.sides[0].loads, route.sides[1].loads}, view(GetViewPlace(parent)), detailed(_ctrl_pressed)
+			Window(_cargo_flow_tooltip_desc), close_cond(close_cond), place(place), state(GetCargoFlowMap(place).state), stations{route.stations[0], route.stations[1]}, industries{route.industries[0], route.industries[1]}, loads{route.sides[0].loads, route.sides[1].loads}, view(GetViewPlace(parent)), detailed(_ctrl_pressed)
 	{
 		this->parent = parent;
-		for (int s = 0; s < 2; s++) this->titles[s] = GetString(STR_CARGO_FLOW_FROM_TO, route.stations[s], route.stations[1 - s]);
-		const TileIndex a = Station::Get(route.stations[0])->xy;
-		const TileIndex b = Station::Get(route.stations[1])->xy;
+		TileIndex a;
+		TileIndex b;
+		if (place == CargoFlowPlace::IndustryChain) {
+			for (int s = 0; s < 2; s++) {
+				this->titles[s] = GetString(STR_INDUSTRY_CHAIN_FROM_TO, route.industries[s], route.industries[1 - s]);
+				/* Some graphics sets begin the names of their industries with a space. */
+				for (size_t pos; (pos = this->titles[s].find("  ")) != std::string::npos;) this->titles[s].erase(pos, 1);
+			}
+			a = Industry::Get(route.industries[0])->location.GetCenterTile();
+			b = Industry::Get(route.industries[1])->location.GetCenterTile();
+		} else {
+			for (int s = 0; s < 2; s++) this->titles[s] = GetString(STR_CARGO_FLOW_FROM_TO, route.stations[s], route.stations[1 - s]);
+			a = Station::Get(route.stations[0])->xy;
+			b = Station::Get(route.stations[1])->xy;
+		}
 		this->distance = GetString(STR_CARGO_FLOW_DISTANCE, DistanceManhattan(a, b), IntSqrt64(DistanceSquare64(a, b)));
 		this->WriteLines();
 		this->InitNested();
@@ -820,6 +798,7 @@ struct CargoFlowTooltipWindow : Window {
 	 */
 	bool FollowCargoFlow()
 	{
+		if (this->place == CargoFlowPlace::IndustryChain) return GetCargoFlowMap(this->place).state == this->state;
 		if (this->place == CargoFlowPlace::World) {
 			const LinkGraphOverlay &overlay = *this->parent->viewport->overlay;
 			if (!HasCargoFlowArcs() || overlay.GetCargoMask().None() || overlay.GetCompanyMask().None()) return false;
@@ -845,9 +824,30 @@ struct CargoFlowTooltipWindow : Window {
 		return GetString(STR_CARGO_FLOW_TRAVEL_TIME, time / (DAY_TICKS * DayLengthFactor()));
 	}
 
+	/** Write down for an industry chain how much was made, and how much of it was taken away. */
+	void WriteChainLines()
+	{
+		this->lines.clear();
+		const StringID time = !EconTime::UsingWallclockUnits() ? STR_INDUSTRY_CHAIN_LAST_MONTH : ReplaceWallclockMinutesUnit() ? STR_INDUSTRY_CHAIN_LAST_INTERVAL : STR_INDUSTRY_CHAIN_LAST_MINUTE;
+		for (int s = 0; s < 2; s++) {
+			const Industry *from = Industry::GetIfValid(this->industries[s]);
+			if (from == nullptr || this->loads[s].empty()) continue;
+			this->lines.push_back({.kind = LineKind::Title, .name = this->titles[s], .word = GetString(time)});
+			for (const CargoLoad &load : this->loads[s]) {
+				const int slot = from->GetCargoProducedIndex(load.cargo);
+				if (slot < 0) continue;
+				const Industry::ProducedHistory &last = from->Produced()[slot].history[LAST_MONTH];
+				this->lines.push_back({LineKind::Cargo, load, GetCargoNameWithoutSpace(load.cargo), GetString(STR_INDUSTRY_CHAIN_MADE, load.cargo, last.production), GetString(STR_INDUSTRY_CHAIN_TAKEN_AWAY, load.cargo, last.transported),
+						GetString(STR_CARGO_FLOW_PERCENT, ToPercent8(last.PctTransported())), {}});
+			}
+		}
+		this->lines.push_back({.kind = LineKind::Note, .name = this->distance});
+	}
+
 	/** Write everything down. */
 	void WriteLines()
 	{
+		if (this->place == CargoFlowPlace::IndustryChain) return this->WriteChainLines();
 		this->lines.clear();
 		const StringID unit = !EconTime::UsingWallclockUnits() ? STR_CARGO_FLOW_EACH_MONTH : ReplaceWallclockMinutesUnit() ? STR_CARGO_FLOW_EACH_INTERVAL : STR_CARGO_FLOW_EACH_MINUTE;
 		for (int s = 0; s < 2; s++) {
@@ -872,6 +872,7 @@ struct CargoFlowTooltipWindow : Window {
 
 	uint GetIconSize() const { return GetCargoIconSize(ScaleGUITrad(16)); }
 	int GetBarWidth() const { return ScaleGUITrad(22); }
+	bool HasBars() const { return this->place != CargoFlowPlace::IndustryChain; }
 	int GetColumnGap() const { return ScaleGUITrad(7); }
 
 	int GetLineHeight(LineKind kind) const
@@ -913,7 +914,7 @@ struct CargoFlowTooltipWindow : Window {
 				}
 			}
 		}
-		uint list = this->GetIconSize() + this->GetColumnGap() + this->GetBarWidth();
+		uint list = this->GetIconSize() + this->GetColumnGap() + (this->HasBars() ? this->GetBarWidth() : 0);
 		for (uint column : this->columns) list += column > 0 ? column + this->GetColumnGap() : 0;
 		size.width = std::max(widest, list) + 2 * ScaleGUITrad(7);
 		size.height = height;
@@ -967,6 +968,11 @@ struct CargoFlowTooltipWindow : Window {
 					if (this->columns[2] > 0) {
 						write(x, x + this->columns[2], text, line.capacity);
 						x += this->columns[2] + gap;
+					}
+
+					if (!this->HasBars()) {
+						write(x, x + this->columns[3], text, line.percent, AlignmentH::End);
+						break;
 					}
 
 					/* The bar is as full as the vehicles. What is overloaded fills it. */
@@ -1045,7 +1051,7 @@ bool ShowCargoFlowTooltip(CargoFlowPlace place, Window *w, Point pt, TooltipClos
 		float best = map.width / 2.0f + ScaleGUITrad(3);
 		for (uint32_t i : map.near_routes) {
 			const CargoFlowRoute &route = map.routes[i];
-			if (!route.area.Contains(pt)) continue;
+			if (route.pale || !route.area.Contains(pt)) continue;
 			for (const CargoFlowSide &side : route.sides) {
 				const float distance = GetDistanceToLine(side.points, static_cast<float>(pt.x), static_cast<float>(pt.y));
 				if (distance > best) continue;
@@ -1054,11 +1060,12 @@ bool ShowCargoFlowTooltip(CargoFlowPlace place, Window *w, Point pt, TooltipClos
 			}
 		}
 	}
-	/* A station may have gone since this was worked out. */
-	if (found != nullptr && (!Station::IsValidID(found->stations[0]) || !Station::IsValidID(found->stations[1]))) found = nullptr;
+	/* A station or an industry may have gone since this was worked out. */
+	auto is_there = [&](int end) { return place == CargoFlowPlace::IndustryChain ? Industry::IsValidID(found->industries[end]) : Station::IsValidID(found->stations[end]); };
+	if (found != nullptr && (!is_there(0) || !is_there(1))) found = nullptr;
 
 	if (const auto *shown = dynamic_cast<const CargoFlowTooltipWindow *>(FindWindowById(WindowClass::ToolTips, 0)); shown != nullptr && found != nullptr &&
-			shown->stations[0] == found->stations[0] && shown->stations[1] == found->stations[1]) return true;
+			shown->stations[0] == found->stations[0] && shown->stations[1] == found->stations[1] && shown->industries[0] == found->industries[0] && shown->industries[1] == found->industries[1]) return true;
 	GuiShowTooltips(w, {}, close_cond);
 	if (found == nullptr || !_cursor.in_window) return false;
 	if (IsTimedTooltipShown()) return true; // What a key has just shown can be read first.
