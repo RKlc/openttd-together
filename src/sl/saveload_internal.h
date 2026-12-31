@@ -24,6 +24,7 @@ void ResetOldWaypoints();
 void MoveBuoysToWaypoints();
 void MoveWaypointsToBaseStations();
 
+void ConvertWaitingTrain(struct Train &train);
 void AfterLoadVehiclesPhase1(bool part_of_load);
 void AfterLoadVehiclesPhase2(bool part_of_load);
 void AfterLoadVehiclesRemoveAnyFoundInvalid();

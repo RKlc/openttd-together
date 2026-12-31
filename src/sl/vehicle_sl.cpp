@@ -627,6 +627,13 @@ void RegisterVehicleOldOrderRef(VehicleID id, OrderID order_id)
 	_vehicle_old_order_refs.emplace_back(id, order_id);
 }
 
+/** In OpenTTD Together until version 6.1 the flag that says now how a train brakes before a coupling said that it waits for a way. */
+void ConvertWaitingTrain(Train &train)
+{
+	if (!SlXvIsFeaturePresent(XSLFI_TOGETHER_ROAD_VEH_PATH_LEVELS) || !train.flags.Test(VehicleRailFlag::CoupleApproachBraking)) return;
+	train.flags.Reset(VehicleRailFlag::CoupleApproachBraking).Set(VehicleRailFlag::WaitsForWay);
+}
+
 /** Called after load for phase 1 of vehicle initialisation */
 void AfterLoadVehiclesPhase1(bool part_of_load)
 {
@@ -638,10 +645,7 @@ void AfterLoadVehiclesPhase1(bool part_of_load)
 		si_v = v;
 		if (part_of_load && v->type == VehicleType::Train) {
 			auto *train = Train::From(v);
-			if (SlXvIsFeaturePresent(XSLFI_TOGETHER_ROAD_VEH_PATH_LEVELS) && train->flags.Test(VehicleRailFlag::CoupleApproachBraking)) {
-				/* In OpenTTD Together until version 6.1 this flag said that the train waits for a way. */
-				train->flags.Reset(VehicleRailFlag::CoupleApproachBraking).Set(VehicleRailFlag::WaitsForWay);
-			}
+			ConvertWaitingTrain(*train);
 			if (train->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot)) {
 				if (SlXvIsFeatureMissing(XSLFI_BURIED_DEPOT_SHELTER)) {
 					SlErrorCorrupt("Invalid sheltered underground depot vehicle");

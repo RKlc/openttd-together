@@ -14180,6 +14180,19 @@ TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it does not wait 
 	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
 }
 
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it still waits after a game of version 6.1 is opened")
+{
+	const bool from_61 = GENERATE(false, true);
+	AutoRestoreBackup feature(_sl_xv_feature_versions[XSLFI_TOGETHER_ROAD_VEH_PATH_LEVELS], static_cast<uint16_t>(from_61 ? 1 : 0));
+	slow->flags.Set(VehicleRailFlag::CoupleApproachBraking);
+	ConvertWaitingTrain(*slow);
+	CHECK(slow->flags.Test(VehicleRailFlag::WaitsForWay) == from_61);
+	CHECK(slow->flags.Test(VehicleRailFlag::CoupleApproachBraking) != from_61);
+	slow->flags.Reset({VehicleRailFlag::WaitsForWay, VehicleRailFlag::CoupleApproachBraking});
+	ConvertWaitingTrain(*slow);
+	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+}
+
 TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it also waits while its next station has no platform, or there is no track to its next depot")
 {
 	const bool depot = GENERATE(false, true);
