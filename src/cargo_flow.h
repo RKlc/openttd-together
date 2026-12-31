@@ -96,6 +96,7 @@ StringID GetCargoFlowWord(const CargoLoad &load);
 std::string GetCargoNameWithoutSpace(CargoType cargo);
 
 bool HasCargoFlowArcs();
+bool HasCargoFlowArcs(const Viewport &vp);
 Colour GetCargoFlowColour(uint step);
 
 void PrepareCargoFlow(const LinkGraphOverlay &overlay, const Viewport &vp);

@@ -22,6 +22,16 @@ enum class SmallMapType : uint8_t;
 
 struct Town;
 
+/** How the map looks. */
+enum class MapLook : uint8_t {
+	Light,        ///< With soft edges, in light colours.
+	Dark,         ///< With soft edges, in the colours of the original.
+	Atlas,        ///< With soft edges, as an atlas with hills.
+	OldGreen,     ///< As in the original. From here on nothing is drawn with soft edges.
+	OldDarkGreen, ///< As in the original.
+	OldViolet,    ///< As in the original.
+};
+
 /** One distance from which one looks at the map. */
 struct MapStep {
 	int tile_zoom; ///< So many squares beside each other fall on one step of the picture. More than one far out.

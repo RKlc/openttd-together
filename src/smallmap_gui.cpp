@@ -1342,11 +1342,9 @@ void SmallMapWindow::SetupWidgetData()
 	this->GetWidget<NWidgetCore>(WID_SM_DISABLE_ALL)->SetStringTip(STR_SMALLMAP_DISABLE_ALL, disable_all_tooltip);
 	this->GetWidget<NWidgetStacked>(WID_SM_SHOW_IND_NAMES_SEL)->SetDisplayedPlane(industry_names_select_plane);
 	this->GetWidget<NWidgetStacked>(WID_SM_SHOW_CHAIN_SEL)->SetDisplayedPlane(industry_names_select_plane == 0 && HasSmoothMap() ? 0 : SZSP_NONE);
-	if (HasSmoothMap()) {
-		/* Short names, so that there is room for one more without a wider window. */
-		this->GetWidget<NWidgetCore>(WID_SM_SHOW_HEIGHT)->SetString(STR_SMALLMAP_HEIGHT);
-		this->GetWidget<NWidgetCore>(WID_SM_SHOW_IND_NAMES)->SetString(STR_SMALLMAP_NAMES);
-	}
+	/* Short names, so that there is room for one more without a wider window. */
+	this->GetWidget<NWidgetCore>(WID_SM_SHOW_HEIGHT)->SetString(HasSmoothMap() ? STR_SMALLMAP_HEIGHT : STR_SMALLMAP_SHOW_HEIGHT);
+	this->GetWidget<NWidgetCore>(WID_SM_SHOW_IND_NAMES)->SetString(HasSmoothMap() ? STR_SMALLMAP_NAMES : STR_SMALLMAP_SHOW_INDUSTRY_NAMES);
 	this->GetWidget<NWidgetStacked>(WID_SM_SELECT_BUTTONS)->SetDisplayedPlane(select_buttons_plane);
 }
 
@@ -1896,7 +1894,8 @@ int SmallMapWindow::GetPositionOnLegend(Point pt)
 
 	switch (data) {
 		case 1:
-			/* The owner legend has already been rebuilt. */
+			/* The owner legend has already been rebuilt. The look may be another one. */
+			this->SetupWidgetData();
 			this->ReInit();
 			break;
 

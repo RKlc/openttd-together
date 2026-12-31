@@ -397,6 +397,14 @@ STR_INDUSTRY_CHAIN_MADE                                         :vyrobené: {CAR
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odvezené: {CARGO_SHORT}
 STR_CARGO_FLOW_SCALE_TOOLTIP                                    :{BLACK}Aké plné sú vozidlá. Potiahnite dva posúvače: mapa ukáže iba spojenia, ktorých farba leží medzi nimi. Dvojité kliknutie ukáže znova všetky
 
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Ako sa kreslí mapa, v jej okne aj v hlavnom pohľade z veľkej diaľky. Svetlá, tmavá a atlas majú jemné okraje. Staré mapy sú z pôvodnej hry, bez oblúkov a obrázkov
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Svetlá
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tmavá
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Stará mapa, zelená
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Stará mapa, tmavozelená
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Stará mapa, fialová
+
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Vzhľad trasy vozidla: {STRING}
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :Ako sa trasa vozidla ukáže na mape. Oblúky majú hladké okraje a cesta tam a cesta späť sú dve čiary. Pri žltých oblúkoch sú jemne žlté aj značky. Trasa, ktorá má vlastnú farbu, si ju nechá
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_STRAIGHT                  :Rovné čiary

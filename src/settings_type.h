@@ -334,6 +334,7 @@ struct GUISettings : public TimeSettings {
 	bool        station_viewport_tooltip_cargo;                  ///< Show a list of cargo details at the station in a viewport tooltip.
 	uint8_t     station_rating_tooltip_mode;                     ///< Station rating tooltip mode
 	bool        link_terraform_toolbar;                          ///< display terraform toolbar when displaying rail, road, water and airport toolbars
+	uint8_t     smallmap_look;                                   ///< How the map looks. @see MapLook
 	uint8_t     smallmap_land_colour;                            ///< colour used for land and heightmap at the smallmap
 	ViewportScrollMode scroll_mode;                              ///< viewport scroll mode
 	bool        smooth_scroll;                                   ///< smooth scroll viewports

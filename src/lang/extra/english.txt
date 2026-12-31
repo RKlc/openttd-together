@@ -524,6 +524,15 @@ STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_NEVER                    :Never
 STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_AS_HOST                  :As the host
 STR_CONFIG_SETTING_PAUSE_AFTER_LOADING_ALWAYS                   :Always
 
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :How the map is drawn, in its window and in the main view when it is far away. Light, dark and atlas have soft edges. The old maps are those of the original game, without arcs and pictures
+###length 6
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Light
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Dark
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Old map, green
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Old map, dark green
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Old map, violet
+
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK                           :Look of vehicle route overlay: {STRING2}
 STR_CONFIG_SETTING_VEHICLE_ROUTE_LOOK_HELPTEXT                  :How the way of a vehicle is shown on the map. Arcs have smooth edges, and the way there and the way back are two lines. With yellow arcs the markers are slightly yellow too. A route that has a colour of its own keeps it
 ###length 3

@@ -23,6 +23,7 @@
 #include "palette_func.h"
 #include "route_line.h"
 #include "settings_type.h"
+#include "smooth_map.h"
 #include "station_base.h"
 #include "strings_func.h"
 #include "tile_map.h"
@@ -67,6 +68,15 @@ static CargoFlowLook GetCargoFlowLook()
 bool HasCargoFlowArcs()
 {
 	return GetCargoFlowLook() == CargoFlowLook::Arcs && HasCargoIcons();
+}
+
+/**
+ * Does a view of the map show the cargo flow as arcs? Far away, where it is a map itself, an old map has the lines of the original.
+ * @param vp The view.
+ */
+bool HasCargoFlowArcs(const Viewport &vp)
+{
+	return HasCargoFlowArcs() && (vp.zoom < ZoomLevel::DrawMap || HasSmoothMap());
 }
 
 /** Get the place of this load on the scale from unused to overloaded. */
@@ -801,7 +811,7 @@ struct CargoFlowTooltipWindow : Window {
 		if (this->place == CargoFlowPlace::IndustryChain) return GetCargoFlowMap(this->place).state == this->state;
 		if (this->place == CargoFlowPlace::World) {
 			const LinkGraphOverlay &overlay = *this->parent->viewport->overlay;
-			if (!HasCargoFlowArcs() || overlay.GetCargoMask().None() || overlay.GetCompanyMask().None()) return false;
+			if (!HasCargoFlowArcs(*this->parent->viewport) || overlay.GetCargoMask().None() || overlay.GetCompanyMask().None()) return false;
 		}
 		const CargoFlowMap &map = GetCargoFlowMap(this->place);
 		if (map.state == this->state) return true;

@@ -580,7 +580,7 @@ void LinkGraphOverlay::DrawStationDots(Blitter *blitter, const DrawPixelInfo *dp
 
 bool LinkGraphOverlay::ShowTooltip(Point pt, TooltipCloseCondition close_cond)
 {
-	if (this->window->viewport != nullptr && HasCargoFlowArcs() && this->cargo_mask.Any() && this->company_mask.Any()) return ShowCargoFlowTooltip(CargoFlowPlace::World, this->window, pt, close_cond);
+	if (this->window->viewport != nullptr && HasCargoFlowArcs(*this->window->viewport) && this->cargo_mask.Any() && this->company_mask.Any()) return ShowCargoFlowTooltip(CargoFlowPlace::World, this->window, pt, close_cond);
 
 	for (LinkList::const_reverse_iterator i(this->cached_links.rbegin()); i != this->cached_links.rend(); ++i) {
 		if (!Station::IsValidID(i->from_id)) continue;

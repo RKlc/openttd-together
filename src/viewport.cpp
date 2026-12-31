@@ -5027,9 +5027,9 @@ void ViewportDoDraw(Viewport *vp, int left, int top, int right, int bottom, NWid
 
 	if (vp->overlay != nullptr && vp->overlay->GetCargoMask().Any() && vp->overlay->GetCompanyMask().Any()) {
 		vp->overlay->PrepareDraw();
-		if (HasCargoFlowArcs()) PrepareCargoFlow(*vp->overlay, *vp);
+		if (HasCargoFlowArcs(*vp)) PrepareCargoFlow(*vp->overlay, *vp);
 
-		if (vp->zoom >= ZoomLevel::DrawMap && !HasCargoFlowArcs() && (vp->overlay_pixel_cache.empty() || vp->last_overlay_rebuild_counter != vp->overlay->GetRebuildCounter())) {
+		if (vp->zoom >= ZoomLevel::DrawMap && !HasCargoFlowArcs(*vp) && (vp->overlay_pixel_cache.empty() || vp->last_overlay_rebuild_counter != vp->overlay->GetRebuildCounter())) {
 			vp->last_overlay_rebuild_counter = vp->overlay->GetRebuildCounter();
 
 			vp->overlay_pixel_cache.assign(vp->ScreenArea(), 0xD7);
@@ -5268,7 +5268,7 @@ static void ViewportDoDrawPhase2(Viewport *vp, ViewportDrawerDynamic *vdd)
 	}
 
 	if (vp->overlay != nullptr && vp->overlay->GetCargoMask().Any() && vp->overlay->GetCompanyMask().Any()) {
-		if (HasCargoFlowArcs()) {
+		if (HasCargoFlowArcs(*vp)) {
 			DrawCargoFlowArcs(CargoFlowPlace::World, vdd->MakeDPIForText());
 		} else if (vp->zoom < ZoomLevel::DrawMap) {
 			/* translate to window coordinates */
@@ -5352,7 +5352,7 @@ static void ViewportDoDrawPhase3(Viewport *vp)
 		dp.top = UnScaleByZoom(_vdd->dpi.top, zoom);
 		ViewportDrawStrings(_vdd.get(), zoom, &_vdd->string_sprites_to_draw);
 	}
-	if (vp->overlay != nullptr && vp->overlay->GetCargoMask().Any() && vp->overlay->GetCompanyMask().Any() && HasCargoFlowArcs()) DrawCargoFlowPlates(CargoFlowPlace::World, _vdd->MakeDPIForText());
+	if (vp->overlay != nullptr && vp->overlay->GetCargoMask().Any() && vp->overlay->GetCompanyMask().Any() && HasCargoFlowArcs(*vp)) DrawCargoFlowPlates(CargoFlowPlace::World, _vdd->MakeDPIForText());
 	if (_settings_client.gui.show_vehicle_route_mode != 0 && _settings_client.gui.show_vehicle_route_steps && ViewportDrawHasVehicleRouteSteps()) {
 		dp.left = _vdd->offset_x + vp->left;
 		dp.top = _vdd->offset_y + vp->top;

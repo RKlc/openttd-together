@@ -178,7 +178,7 @@ protected:
 	}
 
 	/** Does the map show the cargo flow with arcs? Then its legend is another one too. */
-	static bool IsCargoFlowLayer() { return map_type == SmallMapType::LinkStats && HasCargoFlowArcs(); }
+	static bool IsCargoFlowLayer() { return map_type == SmallMapType::LinkStats && HasSmoothMap() && HasCargoFlowArcs(); }
 	DrawPixelInfo GetCargoFlowDpi(const DrawPixelInfo &dpi) const;
 	void DrawLinks(DrawPixelInfo *dpi) const;
 	Rect GetCargoFlowLegendRect() const;
