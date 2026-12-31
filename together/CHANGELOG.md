@@ -20,6 +20,18 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** a damaged file with copies no longer ends the game. A copy that cannot be read is left out, and the others stay.
 - **Repaired:** the small text beside a menu no longer covers the menu, and names only keys that you can use there.
 
+**The second package of 6.1, of the same day,** has the new things. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
+
+- **The cargo flow runs in arcs** from station to station, on the map and in the map window, with a lane for each direction in the colour that says how full the vehicles are. A plate on each arc shows what it carries. Rest on it with the mouse, and a list names every cargo, its amount, how full it is and the travel time; with *Ctrl* also what would fit in and the distance. The window has a picture for each cargo, and a scale with two handles: only the links whose colour lies between them stay on the map, such as the overloaded ones. The setting *Look of cargo flow overlay* brings the straight lines and the letters back.
+- **The map is light and smooth,** in all seven layers of its window: soft shores, hills in a gentle light, towns, roads and railways in fine lines, and one step nearer than before. Where two names would cover each other, the larger town keeps its name. The main view shows the same map when you look from very far away.
+- **New trees in the hot and the cold land:** 26 kinds in high resolution, in the cold land also with snow, and four shapes of every grown tree. The setting *New trees of the hot and the cold land* brings back the old ones.
+- **Rebuild a line in peace.** With the setting *Trains wait in the station while there is no way to the next one* a train that has loaded stays at its platform while no track leads to its next stop. Its window says so, and it leaves by itself when the line is joined again. The setting belongs to the world and is off at first.
+- **More tooltips name the key** that does the same: in the main menu, at the orders and the lists of vehicles, at the tools for copies, screenshots and see-through buildings, and at the cross of a message. The buttons for the ground below say what the mouse does on the map.
+- **Block signals of a copied line become path signals below the ground,** as only these exist there. Until now they were left out. A no-entry signal cannot be there, and the game says so.
+- **Repaired:** no thin dotted lines along shores and slopes any more when you look from farther away.
+- **Repaired:** a copy with a bridge or an object that was pasted over houses left false traces on the map when the town allowed only some of the houses to go. Whoever looked at such a place later could be thrown out of the game.
+- The newest repair of OpenTTD for its sounds is in it.
+
 ## 6 — 30 December 2026
 
 - **The managers have painted faces, and you put yours together.** *New Face* in the window of your company opens fourteen people, from the *Investor* to *Granny*. Take one as it is, or mix them: the head of one, and the eyes, brows, nose, mouth, hair, beard, glasses, clothes and hat of others. Sliders change sizes, and hair, clothes and eyes take other colours. The dice makes somebody new, and every step can be undone. The face that you chose last is there again in your next company, and a company of an older saved game gets somebody of its own. The setting *Painted faces of the managers* brings back the faces of the original game and their window.
