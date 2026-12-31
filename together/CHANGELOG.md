@@ -32,6 +32,10 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** a copy with a bridge or an object that was pasted over houses left false traces on the map when the town allowed only some of the houses to go. Whoever looked at such a place later could be thrown out of the game.
 - The newest repair of OpenTTD for its sounds is in it.
 
+**The third package of 6.1, of the same day,** is the second one with one more repair. Its program plays only with itself, so everybody who plays together needs the third one.
+
+- **Repaired:** the game ended for everybody when a copy with a tunnel was pasted over houses, and the town let only the first of the two houses at its mouths go.
+
 ## 6 — 30 December 2026
 
 - **The managers have painted faces, and you put yours together.** *New Face* in the window of your company opens fourteen people, from the *Investor* to *Granny*. Take one as it is, or mix them: the head of one, and the eyes, brows, nose, mouth, hair, beard, glasses, clothes and hat of others. Sliders change sizes, and hair, clothes and eyes take other colours. The dice makes somebody new, and every step can be undone. The face that you chose last is there again in your next company, and a company of an older saved game gets somebody of its own. The setting *Painted faces of the managers* brings back the faces of the original game and their window.

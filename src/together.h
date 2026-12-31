@@ -26,7 +26,7 @@ static constexpr std::string_view TOGETHER_TAG = "together-6.1";
  * Only the very same program may join a network game, so the second one tells other programs that it is another.
  * It is 1 again with the next version.
  */
-static constexpr uint TOGETHER_PROGRAM = 2;
+static constexpr uint TOGETHER_PROGRAM = 3;
 
 /**
  * The name of this program: name and version of the edition, and for every other build than the package's own also its revision.
