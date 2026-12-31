@@ -80,6 +80,47 @@ protected:
 	}
 };
 
+TEST_CASE_METHOD(ScheduleGroupFixture, "The schedules of a company go on to the one that takes it over, or they go with it")
+{
+	const CompanyID other = Company::Create()->index;
+	OrderList *group = Create("Coal");
+	OrderList *own = Create("Mine to power station", group->index, false);
+	OrderList *followed = Create("Round the lake", group->index, false);
+	OrderList *mentioned = Create("Over the hill", OrderListID::Invalid(), false);
+	for (OrderList *list : {followed, mentioned}) list->SetPublic(true);
+	_current_company = other;
+	OrderList *foreign = Create("Of the other company", OrderListID::Invalid(), false);
+	Order execute;
+	execute.MakeExecuteSchedule();
+	execute.SetDestination(mentioned->index);
+	foreign->GetOrderVector() = {execute};
+	_current_company = owner;
+	const OrderListID group_id = group->index, own_id = own->index, mentioned_id = mentioned->index;
+
+	/* A train of the other company is away from its own orders, and comes back to this schedule. */
+	Train *v = Train::Create();
+	v->owner = other;
+	const bool suspended = GENERATE(false, true);
+	if (suspended) v->execute_schedule_stack.push_back(followed->index.base() | 3 << 16);
+	else v->primary_order = followed->index;
+
+	SECTION("taken over") {
+		ChangeOwnerOfOrderLists(owner, other);
+		for (const OrderList *list : {group, own, followed, mentioned, foreign}) CHECK(list->GetCompany() == other);
+		CHECK(own->GetScheduleGroup() == group_id);
+		CHECK(foreign->GetOrderAt(0)->GetDestination().ToOrderListID() == mentioned_id);
+	}
+	SECTION("gone") {
+		ChangeOwnerOfOrderLists(owner, INVALID_OWNER);
+		for (OrderListID id : {group_id, own_id, mentioned_id}) CHECK(OrderList::GetIfValid(id) == nullptr);
+		CHECK(followed->GetCompany() == other); // It stays with the train that follows it.
+		CHECK(followed->GetScheduleGroup() == OrderListID::Invalid());
+		CHECK(foreign->GetOrderAt(0)->GetDestination().ToOrderListID() == OrderListID::Invalid()); // Otherwise it would name the next schedule that gets this number.
+	}
+	CHECK(AreScheduleGroupsValid());
+	CHECK(_current_company == owner);
+}
+
 TEST_CASE("Passenger tickets - an external trip is a destination even when encoded as a depot order")
 {
 	Order trip;

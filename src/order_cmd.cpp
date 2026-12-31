@@ -39,6 +39,7 @@
 #include "depot_base.h"
 #include "buried_rail_depot.h"
 #include "underground_road.h"
+#include "core/backup_type.hpp"
 #include "core/bitmath_func.hpp"
 #include "core/container_func.hpp"
 #include "core/pool_func.hpp"
@@ -4910,6 +4911,38 @@ CommandCost CmdDeleteOrderList(DoCommandFlags flags, OrderListID list_id)
 		InvalidateStandaloneOrderGUIs();
 	}
 	return CommandCost();
+}
+
+/**
+ * Hand the schedules of a company that goes on to the one that takes it over. When there is none, they go with it: otherwise
+ * the next company with its number would find them. One that vehicles of somebody else follow stays with those.
+ * @param old_owner The company that goes. Its vehicles are gone already, or belong to the new one.
+ * @param new_owner The company that takes it over, or #INVALID_OWNER.
+ */
+void ChangeOwnerOfOrderLists(CompanyID old_owner, CompanyID new_owner)
+{
+	AutoRestoreBackup cur_company(_current_company, old_owner);
+	bool changed = false;
+	for (OrderList *ol : OrderList::Iterate()) {
+		if (!ol->IsPlayerCreated() || ol->GetCompany() != old_owner) continue;
+		changed = true;
+		CompanyID owner = new_owner;
+		if (owner == INVALID_OWNER) {
+			for (const Vehicle *v : Vehicle::Iterate()) {
+				if (v->orders != ol && v->primary_order != ol->index && std::ranges::none_of(v->execute_schedule_stack, [ol](uint32_t frame) { return OrderListID{uint16_t(frame)} == ol->index; })) continue;
+				owner = v->owner;
+				ol->SetScheduleGroup(OrderListID::Invalid());
+				break;
+			}
+		}
+		if (owner != INVALID_OWNER) {
+			ol->SetCompany(owner);
+			continue;
+		}
+		ResetForeignScheduleReferences(ol);
+		CmdDeleteOrderList(DoCommandFlag::Execute, ol->index);
+	}
+	if (changed) InvalidateStandaloneOrderGUIs();
 }
 
 /**

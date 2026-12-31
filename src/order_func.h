@@ -92,6 +92,8 @@ bool OrderListIsSomeonesHome(const OrderList *ol);
  */
 bool OrderListIsUsedByOtherCompany(const OrderList *ol);
 
+void ChangeOwnerOfOrderLists(CompanyID old_owner, CompanyID new_owner);
+
 #endif /* ORDER_FUNC_H */
 
 struct Depot;

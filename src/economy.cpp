@@ -70,6 +70,7 @@
 #include "event_logs.h"
 #include "plans_func.h"
 #include "order_backup.h"
+#include "order_func.h"
 #include "window_func.h"
 
 #include "widgets/vehicle_widget.h"
@@ -579,6 +580,7 @@ void ChangeOwnershipOfCompanyItems(Owner old_owner, Owner new_owner)
 		ChangeOwnerOfBuriedRoads(old_owner, INVALID_OWNER);
 	}
 	TraceRestrictUpdateCompanyID(old_owner, new_owner);
+	ChangeOwnerOfOrderLists(old_owner, new_owner);
 
 	/* Change ownership of template vehicles */
 	if (new_owner == INVALID_OWNER) {
