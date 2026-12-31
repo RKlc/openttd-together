@@ -1869,6 +1869,10 @@ STR_KEY_SPACE                                                   :Leertaste
 STR_KEY_MOUSE_WHEEL                                             :Mausrad
 STR_KEY_MIDDLE_CLICK                                            :Mittlere Maustaste
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Auf der Karte:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Züge warten im Bahnhof, solange kein Weg zum nächsten führt: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Führt kein Gleis zum nächsten Halt eines Zuges, bleibt er nach dem Beladen am Bahnsteig stehen und fährt von selbst ab, sobald die Strecke wieder verbunden ist. Nützlich beim Umbau einer Strecke oder eines Bahnhofs. Ausgeschaltet fährt der Zug los und sucht seinen Weg, wie im ursprünglichen Spiel
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Wartet: kein Weg nach {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Wartet: kein Weg zum Depot
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Klicken Sie auf etwas auf der Karte, und Sie haben das Werkzeug in der Hand, mit dem es gebaut wird
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Das kann nicht mit der Straße verbunden werden...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Das kann nicht mit dem Gleis verbunden werden...

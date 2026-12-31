@@ -293,6 +293,10 @@ STR_KEY_SPACE                                                   :Διάστημ�
 STR_KEY_MOUSE_WHEEL                                             :Ροδέλα ποντικιού
 STR_KEY_MIDDLE_CLICK                                            :Μεσαίο κλικ
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Στον χάρτη:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Τα τρένα περιμένουν στον σταθμό όσο δεν υπάρχει διαδρομή για τον επόμενο: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Αν καμία γραμμή δεν οδηγεί στην επόμενη στάση ενός τρένου, το τρένο μένει στην αποβάθρα μετά τη φόρτωση και φεύγει μόνο του μόλις η γραμμή ενωθεί ξανά. Χρήσιμο όταν ανακατασκευάζετε μια γραμμή ή έναν σταθμό. Αν είναι ανενεργό, το τρένο φεύγει και ψάχνει τον δρόμο του, όπως στο αρχικό παιχνίδι
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Περιμένει: καμία διαδρομή προς {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Περιμένει: καμία διαδρομή προς το αμαξοστάσιο
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Σταγονόμετρο. Κάντε κλικ σε κάτι στον χάρτη για να πάρετε το εργαλείο που το χτίζει
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Δεν είναι δυνατή η σύνδεση με τον δρόμο...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Δεν είναι δυνατή η σύνδεση με τη γραμμή...

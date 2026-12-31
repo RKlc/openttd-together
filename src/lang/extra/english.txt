@@ -940,6 +940,8 @@ STR_TOP_COMPANIES_MANAGER                                       :{RAW_STRING}, {
 # The last line of a tooltip, and the one key that has no letters on it
 STR_TOOLTIP_KEY                                                 :{BLACK}Key:
 STR_KEY_SPACE                                                   :Space
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Trains wait in the station while there is no way to the next one: {STRING2}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :When no track leads to the next stop of a train, the train stays at its platform after loading, and leaves by itself as soon as the line is joined again. Useful while you rebuild a line or a station. If switched off, the train leaves and looks for its way, as in the original game
 STR_KEY_MOUSE_WHEEL                                             :Mouse wheel
 STR_KEY_MIDDLE_CLICK                                            :Middle click
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}On the map:
@@ -1827,6 +1829,8 @@ STR_VEHICLE_STATUS_LOADING_UNLOADING_ADVANCE                    :{LTBLUE}{STRING
 STR_VEHICLE_STATUS_BROKEN_DOWN_VEL                              :{RED}Broken down - {STRING1}, {LTBLUE} {VELOCITY}
 STR_VEHICLE_STATUS_BROKEN_DOWN_VEL_SHORT                        :{RED}Broken down - {STRING1}
 STR_VEHICLE_STATUS_TRAIN_STUCK_WAIT_RESTRICTION                 :{ORANGE}Waiting due to routing restriction
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Waiting: no way to {RAW_STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Waiting: no way to the depot
 STR_VEHICLE_STATUS_TRAIN_WAITING_TIMETABLE                      :{ORANGE}Waiting due to timetable
 STR_VEHICLE_STATUS_TRAIN_REVERSING                              :{ORANGE}Reversing, {VELOCITY}
 STR_VEHICLE_STATUS_TRAIN_MOVING_DEPOT                           :{ORANGE}Moving in depot

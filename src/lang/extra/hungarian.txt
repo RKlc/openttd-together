@@ -297,6 +297,10 @@ STR_KEY_SPACE                                                   :Szóköz
 STR_KEY_MOUSE_WHEEL                                             :Egérgörgő
 STR_KEY_MIDDLE_CLICK                                            :Középső egérgomb
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}A térképen:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :A vonatok az állomáson várnak, amíg nincs út a következőhöz: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Ha egyetlen vágány sem vezet a vonat következő megállójához, a vonat a rakodás után a peronnál marad, és magától elindul, amint a vonal újra össze van kötve. Hasznos, amíg egy vonalat vagy állomást átépítesz. Kikapcsolva a vonat elindul, és keresi az útját, mint az eredeti játékban
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Várakozik: nincs út ide: {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Várakozik: nincs út a járműtelepre
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetta. Kattints valamire a térképen, és kézbe kapod azt az eszközt, amellyel az épül
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Ezt nem lehet az úthoz kötni...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Ezt nem lehet a vágányhoz kötni...

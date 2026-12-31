@@ -5172,6 +5172,16 @@ public:
 				}
 
 				case OT_LEAVESTATION:
+					if (v->type == VehicleType::Train && Train::From(v)->flags.Test(VehicleRailFlag::WaitsForWay)) {
+						const Order *next = v->GetOrder(v->cur_real_order_index);
+						text_colour = TextColour::Orange;
+						if (next != nullptr && next->IsBaseStationOrder()) {
+							append(STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO, GetString(next->IsType(OT_GOTO_WAYPOINT) ? STR_WAYPOINT_NAME : STR_STATION_NAME, next->GetDestination().ToStationID()));
+						} else {
+							append(STR_VEHICLE_STATUS_WAITS_FOR_WAY);
+						}
+						break;
+					}
 					if (v->type != VehicleType::Aircraft) {
 						append(STR_VEHICLE_STATUS_LEAVING);
 						break;

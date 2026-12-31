@@ -720,6 +720,8 @@ add_files(
     train_prefetch.h
     train_settings.h
     train_speed_adaptation.h
+    train_way.cpp
+    train_way.h
     transparency.h
     transparency_gui.cpp
     transparency_gui.h

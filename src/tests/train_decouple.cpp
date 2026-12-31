@@ -22,6 +22,7 @@
 #include "../tracerestrict_cmd.h"
 #include "../date_func.h"
 #include "../train_cmd.h"
+#include "../train_way.h"
 #include "../station_cmd.h"
 #include "../blueprint_cmd.h"
 #include "../command_func.h"
@@ -10889,6 +10890,327 @@ TEST_CASE_METHOD(LostTrainFixture, "Buried plan - a train plans its way to the e
 	CHECK(IsBuriedPortalExit(claim.route.back()));
 	CHECK(claim.end == 2);
 	CHECK_FALSE(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
+}
+
+/** The lost train has just finished loading in a station, on the land before the passage or in the passage. */
+class DepartingTrainFixture : public LostTrainFixture {
+protected:
+	static constexpr uint CUT = 20; ///< Where the line is cut.
+	AutoRestoreBackup<uint8_t> backoff{_settings_game.pf.path_backoff_interval, 20};
+	AutoRestoreBackup<uint8_t> pbs_wait{_settings_game.pf.wait_for_pbs_path, 30};
+	AutoRestoreBackup<uint32_t> nodes{_settings_game.pf.yapf.max_search_nodes, 10000};
+	Station *here = nullptr;
+
+	void StandInStation(bool below)
+	{
+		here = Station::Create(TileXY(SIGNAL - 1, ROW));
+		here->owner = _current_company;
+		here->facilities = {StationFacility::Train};
+		UnreserveRailTrack(slow->tile, TRACK_X);
+		if (below) {
+			here->buried_level = 0;
+			_buried_tracks.at({0, TileXY(IN + 1, ROW)}).facility = here->index.base();
+			this->GoBelow(slow, IN + 1);
+			REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 1), 0));
+		} else {
+			here->train_station = TileArea(slow->tile, 1, 1);
+			here->rect.BeforeAddTile(slow->tile, StationRect::ADD_FORCE);
+			MakeRailStation(slow->tile, _current_company, here->index, Axis::X, 0, RAILTYPE_RAIL);
+			REQUIRE(TryReserveRailTrack(slow->tile, TRACK_X));
+		}
+		Order to_here;
+		to_here.MakeGoToStation(here->index);
+		slow->orders = OrderList::Create(std::vector<Order>{to_here, slow->current_order}, slow);
+		slow->primary_order = slow->orders->index;
+		slow->cur_real_order_index = slow->cur_implicit_order_index = slow->cur_timetable_order_index = 1;
+		slow->last_station_visited = here->index;
+		slow->current_order.MakeLeaveStation();
+		slow->current_order.SetDestination(here->index);
+		slow->gcache.cached_power = 1000;
+		slow->gcache.cached_weight = 100;
+		slow->vehstatus.Reset(VehState::Stopped);
+		slow->cur_speed = 0;
+		BindTrainPrimary(slow, slow);
+		slow->tick_counter = 0;
+	}
+
+	~DepartingTrainFixture() { DeleteVehicleOrders(slow); }
+
+	/** The way to the station, or to a depot, branches off so that only trains on their way back from the end of the line can take it. */
+	void PutGoalOnBranch(bool depot)
+	{
+		MakeRailNormal(TileXY(CUT + 4, ROW), _current_company, TRACK_BIT_X | TRACK_BIT_LOWER, RAILTYPE_RAIL);
+		MakeRailNormal(TileXY(CUT + 4, ROW + 1), _current_company, TRACK_BIT_UPPER, RAILTYPE_RAIL);
+		const TileIndex tile = TileXY(CUT + 3, ROW + 1);
+		if (depot) {
+			far_depot = Depot::Create(tile);
+			MakeRailDepot(tile, _current_company, far_depot->index, DiagDirection::SW, RAILTYPE_RAIL);
+			slow->current_order.MakeGoToDepot(far_depot->index, OrderDepotTypeFlag::PartOfOrders);
+		} else {
+			goal->xy = tile;
+			goal->train_station = TileArea(tile, 1, 1);
+			goal->rect.BeforeAddTile(tile, StationRect::ADD_FORCE);
+			MakeRailStation(tile, _current_company, goal->index, Axis::X, 0, RAILTYPE_RAIL);
+		}
+		slow->dest_tile = tile;
+	}
+
+	void Cut() { MakeClear(TileXY(CUT, ROW), ClearGround::Grass, 3); }
+	void Join() { MakeRailNormal(TileXY(CUT, ROW), _current_company, TRACK_BIT_X, RAILTYPE_RAIL); }
+
+	/** Let the train run until it has begun its next order, or for some time. */
+	uint Run(uint ticks)
+	{
+		for (uint n = 1; n <= ticks; ++n) {
+			++slow->tick_counter;
+			REQUIRE(slow->Tick());
+			if (!slow->current_order.IsType(OT_LEAVESTATION)) return n;
+		}
+		return 0;
+	}
+};
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it stays at its platform until the line is joined again, if the players want that")
+{
+	const bool wanted = GENERATE(true, false);
+	const bool below = GENERATE(false, true);
+	const bool cut = GENERATE(true, false);
+	CAPTURE(wanted, below, cut);
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, wanted};
+	this->MakeGoalReachable();
+	this->StandInStation(below);
+	if (cut) this->Cut();
+	const int x = slow->x_pos;
+
+	const bool waits = wanted && cut;
+	GameRandomSeedChecker random;
+	CHECK(this->Run(300) == (waits ? 0 : 1));
+	CHECK(slow->flags.Test(VehicleRailFlag::WaitsForWay) == waits);
+	if (!waits) return;
+
+	CHECK(slow->x_pos == x);
+	CHECK(slow->cur_speed == 0);
+	CHECK(slow->current_order.IsType(OT_LEAVESTATION));
+	CHECK(slow->current_order.GetDestination() == here->index);
+	CHECK(slow->cur_real_order_index == 1);
+	CHECK(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
+	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::Stuck));
+	CHECK(random.Check());
+
+	SECTION("the line is joined again") {
+		this->Join();
+		const uint n = this->Run(128);
+		CHECK(n > 0);
+		CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+	}
+	SECTION("the player sends it on") {
+		slow->force_proceed = TFP_SIGNAL;
+		CHECK(this->Run(2) == 1);
+		CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+	}
+	SECTION("the players do not want it any more") {
+		_settings_game.pf.wait_in_station_without_way = false;
+		CHECK(this->Run(2) == 1);
+		CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+	}
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it does not wait if the way lies behind it or a signal is red, or if it is to come back to the same station")
+{
+	enum class What : uint8_t { Behind, Red, SameStation };
+	const What what = GENERATE(What::Behind, What::Red, What::SameStation);
+	CAPTURE(to_underlying(what));
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, true};
+	if (what == What::Behind) {
+		this->PutGoalBehind();
+	} else if (what == What::Red) {
+		this->MakeGoalReachable();
+		REQUIRE(TryReserveRailTrack(TileXY(CUT, ROW), TRACK_X)); // Another train is on the line.
+	}
+	this->StandInStation(false);
+	if (what == What::SameStation) {
+		slow->orders->GetOrderAt(1)->SetDestination(here->index);
+		Company::Get(slow->owner)->settings.remain_if_next_order_same_station = false;
+	}
+	CHECK(this->Run(2) == 1);
+	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it does not matter how far the pathfinder may search")
+{
+	const uint32_t nodes = GENERATE(0, 1, 10000);
+	const bool cut = GENERATE(true, false);
+	const bool below = GENERATE(false, true);
+	CAPTURE(nodes, cut, below);
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, true};
+	_settings_game.pf.yapf.max_search_nodes = nodes;
+	this->MakeGoalReachable();
+	this->StandInStation(below);
+	if (cut) this->Cut();
+	CHECK(this->Run(200) == (cut ? 0 : 1));
+	CHECK(slow->flags.Test(VehicleRailFlag::WaitsForWay) == cut);
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it does not wait for a train, a red signal or a program on its way through a passage")
+{
+	enum class What : uint8_t { Free, Booked, Occupied, Program };
+	const What what = GENERATE(What::Free, What::Booked, What::Occupied, What::Program);
+	const bool goal_below = GENERATE(true, false);
+	CAPTURE(to_underlying(what), goal_below);
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, true};
+	if (!goal_below) this->MakeGoalReachable();
+	if (what == What::Program) this->PutGoalBehindSignal(true);
+	_buried_tracks.at({0, TileXY(OUT - 1, ROW)}).facility = goal_below ? goal->index.base() : UINT16_MAX;
+	goal->buried_level = goal_below ? 0 : INT16_MIN;
+	if (what == What::Booked) REQUIRE(_underground_reservations.Restore(fast->index, Passage(), 0));
+	if (what == What::Occupied) {
+		this->GoBelow(fast, OUT - 1);
+		REQUIRE(_underground_reservations.Restore(fast->index, Passage(), 0));
+	}
+	this->StandInStation(false);
+	CHECK(this->Run(130) == 1);
+	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it also waits while its next station has no platform, or there is no track to its next depot")
+{
+	const bool depot = GENERATE(false, true);
+	const bool below = GENERATE(false, true);
+	CAPTURE(depot, below);
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, true};
+	if (depot) this->AddFarDepot(); else goal->facilities = {StationFacility::BusStop};
+	this->StandInStation(below);
+	CHECK(this->Run(200) == 0);
+	CHECK(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+	CHECK(slow->cur_speed == 0);
+	/* The game skips a station without a platform. The train stays with its order, and so does its timetable: if it were one order ahead, the game would end when the train arrives. */
+	CHECK(slow->cur_real_order_index == 1);
+	CHECK(slow->cur_implicit_order_index == 1);
+	CHECK(slow->cur_timetable_order_index == 1);
+	if (depot) return;
+
+	goal->facilities.Set(StationFacility::Train);
+	this->MakeGoalReachable();
+	CHECK(this->Run(128) > 0);
+	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it keeps its order also behind a depot where it need not stop")
+{
+	const bool below = GENERATE(false, true);
+	CAPTURE(below);
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, true};
+	goal->facilities = {StationFacility::BusStop};
+	this->StandInStation(below);
+	far_depot = Depot::Create(TileXY(52, 52));
+	MakeRailDepot(far_depot->xy, _current_company, far_depot->index, DiagDirection::SW, RAILTYPE_RAIL);
+	Order service;
+	service.MakeGoToDepot(far_depot->index, {OrderDepotTypeFlag::PartOfOrders, OrderDepotTypeFlag::Service});
+	slow->orders->InsertOrderAt(std::move(service), 1);
+	slow->SetServiceInterval(150);
+	slow->date_of_last_service = EconTime::CurDate();
+	REQUIRE_FALSE(slow->NeedsServicing());
+
+	/* The game passes the depot, and then the station, which has no platform. */
+	CHECK(this->Run(400) == 0);
+	CHECK(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+	CHECK(slow->cur_real_order_index == 2);
+	CHECK(slow->cur_implicit_order_index == 2);
+	CHECK(slow->cur_timetable_order_index == 2);
+
+	goal->facilities.Set(StationFacility::Train);
+	this->MakeGoalReachable();
+	CHECK(this->Run(128) > 0);
+	CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+	CHECK(slow->current_order.IsType(OT_GOTO_STATION));
+	CHECK(slow->current_order.GetDestination() == goal->index);
+	CHECK(slow->cur_real_order_index == 2);
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it does not wait if it can come to its next stop by turning round at the end of the line")
+{
+	/* The last signal before the end lets trains pass that come back, or it does not. */
+	const bool back = GENERATE(true, false);
+	const bool depot = GENERATE(false, true);
+	const bool below = GENERATE(false, true);
+	CAPTURE(back, depot, below);
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, true};
+	this->PutGoalOnBranch(depot);
+	if (back) SetSignalType(TileXY(NEXT_SIGNAL, ROW), TRACK_X, SignalType::Path);
+	REQUIRE(YapfTrainPlanRouteForReachability(slow, TileXY(OUT + 1, ROW), TRACKDIR_X_SW, 10000).reason == YapfRailRouteReason::NoPath); // The pathfinder does not turn there.
+	this->StandInStation(below);
+	CHECK(this->Run(200) == (back ? 1 : 0));
+	CHECK(slow->flags.Test(VehicleRailFlag::WaitsForWay) == !back);
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it does not wait if it can turn round at a dead end below the ground")
+{
+	const bool joined = GENERATE(true, false);
+	CAPTURE(joined);
+	AutoRestoreBackup<bool> setting{_settings_game.pf.wait_in_station_without_way, true};
+	/* The passage ends below the ground. Only a train that comes back from there can take the branch to the station. */
+	const uint32_t label = _unfinished_portals.at(TileXY(OUT, ROW));
+	_buried_tracks.erase({0, TileXY(IN + 4, ROW)});
+	_buried_tracks.at({0, TileXY(IN + 2, ROW)}).bits |= TRACK_BIT_LOWER;
+	if (joined) _buried_tracks[{0, TileXY(IN + 2, ROW + 1)}] = {TileXY(IN + 2, ROW + 1), 0, label, TRACK_BIT_UPPER, _current_company.base()};
+	BuriedTrack platform{TileXY(IN + 1, ROW + 1), 0, label, TRACK_BIT_X, _current_company.base()};
+	platform.facility = goal->index.base();
+	_buried_tracks[{0, platform.tile}] = platform;
+	goal->buried_level = 0;
+	REQUIRE(HasNoBuriedWay(slow, TileXY(IN, ROW))); // The pathfinder does not turn there.
+	this->StandInStation(false);
+	CHECK(this->Run(130) == (joined ? 1 : 0));
+	CHECK(slow->flags.Test(VehicleRailFlag::WaitsForWay) == !joined);
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it can go on over the kind of track on which it stands, also if it could not come there from another kind")
+{
+	const bool joined = GENERATE(true, false);
+	CAPTURE(joined);
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	this->GoBelow(slow, IN + 1);
+	REQUIRE(_underground_reservations.Restore(slow->index, Passage(IN + 1), 0));
+	/* As in the case before: only a train that comes back from the end can take the branch to the station. */
+	_buried_tracks.erase({0, TileXY(IN + 4, ROW)});
+	_buried_tracks.at({0, TileXY(IN + 2, ROW)}).bits |= TRACK_BIT_LOWER;
+	if (joined) _buried_tracks[{0, TileXY(IN + 2, ROW + 1)}] = {TileXY(IN + 2, ROW + 1), 0, 0, TRACK_BIT_UPPER, _current_company.base()};
+	BuriedTrack platform{TileXY(IN + 1, ROW + 1), 0, 0, TRACK_BIT_X, _current_company.base()};
+	platform.facility = goal->index.base();
+	_buried_tracks[{0, platform.tile}] = platform;
+	goal->buried_level = 0;
+	for (auto &[where, rail] : _buried_tracks) rail.label = 0x3F3F3F3F; // No set knows it.
+	CHECK(HasNoWay(slow) == !joined);
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - in a network that is too large to be searched there may be a way")
+{
+	const bool below = GENERATE(false, true);
+	CAPTURE(below);
+	this->MakeGoalReachable();
+	this->StandInStation(below);
+	this->Cut();
+	slow->current_order = *slow->GetOrder(1);
+	CHECK(HasNoWay(slow));
+	CHECK(HasNoWay(slow, 100));
+	CHECK_FALSE(HasNoWay(slow, 5));
+}
+
+TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - the answer is right wherever the train stands, also in a mouth")
+{
+	const uint x = GENERATE(range(SIGNAL - 1, OUT + 3));
+	const bool joined = GENERATE(true, false);
+	const bool behind = GENERATE(false, true);
+	CAPTURE(x, joined, behind);
+	if (behind) this->PutGoalBehind(); else this->MakeGoalReachable();
+	if (!joined) MakeClear(TileXY(behind ? 6 : CUT, ROW), ClearGround::Grass, 3);
+	UnreserveRailTrack(slow->tile, TRACK_X);
+	if (x >= IN && x <= OUT) {
+		this->GoBelow(slow, x);
+		REQUIRE(_underground_reservations.Restore(slow->index, Passage(x), 0));
+	} else {
+		this->Place(slow, x, ROW);
+	}
+	CHECK(HasNoWay(slow) == !joined);
 }
 
 TEST_CASE_METHOD(LostTrainFixture, "Lost train - one that stands below the ground looks for a way less often than one that only waits")

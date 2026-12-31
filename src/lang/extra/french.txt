@@ -303,6 +303,10 @@ STR_KEY_SPACE                                                   :Espace
 STR_KEY_MOUSE_WHEEL                                             :Molette
 STR_KEY_MIDDLE_CLICK                                            :Clic du milieu
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Sur la carte :
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Les trains attendent en gare tant qu'aucune voie ne mène à la suivante : {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Si aucune voie ne mène au prochain arrêt d'un train, il reste à quai après le chargement et repart de lui-même dès que la ligne est rétablie. Utile pendant la reconstruction d'une ligne ou d'une gare. Si désactivé, le train part et cherche son chemin, comme dans le jeu d'origine
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}En attente : aucun chemin vers {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}En attente : aucun chemin vers le dépôt
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Cliquez sur quelque chose sur la carte pour prendre en main l'outil qui le construit
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Impossible de relier ceci à la route...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Impossible de relier ceci à la voie...

@@ -293,6 +293,10 @@ STR_KEY_SPACE                                                   :Tühik
 STR_KEY_MOUSE_WHEEL                                             :Hiireratas
 STR_KEY_MIDDLE_CLICK                                            :Keskmine nupp
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Kaardil:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Rongid ootavad jaamas, kuni järgmisesse pole teed: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Kui ükski rööbastee ei vii rongi järgmisse peatusesse, jääb rong pärast laadimist perrooni äärde ja lahkub ise kohe, kui liin on jälle ühendatud. Kasulik liini või jaama ümberehitamisel. Kui välja lülitatud, lahkub rong ja otsib teed nagu algses mängus
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Ootab: pole teed sihtkohta {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Ootab: pole teed depoosse
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipett. Klõpsa millelgi kaardil, et saada kätte tööriist, millega seda ehitatakse
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Seda ei saa teega ühendada...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Seda ei saa rööpaga ühendada...

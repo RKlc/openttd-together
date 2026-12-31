@@ -293,6 +293,10 @@ STR_KEY_SPACE                                                   :Пробіл
 STR_KEY_MOUSE_WHEEL                                             :Коліщатко миші
 STR_KEY_MIDDLE_CLICK                                            :Середня кнопка
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}На карті:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Потяги чекають на станції, поки немає шляху до наступної: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Якщо до наступної зупинки потяга не веде жодна колія, потяг після завантаження залишається біля платформи й вирушає сам, щойно лінію знову з'єднано. Корисно під час перебудови лінії або станції. Якщо вимкнено, потяг вирушає й шукає шлях, як у початковій грі
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Чекає: немає шляху до {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Чекає: немає шляху до депо
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Піпетка. Клацніть щось на карті, щоб узяти інструмент, яким це будується
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Це не можна з'єднати з дорогою...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Це не можна з'єднати з колією...

@@ -299,6 +299,10 @@ STR_KEY_SPACE                                                   :Spatie
 STR_KEY_MOUSE_WHEEL                                             :Muiswiel
 STR_KEY_MIDDLE_CLICK                                            :Middelste muisknop
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Op de kaart:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Treinen wachten in het station zolang er geen weg naar het volgende is: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Leidt er geen spoor naar de volgende halte van een trein, dan blijft de trein na het laden aan het perron staan en vertrekt hij vanzelf zodra de lijn weer verbonden is. Handig tijdens het ombouwen van een lijn of station. Uitgeschakeld vertrekt de trein en zoekt hij zijn weg, zoals in het oorspronkelijke spel
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Wacht: geen weg naar {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Wacht: geen weg naar het depot
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipet. Klik op iets op de kaart om het gereedschap in handen te krijgen waarmee het wordt gebouwd
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Dit kan niet met de weg worden verbonden...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Dit kan niet met het spoor worden verbonden...

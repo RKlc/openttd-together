@@ -294,6 +294,10 @@ STR_KEY_SPACE                                                   :Spațiu
 STR_KEY_MOUSE_WHEEL                                             :Rotița mausului
 STR_KEY_MIDDLE_CLICK                                            :Clic din mijloc
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Pe hartă:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Trenurile așteaptă în stație cât timp nu există drum spre următoarea: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Dacă nicio șină nu duce la următoarea oprire a unui tren, acesta rămâne la peron după încărcare și pleacă singur imediat ce linia este din nou legată. Util cât timp reconstruiești o linie sau o stație. Dacă este oprit, trenul pleacă și își caută drumul, ca în jocul original
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Așteaptă: niciun drum spre {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Așteaptă: niciun drum spre depou
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetă. Apasă pe ceva de pe hartă pentru a lua unealta care îl construiește
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Aceasta nu poate fi legată de drum...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Aceasta nu poate fi legată de linie...

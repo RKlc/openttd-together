@@ -294,6 +294,10 @@ STR_KEY_SPACE                                                   :Atstarpe
 STR_KEY_MOUSE_WHEEL                                             :Peles ritenītis
 STR_KEY_MIDDLE_CLICK                                            :Peles vidējā poga
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Uz kartes:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Vilcieni gaida stacijā, kamēr nav ceļa uz nākamo: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Ja neviens sliežu ceļš neved uz vilciena nākamo pieturu, vilciens pēc iekraušanas paliek pie perona un izbrauc pats, tiklīdz līnija atkal ir savienota. Noderīgi, pārbūvējot līniju vai staciju. Ja izslēgts, vilciens izbrauc un meklē ceļu kā oriģinālajā spēlē
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Gaida: nav ceļa uz {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Gaida: nav ceļa uz depo
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipete. Noklikšķiniet uz kaut kā kartē, lai paņemtu rīku, ar ko to būvē
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}To nevar savienot ar ceļu...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}To nevar savienot ar sliedēm...

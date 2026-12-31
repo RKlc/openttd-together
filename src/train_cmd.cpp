@@ -73,6 +73,7 @@ static void TrialReverseChainOrder(Train *head);
 #include "tile_cmd.h"
 #include "train_cmd.h"
 #include "train_prefetch.h"
+#include "train_way.h"
 #include "waypoint_func.h"
 #include "vehicle_cmd.h"
 #include "tbtr_template_vehicle_cmd.h"
@@ -16987,6 +16988,49 @@ static bool ShouldRetryStructureExit(const Train *consist, const Train *front, c
 			GetTrainForReservation(tile, TrackdirToTrack(td)) == consist;
 }
 
+/** How often a train that waits in a station looks whether there is a way to its next stop now. */
+static constexpr uint8_t WAY_RETRY_TICKS = 128;
+
+/**
+ * Keep a train at its platform while no way leads to its next stop, such as during the rebuilding of the line. It looks again from time to time.
+ * @param consist The train that is about to leave. It has its next order already.
+ * @param station The station that it is about to leave.
+ * @param at_platform Whether it stands at a platform there.
+ * @param next Its place in the list of orders before it got the next one: among the real orders, among all, and for the timetable.
+ * @return Whether it stays.
+ */
+static bool StayWithoutWay(Train *consist, StationID station, bool at_platform, const std::tuple<VehicleOrderID, VehicleOrderID, VehicleOrderID> &next)
+{
+	const Order &order = consist->current_order;
+	bool waits = _settings_game.pf.wait_in_station_without_way && at_platform && consist->force_proceed == TFP_NONE &&
+			((order.IsBaseStationOrder() && order.GetDestination() != station) || order.IsType(OT_GOTO_DEPOT)) && HasNoWay(consist);
+	if (const Station *goal = waits && order.IsType(OT_GOTO_STATION) ? Station::GetIfValid(order.GetDestination().ToStationID()) : nullptr; goal != nullptr && !goal->facilities.Test(StationFacility::Train)) {
+		/* The station has no platform at all, so the game has skipped the order. It is being rebuilt: the train stays with this order, which is the one before.
+		 * If that is not where the train was in its list, it has passed something on the way that needed no stop, such as a depot for service. */
+		const auto [real, implicit, timetable] = next;
+		VehicleOrderID skipped = consist->cur_real_order_index;
+		do {
+			skipped = (skipped == 0 ? consist->GetNumOrders() : skipped) - 1;
+		} while (skipped != consist->cur_real_order_index && (consist->GetOrder(skipped)->IsType(OT_IMPLICIT) || consist->GetOrder(skipped)->IsType(OT_DECOUPLE)));
+		waits = consist->GetOrder(skipped)->IsType(OT_GOTO_STATION) && consist->GetOrder(skipped)->GetDestination() == order.GetDestination();
+		if (waits) {
+			consist->cur_real_order_index = skipped;
+			consist->cur_implicit_order_index = implicit == real ? skipped : implicit;
+			consist->cur_timetable_order_index = skipped == real ? timetable : skipped;
+		}
+	}
+	if (waits) {
+		consist->HandlePathfindingResult(false);
+		consist->current_order.MakeLeaveStation();
+		consist->current_order.SetDestination(station);
+	}
+	if (waits != consist->flags.Test(VehicleRailFlag::WaitsForWay)) {
+		consist->flags.Set(VehicleRailFlag::WaitsForWay, waits);
+		SetWindowWidgetDirty(WindowClass::VehicleView, consist->index, WID_VV_START_STOP);
+	}
+	return waits;
+}
+
 static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_tick, bool &interrupted)
 {
 	if (consist->wait_couple_acquired_slot != TraceRestrictSlotID::Invalid() &&
@@ -17139,6 +17183,7 @@ static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_ti
 
 	consist->HandleLoading(mode);
 
+	if (!consist->current_order.IsType(OT_LEAVESTATION)) consist->flags.Reset(VehicleRailFlag::WaitsForWay);
 	if (consist->current_order.IsType(OT_LOADING) || StopForCoupleHold(consist)) return true;
 	if (split_pending && !consist->current_order.IsType(OT_LEAVESTATION)) {
 		consist->cur_speed = 0;
@@ -17312,9 +17357,12 @@ static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_ti
 	}
 
 	if (consist->current_order.IsType(OT_LEAVESTATION)) {
+		if (consist->flags.Test(VehicleRailFlag::WaitsForWay) && _settings_game.pf.wait_in_station_without_way && consist->force_proceed == TFP_NONE && (mode || consist->tick_counter % WAY_RETRY_TICKS != 0)) return true;
 		StationID station_id = consist->current_order.GetDestination().ToStationID();
 		consist->current_order.Free();
 
+		if (_settings_game.pf.wait_in_station_without_way) consist->UpdateRealOrderIndex();
+		const std::tuple next_order{consist->cur_real_order_index, consist->cur_implicit_order_index, consist->cur_timetable_order_index};
 		bool may_reverse = ProcessOrders(consist);
 		if (StopForCoupleHold(consist)) {
 			SetWindowWidgetDirty(WindowClass::VehicleView, consist->index, WID_VV_START_STOP);
@@ -17344,6 +17392,7 @@ static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_ti
 				return true;
 			}
 		}
+		if (StayWithoutWay(consist, station_id, on_departure_platform, next_order)) return true;
 
 		consist->PlayLeaveStationSound();
 
@@ -17649,6 +17698,7 @@ static void CheckIfTrainNeedsService(Train *v, bool leave_booked_way)
 	 * even if its outlet stays blocked beyond another service interval. */
 	if (v->IsInExternalTrip() || v->GetMovingFront()->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot) ||
 			v->GetMovingBack()->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot)) return;
+	if (v->flags.Test(VehicleRailFlag::WaitsForWay) && v->current_order.IsType(OT_LEAVESTATION)) return; // It stays at its platform.
 	if (Company::Get(v->owner)->settings.vehicle.servint_trains == 0 || !v->NeedsAutomaticServicing()) return;
 	if (v->IsChainInDepot()) {
 		VehicleServiceInDepot(v);

@@ -293,6 +293,10 @@ STR_KEY_SPACE                                                   :Mellomrom
 STR_KEY_MOUSE_WHEEL                                             :Musehjul
 STR_KEY_MIDDLE_CLICK                                            :Midterste museknapp
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}På kartet:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Tog venter på stasjonen så lenge det ikke er vei til den neste: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Fører ingen spor til neste stopp for et tog, blir toget stående ved plattformen etter lasting og kjører av seg selv så snart linjen er koblet sammen igjen. Nyttig mens du bygger om en linje eller en stasjon. Når det er slått av, kjører toget og leter etter veien, som i det opprinnelige spillet
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Venter: ingen vei til {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Venter: ingen vei til togstallen
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Klikk på noe på kartet for å få verktøyet som bygger det
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Dette kan ikke kobles til veien...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Dette kan ikke kobles til sporet...

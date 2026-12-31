@@ -297,6 +297,10 @@ STR_KEY_SPACE                                                   :Mellemrum
 STR_KEY_MOUSE_WHEEL                                             :Musehjul
 STR_KEY_MIDDLE_CLICK                                            :Midterste museknap
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}På kortet:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Tog venter på stationen, så længe der ikke er vej til den næste: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Fører intet spor til et togs næste stop, bliver toget ved perronen efter læsning og kører af sig selv, så snart linjen er forbundet igen. Nyttigt, mens du ombygger en linje eller en station. Når det er slået fra, kører toget og leder efter vejen, som i det oprindelige spil
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Venter: ingen vej til {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Venter: ingen vej til depotet
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Klik på noget på kortet for at få det værktøj i hånden, som bygger det
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Dette kan ikke forbindes med vejen...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Dette kan ikke forbindes med sporet...

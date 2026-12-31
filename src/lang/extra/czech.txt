@@ -2173,6 +2173,10 @@ STR_KEY_SPACE                                                   :Mezerník
 STR_KEY_MOUSE_WHEEL                                             :Kolečko myši
 STR_KEY_MIDDLE_CLICK                                            :Prostřední tlačítko
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na mapě:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Vlaky čekají ve stanici, dokud do další nevede cesta: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Když k další zastávce vlaku nevede žádná trať, vlak po naložení zůstane u nástupiště a odjede sám, jakmile se trať znovu spojí. Hodí se při přestavbě trati nebo stanice. Když je vypnuto, vlak odjede a hledá cestu, jako v původní hře
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Čeká: nevede cesta do {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Čeká: nevede cesta do depa
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Kapátko. Klikněte na něco na mapě a dostanete do ruky nástroj, kterým se to staví
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Toto nelze napojit na silnici...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Toto nelze napojit na kolej...

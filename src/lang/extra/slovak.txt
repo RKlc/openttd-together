@@ -638,6 +638,8 @@ STR_VEHICLE_VIEW_SHOW_ORDERS_TOOLTIP_EXTRA                      :{STRING}{BLACK}
 STR_VEHICLE_STATUS_BROKEN_DOWN_VEL                              :{RED}Porucha - {STRING}, {LTBLUE} {VELOCITY}
 STR_VEHICLE_STATUS_BROKEN_DOWN_VEL_SHORT                        :{RED}Porucha - {STRING}
 STR_VEHICLE_STATUS_TRAIN_STUCK_WAIT_RESTRICTION                 :{ORANGE}Čaká pre obmedzenie trasy
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Čaká: nevedie cesta do {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Čaká: nevedie cesta do depa
 STR_VEHICLE_STATUS_TRAIN_WAITING_TIMETABLE                      :{ORANGE}Čaká podľa poriadku
 STR_VEHICLE_STATUS_TRAIN_REVERSING                              :{ORANGE}Cúva, {VELOCITY}
 STR_VEHICLE_STATUS_TRAIN_MOVING_DEPOT                           :{ORANGE}Posun v depe
@@ -2140,6 +2142,8 @@ STR_TOP_COMPANIES_MANAGER                                       :{STRING}, {STRI
 # The last line of a tooltip, and the one key that has no letters on it
 STR_TOOLTIP_KEY                                                 :{BLACK}Kláves:
 STR_KEY_SPACE                                                   :Medzerník
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Vlaky čakajú v stanici, kým do ďalšej nevedie cesta: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Keď k ďalšej zastávke vlaku nevedie žiadna trať, vlak po naložení zostane pri nástupišti a odíde sám, len čo sa trať znova spojí. Hodí sa pri prestavbe trate alebo stanice. Keď je vypnuté, vlak odíde a hľadá cestu, ako v pôvodnej hre
 STR_KEY_MOUSE_WHEEL                                             :Koliesko myši
 STR_KEY_MIDDLE_CLICK                                            :Stredné tlačidlo
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na mape:

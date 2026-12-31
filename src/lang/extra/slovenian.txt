@@ -275,6 +275,10 @@ STR_KEY_SPACE                                                   :Preslednica
 STR_KEY_MOUSE_WHEEL                                             :Miškino kolesce
 STR_KEY_MIDDLE_CLICK                                            :Srednja tipka
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na zemljevidu:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Vlaki čakajo na postaji, dokler do naslednje ni poti: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Če do naslednjega postanka vlaka ne vodi noben tir, vlak po nakladanju ostane ob peronu in odpelje sam, takoj ko je proga spet povezana. Uporabno med prenovo proge ali postaje. Če je izklopljeno, vlak odpelje in išče pot kot v izvirni igri
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Čaka: ni poti do {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Čaka: ni poti do garaže
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Kapalka. Kliknite nekaj na zemljevidu in v roke dobite orodje, s katerim se to gradi
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Tega ni mogoče povezati s cesto...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Tega ni mogoče povezati s tirom...

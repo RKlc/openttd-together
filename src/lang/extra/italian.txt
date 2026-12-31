@@ -299,6 +299,10 @@ STR_KEY_SPACE                                                   :Spazio
 STR_KEY_MOUSE_WHEEL                                             :Rotellina
 STR_KEY_MIDDLE_CLICK                                            :Clic centrale
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Sulla mappa:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :I treni aspettano in stazione finché non c'è un percorso per la successiva: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Se nessun binario porta alla prossima fermata di un treno, il treno resta alla banchina dopo il carico e riparte da solo appena la linea è di nuovo collegata. Utile mentre si ricostruisce una linea o una stazione. Se disattivato, il treno parte e cerca la strada, come nel gioco originale
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}In attesa: nessun percorso per {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}In attesa: nessun percorso per il deposito
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Contagocce. Fai clic su qualcosa nella mappa per prendere in mano lo strumento che lo costruisce
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Impossibile collegare questo alla strada...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Impossibile collegare questo al binario...

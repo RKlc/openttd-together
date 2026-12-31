@@ -283,6 +283,10 @@ STR_KEY_SPACE                                                   :Интерва�
 STR_KEY_MOUSE_WHEEL                                             :Колелце на мишката
 STR_KEY_MIDDLE_CLICK                                            :Среден бутон
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}На картата:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Влаковете чакат на гарата, докато няма път до следващата: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Ако никоя релса не води до следващата спирка на влак, той остава на перона след товаренето и тръгва сам, щом линията отново бъде свързана. Полезно, докато преустройвате линия или гара. Ако е изключено, влакът тръгва и търси пътя си, както в оригиналната игра
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Чака: няма път до {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Чака: няма път до депото
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Пипета. Щракнете върху нещо на картата, за да вземете инструмента, с който се строи
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Това не може да се свърже с пътя...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Това не може да се свърже с релсите...

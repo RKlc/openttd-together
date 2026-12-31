@@ -296,6 +296,10 @@ STR_KEY_SPACE                                                   :Espaço
 STR_KEY_MOUSE_WHEEL                                             :Roda do mouse
 STR_KEY_MIDDLE_CLICK                                            :Clique do meio
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}No mapa:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Os trens esperam na estação enquanto não houver caminho para a próxima: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Se nenhum trilho levar à próxima parada de um trem, ele fica na plataforma depois de carregar e parte sozinho assim que a linha for ligada de novo. Útil enquanto você reconstrói uma linha ou uma estação. Se desligado, o trem parte e procura o caminho, como no jogo original
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Esperando: sem caminho para {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Esperando: sem caminho para o depósito
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Conta-gotas. Clique em algo no mapa para pegar a ferramenta que o constrói
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Não é possível ligar isto à estrada...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Não é possível ligar isto ao trilho...

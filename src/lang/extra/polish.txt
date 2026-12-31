@@ -302,6 +302,10 @@ STR_KEY_SPACE                                                   :Spacja
 STR_KEY_MOUSE_WHEEL                                             :Kółko myszy
 STR_KEY_MIDDLE_CLICK                                            :Środkowy przycisk
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na mapie:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Pociągi czekają na stacji, dopóki nie ma drogi do następnej: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Gdy żaden tor nie prowadzi do następnego przystanku pociągu, pociąg zostaje po załadunku przy peronie i odjeżdża sam, gdy tylko linia znów jest połączona. Przydatne podczas przebudowy linii lub stacji. Po wyłączeniu pociąg odjeżdża i szuka drogi, jak w oryginalnej grze
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Czeka: brak drogi do {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Czeka: brak drogi do warsztatów
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipeta. Kliknij coś na mapie, a dostaniesz do ręki narzędzie, którym się to buduje
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Nie można połączyć tego z drogą...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Nie można połączyć tego z torem...

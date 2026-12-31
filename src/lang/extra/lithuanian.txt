@@ -290,6 +290,10 @@ STR_KEY_SPACE                                                   :Tarpas
 STR_KEY_MOUSE_WHEEL                                             :Pelės ratukas
 STR_KEY_MIDDLE_CLICK                                            :Vidurinis mygtukas
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Žemėlapyje:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Traukiniai laukia stotyje, kol nėra kelio į kitą: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Jei joks bėgių kelias neveda į kitą traukinio stotelę, traukinys po pakrovimo lieka prie platformos ir išvyksta pats, kai tik linija vėl sujungiama. Naudinga perstatant liniją ar stotį. Išjungus traukinys išvyksta ir ieško kelio kaip originaliame žaidime
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Laukia: nėra kelio į {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Laukia: nėra kelio į depą
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetė. Spustelėkite ką nors žemėlapyje, kad paimtumėte įrankį, kuriuo tai statoma
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}To negalima sujungti su keliu...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}To negalima sujungti su bėgiais...

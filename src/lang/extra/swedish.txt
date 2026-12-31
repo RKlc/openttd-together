@@ -294,6 +294,10 @@ STR_KEY_SPACE                                                   :Mellanslag
 STR_KEY_MOUSE_WHEEL                                             :Mushjul
 STR_KEY_MIDDLE_CLICK                                            :Mittenknapp
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}På kartan:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Tåg väntar på stationen så länge det inte finns någon väg till nästa: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Om inget spår leder till ett tågs nästa stopp stannar tåget vid plattformen efter lastningen och avgår av sig självt så snart linjen är hopkopplad igen. Användbart när du bygger om en linje eller en station. Avstängt kör tåget iväg och letar efter vägen, som i originalspelet
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Väntar: ingen väg till {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Väntar: ingen väg till depån
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipett. Klicka på något på kartan för att få verktyget som bygger det
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Detta kan inte anslutas till vägen...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Detta kan inte anslutas till spåret...

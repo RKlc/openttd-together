@@ -3172,9 +3172,12 @@ bool HasNoBuriedWay(const Train *train, TileIndex entrance, const UndergroundRou
 	}
 	const RailTypes compatible = train->GetIndirectCompatibleRailTypes();
 	const auto network = SearchUnderground(entrance, INVALID_TILE, nullptr, train, StationID::Invalid(), from, false, 0, false, nullptr, nullptr, {}, nullptr, nullptr, nullptr, nullptr, false, DepotID::Invalid(), true);
-	for (const auto &item : network.exits) {
-		const auto outward = ReverseDiagDir(GetInclinedSlopeDirection(GetTileSlope(item.first)));
-		const TileIndex next = AddTileIndexDiffCWrap(item.first, TileIndexDiffCByDiagDir(outward));
+	std::vector<TileIndex> mouths;
+	for (const auto &item : network.exits) mouths.push_back(item.first);
+	if (from != nullptr && IsBuriedPortalExit(*from)) mouths.push_back(from->tile); // It is just about to come out there.
+	for (TileIndex mouth : mouths) {
+		const auto outward = ReverseDiagDir(GetInclinedSlopeDirection(GetTileSlope(mouth)));
+		const TileIndex next = AddTileIndexDiffCWrap(mouth, TileIndexDiffCByDiagDir(outward));
 		if (!IsValidTile(next) || !IsInfraTileUsageAllowed(VehicleType::Train, train->owner, next)) continue;
 		const RailType surface_type = GetTileRailTypeByEntryDir(next, outward);
 		if (surface_type == INVALID_RAILTYPE || !compatible.Test(surface_type)) continue;

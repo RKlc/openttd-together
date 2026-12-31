@@ -837,6 +837,7 @@ struct PathfinderSettings {
 	uint8_t  reroute_rv_on_layout_change;    ///< whether to re-route road vehicles when the layout changes
 
 	bool     reverse_at_signals;             ///< whether to reverse at signals at all
+	bool     wait_in_station_without_way;    ///< whether a train stays at its platform while no way leads to its next stop
 	uint8_t  wait_oneway_signal;             ///< waitingtime in days before a oneway signal
 	uint8_t  wait_twoway_signal;             ///< waitingtime in days before a twoway signal
 

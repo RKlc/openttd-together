@@ -282,6 +282,10 @@ STR_KEY_SPACE                                                   :Razmaknica
 STR_KEY_MOUSE_WHEEL                                             :Kotačić miša
 STR_KEY_MIDDLE_CLICK                                            :Srednja tipka
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na karti:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Vlakovi čekaju u postaji dok do sljedeće nema puta: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Ako nijedan kolosijek ne vodi do sljedećeg stajališta vlaka, vlak nakon utovara ostaje uz peron i odlazi sam čim se pruga ponovno spoji. Korisno tijekom preuređenja pruge ili postaje. Ako je isključeno, vlak odlazi i traži put, kao u izvornoj igri
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Čeka: nema puta do {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Čeka: nema puta do spremišta
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipeta. Kliknite na nešto na karti i dobit ćete u ruku alat kojim se to gradi
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Ovo se ne može spojiti s cestom...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Ovo se ne može spojiti s kolosijekom...

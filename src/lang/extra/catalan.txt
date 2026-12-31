@@ -299,6 +299,10 @@ STR_KEY_SPACE                                                   :Espai
 STR_KEY_MOUSE_WHEEL                                             :Roda del ratolí
 STR_KEY_MIDDLE_CLICK                                            :Clic central
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Al mapa:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Els trens esperen a l'estació mentre no hi hagi camí cap a la següent: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Si cap via no porta a la propera parada d'un tren, el tren es queda a l'andana després de carregar i surt tot sol quan la línia torna a estar unida. Útil mentre es reconstrueix una línia o una estació. Si està desactivat, el tren surt i busca el camí, com al joc original
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Esperant: sense camí cap a {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Esperant: sense camí cap a la cotxera
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Comptagotes. Feu clic en alguna cosa del mapa per agafar l'eina que la construeix
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}No es pot unir això a la carretera...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}No es pot unir això a la via...

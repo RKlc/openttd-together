@@ -2461,6 +2461,10 @@ STR_KEY_SPACE                                                   :Пробел
 STR_KEY_MOUSE_WHEEL                                             :Колесо мыши
 STR_KEY_MIDDLE_CLICK                                            :Средняя кнопка
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}На карте:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Поезда ждут на станции, пока нет пути к следующей: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Если к следующей остановке поезда не ведёт ни один путь, поезд после погрузки остаётся у платформы и отправляется сам, как только линия снова соединена. Полезно при перестройке линии или станции. Если выключено, поезд отправляется и ищет дорогу, как в исходной игре
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Ждёт: нет пути к {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Ждёт: нет пути к депо
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Пипетка. Щёлкните что-нибудь на карте, чтобы взять инструмент, которым это строится
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Нельзя соединить это с дорогой...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Нельзя соединить это с путём...

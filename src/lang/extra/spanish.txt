@@ -297,6 +297,10 @@ STR_KEY_SPACE                                                   :Espacio
 STR_KEY_MOUSE_WHEEL                                             :Rueda del ratón
 STR_KEY_MIDDLE_CLICK                                            :Clic central
 STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}En el mapa:
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY                  :Los trenes esperan en la estación mientras no haya camino a la siguiente: {STRING}
+STR_CONFIG_SETTING_WAIT_IN_STATION_WITHOUT_WAY_HELPTEXT         :Si ninguna vía lleva a la próxima parada de un tren, este se queda en el andén después de cargar y sale por sí mismo en cuanto la línea vuelve a estar unida. Útil mientras se reconstruye una línea o una estación. Si está desactivado, el tren sale y busca su camino, como en el juego original
+STR_VEHICLE_STATUS_WAITS_FOR_WAY_TO                             :{ORANGE}Esperando: sin camino a {STRING}
+STR_VEHICLE_STATUS_WAITS_FOR_WAY                                :{ORANGE}Esperando: sin camino al depósito
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Cuentagotas. Haga clic en algo del mapa para tomar la herramienta con la que se construye
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}No se puede unir esto a la carretera...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}No se puede unir esto a la vía...
