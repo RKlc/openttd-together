@@ -300,16 +300,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Valeur de la co
 STR_LAST_PAGE_INCOME                                            :Revenus {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Touche :
 STR_KEY_SPACE                                                   :Espace
+STR_KEY_MOUSE_WHEEL                                             :Molette
+STR_KEY_MIDDLE_CLICK                                            :Clic du milieu
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Sur la carte :
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Cliquez sur quelque chose sur la carte pour prendre en main l'outil qui le construit
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Impossible de relier ceci à la route...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Impossible de relier ceci à la voie...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Ceci n'est pas encore relié à la route. Ce sera fait dès que la route sera libre...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Ceci n'est pas encore relié à la voie. Ce sera fait dès que la voie sera libre...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Montre la surface. Un clic du milieu sur la carte fait de même
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Cliquez sur le sol ou sur un portail pour ouvrir la vue souterraine à cette altitude. Ctrl+clic du milieu sur la carte fait de même
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Montre la surface
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Cliquez sur le sol ou sur un portail pour ouvrir la vue souterraine à cette altitude
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Surface
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Altitude : {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Utilisez les flèches pour changer l'altitude de 50 m, ou cliquez dessus pour la saisir. Ctrl+molette au-dessus de la carte fait de même. Fermez la barre souterraine pour revenir à la surface
+STR_RAIL_SLICE_HELP                                             :{BLACK}Utilisez les flèches pour changer l'altitude de 50 m, ou cliquez dessus pour la saisir. Fermez la barre souterraine pour revenir à la surface
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Visage du président
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personnes
 STR_PAINTED_FACE_TAB_HEAD                                       :Tête

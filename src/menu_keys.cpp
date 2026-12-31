@@ -5,7 +5,7 @@
  * See the GNU General Public License for more details. You should have received a copy of the GNU General Public License along with OpenTTD. If not, see <https://www.gnu.org/licenses/old-licenses/gpl-2.0>.
  */
 
-/** @file menu_keys.cpp The keys that do the same as the entries of the menus that open from the toolbar. */
+/** @file menu_keys.cpp The keys that do the same as the entries of menus and the buttons of a few windows. */
 
 #include "stdafx.h"
 
@@ -70,6 +70,14 @@ static constexpr MenuKey _menu_keys[] = {
 	{STR_ABOUT_MENU_TOGGLE_BOUNDING_BOXES,        "bounding_boxes", true},
 	{STR_ABOUT_MENU_TOGGLE_DIRTY_BLOCKS,          "dirty_blocks", true},
 	{STR_ABOUT_MENU_TOGGLE_WIDGET_OUTLINES,       "widget_outlines", true},
+	{STR_SCREENSHOT_SCREENSHOT,                   "small_screenshot"},
+	{STR_SCREENSHOT_ZOOMIN_SCREENSHOT,            "zoomedin_screenshot"},
+	{STR_SCREENSHOT_DEFAULTZOOM_SCREENSHOT,       "defaultzoom_screenshot"},
+	{STR_SCREENSHOT_WORLD_SCREENSHOT_DEFAULT_ZOOM, "giant_screenshot"},
+	{STR_INTRO_QUIT,                              "quit", true},
+	{STR_TMPL_TEMPLATE_REPLACEMENT,               "template_replacement"},
+	{STR_TRACE_RESTRICT_SLOT_MANAGE,              "train_slots"},
+	{STR_TRACE_RESTRICT_COUNTER_MANAGE,           "train_counters"},
 };
 
 /**

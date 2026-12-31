@@ -147,6 +147,13 @@ static constexpr std::pair<SpriteID, StringID> _transparency_kinds[] = {
 };
 static_assert(std::size(_transparency_kinds) == to_underlying(TransparencyOption::Invalid));
 
+/** The names of the hotkeys that switch each kind of thing between solid and see-through. */
+static constexpr std::string_view _transparency_hotkeys[] = {
+	"transparency_signs", "transparency_trees", "transparency_houses", "transparency_industries", "transparency_buildings",
+	"transparency_bridges", "transparency_structures", "transparency_catenary", "transparency_loading", "transparency_tunnels",
+};
+static_assert(std::size(_transparency_hotkeys) == std::size(_transparency_kinds));
+
 /** The two states below each other. In each row every picture looks like the things on the map will: solid, see-through or gone. */
 class TransparenciesWindow : public Window
 {
@@ -296,7 +303,11 @@ public:
 
 	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
 	{
-		return widget == WID_TT_NORMAL || widget == WID_TT_SEE_THROUGH ? GetGlobalHotkeys().GetKeys("toggle_transparency") : std::vector<uint16_t>{};
+		if (widget == WID_TT_NORMAL || widget == WID_TT_SEE_THROUGH) return GetGlobalHotkeys().GetKeys("toggle_transparency");
+		/* The keys change the state that is on, so only its pictures name them. */
+		const TransparencyOption to = GetKind(widget);
+		if (to == TransparencyOption::Invalid || GetState(widget) != _transparency_state) return {};
+		return GetGlobalHotkeys().GetKeys(_transparency_hotkeys[to_underlying(to)]);
 	}
 
 	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override

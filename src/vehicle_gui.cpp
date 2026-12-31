@@ -58,6 +58,7 @@
 #include "waypoint_base.h"
 #include "external_city.h"
 #include "hotkeys.h"
+#include "menu_keys.h"
 #include "schdispatch.h"
 #include "order_cmd.h"
 #include "vehicle_cmd.h"
@@ -829,7 +830,7 @@ DropDownList BaseVehicleListWindow::BuildActionDropdownList(bool show_autoreplac
 	if (show_autoreplace) {
 		list.push_back(MakeDropDownListStringItem(STR_VEHICLE_LIST_REPLACE_VEHICLES, ADI_REPLACE, disable));
 		if (show_template_replace) {
-			list.push_back(MakeDropDownListStringItem(STR_TMPL_TEMPLATE_REPLACEMENT, ADI_TEMPLATE_REPLACE, disable));
+			list.push_back(WithMenuKeys(MakeDropDownListStringItem(STR_TMPL_TEMPLATE_REPLACEMENT, ADI_TEMPLATE_REPLACE, disable), STR_TMPL_TEMPLATE_REPLACEMENT));
 		}
 		list.push_back(MakeDropDownListDividerItem());
 	}
@@ -843,6 +844,11 @@ DropDownList BaseVehicleListWindow::BuildActionDropdownList(bool show_autoreplac
 	list.push_back(MakeDropDownListStringItem(STR_TRACE_RESTRICT_SLOT_MANAGE, ADI_TRACERESTRICT_SLOT_MGMT, false));
 	if (_settings_client.gui.show_adv_tracerestrict_features) {
 		list.push_back(MakeDropDownListStringItem(STR_TRACE_RESTRICT_COUNTER_MANAGE, ADI_TRACERESTRICT_COUNTER_MGMT, false));
+	}
+	if (this->owner == _local_company) {
+		/* The keys open those of one's own company, and the slots of the trains. */
+		if (this->vli.vtype == VehicleType::Train) SetMenuKeys(list, ADI_TRACERESTRICT_SLOT_MGMT, GetMenuKeys(STR_TRACE_RESTRICT_SLOT_MANAGE));
+		SetMenuKeys(list, ADI_TRACERESTRICT_COUNTER_MGMT, GetMenuKeys(STR_TRACE_RESTRICT_COUNTER_MANAGE));
 	}
 	if (change_order_str != 0) {
 		list.push_back(MakeDropDownListStringItem(change_order_str, ADI_CHANGE_ORDER, list_action_disable));

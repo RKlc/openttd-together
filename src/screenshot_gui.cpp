@@ -11,6 +11,9 @@
 #include "window_func.h"
 #include "window_gui.h"
 #include "screenshot.h"
+#include "gui.h"
+#include "menu_keys.h"
+#include "strings_func.h"
 
 #include "widgets/screenshot_widget.h"
 
@@ -46,6 +49,18 @@ struct ScreenshotWindow : Window {
 			case WID_SC_TAKE_INDUSTRY:    st = SC_INDUSTRY;    break;
 		}
 		MakeScreenshotWithConfirm(st);
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget < 0 ? std::vector<uint16_t>{} : GetMenuKeys(this->GetWidget<NWidgetCore>(widget)->GetString());
+	}
+
+	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
+	{
+		if (widget < 0 || _tooltip_keys.empty()) return false;
+		GuiShowTooltips(this, GetEncodedString(this->GetWidget<NWidgetCore>(widget)->GetString()), close_cond);
+		return true;
 	}
 };
 

@@ -290,16 +290,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Ettevõtte vä�
 STR_LAST_PAGE_INCOME                                            :Tulu {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Klahv:
 STR_KEY_SPACE                                                   :Tühik
+STR_KEY_MOUSE_WHEEL                                             :Hiireratas
+STR_KEY_MIDDLE_CLICK                                            :Keskmine nupp
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Kaardil:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipett. Klõpsa millelgi kaardil, et saada kätte tööriist, millega seda ehitatakse
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Seda ei saa teega ühendada...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Seda ei saa rööpaga ühendada...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}See pole veel teega ühendatud. See juhtub kohe, kui tee on vaba...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}See pole veel rööpaga ühendatud. See juhtub kohe, kui rööbas on vaba...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Näitab maapinda. Klõps hiire keskmise nupuga kaardil teeb sama
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klõpsa maapinnal või tunnelisuul, et avada maa-alune vaade sellel kõrgusel. Ctrl ja hiire keskmine nupp kaardil teevad sama
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Näitab maapinda
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klõpsa maapinnal või tunnelisuul, et avada maa-alune vaade sellel kõrgusel
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Maapind
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Kõrgus: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Nooltega muudad kõrgust 50 m kaupa, või klõpsa kõrgusel ja sisesta see. Ctrl ja hiireratas kaardi kohal teevad sama. Maapinnale naased maa-aluse tööriistariba sulgemisega
+STR_RAIL_SLICE_HELP                                             :{BLACK}Nooltega muudad kõrgust 50 m kaupa, või klõpsa kõrgusel ja sisesta see. Maapinnale naased maa-aluse tööriistariba sulgemisega
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Presidendi nägu
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Inimesed
 STR_PAINTED_FACE_TAB_HEAD                                       :Pea

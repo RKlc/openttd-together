@@ -293,16 +293,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Yhtiön arvo
 STR_LAST_PAGE_INCOME                                            :Tulot {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Näppäin:
 STR_KEY_SPACE                                                   :Välilyönti
+STR_KEY_MOUSE_WHEEL                                             :Hiiren rulla
+STR_KEY_MIDDLE_CLICK                                            :Keskipainike
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Kartalla:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetti. Napsauta jotakin kartalla, niin saat käteesi työkalun, jolla se rakennetaan
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Tätä ei voi liittää tiehen...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Tätä ei voi liittää raiteeseen...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Tätä ei ole vielä liitetty tiehen. Se tehdään heti, kun tie on vapaa...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Tätä ei ole vielä liitetty raiteeseen. Se tehdään heti, kun raide on vapaa...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Näyttää pinnan. Napsautus hiiren keskipainikkeella kartalla tekee saman
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Napsauta maata tai suuaukkoa avataksesi maanalaisen näkymän sillä korkeudella. Ctrl ja hiiren keskipainike kartalla tekevät saman
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Näyttää pinnan
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Napsauta maata tai suuaukkoa avataksesi maanalaisen näkymän sillä korkeudella
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Pinta
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Korkeus: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Nuolilla muutat korkeutta 50 m kerrallaan, tai napsauta korkeutta ja kirjoita se. Ctrl ja hiiren rulla kartan päällä tekevät saman. Palaa pinnalle sulkemalla maanalainen työkalupalkki
+STR_RAIL_SLICE_HELP                                             :{BLACK}Nuolilla muutat korkeutta 50 m kerrallaan, tai napsauta korkeutta ja kirjoita se. Palaa pinnalle sulkemalla maanalainen työkalupalkki
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Johtajan kasvot
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Henkilöt
 STR_PAINTED_FACE_TAB_HEAD                                       :Pää

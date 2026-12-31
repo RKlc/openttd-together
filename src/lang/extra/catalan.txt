@@ -296,16 +296,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Valor de la com
 STR_LAST_PAGE_INCOME                                            :Ingressos {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tecla:
 STR_KEY_SPACE                                                   :Espai
+STR_KEY_MOUSE_WHEEL                                             :Roda del ratolí
+STR_KEY_MIDDLE_CLICK                                            :Clic central
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Al mapa:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Comptagotes. Feu clic en alguna cosa del mapa per agafar l'eina que la construeix
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}No es pot unir això a la carretera...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}No es pot unir això a la via...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Això encara no està unit a la carretera. Ho estarà tan bon punt la carretera quedi lliure...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Això encara no està unit a la via. Ho estarà tan bon punt la via quedi lliure...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra la superfície. Un clic central al mapa fa el mateix
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Feu clic a terra o en un portal per obrir la vista subterrània a aquella altura. Ctrl+clic central al mapa fa el mateix
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra la superfície
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Feu clic a terra o en un portal per obrir la vista subterrània a aquella altura
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superfície
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Altura: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Feu servir les fletxes per canviar l'altura en 50 m, o feu-hi clic per escriure-la. Ctrl+roda del ratolí sobre el mapa fa el mateix. Tanqueu la barra subterrània per tornar a la superfície
+STR_RAIL_SLICE_HELP                                             :{BLACK}Feu servir les fletxes per canviar l'altura en 50 m, o feu-hi clic per escriure-la. Tanqueu la barra subterrània per tornar a la superfície
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Cara del president
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Persones
 STR_PAINTED_FACE_TAB_HEAD                                       :Cap

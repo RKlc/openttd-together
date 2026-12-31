@@ -40,6 +40,7 @@
 #include "core/geometry_func.hpp"
 #include "infrastructure_func.h"
 #include "hotkeys.h"
+#include "menu_keys.h"
 #include "aircraft.h"
 #include "aircraft_cmd.h"
 #include "pbs_air.h"
@@ -4618,6 +4619,8 @@ private:
 		const bool is_carrier = this->CarrierTransportTogglesApply();
 
 		DropDownList cargo_items = this->BuildCargoLoadUnloadDropDown(false);
+		SetMenuKeys(cargo_items, to_underlying(OrderLoadType::FullLoadAny), hotkeys.GetKeys({OHK_FULLLOAD}));
+		SetMenuKeys(cargo_items, to_underlying(OrderLoadType::NoLoad), hotkeys.GetKeys({OHK_NO_LOAD}));
 		/* The road vehicle transport options only apply to a carrier (train/ship/aircraft) order; a
 		 * road vehicle's own "wait to be transported" toggle lives in the manage-order menu. */
 		DropDownList rv_items = (station && is_carrier) ? this->BuildRVLoadDropDown(order) : DropDownList{};
@@ -4651,6 +4654,9 @@ private:
 		const bool is_carrier = this->CarrierTransportTogglesApply();
 
 		DropDownList cargo_items = this->BuildCargoLoadUnloadDropDown(true);
+		SetMenuKeys(cargo_items, to_underlying(OrderUnloadType::Transfer), hotkeys.GetKeys({OHK_TRANSFER}));
+		SetMenuKeys(cargo_items, to_underlying(OrderUnloadType::NoUnload), hotkeys.GetKeys({OHK_NO_UNLOAD}));
+		SetMenuKeys(cargo_items, to_underlying(order != nullptr && order->IsExternalTripOrder() ? OrderUnloadType::NoUnload : OrderUnloadType::Unload), hotkeys.GetKeys({OHK_UNLOAD}));
 		/* The road vehicle transport options only apply to a carrier (train/ship/aircraft) order; a
 		 * road vehicle's own "be unloaded here" toggle lives in the manage-order menu. */
 		DropDownList rv_items = (station && is_carrier) ? this->BuildRVUnloadDropDown() : DropDownList{};
@@ -6853,6 +6859,8 @@ public:
 						list.push_back(MakeDropDownListStringItem(STR_ORDERS_GO_TO_COUPLE, ODDI_GO_TO_COUPLE, false));
 					}
 
+					SetMenuKeys(list, ODDI_GO_TO, hotkeys.GetKeys({OHK_GOTO}));
+					SetMenuKeys(list, ODDI_GO_TO_NEAREST_DEPOT, hotkeys.GetKeys({OHK_NEAREST_DEPOT}));
 					ShowDropDownList(this, std::move(list), sel, WID_O_GOTO, 0, this->RefType() == VehicleType::Aircraft ? DropDownOptions{DropDownOption::ClickOnly} : DropDownOptions{}, DDSF_SHARED);
 				}
 				break;

@@ -1866,16 +1866,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Firmenwert
 STR_LAST_PAGE_INCOME                                            :Einnahmen {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Taste:
 STR_KEY_SPACE                                                   :Leertaste
+STR_KEY_MOUSE_WHEEL                                             :Mausrad
+STR_KEY_MIDDLE_CLICK                                            :Mittlere Maustaste
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Auf der Karte:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Klicken Sie auf etwas auf der Karte, und Sie haben das Werkzeug in der Hand, mit dem es gebaut wird
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Das kann nicht mit der Straße verbunden werden...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Das kann nicht mit dem Gleis verbunden werden...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Das ist noch nicht mit der Straße verbunden. Es geschieht, sobald die Straße frei ist...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Das ist noch nicht mit dem Gleis verbunden. Es geschieht, sobald das Gleis frei ist...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Zeigt die Oberfläche. Ein Klick mit der mittleren Maustaste auf die Karte tut dasselbe
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klicken Sie auf den Boden oder ein Portal, um den Untergrund in dieser Höhe zu öffnen. Strg und ein Klick mit der mittleren Maustaste auf die Karte tun dasselbe
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Zeigt die Oberfläche
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klicken Sie auf den Boden oder ein Portal, um den Untergrund in dieser Höhe zu öffnen
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Oberfläche
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Höhe: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Mit den Pfeilen ändern Sie die Höhe um 50 m, oder klicken Sie auf die Höhe, um sie einzugeben. Strg und das Mausrad über der Karte tun dasselbe. Schließen Sie die Leiste für den Untergrund, um zur Oberfläche zurückzukehren
+STR_RAIL_SLICE_HELP                                             :{BLACK}Mit den Pfeilen ändern Sie die Höhe um 50 m, oder klicken Sie auf die Höhe, um sie einzugeben. Schließen Sie die Leiste für den Untergrund, um zur Oberfläche zurückzukehren
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Gesicht des Managers
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personen
 STR_PAINTED_FACE_TAB_HEAD                                       :Kopf

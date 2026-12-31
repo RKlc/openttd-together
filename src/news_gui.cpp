@@ -39,6 +39,7 @@
 #include "settings_internal.h"
 #include "guitimer_func.h"
 #include "group_gui.h"
+#include "hotkeys.h"
 #include "zoom_func.h"
 #include "news_cmd.h"
 #include "news_func.h"
@@ -648,6 +649,11 @@ struct NewsWindow : Window {
 				break;
 			}
 		}
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_N_CLOSEBOX ? GetHotkeyKeys("global", "close_news") : std::vector<uint16_t>{};
 	}
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override

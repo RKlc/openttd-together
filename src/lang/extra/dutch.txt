@@ -296,16 +296,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Bedrijfswaarde
 STR_LAST_PAGE_INCOME                                            :Inkomsten {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Toets:
 STR_KEY_SPACE                                                   :Spatie
+STR_KEY_MOUSE_WHEEL                                             :Muiswiel
+STR_KEY_MIDDLE_CLICK                                            :Middelste muisknop
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Op de kaart:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipet. Klik op iets op de kaart om het gereedschap in handen te krijgen waarmee het wordt gebouwd
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Dit kan niet met de weg worden verbonden...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Dit kan niet met het spoor worden verbonden...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Dit is nog niet met de weg verbonden. Dat gebeurt zodra de weg vrij is...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Dit is nog niet met het spoor verbonden. Dat gebeurt zodra het spoor vrij is...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Toont het oppervlak. Een klik met de middelste muisknop op de kaart doet hetzelfde
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klik op de grond of een portaal om de ondergrond op die hoogte te openen. Ctrl en de middelste muisknop op de kaart doen hetzelfde
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Toont het oppervlak
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klik op de grond of een portaal om de ondergrond op die hoogte te openen
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Oppervlak
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Hoogte: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Met de pijlen verander je de hoogte met 50 m, of klik op de hoogte om die in te voeren. Ctrl en het muiswiel boven de kaart doen hetzelfde. Sluit de ondergrondse balk om naar het oppervlak terug te keren
+STR_RAIL_SLICE_HELP                                             :{BLACK}Met de pijlen verander je de hoogte met 50 m, of klik op de hoogte om die in te voeren. Sluit de ondergrondse balk om naar het oppervlak terug te keren
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Gezicht van de directeur
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personen
 STR_PAINTED_FACE_TAB_HEAD                                       :Hoofd

@@ -273,6 +273,10 @@ std::vector<std::string> GetKeyLabels(uint16_t keycode)
 
 	if (keycode == WKC_SPACE) {
 		labels.push_back(GetString(STR_KEY_SPACE));
+	} else if (keycode == MKC_WHEEL) {
+		labels.push_back(GetString(STR_KEY_MOUSE_WHEEL));
+	} else if (keycode == MKC_MIDDLE_CLICK) {
+		labels.push_back(GetString(STR_KEY_MIDDLE_CLICK));
 	} else if (keycode >= WKC_F1 && keycode <= WKC_F12) {
 		labels.push_back(fmt::format("F{}", keycode - WKC_F1 + 1));
 	} else if (auto it = std::ranges::find(_keycode_labels, keycode, &KeycodeNames::keycode); it != std::end(_keycode_labels)) {

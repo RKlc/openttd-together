@@ -104,7 +104,7 @@ class Player:
         u = self.json("ui")
         for w in u["windows"]:
             w["title"] = ""; w["rest"] = []
-            for b in w["widgets"]: b["text"] = ""; b["tip"] = clean(b["tip"]); b["window"] = w; b["lines"] = []
+            for b in w["widgets"]: b["text"] = ""; b["tip"], _, b["keys"] = clean(b["tip"]).partition("‖"); b["window"] = w; b["lines"] = []
             seen = {}
             for t in w["texts"]:      # a window is drawn in pieces, so a text can come more than once
                 s = clean(t[4])
@@ -164,7 +164,7 @@ class Player:
             for b in w["widgets"]:
                 if KIND["CAPTION"] <= b["type"] <= KIND["CLOSE"] or not (b["text"] or b["tip"]): continue
                 rows = b["lines"] if len(b["lines"]) > 1 else []
-                out.append("  [%s]%s%s%s" % (b["text"][:70] if not rows else "", " " + b["tip"][:110] if b["tip"] else "", " (grey)" if b["off"] else "", " (pressed)" if b["on"] else ""))
+                out.append("  [%s]%s%s%s%s" % (b["text"][:70] if not rows else "", " " + b["tip"][:110] if b["tip"] else "", " <%s>" % b["keys"] if b["keys"] else "", " (grey)" if b["off"] else "", " (pressed)" if b["on"] else ""))
                 out += ["      | " + r[4][:150] for r in rows]
             out += ["      . " + t[4][:150] for t in w["rest"]]
         return "\n".join(out)
@@ -244,7 +244,7 @@ class Player:
 
     # ---- the words ---------------------------------------------------------------------------------------------------------------------------------------------
     def act(self, words):
-        w = list(words); verb = w.pop(0); mods = [m for m in ("ctrl", "shift", "alt") if m in w[1:] or (w and w[0] == m)] if verb in ("click", "drag", "press", "row") else []
+        w = list(words); verb = w.pop(0); menu = verb == "menu"; rest = verb == "rest"; verb = "press" if menu or rest else verb; mods = [m for m in ("ctrl", "shift", "alt") if m in w[1:] or (w and w[0] == m)] if verb in ("click", "drag", "press", "row") else []
         right = verb in ("click", "press", "row") and "right" in w[1:]; double = verb in ("click", "press", "row") and "double" in w[1:]
         if verb in ("click", "drag", "press", "row"): w = [q for i, q in enumerate(w) if i == 0 or q not in ("ctrl", "shift", "alt", "right", "double")]
         name = after = None; nth = 1
@@ -259,12 +259,14 @@ class Player:
                 try: b = self.find(q, name, None, after, nth)
                 except Fault:
                     if i == 7: raise
-                if b and not b["off"]: break
+                if b and (rest or not b["off"]): break
                 time.sleep(.15)
             if b is None: raise Fault("nothing to press says \"%s\"; there is:\n%s" % (q, "\n".join(self.tell(self.last, name=w["title"] or w["class"]) for w in self.windows(self.last, name) if w["class"] not in ("MainWindow", "MainToolbar", "Statusbar"))[:4000] or "no window open"))
-            if b["off"]: raise Fault("\"%s\" is grey" % q)
+            if b["off"] and not rest: raise Fault("\"%s\" is grey" % q)
             r = b["r"]; x, y = (r[0] + r[2]) // 2, (r[1] + r[3]) // 2
             if b["type"] == KIND["DROP"] and not b["text"]: x = r[0] + 12
+            if menu: x = r[2] - 5      # the arrow at the right end
+            if rest: self.move(x, y); time.sleep(1.2); return
             self.hit(x, y, button, mods, double)
         elif verb == "click":
             if len(w) == 1: raise Fault("click needs a tile, as in: click 20 30")
@@ -363,7 +365,7 @@ class Player:
         w = list(words); within = 0
         if "within" in w: i = w.index("within"); within = float(w[i + 1]); w = w[:i]
         name = None
-        if "in" in w and (w[0] in ("button", "size", "text") or w[:2] == ["no", "text"]): i = w.index("in"); name = " ".join(w[i + 1:]); w = w[:i]
+        if "in" in w and (w[0] in ("button", "size", "text", "key") or w[:2] in (["no", "text"], ["no", "key"])): i = w.index("in"); name = " ".join(w[i + 1:]); w = w[:i]
         end = time.time() + within; first = None
         def every(test, no):
             while True:
@@ -410,6 +412,11 @@ class Player:
                 got[0] = self.text(q, None, ("DropdownMenu",))
                 return got[0] is not None and any(t[4] == "✓" and t[1] <= (got[0][1][1] + got[0][1][3]) // 2 <= t[3] for t in got[0][0]["texts"]) == (w[0] == "ticked")
             every(test, lambda: "\"%s\" is %s" % (q, "not in a menu" if got[0] is None else "not " + w[0]))
+        elif w[0] == "key" or w[:2] == ["no", "key"]:      # the key that the tooltip of a button names, or an entry of an open menu
+            no = w[0] == "no"; i = w.index("on"); want = " ".join(w[1:i]) if not no else ""; w = w[i:]; nth = int(w.pop()[0]) if re.fullmatch(r"[1-9](st|nd|rd|th)", w[-1]) else 1; q = " ".join(w[1:]); got = [None]
+            def test():
+                got[0] = self.find(q, name, None, None, nth); return got[0] is not None and (not got[0]["keys"] if no else want in got[0]["keys"].split(", "))
+            every(test, lambda: "the button \"%s\" %s" % (q, "is not there" if got[0] is None else "names the key " + got[0]["keys"] if got[0]["keys"] else "names no key"))
         elif w[0] == "button":
             how = w.pop() if w[-1] in ("disabled", "enabled", "pressed", "released", "missing") else "there"; nth = int(w.pop()[0]) if re.fullmatch(r"[1-9](st|nd|rd|th)", w[-1]) else 1; q = " ".join(w[1:]); got = [None]
             def test():

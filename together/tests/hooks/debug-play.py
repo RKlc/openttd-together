@@ -76,15 +76,26 @@ sub("src/gfx.cpp", '''	int last_line = top;
 sub("src/misc_gui.cpp", '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip)
 {
 ''', '''std::string *_px_pl_tip = nullptr; // Somebody only wants to know what the tooltip would say.
+/** The keys that the tooltip names, behind a mark. */
+std::string PxPlKeys()
+{
+	std::string all;
+	for (uint16_t code : _tooltip_keys) {
+		std::string one;
+		for (const std::string &label : GetKeyLabels(code)) one += (one.empty() ? "" : " + ") + label;
+		if (!one.empty()) all += (all.empty() ? "‖" : ", ") + one;
+	}
+	return all;
+}
 void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip)
 {
-	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString(); return; }
+	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString() + PxPlKeys(); return; }
 ''')
 sub("src/misc_gui.cpp", '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about, bool beside)
 {
 ''', '''void GuiShowTooltips(Window *parent, EncodedString &&text, TooltipCloseCondition close_tooltip, const Rect &about, bool beside)
 {
-	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString(); return; }
+	if (_px_pl_tip != nullptr) { *_px_pl_tip = text.GetDecodedString() + PxPlKeys(); return; }
 ''')
 sub("src/blueprint_gui.cpp", '''static void ShowBlueprintPreview(Window *parent, const Blueprint &blueprint, TooltipCloseCondition close_cond)
 {
@@ -170,6 +181,7 @@ std::string PxPlJson(std::string_view s)
 
 static const char * const _px_pl_classes[] = {''' + ", ".join('"%s"' % n for n in names) + '''};
 
+std::string PxPlKeys();
 /** Every widget of a window that can be hit by the pointer, each once. A widget that lies behind another, or in a part that is not shown, is not among them. */
 static void PxPlWidgets(Window *w, std::string &out)
 {
@@ -180,8 +192,10 @@ static void PxPlWidgets(Window *w, std::string &out)
 		std::string tip;
 		if (n->GetIndex() >= 0 || n->GetToolTip() != STR_NULL) {
 			_px_pl_tip = &tip;
+			const auto keys = std::exchange(_tooltip_keys, w->GetWidgetKeys(n->GetIndex()));
 			const Point pt{n->pos_x + static_cast<int>(n->current_x) / 2, n->pos_y + static_cast<int>(n->current_y) / 2};
-			if ((n->GetIndex() < 0 || w->window_class == WindowClass::DropdownMenu || !w->OnTooltip(pt, n->GetIndex(), TooltipCloseCondition::Hover)) && n->GetToolTip() != STR_NULL) tip = GetString(n->GetToolTip());
+			if ((n->GetIndex() < 0 || w->window_class == WindowClass::DropdownMenu || !w->OnTooltip(pt, n->GetIndex(), TooltipCloseCondition::Hover)) && n->GetToolTip() != STR_NULL) tip = GetString(n->GetToolTip()) + PxPlKeys();
+			_tooltip_keys = keys;
 			_px_pl_tip = nullptr;
 		}
 		out += fmt::format("{}{{\\"i\\":{},\\"type\\":{},\\"r\\":[{},{},{},{}],\\"tip\\":{},\\"off\\":{},\\"on\\":{}}}", seen.size() == 1 ? "" : ",", n->GetIndex(), static_cast<uint>(n->type) & 0x7F,

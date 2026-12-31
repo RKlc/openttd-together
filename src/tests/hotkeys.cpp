@@ -86,10 +86,16 @@ TEST_CASE("Keys - an entry of a menu names the key that does the same")
 	CHECK(keys(STR_MAP_MENU_MAP_OF_WORLD) == Labels{"F4"});
 	CHECK(keys(STR_TOWN_MENU_TOWN_DIRECTORY) == Labels{"F5"});
 	CHECK(keys(STR_FILE_MENU_QUIT_GAME) == Labels{"Ctrl", "W"});
+	CHECK(keys(STR_INTRO_QUIT) == Labels{"Ctrl", "Q"});
+	CHECK(keys(STR_SCREENSHOT_SCREENSHOT) == Labels{"Ctrl", "S"});
+	CHECK(keys(STR_SCREENSHOT_ZOOMIN_SCREENSHOT) == Labels{"Ctrl", "P"});
+	CHECK(keys(STR_SCREENSHOT_DEFAULTZOOM_SCREENSHOT) == Labels{"Ctrl", "D"});
 
 	/* One that has none until the player sets it, and one that no hotkey stands for. */
 	CHECK(keys(STR_FILE_MENU_LOAD_GAME).empty());
 	CHECK(keys(STR_SETTINGS_MENU_FULL_DETAIL).empty());
+	CHECK(keys(STR_SCREENSHOT_WORLD_SCREENSHOT_DEFAULT_ZOOM).empty());
+	CHECK(keys(STR_TMPL_TEMPLATE_REPLACEMENT).empty());
 
 	/* The scenario editor has keys of its own. */
 	AutoRestoreBackup editor(_game_mode, GameMode::Editor);

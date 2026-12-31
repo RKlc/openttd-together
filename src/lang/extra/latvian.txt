@@ -291,16 +291,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Uzņēmuma vēr
 STR_LAST_PAGE_INCOME                                            :Ieņēmumi {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Taustiņš:
 STR_KEY_SPACE                                                   :Atstarpe
+STR_KEY_MOUSE_WHEEL                                             :Peles ritenītis
+STR_KEY_MIDDLE_CLICK                                            :Peles vidējā poga
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Uz kartes:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipete. Noklikšķiniet uz kaut kā kartē, lai paņemtu rīku, ar ko to būvē
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}To nevar savienot ar ceļu...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}To nevar savienot ar sliedēm...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Tas vēl nav savienots ar ceļu. Tas notiks, tiklīdz ceļš būs brīvs...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Tas vēl nav savienots ar sliedēm. Tas notiks, tiklīdz sliedes būs brīvas...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Rāda virszemi. Klikšķis ar peles vidējo pogu uz kartes dara to pašu
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Noklikšķiniet uz zemes vai portāla, lai atvērtu pazemes skatu tajā augstumā. Ctrl un peles vidējā poga uz kartes dara to pašu
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Rāda virszemi
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Noklikšķiniet uz zemes vai portāla, lai atvērtu pazemes skatu tajā augstumā
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Virszeme
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Augstums: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Ar bultiņām maināt augstumu par 50 m, vai noklikšķiniet uz tā un ievadiet. Ctrl un peles ritenītis virs kartes dara to pašu. Aizveriet pazemes joslu, lai atgrieztos virszemē
+STR_RAIL_SLICE_HELP                                             :{BLACK}Ar bultiņām maināt augstumu par 50 m, vai noklikšķiniet uz tā un ievadiet. Aizveriet pazemes joslu, lai atgrieztos virszemē
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Vadītāja seja
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Cilvēki
 STR_PAINTED_FACE_TAB_HEAD                                       :Galva

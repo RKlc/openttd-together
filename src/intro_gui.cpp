@@ -37,6 +37,7 @@
 #include "toolbar_icons.h"
 #include "together.h"
 #include "last_game.h"
+#include "menu_keys.h"
 #include "progress.h"
 #include "sl/saveload_func.h"
 #include <regex>
@@ -386,6 +387,11 @@ struct SelectGameWindow : public Window {
 		if (changed) this->ReInit(0, 0, this->flags.Test(WindowFlag::Centred));
 	}
 
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_SGI_EXIT ? GetMenuKeys(STR_INTRO_QUIT) : std::vector<uint16_t>{};
+	}
+
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
 		switch (widget) {
@@ -592,6 +598,11 @@ struct TraditionalSelectGameWindow : public Window {
 		}
 
 		if (changed) this->ReInit(0, 0, this->flags.Test(WindowFlag::Centred));
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_SGI_EXIT ? GetMenuKeys(STR_INTRO_QUIT) : std::vector<uint16_t>{};
 	}
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override

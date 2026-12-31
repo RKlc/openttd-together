@@ -299,16 +299,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Wartość firmy
 STR_LAST_PAGE_INCOME                                            :Przychód {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Klawisz:
 STR_KEY_SPACE                                                   :Spacja
+STR_KEY_MOUSE_WHEEL                                             :Kółko myszy
+STR_KEY_MIDDLE_CLICK                                            :Środkowy przycisk
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na mapie:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipeta. Kliknij coś na mapie, a dostaniesz do ręki narzędzie, którym się to buduje
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Nie można połączyć tego z drogą...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Nie można połączyć tego z torem...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}To nie jest jeszcze połączone z drogą. Zostanie połączone, gdy tylko droga będzie wolna...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}To nie jest jeszcze połączone z torem. Zostanie połączone, gdy tylko tor będzie wolny...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Pokazuje powierzchnię. To samo robi kliknięcie mapy środkowym przyciskiem myszy
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknij ziemię lub portal, aby otworzyć podziemia na tej wysokości. To samo robi Ctrl i środkowy przycisk myszy na mapie
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Pokazuje powierzchnię
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknij ziemię lub portal, aby otworzyć podziemia na tej wysokości
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Powierzchnia
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Wysokość: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Strzałkami zmieniasz wysokość o 50 m, możesz też ją kliknąć i wpisać. To samo robi Ctrl i kółko myszy nad mapą. Aby wrócić na powierzchnię, zamknij pasek podziemi
+STR_RAIL_SLICE_HELP                                             :{BLACK}Strzałkami zmieniasz wysokość o 50 m, możesz też ją kliknąć i wpisać. Aby wrócić na powierzchnię, zamknij pasek podziemi
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Twarz prezesa
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Osoby
 STR_PAINTED_FACE_TAB_HEAD                                       :Głowa

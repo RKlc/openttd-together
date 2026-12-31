@@ -293,16 +293,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Valor da empres
 STR_LAST_PAGE_INCOME                                            :Receita {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tecla:
 STR_KEY_SPACE                                                   :Espaço
+STR_KEY_MOUSE_WHEEL                                             :Roda do mouse
+STR_KEY_MIDDLE_CLICK                                            :Clique do meio
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}No mapa:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Conta-gotas. Clique em algo no mapa para pegar a ferramenta que o constrói
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Não é possível ligar isto à estrada...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Não é possível ligar isto ao trilho...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Isto ainda não está ligado à estrada. Será ligado assim que a estrada estiver livre...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Isto ainda não está ligado ao trilho. Será ligado assim que o trilho estiver livre...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra a superfície. Um clique do meio no mapa faz o mesmo
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Clique no chão ou em um portal para abrir a vista subterrânea nessa altitude. Ctrl+clique do meio no mapa faz o mesmo
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra a superfície
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Clique no chão ou em um portal para abrir a vista subterrânea nessa altitude
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superfície
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Altitude: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Use as setas para mudar a altitude em 50 m, ou clique nela para digitá-la. Ctrl+roda do mouse sobre o mapa faz o mesmo. Feche a barra subterrânea para voltar à superfície
+STR_RAIL_SLICE_HELP                                             :{BLACK}Use as setas para mudar a altitude em 50 m, ou clique nela para digitá-la. Feche a barra subterrânea para voltar à superfície
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Rosto do presidente
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Pessoas
 STR_PAINTED_FACE_TAB_HEAD                                       :Cabeça

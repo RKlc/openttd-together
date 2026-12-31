@@ -290,16 +290,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Αξία ετα
 STR_LAST_PAGE_INCOME                                            :Έσοδα {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Πλήκτρο:
 STR_KEY_SPACE                                                   :Διάστημα
+STR_KEY_MOUSE_WHEEL                                             :Ροδέλα ποντικιού
+STR_KEY_MIDDLE_CLICK                                            :Μεσαίο κλικ
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Στον χάρτη:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Σταγονόμετρο. Κάντε κλικ σε κάτι στον χάρτη για να πάρετε το εργαλείο που το χτίζει
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Δεν είναι δυνατή η σύνδεση με τον δρόμο...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Δεν είναι δυνατή η σύνδεση με τη γραμμή...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Αυτό δεν έχει συνδεθεί ακόμη με τον δρόμο. Θα γίνει μόλις ελευθερωθεί ο δρόμος...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Αυτό δεν έχει συνδεθεί ακόμη με τη γραμμή. Θα γίνει μόλις ελευθερωθεί η γραμμή...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Δείχνει την επιφάνεια. Ένα μεσαίο κλικ στον χάρτη κάνει το ίδιο
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Κάντε κλικ στο έδαφος ή σε μια είσοδο για να ανοίξει η υπόγεια όψη σε εκείνο το ύψος. Ctrl+μεσαίο κλικ στον χάρτη κάνει το ίδιο
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Δείχνει την επιφάνεια
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Κάντε κλικ στο έδαφος ή σε μια είσοδο για να ανοίξει η υπόγεια όψη σε εκείνο το ύψος
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Επιφάνεια
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Ύψος: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Με τα βέλη αλλάζετε το ύψος κατά 50 m, ή κάντε κλικ σε αυτό για να το γράψετε. Ctrl+ροδέλα του ποντικιού πάνω από τον χάρτη κάνει το ίδιο. Κλείστε την υπόγεια γραμμή για να επιστρέψετε στην επιφάνεια
+STR_RAIL_SLICE_HELP                                             :{BLACK}Με τα βέλη αλλάζετε το ύψος κατά 50 m, ή κάντε κλικ σε αυτό για να το γράψετε. Κλείστε την υπόγεια γραμμή για να επιστρέψετε στην επιφάνεια
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Πρόσωπο του διευθυντή
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Άτομα
 STR_PAINTED_FACE_TAB_HEAD                                       :Κεφάλι

@@ -26,6 +26,7 @@
 #include "zoom_func.h"
 #include "window_func.h"
 #include "console_func.h"
+#include "hotkeys.h"
 #include "window_gui.h"
 
 #include "widgets/error_widget.h"
@@ -147,6 +148,11 @@ public:
 			first = false;
 		}
 		return y - r.top;
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget < 0 ? GetHotkeyKeys("global", "close_error") : std::vector<uint16_t>{}; // Only the close button has no number here.
 	}
 
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, [[maybe_unused]] const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override

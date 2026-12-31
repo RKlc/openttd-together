@@ -77,6 +77,12 @@ private:
 bool IsQuitKey(uint16_t keycode);
 const HotkeyList &GetGlobalHotkeys(); // main_gui.cpp
 
+/** What the mouse does on the map. It stands in a tooltip like a key, and no hotkey can have it. */
+enum MouseKeyCode : uint16_t {
+	MKC_WHEEL = 0x0100, ///< The wheel is turned.
+	MKC_MIDDLE_CLICK,   ///< A click with the middle button.
+};
+
 std::vector<std::string> GetKeyLabels(uint16_t keycode);
 std::vector<uint16_t> GetHotkeyKeys(std::string_view group, std::string_view name);
 

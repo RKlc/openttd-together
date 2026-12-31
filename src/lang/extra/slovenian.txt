@@ -272,16 +272,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Vrednost podjet
 STR_LAST_PAGE_INCOME                                            :Prihodki {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tipka:
 STR_KEY_SPACE                                                   :Preslednica
+STR_KEY_MOUSE_WHEEL                                             :Miškino kolesce
+STR_KEY_MIDDLE_CLICK                                            :Srednja tipka
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na zemljevidu:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Kapalka. Kliknite nekaj na zemljevidu in v roke dobite orodje, s katerim se to gradi
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Tega ni mogoče povezati s cesto...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Tega ni mogoče povezati s tirom...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}To še ni povezano s cesto. Povezalo se bo, takoj ko bo cesta prosta...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}To še ni povezano s tirom. Povezalo se bo, takoj ko bo tir prost...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Prikaže površje. Klik s srednjo miškino tipko na zemljevid naredi isto
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknite tla ali portal, da odprete podzemlje na tej višini. Ctrl in srednja miškina tipka na zemljevidu naredita isto
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Prikaže površje
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknite tla ali portal, da odprete podzemlje na tej višini
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Površje
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Višina: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}S puščicama spreminjate višino po 50 m ali pa jo kliknite in vnesite. Ctrl in miškino kolesce nad zemljevidom naredita isto. Na površje se vrnete tako, da zaprete podzemno vrstico
+STR_RAIL_SLICE_HELP                                             :{BLACK}S puščicama spreminjate višino po 50 m ali pa jo kliknite in vnesite. Na površje se vrnete tako, da zaprete podzemno vrstico
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Obraz direktorja
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Osebe
 STR_PAINTED_FACE_TAB_HEAD                                       :Glava

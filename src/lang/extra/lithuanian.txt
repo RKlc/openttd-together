@@ -287,16 +287,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Įmonės vertė
 STR_LAST_PAGE_INCOME                                            :Pajamos {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Klavišas:
 STR_KEY_SPACE                                                   :Tarpas
+STR_KEY_MOUSE_WHEEL                                             :Pelės ratukas
+STR_KEY_MIDDLE_CLICK                                            :Vidurinis mygtukas
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Žemėlapyje:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetė. Spustelėkite ką nors žemėlapyje, kad paimtumėte įrankį, kuriuo tai statoma
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}To negalima sujungti su keliu...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}To negalima sujungti su bėgiais...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Tai dar nesujungta su keliu. Bus sujungta, kai tik kelias bus laisvas...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Tai dar nesujungta su bėgiais. Bus sujungta, kai tik bėgiai bus laisvi...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Rodo paviršių. Vidurinio pelės mygtuko paspaudimas žemėlapyje daro tą patį
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Spustelėkite žemę arba portalą, kad atvertumėte požeminį vaizdą tame aukštyje. Ctrl ir vidurinis pelės mygtukas žemėlapyje daro tą patį
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Rodo paviršių
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Spustelėkite žemę arba portalą, kad atvertumėte požeminį vaizdą tame aukštyje
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Paviršius
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Aukštis: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Rodyklėmis keičiate aukštį po 50 m arba spustelėkite jį ir įveskite. Ctrl ir pelės ratukas virš žemėlapio daro tą patį. Uždarykite požeminę juostą, kad grįžtumėte į paviršių
+STR_RAIL_SLICE_HELP                                             :{BLACK}Rodyklėmis keičiate aukštį po 50 m arba spustelėkite jį ir įveskite. Uždarykite požeminę juostą, kad grįžtumėte į paviršių
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Direktoriaus veidas
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Žmonės
 STR_PAINTED_FACE_TAB_HEAD                                       :Galva

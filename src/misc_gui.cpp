@@ -714,6 +714,7 @@ std::vector<uint16_t> _tooltip_keys;
 /** The keys that do the same as a click on what a tooltip is about. They stand below its text, each drawn like a key in a manual. */
 class TooltipKeys {
 	std::vector<std::vector<std::string>> hotkeys{}; ///< What stands on the keys that are pressed together, for each hotkey.
+	bool on_the_map = false; ///< Whether it is the mouse on the map, and no key alone, that does the same.
 
 	static constexpr Colour KEY_TOP{255, 255, 255};     ///< The top of a key.
 	static constexpr Colour KEY_SIDE{206, 200, 180};    ///< The side of a key, which is seen below its top.
@@ -753,7 +754,7 @@ class TooltipKeys {
 	 */
 	int Walk(int x, auto text, auto key) const
 	{
-		const std::string heading = GetString(STR_TOOLTIP_KEY);
+		const std::string heading = GetString(this->on_the_map ? STR_TOOLTIP_ON_THE_MAP : STR_TOOLTIP_KEY);
 		const int heading_width = GetStringBoundingBox(heading).width;
 		const bool rtl = _current_text_dir == TD_RTL;
 		if (!rtl) {
@@ -786,6 +787,7 @@ public:
 	{
 		for (uint16_t keycode : keycodes) {
 			if (auto labels = GetKeyLabels(keycode); !labels.empty()) this->hotkeys.push_back(std::move(labels));
+			if ((keycode & ~WKC_SPECIAL_KEYS) >= MKC_WHEEL) this->on_the_map = true;
 		}
 	}
 

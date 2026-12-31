@@ -940,6 +940,9 @@ STR_TOP_COMPANIES_MANAGER                                       :{RAW_STRING}, {
 # The last line of a tooltip, and the one key that has no letters on it
 STR_TOOLTIP_KEY                                                 :{BLACK}Key:
 STR_KEY_SPACE                                                   :Space
+STR_KEY_MOUSE_WHEEL                                             :Mouse wheel
+STR_KEY_MIDDLE_CLICK                                            :Middle click
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}On the map:
 
 STR_TRANSPARENT_LOADING_TOOLTIP                                 :{BLACK}Toggle transparency for loading indicators. Ctrl+Click to lock
 STR_TRANSPARENT_TUNNELS_TOOLTIP                                 :{BLACK}Toggle transparency for vehicles in tunnels. Ctrl+Click to lock.
@@ -3448,12 +3451,12 @@ STR_CONFIG_SETTING_PASSENGER_TICKETING_HELP :Sell seats for specific services up
 STR_PASSENGER_LIST_WALKUP :Travelling without reservations
 STR_PASSENGER_DESTINATION_KNOWN :{YELLOW}{CARGO_SHORT} · destination assigned
 STR_RAIL_SLICE_SURFACE                                          :Surface
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Show the surface. A middle click on the map does the same
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Show the surface
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Surface
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Click ground or a portal to open the underground view at that elevation. Ctrl+middle click on the map does the same
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Click ground or a portal to open the underground view at that elevation
 STR_RAIL_SLICE_ELEVATION                                        :{BLACK}{NUM} m
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Elevation: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Use the arrows to change elevation by 50 m, or click the height to enter it. Ctrl+mouse wheel over the map does the same: turned the way that zooms in, it goes deeper. Close the underground toolbar to return to the surface
+STR_RAIL_SLICE_HELP                                             :{BLACK}Use the arrows to change elevation by 50 m, or click the height to enter it. The wheel goes deeper when it is turned the way that zooms in. Close the underground toolbar to return to the surface
 STR_ERROR_UNDERGROUND_PORTALS :Build the portal on an inclined, clear surface tile.
 STR_ERROR_UNDERGROUND_COVER :The tunnel would break through the surface
 STR_ERROR_UNDERGROUND_NO_CROSSING :Rail and road cannot cross each other underground

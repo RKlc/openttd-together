@@ -1,0 +1,56 @@
+# Buttons and entries of menus name the key that does the same, and none that does something else.
+start --players 1 --save meadow.sav
+include line.inc 84 85
+# The transparency: its keys change the state that is on, so only the pictures of that one name them
+key ctrl+x
+expect key "Ctrl + 1" on "Signs: solid" in "Transparency"
+expect key "Ctrl + 0" on "Vehicles in tunnels: solid" in "Transparency"
+expect no key on "Signs: see-through" in "Transparency"
+expect key "X" on "See-through" in "Transparency"
+press "See-through" in "Transparency"
+expect no key on "Signs: solid" in "Transparency"
+expect key "Ctrl + 1" on "Signs: see-through" in "Transparency"
+press "Normal" in "Transparency"
+close "Transparency"
+# Track, and the height below the ground: the mouse on the map does the same as the buttons
+include rail.inc
+expect key "Y" on "Build railway track using the polyline mode" in "Concrete"
+expect key "Middle click" on "Show the surface" in "Underground"
+expect key "Ctrl + Middle click" on "Click ground or a portal" in "Underground"
+expect key "Ctrl + Mouse wheel" on "Use the arrows to change elevation" 1st in "Underground"
+expect key "Ctrl + Mouse wheel" on "Use the arrows to change elevation" 2nd in "Underground"
+# The cross of an error message
+press "Build railway bridge"
+click 60 60
+expect error "can't start and end in the same spot"
+click 60 60
+expect key "Space" on "Close window" in "Message"
+expect error "can't start and end in the same spot"
+close "Concrete"
+# Photographs of the game, and the copy tool
+press "Open help, screenshot menu"
+choose "Screenshot"
+expect key "Ctrl + S" on "Normal screenshot" in "Take a screenshot"
+expect key "Ctrl + P" on "Fully zoomed in screenshot" in "Take a screenshot"
+expect key "Ctrl + D" on "Default zoom screenshot" in "Take a screenshot"
+expect no key on "Whole map default zoom screenshot" in "Take a screenshot"
+close "Take a screenshot"
+press "Show blueprint toolbar"
+press "What gets pasted, and how"
+expect key "M" on "Mirror signals" in "DropdownMenu"
+key Escape
+close "Blueprint"
+# The menus of the orders
+press "Show train's orders" in "Train #1"
+row "Bintfield South" in "Orders"
+menu "Full load any cargo" in "Orders"
+expect key "J" on "Full load any normal cargo" in "DropdownMenu"
+key Escape
+menu "Unload all" in "Orders"
+expect key "K" on "Unload all normal cargo" in "DropdownMenu"
+key Escape
+menu "Go To" in "Orders"
+expect key "G" on "Go to" in "DropdownMenu"
+key Escape
+close "Orders"
+expect no error

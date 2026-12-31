@@ -294,16 +294,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Valor de la emp
 STR_LAST_PAGE_INCOME                                            :Ingresos {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tecla:
 STR_KEY_SPACE                                                   :Espacio
+STR_KEY_MOUSE_WHEEL                                             :Rueda del ratón
+STR_KEY_MIDDLE_CLICK                                            :Clic central
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}En el mapa:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Cuentagotas. Haga clic en algo del mapa para tomar la herramienta con la que se construye
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}No se puede unir esto a la carretera...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}No se puede unir esto a la vía...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Esto aún no está unido a la carretera. Lo estará en cuanto la carretera quede libre...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Esto aún no está unido a la vía. Lo estará en cuanto la vía quede libre...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Muestra la superficie. Un clic central en el mapa hace lo mismo
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Haga clic en el suelo o en un portal para abrir la vista subterránea a esa altura. Ctrl+clic central en el mapa hace lo mismo
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Muestra la superficie
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Haga clic en el suelo o en un portal para abrir la vista subterránea a esa altura
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superficie
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Altura: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Use las flechas para cambiar la altura en 50 m, o haga clic en ella para escribirla. Ctrl+rueda del ratón sobre el mapa hace lo mismo. Cierre la barra subterránea para volver a la superficie
+STR_RAIL_SLICE_HELP                                             :{BLACK}Use las flechas para cambiar la altura en 50 m, o haga clic en ella para escribirla. Cierre la barra subterránea para volver a la superficie
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Cara del presidente
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personas
 STR_PAINTED_FACE_TAB_HEAD                                       :Cabeza

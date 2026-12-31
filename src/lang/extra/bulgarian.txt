@@ -280,16 +280,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Стойнос�
 STR_LAST_PAGE_INCOME                                            :Приходи {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Клавиш:
 STR_KEY_SPACE                                                   :Интервал
+STR_KEY_MOUSE_WHEEL                                             :Колелце на мишката
+STR_KEY_MIDDLE_CLICK                                            :Среден бутон
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}На картата:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Пипета. Щракнете върху нещо на картата, за да вземете инструмента, с който се строи
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Това не може да се свърже с пътя...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Това не може да се свърже с релсите...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Това още не е свързано с пътя. Ще бъде, щом пътят се освободи...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Това още не е свързано с релсите. Ще бъде, щом релсите се освободят...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Показва повърхността. Щракване със средния бутон върху картата прави същото
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Щракнете върху земята или портал, за да отворите подземния изглед на тази височина. Ctrl и средният бутон върху картата правят същото
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Показва повърхността
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Щракнете върху земята или портал, за да отворите подземния изглед на тази височина
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Повърхност
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Височина: {NUM} м
-STR_RAIL_SLICE_HELP                                             :{BLACK}Със стрелките променяте височината с по 50 м или щракнете върху нея и я въведете. Ctrl и колелцето на мишката над картата правят същото. Затворете подземната лента, за да се върнете на повърхността
+STR_RAIL_SLICE_HELP                                             :{BLACK}Със стрелките променяте височината с по 50 м или щракнете върху нея и я въведете. Затворете подземната лента, за да се върнете на повърхността
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Лице на управителя
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Хора
 STR_PAINTED_FACE_TAB_HEAD                                       :Глава

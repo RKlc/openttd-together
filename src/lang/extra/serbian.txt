@@ -290,16 +290,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Vrednost preduz
 STR_LAST_PAGE_INCOME                                            :Prihod {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Taster:
 STR_KEY_SPACE                                                   :Razmaknica
+STR_KEY_MOUSE_WHEEL                                             :Točkić miša
+STR_KEY_MIDDLE_CLICK                                            :Srednji taster
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na mapi:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipeta. Kliknite na nešto na mapi i dobićete u ruku alat kojim se to gradi
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Ovo se ne može spojiti sa putem...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Ovo se ne može spojiti sa prugom...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Ovo još nije spojeno sa putem. Biće čim put bude slobodan...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Ovo još nije spojeno sa prugom. Biće čim pruga bude slobodna...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Prikazuje površinu. Klik srednjim tasterom miša na mapu čini isto
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknite na tlo ili portal da otvorite podzemlje na toj visini. Ctrl i srednji taster miša na mapi čine isto
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Prikazuje površinu
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknite na tlo ili portal da otvorite podzemlje na toj visini
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Površina
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Visina: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Strelicama menjate visinu za 50 m, ili kliknite na nju i upišite je. Ctrl i točkić miša iznad mape čine isto. Zatvorite podzemnu traku za povratak na površinu
+STR_RAIL_SLICE_HELP                                             :{BLACK}Strelicama menjate visinu za 50 m, ili kliknite na nju i upišite je. Zatvorite podzemnu traku za povratak na površinu
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Lice vlasnika
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Osobe
 STR_PAINTED_FACE_TAB_HEAD                                       :Glava

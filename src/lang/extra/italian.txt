@@ -296,16 +296,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Valore della co
 STR_LAST_PAGE_INCOME                                            :Entrate {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tasto:
 STR_KEY_SPACE                                                   :Spazio
+STR_KEY_MOUSE_WHEEL                                             :Rotellina
+STR_KEY_MIDDLE_CLICK                                            :Clic centrale
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Sulla mappa:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Contagocce. Fai clic su qualcosa nella mappa per prendere in mano lo strumento che lo costruisce
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Impossibile collegare questo alla strada...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Impossibile collegare questo al binario...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Questo non è ancora collegato alla strada. Lo sarà appena la strada sarà libera...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Questo non è ancora collegato al binario. Lo sarà appena il binario sarà libero...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra la superficie. Un clic centrale sulla mappa fa lo stesso
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Fai clic sul terreno o su un portale per aprire la vista sotterranea a quella quota. Ctrl+clic centrale sulla mappa fa lo stesso
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Mostra la superficie
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Fai clic sul terreno o su un portale per aprire la vista sotterranea a quella quota
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superficie
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Quota: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Usa le frecce per cambiare la quota di 50 m, o fai clic sulla quota per inserirla. Ctrl+rotellina sulla mappa fa lo stesso. Chiudi la barra sotterranea per tornare in superficie
+STR_RAIL_SLICE_HELP                                             :{BLACK}Usa le frecce per cambiare la quota di 50 m, o fai clic sulla quota per inserirla. Chiudi la barra sotterranea per tornare in superficie
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Volto del presidente
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Persone
 STR_PAINTED_FACE_TAB_HEAD                                       :Testa

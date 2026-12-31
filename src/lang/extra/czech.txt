@@ -2170,16 +2170,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Hodnota společ
 STR_LAST_PAGE_INCOME                                            :Příjem {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Klávesa:
 STR_KEY_SPACE                                                   :Mezerník
+STR_KEY_MOUSE_WHEEL                                             :Kolečko myši
+STR_KEY_MIDDLE_CLICK                                            :Prostřední tlačítko
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Na mapě:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Kapátko. Klikněte na něco na mapě a dostanete do ruky nástroj, kterým se to staví
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Toto nelze napojit na silnici...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Toto nelze napojit na kolej...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Toto ještě není napojeno na silnici. Napojí se to, jakmile bude silnice volná...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Toto ještě není napojeno na kolej. Napojí se to, jakmile bude kolej volná...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Zobrazí povrch. Totéž udělá kliknutí prostředním tlačítkem myši na mapu
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klikněte na zem nebo portál a otevře se podzemí v té výšce. Totéž udělá Ctrl a prostřední tlačítko myši na mapě
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Zobrazí povrch
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klikněte na zem nebo portál a otevře se podzemí v té výšce
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Povrch
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Výška: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Šipkami měňte výšku po 50 m, nebo na ni klikněte a zadejte ji. Totéž udělá Ctrl a kolečko myši nad mapou. Na povrch se vrátíte zavřením panelu podzemí
+STR_RAIL_SLICE_HELP                                             :{BLACK}Šipkami měňte výšku po 50 m, nebo na ni klikněte a zadejte ji. Na povrch se vrátíte zavřením panelu podzemí
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Tvář prezidenta
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Lidé
 STR_PAINTED_FACE_TAB_HEAD                                       :Hlava

@@ -958,6 +958,11 @@ struct BuildRailToolbarWindow : Window {
 		}
 	}
 
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		return widget == WID_RAT_POLYRAIL ? hotkeys.GetKeys({HOTKEY_POLYRAIL}) : this->Window::GetWidgetKeys(widget);
+	}
+
 	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
 	{
 		bool can_build = CanBuildVehicleInfrastructure(VehicleType::Train);
@@ -1858,6 +1863,17 @@ struct UndergroundViewWindow : Window {
 	void UpdateWidgetSize(WidgetID widget, Dimension &size, const Dimension &padding, [[maybe_unused]] Dimension &fill, [[maybe_unused]] Dimension &resize) override
 	{
 		if (widget == WID_RAT_SLICE_INPUT) size.width = std::max(size.width, GetStringBoundingBox(GetString(STR_RAIL_SLICE_ELEVATION, -12750)).width + padding.width);
+	}
+
+	std::vector<uint16_t> GetWidgetKeys(WidgetID widget) const override
+	{
+		switch (widget) {
+			case WID_RAT_VIEW_SURFACE: return {MKC_MIDDLE_CLICK};
+			case WID_RAT_PICK_HEIGHT: return {uint16_t{WKC_CTRL} | MKC_MIDDLE_CLICK};
+			case WID_RAT_SLICE_DOWN:
+			case WID_RAT_SLICE_UP: return {uint16_t{WKC_CTRL} | MKC_WHEEL};
+			default: return {};
+		}
 	}
 
 	void OnQueryTextFinished(std::optional<std::string> value) override

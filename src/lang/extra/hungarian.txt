@@ -294,16 +294,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Vállalatérté
 STR_LAST_PAGE_INCOME                                            :Bevétel {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Billentyű:
 STR_KEY_SPACE                                                   :Szóköz
+STR_KEY_MOUSE_WHEEL                                             :Egérgörgő
+STR_KEY_MIDDLE_CLICK                                            :Középső egérgomb
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}A térképen:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetta. Kattints valamire a térképen, és kézbe kapod azt az eszközt, amellyel az épül
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Ezt nem lehet az úthoz kötni...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Ezt nem lehet a vágányhoz kötni...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Ez még nincs az úthoz kötve. Megtörténik, amint az út szabad lesz...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Ez még nincs a vágányhoz kötve. Megtörténik, amint a vágány szabad lesz...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}A felszínt mutatja. A középső egérgomb a térképen ugyanezt teszi
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kattints a talajra vagy egy alagútszájra, hogy azon a magasságon nyíljon meg a föld alatti nézet. A Ctrl és a középső egérgomb a térképen ugyanezt teszi
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}A felszínt mutatja
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kattints a talajra vagy egy alagútszájra, hogy azon a magasságon nyíljon meg a föld alatti nézet
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Felszín
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Magasság: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}A nyilakkal 50 m-enként változik a magasság, vagy kattints rá és írd be. A Ctrl és az egérgörgő a térkép fölött ugyanezt teszi. A felszínre a föld alatti eszköztár bezárásával térsz vissza
+STR_RAIL_SLICE_HELP                                             :{BLACK}A nyilakkal 50 m-enként változik a magasság, vagy kattints rá és írd be. A felszínre a föld alatti eszköztár bezárásával térsz vissza
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Az elnök arca
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Személyek
 STR_PAINTED_FACE_TAB_HEAD                                       :Fej

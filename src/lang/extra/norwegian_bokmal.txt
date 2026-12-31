@@ -290,16 +290,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Selskapsverdi
 STR_LAST_PAGE_INCOME                                            :Inntekt {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tast:
 STR_KEY_SPACE                                                   :Mellomrom
+STR_KEY_MOUSE_WHEEL                                             :Musehjul
+STR_KEY_MIDDLE_CLICK                                            :Midterste museknapp
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}På kartet:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipette. Klikk på noe på kartet for å få verktøyet som bygger det
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Dette kan ikke kobles til veien...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Dette kan ikke kobles til sporet...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Dette er ikke koblet til veien ennå. Det skjer så snart veien er fri...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Dette er ikke koblet til sporet ennå. Det skjer så snart sporet er fritt...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Viser overflaten. Et klikk med den midterste museknappen på kartet gjør det samme
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klikk på bakken eller en portal for å åpne undergrunnen i den høyden. Ctrl og den midterste museknappen på kartet gjør det samme
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Viser overflaten
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klikk på bakken eller en portal for å åpne undergrunnen i den høyden
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Overflate
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Høyde: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilene endrer du høyden med 50 m, eller klikk på høyden for å skrive den inn. Ctrl og musehjulet over kartet gjør det samme. Lukk undergrunnslinjen for å gå tilbake til overflaten
+STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilene endrer du høyden med 50 m, eller klikk på høyden for å skrive den inn. Lukk undergrunnslinjen for å gå tilbake til overflaten
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Lederens ansikt
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personer
 STR_PAINTED_FACE_TAB_HEAD                                       :Hode

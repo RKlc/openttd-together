@@ -291,16 +291,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Företagsvärde
 STR_LAST_PAGE_INCOME                                            :Intäkter {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tangent:
 STR_KEY_SPACE                                                   :Mellanslag
+STR_KEY_MOUSE_WHEEL                                             :Mushjul
+STR_KEY_MIDDLE_CLICK                                            :Mittenknapp
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}På kartan:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipett. Klicka på något på kartan för att få verktyget som bygger det
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Detta kan inte anslutas till vägen...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Detta kan inte anslutas till spåret...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Detta är inte anslutet till vägen än. Det sker så snart vägen är fri...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Detta är inte anslutet till spåret än. Det sker så snart spåret är fritt...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Visar ytan. Ett klick med mittenknappen på kartan gör samma sak
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klicka på marken eller en portal för att öppna underjorden på den höjden. Ctrl och mittenknappen på kartan gör samma sak
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Visar ytan
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klicka på marken eller en portal för att öppna underjorden på den höjden
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Yta
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Höjd: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilarna ändrar du höjden med 50 m, eller klicka på höjden för att skriva in den. Ctrl och mushjulet över kartan gör samma sak. Stäng underjordens verktygsfält för att återgå till ytan
+STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilarna ändrar du höjden med 50 m, eller klicka på höjden för att skriva in den. Stäng underjordens verktygsfält för att återgå till ytan
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Direktörens ansikte
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personer
 STR_PAINTED_FACE_TAB_HEAD                                       :Huvud

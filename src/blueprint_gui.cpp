@@ -24,6 +24,7 @@
 #include "gfx_func.h"
 #include "gui.h"
 #include "hotkeys.h"
+#include "menu_keys.h"
 #include "map_func.h"
 #include "map_trial.h"
 #include "palette_func.h"
@@ -1993,6 +1994,7 @@ struct BlueprintToolbarWindow : Window {
 		list.push_back(MakeDropDownListCheckedItem(o.terraform_mode == BlueprintTerraformMode::None, STR_BLUEPRINT_OPTIONS_MENU_TERRAFORM_NONE, POMI_TERRAFORM_NONE));
 		list.push_back(MakeDropDownListCheckedItem(o.terraform_mode == BlueprintTerraformMode::Minimal, STR_BLUEPRINT_OPTIONS_MENU_TERRAFORM_MINIMAL, POMI_TERRAFORM_MINIMAL));
 		list.push_back(MakeDropDownListCheckedItem(o.terraform_mode == BlueprintTerraformMode::Full, STR_BLUEPRINT_OPTIONS_MENU_TERRAFORM_FULL, POMI_TERRAFORM_FULL));
+		SetMenuKeys(list, POMI_MIRROR_SIGNALS, hotkeys.GetKeys({HK_MIRROR_SIGNALS}));
 		return list;
 	}
 

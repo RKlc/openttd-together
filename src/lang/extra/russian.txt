@@ -2458,16 +2458,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Стоимос�
 STR_LAST_PAGE_INCOME                                            :Доход {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Клавиша:
 STR_KEY_SPACE                                                   :Пробел
+STR_KEY_MOUSE_WHEEL                                             :Колесо мыши
+STR_KEY_MIDDLE_CLICK                                            :Средняя кнопка
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}На карте:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Пипетка. Щёлкните что-нибудь на карте, чтобы взять инструмент, которым это строится
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Нельзя соединить это с дорогой...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Нельзя соединить это с путём...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Это ещё не соединено с дорогой. Соединится, как только дорога освободится...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Это ещё не соединено с путём. Соединится, как только путь освободится...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Показывает поверхность. Щелчок средней кнопкой мыши по карте делает то же самое
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Щёлкните по земле или порталу, чтобы открыть подземный вид на этой высоте. Ctrl и средняя кнопка мыши на карте делают то же самое
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Показывает поверхность
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Щёлкните по земле или порталу, чтобы открыть подземный вид на этой высоте
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Поверхность
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Высота: {NUM} м
-STR_RAIL_SLICE_HELP                                             :{BLACK}Стрелки меняют высоту на 50 м, или щёлкните по ней и введите. Ctrl и колесо мыши над картой делают то же самое. Закройте подземную панель, чтобы вернуться на поверхность
+STR_RAIL_SLICE_HELP                                             :{BLACK}Стрелки меняют высоту на 50 м, или щёлкните по ней и введите. Закройте подземную панель, чтобы вернуться на поверхность
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Лицо директора
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Люди
 STR_PAINTED_FACE_TAB_HEAD                                       :Голова

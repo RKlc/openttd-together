@@ -291,16 +291,19 @@ STR_LAST_PAGE_COMPANY_VALUE                                     :Valoarea compan
 STR_LAST_PAGE_INCOME                                            :Venituri {NUM}
 STR_TOOLTIP_KEY                                                 :{BLACK}Tasta:
 STR_KEY_SPACE                                                   :Spațiu
+STR_KEY_MOUSE_WHEEL                                             :Rotița mausului
+STR_KEY_MIDDLE_CLICK                                            :Clic din mijloc
+STR_TOOLTIP_ON_THE_MAP                                          :{BLACK}Pe hartă:
 STR_TOOLBAR_TOOLTIP_PICKER                                      :{BLACK}Pipetă. Apasă pe ceva de pe hartă pentru a lua unealta care îl construiește
 STR_ERROR_CAN_T_JOIN_TO_ROAD                                    :{WHITE}Aceasta nu poate fi legată de drum...
 STR_ERROR_CAN_T_JOIN_TO_TRACK                                   :{WHITE}Aceasta nu poate fi legată de linie...
 STR_ERROR_NOT_JOINED_TO_ROAD_YET                                :{WHITE}Aceasta nu este încă legată de drum. Va fi, imediat ce drumul este liber...
 STR_ERROR_NOT_JOINED_TO_TRACK_YET                               :{WHITE}Aceasta nu este încă legată de linie. Va fi, imediat ce linia este liberă...
-STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Arată suprafața. Un clic din mijloc pe hartă face același lucru
-STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Apasă pe sol sau pe un portal pentru a deschide vederea subterană la acea înălțime. Ctrl+clic din mijloc pe hartă face același lucru
+STR_RAIL_SLICE_SURFACE_TOOLTIP                                  :{BLACK}Arată suprafața
+STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Apasă pe sol sau pe un portal pentru a deschide vederea subterană la acea înălțime
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Suprafață
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Înălțime: {NUM} m
-STR_RAIL_SLICE_HELP                                             :{BLACK}Cu săgețile schimbi înălțimea cu 50 m, sau apasă pe ea pentru a o introduce. Ctrl+rotița mausului deasupra hărții face același lucru. Închide bara subterană pentru a reveni la suprafață
+STR_RAIL_SLICE_HELP                                             :{BLACK}Cu săgețile schimbi înălțimea cu 50 m, sau apasă pe ea pentru a o introduce. Închide bara subterană pentru a reveni la suprafață
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Fața președintelui
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Persoane
 STR_PAINTED_FACE_TAB_HEAD                                       :Cap
