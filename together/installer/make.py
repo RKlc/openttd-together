@@ -29,7 +29,7 @@ def texts(): return int(re.search(r"LANGUAGE_PACK_VERSION += (0x[0-9A-Fa-f]+)", 
 def program():                                     # ours, never the one with test hooks, never an old one
     exe = P + "/win/ours/openttd.exe"; assert os.path.getmtime(exe) >= os.path.getmtime(P + "/build-win/openttd.exe"), "win/ours is older than the last build: strip it again"
     d = open(exe, "rb").read()
-    for hook in (b"PX_PLAY", b"PX_RECOUNT", b"PX_PARTS", b"PX_EDITS", b"PX_AIRDUMP", b"PX_FAST", b"PX_REV", b"PX_CONTRAST", b"PX_CUT", b"PX_TRAINS", b"PX_DEPOTS"): assert hook not in d, "a test hook is in the program: " + hook.decode()
+    for hook in (b"PX_PLAY", b"PX_RECOUNT", b"PX_PARTS", b"PX_EDITS", b"PX_AIRDUMP", b"PX_FAST", b"PX_REV", b"PX_CONTRAST", b"PX_CUT", b"PX_TRAINS", b"PX_DEPOTS", b"scene-station"): assert hook not in d, "a test hook is in the program: " + hook.decode()
     assert said("_openttd_revision") == "together-" + V and ("together-%s-m" % V).encode() not in d, "the program was built from a source that is not the one of its tag, for example with a test hook in it"
     assert ("OpenTTD Together " + V).encode() + b"\0" in d, "the program calls itself by another version: src/together.h"
     assert texts().to_bytes(4, "little") in d, "the program is older than the texts of its languages, and would refuse them: build it again"
