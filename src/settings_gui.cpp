@@ -680,6 +680,9 @@ struct GameOptionsWindow : Window {
 			case WID_GO_SURVEY_PARTICIPATE_TEXT:
 				return GetToggleString(STR_GAME_OPTIONS_PARTICIPATE_SURVEY, WID_GO_SURVEY_PARTICIPATE_BUTTON);
 
+			case WID_GO_NEW_VERSION_TEXT:
+				return GetToggleString(STR_GAME_FILES_OPTION, WID_GO_NEW_VERSION_BUTTON);
+
 			case WID_GO_GUI_SCALE_AUTO_TEXT:
 				return GetToggleString(STR_GAME_OPTIONS_GUI_SCALE_AUTO, WID_GO_GUI_SCALE_AUTO);
 
@@ -1040,6 +1043,13 @@ struct GameOptionsWindow : Window {
 			case WID_GO_TAB_SOCIAL:
 				SndClickBeep();
 				this->SetTab(widget);
+				break;
+
+			case WID_GO_NEW_VERSION_BUTTON:
+				_settings_client.gui.look_for_new_version ^= true;
+				this->SetWidgetLoweredState(WID_GO_NEW_VERSION_BUTTON, _settings_client.gui.look_for_new_version);
+				this->SetWidgetDirty(WID_GO_NEW_VERSION_BUTTON);
+				this->SetWidgetDirty(WID_GO_NEW_VERSION_TEXT);
 				break;
 
 			case WID_GO_SURVEY_PARTICIPATE_BUTTON:
@@ -1706,6 +1716,7 @@ struct GameOptionsWindow : Window {
 	void OnInvalidateData([[maybe_unused]] int data = 0, [[maybe_unused]] bool gui_scope = true) override
 	{
 		if (!gui_scope) return;
+		this->SetWidgetLoweredState(WID_GO_NEW_VERSION_BUTTON, _settings_client.gui.look_for_new_version);
 		this->SetWidgetLoweredState(WID_GO_SURVEY_PARTICIPATE_BUTTON, _settings_client.network.participate_survey == ParticipateSurvey::Yes);
 		this->SetWidgetLoweredState(WID_GO_FULLSCREEN_BUTTON, _fullscreen);
 		this->SetWidgetLoweredState(WID_GO_VIDEO_ACCEL_BUTTON, _video_hw_accel);
@@ -1815,6 +1826,13 @@ static constexpr std::initializer_list<NWidgetPart> _nested_game_options_widgets
 
 					NWidget(WWT_FRAME, GAME_OPTIONS_BACKGROUND), SetStringTip(STR_GAME_OPTIONS_CURRENCY_UNITS_FRAME), SetTextStyle(GAME_OPTIONS_FRAME),
 						NWidget(WWT_DROPDOWN, GAME_OPTIONS_BUTTON, WID_GO_CURRENCY_DROPDOWN), SetToolTip(STR_GAME_OPTIONS_CURRENCY_UNITS_DROPDOWN_TOOLTIP), SetFill(1, 0), SetResize(1, 0),
+					EndContainer(),
+
+					NWidget(WWT_FRAME, GAME_OPTIONS_BACKGROUND), SetStringTip(STR_GAME_FILES_OPTION_FRAME), SetTextStyle(GAME_OPTIONS_FRAME),
+						NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_wide, 0),
+							NWidget(WWT_BOOLBTN, GAME_OPTIONS_BACKGROUND, WID_GO_NEW_VERSION_BUTTON), SetAlternateColourTip(GAME_OPTIONS_BUTTON, STR_GAME_FILES_OPTION_TOOLTIP),
+							NWidget(WWT_TEXT, Colours::Invalid, WID_GO_NEW_VERSION_TEXT), SetFill(1, 0), SetResize(1, 0), SetTextStyle(GAME_OPTIONS_LABEL),
+						EndContainer(),
 					EndContainer(),
 
 					NWidget(NWID_SELECTION, Colours::Invalid, WID_GO_SURVEY_SEL),

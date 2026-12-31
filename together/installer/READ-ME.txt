@@ -1,59 +1,34 @@
-@NAME@, version @VERSION@: OpenTTD with the PX patch, the same on every computer, to play it together.
+OpenTTD Together, version @VERSION@
 
-UPDATE: ONE OF OUR PACKAGES IS ALREADY ON THIS COMPUTER
-  1. Right-click the zip, Properties, tick "Unblock", OK. Then "Extract All...".
-  2. Close the game and double-click INSTALL.cmd. It finds your game on any drive, also where you moved it, and adds only what
-     is new. Type 1 to update the game where it is; every line that begins with "Move it to" moves the whole game. Nothing is
-     downloaded again; your saved games stay, and your settings change only if you say yes. At the end it asks whether you want
-     the icon on the desktop. It is called "OpenTTD Together" now, and that of an earlier version goes.
-     Only from version 3.1 or older: 1 also gives the folder its new name, OpenTTD-Together, and 2 keeps the old one. The program
-     is called openttd-together.exe now, so if you pinned the game to the taskbar, pin it again. The next time you host a game,
-     Windows asks once more whether it may use the network: allow it.
-  3. Every computer that plays along must show this code:  @CODE@
-  You do not need REMOVE-OLD.cmd for an update.
+OpenTTD with the PX patch and much that is new, made for playing together: the same game on every computer.
 
-FIRST INSTALLATION
-  1. Only on Windows 11: Windows Security, "App & browser control", "Smart App Control settings": Off. Otherwise Windows blocks
-     the game. Windows 10 has no such setting.
-  2. Right-click the zip, Properties, tick "Unblock", OK. Then "Extract All...".
-  3. Only if an older OpenTTD was ever on this computer: start REMOVE-OLD.cmd, once. It searches first, shows what it found and
-     asks. It takes away every older OpenTTD, JGR's Patchpack and PX patch, also a broken one. Old saved games are moved into a
-     folder "OpenTTD-old-<date>", not deleted.
-  4. Double-click INSTALL.cmd. It asks for the drive and the folder of the game; it needs no administrator. It fetches 2.2 GB,
-     checks every file, and ends with the code above. It may be stopped and started again: what is right stays.
-  5. Start the game with "OpenTTD Together" on the desktop. Without that icon, which the installer asks about at the end, start it
-     with START.cmd in the folder of the game.
-  To remove everything, delete the folder of the game and the icon.
+  Start      the icon "OpenTTD Together", or START.cmd in this folder
+  Update     when there is a new version, the main menu says so, and one click fetches it
+  Repair     "Check All Files" behind the question mark in the menu. If the game does not start any more, start the setup file again
+  Remove     "OpenTTD Together" in the list of programs in Windows. It asks whether your settings and saved games stay
 
 IF THE GAME CRASHES, OR SOMETHING LOOKS WRONG
-  Double-click SEND-LOG.cmd in the folder of the game. It puts the logs, the crash report and the newest saved games into one zip
-  on your desktop. It takes a second, and the game may go on meanwhile: do it as soon as you see something odd. Send that file to whoever gave you the game, and write what you did last. Passwords, addresses and invite
-  codes are not in it; the names of players and companies can be.
-  Your world is not lost: "Continue" in the main menu takes the newest saved game. The world at the moment of the crash lies in
-  the folder of the game, in a file that begins with "crash": Load Game, (Parent directory).
-
-WHAT IS IN HERE
-  The folder "files" holds the installer, and one folder for each part of the game that is ours:
-@MODULES@
-  Each has a module.txt that says what it is, where its files go, and its licence. The other parts are fetched from the internet.
-  files\openttd.cfg              the settings for the first start
-  files\remove-old.ps1           the tool behind REMOVE-OLD.cmd
-  files\sources.csv, files.csv   where every part comes from, and the SHA-256 of every file
+  Double-click SEND-LOG.cmd in this folder. It puts the logs, the crash report and the newest saved games into one zip on your desktop.
+  It takes a second, and the game may go on meanwhile: do it as soon as you see something odd. Passwords, addresses and invite codes
+  are not in it; the names of players and companies can be. Then write what happened, and what you did last:
+      https://github.com/RKlc/openttd-together/issues
+  Your world is not lost: "Continue" in the main menu takes the newest saved game. The world at the moment of the crash lies in this
+  folder, in a file that begins with "crash": Load Game, (Parent directory).
 
 WHAT IT IS, AND WHOSE WORK
-  OpenTTD Together is an unofficial edition of OpenTTD. It is the PX patch, release pxp-2612.1-p5, with repairs, light windows, a
-  new ribbon, new menus, icons and letters, painted faces, new headquarters and ships, a sign, airport pictures and this
-  installer.
-  PX patch           by pulsexlb                          https://github.com/pulsexlb/OpenTTD-patches
-  which builds on
-  JGR's Patch Pack   by Jonathan G. Rennison (JGR)        https://github.com/JGRennison/OpenTTD-patches
-  which builds on
-  OpenTTD            by the OpenTTD team                  https://www.openttd.org
-  after Transport Tycoon Deluxe by Chris Sawyer.
-  The graphics are by the CZTR Team, by Temporal8 and by the team of OpenGFX2 High Def, the sounds and the music are OpenSFX and
-  OpenMSX. The installer fetches them from their own addresses.
+  OpenTTD Together is an unofficial edition of OpenTTD, and a hobby. It is the PX patch, release pxp-2701.1-p1, with repairs and with
+  everything that is new here: light windows, a ribbon, menus, icons, letters, maps, pictures, and a program that looks after its files.
+      PX patch           by pulsexlb                          https://github.com/pulsexlb/OpenTTD-patches
+      which builds on
+      JGR's Patch Pack   by Jonathan G. Rennison (JGR)        https://github.com/JGRennison/OpenTTD-patches
+      which builds on
+      OpenTTD            by the OpenTTD team                  https://www.openttd.org
+      after Transport Tycoon Deluxe by Chris Sawyer.
+  The graphics are by the CZTR Team, by Temporal8 and by the team of OpenGFX2 High Def; the sounds and the music are OpenSFX and OpenMSX.
+  The game fetches them from their own places at its first start.
   Everything new in this edition was made with Claude, by Anthropic.
-  Please do not send the faults of this edition to any of these authors.
+  Please do not send the faults of this edition to any of these authors: they belong to the address above.
+  The source of this version is https://github.com/RKlc/openttd-together at the tag together-@VERSION@.
 
-LICENCES
-@LICENCES@
+THE PARTS OF THE GAME, AND THEIR LICENCES
+@PARTS@

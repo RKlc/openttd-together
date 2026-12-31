@@ -16,7 +16,7 @@
 
 #include "../../safeguards.h"
 
-/* static */ void NetworkHTTPSocketHandler::Connect(std::string_view, std::shared_ptr<HTTPCallback> callback, std::string&&)
+/* static */ void NetworkHTTPSocketHandler::Connect(std::string_view, std::shared_ptr<HTTPCallback> callback, std::string&&, uint64_t)
 {
 	/* No valid HTTP backend was compiled in, so we fail all HTTP requests. */
 	callback->OnFailure();

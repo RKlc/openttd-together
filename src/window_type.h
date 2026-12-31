@@ -615,6 +615,12 @@ enum class WindowClass : uint16_t {
 	NetworkStatus,
 
 	/**
+	 * Windows about the files of the game, such as a new version; %Window numbers:
+	 *   - 0 = #FilesWidgets
+	 */
+	GameFiles,
+
+	/**
 	 * Network ask relay window; %Window numbers:
 	 *   - 0 - #NetworkAskRelayWidgets
 	 */

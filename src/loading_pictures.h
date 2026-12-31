@@ -38,6 +38,7 @@ struct TrainBar {
 	Colour ground;      ///< What is behind the picture.
 	Colour frame;       ///< The line around the bar.
 	Colour empty;       ///< The part of the bar that is not filled.
+	bool steam = true;  ///< Whether there is smoke. A train that stands has none.
 	const LoadingPicture *above = nullptr; ///< Something that lies above all of this, such as the mouse pointer.
 	Point above_at{};   ///< Where that is.
 };

@@ -46,7 +46,7 @@ if [ ! -f "$P/lib/libopusfile.a" ]; then   # four C files and no CMake: compiled
   install -m 644 include/opusfile.h "$P/include/opus/"; $T-ar rcs "$P/lib/libopusfile.a" info.o internal.o opusfile.o stream.o
 fi
 ls "$P/lib" | tr '\n' ' '; echo; [ "${2:-}" = libs ] && exit 0
-export CCACHE_DIR=/opt/px/ccache CCACHE_MAXSIZE=4G
+export CCACHE_DIR=/opt/px/ccache CCACHE_MAXSIZE=4G; SOURCE_DATE_EPOCH=$(git -C "$SRC" log -1 --format=%ct); export SOURCE_DATE_EPOCH      # what asks for the time gets that of the source, so the same source gives the same program
 cmake -S "$SRC" -B "$B" -G Ninja -DCMAKE_DISABLE_FIND_PACKAGE_Grfcodec=ON -DCMAKE_TOOLCHAIN_FILE="$W/toolchain.cmake" -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-g1 -DCMAKE_CXX_FLAGS=-g1 -DHOST_BINARY_DIR="$HOST" \
   -DCMAKE_EXE_LINKER_FLAGS="-static" -DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache > "$B.cmake.log" 2>&1 || { tail -40 "$B.cmake.log"; exit 1; }
 start=$(date +%s); echo "build starts $(date -Is) with $J jobs"

@@ -29,6 +29,7 @@ private:
 	std::shared_ptr<HTTPCallback> callback_owner; ///< Keeps the callback alive for as long as the request is running.
 	HTTPThreadSafeCallback callback; ///< Callback to send data back on.
 	const std::string data; ///< Data to send, if any.
+	const uint64_t from; ///< The first byte that is wanted.
 
 	HINTERNET connection = nullptr;      ///< Current connection object.
 	HINTERNET request = nullptr;         ///< Current request object.
@@ -36,7 +37,7 @@ private:
 	int depth = 0;                       ///< Current redirect depth we are in.
 
 public:
-	NetworkHTTPRequest(std::wstring &&uri, std::shared_ptr<HTTPCallback> callback, std::string &&data);
+	NetworkHTTPRequest(std::wstring &&uri, std::shared_ptr<HTTPCallback> callback, std::string &&data, uint64_t from);
 
 	~NetworkHTTPRequest();
 
@@ -60,12 +61,14 @@ static std::mutex _new_http_callback_mutex; ///< Mutex to prevent concurrent acc
  * @param uri      the URI to connect to (https://.../..).
  * @param callback the callback to send data back on.
  * @param data     the data we want to send. When non-empty, this will be a POST request, otherwise a GET request.
+ * @param from     the first byte that is wanted.
  */
-NetworkHTTPRequest::NetworkHTTPRequest(std::wstring &&uri, std::shared_ptr<HTTPCallback> callback, std::string &&data) :
+NetworkHTTPRequest::NetworkHTTPRequest(std::wstring &&uri, std::shared_ptr<HTTPCallback> callback, std::string &&data, uint64_t from) :
 	uri(std::move(uri)),
 	callback_owner(std::move(callback)),
 	callback(this->callback_owner),
-	data(std::move(data))
+	data(std::move(data)),
+	from(from)
 {
 	std::lock_guard<std::mutex> lock(_new_http_callback_mutex);
 	_new_http_callbacks.push_back(&this->callback);
@@ -148,6 +151,12 @@ void NetworkHTTPRequest::WinHttpCallback(DWORD code, void *info, DWORD length)
 			if (status_code >= 400) {
 				/* No need to be verbose about rate limiting. */
 				Debug(net, status_code == HTTP_429_TOO_MANY_REQUESTS ? 1 : 0, "HTTP request failed: status-code {}", status_code);
+				this->callback.OnFailure();
+				this->finished = true;
+				return;
+			}
+			if (this->from != 0 && status_code != HTTP_STATUS_PARTIAL_CONTENT) {
+				Debug(net, 0, "HTTP request failed: the server does not begin at byte {}", this->from);
 				this->callback.OnFailure();
 				this->finished = true;
 				return;
@@ -261,7 +270,8 @@ void NetworkHTTPRequest::Connect()
 
 	/* Send the request (possibly with a payload). */
 	if (data.empty()) {
-		WinHttpSendRequest(this->request, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, reinterpret_cast<DWORD_PTR>(this));
+		const std::wstring range = this->from == 0 ? std::wstring{} : L"Range: bytes=" + std::to_wstring(this->from) + L"-\r\n";
+		WinHttpSendRequest(this->request, range.empty() ? WINHTTP_NO_ADDITIONAL_HEADERS : range.c_str(), static_cast<DWORD>(range.size()), WINHTTP_NO_REQUEST_DATA, 0, 0, reinterpret_cast<DWORD_PTR>(this));
 	} else {
 		/* When the payload starts with a '{', it is a JSON payload. */
 		LPCWSTR content_type = data.starts_with("{") ? L"Content-Type: application/json\r\n" : L"Content-Type: application/x-www-form-urlencoded\r\n";
@@ -305,9 +315,9 @@ NetworkHTTPRequest::~NetworkHTTPRequest()
 	_http_callbacks.erase(std::remove(_http_callbacks.begin(), _http_callbacks.end(), &this->callback), _http_callbacks.end());
 }
 
-/* static */ void NetworkHTTPSocketHandler::Connect(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string &&data)
+/* static */ void NetworkHTTPSocketHandler::Connect(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string &&data, uint64_t from)
 {
-	auto request = new NetworkHTTPRequest(std::wstring(uri.begin(), uri.end()), std::move(callback), std::move(data));
+	auto request = new NetworkHTTPRequest(std::wstring(uri.begin(), uri.end()), std::move(callback), std::move(data), from);
 	request->Connect();
 
 	std::lock_guard<std::mutex> lock(_new_http_requests_mutex);

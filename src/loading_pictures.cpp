@@ -396,7 +396,7 @@ void DrawTrainBar(const DrawPixelInfo &dpi, const TrainBar &b)
 	};
 	if (HasLoadingTrain()) {
 		const LoadingPicture &train = GetTrain(b.train);
-		if (const LoadingPicture *smoke = GetSmoke(b.train); smoke != nullptr) {
+		if (const LoadingPicture *smoke = b.steam ? GetSmoke(b.train) : nullptr; smoke != nullptr) {
 			appear(0, b.train * 1.5);
 			put(*smoke, front - static_cast<int>(train.width * CHIMNEY_BACK + smoke->width * SMOKE_LEFT), bar_top - static_cast<int>(b.train * (1 - CHIMNEY_TOP) + smoke->height * SMOKE_TOP));
 		}

@@ -21,6 +21,9 @@ enum HelpWindowWidgets : WidgetID {
 	WID_HW_WIKI,
 	WID_HW_BUGTRACKER,
 	WID_HW_COMMUNITY,
+	WID_HW_OWN_NEWS,    ///< What is new in this version.
+	WID_HW_OWN_LOOK,    ///< Look for a new version.
+	WID_HW_OWN_CHECK,   ///< Check all files.
 };
 
 #endif /* WIDGETS_HELP_WIDGET_H */

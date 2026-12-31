@@ -12,6 +12,8 @@
 #include "window_gui.h"
 #include "textfile_gui.h"
 #include "fileio_func.h"
+#include "game_files_gui.h"
+#include "game_updates.h"
 #include "table/control_codes.h"
 #include "string_func.h"
 #include "openttd.h"
@@ -32,7 +34,7 @@ static const std::string FONTS_FILENAME = "fonts.md";
 
 static const std::string WEBSITE_LINK = "https://www.openttd.org/";
 static const std::string WIKI_LINK = "https://wiki.openttd.org/";
-static const std::string BUGTRACKER_LINK = "https://bugs.openttd.org/";
+static const std::string BUGTRACKER_LINK = "https://github.com/RKlc/openttd-together/issues"; // The faults of this edition are not those of the people who make OpenTTD.
 static const std::string COMMUNITY_LINK = "https://community.openttd.org/";
 
 /** Only show the first 20 changelog versions in the textfile viewer. */
@@ -134,6 +136,11 @@ struct HelpWindow : public Window {
 		this->EnableTextfileButton(KNOWN_BUGS_FILENAME, Subdirectory::Base, WID_HW_KNOWN_BUGS);
 		this->EnableTextfileButton(LICENSE_FILENAME, Subdirectory::Base, WID_HW_LICENSE);
 		this->EnableTextfileButton(FONTS_FILENAME, Subdirectory::Docs, WID_HW_FONTS);
+
+		/* A program that somebody has built does not know which files belong to it. */
+		const bool own = _game_updates.IsActive();
+		this->SetWidgetDisabledState(WID_HW_OWN_NEWS, !own || _game_updates.GetOwnFiles().version.news.empty());
+		this->SetWidgetsDisabledState(!own, WID_HW_OWN_LOOK, WID_HW_OWN_CHECK);
 	}
 
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
@@ -166,6 +173,10 @@ struct HelpWindow : public Window {
 			case WID_HW_COMMUNITY:
 				OpenBrowser(COMMUNITY_LINK);
 				break;
+
+			case WID_HW_OWN_NEWS: ShowWhatIsNew(); break;
+			case WID_HW_OWN_LOOK: ShowLookForNewVersion(); break;
+			case WID_HW_OWN_CHECK: ShowCheckFiles(); break;
 		}
 	}
 
@@ -184,6 +195,12 @@ static constexpr std::initializer_list<NWidgetPart> _nested_helpwin_widgets = {
 
 	NWidget(WWT_PANEL, Colours::DarkGreen),
 		NWidget(NWID_HORIZONTAL), SetPIP(0, WidgetDimensions::unscaled.hsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
+			NWidget(WWT_FRAME, Colours::DarkGreen), SetStringTip(STR_GAME_FILES_HELP_OWN),
+				NWidget(WWT_PUSHTXTBTN, Colours::Green, WID_HW_OWN_NEWS), SetStringTip(STR_GAME_FILES_HELP_NEWS), SetMinimalSize(128, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Green, WID_HW_OWN_LOOK), SetStringTip(STR_GAME_FILES_HELP_LOOK), SetMinimalSize(128, 12), SetFill(1, 0),
+				NWidget(WWT_PUSHTXTBTN, Colours::Green, WID_HW_OWN_CHECK), SetStringTip(STR_GAME_FILES_HELP_CHECK), SetMinimalSize(128, 12), SetFill(1, 0),
+			EndContainer(),
+
 			NWidget(WWT_FRAME, Colours::DarkGreen), SetStringTip(STR_HELP_WINDOW_WEBSITES),
 				NWidget(WWT_PUSHTXTBTN, Colours::Green, WID_HW_WEBSITE), SetStringTip(STR_HELP_WINDOW_MAIN_WEBSITE), SetMinimalSize(128, 12), SetFill(1, 0),
 				NWidget(WWT_PUSHTXTBTN, Colours::Green, WID_HW_WIKI), SetStringTip(STR_HELP_WINDOW_MANUAL_WIKI), SetMinimalSize(128, 12), SetFill(1, 0),

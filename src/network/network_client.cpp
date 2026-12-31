@@ -44,6 +44,7 @@
 #include "../debug_settings.h"
 #include "../time_chrono.h"
 #include "../session_stats.h"
+#include "../game_files_gui.h"
 #include "../3rdparty/monocypher/monocypher.h"
 
 #include <tuple>
@@ -969,6 +970,9 @@ static StringID GetLongNetworkErrorString(NetworkErrorCode error)
 NetworkRecvStatus ClientNetworkGameSocketHandler::ReceiveServerError(Packet &p)
 {
 	NetworkErrorCode error = static_cast<NetworkErrorCode>(p.Recv_uint8());
+
+	/* The host has another version of this edition, or this one has: that can be put right. */
+	if (error == NetworkErrorCode::WrongRevision && ShowOtherVersion(_network_join.connection_string, {}, {})) return NetworkRecvStatus::ServerError;
 
 	StringID err = GetLongNetworkErrorString(error);
 	/* In case of kicking a client, we assume there is a kick message in the packet if we can read one byte */

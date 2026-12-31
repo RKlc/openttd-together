@@ -58,12 +58,14 @@ public:
 	 * @param uri      the URI to connect to (https://.../..).
 	 * @param callback the callback to send data back on.
 	 * @param data     the data we want to send. When non-empty, this will be a POST request, otherwise a GET request.
+	 * @param from     the first byte that is wanted.
 	 */
-	NetworkHTTPRequest(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string data) :
+	NetworkHTTPRequest(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string data, uint64_t from) :
 		uri(uri),
 		callback_owner(std::move(callback)),
 		callback(this->callback_owner),
-		data(std::move(data))
+		data(std::move(data)),
+		from(from)
 	{
 		std::lock_guard<std::mutex> lock(_new_http_callback_mutex);
 		_new_http_callbacks.push_back(&this->callback);
@@ -79,6 +81,7 @@ public:
 	std::shared_ptr<HTTPCallback> callback_owner; ///< Keeps the callback alive for as long as the request is running.
 	HTTPThreadSafeCallback callback; ///< Callback to send data back on.
 	const std::string data; ///< Data to send, if any.
+	const uint64_t from; ///< The first byte that is wanted.
 };
 
 static constexpr int HTTP_THREAD_COUNT = 8; ///< The maximum number of HTTP requests that can be performed simultaneously.
@@ -95,7 +98,7 @@ static std::string _http_ca_file = ""; ///< File with certificate authority data
 static std::string _http_ca_path = ""; ///< Folder with certificate authority data.
 #endif /* UNIX */
 
-/* static */ void NetworkHTTPSocketHandler::Connect(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string &&data)
+/* static */ void NetworkHTTPSocketHandler::Connect(std::string_view uri, std::shared_ptr<HTTPCallback> callback, std::string &&data, uint64_t from)
 {
 #if defined(UNIX)
 	if (_http_ca_file.empty() && _http_ca_path.empty()) {
@@ -105,7 +108,7 @@ static std::string _http_ca_path = ""; ///< Folder with certificate authority da
 #endif /* UNIX */
 
 	std::lock_guard<std::mutex> lock(_http_mutex);
-	_http_requests.push(std::make_unique<NetworkHTTPRequest>(uri, std::move(callback), std::move(data)));
+	_http_requests.push(std::make_unique<NetworkHTTPRequest>(uri, std::move(callback), std::move(data), from));
 
 	/* Ensure we have enough threads to process all queued requests. Threads that have
 	 * finished all work retire themselves, so new ones are started on demand here. */
@@ -219,6 +222,10 @@ void HttpThread()
 		/* Give the connection about 10 seconds to complete. */
 		CurlSetOption(curl, CURLOPT_CONNECTTIMEOUT, 10L);
 
+		/* A connection that has gone silent ends after half a minute, for example when the computer was asleep. */
+		CurlSetOption(curl, CURLOPT_LOW_SPEED_LIMIT, 1L);
+		CurlSetOption(curl, CURLOPT_LOW_SPEED_TIME, 30L);
+
 		/* Set a buffer of 100KiB, as the default of 16KiB seems a bit small. */
 		CurlSetOption(curl, CURLOPT_BUFFERSIZE, 100L * 1024L);
 
@@ -239,6 +246,7 @@ void HttpThread()
 			CurlSetOption(curl, CURLOPT_HTTPHEADER, headers);
 		}
 		CurlSetOption(curl, CURLOPT_URL, request->uri.c_str());
+		if (request->from != 0) CurlSetOption(curl, CURLOPT_RESUME_FROM_LARGE, static_cast<curl_off_t>(request->from));
 
 		/* Setup our (C-style) callback function which we pipe back into the callback. */
 		CurlSetOption(curl, CURLOPT_WRITEFUNCTION, +[](char *ptr, size_t size, size_t nmemb, void *userdata) -> size_t {

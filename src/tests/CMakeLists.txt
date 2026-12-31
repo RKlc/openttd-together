@@ -32,6 +32,7 @@ add_test_files(
     route_line.cpp
     smooth_map.cpp
     serialisation.cpp
+    game_files.cpp
     game_recording.cpp
     session_log.cpp
     signal_buffer.cpp

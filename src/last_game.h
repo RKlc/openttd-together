@@ -31,6 +31,7 @@ struct LastGame {
 void RememberRoleInSavedGame(std::string_view filename);
 void FindLastGame();
 void OfferLastGame();
+void RefreshMainMenu();
 const std::optional<LastGame> &GetLastGame();
 void ContinueLastGame();
 void ForgetFormerCompany();
