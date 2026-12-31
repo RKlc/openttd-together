@@ -4715,9 +4715,9 @@ TEST_CASE_METHOD(AutomaticYieldNativeLayoutFixture, "PBS - reserve through conse
 			_buried_tracks.emplace(std::pair{0, at(x)}, BuriedTrack{at(x), 0, label, TRACK_BIT_X, _current_company.base()});
 		}
 	};
-	enum class Request { Station, EntrySignal, Free, Safe, FreeToEnd, SafeToEnd, AtEntry, ToEntry, NearSignal, InsideSignal, SignalBack, OrderedSignal, ContinueInside, ExitStart, ExitStop, ExitLink, SavedLink, Sighting, ShortBlocks, StoppedLink, BuriedStop, ViaOutlet, ViaCouple };
+	enum class Request { Station, EntrySignal, Free, Safe, FreeToEnd, SafeToEnd, AtEntry, ToEntry, NearSignal, InsideSignal, SignalBack, OrderedSignal, ContinueInside, ExitStart, ExitStop, ExitLink, SavedLink, Sighting, ShortBlocks, StoppedLink, BuriedStop, BuriedDepot, ViaOutlet, ViaCouple };
 	const auto request = GENERATE(Request::Station, Request::EntrySignal, Request::Free, Request::Safe, Request::FreeToEnd, Request::SafeToEnd, Request::AtEntry, Request::ToEntry, Request::NearSignal, Request::InsideSignal, Request::SignalBack, Request::OrderedSignal, Request::ContinueInside,
-			Request::ExitStart, Request::ExitStop, Request::ExitLink, Request::SavedLink, Request::Sighting, Request::ShortBlocks, Request::StoppedLink, Request::BuriedStop, Request::ViaOutlet, Request::ViaCouple);
+			Request::ExitStart, Request::ExitStop, Request::ExitLink, Request::SavedLink, Request::Sighting, Request::ShortBlocks, Request::StoppedLink, Request::BuriedStop, Request::BuriedDepot, Request::ViaOutlet, Request::ViaCouple);
 	const uint origin = request == Request::AtEntry ? 13 : 11;
 	Place(slow, origin, 24);
 	slow->gcache.cached_weight = 100;
@@ -5066,6 +5066,27 @@ TEST_CASE_METHOD(AutomaticYieldNativeLayoutFixture, "PBS - reserve through conse
 			CHECK(GetCoupleClaimant(fast) == slow);
 			CHECK(HasReservedTracks(at(35), TRACK_BIT_X));
 		}
+		return;
+	}
+	if (request == Request::BuriedDepot) {
+		/* Nothing protects the tunnel, and nobody comes out of it: the way to the depot is booked in one piece, however far off the train stands. */
+		crossing(14);
+		_buried_tracks.erase({0, at(17)});
+		auto clear_depots = scope_guard([] { _depot_pool.CleanPool(); });
+		Depot *depot = Depot::Create(at(16));
+		depot->buried_level = 0;
+		auto &rail = _buried_tracks.at({0, depot->xy});
+		rail.depot = depot->index.base();
+		rail.depot_facing = DiagDirection::NE;
+		slow->current_order.MakeGoToDepot(depot->index, {});
+		slow->dest_tile = depot->xy;
+		REQUIRE(TryPathReserve(slow));
+		CHECK(HasReservedTracks(at(12), TRACK_BIT_X));
+		CHECK(HasReservedTracks(at(13), TRACK_BIT_X));
+		REQUIRE(GetExtraplanarReservations().Claims().contains(slow->index));
+		const auto &path = GetExtraplanarReservations().Claims().at(slow->index);
+		CHECK(path.end == path.route.size());
+		CHECK(path.route.back().tile == depot->xy);
 		return;
 	}
 	if (request == Request::BuriedStop) {

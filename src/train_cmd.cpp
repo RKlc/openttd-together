@@ -7625,7 +7625,7 @@ static bool ReservationEndsAtBuriedSignal(const Train *train, TileIndex tile, Tr
  * completes the order's reservation. An empty ramp is never a safe end. */
 static bool ReservationReachesExtraplanarStop(const Train *train, TileIndex tile, Trackdir td)
 {
-	if (!train->current_order.IsBaseStationOrder() || !IsValidTrackdir(td)) return false;
+	if ((!train->current_order.IsBaseStationOrder() && !train->current_order.IsType(OT_GOTO_DEPOT)) || !IsValidTrackdir(td)) return false;
 	const auto &claims = GetExtraplanarReservations().Claims();
 	const auto it = claims.find(train->index);
 	if (it == claims.end()) return false;
@@ -7637,6 +7637,11 @@ static bool ReservationReachesExtraplanarStop(const Train *train, TileIndex tile
 		const auto &step = path.route[i - 1];
 		if (!IsExtraplanarPortal(step)) continue;
 		if (IsExtraplanarPortalExit(step) || !MatchesBuriedEntrance(step, mouth, td)) return false;
+		/* A way that ends in a depot ends there, whether another mouth lies behind it or not. */
+		if (train->current_order.IsType(OT_GOTO_DEPOT)) {
+			const auto *rail = FindExtraplanarRailPiece(path.route.back());
+			return rail != nullptr && rail->IsDepot();
+		}
 		auto first = path.route.begin() + i;
 		const auto *order = GetBuriedApproachOrder(train, first, path.route.end());
 		if (order == nullptr || !order->IsType(OT_GOTO_STATION) || first == path.route.end()) return false;
