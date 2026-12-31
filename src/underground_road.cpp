@@ -43,6 +43,7 @@
 #include "table/strings.h"
 #include "table/sprites.h"
 #include "underground_rail.h"
+#include "network/network.h"
 #include "vehicle_base.h"
 #include "viewport_func.h"
 #include "vehicle_func.h"
@@ -97,16 +98,27 @@ void NotifyBuriedRoadLayoutChange()
 	MarkWholeScreenDirty();
 }
 
+/** Half a road on the tile of a mouth would not reach the mouth. */
+static RoadBits CompleteRoadBitsAtMouth(TileIndex tile, int level, RoadBits bits)
+{
+	if (!_unfinished_road_portals.contains(tile) || int(GetTileZ(tile)) != level) return bits;
+	const RoadBits through = AxisToRoadBits(DiagDirToAxis(GetRoadPortalDirection(tile)));
+	return bits.Any(through) ? bits | through : bits;
+}
+
 /** Rebuild the station back-references a loaded savegame cannot carry. */
 void RebuildBuriedRoadFacilities()
 {
-	for (auto &[key, road] : _buried_roads) {
-		/* A grade or a mouth record with a single piece is half a road: nothing can
-		 * drive on it (_road_trackbits maps it to no track at all). Older saves hold
-		 * such halves, laid by the portal tool on an existing grade. Complete them. */
-		const DiagDirection along = road.uphill != DiagDirection::Invalid ? road.uphill : GetRoadPortalDirection(road.tile);
-		if (std::has_single_bit(road.bits) && along != DiagDirection::Invalid) {
-			road.bits |= DiagDirToRoadBits(ReverseDiagDir(along)).base();
+	/* A grade or a mouth record with a single piece is half a road: nothing can
+	 * drive on it (_road_trackbits maps it to no track at all). Older saves hold
+	 * such halves, laid by the portal tool on an existing grade. Complete them.
+	 * Not for a player who joins a network game: in the running game a half that
+	 * was built or left over stays a half. */
+	if (!_networking || _network_server) {
+		for (auto &[key, road] : _buried_roads) {
+			const RoadBits bits = static_cast<RoadBits>(road.bits);
+			if (!bits.Any()) continue; // A slope without a road.
+			road.bits = (road.uphill == DiagDirection::Invalid ? CompleteRoadBitsAtMouth(road.tile, road.level, bits) : bits | AxisToRoadBits(DiagDirToAxis(road.uphill))).base();
 		}
 	}
 	for (BaseStation *st : BaseStation::Iterate()) st->buried_road_levels.clear();
@@ -179,14 +191,18 @@ static TrackdirBits GetBuriedRoadTrackdirs(const BuriedRoad &piece, const RoadVe
 	}
 	if (piece.stop_kind == 2) {
 		/* A bay admits its own vehicle type from its open side only, and no articulated vehicle. */
-		if (piece.stop_type != (v->IsBus() ? 0 : 1) || v->HasArticulatedPart() || !IsValidDiagDirection(piece.bay_dir)) return TRACKDIR_BIT_NONE;
+		const RoadVehicle *front = v->First(); // Only the first part knows what the whole vehicle is.
+		if (piece.stop_type != (front->IsBus() ? 0 : 1) || front->HasArticulatedPart() || !IsValidDiagDirection(piece.bay_dir)) return TRACKDIR_BIT_NONE;
 		return TrackdirToTrackdirBits(DiagDirToDiagTrackdir(ReverseDiagDir(piece.bay_dir)));
 	}
 	RoadBits bits = static_cast<RoadBits>(piece.bits & ROAD_ALL.base());
 	if (piece.uphill != DiagDirection::Invalid) bits &= AxisToRoadBits(DiagDirToAxis(piece.uphill));
 	const uint multiplier = (piece.one_way.Test(DisallowedRoadDirection::Southbound) ? 0 : 1) |
 			(piece.one_way.Test(DisallowedRoadDirection::Northbound) ? 0 : 0x100);
-	return static_cast<TrackdirBits>(static_cast<uint>(_road_trackbits[bits.base()]) * multiplier);
+	auto trackdirs = static_cast<TrackdirBits>(static_cast<uint>(_road_trackbits[bits.base()]) * multiplier);
+	/* A stop is driven through straight on, also where it lies on a junction. Nobody can turn in it, so no way may lead round a corner there. */
+	if (piece.stop_kind == 1) trackdirs &= TRACKDIR_BIT_X_NE | TRACKDIR_BIT_X_SW | TRACKDIR_BIT_Y_SE | TRACKDIR_BIT_Y_NW;
+	return trackdirs;
 }
 
 TrackdirBits GetBuriedRoadTrackdirs(const RoadVehicle *v, TileIndex tile, int16_t level)
@@ -597,10 +613,7 @@ CommandCost CmdRemoveBuriedRoadDepot(DoCommandFlags flags, TileIndex tile, int16
 	}
 	if (!flags.Test(DoCommandFlag::Execute)) return cost;
 
-	CloseBuriedDepotVehicleList(*d);
-	CloseAllWindowsById(WindowClass::DepartureBoard, BuriedDepotBoardNumber(d->index));
-	CloseWindowById(WindowClass::VehicleDepot, BuriedDepotWindowNumber(d->index));
-	CloseWindowById(WindowClass::BuildVehicle, BuriedDepotWindowNumber(d->index));
+	CloseWindowsOfBuriedDepot(*d);
 	delete d;
 	it->second.depot = UINT16_MAX;
 	it->second.depot_facing = DiagDirection::Invalid;
@@ -837,7 +850,10 @@ std::optional<CommandCost> ConvertUndergroundRoadType(DoCommandFlags flags, Tile
 		if (surface) mouth->second = static_cast<uint8_t>(to_type);
 		if (piece != nullptr) piece->roadtype = static_cast<uint8_t>(to_type);
 		MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE, 0, surface ? floor : piece->level);
-		for (RoadVehicle *v : affected) v->CargoChanged();
+		for (RoadVehicle *v : affected) {
+			RoadVehUpdateCache(v);
+			v->CargoChanged();
+		}
 	}
 	/* A mouth and its metadata are one road, not two separately billable pieces. */
 	return CommandCost(ExpensesType::Construction, (surface ? 2 : CountBits(piece->bits)) * RoadConvertCost(from_type, to_type));
@@ -1019,16 +1035,17 @@ static void ClearBuriedRoadStop(BuriedRoad &road)
 	road.bay_dir = DiagDirection::Invalid;
 }
 
-/** Whether anything of this station is still buried on the cut plane. */
-static bool StationHasBuriedFacilityAt(const BaseStation *st, int level)
+/** Take a level below the ground from a station that has no stop there any more, and none of its platforms either. The same as loading finds. */
+static void ForgetBuriedRoadLevel(BaseStation *st, int16_t level)
 {
-	for (auto it = _buried_tracks.lower_bound(std::make_pair(level, TileIndex{})); it != _buried_tracks.end() && it->first.first == level; ++it) {
-		if (it->second.facility == st->index.base()) return true;
-	}
 	for (auto it = _buried_roads.lower_bound(std::make_pair(level, TileIndex{})); it != _buried_roads.end() && it->first.first == level; ++it) {
-		if (it->second.facility == st->index.base()) return true;
+		if (it->second.facility == st->index.base()) return;
 	}
-	return false;
+	st->buried_road_levels.erase(level);
+	for (auto it = _buried_tracks.lower_bound(std::make_pair(level, TileIndex{})); it != _buried_tracks.end() && it->first.first == level; ++it) {
+		if (it->second.facility == st->index.base()) return;
+	}
+	st->buried_levels.erase(level);
 }
 
 /** The tiles of the stop being dragged: a drive-through stop follows its road axis, a bay stop is one tile. */
@@ -1091,11 +1108,7 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 			if (rs->IsDriveThroughStop()) rs->ClearDriveThrough();
 			delete rs;
 			ClearBuriedRoadStop(road->second);
-			if (!StationHasBuriedFacilityAt(st, z)) {
-				st->buried_road_levels.erase(z);
-				st->buried_levels.erase(z);
-			}
-			st->buried_level = st->buried_levels.empty() ? INT16_MIN : *st->buried_levels.begin();
+			ForgetBuriedRoadLevel(st, z);
 			ZoningMarkDirtyStationCoverageArea(st);
 			st->AfterStationTileSetChange(false, is_truck ? StationType::Truck : StationType::Bus);
 			UpdateStationAcceptance(st, false);
@@ -1116,6 +1129,7 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 			if (road->second.IsDepot()) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_STOP_FIRST);
 			if (road->second.roadtype != static_cast<uint8_t>(rt) || road->second.uphill != DiagDirection::Invalid) return CMD_ERROR;
 			if (road->second.stop_kind != 0) return CommandCost(STR_ERROR_ALREADY_BUILT);
+			if (auto free = EnsureNoVehicleOnBuriedRoad(road->second); free.Failed()) return free;
 		}
 		auto ret = CmdBuriedRoad(flags, tile, tile, static_cast<uint8_t>(rt), stop_bits.base(), level, false);
 		if (ret.Failed()) return ret;
@@ -1125,6 +1139,8 @@ static CommandCost BuriedRoadStationAt(DoCommandFlags flags, TileIndex tile, int
 		if (road->second.IsDepot()) return CommandCost(STR_ERROR_MUST_REMOVE_ROAD_STOP_FIRST);
 		if (road->second.roadtype != static_cast<uint8_t>(rt) || road->second.uphill != DiagDirection::Invalid) return CMD_ERROR;
 		if (road->second.stop_kind != 0) return CommandCost(STR_ERROR_ALREADY_BUILT);
+		/* As on the surface. A stop takes the bends away, and the rear parts of a vehicle that is just driving round one would not find their way any more. */
+		if (auto free = EnsureNoVehicleOnBuriedRoad(road->second); free.Failed()) return free;
 	}
 
 	/* Authority and station allocation in memory only: no map tile is changed. */
@@ -1389,10 +1405,7 @@ void ChangeOwnerOfBuriedRoads(Owner old_owner, Owner new_owner)
 				if (it->second.depot != UINT16_MAX) {
 					Depot *d = Depot::GetIfValid(DepotID{it->second.depot});
 					if (d != nullptr && d->IsBuried()) {
-						CloseBuriedDepotVehicleList(*d);
-						CloseAllWindowsById(WindowClass::DepartureBoard, BuriedDepotBoardNumber(d->index));
-						CloseWindowById(WindowClass::VehicleDepot, BuriedDepotWindowNumber(d->index));
-						CloseWindowById(WindowClass::BuildVehicle, BuriedDepotWindowNumber(d->index));
+						CloseWindowsOfBuriedDepot(*d);
 						delete d;
 					}
 				}
@@ -1432,13 +1445,7 @@ void ChangeOwnerOfBuriedRoads(Owner old_owner, Owner new_owner)
 	for (const auto &[id, levels] : affected) {
 		Station *st = Station::GetIfValid(id);
 		if (st == nullptr) continue;
-		for (int16_t z : levels) {
-			if (!StationHasBuriedFacilityAt(st, z)) {
-				st->buried_road_levels.erase(z);
-				st->buried_levels.erase(z);
-			}
-		}
-		st->buried_level = st->buried_levels.empty() ? INT16_MIN : *st->buried_levels.begin();
+		for (int16_t z : levels) ForgetBuriedRoadLevel(st, z);
 		ZoningMarkDirtyStationCoverageArea(st);
 		st->AfterStationTileSetChange(false, StationType::Truck);
 		UpdateStationAcceptance(st, false);

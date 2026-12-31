@@ -11,6 +11,7 @@
 #include "waypoint_func.h"
 #include "underground_rail.h"
 #include "company_gui.h"
+#include "schedule_group_gui.h"
 #include "passenger_journey.h"
 #include "external_city.h"
 #include <map>
@@ -660,7 +661,9 @@ void CargoStationIDVectorSet::FillNextStoppingStation(const Vehicle *v, const Or
 
 void OrderList::PostDestructor(size_t index)
 {
-	CloseScheduleTariff(OrderListID{static_cast<uint16_t>(index)});
+	const OrderListID id{static_cast<uint16_t>(index)};
+	EraseRecentSchedule(id);
+	CloseScheduleTariff(id);
 }
 
 void OrderList::CopyOrderListContents(const OrderList &other)
@@ -1608,6 +1611,7 @@ static void InvalidateStandaloneOrderListWindows()
 	InvalidateWindowClassesData(WindowClass::OrderListEditor, VIWD_MODIFY_ORDERS);
 	InvalidateWindowClassesData(WindowClass::OrderListTimetable, VIWD_MODIFY_ORDERS);
 	InvalidateWindowClassesData(WindowClass::OrderListSchedule, VIWD_MODIFY_ORDERS);
+	InvalidateWindowClassesData(WindowClass::DecoupleSchedulePicker, VIWD_MODIFY_ORDERS);
 }
 
 /** Invalidate every GUI that displays a standalone player-created order list. */
@@ -4594,10 +4598,11 @@ CommandCost CmdModifyOrder(DoCommandFlags flags, OrderTargetType target_type, ui
 				}
 			}
 			InvalidateStandaloneOrderGUIs();
-		} else {
-			/* Update the windows and full load flags, also for vehicles that share the same order list */
-			Vehicle *u = v->FirstShared();
-		DeleteOrderWarnings(u);
+		}
+
+		/* Update the windows and full load flags, also for vehicles that share the same order list */
+		Vehicle *u = is_list ? ol->GetFirstSharedVehicle() : v->FirstShared();
+		if (u != nullptr) DeleteOrderWarnings(u);
 		for (; u != nullptr; u = u->NextShared()) {
 			/* Toggle u->current_order "Full load" flag if it changed.
 			 * However, as the same flag is used for depot orders, check
@@ -4721,7 +4726,6 @@ CommandCost CmdModifyOrder(DoCommandFlags flags, OrderTargetType target_type, ui
 
 			InvalidateVehicleOrder(u, VIWD_MODIFY_ORDERS);
 		}
-		}
 	}
 
 	return CommandCost();
@@ -4756,10 +4760,23 @@ static bool CheckAircraftOrderDistance(const Aircraft *v_new, const Vehicle *v_o
 	return true;
 }
 
+/** The kinds of road at a depot for road vehicles. Below the ground it has a road of its own, and the land above it says nothing about that. */
+static RoadTypes GetRoadTypesOfDepot(const Depot &depot)
+{
+	if (!depot.IsBuried()) return GetPresentRoadTypes(depot.xy);
+	RoadTypes types;
+	const auto road = _buried_roads.find({depot.buried_level, depot.xy});
+	if (road != _buried_roads.end() && road->second.roadtype < ROADTYPE_END) types.Set(static_cast<RoadType>(road->second.roadtype));
+	return types;
+}
+
 static void CheckAdvanceVehicleOrdersAfterClone(Vehicle *v, DoCommandFlags flags)
 {
 	const Company *owner = Company::GetIfValid(v->owner);
-	if (!owner || !owner->settings.advance_order_on_clone || !v->IsInDepot() || !IsDepotTile(v->tile)) return;
+	if (!owner || !owner->settings.advance_order_on_clone || !v->IsInDepot()) return;
+	/* A depot below the ground counts, and not one that may lie above it. */
+	const auto workshop = GetBuriedDepotOf(v);
+	if (!workshop.has_value() || (*workshop == DepotID::Invalid() && !IsDepotTile(v->tile))) return;
 
 	std::vector<VehicleOrderID> target_orders;
 
@@ -4771,10 +4788,11 @@ static void CheckAdvanceVehicleOrdersAfterClone(Vehicle *v, DoCommandFlags flags
 				target_orders.push_back(idx);
 			}
 		}
-	} else if (GetDepotVehicleType(v->tile) == v->type) {
+	} else if (*workshop != DepotID::Invalid() || GetDepotVehicleType(v->tile) == v->type) {
+		const DestinationID here = *workshop != DepotID::Invalid() ? DestinationID(*workshop) : GetDepotDestinationIndex(v->tile);
 		for (VehicleOrderID idx = 0; idx < order_count; idx++) {
 			const Order *o = v->GetOrder(idx);
-			if (o->IsType(OT_GOTO_DEPOT) && o->GetDestination() == GetDepotDestinationIndex(v->tile)) {
+			if (o->IsType(OT_GOTO_DEPOT) && o->GetDestination() == here) {
 				target_orders.push_back(idx + 1 < order_count ? idx + 1 : 0);
 			}
 		}
@@ -4989,7 +5007,7 @@ CommandCost CmdCloneOrder(DoCommandFlags flags, CloneOptions action, VehicleID v
 				}
 				if (OrderGoesToRoadDepot(dst, order)) {
 					const Depot *dp = Depot::GetIfValid(order->GetDestination().ToDepotID());
-					if (dp != nullptr && (GetPresentRoadTypes(dp->xy) & RoadVehicle::From(dst)->compatible_roadtypes).None()) {
+					if (dp != nullptr && (GetRoadTypesOfDepot(*dp) & RoadVehicle::From(dst)->compatible_roadtypes).None()) {
 						return CommandCost::DualErrorMessage(STR_ERROR_CAN_T_COPY_SHARE_ORDER, RoadTypeIsTram(RoadVehicle::From(dst)->roadtype) ? STR_ERROR_NO_STOP_COMPATIBLE_TRAM_TYPE : STR_ERROR_NO_STOP_COMPATIBLE_ROAD_TYPE);
 					}
 				}
@@ -5089,7 +5107,7 @@ CommandCost CmdCloneOrder(DoCommandFlags flags, CloneOptions action, VehicleID v
 				}
 				if (OrderGoesToRoadDepot(dst, order)) {
 					const Depot *dp = Depot::GetIfValid(order->GetDestination().ToDepotID());
-					if (dp != nullptr && (GetPresentRoadTypes(dp->xy) & RoadVehicle::From(dst)->compatible_roadtypes).None()) {
+					if (dp != nullptr && (GetRoadTypesOfDepot(*dp) & RoadVehicle::From(dst)->compatible_roadtypes).None()) {
 						return CommandCost::DualErrorMessage(STR_ERROR_CAN_T_COPY_SHARE_ORDER, RoadTypeIsTram(RoadVehicle::From(dst)->roadtype) ? STR_ERROR_NO_STOP_COMPATIBLE_TRAM_TYPE : STR_ERROR_NO_STOP_COMPATIBLE_ROAD_TYPE);
 					}
 				}
@@ -5628,6 +5646,12 @@ void RemoveOrderFromAllVehicles(OrderType type, DestinationID destination, bool 
 		for (OrderBackup *backup : OrderBackup::Iterate()) {
 			for (Order *order : backup->Orders()) ClearRemovedOptionalOrderStations(*order, removed_station);
 		}
+		/* Coupling target and check point references also point at the station;
+		 * clear them before its numeric ID can be reused. */
+		ClearCoupleConditionReferences(CoupleReferenceKind::Station, removed_station.base());
+	} else if (type == OT_GOTO_WAYPOINT) {
+		/* Couple check points may target waypoints in the shared station ID pool. */
+		ClearCoupleConditionReferences(CoupleReferenceKind::Waypoint, destination.ToStationID().base());
 	}
 
 	if (_remove_order_from_all_vehicles_batch && type == OT_GOTO_DEPOT && !hangar) {
@@ -5662,6 +5686,116 @@ void RemoveOrderFromAllVehicles(OrderType type, DestinationID destination, bool 
 		if (order_type == OT_LABEL && IsDestinationOrderLabelSubType(order.GetLabelSubType())) return type == OT_GOTO_STATION || type == OT_GOTO_WAYPOINT;
 		return (order_type == OT_IMPLICIT ? OT_GOTO_STATION : order_type) == type;
 	}, removed_station);
+}
+
+/** Clear coupling conditions in one order that refer to a deleted object. */
+static bool ClearCoupleConditionReferencesInOrder(Order &order, CoupleReferenceKind kind, uint16_t id)
+{
+	bool changed = false;
+	if (order.IsType(OT_GOTO_COUPLE)) {
+		switch (kind) {
+			case CoupleReferenceKind::Group:
+				if (order.HasCoupleGroup() && order.GetCoupleGroup() == GroupID{id}) {
+					order.SetCoupleGroup(GroupID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::Slot:
+				if (order.HasCoupleSlot() && order.GetCoupleSlot() == TraceRestrictSlotID{id}) {
+					order.SetCoupleSlot(TraceRestrictSlotID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::SlotGroup:
+				if (order.HasCoupleSlotGroup() && order.GetCoupleSlotGroup() == TraceRestrictSlotGroupID{id}) {
+					order.SetCoupleSlotGroup(TraceRestrictSlotGroupID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::Station:
+				if (order.HasCoupleStation() && order.GetCoupleStation() == StationID{id}) {
+					order.SetCoupleStation(StationID::Invalid());
+					changed = true;
+				}
+				if (order.HasCoupleCheckPoint() && order.GetCoupleCheckPoint() == StationID{id}) {
+					order.SetCoupleCheckPoint(StationID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::Waypoint:
+				if (order.HasCoupleCheckPoint() && order.GetCoupleCheckPoint() == StationID{id}) {
+					order.SetCoupleCheckPoint(StationID::Invalid());
+					changed = true;
+				}
+				break;
+		}
+	} else if (order.IsType(OT_WAIT_COUPLE)) {
+		switch (kind) {
+			case CoupleReferenceKind::Group:
+				if (order.HasWaitCouplePartnerGroup() && order.GetWaitCouplePartnerGroup() == GroupID{id}) {
+					order.SetWaitCouplePartnerGroup(GroupID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::Slot:
+				if (order.HasWaitCouplePartnerSlot() && order.GetWaitCouplePartnerSlot() == TraceRestrictSlotID{id}) {
+					order.SetWaitCouplePartnerSlot(TraceRestrictSlotID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::SlotGroup:
+				if (order.HasWaitCouplePartnerSlotGroup() && order.GetWaitCouplePartnerSlotGroup() == TraceRestrictSlotGroupID{id}) {
+					order.SetWaitCouplePartnerSlotGroup(TraceRestrictSlotGroupID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::Station:
+				if (order.HasWaitCoupleStation() && order.GetWaitCoupleStation() == StationID{id}) {
+					order.SetWaitCoupleStation(StationID::Invalid());
+					changed = true;
+				}
+				break;
+			case CoupleReferenceKind::Waypoint:
+				break;
+		}
+	}
+	return changed;
+}
+
+/**
+ * Remove coupling conditions that point to a deleted group, slot, slot group or
+ * station from every order carrier: live current orders, order lists and backups.
+ * The reference becomes "any" before the object's ID can be reused.
+ */
+void ClearCoupleConditionReferences(CoupleReferenceKind kind, uint16_t id)
+{
+	bool any_changed = false;
+	for (Vehicle *v : Vehicle::Iterate()) {
+		if (ClearCoupleConditionReferencesInOrder(v->current_order, kind, id)) {
+			if (kind == CoupleReferenceKind::Station && v->current_order.IsType(OT_WAIT_COUPLE)) v->SetDestTile(INVALID_TILE);
+			InvalidateWindowData(WindowClass::VehicleView, v->index);
+			any_changed = true;
+		}
+	}
+	for (OrderList *ol : OrderList::Iterate()) {
+		if (ol->IsScheduleGroup()) continue;
+		bool changed = false;
+		for (Order *order : ol->Orders()) changed |= ClearCoupleConditionReferencesInOrder(*order, kind, id);
+		if (!changed) continue;
+		ol->RecalculateDerivedCounters();
+		for (Vehicle *v = ol->GetFirstSharedVehicle(); v != nullptr; v = v->NextShared()) InvalidateVehicleOrder(v, VIWD_MODIFY_ORDERS);
+		any_changed = true;
+	}
+	for (OrderBackup *ob : OrderBackup::Iterate()) {
+		for (Order *order : ob->Orders()) ClearCoupleConditionReferencesInOrder(*order, kind, id);
+	}
+	if (any_changed) {
+		ClearOrderDestinationRefcountMap();
+		InvalidateStandaloneOrderGUIs();
+		InvalidateWindowClassesData(WindowClass::VehicleOrders);
+		InvalidateWindowClassesData(WindowClass::VehicleTimetable);
+		InvalidateWindowClassesData(WindowClass::DepartureBoard);
+	}
 }
 
 /**

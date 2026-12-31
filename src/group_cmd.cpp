@@ -19,6 +19,7 @@
 #include "company_func.h"
 #include "core/pool_func.hpp"
 #include "order_backup.h"
+#include "depot_func.h"
 #include "tbtr_template_vehicle.h"
 #include "tracerestrict.h"
 #include "group_cmd.h"
@@ -649,6 +650,8 @@ CommandCost CmdDeleteGroup(DoCommandFlags flags, GroupID group_id)
 
 		/* notify tracerestrict that group is about to be deleted */
 		TraceRestrictRemoveGroupID(g->index);
+		/* Clear coupling conditions before the group ID can be reused. */
+		ClearCoupleConditionReferences(CoupleReferenceKind::Group, g->index.base());
 
 		/* Delete the Replace Vehicle Windows */
 		CloseWindowById(WindowClass::ReplaceVehicle, g->vehicle_type);
@@ -819,7 +822,7 @@ static void AddVehicleToGroup(Vehicle *v, GroupID new_g)
 			break;
 	}
 
-	SetWindowDirty(WindowClass::VehicleDepot, v->tile.base());
+	SetWindowDirty(WindowClass::VehicleDepot, VehicleDepotWindowNumber(v));
 	_group_change_deferred_updates.AddVehicle(v);
 
 	GroupStatistics::CountVehicle(v, 1);

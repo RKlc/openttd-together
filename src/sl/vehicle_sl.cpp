@@ -1241,6 +1241,7 @@ CargoPacketList _cpp_packets;
 std::map<VehicleID, CargoPacketList> _veh_cpp_packets;
 static std::vector<Trackdir> _path_td;
 static std::vector<TileIndex> _path_tile;
+static std::vector<int16_t> _path_level;
 static uint32_t _path_layout_ctr;
 
 static uint32_t _old_ahead_separation;
@@ -1998,6 +1999,7 @@ NamedSaveLoadTable GetVehicleDescription(VehicleType vt)
 		NSL("reverse_ctr",                    SLE_VAR(RoadVehicle, reverse_ctr,              SLE_UINT8)),
 		NSL("path.td",                SLEG_CONDVARVEC(_path_td,                              SLE_UINT8,              SLV_ROADVEH_PATH_CACHE, SL_MAX_VERSION)),
 		NSL("path.tile",              SLEG_CONDVARVEC(_path_tile,                            SLE_UINT32,             SLV_ROADVEH_PATH_CACHE, SL_MAX_VERSION)),
+		NSL("path.level",             SLEG_CONDVARVEC_X(_path_level,                         SLE_INT16,              SL_MIN_VERSION, SL_MAX_VERSION, SlXvFeatureTest(XSLFTO_AND, XSLFI_ROAD_VEH_PATH_LEVELS))),
 		NSL("path.layout_ctr",         SLEG_CONDVAR_X(_path_layout_ctr,                      SLE_UINT32,             SL_MIN_VERSION, SL_MAX_VERSION, SlXvFeatureTest(XSLFTO_AND, XSLFI_ROAD_LAYOUT_CHANGE_CTR))),
 
 		NSL("",                          SLE_CONDNULL(2,                                                             SLV_6,  SLV_69)),
@@ -2204,6 +2206,7 @@ static void Save_VEHS()
 		if (v->type == VehicleType::Road) {
 			_path_td.clear();
 			_path_tile.clear();
+			_path_level.clear();
 			_path_layout_ctr = 0;
 
 			RoadVehicle *rv = RoadVehicle::From(v);
@@ -2212,6 +2215,7 @@ static void Save_VEHS()
 				for (uint i = 0; i < rv->cached_path->size(); i++) {
 					_path_td.push_back(rv->cached_path->td[idx]);
 					_path_tile.push_back(rv->cached_path->tile[idx]);
+					_path_level.push_back(rv->cached_path->level[idx]);
 					idx = (idx + 1) & RV_PATH_CACHE_SEGMENT_MASK;
 				}
 				_path_layout_ctr = rv->cached_path->layout_ctr;
@@ -2235,6 +2239,7 @@ void Load_VEHS()
 
 	_path_td.clear();
 	_path_tile.clear();
+	_path_level.clear();
 	_path_layout_ctr = 0;
 
 	_old_timetable_start_subticks = 0;
@@ -2324,6 +2329,8 @@ void Load_VEHS()
 			for (size_t i = 0; i < _path_td.size(); i++) {
 				rv->cached_path->td[i] = _path_td[i];
 				rv->cached_path->tile[i] = _path_tile[i];
+				/* Without its levels a way through a tunnel is another one for a player who joins than for the others. Older games do not tell them. */
+				rv->cached_path->level[i] = i < _path_level.size() ? _path_level[i] : INT16_MIN;
 			}
 			rv->cached_path->layout_ctr = _path_layout_ctr;
 		}
@@ -2686,6 +2693,7 @@ struct CoupleClaimSave {
 	uint8_t couple_body_hold;
 	TraceRestrictSlotID wait_couple_acquired_slot = TraceRestrictSlotID::Invalid();
 	VehicleID split_partner = VehicleID::Invalid();
+	CoupleSlotWait wait{};
 };
 
 static std::vector<CoupleClaimSave> _couple_claims;
@@ -2702,8 +2710,9 @@ void Save_CPLM()
 	SlAutolength([]() {
 		std::vector<CoupleClaimSave> claims;
 		for (Train *t : Train::Iterate()) {
-			if (t->couple_target == VehicleID::Invalid() && t->couple_claimant == VehicleID::Invalid() && !t->couple_body_hold && t->wait_couple_acquired_slot == TraceRestrictSlotID::Invalid() && t->split_partner == VehicleID::Invalid()) continue;
-			claims.push_back({t->index, t->couple_target, t->couple_claimant, t->couple_claim_cost, static_cast<uint8_t>(t->couple_body_hold ? 1 : 0), t->wait_couple_acquired_slot, t->split_partner});
+			const CoupleSlotWait *wait = GetCoupleSlotWait(t->index);
+			if (wait == nullptr && t->couple_target == VehicleID::Invalid() && t->couple_claimant == VehicleID::Invalid() && !t->couple_body_hold && t->wait_couple_acquired_slot == TraceRestrictSlotID::Invalid() && t->split_partner == VehicleID::Invalid()) continue;
+			claims.push_back({t->index, t->couple_target, t->couple_claimant, t->couple_claim_cost, static_cast<uint8_t>(t->couple_body_hold ? 1 : 0), t->wait_couple_acquired_slot, t->split_partner, wait != nullptr ? *wait : CoupleSlotWait{}});
 		}
 
 		SlWriteUint32((uint32_t)claims.size());
@@ -2715,6 +2724,11 @@ void Save_CPLM()
 			SlWriteByte(cs.couple_body_hold);
 			SlWriteUint16(cs.wait_couple_acquired_slot.base());
 			SlWriteUint32(cs.split_partner.base());
+			if (SlXvIsFeaturePresent(XSLFI_COUPLE_CLAIM_STATE, 5)) {
+				SlWriteUint16(cs.wait.slot.base());
+				SlWriteUint16(cs.wait.checkpoint.base());
+				SlWriteUint64(cs.wait.since);
+			}
 		}
 	});
 }
@@ -2728,7 +2742,8 @@ void Load_CPLM()
 	const bool wide_ids = SlXvIsFeaturePresent(XSLFI_COUPLE_CLAIM_STATE, 2);
 	const bool has_wait_slot = SlXvIsFeaturePresent(XSLFI_COUPLE_CLAIM_STATE, 3);
 	const bool has_split_partner = SlXvIsFeaturePresent(XSLFI_COUPLE_CLAIM_STATE, 4);
-	const uint32_t record_size = has_split_partner ? 23 : has_wait_slot ? 19 : wide_ids ? 17 : 13;
+	const bool has_queue = SlXvIsFeaturePresent(XSLFI_COUPLE_CLAIM_STATE, 5);
+	const uint32_t record_size = has_queue ? 35 : has_split_partner ? 23 : has_wait_slot ? 19 : wide_ids ? 17 : 13;
 	if (count > VehicleID::End().base() || SlGetFieldLength() != 4ULL + uint64_t(count) * record_size) {
 		SlErrorCorrupt("Invalid couple claim record count");
 	}
@@ -2749,6 +2764,11 @@ void Load_CPLM()
 		cs.couple_body_hold = SlReadByte() != 0;
 		if (has_wait_slot) cs.wait_couple_acquired_slot = TraceRestrictSlotID{SlReadUint16()};
 		if (has_split_partner) cs.split_partner = VehicleID{SlReadUint32()};
+		if (has_queue) {
+			cs.wait.slot = TraceRestrictSlotID{SlReadUint16()};
+			cs.wait.checkpoint = StationID{SlReadUint16()};
+			cs.wait.since = SlReadUint64();
+		}
 	}
 }
 
@@ -2763,6 +2783,7 @@ void SlApplyCoupleClaims()
 		t->couple_body_hold = cs.couple_body_hold != 0;
 		t->wait_couple_acquired_slot = cs.wait_couple_acquired_slot;
 		t->split_partner = cs.split_partner;
+		if (cs.wait.slot != TraceRestrictSlotID::Invalid()) SetCoupleSlotWait(t->index, cs.wait);
 	}
 	for (const CoupleClaimSave &cs : _couple_claims) {
 		if (cs.split_partner == VehicleID::Invalid()) continue;
@@ -2770,6 +2791,7 @@ void SlApplyCoupleClaims()
 		const Train *other = Train::GetIfValid(cs.split_partner);
 		if (t != nullptr && (other == nullptr || other == t || other->split_partner != t->index)) t->split_partner = VehicleID::Invalid();
 	}
+	if (SlXvIsFeatureMissing(XSLFI_COUPLE_CLAIM_STATE, 5)) RestoreLegacyCoupleSlotWaits();
 	_couple_claims.clear();
 }
 

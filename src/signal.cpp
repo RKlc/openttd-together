@@ -1222,6 +1222,10 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 		assert(_tbuset.IsEmpty());
 		assert(_tbdset.IsEmpty());
 
+		/* A queued structure centre has no adjacent side. If the structure
+		 * was replaced, discard this entry before indexing any direction table. */
+		if (dir == DiagDirection::Invalid && !IsRailTunnelBridgeTile(tile) && !IsRailDepotTile(tile)) continue;
+
 		/* After updating signal, data stored are always TileType::Railway with signals.
 		 * Other situations happen when data are from outside functions -
 		 * modification of railbits (including both rail building and removal),
@@ -1229,9 +1233,10 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 		 */
 		switch (GetTileType(tile)) {
 			case TileType::TunnelBridge: {
-				/* 'optimization assert' - do not try to update signals when it is not needed */
-				assert_tile(GetTunnelBridgeTransportType(tile) == TransportType::Rail, tile);
-				if (IsTunnel(tile)) assert(dir == DiagDirection::Invalid || dir == ReverseDiagDir(GetTunnelBridgeDirection(tile)));
+				/* One pasted blueprint can take rails away and put a road bridge, or a tunnel or
+				 * depot that faces another way, in their place before the buffer is drained. */
+				if (GetTunnelBridgeTransportType(tile) != TransportType::Rail) goto no_rail_on_this_side;
+				if (IsTunnel(tile) && dir != DiagDirection::Invalid && dir != ReverseDiagDir(GetTunnelBridgeDirection(tile))) goto no_rail_on_this_side;
 				TrackBits across = GetAcrossTunnelBridgeTrackBits(tile);
 				if (dir == DiagDirection::Invalid || _enterdir_to_trackbits[dir] & across) {
 					if (IsTunnelBridgeWithSignalSimulation(tile)) {
@@ -1248,8 +1253,7 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 
 			case TileType::Railway:
 				if (IsRailDepotTile(tile)) {
-					/* 'optimization assert' do not try to update signals in other cases */
-					assert(dir == DiagDirection::Invalid || dir == GetRailDepotDirection(tile));
+					if (dir != DiagDirection::Invalid && dir != GetRailDepotDirection(tile)) goto no_rail_on_this_side;
 					_tbdset.Add(tile, DiagDirection::Invalid); // start from depot inside
 					break;
 				}
@@ -1266,9 +1270,7 @@ static SigSegState UpdateSignalsInBuffer(Owner owner)
 				[[fallthrough]];
 
 			default:
-				/* A structure-centre update has no adjacent side. The structure
-				 * may have been removed or replaced before the buffer is drained. */
-				if (dir == DiagDirection::Invalid) continue;
+			no_rail_on_this_side:
 				/* jump to next tile */
 				tile = tile + TileOffsByDiagDir(dir);
 				dir = ReverseDiagDir(dir);
@@ -1394,9 +1396,9 @@ void AddTrackToSignalBuffer(TileIndex tile, Track track, Owner owner)
 		DiagDirection::SW, DiagDirection::NW, DiagDirection::NW, DiagDirection::SW, DiagDirection::NW, DiagDirection::NE
 	};
 
-	/* do not allow signal updates for two companies in one run,
-	 * if these companies are not part of the same signal block */
-	assert(_globset.IsEmpty() || IsOneSignalBlock(owner, _last_owner));
+	/* Do not allow signal updates for two companies in one run, if these companies are not part of the same signal block: those that wait already are updated first.
+	 * One order can touch the tracks of two companies. A copied area for example can hold tracks, and a road that crosses those of somebody else where it is pasted. */
+	UpdateSignalsInBufferIfOwnerNotAddable(owner);
 
 	_last_owner = owner;
 
@@ -1425,9 +1427,9 @@ void AddTrackToSignalBuffer(TileIndex tile, Track track, Owner owner)
  */
 void AddSideToSignalBuffer(TileIndex tile, DiagDirection side, Owner owner)
 {
-	/* do not allow signal updates for two companies in one run,
-	 * if these companies are not part of the same signal block */
-	assert(_globset.IsEmpty() || IsOneSignalBlock(owner, _last_owner));
+	/* Do not allow signal updates for two companies in one run, if these companies are not part of the same signal block: those that wait already are updated first.
+	 * One order can touch the tracks of two companies. A copied area for example can hold tracks, and a road that crosses those of somebody else where it is pasted. */
+	UpdateSignalsInBufferIfOwnerNotAddable(owner);
 
 	_last_owner = owner;
 

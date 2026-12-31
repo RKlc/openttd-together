@@ -37,6 +37,7 @@
 #include "3rdparty/fmt/ranges.h"
 #include "3rdparty/robin_hood/robin_hood.h"
 #include "roadveh_transport.h"
+#include "underground_rail.h"
 
 #include "safeguards.h"
 
@@ -433,36 +434,38 @@ static uint32_t PositionHelper(const Vehicle *v, bool consecutive)
 	return chain_before | chain_after << 8 | (chain_before + chain_after + consecutive) << 16;
 }
 
-/** Number of same-ID parts in a base-last articulated locomotive. Some sets use two such
- * locomotives and var 41 to draw the outward-facing cabs of a pair. */
-static uint ReversedLocomotiveSize(const Train *part, EngineID type)
+/** Size of a uniformly flipped articulated locomotive for sprite variable 41.
+ * A loaded consist can retain base-first order even when its artwork is flipped.
+ * Use the same facing as Train::GetImage, independently of the physical part
+ * order handled by PositionHelper. Single engines and wagons are not mirrored. */
+static uint FlippedLocomotiveSize(const Train *part, EngineID type)
 {
 	const Train *base = Train::From(part->GetUnitMain());
-	if (!base->IsEngine() || base->IsMultiheaded() || base->Previous() == nullptr || base->Previous()->GetUnitMain() != base) return 0;
+	if (!base->IsEngine() || base->IsMultiheaded() || !base->flags.Test(VehicleRailFlag::Flipped)) return 0;
 
 	uint size = 0;
-	for (const Train *member = base; member != nullptr && member->GetUnitMain() == base; member = member->Previous()) {
-		if (member->engine_type != type) return 0;
+	for (const Train *member = base->GetUnitChainFront(); member != nullptr && member->GetUnitMain() == base; member = member->Next()) {
+		if (member->engine_type != type || !member->flags.Test(VehicleRailFlag::Flipped)) return 0;
 		++size;
 	}
-	return size;
+	return size > 1 ? size : 0;
 }
 
-/** Mirror the order of complete locomotives within a reversed block, preserving the
+/** Mirror the order of complete locomotives within a flipped block, preserving the
  * base-first position of each articulated member calculated by PositionHelper. */
 static uint8_t GetSpritePositionDelta(const Vehicle *v)
 {
 	if (v->type != VehicleType::Train) return 0;
 	const Train *part = Train::From(v);
-	if (ReversedLocomotiveSize(part, v->engine_type) == 0) return 0;
+	if (FlippedLocomotiveSize(part, v->engine_type) == 0) return 0;
 	int delta = 0;
 	for (const Train *unit = part->GetUnitChainFront()->Previous(); unit != nullptr; unit = unit->GetUnitChainFront()->Previous()) {
-		const uint size = ReversedLocomotiveSize(unit, v->engine_type);
+		const uint size = FlippedLocomotiveSize(unit, v->engine_type);
 		if (size == 0) break;
 		delta -= static_cast<int>(size);
 	}
 	for (const Train *unit = part->GetUnitChainLast()->Next(); unit != nullptr; unit = unit->GetUnitChainLast()->Next()) {
-		const uint size = ReversedLocomotiveSize(unit, v->engine_type);
+		const uint size = FlippedLocomotiveSize(unit, v->engine_type);
 		if (size == 0) break;
 		delta += static_cast<int>(size);
 	}
@@ -773,8 +776,7 @@ static uint32_t VehicleGetVariable(Vehicle *v, const VehicleScopeResolver *objec
 				}
 
 				case VehicleType::Road: {
-					RoadType rt = GetRoadType(v->tile, GetRoadTramType(RoadVehicle::From(v)->roadtype));
-					if (rt == INVALID_ROADTYPE) return 0xFF;
+					RoadType rt = RoadVehicle::From(v)->GetRunningRoadType();
 					const RoadTypeInfo *rti = GetRoadTypeInfo(rt);
 					return (rti->flags.Test(RoadTypeFlag::Catenary) ? 0x200 : 0) |
 						0x100 |
@@ -876,7 +878,12 @@ static uint32_t VehicleGetVariable(Vehicle *v, const VehicleScopeResolver *objec
 			uint32_t ret = to_underlying(dirdiff);
 			if (dirdiff > DirDiff::Reverse) ret |= 0x08;
 
-			if (u->vehstatus.Test(VehState::Hidden)) ret |= 0x80;
+			/* Buried trains stay VehState::Hidden while the cutaway draws them; do not leak that
+			 * simulation flag into sprite selection, where it makes NewGRFs pick empty sprites. */
+			const bool hidden_in_view = u->vehstatus.Test(VehState::Hidden) &&
+					!(object->resolving_sprite && _underground_rail_view && u->type == VehicleType::Train &&
+							IsTrainInsideRailTunnel(Train::From(u)));
+			if (hidden_in_view) ret |= 0x80;
 
 			/* Get position difference. */
 			ret |= ((prev ? u->x_pos - v->x_pos : v->x_pos - u->x_pos) & 0xFF) << 8;
@@ -914,7 +921,7 @@ static uint32_t VehicleGetVariable(Vehicle *v, const VehicleScopeResolver *objec
 					RoadTramType rtt = GetRoadTramType(RoadVehicle::From(v)->roadtype);
 					RoadType param_type = GetRoadTypeTranslation(rtt, parameter, object->ro.grffile);
 					if (param_type == INVALID_ROADTYPE) return 0x00;
-					RoadType tile_type = GetRoadType(v->tile, rtt);
+					RoadType tile_type = RoadVehicle::From(v)->GetRunningRoadType();
 					if (tile_type == param_type) return 0x0F;
 					return (HasPowerOnRoad(param_type, tile_type) ? 0x06 : 0x00) |
 							0x01;
@@ -945,7 +952,7 @@ static uint32_t VehicleGetVariable(Vehicle *v, const VehicleScopeResolver *objec
 				return GetBadgeVariableResult(*object->ro.grffile, GetRailTypeInfo(rt)->badges, parameter);
 			}
 			if (v->type == VehicleType::Road) {
-				RoadType rt = GetRoadType(v->tile, GetRoadTramType(RoadVehicle::From(v)->roadtype));
+				RoadType rt = RoadVehicle::From(v)->GetRunningRoadType();
 				return GetBadgeVariableResult(*object->ro.grffile, GetRoadTypeInfo(rt)->badges, parameter);
 			}
 			return UINT_MAX;
@@ -1366,6 +1373,8 @@ static void GetCustomEngineSprite(EngineID engine, const Vehicle *v, Direction d
 {
 	VehicleResolverObject object(engine, v, VehicleResolverObject::WagonOverride::Cached, false, CBID_NO_CALLBACK);
 	object.self_scope.resolving_sprite = true;
+	object.parent_scope.resolving_sprite = true;
+	object.relative_scope.resolving_sprite = true;
 	result->Clear();
 
 	bool sprite_stack = EngInfo(engine)->misc_flags.Test(EngineMiscFlag::SpriteStack);

@@ -55,6 +55,7 @@ enum class VehicleRailFlag : uint8_t {
 	CoupleDirectionChecked    = 26, ///< The current partner's direction has been checked after it was claimed.
 	OnBuriedTrack             = 27, ///< This part is on layered rail, independent of its consist's route claim.
 	ShelteredInBuriedDepot    = 28, ///< Hidden in a buried depot, even without an approach or departure claim.
+	CoupleApproachBraking     = 29, ///< Brake on the protected approach after losing permission to make contact.
 };
 using VehicleRailFlags = EnumBitSet<VehicleRailFlag, uint32_t>;
 
@@ -358,6 +359,7 @@ struct Train final : public GroundVehicle<Train, VehicleType::Train> {
 	};
 
 	int UpdateSpeed(MaxSpeedInfo max_speed_info);
+	bool CanCoastOffCoupleTurnout() const;
 
 	void UpdateAcceleration();
 
@@ -664,7 +666,7 @@ protected: // These functions should not be called outside acceleration code.
 	 */
 	inline AccelStatus GetAccelerationStatus() const
 	{
-		return (this->vehstatus.Test(VehState::Stopped) || this->flags.Any({VehicleRailFlag::Reversing, VehicleRailFlag::Stuck, VehicleRailFlag::BreakdownBraking})) ? AS_BRAKE : AS_ACCEL;
+		return (this->vehstatus.Test(VehState::Stopped) || this->flags.Any({VehicleRailFlag::Reversing, VehicleRailFlag::Stuck, VehicleRailFlag::BreakdownBraking, VehicleRailFlag::CoupleApproachBraking})) ? AS_BRAKE : AS_ACCEL;
 	}
 
 	/**
@@ -775,12 +777,9 @@ public:
 		/* Dual-headed halves are not articulated parts of one unit; both halves
 		 * carry the same unit_main, but vanilla treats each as a single vehicle.
 		 * Folding them together would move both when only one half is dragged
-		 * and would close every insertion point between the halves. */
-		if (this->IsMultiheaded()) {
-			Train *first = this;
-			while (first->Previous() != nullptr && first->Previous()->IsArticulatedPart()) first = Train::From(first->Previous());
-			return first;
-		}
+		 * and would close every insertion point between the halves. They never
+		 * have articulated parts either: those in front are a neighbour's. */
+		if (this->IsMultiheaded()) return this;
 		const Vehicle *main = this->GetUnitMain();
 		Train *first = this;
 		while (first->Previous() != nullptr && first->Previous()->GetUnitMain() == main) {
@@ -802,11 +801,7 @@ public:
 	inline Train *GetUnitChainLast()
 	{
 		/* Dual-headed halves keep vanilla one-part semantics here too. */
-		if (this->IsMultiheaded()) {
-			Train *last = this;
-			while (last->Next() != nullptr && last->Next()->IsArticulatedPart()) last = Train::From(last->Next());
-			return last;
-		}
+		if (this->IsMultiheaded()) return this;
 		const Vehicle *main = this->GetUnitMain();
 		Train *last = this;
 		while (last->Next() != nullptr && last->Next()->GetUnitMain() == main) {

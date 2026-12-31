@@ -158,11 +158,9 @@ static const Vehicle *GetUnitChainFront(const Vehicle *v)
 	/* Both halves of a dual-headed engine carry the same unit_main, but vanilla
 	 * treats them as two single vehicles. Resolving the rear half to the front
 	 * would move the drop in front of the whole engine instead of allowing a
-	 * wagon to be inserted between the halves. */
-	if (v->IsMultiheadedVehicle()) {
-		while (v->Previous() != nullptr && v->Previous()->IsArticulatedPart()) v = v->Previous();
-		return v;
-	}
+	 * wagon to be inserted between the halves. Articulated parts in front of a
+	 * half are a neighbour's. */
+	if (v->IsMultiheadedVehicle()) return v;
 	const Vehicle *main = v->GetUnitMain();
 	while (v->Previous() != nullptr && v->Previous()->GetUnitMain() == main) v = v->Previous();
 	return v;
@@ -373,6 +371,7 @@ struct DepotWindow : Window {
 	{
 		CloseWindowById(WindowClass::BuildVehicle, this->window_number);
 		if (this->workshop != DepotID::Invalid()) {
+			OrderBackup::Reset(this->depot_tile, true, this->workshop);
 			this->Window::Close();
 			return;
 		}
@@ -948,7 +947,11 @@ struct DepotWindow : Window {
 				break;
 
 			case WID_D_LOCATION:
-				if (_ctrl_pressed) {
+				if (this->type == VehicleType::Train) {
+					const Depot *depot = this->Workshop();
+					if (this->workshop != DepotID::Invalid() && depot == nullptr) break;
+					LocateTrainDepot(this->depot_tile, depot != nullptr ? depot->buried_level : INT16_MIN, _ctrl_pressed);
+				} else if (_ctrl_pressed) {
 					ShowExtraViewportWindow(this->depot_tile);
 				} else {
 					ScrollMainWindowToTile(this->depot_tile);
@@ -1452,10 +1455,11 @@ void ShowBuriedDepotWindow(const Depot &depot)
 }
 
 /**
- * Removes the highlight of a vehicle in a depot window
- * @param *v Vehicle to remove all highlights from
+ * The window of the depot in which a vehicle stands: one below the ground has a window of its own, whatever lies above it.
+ * @param v The vehicle.
+ * @return The number of the window.
  */
-static WindowNumber VehicleDepotWindowNumber(const Vehicle *v)
+uint32_t VehicleDepotWindowNumber(const Vehicle *v)
 {
 	if (v->type == VehicleType::Train) {
 		if (const auto *depot = GetShelteredBuriedRailDepot(*Train::From(v))) return BuriedDepotWindowNumber(depot->index);
@@ -1470,6 +1474,20 @@ void InvalidateVehicleDepotWindow(const Vehicle *v)
 	InvalidateWindowData(WindowClass::VehicleDepot, VehicleDepotWindowNumber(v));
 }
 
+void CloseWindowsOfBuriedDepot(const Depot &depot)
+{
+	/* The orders kept from a sale there go first. Else the closing window would give a command for them, and this is a part of one. */
+	OrderBackup::ResetWorkshop(depot.index);
+	CloseBuriedDepotVehicleList(depot);
+	CloseAllWindowsById(WindowClass::DepartureBoard, BuriedDepotBoardNumber(depot.index));
+	CloseWindowById(WindowClass::VehicleDepot, BuriedDepotWindowNumber(depot.index));
+	CloseWindowById(WindowClass::BuildVehicle, BuriedDepotWindowNumber(depot.index));
+}
+
+/**
+ * Removes the highlight of a vehicle in a depot window
+ * @param *v Vehicle to remove all highlights from
+ */
 void DeleteDepotHighlightOfVehicle(const Vehicle *v)
 {
 	DepotWindow *w;

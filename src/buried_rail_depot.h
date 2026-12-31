@@ -13,12 +13,12 @@
 #include <vector>
 #include "company_type.h"
 #include "depot_type.h"
+#include "extraplanar_rail_type.h"
 #include "map_type.h"
 
 struct Order;
 struct Vehicle;
 struct Train;
-struct UndergroundRouteStep;
 
 /** Resolve a buried workshop from an order destination DepotID. */
 const Depot *GetOrderedBuriedRailDepot(const Order &order);
@@ -26,6 +26,9 @@ const Depot *GetOrderedBuriedRailDepot(const Order &order);
 /** Resolve the buried workshop occupying this exact rail tile and level. */
 const Depot *FindBuriedRailDepot(TileIndex tile, int16_t level);
 Depot *GetBuriedRailDepot(TileIndex tile, int16_t level);
+
+/** Restore the pre-v23 track link for persisted waypoint-backed workshops. */
+bool MigrateLegacyBuriedRailDepots();
 
 /** Owner of a depot, read from the buried rail for underground workshops. */
 Owner GetDepotOwner(const Depot &depot);
@@ -39,6 +42,8 @@ void ShowBuriedDepotWindow(const Depot &depot);
 void ShowBuriedDepotVehicleList(const Depot &depot);
 void ShowBuriedDepotDepartures(const Depot &depot);
 void CloseBuriedDepotVehicleList(const Depot &depot);
+/** Close everything that shows a depot below the ground, before it goes. */
+void CloseWindowsOfBuriedDepot(const Depot &depot);
 
 /** Stations use untagged IDs and surface boards use bit 31 with a tile. */
 inline int32_t BuriedDepotBoardNumber(DepotID id) { return 0x40000000 | id.base(); }
@@ -57,6 +62,13 @@ struct RailDepotIdentity {
 std::optional<RailDepotIdentity> ResolveRailDepotIdentity(TileIndex tile, std::optional<int16_t> level);
 void BuildRailDepotVehicleList(const RailDepotIdentity &identity, std::vector<const Vehicle *> *engines,
 		std::vector<const Vehicle *> *wagons, bool individual_wagons = false);
+
+/**
+ * The depot below the ground in which a vehicle stands.
+ * @param v The vehicle.
+ * @return Its number, DepotID::Invalid() for a vehicle that is in none, and nothing if it says to be in one that is not there: that must not be taken for the surface.
+ */
+std::optional<DepotID> GetBuriedDepotOf(const Vehicle *v);
 
 /** Resolve an explicitly sheltered vehicle part using its physical tile and height. */
 const Depot *GetShelteredBuriedRailDepot(const Train &part);

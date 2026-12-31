@@ -78,9 +78,9 @@ OrderBackup::OrderBackup(OrderBackupID index, const Vehicle *v, ClientID user) :
  */
 void OrderBackup::DoRestore(Vehicle *v)
 {
-	/* If we had shared orders, recover that */
+	/* If we had shared orders, recover that. Orders are for trains only, never for a vehicle that has left the lead to another one since. */
 	if (this->clone != nullptr) {
-		Command<Commands::CloneOrder>::Do(DoCommandFlag::Execute, CO_SHARE, v->index, this->clone->index);
+		if (this->clone->Primary() == this->clone) Command<Commands::CloneOrder>::Do(DoCommandFlag::Execute, CO_SHARE, v->index, this->clone->index);
 	} else if (!this->orders.empty() && OrderList::CanAllocateItem()) {
 		v->orders = OrderList::Create(std::move(this->orders), v);
 		v->primary_order = v->orders->index;
@@ -108,8 +108,7 @@ void OrderBackup::DoRestore(Vehicle *v)
 	Command<Commands::AddVehicleToGroup>::Do(DoCommandFlag::Execute, this->group, v->index, false);
 }
 
-/** A missing binding must not silently fall back to a surface backup. */
-static std::optional<DepotID> GetBackupWorkshop(const Vehicle *v)
+std::optional<DepotID> GetBuriedDepotOf(const Vehicle *v)
 {
 	if (v->type == VehicleType::Train && Train::From(v)->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot)) {
 		if (const auto *depot = GetShelteredBuriedRailDepot(*Train::From(v)); depot != nullptr) return depot->index;
@@ -132,7 +131,7 @@ static std::optional<DepotID> GetBackupWorkshop(const Vehicle *v)
  */
 /* static */ void OrderBackup::Backup(const Vehicle *v, ClientID user)
 {
-	const auto workshop = GetBackupWorkshop(v);
+	const auto workshop = GetBuriedDepotOf(v);
 	if (!workshop) return;
 	/* Don't use reset as that broadcasts over the network to reset the variable,
 	 * which is what we are doing at the moment. */
@@ -154,7 +153,7 @@ static std::optional<DepotID> GetBackupWorkshop(const Vehicle *v)
 {
 	for (OrderBackup *ob : OrderBackup::Iterate()) {
 		if (v->tile != ob->tile || ob->user != user) continue;
-		if (GetBackupWorkshop(v) != ob->workshop) continue;
+		if (GetBuriedDepotOf(v) != ob->workshop) continue;
 
 		ob->DoRestore(v);
 		delete ob;
@@ -213,8 +212,9 @@ CommandCost CmdClearOrderBackup(DoCommandFlags flags, TileIndex tile, ClientID u
  * @param t        The tile of the order backup.
  * @param from_gui Whether the call came from the GUI, i.e. whether
  *                 it must be synced over the network.
+ * @param workshop The depot below the ground at that tile, if it is one.
  */
-/* static */ void OrderBackup::Reset(TileIndex t, bool from_gui)
+/* static */ void OrderBackup::Reset(TileIndex t, bool from_gui, DepotID workshop)
 {
 	/* The user has ClientID::Server as default when network play is not active,
 	 * but compiled it. A network client has its own variable for the unique
@@ -226,7 +226,7 @@ CommandCost CmdClearOrderBackup(DoCommandFlags flags, TileIndex tile, ClientID u
 		/* If this is a GUI action, and it's not a backup of us, ignore it. */
 		if (from_gui && ob->user != user) continue;
 		/* If it's not for our chosen tile either, ignore it. */
-		if (t != INVALID_TILE && (t != ob->tile || ob->workshop != DepotID::Invalid())) continue;
+		if (t != INVALID_TILE && (t != ob->tile || ob->workshop != workshop)) continue;
 
 		if (from_gui) {
 			/* We need to circumvent the "prevention" from this command being executed
@@ -271,8 +271,9 @@ void OrderBackup::ResetWorkshop(DepotID workshop)
 	assert(v != nullptr);
 	for (OrderBackup *ob : OrderBackup::Iterate()) {
 		if (ob->clone == v) {
-			/* Get another item in the shared list. */
-			ob->clone = (v->FirstShared() == v) ? v->NextShared() : v->FirstShared();
+			/* Get another item in the shared list. A vehicle without orders is in no such list:
+			 * FirstShared() then is the first vehicle of its train, which can be a mere wagon. */
+			ob->clone = v->orders == nullptr ? nullptr : (v->FirstShared() == v) ? v->NextShared() : v->FirstShared();
 			/* But if that isn't there, remove it. */
 			if (ob->clone == nullptr) delete ob;
 		}
