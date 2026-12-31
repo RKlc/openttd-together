@@ -14,6 +14,7 @@
 #include "../core/format.hpp"
 #include "../game_files.h"
 #include "../game_files_change.h"
+#include "../game_files_fetch.h"
 #include "../game_files_unpack.h"
 #include "../string_func.h"
 
@@ -425,4 +426,267 @@ TEST_CASE("Game files - files come out of a tar whole, or not at all")
 	CHECK_FALSE(unpack_file(PartKind::File, "x.gz"));
 	stop = true;
 	CHECK_FALSE(unpack_file(PartKind::File, "x"));
+}
+
+/** An internet that does what a test wants. */
+class FakeNetwork : public PartNetwork {
+public:
+	/** What is asked for. */
+	struct Request {
+		std::string address;                    ///< The address.
+		std::shared_ptr<HTTPCallback> callback; ///< Who waits for it.
+		uint64_t from;                          ///< Where to begin.
+	};
+
+	std::map<std::string, std::string> files{};      ///< What there is, under its address.
+	std::function<bool(const Request &)> obstacle{}; ///< Handles a request in another way, and says whether it did.
+	std::vector<std::string> log{};                  ///< All requests.
+	std::vector<Request> requests{};                 ///< Those that wait.
+	std::chrono::steady_clock::time_point now{std::chrono::hours(1)}; ///< The time.
+	uint64_t room = UINT64_MAX;                      ///< The room on the disk.
+	bool content_server = true;                      ///< Whether the content server answers.
+
+	void Connect(const std::string &address, std::shared_ptr<HTTPCallback> callback, uint64_t from) override
+	{
+		this->log.push_back(fmt::format("{}@{}", address, from));
+		this->requests.push_back({address, std::move(callback), from});
+	}
+
+	void FindAddresses(const std::vector<const FilePart *> &parts, std::function<void(std::vector<std::string>)> answer) override
+	{
+		this->log.push_back(fmt::format("find {}", parts.size()));
+		std::vector<std::string> addresses;
+		if (this->content_server) {
+			for (const FilePart *part : parts) addresses.push_back(part->unique_id == 0xdead ? "" : fmt::format("https://store/{:x}", part->unique_id));
+		}
+		answer(addresses);
+	}
+
+	std::chrono::steady_clock::time_point GetTime() const override { return this->now; }
+	uint64_t GetRoom(const std::filesystem::path &) const override { return this->room; }
+
+	static void Send(HTTPCallback &callback, std::string_view data)
+	{
+		UniqueBuffer<char> buffer(data.size());
+		std::copy(data.begin(), data.end(), buffer.get());
+		callback.OnReceiveData(std::move(buffer));
+	}
+
+	void Loop() override
+	{
+		for (const Request &r : std::exchange(this->requests, {})) {
+			if (r.callback->IsCancelled() || (this->obstacle && this->obstacle(r))) continue;
+			const auto it = this->files.find(r.address);
+			if (it == this->files.end()) { r.callback->OnFailure(); continue; }
+			for (size_t at = r.from; at < it->second.size(); at += 1000) Send(*r.callback, std::string_view{it->second}.substr(at, 1000));
+			r.callback->OnReceiveData({});
+		}
+		this->now += std::chrono::milliseconds(200);
+	}
+};
+
+/** A list of files that is fetched from a #FakeNetwork. */
+struct FakeRelease {
+	SmallGame game{};
+	FakeNetwork network{};
+	GameFileList list{};
+	std::vector<uint32_t> wanted{};
+
+	void Add(std::string_view name, std::string address, const std::string &content, uint32_t unique_id = 0)
+	{
+		FilePart part;
+		part.name = name;
+		part.bytes = content.size();
+		part.checksum = GetChecksum(content);
+		if (unique_id == 0) part.address = address; else part.type = ContentType::NewGRF;
+		part.unique_id = unique_id;
+		this->wanted.push_back(static_cast<uint32_t>(this->list.files.size()));
+		this->list.files.push_back({fmt::format("data/{}", name), content.size(), part.checksum, static_cast<uint32_t>(this->list.parts.size())});
+		this->list.parts.push_back(std::move(part));
+		this->network.files[address] = content;
+	}
+
+	FakeRelease()
+	{
+		std::filesystem::remove_all(this->game.folder);
+		std::filesystem::create_directories(this->game.folder);
+		this->network.files["https://github.com/robots.txt"] = "x";
+		this->network.files["https://www.openttd.org/robots.txt"] = "x";
+		this->Add("base", "https://ours/base", std::string(50000, 'b'));
+		this->Add("one", "https://store/1", std::string(30000, '1'), 1);
+		this->Add("two", "https://store/2", std::string(20000, '2'), 2);
+	}
+
+	/** Let it work until it stops by itself. */
+	static GameFilesFetcher::State Run(GameFilesFetcher &fetcher)
+	{
+		for (int i = 0; i < 2000 && fetcher.GetState() == GameFilesFetcher::State::Fetching; i++) {
+			fetcher.Loop();
+			std::this_thread::sleep_for(std::chrono::microseconds(200)); // Its thread has something to do as well.
+		}
+		return fetcher.GetState();
+	}
+
+	size_t Count(std::string_view text) const { return std::ranges::count_if(this->network.log, [&](const std::string &line) { return line.starts_with(text); }); }
+	std::string Read() const { return this->game.Read(); }
+	std::string Expect() const
+	{
+		return fmt::format("data/base={} data/one={} data/two={} ", std::string(50000, 'b'), std::string(30000, '1'), std::string(20000, '2'));
+	}
+};
+
+TEST_CASE("Game files - everything is fetched and goes to its place")
+{
+	const bool into_place = GENERATE(true, false);
+	FakeRelease release;
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, into_place);
+	CHECK(fetcher.GetTotal() == 100000);
+	CHECK(fetcher.GetCount() == 3);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+	CHECK(fetcher.GetDone() == 100000);
+	CHECK(release.Count("find") == 1);
+	if (into_place) {
+		CHECK(release.Read() == release.Expect()); // And nothing else is left.
+	} else {
+		CHECK(std::filesystem::file_size(release.game.folder / "update/new/data/two") == 20000);
+		CHECK_FALSE(std::filesystem::exists(release.game.folder / "data"));
+	}
+}
+
+TEST_CASE("Game files - a connection that breaks goes on where it was, also after the program was closed")
+{
+	FakeRelease release;
+	uint breaks = 0;
+	release.network.obstacle = [&](const FakeNetwork::Request &r) {
+		if (r.address != "https://ours/base" || breaks++ >= 4) return false;
+		FakeNetwork::Send(*r.callback, std::string(7000, 'b'));
+		r.callback->OnFailure();
+		return true;
+	};
+	{
+		GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+		for (int i = 0; i < 5; i++) fetcher.Loop();
+		fetcher.Pause();
+		CHECK(fetcher.GetState() == GameFilesFetcher::State::Paused);
+		const size_t requests = release.network.log.size();
+		for (int i = 0; i < 5; i++) fetcher.Loop();
+		CHECK(release.network.log.size() == requests); // A pause is a pause.
+	}
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(fetcher.GetDone() >= 14000);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+	CHECK(release.Count("https://ours/base@0") == 1);
+	CHECK(release.Count("https://ours/base@28000") >= 1);
+	CHECK(release.Read() == release.Expect());
+}
+
+TEST_CASE("Game files - what comes wrong is fetched anew, and in the end the player is asked")
+{
+	const uint wrong_times = GENERATE(1u, 100u);
+	const bool too_long = GENERATE(true, false);
+	FakeRelease release;
+	uint times = 0;
+	release.network.obstacle = [&](const FakeNetwork::Request &r) {
+		if (r.address != "https://store/1" || times++ >= wrong_times) return false;
+		FakeNetwork::Send(*r.callback, std::string(too_long ? 30001 : 30000, 'x'));
+		r.callback->OnReceiveData({});
+		return true;
+	};
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	if (wrong_times == 1) {
+		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+		CHECK(release.Read() == release.Expect());
+	} else {
+		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Missing);
+		CHECK(times == 3);
+		CHECK(fetcher.GetMissingNames() == std::vector<std::string_view>{"one"});
+		CHECK(fetcher.GetMissingBytes() == 30000);
+		CHECK(std::filesystem::exists(release.game.folder / "data/two")); // The others are here.
+		release.network.obstacle = {};
+		fetcher.GoOn();
+		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+		CHECK(release.Read() == release.Expect());
+	}
+}
+
+TEST_CASE("Game files - without the internet it waits and goes on by itself, and loses nothing")
+{
+	FakeRelease release;
+	bool away = false;
+	bool cut = false;
+	release.network.obstacle = [&](const FakeNetwork::Request &r) {
+		if (!away && !cut && r.address == "https://store/1") {
+			FakeNetwork::Send(*r.callback, std::string(12000, '1'));
+			cut = away = true;
+			release.network.content_server = false;
+		}
+		if (away) r.callback->OnFailure();
+		return away;
+	};
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Offline);
+	CHECK(fetcher.GetTimeToNextTry() == std::chrono::seconds(15));
+	const auto pass = [&](std::chrono::seconds time) { release.network.now += time; fetcher.Loop(); return FakeRelease::Run(fetcher); };
+	CHECK(pass(std::chrono::seconds(5)) == GameFilesFetcher::State::Offline);
+	CHECK(pass(std::chrono::seconds(15)) == GameFilesFetcher::State::Offline);
+	CHECK(fetcher.GetTimeToNextTry() == std::chrono::seconds(30));
+	CHECK(pass(std::chrono::seconds(31)) == GameFilesFetcher::State::Offline);
+	for (int i = 0; i < 5; i++) CHECK(pass(std::chrono::seconds(61)) == GameFilesFetcher::State::Offline);
+	CHECK(fetcher.GetTimeToNextTry() == std::chrono::seconds(60));
+	away = false;
+	release.network.content_server = true;
+	CHECK(pass(std::chrono::seconds(61)) == GameFilesFetcher::State::Finished);
+	CHECK(release.Count("https://store/1@12000") > 0);
+	CHECK(release.network.log.back() == "https://store/2@0");
+	CHECK(release.Read() == release.Expect());
+}
+
+TEST_CASE("Game files - it says which of the two servers does not answer")
+{
+	FakeRelease release;
+	release.network.content_server = false;
+	release.network.files.erase("https://www.openttd.org/robots.txt");
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NoAnswer);
+	CHECK(fetcher.GetSilentServer() == PartServer::Content);
+	CHECK(fetcher.GetMissingBytes() == 50000);
+	CHECK(std::filesystem::exists(release.game.folder / "data/base"));
+
+	/* The server is there again, but has one of its parts no more. */
+	release.network.content_server = true;
+	release.network.files.erase("https://store/1");
+	release.network.now += std::chrono::seconds(20);
+	fetcher.Loop();
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Missing);
+	CHECK(fetcher.GetMissingNames() == std::vector<std::string_view>{"one"});
+	CHECK(std::filesystem::exists(release.game.folder / "data/two"));
+}
+
+TEST_CASE("Game files - a server that cannot begin in the middle is asked from the front in the end")
+{
+	FakeRelease release;
+	uint asked = 0;
+	release.network.obstacle = [&](const FakeNetwork::Request &r) {
+		if (r.address != "https://ours/base") return false;
+		if (asked++ == 0) FakeNetwork::Send(*r.callback, std::string(7000, 'b')); else if (r.from == 0) return false;
+		r.callback->OnFailure();
+		return true;
+	};
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+	CHECK(release.Read() == release.Expect());
+}
+
+TEST_CASE("Game files - it asks for room on the disk before it fetches")
+{
+	FakeRelease release;
+	release.network.room = 200 * 1000 * 1000 + 60000; // The base needs its own size twice for a moment.
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::DiskFull);
+	CHECK(fetcher.GetMissingRoom() == 90000); // All three files, the largest part, and what stays free.
+	CHECK(release.network.log.empty());
+	release.network.room += fetcher.GetMissingRoom();
+	fetcher.GoOn();
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+	CHECK(release.Read() == release.Expect());
 }

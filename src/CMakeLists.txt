@@ -564,6 +564,8 @@ add_files(
     game_files.h
     game_files_change.cpp
     game_files_change.h
+    game_files_fetch.cpp
+    game_files_fetch.h
     game_files_unpack.cpp
     game_files_unpack.h
     game_recording.cpp
