@@ -19,6 +19,8 @@
 #include "../landscape_cmd.h"
 #include "../map_func.h"
 #include "../network/network.h"
+#include "../newgrf_house.h"
+#include "../house.h"
 #include "../newgrf_newsignals.h"
 #include "../newgrf_object.h"
 #include "../window_type.h"
@@ -43,6 +45,7 @@
 #include "../scope.h"
 #include "../terraform_cmd.h"
 #include "../town.h"
+#include "../town_map.h"
 #include "../waypoint_base.h"
 #include "../tunnelbridge_cmd.h"
 #include "../underground_rail.h"
@@ -1961,6 +1964,53 @@ TEST_CASE_METHOD(RailTunnelCopyFixture, "Undo - a straight railway tunnel goes w
 	REQUIRE(_buried_tracks.size() == LENGTH - 2);
 	Undo();
 	CHECK(before == BelowGround());
+}
+
+TEST_CASE_METHOD(RailTunnelCopyFixture, "Tunnel - a town that keeps the second house leaves no mouth without its tunnel", "[underground][rail-tunnel]")
+{
+	ResetHouses();
+	const HouseID house = 0;
+	const int decrease = HouseSpec::Get(house)->remove_rating_decrease;
+	REQUIRE(decrease > 0);
+	Town *town = Town::Get(TownID::Begin());
+	InitializeBuildingCounts();
+	const TileIndex end = At(source, Axis::X, LENGTH - 1);
+	RaiseHill(source, Axis::X);
+	const auto houses = [&] {
+		for (TileIndex tile : {source, end}) if (IsTileType(tile, TileType::Clear)) MakeHouseTile(tile, town->index, 0, 0, house, 0, false);
+	};
+	const auto standing = [&](int rating) {
+		town->ratings[_current_company] = rating;
+		town->have_ratings.Set(_current_company);
+	};
+	AutoRestoreBackup<uint8_t> strict{_settings_game.difficulty.town_council_tolerance, 0};
+	const DoCommandFlags paste = DoCommandFlag::Execute; // Without Auto, as in a paste: then houses go.
+
+	/* Enough for one house. The test looks at each of them by itself, so it finds nothing wrong. */
+	houses();
+	standing(decrease);
+	REQUIRE(Command<Commands::BuildTunnel>::Do(DoCommandFlags{}, source, TransportType::Rail, RAILTYPE_RAIL).Succeeded());
+	const auto ret = Command<Commands::BuildTunnel>::Do(paste, source, TransportType::Rail, RAILTYPE_RAIL);
+	CHECK(ret.Failed());
+	CHECK(ret.GetErrorMessage() == STR_ERROR_LOCAL_AUTHORITY_REFUSES_TO_ALLOW_THIS);
+	CHECK(_unfinished_portals.empty());
+	CHECK(_buried_tracks.empty());
+	CHECK(Object::GetNumItems() == 0);
+	CHECK(IsTileType(source, TileType::Clear));
+	CHECK(IsTileType(end, TileType::House));
+
+	/* Not enough for any. */
+	houses();
+	standing(decrease - 1);
+	CHECK(Command<Commands::BuildTunnel>::Do(paste, source, TransportType::Rail, RAILTYPE_RAIL).Failed());
+	for (TileIndex tile : {source, end}) CHECK(IsTileType(tile, TileType::House));
+	CHECK(_unfinished_portals.empty());
+
+	/* Enough for both. */
+	standing(2 * decrease);
+	REQUIRE(Command<Commands::BuildTunnel>::Do(paste, source, TransportType::Rail, RAILTYPE_RAIL).Succeeded());
+	CHECK(_unfinished_portals.size() == 2);
+	CHECK(_buried_tracks.size() == LENGTH - 2);
 }
 
 /* == The bulldozer over a whole tunnel == */

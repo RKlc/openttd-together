@@ -1277,7 +1277,12 @@ static CommandCost BuildStraightUndergroundRail(DoCommandFlags flags, TileIndex 
 	if (flags.Test(DoCommandFlag::Execute)) {
 		for (const auto tile : {start, end}) {
 			auto portal = CmdUndergroundPortal(flags, tile, rail_type, INT16_MIN);
-			assert(portal.Succeeded());
+			if (portal.Failed()) {
+				/* A paste may take houses away, and each of the two was looked at by itself: when the first one is gone, the town may not let the
+				 * second one go. Then no mouth stays without its tunnel. */
+				if (tile == end) RemoveUnfinishedPortal(start);
+				return portal;
+			}
 		}
 		const auto bits = static_cast<uint8_t>(TrackToTrackBits(DiagDirToDiagTrack(direction)));
 		const auto label = FlattenNewGRFLabel(GetRailTypeInfo(rt)->label);
