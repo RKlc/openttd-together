@@ -492,6 +492,32 @@ protected:
 	}
 };
 
+TEST_CASE_METHOD(BridgeBlueprintFixture, "Bridge - one that is refused at a later obstacle leaves no mark on the tiles before it")
+{
+	const Axis axis = GENERATE(Axis::X, Axis::Y);
+	const TransportType transport = GENERATE(TransportType::Road, TransportType::Rail);
+	CAPTURE(axis, transport);
+	const auto at = [axis](uint along) { return axis == Axis::X ? TileXY(10 + along, 10) : TileXY(10, 10 + along); };
+	const TileIndex north = at(0), south = at(5);
+	RaiseRamps(north, south);
+	for (uint along : {2, 4}) MakeTree(at(along), TREE_TEMPERATE, 1, TreeGrowthStage::Grown, TreeGround::Grass, 0);
+
+	/* Enough for both ends and for one tree. The test asks for each tile alone, so it finds nothing wrong. */
+	company->clear_limit = 3U << 16;
+	const uint8_t type = transport == TransportType::Rail ? static_cast<uint8_t>(RAILTYPE_RAIL) : static_cast<uint8_t>(ROADTYPE_ROAD);
+	REQUIRE(Command<Commands::BuildBridge>::Do(DoCommandFlags{}, south, north, transport, 0, type, BuildBridgeFlags::None).Succeeded());
+	const CommandCost ret = Command<Commands::BuildBridge>::Do(DoCommandFlag::Execute, south, north, transport, 0, type, BuildBridgeFlags::None);
+	CHECK(ret.Failed());
+	CHECK(ret.GetErrorMessage() == STR_ERROR_CLEARING_LIMIT_REACHED);
+
+	/* Whoever looked at a tile with such a mark was thrown out of the game: the search for the end of the bridge ran out of the map. */
+	CheckBridgeSpan(north, south, false);
+
+	company->clear_limit = 64U << 16;
+	BuildBridge(north, south, transport);
+	CheckBridgeSpan(north, south, true);
+}
+
 TEST_CASE_METHOD(BridgeBlueprintFixture, "Blueprint - undo and demolition clear a plain bridge from a ramp", "[blueprint][bridge][bridge-undo]")
 {
 	const auto transport = GENERATE(TransportType::Rail, TransportType::Road);

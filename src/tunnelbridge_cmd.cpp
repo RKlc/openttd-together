@@ -950,7 +950,14 @@ CommandCost CmdBuildBridge(DoCommandFlags flags, TileIndex tile_end, TileIndex t
 	not_valid_below:;
 					/* try and clear the middle landscape */
 					ret = Command<Commands::LandscapeClear>::Do(flags, tile);
-					if (ret.Failed()) return ret;
+					if (ret.Failed()) {
+						/* The bridge of a copy that is pasted also clears houses. Each costs some of the town's good will, so it can refuse the second one although the test
+						 * went well, and the limit for clearing land can be reached. The tiles before this one must not keep the mark of a bridge that does not come. */
+						if (flags.Test(DoCommandFlag::Execute)) {
+							for (TileIndex marked = tile_start + delta; marked != tile; marked += delta) ClearSingleBridgeMiddle(marked, direction);
+						}
+						return ret;
+					}
 					cost.AddCost(ret.GetCost());
 					break;
 			}
