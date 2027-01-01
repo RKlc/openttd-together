@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Reads a crash log of the Windows program: which line of the source was running, who called it, and which windows and buttons the player used last.
-#   read-crash.sh <crash-....log, or the zip that SEND-LOG.cmd made> [openttd-together.exe]        the program is found by itself: build-windows.sh keeps every one with its names in /opt/px/win/symbols
+#   read-crash.sh <crash-....log, or the zip that SEND-LOG.cmd made> [openttd-together.exe]        build-windows.sh keeps every program with its names in /opt/px/win/symbols. That of a release lies beside its setup file on GitHub, as for-crash-reports-<number>.exe.zst: put it there as <number>.exe.zst
 # Without the second argument it takes the program that lies in the newest package.
 set -uo pipefail; P=/opt/px; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; log=$1
 case $log in *.zip) python3 -I -c 'import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); [open(sys.argv[2] + "/" + n.replace("\\", "/").split("/")[-1], "wb").write(z.read(n)) for n in z.namelist() if n.lower().endswith((".log", ".txt"))]' "$log" "$T"

@@ -43,7 +43,7 @@ python3 release/release.py files /opt/px/package/reference /opt/px/package/files
 python3 installer/setup/make-setup.py /opt/px/package/reference /tmp/out/files-win64.txt /opt/px/package/openttd.cfg /tmp/out/OpenTTD-Together-6.2.exe
 ```
 
-`release/build.sh` does all of that by itself for a tag, in a new Debian, and GitHub runs it for every release. The same source gives the same files there as here, byte for byte. What a game fetches, and how it is tried without the internet, is in [`release/`](release); the setup file and its tests are in [`installer/`](installer).
+`release/build.sh` does all of that by itself for a tag, in a new Debian, and GitHub runs it for every release. The same source gives the same files there as here, byte for byte, as long as Debian gives the same tools. What a game fetches, and how it is tried without the internet, is in [`release/`](release); the setup file and its tests are in [`installer/`](installer).
 
 **To add a part to the game**, add a folder to [`installer/modules/`](installer/modules) with a `module.json`: its name, version, licence and files. Nothing else has to change. The head of [`make.py`](installer/make.py) describes the format.
 

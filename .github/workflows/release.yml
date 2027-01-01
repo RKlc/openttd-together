@@ -1,6 +1,7 @@
 # Makes the files of a version and hands them out. Nothing comes from a computer of ours: GitHub builds everything out of the source of the tag, and its log shows to everybody how.
 #   tag together-6.2     builds every file of 6.2 and lays them out as a trial. No game offers that version yet, so it can be tried in peace
-#   tag offer-6.2        adds the signed text about the newest version, together/release/signed/6.2.txt, and makes the trial the latest release. From then on every game offers it
+#   tag offer-6.2        adds the signed text about the newest version, together/release/signed/6.2.txt, and makes the trial the latest release. From then on every game offers it. Before that it looks whether
+#                        a key that the games know has signed the text, whether it names the files that lie there, and whether the version is newer than the one that is offered now
 name: Release
 
 on:
@@ -54,9 +55,15 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        version=${GITHUB_REF_NAME#offer-}; tag=together-$version
-        curl -sSfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/together/release/signed/$version.txt" -o newest.txt
-        grep -q '^signature ' newest.txt
+        version=${GITHUB_REF_NAME#offer-}; tag=together-$version; source=https://raw.githubusercontent.com/$GITHUB_REPOSITORY
+        curl -sSfL "$source/$GITHUB_REF_NAME/together/release/signed/$version.txt" -o newest.txt
+        curl -sSfL "$source/$GITHUB_REF_NAME/together/release/release.py" -o release.py
+        known=$GITHUB_REF_NAME; latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> /dev/null) || latest=
+        if [ -n "$latest" ]; then        # the games that are out there have to take it
+          known=$latest; gh release download "$latest" --repo "$GITHUB_REPOSITORY" --pattern newest.txt --output before.txt
+        fi
+        curl -sSfL "$source/$known/src/together.h" -o together.h
+        python3 release.py verify newest.txt together.h ${latest:+--after before.txt}
         gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'files-*.txt'
         for list in files-*.txt; do        # the text has to name the very lists that lie there
           computer=${list#files-}; computer=${computer%.txt}

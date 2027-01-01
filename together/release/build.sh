@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds everything that belongs to a release, out of the source alone. GitHub runs it for each tag (.github/workflows/release.yml), in a new Debian 13, as root. It needs nothing but /opt/px/src, a clone of this
-# repository at the tag, with all tags; the rest it installs and fetches. Everywhere the same files come out, byte for byte, so whoever wants can check that a program comes from this source.
+# repository at the tag, with all tags; the rest it installs and fetches. Everywhere the same files come out, byte for byte, as long as Debian gives the same tools: so whoever wants can check that a program comes from this source.
 #   build.sh <folder for the files>          four cores need about an hour, 6 GB of disk and 8 GB of memory
 set -euo pipefail
 OUT=$(readlink -f "$1"); mkdir -p "$OUT"; P=/opt/px; S=$P/src; J=$(nproc); export LC_ALL=C.UTF-8 TZ=UTC DEBIAN_FRONTEND=noninteractive
@@ -20,6 +20,8 @@ VERSION=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["vers
 TAG=$(git -C "$S" describe --tags --exact-match --match 'together-*' HEAD); [ "$TAG" = "together-$VERSION" ] || { echo "the tag says $TAG, and version.json says $VERSION" >&2; exit 1; }
 [ -z "$(git -C "$S" status --porcelain)" ] || { echo "the source has changes that are not in the tag" >&2; exit 1; }
 SOURCE_DATE_EPOCH=$(git -C "$S" log -1 --format=%ct); export SOURCE_DATE_EPOCH          # what asks for the time gets that of the source
+
+echo "the tools:"; dpkg-query -W -f='  ${Package} ${Version}\n' g++ g++-mingw-w64-x86-64-posix binutils-mingw-w64-x86-64 mingw-w64-common cmake nsis python3 python3-numpy python3-pil liblzma5 zlib1g zstd          # another version of one of them may give other bytes
 
 step "its small helper programs"
 mkdir -p $P/build; cmake -S "$S" -B $P/build -G Ninja -DOPTION_TOOLS_ONLY=ON -DCMAKE_BUILD_TYPE=Release > $P/build.cmake.log 2>&1 || { tail -30 $P/build.cmake.log; exit 1; }
@@ -42,6 +44,9 @@ python3 "$S/together/release/release.py" files $P/package/reference $P/package/f
 python3 "$S/together/release/release.py" check "$OUT" --game $P/package/reference
 
 cp "$OUT/files-win64.txt" $P/package/files.txt          # the tests put it into the finished game, as the setup file does
+
+n=$(sha256sum < $P/win/ours/openttd.exe | cut -c1-16)          # the program with the names of its functions: whoever reads a crash report needs it, nobody else
+cp "$P/win/symbols/$n.exe.zst" "$OUT/for-crash-reports-$n.exe.zst"
 
 step "the setup file"
 python3 "$S/together/installer/setup/make-setup.py" $P/package/reference "$OUT/files-win64.txt" $P/package/openttd.cfg "$OUT/OpenTTD-Together-$VERSION.exe"

@@ -5,15 +5,27 @@
     release.py newest <out> [--needs 6.2]
     release.py sign   <out> <key.pem>
     release.py check  <out> [--game <game>]
+    release.py verify <newest.txt> <src/together.h> [--after <newest.txt of the version before>]
 
 <game> is the folder that together/installer/make.py lays out, beside its two lists. <out> gets the parts, files-<computer>.txt and newest.txt. Needs Python 3.11 and, for the signature, openssl.
 """
-import argparse, csv, gzip, hashlib, io, lzma, os, re, subprocess, sys, tarfile
+import argparse, csv, hashlib, io, lzma, os, re, subprocess, sys, tarfile, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HOME = "https://github.com/RKlc/openttd-together/releases"      # where our own files lie
 SMALL = 1_000_000                                                 # our files that are smaller go into one part
 STORE = {"newgrf": 2, "base-sounds": 7, "base-music": 8}          # the kinds of content of OpenTTD's server (ContentType)
+
+
+PLAYER = "save scenario screenshot recording blueprint crash update".split()      # folders and files of the player, which no list may name: as in IsPathOfGameFile of src/game_files.cpp
+PLAYER_FILES = "hs.dat session.log running.lock together.txt files.txt".split()
+
+
+def may_be_ours(path):
+    """Does the game take a file with this path? One that it does not take makes it refuse the whole list."""
+    if not path or len(path.encode()) > 200 or path.lower().endswith(".cfg") or re.search(r'[\x00-\x1f\\:*?"<>|]', path): return False
+    if path.split("/")[0].lower() in PLAYER or path.lower() in PLAYER_FILES: return False
+    return not any(not n or n[0] == "." or n[-1] in ". " or re.fullmatch(r"(con|prn|aux|nul|conin\$|conout\$|(com|lpt)[0-9]) *", n.split(".")[0].lower()) for n in path.split("/"))
 
 
 def checksum(data):
@@ -87,7 +99,11 @@ def make_files(a):
             data = open(path, "rb").read()
             assert checksum(data) == r["blake2b"], "not what the list says: " + r["path"]
         game.append(dict(path=r["path"], data=None if fetched else data, bytes=int(r["bytes"]), source=source, sum=r["blake2b"], fetched=fetched, runs=r["source"] == "program"))
-    before = read_list(open(a.before, newline="", encoding="utf-8").read())[1] if a.before else []
+    before, files_before = read_list(open(a.before, newline="", encoding="utf-8").read())[1:] if a.before else ([], [])
+    folders = lambda paths: {p[:i].lower() for p in paths for i, c in enumerate(p) if c == "/"}
+    new, old = [f["path"] for f in game], [f["path"] for f in files_before]
+    mixed = folders(new) & {p.lower() for p in old} | folders(old) & {p.lower() for p in new}
+    assert not mixed, "a file of one version may not be a folder in the other, the game cannot change that: " + ", ".join(sorted(mixed))
     tag = a.tag or "together-" + a.version
 
     # what comes from elsewhere, as it is there; what is ours, each large file for itself, the languages together, and everything small together
@@ -183,6 +199,7 @@ def check(a):
         about, parts, files = read_list(open(os.path.join(a.out, f), newline="", encoding="utf-8").read())
         paths = [x["path"].lower() for x in files]
         if len(set(paths)) != len(paths): faults.append(f + ": a path stands there twice")
+        faults += ["%s: the game does not take a file with this path: %s" % (f, path) for path in [x["path"] for x in files] + about.get("gone", []) if not may_be_ours(path)]
         here = 0
         for i, p in enumerate(parts):
             name = p["address"].rsplit("/", 1)[1] if p["address"] else None
@@ -208,6 +225,28 @@ def check(a):
     sys.exit(bool(faults))
 
 
+def verify(a):
+    """Is the text about the newest version signed by one of the keys that the games know, and is its version newer than the one before? Games say nothing about a text that they do not take."""
+    text = open(a.text, "rb").read()
+    body = unsigned(text)
+    keys = re.search(r"RELEASE_KEYS\b[^;]*;", open(a.header, encoding="utf-8").read())[0]
+    keys = [bytes(int(x, 16) for x in re.findall(r"0x([0-9a-f]{2})\b", k)) for k in re.findall(r"\{([^{}]*)\}", keys)]
+    assert keys and all(len(k) == 32 for k in keys), "the keys in %s are not understood" % a.header
+    right = False
+    for line in text[:len(text) - len(body)].decode().splitlines():
+        _, start, signature = line.split(" ")
+        for key in keys:
+            if key[:4].hex() != start or not any(key): continue      # all zeros is no key
+            with tempfile.TemporaryDirectory() as t:
+                open(t + "/body", "wb").write(body); open(t + "/signature", "wb").write(bytes.fromhex(signature))
+                open(t + "/key", "wb").write(bytes.fromhex("302a300506032b6570032100") + key)      # an Ed25519 key as the tools want it
+                right |= subprocess.run(["openssl", "pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER", "-inkey", t + "/key", "-sigfile", t + "/signature", "-in", t + "/body"], capture_output=True).returncode == 0
+    if not right: raise SystemExit("no key that the games know has signed this text")
+    number = lambda t: int(re.search(rb"^serial (\d+)$", t, re.M)[1])
+    if a.after and number(open(a.after, "rb").read()) >= number(body): raise SystemExit("the version that is offered now is as new, or newer")
+    print("signed by a key that the games know, and newer than what was offered before" if a.after else "signed by a key that the games know")
+
+
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
 sub = p.add_subparsers(required=True)
 q = sub.add_parser("files"); q.set_defaults(run=make_files)
@@ -218,4 +257,5 @@ for n in ("--before", "--tag", "--look", "--program"): q.add_argument(n)
 q = sub.add_parser("newest"); q.set_defaults(run=make_newest); q.add_argument("out"); q.add_argument("--needs"); q.add_argument("--tag")
 q = sub.add_parser("sign"); q.set_defaults(run=sign); q.add_argument("out"); q.add_argument("key")
 q = sub.add_parser("check"); q.set_defaults(run=check); q.add_argument("out"); q.add_argument("--game"); q.add_argument("--tag")
+q = sub.add_parser("verify"); q.set_defaults(run=verify); q.add_argument("text"); q.add_argument("header"); q.add_argument("--after")
 a = p.parse_args(); a.run(a)

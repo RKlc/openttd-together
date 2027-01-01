@@ -44,7 +44,7 @@ end
 - **The serial** puts versions in order: 6030099 is 6.3, 6030199 is 6.3.1, and 6030003 is the third trial of 6.3. A trial comes before the version that it is for, and no two releases share a number.
 - **A part** is one thing to fetch: a file as it is, or packed with `xz` or `gz`, or several files as `tar.xz` or `tar.gz`. A part whose files have not changed keeps the address of the release that brought it, so an update stays small. **For that reason a release is never deleted.**
 - **A graphics set of OpenTTD's own server** has the address `store <type> <id> <checksum>`, and the game asks that server for it in the usual way. We do not pass such sets on.
-- **`look`** lies in the installed list and not in the program. So a trial package can hold the very program of the version, and still look for its updates at the address of the trials.
+- **`look`** lies in the installed list and not in the program.
 
 ## Making a release
 
@@ -58,9 +58,9 @@ python3 $T sign out key.pem                    # only the one who has the key
 python3 $T check out --game reference          # unpacks and compares everything that is ours
 ```
 
-`--before` is the list of the version before: what has not changed since then is not made again. For a trial, `--version 6.3-trial-1` and `--look <address of newest.txt of the trials>`.
+`--before` is the list of the version before: what has not changed since then is not made again. A path that is a file in one version may not be a folder in the next: the game cannot change that, so `release.py` refuses it.
 
-All of `out` belongs to the release `together-6.3` on GitHub, beside the setup file. The names of the files matter, because the lists name them.
+All of `out` belongs to the release `together-6.3` on GitHub, beside the setup file. The names of the files matter, because the lists name them. `for-crash-reports-<number>.exe.zst` is the program with the names of its functions: no game fetches it, and [`read-crash.sh`](../tests/read-crash.sh) needs it.
 
 ## How a version is handed out
 
@@ -69,9 +69,11 @@ All of `out` belongs to the release `together-6.3` on GitHub, beside the setup f
 1. The tag `together-6.3` is pushed. GitHub builds every file out of the source of that tag and lays them out as a *pre-release*. No game offers it yet.
 2. That release is tried, with the very files that lie there.
 3. `release.py newest` writes `newest.txt` out of its list, the one who has the key signs it, and it goes into the source as `signed/6.3.txt`. The list goes there as well, as `versions/6.3.txt`: what does not change in the next version stays where this one put it, and no game fetches it again.
-4. The tag `offer-6.3` is pushed on that commit. GitHub compares the text with the list, lays it beside the files and makes the release the latest one. From then on every game offers it.
+4. The tag `offer-6.3` is pushed on that commit. GitHub looks whether a key that the games know has signed the text (`release.py verify`), whether the version is newer than the one that is offered now, and whether the text names the very list that lies there. Then it lays the text beside the files and makes the release the latest one. From then on every game offers it.
 
-The same source gives the same files, byte for byte, on GitHub and on any other computer. `build.sh` says the checksum of each at its end.
+**To try the update itself,** make a list with `--version 6.3-trial-1` and put it as `files.txt` into an installed 6.3: a trial comes before its version, so that game is offered 6.3 like an older one.
+
+The same source gives the same files, byte for byte, on GitHub and on any other computer, as long as Debian gives the same tools. `build.sh` says the versions of the tools, and at its end the checksum of each file.
 
 **The key** is an Ed25519 key. Its public half stands in [`src/together.h`](../../src/together.h), `RELEASE_KEYS`, which has room for a second one: a new key is put there one version before it is used. The private half lies neither here nor on GitHub.
 
