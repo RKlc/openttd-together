@@ -1085,8 +1085,8 @@ class FilesWindow : public Window {
 
 			case FilesAction::Update:
 				/* After the update the game of the host is joined, if that will be possible. */
-				_game_updates.join_next = this->topic == FilesTopic::Join && this->page.main_button.text == STR_GAME_FILES_UPDATE_AND_JOIN ? _host.address : std::string{};
 				_game_updates.BeginUpdate();
+				if (this->topic == FilesTopic::Join && this->page.main_button.text == STR_GAME_FILES_UPDATE_AND_JOIN) _game_updates.join_next = _host.address;
 				break;
 
 			case FilesAction::Join:

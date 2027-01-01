@@ -99,11 +99,15 @@ def make_files(a):
             data = open(path, "rb").read()
             assert checksum(data) == r["blake2b"], "not what the list says: " + r["path"]
         game.append(dict(path=r["path"], data=None if fetched else data, bytes=int(r["bytes"]), source=source, sum=r["blake2b"], fetched=fetched, runs=r["source"] == "program"))
-    before, files_before = read_list(open(a.before, newline="", encoding="utf-8").read())[1:] if a.before else ([], [])
+    before, earlier = [], []
+    if a.before:                        # a game may have missed the versions between, so every list that lies beside it counts
+        here = os.path.dirname(os.path.abspath(a.before)); texts = [open(os.path.join(here, f), newline="", encoding="utf-8").read() for f in sorted(os.listdir(here)) if f.endswith(".txt")]
+        before = read_list(open(a.before, newline="", encoding="utf-8").read())[1]; earlier = [read_list(x)[2] for x in texts if x.startswith("together-files ")]
+    files_before = [f for files in earlier for f in files]
     folders = lambda paths: {p[:i].lower() for p in paths for i, c in enumerate(p) if c == "/"}
     new, old = [f["path"] for f in game], [f["path"] for f in files_before]
     mixed = folders(new) & {p.lower() for p in old} | folders(old) & {p.lower() for p in new}
-    assert not mixed, "a file of one version may not be a folder in the other, the game cannot change that: " + ", ".join(sorted(mixed))
+    assert not mixed, "a file of an earlier version may not be a folder in this one, nor the other way round, the game cannot change that: " + ", ".join(sorted(mixed))
     tag = a.tag or "together-" + a.version
 
     # what comes from elsewhere, as it is there; what is ours, each large file for itself, the languages together, and everything small together
@@ -230,10 +234,11 @@ def verify(a):
     text = open(a.text, "rb").read()
     body = unsigned(text)
     keys = re.search(r"RELEASE_KEYS\b[^;]*;", open(a.header, encoding="utf-8").read())[0]
-    keys = [bytes(int(x, 16) for x in re.findall(r"0x([0-9a-f]{2})\b", k)) for k in re.findall(r"\{([^{}]*)\}", keys)]
+    keys = [bytes(int(x, 16) for x in re.findall(r"0x([0-9a-fA-F]{2})\b", k)) for k in re.findall(r"\{([^{}]*)\}", keys)]
     assert keys and all(len(k) == 32 for k in keys), "the keys in %s are not understood" % a.header
     right = False
     for line in text[:len(text) - len(body)].decode().splitlines():
+        if len(line.split(" ")) != 3: continue                     # of a kind that came later: the game leaves it out as well
         _, start, signature = line.split(" ")
         for key in keys:
             if key[:4].hex() != start or not any(key): continue      # all zeros is no key

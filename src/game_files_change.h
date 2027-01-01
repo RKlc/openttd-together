@@ -13,6 +13,7 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <functional>
 #include <span>
 #include <string_view>
 
@@ -108,6 +109,6 @@ void KeepAwake(bool awake);
 void TellSystemAboutGame(const std::filesystem::path &game, std::string_view version);
 std::filesystem::path GetPathOfProgram();
 bool WasStartedByItself();
-bool StartProgram(const std::filesystem::path &program, std::span<char * const> arguments);
+bool StartProgram(const std::filesystem::path &program, std::span<char * const> arguments, const std::function<bool()> &arrived = {});
 
 #endif /* GAME_FILES_CHANGE_H */

@@ -36,6 +36,7 @@ SetFont "Segoe UI" 9
 ManifestDPIAware true
 ManifestSupportedOS all
 RequestExecutionLevel user             ; the game lies in a folder of the player, so nobody has to be asked for more
+AllowRootDirInstall true                                               ; a game of an earlier version may lie right on a drive. A new one gets a folder there, see OwnFolder
 BrandingText " "
 ShowInstDetails nevershow
 ShowUninstDetails nevershow
@@ -347,6 +348,25 @@ Function ${UN}WaitForGame
 	Push $R0
 FunctionEnd
 !macroend
+
+; What the game keeps for its own updates. It is named one by one: where the game lies right on a drive, a folder "update" may belong to somebody else.
+!macro DropUpdate
+	RMDir /r "$INSTDIR\update\new"
+	RMDir /r "$INSTDIR\update\old"
+	RMDir /r "$INSTDIR\update\parts"
+	Delete "$INSTDIR\update\ready"
+	Delete "$INSTDIR\update\ready.part"
+	Delete "$INSTDIR\update\made"
+	Delete "$INSTDIR\update\tried"
+	Delete "$INSTDIR\update\done"
+	Delete "$INSTDIR\update\failed"
+	Delete "$INSTDIR\update\check"
+	Delete "$INSTDIR\update\join"
+	Delete "$INSTDIR\update\try"
+	Delete "$INSTDIR\update\try.part"
+	Delete "$INSTDIR\update\fetching.lock"
+	RMDir "$INSTDIR\update"
+!macroend
 !insertmacro ListFunctions ""
 !insertmacro ListFunctions "un."
 
@@ -486,6 +506,7 @@ FunctionEnd
 !macroend
 
 Function TryDrive          ; called for each drive, its letter in $9
+	!insertmacro TryFolder "$9"                                            ; the installer of an earlier version let it go right on an empty drive
 	!insertmacro TryFolder "$9Games\OpenTTD-Together"
 	!insertmacro TryFolder "$9Games\OpenTTD Together"
 	!insertmacro TryFolder "$9Games\OpenTTD-PX"
@@ -793,6 +814,13 @@ Function .onInit
 			Push $Folder
 			Call OwnFolder
 			Pop $Folder
+			Push $Folder                                           ; the game may lie there since the last time
+			Call NameOf
+			Pop $0
+			${If} $0 != ""
+				Push $Folder
+				Call TakeGame
+			${EndIf}
 		${EndIf}
 		StrCpy $INSTDIR $Folder
 		${If} $FoundSerial > ${SERIAL}
@@ -1197,7 +1225,7 @@ FunctionEnd
 
 Section
 	StrLen $0 $INSTDIR
-	${If} $0 < 4                                                           ; no folder, or a whole drive: below it things are removed
+	${If} $0 < 2                                                           ; no folder at all. Right on a drive it is "D:", because NSIS leaves out a slash at the end
 		SetErrorLevel 2
 		Abort
 	${EndIf}
@@ -1215,7 +1243,7 @@ Section
 	Delete "$PLUGINSDIR\before.txt"
 	CopyFiles /SILENT "$INSTDIR\files.txt" "$PLUGINSDIR\before.txt"
 	Delete "$INSTDIR\files.txt"
-	RMDir /r "$INSTDIR\update"
+	!insertmacro DropUpdate
 
 	SetOverwrite on
 	!include "${STAGE}/together-files.nsh"                                 ; made from the list of files of this version, the program last
@@ -1282,7 +1310,12 @@ Section
 	WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
 	WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\${EXE}"
 	WriteRegStr HKCU "${KEY}" "Publisher" "The makers of OpenTTD Together"
-	WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
+	StrCpy $1 $INSTDIR
+	StrLen $0 $1
+	${If} $0 = 2
+		StrCpy $1 "$1\"
+	${EndIf}
+	WriteRegStr HKCU "${KEY}" "InstallLocation" $1
 	WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\remove-the-game.exe"'
 	WriteRegStr HKCU "${KEY}" "URLInfoAbout" "https://github.com/RKlc/openttd-together"
 	WriteRegDWORD HKCU "${KEY}" "EstimatedSize" ${SIZE_KB}
@@ -1405,7 +1438,7 @@ Section Uninstall
 	Push "$INSTDIR\files.txt"
 	Push ""
 	Call un.DeleteListed
-	RMDir /r "$INSTDIR\update"
+	!insertmacro DropUpdate
 	RMDir "$INSTDIR\baseset"
 	Delete "$INSTDIR\files.txt"
 	Delete "$INSTDIR\running.lock"

@@ -58,9 +58,12 @@ jobs:
         version=${GITHUB_REF_NAME#offer-}; tag=together-$version; source=https://raw.githubusercontent.com/$GITHUB_REPOSITORY
         curl -sSfL "$source/$GITHUB_REF_NAME/together/release/signed/$version.txt" -o newest.txt
         curl -sSfL "$source/$GITHUB_REF_NAME/together/release/release.py" -o release.py
-        known=$GITHUB_REF_NAME; latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> /dev/null) || latest=
-        if [ -n "$latest" ]; then        # the games that are out there have to take it
+        if latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> error.txt); then        # the games that are out there have to take it
           known=$latest; gh release download "$latest" --repo "$GITHUB_REPOSITORY" --pattern newest.txt --output before.txt
+        elif grep -q 'HTTP 404' error.txt; then        # it is the first release
+          known=$GITHUB_REF_NAME; latest=
+        else
+          cat error.txt; exit 1
         fi
         curl -sSfL "$source/$known/src/together.h" -o together.h
         python3 release.py verify newest.txt together.h ${latest:+--after before.txt}

@@ -125,6 +125,7 @@ private:
 		Step step = Step::Waiting;            ///< How far it is.
 		uint64_t here = 0;                    ///< How much of it is here.
 		std::pair<uint64_t, FileChecksummer> sum{}; ///< The checksum of so many bytes of it, so that they need not be read again when it goes on.
+		bool compared = false;                ///< Whether it came since the program has started, and was compared as it came.
 		uint tries = 0;                       ///< How often it did not come, or came wrong.
 		uint silences = 0;                    ///< How often nothing came at all. Among those that were tried equally often, the one with the fewest is next.
 		uint breaks = 0;                      ///< How often the connection broke in the middle of it.
@@ -167,6 +168,7 @@ private:
 	void SetState(State state);
 	bool HasRoom(size_t index);
 	void StartNext();
+	void UnpackNext();
 	void StartDownload(size_t index);
 	void HandleDownload();
 	void CountTry(Work &w);

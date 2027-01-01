@@ -112,7 +112,7 @@ private:
 	std::vector<WrongFile> wrong{};         ///< The files that were not what they should be, a graphics set only once.
 	bool runs = false;                      ///< Whether the program has come as far as the main menu, or a game.
 	bool was_updated = false;               ///< Whether this is the first start of this version.
-	bool is_mixed = false;                  ///< Whether some files of the version before could not be put back. The next start tries it again, so nothing of it may go.
+	bool is_mixed = false;                  ///< Whether this may be another program than the one of the files, or some of them are of another version. Then it does not show that the new version works, and the next start sees to it.
 	bool start_again = false;               ///< Whether the program starts again after its end.
 	uint32_t failed_serial = 0;             ///< The number of a version that did not start.
 	std::string failed_name{};              ///< Its name, if that has just happened. Empty otherwise.

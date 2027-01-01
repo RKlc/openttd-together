@@ -684,6 +684,16 @@ struct FakeRelease {
 		return fetcher.GetState();
 	}
 
+	/** Let it work on until a file is there, which it does also while it waits for a server. */
+	bool Comes(GameFilesFetcher &fetcher, std::string_view file) const
+	{
+		for (int i = 0; i < 2000 && !std::filesystem::exists(this->game.folder / file); i++) {
+			fetcher.Loop();
+			std::this_thread::sleep_for(std::chrono::microseconds(200));
+		}
+		return std::filesystem::exists(this->game.folder / file);
+	}
+
 	size_t Count(std::string_view text) const { return std::ranges::count_if(this->network.log, [&](const std::string &line) { return line.starts_with(text); }); }
 	std::string Read() const { return this->game.Read(); }
 	bool IsWhole() const { return this->Read() == this->Expect(); } // Compared here, because they are long.
@@ -822,8 +832,8 @@ TEST_CASE("Game files - while one server is away, what the other one has is fetc
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NoAnswer);
 	CHECK(fetcher.GetSilentServer() == PartServer::GitHub);
 	CHECK(release.Count("https://ours/base@0") == 1);
-	CHECK(std::filesystem::exists(release.game.folder / "data/one"));
-	CHECK(std::filesystem::exists(release.game.folder / "data/two"));
+	CHECK(release.Comes(fetcher, "data/one"));
+	CHECK(release.Comes(fetcher, "data/two"));
 
 	/* It is there again. */
 	release.network.obstacle = nullptr;
@@ -842,7 +852,8 @@ TEST_CASE("Game files - it says which of the two servers does not answer")
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NoAnswer);
 	CHECK(fetcher.GetSilentServer() == PartServer::Content);
 	CHECK(fetcher.GetMissingBytes() == 50000);
-	CHECK(std::filesystem::exists(release.game.folder / "data/base"));
+	CHECK(release.Comes(fetcher, "data/base"));
+	CHECK(fetcher.GetState() == GameFilesFetcher::State::NoAnswer);
 
 	/* It gives one of its parts no more, and what shows that it is there does not come either. It is not asked for the same part again and again. */
 	release.network.content_server = true;
@@ -852,7 +863,7 @@ TEST_CASE("Game files - it says which of the two servers does not answer")
 		fetcher.Loop();
 		CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NoAnswer);
 	}
-	CHECK(std::filesystem::exists(release.game.folder / "data/two"));
+	CHECK(release.Comes(fetcher, "data/two"));
 	CHECK(fetcher.GetMissingBytes() == 30000);
 
 	/* The server is there again, but has one of its parts no more. */

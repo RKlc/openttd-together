@@ -2,7 +2,7 @@
 # The updater from end to end, without a window, in the small internet of internet.py. Each case begins with a game of its own and says "right" or WRONG by itself; the last line says it for all.
 #   test.sh <what make-try.py laid out> [case...]        the program in it needs the hook debug-updates.py. About three minutes; 1.5 GB of room. The Windows program runs under Wine, in a Windows of its own
 set -u; H=$(cd "$(dirname "$0")" && pwd); T=$(cd "$1" && pwd); shift; N=$T/internet; export PX_UPDATES_KEY=$(cat "$T/key.txt"); all=0; wrong=0
-CASES=${*:-first update cut lies kill silent back blocked spoiled edited two twice both port locked forged full}
+CASES=${*:-first update cut lies kill silent back blocked dies spoiled edited two twice both port locked forged full}
 EXE=openttd-together; PROGRAM=./$EXE; LIST=files-linux64; END=; export PX_UPDATES_OUT=$T/said
 if [ -e "$T/6.2/$EXE.exe" ]; then
 	EXE=$EXE.exe; PROGRAM="wine ./$EXE"; LIST=files-win64; END="; wineserver -w"; export WINEPREFIX=$T/wine WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="        # its server ends when all is on the disk, and when the program that was started anew has ended too
@@ -53,6 +53,10 @@ back) # the new version ends before it runs: the next start has the old one agai
 	verdict "$c" "$(cat "$T/first"; says '6.2: all right' '6.2: offer 6.3'; is 6.2; grep -q '^6030099 6.3' "$T/run/update/failed" || echo 'it does not remember which version did not start')" ;;
 blocked) # something keeps the new program from starting: the old one goes on, with all its own files
 	fresh 6.2 6.3; start look.update.quit; export PX_UPDATES_BLOCKED=1; start check.look.quit; unset PX_UPDATES_BLOCKED
+	verdict "$c" "$(says '6.2: all right' '6.2: offer 6.3' 'version 6.3 did not start, so version 6.2 is back'; is 6.2; grep -q '^6030099 6.3' "$T/run/update/failed" || echo 'it does not remember which version did not start')" ;;
+dies) # the new program starts and is ended before it gets anywhere, as by one that looks for viruses: the old one sees it and goes on. Where a program takes the place of the one that starts it, there is nobody to see it
+	[ $EXE = openttd-together.exe ] || { echo "$c: only with the Windows program"; continue; }
+	fresh 6.2 6.3; start look.update.quit; export PX_UPDATES_DIES=1; start check.look.quit; unset PX_UPDATES_DIES
 	verdict "$c" "$(says '6.2: all right' '6.2: offer 6.3' 'version 6.3 did not start, so version 6.2 is back'; is 6.2; grep -q '^6030099 6.3' "$T/run/update/failed" || echo 'it does not remember which version did not start')" ;;
 edited) # the player has changed a text: nobody is bothered with it at the start, also without the internet, and the check puts it right
 	fresh 6.2 6.2; echo mine >> "$T/run/docs/changes.txt"; echo '99 away .' > "$N/faults"; start quit; grep -a 'files are not there' "$T/out" > "$T/first"; rm "$N/faults"; start check.restart.check.quit

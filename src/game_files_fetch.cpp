@@ -94,7 +94,12 @@ public:
 				this->here += read;
 			}
 		}
+		/* A program that looks for viruses may still hold what was closed a moment ago. */
 		this->file = FileHandle::Open(name, "ab");
+		for (int i = 0; i < 10 && !this->file.has_value(); i++) {
+			CSleep(50);
+			this->file = FileHandle::Open(name, "ab");
+		}
 		if (this->file.has_value() && this->here == this->bytes) this->Finish();
 		return this->file.has_value() || this->result == Result::Whole;
 	}
@@ -300,6 +305,8 @@ void GameFilesFetcher::Loop()
 		this->silent.fill(false);
 		this->SetState(State::Fetching);
 	}
+	/* What is here goes to its place also while a server does not answer. */
+	if (this->state == State::Fetching || this->state == State::Offline || this->state == State::NoAnswer) this->UnpackNext();
 	if (this->state != State::Fetching) return;
 
 	if (this->speed.empty() || now >= this->speed.back().first + std::chrono::milliseconds(500)) this->speed.emplace_back(now, this->received);
@@ -307,13 +314,17 @@ void GameFilesFetcher::Loop()
 	this->StartNext();
 }
 
-/** Start what can be started now. */
+/** Begin to unpack a part that is here, if none is being unpacked. */
+void GameFilesFetcher::UnpackNext()
+{
+	if (this->unpacker.joinable()) return;
+	const auto it = std::ranges::find(this->work, Step::Fetched, &Work::step);
+	if (it != this->work.end()) this->StartUnpacking(it - this->work.begin());
+}
+
+/** Fetch what can be fetched now. */
 void GameFilesFetcher::StartNext()
 {
-	if (!this->unpacker.joinable()) {
-		const auto it = std::ranges::find(this->work, Step::Fetched, &Work::step);
-		if (it != this->work.end()) this->StartUnpacking(it - this->work.begin());
-	}
 	if (this->download != nullptr || this->finding != nullptr || this->probes[0] != nullptr) return;
 
 	/* What did not come waits until all others were tried. */
@@ -404,6 +415,9 @@ void GameFilesFetcher::HandleDownload()
 		case Download::Result::TooLong:
 		case Download::Result::Whole:
 			if (finished->result == Download::Result::Whole && (finished->checksum == w.part->checksum || finished->may_differ)) {
+				/* With this name it need not be read again when the program ends now. If somebody holds it at the moment, the name has to wait. */
+				std::filesystem::rename(this->GetFetchedPath(w, false), this->GetFetchedPath(w, true), error);
+				w.compared = true;
 				w.step = Step::Fetched;
 				break;
 			}
@@ -532,16 +546,17 @@ void GameFilesFetcher::StartUnpacking(size_t index)
  */
 GameFilesFetcher::Unpacked GameFilesFetcher::Unpack(const Work &w) const
 {
-	/* What came gets its name for good only when it is on the disk: whoever finds something under that name does not compare it again. */
 	const std::filesystem::path fetched = this->GetFetchedPath(w, true);
 	const std::filesystem::path fresh = this->GetFetchedPath(w, false);
 	std::error_code error;
-	if (std::filesystem::exists(fresh, error) && (!WriteToDisk(fresh, &this->unpack_stop) || !MoveWithPatience(fresh, fetched, &this->unpack_stop))) return Unpacked::NotWritten;
+	if (std::filesystem::exists(fresh, error) && !MoveWithPatience(fresh, fetched, &this->unpack_stop)) return Unpacked::NotWritten;
 	if (!std::filesystem::exists(fetched, error)) return Unpacked::Wrong; // Somebody has taken it away.
+	if (!WriteToDisk(fetched, &this->unpack_stop)) return Unpacked::NotWritten;
 
 	const auto get_place = [this](const GameFile &file) { return this->game / std::filesystem::path(OTTD2FS(file.path)); };
 	if (w.part->kind == PartKind::File && this->into_place && !w.part->IsFromContentServer()) {
-		/* It is the file already, it was compared, and nobody needs it twice. */
+		/* It is the file already, and nobody needs it twice. What lies here from an earlier start may have lost something when the power went. */
+		if (!w.compared && GetChecksumOfFile(FS2OTTD(fetched.native()), &this->unpack_stop) != w.part->checksum) return Unpacked::Wrong;
 		return MoveWithPatience(fetched, get_place(*w.files.front()), &this->unpack_stop) ? Unpacked::Right : Unpacked::NotWritten;
 	}
 
@@ -569,7 +584,7 @@ void GameFilesFetcher::HandleUnpacking()
 
 	w.step = Step::Fetched;
 	if (!this->HasRoom(this->unpacked)) {
-		if (this->state == State::Fetching) this->SetState(State::DiskFull);
+		if (this->state != State::Paused) this->SetState(State::DiskFull);
 		return;
 	}
 	if (this->unpack_result == Unpacked::NotWritten) {

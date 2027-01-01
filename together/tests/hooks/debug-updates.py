@@ -3,7 +3,7 @@
 
 The updater works without a window. PX_UPDATES says what to do, one after the other, with points between, as soon as the program runs and nothing else is under way:
 look, update, check, restart, quit, sleep, which waits for a second, hold, which waits as long as there is a file with that name, and free, which removes it. Every change of its state goes into the file PX_UPDATES_OUT, in lines with UPDATES. PX_UPDATES_KEY is the key of the test,
-and PX_UPDATES_FAULT the version that ends by itself before it runs. With PX_UPDATES_BLOCKED a new program cannot be started, with PX_UPDATES_SLOW that takes a while, and with PX_UPDATES_LATE the program looks late at what lies there.
+and PX_UPDATES_FAULT the version that ends by itself before it runs. With PX_UPDATES_BLOCKED a new program cannot be started, with PX_UPDATES_SLOW that takes a while, and with PX_UPDATES_LATE the program looks late at what lies there. With PX_UPDATES_DIES a new program ends before it looks at anything.
 """
 import sys
 undo = "undo" in sys.argv; root = sys.argv[1]
@@ -52,14 +52,13 @@ sub("src/game_updates.cpp", '''	this->HandleText();
 ''')
 sub("src/game_updates.cpp", '''	if (!this->is_mixed && GameFilesChange(this->game).Confirm()) SessionLog''', '''	if (const char *fault = std::getenv("PX_UPDATES_FAULT"); fault != nullptr && this->own->version.name == fault) { if (const char *out = std::getenv("PX_UPDATES_OUT"); out != nullptr) { std::ofstream(out, std::ios::app) << "UPDATES version " << fault << " ends by itself\\n"; } _exit(3); }
 	if (!this->is_mixed && GameFilesChange(this->game).Confirm()) SessionLog''')
-sub("src/game_updates.cpp", '''				if (StartProgram(this->program, arguments)) return true;
-''', '''				if (std::getenv("PX_UPDATES_SLOW") != nullptr) std::this_thread::sleep_for(std::chrono::milliseconds(1500));
-				if (std::getenv("PX_UPDATES_BLOCKED") == nullptr && StartProgram(this->program, arguments)) return true;
-''')
+sub("src/game_updates.cpp", '''				if (StartProgram(this->program, arguments, [&change]()''', '''				if (std::getenv("PX_UPDATES_SLOW") != nullptr) std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+				if (std::getenv("PX_UPDATES_BLOCKED") == nullptr && StartProgram(this->program, arguments, [&change]()''')
 sub("src/game_updates.cpp", '''	const bool by_itself = WasStartedByItself();
 	this->program = GetPathOfProgram();
 ''', '''	const bool by_itself = WasStartedByItself();
 	this->program = GetPathOfProgram();
 	if (std::getenv("PX_UPDATES_LATE") != nullptr) std::this_thread::sleep_for(std::chrono::milliseconds(700));
+	if (std::getenv("PX_UPDATES_DIES") != nullptr && by_itself && GameFilesChange(this->program.parent_path()).GetState() == GameFilesChange::State::Made) _exit(3);
 ''')
 sub("src/game_updates.cpp", '''ReadNewestVersion(came->text, RELEASE_KEYS)''', '''ReadNewestVersion(came->text, []() { std::array<ReleaseKey, 1> keys{}; if (const char *key = std::getenv("PX_UPDATES_KEY"); key != nullptr) ConvertHexToBytes(key, keys[0]); return keys; }())''')

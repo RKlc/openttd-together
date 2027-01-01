@@ -129,7 +129,11 @@ bool GameUpdates::HandleStart(std::span<char * const> arguments)
 	GameFilesChange change(this->game);
 	const auto state = change.GetState();
 	/* Others do not say that. When a person starts it at the moment in which another copy has put the new files in their places, and the new program does not run yet, this may be the one of the version before. */
-	if (state == GameFilesChange::State::Made && !by_itself && StartProgram(this->program, arguments)) return true;
+	bool replaced = false; ///< Whether this one goes on although another program belongs to the files, because that one cannot be started.
+	if (state == GameFilesChange::State::Made && !by_itself) {
+		if (StartProgram(this->program, arguments)) return true;
+		replaced = true;
+	}
 	if (state == GameFilesChange::State::Ready || state == GameFilesChange::State::Tried) {
 		/* The copy that has started this one may still end. When another one runs, all stays as it is until the next start. */
 		const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(5);
@@ -143,7 +147,7 @@ bool GameUpdates::HandleStart(std::span<char * const> arguments)
 			const bool changed = change.HandleStart();
 			this->in_use.Release();
 			if (changed) {
-				if (StartProgram(this->program, arguments)) return true;
+				if (StartProgram(this->program, arguments, [&change]() { return change.GetState() != GameFilesChange::State::Made; })) return true;
 				/* The version before is back, but this program belongs to the other one. Whoever starts the game once more gets the right one. */
 				if (state == GameFilesChange::State::Tried || !this->in_use.Hold(this->game, true, std::chrono::seconds(1))) return true;
 				/* Something keeps the new program from starting, such as one that looks for viruses. This one goes on, with its own files. */
@@ -155,15 +159,19 @@ bool GameUpdates::HandleStart(std::span<char * const> arguments)
 			/* Another copy has exchanged the files in the meantime, and this program may be the one of the other version. */
 			this->in_use.Release();
 			if (StartProgram(this->program, arguments)) return true;
+			replaced = true;
 		}
 		/* Some files could not be put back, or another copy tries the new version right now. Whoever runs beside that has not shown that the new version works. */
-		this->is_mixed = change.GetState() == GameFilesChange::State::Tried;
+		this->is_mixed = replaced || change.GetState() == GameFilesChange::State::Tried;
 		this->in_use.Hold(this->game, false, std::chrono::seconds(5));
 	} else {
 		/* This comes first: a version that is being tried while nobody holds the files counts as one that did not come far. */
 		this->in_use.Hold(this->game, false, std::chrono::seconds(5));
-		this->was_updated = state == GameFilesChange::State::Made;
-		change.HandleStart();
+		this->is_mixed = replaced;
+		if (!replaced) {
+			this->was_updated = state == GameFilesChange::State::Made;
+			change.HandleStart();
+		}
 	}
 
 	const auto text = ReadText(list);
@@ -301,7 +309,7 @@ void GameUpdates::EndFirstStart()
 	TarScanner::DoScan(TarScanner::Mode::Baseset);
 	BaseGraphics::FindSets();
 	/* The set that the settings name could not be found before it was here. */
-	if (BaseGraphics::GetUsedSet() == nullptr && !BaseGraphics::SetSetByName(BaseGraphics::ini_data.name)) BaseGraphics::SetSet(nullptr);
+	if (!BaseGraphics::SetSetByName(BaseGraphics::ini_data.name) && BaseGraphics::GetUsedSet() == nullptr) BaseGraphics::SetSet(nullptr);
 }
 
 /** Are the graphics there without which there is no game? */
@@ -320,7 +328,7 @@ void GameUpdates::BeginFirstStart()
 	/* Two copies would write into the same files. When both were started at the same moment, one of them has to win. */
 	const bool alone = this->in_use.Hold(this->game, true, std::chrono::milliseconds(500));
 	const bool busy = this->in_use.IsBusy();
-	this->in_use.Hold(this->game, false);
+	this->in_use.Hold(this->game, false, std::chrono::milliseconds(500));
 	if (!alone) {
 		this->reason = Reason::FirstStart;
 		this->step = busy ? Step::InUse : Step::NotWritable;
@@ -487,7 +495,7 @@ bool GameUpdates::StartAgain()
 	}
 	/* Nobody else may use the files. This copy does not count. */
 	const bool alone = this->in_use.Hold(this->game, true);
-	this->in_use.Hold(this->game, false);
+	this->in_use.Hold(this->game, false, std::chrono::milliseconds(500));
 	if (!alone) {
 		this->step = Step::InUse;
 		return false;
@@ -570,6 +578,7 @@ void GameUpdates::Cancel()
 	this->newest.reset();
 	if (this->step == Step::Decided) return; // That cannot be taken back: the next start does it.
 	this->next.reset();
+	this->join_next.clear();
 	if (this->offer.has_value()) {
 		this->step = this->offer->needs > this->own->version.serial ? Step::TooOld : Step::Offer;
 	} else {

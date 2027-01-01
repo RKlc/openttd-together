@@ -49,11 +49,12 @@ class GameFileWriter {
 	const GameFile &file;            ///< What it has to be.
 	const std::filesystem::path path; ///< Where it goes.
 	std::optional<FileHandle> handle; ///< The open file.
+	const std::atomic<bool> &stop;   ///< Ends the work.
 	FileChecksummer sum{};           ///< The checksum so far.
 	uint64_t bytes = 0;              ///< The size so far.
 
 public:
-	GameFileWriter(const GameFile &file, std::filesystem::path path) : file(file), path(std::move(path))
+	GameFileWriter(const GameFile &file, std::filesystem::path path, const std::atomic<bool> &stop) : file(file), path(std::move(path)), stop(stop)
 	{
 		std::error_code error;
 		std::filesystem::create_directories(this->path.parent_path(), error);
@@ -80,7 +81,7 @@ public:
 			if (error) return false;
 		}
 #endif
-		return closed && WriteToDisk(this->path);
+		return closed && WriteToDisk(this->path, &this->stop);
 	}
 };
 
@@ -89,7 +90,7 @@ class SingleFileSink : public ByteSink {
 	GameFileWriter writer; ///< Writes it.
 
 public:
-	SingleFileSink(const GameFile &file, const PlaceOfFile &place) : writer(file, place(file)) {}
+	SingleFileSink(const GameFile &file, const PlaceOfFile &place, const std::atomic<bool> &stop) : writer(file, place(file), stop) {}
 
 	bool Take(std::span<const uint8_t> data) override { return this->writer.Take(data); }
 	bool End() override { return this->writer.End(); }
@@ -102,6 +103,7 @@ class TarSink : public ByteSink {
 	const std::span<const GameFile * const> files; ///< The files that are wanted.
 	const PlaceOfFile &place;                      ///< Where each goes.
 	const bool own_folder;                         ///< Whether all files lie in a folder that has the name of the tar, and not under the path they have in the game.
+	const std::atomic<bool> &stop;                 ///< Ends the work.
 
 	std::array<uint8_t, BLOCK> header{};    ///< The header that is being read.
 	size_t header_bytes = 0;                ///< How much of it is here.
@@ -172,7 +174,7 @@ class TarSink : public ByteSink {
 			name = folder.empty() ? std::string{this->ReadText(0, 100)} : fmt::format("{}/{}", folder, this->ReadText(0, 100));
 		}
 		const GameFile *file = type == '0' || type == '\0' ? this->FindFile(name) : nullptr;
-		if (file != nullptr) this->writer.emplace(*file, this->place(*file));
+		if (file != nullptr) this->writer.emplace(*file, this->place(*file), this->stop);
 		return this->left > 0 || this->EndFile();
 	}
 
@@ -191,7 +193,7 @@ class TarSink : public ByteSink {
 	}
 
 public:
-	TarSink(std::span<const GameFile * const> files, const PlaceOfFile &place, bool own_folder) : files(files), place(place), own_folder(own_folder) {}
+	TarSink(std::span<const GameFile * const> files, const PlaceOfFile &place, bool own_folder, const std::atomic<bool> &stop) : files(files), place(place), own_folder(own_folder), stop(stop) {}
 
 	bool Take(std::span<const uint8_t> data) override
 	{
@@ -346,9 +348,9 @@ bool UnpackGameFiles(PartKind kind, const std::filesystem::path &packed, std::sp
 
 	std::unique_ptr<ByteSink> sink;
 	if (kind == PartKind::TarXz || kind == PartKind::TarGz) {
-		sink = std::make_unique<TarSink>(files, place, kind == PartKind::TarGz);
+		sink = std::make_unique<TarSink>(files, place, kind == PartKind::TarGz, stop);
 	} else {
-		sink = std::make_unique<SingleFileSink>(*files.front(), place);
+		sink = std::make_unique<SingleFileSink>(*files.front(), place, stop);
 	}
 
 	std::vector<uint8_t> buffer(256 * 1024);

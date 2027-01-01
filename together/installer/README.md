@@ -25,7 +25,7 @@ A player gets one small file, `OpenTTD-Together-<version>.exe`. It brings the pr
 - An older file does not replace a newer game.
 - `remove-the-game.exe` removes what `files.txt` names and nothing else, and keeps saved games and settings unless the player says otherwise.
 
-For whoever installs on many computers: `OpenTTD-Together-<version>.exe /S /D=C:\Games\OpenTTD` asks nothing. It takes what is ticked at first, ends with 0, with 2 when it cannot write there, with 3 when a newer version is there, and with 4 while the game runs. When other things lie in that folder, the game gets one of its own in it. `/D=` comes last and takes no quotation marks, also when the path has spaces.
+For whoever installs on many computers: `OpenTTD-Together-<version>.exe /S /D=C:\Games\OpenTTD` asks nothing. It takes what is ticked at first, ends with 0, with 2 when it cannot write there, with 3 when a newer version is there, and with 4 while the game runs. When other things lie in that folder, the game gets one of its own in it. `remove-the-game.exe /S` removes the game and keeps the saved games and the settings; while the game runs it removes nothing. `/D=` comes last and takes no quotation marks, also when the path has spaces.
 
 ## The tests
 

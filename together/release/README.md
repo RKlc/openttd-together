@@ -58,7 +58,7 @@ python3 $T sign out key.pem                    # only the one who has the key
 python3 $T check out --game reference          # unpacks and compares everything that is ours
 ```
 
-`--before` is the list of the version before: what has not changed since then is not made again. A path that is a file in one version may not be a folder in the next: the game cannot change that, so `release.py` refuses it.
+`--before` is the list of the version before: what has not changed since then is not made again. A path that was a file in any version whose list lies beside it may not be a folder now, nor the other way round: the game cannot change that, so `release.py` refuses it.
 
 All of `out` belongs to the release `together-6.3` on GitHub, beside the setup file. The names of the files matter, because the lists name them. `for-crash-reports-<number>.exe.zst` is the program with the names of its functions: no game fetches it, and [`read-crash.sh`](../tests/read-crash.sh) needs it.
 
@@ -71,7 +71,7 @@ All of `out` belongs to the release `together-6.3` on GitHub, beside the setup f
 3. `release.py newest` writes `newest.txt` out of its list, the one who has the key signs it, and it goes into the source as `signed/6.3.txt`. The list goes there as well, as `versions/6.3.txt`: what does not change in the next version stays where this one put it, and no game fetches it again.
 4. The tag `offer-6.3` is pushed on that commit. GitHub looks whether a key that the games know has signed the text (`release.py verify`), whether the version is newer than the one that is offered now, and whether the text names the very list that lies there. Then it lays the text beside the files and makes the release the latest one. From then on every game offers it.
 
-**To try the update itself,** make a list with `--version 6.3-trial-1` and put it as `files.txt` into an installed 6.3: a trial comes before its version, so that game is offered 6.3 like an older one.
+**To try the update itself,** take an installed 6.3, and write `version 6.3-trial-1` and `serial 6030001` into its `files.txt`: a trial comes before its version, so that game is offered 6.3 like an older one. Exchange a few of its files, and put their new sizes and checksums into the list, so that there is something to fetch.
 
 The same source gives the same files, byte for byte, on GitHub and on any other computer, as long as Debian gives the same tools. `build.sh` says the versions of the tools, and at its end the checksum of each file.
 

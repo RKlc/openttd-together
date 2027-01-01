@@ -502,9 +502,10 @@ bool WasStartedByItself()
  * Start the program anew, beside this one or in its place. Whoever calls this ends afterwards.
  * @param program The program.
  * @param arguments What this one was started with, its own name first.
- * @return Whether it was started. Where it takes the place of this one, there is no return.
+ * @param arrived Says whether it has come so far that nobody needs to look after it any more. Without it, nobody does.
+ * @return Whether it was started, and did not end before it came that far. Where it takes the place of this one, there is no return.
  */
-bool StartProgram(const std::filesystem::path &program, std::span<char * const> arguments)
+bool StartProgram(const std::filesystem::path &program, std::span<char * const> arguments, [[maybe_unused]] const std::function<bool()> &arrived)
 {
 #ifdef _WIN32
 	/* Windows takes one line. What has a space in it, or nothing, stands in quotes, and a quote has a backslash before it. */
@@ -534,8 +535,18 @@ bool StartProgram(const std::filesystem::path &program, std::span<char * const> 
 	/* The new window may come to the front, although this one has not closed yet. */
 	AllowSetForegroundWindow(process.dwProcessId);
 	CloseHandle(process.hThread);
+	bool result = true;
+	if (arrived) {
+		/* A program that looks for viruses may let it start, and end it at once. */
+		const auto end = std::chrono::steady_clock::now() + std::chrono::minutes(2);
+		while (!arrived() && std::chrono::steady_clock::now() < end) {
+			if (WaitForSingleObject(process.hProcess, 50) == WAIT_TIMEOUT) continue;
+			result = arrived();
+			break;
+		}
+	}
 	CloseHandle(process.hProcess);
-	return true;
+	return result;
 #else
 	std::vector<char *> list(arguments.begin(), arguments.end());
 	std::string name = program.string();
