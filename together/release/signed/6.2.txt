@@ -1,0 +1,12 @@
+signature f2cd78c8 0396f0fd9ae4654c461d353b89a8f73a4782650130a929d4a8a0832d20b9bd7fb64064030005a7338c775dcca9c14aa5f7b270eda0dfc296fcf641bf3edd760a
+together-newest 1
+serial 6020099
+version 6.2
+date 2027-01-01
+program together-6.2
+new New versions come with one click, and the game says so when a friend has another one
+new Industry chains on the map: an arc from each industry to the next that takes its cargo
+new The old maps are back as a choice, and the map can be dark or an atlas too
+new Two new stations in the city behind the main menu, and towns with streets in 3x3 blocks
+new The newest PX patch is in it, with many repairs for trains in tunnels and below ground
+files win64 35163 823e85e361e4415914cf0d37fa3cca65f4df750612a3273246db50e01bed1996 https://github.com/RKlc/openttd-together/releases/download/together-6.2/files-win64.txt
