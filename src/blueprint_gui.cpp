@@ -19,6 +19,7 @@
 #include "core/backup_type.hpp"
 #include "core/math_func.hpp"
 #include "dropdown_func.h"
+#include "excavation_gui.h"
 #include "error.h"
 #include "fileio_func.h"
 #include "gfx_func.h"
@@ -995,6 +996,8 @@ static void UpdatePastePreview(uint delta_ms)
 	const TileIndex origin = GetSelectionOrigin();
 	if (origin >= Map::Size() || ActiveBlueprint().IsEmpty()) return;
 	if (_paste_preview_dirty) RebuildPastePreview();
+	/* The same place may lie below the ground now, or on the surface again. */
+	if (const int16_t level = GetLevelOfTool(); std::exchange(_paste_preview_data.underground_level, level) != level) _paste_preview_origin = INVALID_TILE;
 	if (_paste_preview_origin == origin) return;
 
 	/* A very large copy takes its time. It is looked at when the mouse rests, so that the picture does not stick while it moves. */

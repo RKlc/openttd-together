@@ -584,6 +584,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :New headquarter
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Headquarters of companies and the ships of the original game are drawn anew in high resolution. Turned off, they look as in the original game. What a NewGRF brings is always shown as it is
 STR_CONFIG_SETTING_REDRAWN_TREES                                :New trees of the hot and the cold land: {STRING2}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :The trees of the sub-tropical and the sub-arctic land are drawn anew in high resolution, also with snow on them, and every grown tree has four shapes. Turned off, they look as in the original game. Trees that a NewGRF brings are always shown as they are
+STR_CONFIG_SETTING_PAINTED_GROUND                               :New ground: {STRING2}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Grass, earth, sand, snow, rocks, beaches and the banks of rivers are painted with large pictures that do not look the same on every tile, and the mouths of tunnels fit in. They also take the place of the ground of a NewGRF. Turned off, the land looks as in the original game or in your NewGRFs. Toyland, and a screen with 256 colours, always have the old ground
 
 STR_CONFIG_SETTING_PAINTED_FACES                                :Painted faces of the managers: {STRING2}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :The managers of the companies have painted faces, and you put your own together from its parts. Turned off, everybody has a face of the original game, and the window for it is the original one, too
@@ -3550,6 +3552,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Click gr
 STR_RAIL_SLICE_ELEVATION                                        :{BLACK}{NUM} m
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Elevation: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Use the arrows to change elevation by 50 m, or click the height to enter it. The wheel goes deeper when it is turned the way that zooms in. Close the underground toolbar to return to the surface
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Drag this pole to make the excavation larger or smaller
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Drag the digger to move the excavation
 STR_ERROR_UNDERGROUND_PORTALS :Build the portal on an inclined, clear surface tile.
 STR_ERROR_UNDERGROUND_COVER :The tunnel would break through the surface
 STR_ERROR_UNDERGROUND_NO_CROSSING :Rail and road cannot cross each other underground
@@ -3602,6 +3606,19 @@ STR_CONFIG_SETTING_KEEP_WINDOW_PLACES                           :Open windows wh
 STR_CONFIG_SETTING_KEEP_WINDOW_PLACES_HELPTEXT                  :The map, the tools, the lists and all other windows that exist only once open where you left them. The lists of vehicles also open as wide and as high as you left them. The orders and the details of a vehicle open below its window, and both can be open at the same time. Turned off, all windows open in their usual places and sizes, and what you changed is forgotten
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Link underground construction toolbar to rail/road toolbars: {STRING2}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :When opening the toolbar for rails, roads or trams, or after building a tunnel mouth, also open the toolbar for building below the ground. Turned off, it opens only from the menu Landscaping. Ctrl and the mouse wheel change the height all the same, and a middle click goes back to the surface
+STR_CONFIG_SETTING_EXCAVATION                                   :Open only an excavation below the ground: {STRING2}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Below the ground only a part of the land is opened, and everything around it stays as it is. Drag one of the poles to make the excavation larger or smaller, and the digger to move it. Ctrl and a click with the middle mouse button dig at the pointer. Turned off, the whole map is cut off at the height that you look at
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Size of a new excavation: {STRING2}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :How long the sides of an excavation are at the beginning. They cannot be made shorter than that
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Largest excavation: {STRING2}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :How long the sides of an excavation can be made. A large one takes the computer longer to draw
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Larger excavation at a greater depth: {STRING2}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :A deep excavation is larger from the beginning, because its edges hide more of its floor
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :One more tile on each side for {COMMA} level{P "" s}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Never
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Depth of water at the edge of an excavation: {STRING2}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Where an excavation is dug in the sea, a lake or a river, its edge shows water down to this depth, and earth below it. This changes only what you see, not where you can build
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} level{P "" s}
 ##end-after
 
 ##after STR_GAME_OPTIONS_GUI_SCALE_FRAME

@@ -43,6 +43,22 @@ set(BASESET_OTHER_SOURCE_FILES
         ${CMAKE_CURRENT_SOURCE_DIR}/toolbar_icons.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/loading_screen.dat
         ${CMAKE_CURRENT_SOURCE_DIR}/painted_faces.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_chance.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_earth.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_grass.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_rock.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_rough.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_sand.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_sandrock.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_snow.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_snowrock.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/ground_steppe.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/excavation_bank.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/excavation_earth.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/excavation_fence.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/excavation_floor.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/tunnel_mouths.dat
+        ${CMAKE_CURRENT_SOURCE_DIR}/tunnel_mouths.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/tracerestrict.grf
         ${CMAKE_CURRENT_SOURCE_DIR}/misc_gui.grf
 )

@@ -17,6 +17,7 @@
 #include "viewport_func.h"
 #include "rail_gui.h"
 #include "underground_rail.h"
+#include "excavation_gui.h"
 #include "command_func.h"
 #include "console_gui.h"
 #include "progress.h"
@@ -382,7 +383,7 @@ struct MainWindow : Window
 				break;
 			}
 
-			case GHK_RESET_OBJECT_TO_PLACE: ResetObjectToPlace(); break;
+			case GHK_RESET_OBJECT_TO_PLACE: CancelExcavationDrag(); ResetObjectToPlace(); break;
 			case GHK_DELETE_WINDOWS: CloseNonVitalWindows(); break;
 			case GHK_DELETE_NONVITAL_WINDOWS: CloseAllNonVitalWindows(); break;
 			case GHK_DELETE_ALL_MESSAGES: DeleteAllMessages(); break;
@@ -563,6 +564,7 @@ struct MainWindow : Window
 	bool OnTooltip([[maybe_unused]] Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
 	{
 		if (widget != WID_M_VIEWPORT) return false;
+		if (const StringID text = GetExcavationTooltipAt(this->viewport, {pt.x + this->left, pt.y + this->top}); text != STR_NULL) { GuiShowTooltips(this, GetEncodedString(text), close_cond); return true; }
 		if (auto text = GetExternalCityTooltipAt(this->viewport, pt); !text.empty()) { GuiShowTooltips(this, GetEncodedRawString(text), close_cond); return true; }
 		return this->viewport->overlay->ShowTooltip(pt, close_cond);
 	}
@@ -582,6 +584,7 @@ struct MainWindow : Window
 	virtual void OnMouseOver(Point pt, WidgetID widget) override
 	{
 		if (pt.x != -1 && _game_mode != GameMode::Menu && IsViewportMouseHoverActive()) {
+			if (const StringID text = GetExcavationTooltipAt(this->viewport, _cursor.pos); text != STR_NULL) { GuiShowTooltips(this, GetEncodedString(text), TooltipCloseCondition::HoverViewport); return; }
 			if (auto text = GetExternalCityTooltipAt(this->viewport, pt); !text.empty()) { GuiShowTooltips(this, GetEncodedRawString(text), TooltipCloseCondition::HoverViewport); return; }
 			/* Show tooltip with last month production or town name */
 			const Point p = GetTileBelowCursor();

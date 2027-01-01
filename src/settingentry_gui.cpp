@@ -779,6 +779,7 @@ SettingsContainer &GetSettingsTree()
 				viewports->Add(new SettingEntry("gui.liveries"));
 				viewports->Add(new SettingEntry("gui.redrawn_pictures"));
 				viewports->Add(new SettingEntry("gui.redrawn_trees"));
+				viewports->Add(new SettingEntry("gui.painted_ground"));
 				viewports->Add(new SettingEntry("gui.painted_faces"));
 				viewports->Add(new SettingEntry("gui.measure_tooltip"));
 				viewports->Add(new SettingEntry("gui.loading_indicators"));
@@ -791,6 +792,11 @@ SettingsContainer &GetSettingsTree()
 			{
 				construction->Add(new SettingEntry("gui.link_terraform_toolbar"));
 				construction->Add(new SettingEntry("gui.link_underground_toolbar"));
+				construction->Add(new SettingEntry("gui.excavation"));
+				construction->Add(new SettingEntry("gui.excavation_size"));
+				construction->Add(new SettingEntry("gui.excavation_largest"));
+				construction->Add(new SettingEntry("gui.excavation_growth"));
+				construction->Add(new SettingEntry("gui.excavation_water_depth"));
 				construction->Add(new SettingEntry("gui.persistent_buildingtools"));
 				construction->Add(new SettingEntry("gui.default_rail_road_type"));
 				construction->Add(new SettingEntry("gui.demolish_confirm_mode"));

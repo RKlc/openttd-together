@@ -14,6 +14,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`bridges/`](bridges) | the CZTR bridges with their two unfinished road bridges and two unfinished railway bridges finished |
 | [`depots/`](depots) | the four buildings for train depots and the end of the large hall, made out of the pictures of OpenGFX2 and of the CZTR tracks |
 | [`squares/`](squares) | the two thin squares with which the zoning marks the ground |
+| [`ground/`](ground) | the ground of every land, the mouths of tunnels and the excavation: the scripts that draw them, and the one that packs them |
 | [`rendered/`](rendered) | the headquarters of a company, the first ships, and the trees of the sub-arctic and the sub-tropical land: their models for Blender, and the script that makes graphics files of the pictures |
 | [`faces/`](faces) | the faces of the managers: the paintings, what was traced on them, and the scripts that cut them into the parts of the game |
 | [`tests/`](tests) | network games, new worlds, saved games, pictures of everything the sets draw |

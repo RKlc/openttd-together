@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later */
 
 #include "stdafx.h"
+#include "own_mouth.h"
 #include "underground_road.h"
+#include "excavation.h"
 
 #include <algorithm>
 #include <bit>
@@ -442,7 +444,7 @@ void DrawBuriedRoad(TileInfo *ti, const BuriedRoad &road)
 	const RoadTypeInfo *rti = road_rt == INVALID_ROADTYPE ? nullptr : GetRoadTypeInfo(road_rt);
 	if (rti != nullptr && rti->UsesOverlay()) {
 		/* NewGRF roads draw a bare cut face and supply their own ground/overlay. */
-		DrawGroundSprite(SPR_FLAT_GRASS_TILE + SlopeToSpriteOffset(ti->tileh), PALETTE_TO_BARE_LAND);
+		if (!IsInExcavation(ti->tile)) DrawGroundSprite(SPR_FLAT_GRASS_TILE + SlopeToSpriteOffset(ti->tileh), PALETTE_TO_BARE_LAND);
 		const SpriteID ground = GetCustomRoadSprite(rti, ti->tile, RoadSpriteType::Ground);
 		if (ground != 0) DrawGroundSprite(ground + offset, PALETTE_TO_BARE_LAND);
 		const SpriteID overlay = GetCustomRoadSprite(rti, ti->tile, RoadSpriteType::Overlay);
@@ -513,10 +515,32 @@ void DrawBuriedRoad(TileInfo *ti, const BuriedRoad &road)
 	}
 }
 
+/** Draw the road in the mouth of a tunnel that stands in an excavation. */
+void DrawRoadOfMouth(const TileInfo *ti, DiagDirection dir, uint8_t roadtype)
+{
+	TileInfo flat = *ti;
+	flat.tileh = SLOPE_FLAT;
+	BuriedRoad road{};
+	road.tile = ti->tile;
+	road.level = ti->z / TILE_HEIGHT;
+	road.bits = AxisToRoadBits(DiagDirToAxis(dir)).base();
+	road.owner = static_cast<uint8_t>(OWNER_NONE.base());
+	road.roadtype = roadtype;
+	DrawBuriedRoad(&flat, road);
+}
+
 /** Draw the mouth of a surface road portal instead of the owned-land marker. */
 void DrawRoadPortalMouth(TileInfo *ti, DiagDirection dir, [[maybe_unused]] uint8_t roadtype)
 {
 	if (dir == DiagDirection::Invalid) return;
+	if (HasOwnMouth(ti)) {
+		const SpriteID masonry = GetOwnMouth(ti, dir, true);
+		DrawGroundOfOwnMouth(ti);
+		DrawRoadOfMouth(ti, dir, roadtype);
+		DrawGroundSprite(masonry, PAL_NONE);
+		AddSortableSpriteToDraw(masonry + 1, PAL_NONE, *ti, _own_mouth_bounds[dir]);
+		return;
+	}
 	static constexpr std::array<SpriteBounds, 4> roof_bounds{{
 			{{0, 1, BB_Z_SEPARATOR}, {TILE_SIZE, TILE_SIZE - 1, 1}, {TILE_SIZE - 1, TILE_SIZE - 2, -BB_Z_SEPARATOR}}, // NE
 			{{1, 0, BB_Z_SEPARATOR}, {TILE_SIZE - 1, TILE_SIZE, 1}, {TILE_SIZE - 2, TILE_SIZE - 1, -BB_Z_SEPARATOR}}, // SE

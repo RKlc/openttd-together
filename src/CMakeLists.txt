@@ -244,6 +244,10 @@ add_files(
     error_gui.cpp
     event_logs.cpp
     event_logs.h
+    excavation.cpp
+    excavation.h
+    excavation_gui.cpp
+    excavation_gui.h
     extraplanar_rail.cpp
     extraplanar_rail.h
     extraplanar_rail_routing.cpp
@@ -283,6 +287,8 @@ add_files(
     goal_type.h
     graph_gui.cpp
     graph_gui.h
+    ground_shape.cpp
+    ground_shape.h
     ground_vehicle.cpp
     ground_vehicle.hpp
     group.h
@@ -323,6 +329,8 @@ add_files(
     landscape_ppz.cpp
     landscape.h
     landscape_cmd.h
+    large_picture.cpp
+    large_picture.h
     landscape_type.h
     last_game.cpp
     last_game.h
@@ -361,6 +369,8 @@ add_files(
     money_type.h
     music.cpp
     music_gui.cpp
+    new_ground.cpp
+    new_ground.h
     new_world_sets.cpp
     new_world_sets.h
     newgrf.cpp
@@ -475,6 +485,8 @@ add_files(
     orderlist_gui.cpp
     orderlist_gui.h
     osk_gui.cpp
+    own_mouth.cpp
+    own_mouth.h
     painted_face.cpp
     painted_face.h
     painted_face_drawing.cpp

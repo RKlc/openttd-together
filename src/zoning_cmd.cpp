@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "underground_rail.h"
+#include "excavation.h"
 #include "openttd.h"
 #include "station_type.h"
 #include "station_base.h"
@@ -461,7 +462,7 @@ inline SpriteID TileZoningSpriteEvaluationCached(TileIndex tile, Owner owner, Zo
  * @param colour Its colour, a recolour sprite.
  * @param inner Whether it is the inner one.
  */
-static void DrawZoningSquare(const TileInfo *ti, PaletteID colour, bool inner)
+void DrawZoningSquare(const TileInfo *ti, PaletteID colour, bool inner)
 {
 	const SpriteID slopes = SPR_ZONING_SQUARES_BASE + (inner ? 0 : ZONING_SQUARE_SPRITE_COUNT);
 	if (!IsHalftileSlope(ti->tileh)) {
@@ -494,7 +495,7 @@ void DrawTileZoning(const TileInfo *ti)
 	}
 
 	auto evaluate = [&](ZoningEvaluationMode mode, bool inner) -> SpriteID {
-		if (_underground_rail_view && GetTileMaxZ(ti->tile) > _rail_slice_level) {
+		if (IsSquareOpened(ti->tile)) {
 			switch (mode) {
 				case ZEM_CAN_BUILD: {
 					const auto rail = FindBuriedTile(GetUndergroundGround(_rail_slice_level, ti->tile).second, ti->tile);

@@ -1401,7 +1401,7 @@ void CcBuildRoadUndergroundPortal(const CommandCost &result, TileIndex tile, [[m
 	if (result.Failed()) return;
 	if (!_settings_client.gui.persistent_buildingtools) ResetObjectToPlace();
 	/* A surface portal continues at the elevation of its sloped tile. */
-	EnterUndergroundViewAt(level == INT16_MIN ? int(GetTileZ(tile)) : int(level));
+	EnterUndergroundViewAt(level == INT16_MIN ? int(GetTileZ(tile)) : int(level), tile);
 	ShowHeightOfMouthOpposite(tile, true);
 }
 

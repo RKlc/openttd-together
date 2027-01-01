@@ -1,4 +1,4 @@
-# Ctrl with the wheel goes up and down below the ground, the middle button comes back to the surface, with Ctrl it goes to the height under the pointer. The bar for it stays closed. The wheel turns the same way as for the zoom: forward comes closer, and with Ctrl it goes deeper.
+# Ctrl with the wheel goes up and down below the ground, the middle button comes back to the surface, with Ctrl it goes to the height under the pointer, and in flat land, where that height would open nothing, one level below the ground. The bar for it stays closed. The wheel turns the same way as for the zoom: forward comes closer, and with Ctrl it goes deeper.
 start --players 1 --save meadow.sav
 point 20 30
 expect no label within 4
@@ -14,7 +14,7 @@ expect label "Elevation: -50 m"
 middle
 expect label "Surface"
 middle ctrl
-expect label "Elevation: 50 m"
+expect label "Elevation: 0 m"
 middle
 expect label "Surface"
 expect no window "Underground construction"

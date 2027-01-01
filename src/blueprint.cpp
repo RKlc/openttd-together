@@ -60,6 +60,7 @@
 #include "tunnelbridge_cmd.h"
 #include "tunnelbridge_map.h"
 #include "underground_rail.h"
+#include "excavation.h"
 #include "underground_road.h"
 #include "underground_road_cmd.h"
 #include "water_cmd.h"
@@ -237,7 +238,7 @@ static void CopyBridgeStations(Blueprint &blueprint, TileIndex origin, TileIndex
 {
 	if (bridge.transport != TransportType::Rail && bridge.transport != TransportType::Road) return;
 	if (!IsTileOwner(end, _local_company)) return;
-	if (_underground_rail_view && GetBridgeHeight(ramp) > _rail_slice_level &&
+	if (HasExcavation() ? IsBridgeTakenAway(ramp, end) : _underground_rail_view && GetBridgeHeight(ramp) > _rail_slice_level &&
 			(GetTileMaxZ(ramp) > _rail_slice_level || GetTileMaxZ(end) > _rail_slice_level)) return;
 
 	const auto step = TileOffsByDiagDir(GetTunnelBridgeDirection(ramp));

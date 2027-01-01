@@ -16,6 +16,7 @@
 #include "console_func.h"
 #include "console_gui.h"
 #include "viewport_func.h"
+#include "excavation_gui.h"
 #include "rail_gui.h"
 #include "progress.h"
 #include "blitter/factory.hpp"
@@ -2580,6 +2581,7 @@ static void HandlePlacePresize()
 		return;
 	}
 
+	const SurfaceAction beside(IsPointerBesideExcavation());
 	w->OnPlacePresize(pt, TileVirtXY(pt.x, pt.y));
 }
 
@@ -3594,6 +3596,8 @@ static void MouseLoop(MouseClick click, int mousewheel)
 	 * But there is no company related window open anyway, so _current_company is not used. */
 	ActForLocalCompany();
 
+	if (DragExcavationHandle(click == MouseClick::Right)) return;
+
 	HandlePlacePresize();
 	UpdateTileSelection();
 
@@ -3643,6 +3647,8 @@ static void MouseLoop(MouseClick click, int mousewheel)
 			_cursor.fix_at = true;
 			return;
 		}
+
+		if ((click == MouseClick::Left || click == MouseClick::DoubleLeft) && ClickExcavationHandle(vp, x, y)) return;
 
 		switch (click) {
 			case MouseClick::DoubleLeft:

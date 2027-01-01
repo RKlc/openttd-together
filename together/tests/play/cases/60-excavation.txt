@@ -1,0 +1,81 @@
+# The view below the ground opens the land only around the pointer. The poles at the corners of the hole and its digger are pulled with the mouse, and the tools work below the ground inside the hole and on the surface beside it.
+start --players 1 --save meadow.sav
+expect no pit
+point 14 46
+turn up ctrl
+expect label "Elevation: 0 m"
+# 24 by 24 tiles, and one more where its edge would have cut a house
+expect pit 2 33 26 57 level 0
+look opened
+# The lower pole: a frame shows what will be opened, and nothing changes before the button is let go
+pull bottom 4 3 hold
+expect pit dragged 2 33 30 61
+expect label "29 x 29"
+look pulling
+release
+expect pit 2 33 30 61
+# Called off while it is held
+pull top 3 4 hold
+expect pit dragged 4 33 30 61
+key Escape
+expect pit 2 33 30 61
+release
+expect pit 2 33 30 61
+# Back again, and not smaller than in the beginning
+pull bottom -9 -9
+expect pit 2 33 26 56
+# The digger moves all of it
+pull digger 4 2
+expect pit 4 33 29 58
+# Ctrl and a click with the wheel digs at the pointer, also when something is open already
+point 20 48
+middle ctrl
+expect label "Elevation: 0 m"
+expect pit 4 33 31 59 level 0
+look anew
+# One level deeper the hole stays where it is, and is a little larger
+turn up ctrl
+expect label "Elevation: -50 m"
+expect pit 4 33 32 61 level -1
+turn down ctrl
+expect pit 4 33 31 59 level 0
+# Above all land nothing is opened, and there is nothing to pull
+turn down 2 ctrl
+expect label "Elevation: 100 m"
+expect no pit
+turn up 2 ctrl
+expect label "Elevation: 0 m"
+expect pit 4 33 31 59 level 0
+# A track inside lies below the ground, one beside the hole on the land
+include rail.inc
+press "Autorail"
+drag 14 46 24 46
+expect no error
+expect below 18 46 level 0 X
+goto 38 46
+drag 36 46 40 46
+expect no error
+expect below 38 46 level 0 nothing
+close "Concrete"
+look both
+middle
+expect label "Surface"
+expect no pit
+look surface
+# In the sea the water is three levels deep, and the ground opens below its bottom
+goto 62 22
+point 62 22
+middle ctrl
+expect label "Elevation: -200 m"
+look in-the-sea
+middle
+expect label "Surface"
+goto 20 48
+point 20 48
+# With the setting turned off all land is opened, as in the versions before
+con setting gui.excavation 0
+turn up ctrl
+expect label "Elevation: 0 m"
+expect no pit
+look whole
+expect nobody crashed

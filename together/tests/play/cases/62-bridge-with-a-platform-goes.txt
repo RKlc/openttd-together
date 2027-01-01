@@ -1,0 +1,35 @@
+# A station has a platform on a bridge. Another player has its window open, with the frame around its squares, and has opened the ground beside it. Then the company goes, and the bridge with it. The frame goes too, and the game goes on.
+start --players 2 --save meadow.sav
+include rail.inc
+press "Build railway bridge"
+drag 80 74 88 74
+row "Tubular" in "Select Rail Bridge"
+expect no error
+press "Build railway station"
+press "Select railway station orientation" 1st
+press "1" after "Number of tracks"
+press "3" after "Platform length"
+press "Bridge deck platform"
+click 83 74
+expect no error
+expect stations 1
+close "Concrete"
+player 2: goto 84 74
+player 2: wait 1
+player 2: row "Bintfield South" in "MainWindow"
+player 2: expect window "Bintfield South"
+player 2: look frame
+player 2: point 76 60
+player 2: middle ctrl
+player 2: expect label "Elevation: 0 m"
+player 2: goto 80 68
+player 2: look beside
+con move 1 255
+wait 1
+con reset_company 1
+wait 3
+expect stations 0
+player 2: look gone
+player 2: expect no error
+expect nobody crashed
+expect everybody in sync

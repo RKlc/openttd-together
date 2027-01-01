@@ -78,6 +78,7 @@
 #include <variant>
 
 #include "underground_rail.h"
+#include "excavation.h"
 #include "underground_road.h"
 #include "building_joint.h"
 #include "buried_rail_depot.h"
@@ -340,7 +341,7 @@ static RailDepotPlan PlanRailDepotAt(Point pt)
 {
 	const TileIndex tile = TileVirtXY(pt.x, pt.y);
 	const RailDepotChoice choice{_cur_railtype, _build_depot_direction, _last_depot_design, _ctrl_pressed};
-	if (_underground_rail_view && static_cast<int>(GetTileMaxZ(tile)) > _rail_slice_level) return PlanBuriedRailDepot(tile, static_cast<int16_t>(_rail_slice_level), choice);
+	if (IsSquareOpened(tile)) return PlanBuriedRailDepot(tile, static_cast<int16_t>(_rail_slice_level), choice);
 	return PlanRailDepot(tile, {pt.x & static_cast<int>(TILE_UNIT_MASK), pt.y & static_cast<int>(TILE_UNIT_MASK)}, choice);
 }
 
@@ -645,7 +646,7 @@ void CcBuildRailTunnel(const CommandCost &result, TileIndex tile)
 	}
 }
 
-static void SetUndergroundViewByMouse(bool below, int level);
+static void SetUndergroundViewByMouse(bool below, int level, TileIndex at = INVALID_TILE, bool anew = false);
 
 /**
  * Whether the bar for the view below the ground comes along with something else that the player does. If not, only a bar that is open already is of interest.
@@ -656,15 +657,19 @@ static bool UndergroundViewComesAlong()
 	return _settings_client.gui.link_underground_toolbar || FindWindowById(WindowClass::UndergroundView, 0) != nullptr;
 }
 
-/** Open the underground view at a given terrain elevation. */
-void EnterUndergroundViewAt(int level)
+/**
+ * Open the underground view at a given terrain elevation.
+ * @param level The elevation.
+ * @param at The square that the player wants to see there.
+ */
+void EnterUndergroundViewAt(int level, TileIndex at)
 {
 	level = std::clamp(level, -16, int(_settings_game.construction.map_height_limit));
 	if (!UndergroundViewComesAlong()) {
-		SetUndergroundViewByMouse(true, level); // It says at the pointer where the view is now.
+		SetUndergroundViewByMouse(true, level, at); // It says at the pointer where the view is now.
 		return;
 	}
-	SetUndergroundRailView(true, level);
+	SetUndergroundRailView(true, level, at);
 	ShowUndergroundView(true);
 }
 
@@ -697,7 +702,7 @@ void CcBuildUndergroundPortal(const CommandCost &result, TileIndex tile, [[maybe
 	if (result.Failed()) return;
 	if (!_settings_client.gui.persistent_buildingtools) ResetObjectToPlace();
 	/* A surface portal continues at the elevation of its sloped tile. */
-	EnterUndergroundViewAt(level == INT16_MIN ? int(GetTileZ(tile)) : int(level));
+	EnterUndergroundViewAt(level == INT16_MIN ? int(GetTileZ(tile)) : int(level), tile);
 	ShowHeightOfMouthOpposite(tile, false);
 }
 
@@ -1782,6 +1787,20 @@ static int GetUndergroundViewLevel(TileIndex tile)
 /** The lowest level that can be looked at and built on. */
 static constexpr int LOWEST_UNDERGROUND_LEVEL = -16;
 
+static int ClampUndergroundLevel(int level);
+
+/** Get the level to look at for what lies on a square. In flat land nothing would be opened on the level of the land itself, so there it is the first one below it, and in the water the first one below its bottom. */
+static int GetLevelOfWhatIsAt(TileIndex tile)
+{
+	static constexpr int NEAR_BY = 2;
+	const int level = ClampUndergroundLevel(GetUndergroundViewLevel(tile));
+	if (!CanExcavate() || !IsValidTile(tile)) return level;
+	TileArea around(tile, 1, 1);
+	around.Expand(NEAR_BY);
+	for (TileIndex beside : around) if (int(GetTileMaxZ(beside)) > level) return level;
+	return ClampUndergroundLevel(level - GetDepthOfWater(tile) - 1);
+}
+
 /** Keep a level within those that can be looked at. */
 static int ClampUndergroundLevel(int level)
 {
@@ -1872,7 +1891,7 @@ struct UndergroundViewWindow : Window {
 		this->picking_height = false;
 		this->RaiseWidget(WID_RAT_PICK_HEIGHT);
 		this->SetWidgetDirty(WID_RAT_PICK_HEIGHT);
-		SetUndergroundRailView(true, ClampUndergroundLevel(GetUndergroundViewLevel(tile)));
+		SetUndergroundRailView(true, GetLevelOfWhatIsAt(tile), tile, true);
 		ResetObjectToPlace();
 	}
 
@@ -2027,11 +2046,13 @@ void CloseLinkedUndergroundView()
  * Change what the map shows with the mouse alone. It works without the bar for the view below the ground, so a label at the pointer says for a moment where the view is now.
  * @param below Whether to look below the ground.
  * @param level The level to look at.
+ * @param at The square that the player wants to see there, if there is one.
+ * @param anew Whether the excavation begins again around it.
  */
-static void SetUndergroundViewByMouse(bool below, int level)
+static void SetUndergroundViewByMouse(bool below, int level, TileIndex at, bool anew)
 {
 	if (auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0)); w != nullptr) w->StopPicking();
-	SetUndergroundRailView(below, level);
+	SetUndergroundRailView(below, level, at, anew);
 	GuiShowTooltips(GetMainWindow(), below ? GetEncodedString(STR_RAIL_SLICE_ELEVATION_LABEL, level * TILE_HEIGHT_STEP) : GetEncodedString(STR_RAIL_SLICE_SURFACE_LABEL), TooltipCloseCondition::Timed);
 }
 
@@ -2051,11 +2072,26 @@ void ChangeUndergroundViewLevel(int by)
 	if (_game_mode != GameMode::Normal) return;
 
 	int from = _rail_slice_level;
+	TileIndex at = INVALID_TILE;
 	if (!_underground_rail_view) {
 		const TileIndex tile = GetTileAtPointer();
-		if (IsValidTile(tile)) from = int(GetTileZ(tile));
+		if (IsValidTile(tile)) {
+			from = int(GetTileZ(tile));
+			at = tile;
+		}
 	}
-	SetUndergroundViewByMouse(true, ClampUndergroundLevel(from + by));
+	SetUndergroundViewByMouse(true, ClampUndergroundLevel(from + by), at);
+}
+
+/**
+ * Get the level to look at where the player digs with a click on the map. Who looks below the ground already stays on that level, as long as there is something to dig there.
+ * @param tile The square.
+ * @return The level.
+ */
+static int GetLevelToDig(TileIndex tile)
+{
+	const bool stays = HasExcavation() && IsSquareAboveLevel(tile) && !_unfinished_portals.contains(tile) && !_unfinished_road_portals.contains(tile);
+	return stays ? _rail_slice_level : GetLevelOfWhatIsAt(tile);
 }
 
 /** A click with the middle mouse button on the map: back to the surface, or with Ctrl to the level of what is below the mouse pointer. On the label of a station that is its first level below the ground. */
@@ -2072,7 +2108,7 @@ void HandleUndergroundViewClick()
 		return;
 	}
 	const TileIndex tile = GetTileAtPointer();
-	if (IsValidTile(tile)) SetUndergroundViewByMouse(true, ClampUndergroundLevel(GetUndergroundViewLevel(tile)));
+	if (IsValidTile(tile)) SetUndergroundViewByMouse(true, GetLevelToDig(tile), tile, true);
 }
 
 /** Run after window shortcuts so orders, signals and blueprints retain their own G key. */

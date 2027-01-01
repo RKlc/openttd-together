@@ -11,6 +11,7 @@
  */
 
 #include "stdafx.h"
+#include "own_mouth.h"
 #include "core/backup_type.hpp"
 #include "waypoint_func.h"
 #include <set>
@@ -80,6 +81,7 @@
 #include "waypoint_base.h"
 #include "buried_rail_depot.h"
 #include "depot_base.h"
+#include "excavation.h"
 #include "underground_rail.h"
 #include "underground_road.h"
 #include "underground_reservation.h"
@@ -3555,10 +3557,13 @@ static void DrawRailPortalMouth(TileInfo *ti, RailType rt, DiagDirection dir)
 {
 	const auto *rti = GetRailTypeInfo(rt == INVALID_RAILTYPE ? RAILTYPE_RAIL : rt);
 	if (dir == DiagDirection::Invalid) return;
-	const SpriteID overlay = rti->UsesOverlay() ? GetCustomRailSprite(rti, ti->tile, RailSpriteType::TunnelPortal) : 0;
-	const SpriteID image = (overlay != 0 ? SPR_RAILTYPE_TUNNEL_BASE : rti->base_sprites.tunnel) + 2 * to_underlying(dir);
+	const bool own_mouth = HasOwnMouth(ti);
+	if (own_mouth) DrawGroundOfOwnMouth(ti);
+	if (own_mouth) DrawTrackOfMouth(ti, rti, dir);
+	const SpriteID overlay = rti->UsesOverlay() && !own_mouth ? GetCustomRailSprite(rti, ti->tile, RailSpriteType::TunnelPortal) : 0;
+	const SpriteID image = own_mouth ? GetOwnMouth(ti, dir, false) : (overlay != 0 ? SPR_RAILTYPE_TUNNEL_BASE : rti->base_sprites.tunnel) + 2 * to_underlying(dir);
 	DrawGroundSprite(image, PAL_NONE);
-	if (rti->UsesOverlay()) {
+	if (rti->UsesOverlay() && !own_mouth) {
 		SpriteID surface = GetCustomRailSprite(rti, ti->tile, RailSpriteType::Tunnel);
 		if (surface != 0) DrawGroundSprite(surface + to_underlying(dir), PAL_NONE);
 	}
@@ -3571,7 +3576,7 @@ static void DrawRailPortalMouth(TileInfo *ti, RailType rt, DiagDirection dir)
 		DrawGroundSprite(track, PALETTE_CRASH);
 	}
 	if (overlay) StartSpriteCombine();
-	AddSortableSpriteToDraw(image + 1, PAL_NONE, *ti, _tunnel_roof_bounds[dir]);
+	AddSortableSpriteToDraw(image + 1, PAL_NONE, *ti, own_mouth ? _own_mouth_bounds[dir] : _tunnel_roof_bounds[dir]);
 	if (overlay) { AddSortableSpriteToDraw(overlay + to_underlying(dir), PAL_NONE, *ti, _tunnel_roof_bounds[dir]); EndSpriteCombine(); }
 }
 
@@ -3621,6 +3626,7 @@ static void DrawTile_TunnelBridge(TileInfo *ti, DrawTileProcParams params)
 		}}};
 
 		bool catenary = false;
+		const bool own_mouth = HasOwnMouth(ti);
 
 		SpriteID image;
 		SpriteID railtype_overlay = 0;
@@ -3639,6 +3645,18 @@ static void DrawTile_TunnelBridge(TileInfo *ti, DrawTileProcParams params)
 		if (HasTunnelBridgeSnowOrDesert(ti->tile)) image += railtype_overlay != 0 ? 8 : 32;
 
 		image += to_underlying(tunnelbridge_direction) * 2;
+		if (own_mouth) {
+			DrawGroundOfOwnMouth(ti);
+			if (transport_type == TransportType::Rail) {
+				DrawTrackOfMouth(ti, GetRailTypeInfo(GetRailType(ti->tile)), tunnelbridge_direction);
+			} else {
+				extern void DrawRoadOfMouth(const TileInfo *ti, DiagDirection dir, uint8_t roadtype);
+				const RoadType road = GetRoadTypeRoad(ti->tile);
+				DrawRoadOfMouth(ti, tunnelbridge_direction, to_underlying(road == INVALID_ROADTYPE ? GetRoadTypeTram(ti->tile) : road));
+			}
+			image = GetOwnMouth(ti, tunnelbridge_direction, transport_type == TransportType::Road);
+			railtype_overlay = 0;
+		}
 		DrawGroundSprite(image, PAL_NONE);
 
 		if (transport_type == TransportType::Road) {
@@ -3650,7 +3668,9 @@ static void DrawTile_TunnelBridge(TileInfo *ti, DrawTileProcParams params)
 			bool draw_underlay = true;
 
 			/* Road underlay takes precedence over tram */
-			if (road_rti != nullptr) {
+			if (own_mouth) {
+				draw_underlay = false;
+			} else if (road_rti != nullptr) {
 				if (road_rti->UsesOverlay()) {
 					SpriteID ground = GetCustomRoadSprite(road_rti, ti->tile, RoadSpriteType::Tunnel);
 					if (ground != 0) {
@@ -3668,7 +3688,7 @@ static void DrawTile_TunnelBridge(TileInfo *ti, DrawTileProcParams params)
 				}
 			}
 
-			DrawRoadOverlays(ti, PAL_NONE, road_rti, tram_rti, sprite_offset, sprite_offset, draw_underlay);
+			if (!own_mouth) DrawRoadOverlays(ti, PAL_NONE, road_rti, tram_rti, sprite_offset, sprite_offset, draw_underlay);
 
 			/* Road catenary takes precedence over tram */
 			SpriteID catenary_sprite_base = 0;
@@ -3695,7 +3715,7 @@ static void DrawTile_TunnelBridge(TileInfo *ti, DrawTileProcParams params)
 			}
 		} else {
 			const RailTypeInfo *rti = GetRailTypeInfo(GetRailType(ti->tile));
-			if (rti->UsesOverlay()) {
+			if (rti->UsesOverlay() && !own_mouth) {
 				SpriteID surface = GetCustomRailSprite(rti, ti->tile, RailSpriteType::Tunnel);
 				if (surface != 0) DrawGroundSprite(surface + to_underlying(tunnelbridge_direction), PAL_NONE);
 			}
@@ -3723,7 +3743,7 @@ static void DrawTile_TunnelBridge(TileInfo *ti, DrawTileProcParams params)
 
 		if (railtype_overlay != 0 && !catenary) StartSpriteCombine();
 
-		AddSortableSpriteToDraw(image + 1, PAL_NONE, *ti, _tunnel_roof_bounds[tunnelbridge_direction], false);
+		AddSortableSpriteToDraw(image + 1, PAL_NONE, *ti, own_mouth ? _own_mouth_bounds[tunnelbridge_direction] : _tunnel_roof_bounds[tunnelbridge_direction], false);
 		/* Draw railtype tunnel portal overlay if defined. */
 		if (railtype_overlay != 0) AddSortableSpriteToDraw(railtype_overlay + to_underlying(tunnelbridge_direction), PAL_NONE, *ti, _tunnel_roof_bounds[tunnelbridge_direction], false);
 
@@ -4044,7 +4064,9 @@ void DrawBridgeMiddle(const TileInfo *ti)
 
 	TileIndex rampnorth = GetNorthernBridgeEnd(ti->tile);
 	TileIndex rampsouth = GetSouthernBridgeEnd(ti->tile);
-	if (_underground_rail_view && GetBridgeHeight(rampnorth) > _rail_slice_level &&
+	if (HasExcavation()) {
+		if (IsBridgeTakenAway(rampnorth, rampsouth)) return;
+	} else if (_underground_rail_view && GetBridgeHeight(rampnorth) > _rail_slice_level &&
 			(GetTileMaxZ(rampnorth) > _rail_slice_level || GetTileMaxZ(rampsouth) > _rail_slice_level)) return;
 	TransportType transport_type = GetTunnelBridgeTransportType(rampsouth);
 	bool is_custom_layout; // Set if rail/road bridge uses a custom layout.

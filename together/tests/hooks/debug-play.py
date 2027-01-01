@@ -8,6 +8,7 @@ behind the same number; nothing appears on the screen. New commands, each answer
                        every text that can really be seen, with its place. So the lines of a list and of a dropdown need nothing of their own.
   tileat <x> <y> [<right> <down>]   where this point of a tile (0 to 15 along both axes of the map, 8 is the middle) is on the screen, and which window lies over it
   tileunder <sx> <sy>  the tile there
+  pit                  what the view below the ground has opened: whether the player looks there, the level, the squares, and where the poles (top, left, right, bottom) and the digger stand on the screen
   news                 errors, news and chat since the last question
   state                company, money, date, my vehicles, my stations with the squares of their railway platforms above and below the ground
   land <x1> <y1> <x2> <y2>   the map as letters, to find a place for a case: . flat, / a slope, t trees, ~ water, H house, + road, = rail, S station, I industry, o object, B bridge or tunnel
@@ -153,6 +154,8 @@ sub("src/console_cmds.cpp", '''static bool ConScrollToTile(std::span<std::string
 #include "strings_func.h"
 #include "station_map.h"
 #include "underground_rail.h"
+#include "excavation.h"
+#include "excavation_gui.h"
 #include "rail.h"
 #include "engine_base.h"
 #include "engine_func.h"
@@ -275,6 +278,20 @@ static bool ConPxPlTileAt(std::span<std::string_view> argv)
 	const Point back = in ? TranslateXYToTileCoord(vp, sx, sy) : Point{-1, -1};
 	IConsolePrint(CC_DEFAULT, "{{\\"x\\":{},\\"y\\":{},\\"in\\":{},\\"over\\":\\"{}\\",\\"hits\\":[{},{}],\\"height\\":{},\\"zoom\\":{},\\"view\\":[{},{},{},{}]}}", sx, sy, in ? 1 : 0, over == nullptr || over == w ? "" : _px_pl_classes[std::min<size_t>(to_underlying(over->window_class), std::size(_px_pl_classes) - 1)],
 		back.x < 0 ? -1 : back.x / static_cast<int>(TILE_SIZE), back.y < 0 ? -1 : back.y / static_cast<int>(TILE_SIZE), TileHeight(TileXY(tx, ty)), to_underlying(vp->zoom), vp->left, vp->top, vp->left + vp->width - 1, vp->top + vp->height - 1);
+	return true;
+}
+
+static bool ConPxPlPit(std::span<std::string_view>)
+{
+	const Viewport &vp = *GetMainWindow()->viewport;
+	const ExcavationArea &e = _excavation_plan.shown ? _excavation_plan.area : _excavation;
+	std::string handles;
+	if (HasExcavation() && _excavation.opened) {
+		for (const ExcavationHandlePicture &handle : GetExcavationHandles()) {
+			fmt::format_to(std::back_inserter(handles), "{}[{},{}]", handles.empty() ? "" : ",", UnScaleByZoom(handle.foot.x - vp.virtual_left, vp.zoom) + vp.left, UnScaleByZoom(handle.foot.y - vp.virtual_top, vp.zoom) + vp.top);
+		}
+	}
+	IConsolePrint(CC_DEFAULT, "{{\\"below\\":{},\\"level\\":{},\\"area\\":[{},{},{},{}],\\"dragged\\":{},\\"zoom\\":{},\\"handles\\":[{}]}}", _underground_rail_view ? 1 : 0, _rail_slice_level, e.left, e.top, e.right, e.bottom, _excavation_plan.shown ? 1 : 0, to_underlying(vp.zoom), handles);
 	return true;
 }
 
@@ -460,6 +477,7 @@ sub("src/console_cmds.cpp", '''	IConsole::CmdRegister("screenshot",             
 	IConsole::CmdRegister("ui",                      ConPxPlUi);
 	IConsole::CmdRegister("tileat",                  ConPxPlTileAt);
 	IConsole::CmdRegister("tileunder",               ConPxPlTileUnder);
+	IConsole::CmdRegister("pit",                     ConPxPlPit);
 	IConsole::CmdRegister("below",                   ConPxPlBelow);
 	IConsole::CmdRegister("news",                    ConPxPlNews);
 	IConsole::CmdRegister("state",                   ConPxPlState);

@@ -15,6 +15,7 @@
 #include "bridge_map.h"
 #include "company_func.h"
 #include "depot_base.h"
+#include "excavation.h"
 #include "gfx_func.h"
 #include "gui.h"
 #include "landscape.h"
@@ -62,7 +63,7 @@ void ShowBelowGround(TileIndex tile, int level, bool own_view)
 		ScrollMainWindowTo(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2, z);
 	}
 	/* Moving the view comes first: when it followed a vehicle, that brings back the level from before. */
-	SetUndergroundRailView(true, level);
+	SetUndergroundRailView(true, level, tile);
 }
 
 /**
@@ -525,11 +526,24 @@ bool LocationPins::ShowTooltip(WidgetID widget, TooltipCloseCondition close_cond
 /** A piece of a frame around the tiles of a station. */
 struct FrameLine {
 	int16_t level = MapPlace::SURFACE; ///< The level below the ground.
-	int top = 0;                       ///< The highest corner of the land there. A view below the ground shows the surface only where it is not higher than the level.
+	bool deck = false;                 ///< It is a part on a bridge.
 	std::vector<Point> points;         ///< From corner to corner, in the coordinates of the view at its nearest.
+	std::vector<TileIndex> tiles;      ///< The tile on which each piece between two of them lies.
 	Rect area{};                       ///< What they cover.
 
-	bool operator==(const FrameLine &other) const { return this->level == other.level && this->top == other.top && std::ranges::equal(this->points, other.points, [](const Point &a, const Point &b) { return a.x == b.x && a.y == b.y; }); }
+	bool operator==(const FrameLine &other) const
+	{
+		return this->level == other.level && this->deck == other.deck && this->tiles == other.tiles && std::ranges::equal(this->points, other.points, [](const Point &a, const Point &b) { return a.x == b.x && a.y == b.y; });
+	}
+
+	/** Does one see the piece on this tile? A view below the ground opens the land above its level, either everywhere or in an excavation, and what stood there is gone. */
+	bool IsSeenAt(TileIndex tile) const
+	{
+		if (this->level != MapPlace::SURFACE) return _underground_rail_view && this->level == _rail_slice_level && (!HasExcavation() || IsInExcavation(tile));
+		if (!this->deck) return !IsSquareOpened(tile);
+		if (!_underground_rail_view) return true;
+		return HasExcavation() && IsBridgeAbove(tile) && !IsBridgeTakenAway(GetNorthernBridgeEnd(tile), GetSouthernBridgeEnd(tile)); // The bridge may have been torn down since the frame was made.
+	}
 };
 
 /** The frame around the tiles of a station. */
@@ -553,15 +567,9 @@ static void AddFrameLines(const StationPart &part, std::vector<FrameLine> &lines
 
 	for (const std::vector<OutlineSide> &outline : GetOutline(part.tiles)) {
 		FrameLine line;
-		auto finish = [&]() {
-			if (line.points.size() > 1) {
-				line.level = part.level;
-				line.area = {INT_MAX, INT_MAX, INT_MIN, INT_MIN};
-				for (const Point &p : line.points) line.area = {std::min(line.area.left, p.x), std::min(line.area.top, p.y), std::max(line.area.right, p.x), std::max(line.area.bottom, p.y)};
-				lines.push_back(line);
-			}
-			line.points.clear();
-		};
+		line.level = part.level;
+		line.deck = part.deck;
+		line.area = {INT_MAX, INT_MAX, INT_MIN, INT_MIN};
 		for (size_t i = 0; i < outline.size(); i++) {
 			const auto [tile, side] = outline[i];
 			auto get_point = [&](uint8_t corner, uint8_t beside) {
@@ -581,24 +589,16 @@ static void AddFrameLines(const StationPart &part, std::vector<FrameLine> &lines
 				}
 				return RemapCoords(x, y, z);
 			};
-			const int top = part.IsBelow() ? 0 : part.deck ? INT_MAX : static_cast<int>(GetTileMaxZ(tile));
-			if (top != line.top) finish();
-			line.top = top;
 			for (const Point &p : {get_point(side, outline[(i + outline.size() - 1) % outline.size()].side), get_point((side + 1) % 4, outline[(i + 1) % outline.size()].side)}) {
-				if (!line.points.empty() && line.points.back().x == p.x && line.points.back().y == p.y) continue;
-				if (line.points.size() > 1) {
-					/* A point in the middle of a straight line is not needed. */
-					const Point &a = line.points[line.points.size() - 2];
-					Point &b = line.points.back();
-					if (static_cast<int64_t>(b.x - a.x) * (p.y - b.y) == static_cast<int64_t>(b.y - a.y) * (p.x - b.x) && (b.x - a.x) * static_cast<int64_t>(p.x - b.x) >= 0 && (b.y - a.y) * static_cast<int64_t>(p.y - b.y) >= 0) {
-						b = p;
-						continue;
-					}
+				if (!line.points.empty()) {
+					if (line.points.back().x == p.x && line.points.back().y == p.y) continue;
+					line.tiles.push_back(tile);
 				}
 				line.points.push_back(p);
+				line.area = {std::min(line.area.left, p.x), std::min(line.area.top, p.y), std::max(line.area.right, p.x), std::max(line.area.bottom, p.y)};
 			}
 		}
-		finish();
+		lines.push_back(std::move(line));
 	}
 }
 
@@ -635,6 +635,12 @@ void UpdateStationFrames()
 	_station_frames = std::move(frames);
 }
 
+/** Another world begins. */
+void ForgetStationFrames()
+{
+	_station_frames.clear();
+}
+
 /** While windows are open, their stations may get other tiles, and the land may change. */
 static const IntervalTimer<TimerWindow> _below_ground_timer{TimerWindow::TPeriod(500), [](auto) {
 	if (_game_mode == GameMode::Menu || HasModalProgress()) return;
@@ -658,23 +664,33 @@ void DrawStationFrames(const DrawPixelInfo &dpi, ZoomLevel zoom)
 	std::vector<RoutePoint> points;
 	for (const StationFrame &frame : _station_frames) {
 		for (const FrameLine &line : frame.lines) {
-			if (line.level != MapPlace::SURFACE ? !_underground_rail_view || line.level != _rail_slice_level : _underground_rail_view && line.top > _rail_slice_level) continue;
 			if (UnScaleByZoomLower(line.area.right, zoom) + MARGIN < dpi.left || UnScaleByZoomLower(line.area.left, zoom) - MARGIN > dpi.left + dpi.width) continue;
 			if (UnScaleByZoomLower(line.area.bottom, zoom) + MARGIN < dpi.top || UnScaleByZoomLower(line.area.top, zoom) - MARGIN > dpi.top + dpi.height) continue;
 
-			if (!smooth) {
-				for (size_t i = 1; i < line.points.size(); i++) {
-					const Point &a = line.points[i - 1];
-					const Point &b = line.points[i];
-					GfxDrawLine(BlitterFactory::GetCurrentBlitter(), &dpi, UnScaleByZoomLower(a.x, zoom), UnScaleByZoomLower(a.y, zoom), UnScaleByZoomLower(b.x, zoom), UnScaleByZoomLower(b.y, zoom), PC_WHITE, 1, 0);
+			auto draw = [&](const std::vector<RoutePoint> &points) {
+				if (points.size() < 2) return;
+				if (smooth) {
+					/* A soft dark line goes with it on both sides, so that it can be seen on snow as well. */
+					DrawRouteLine(dpi, points, width + 1.9f, Colour{0, 0, 0, 90}, 0);
+					DrawRouteLine(dpi, points, width, Colour{255, 255, 255}, 0);
+					return;
 				}
-				continue;
-			}
+				for (size_t i = 1; i < points.size(); i++) {
+					auto pixel = [](float at) { return static_cast<int>(std::floor(at)); };
+					GfxDrawLine(BlitterFactory::GetCurrentBlitter(), &dpi, pixel(points[i - 1].x), pixel(points[i - 1].y), pixel(points[i].x), pixel(points[i].y), PC_WHITE, 1, 0);
+				}
+			};
 			points.clear();
-			for (const Point &p : line.points) points.push_back({p.x * scale, p.y * scale});
-			/* A soft dark line goes with it on both sides, so that it can be seen on snow as well. */
-			DrawRouteLine(dpi, points, width + 1.9f, Colour{0, 0, 0, 90}, 0);
-			DrawRouteLine(dpi, points, width, Colour{255, 255, 255}, 0);
+			for (size_t i = 0; i < line.tiles.size(); i++) {
+				if (!line.IsSeenAt(line.tiles[i])) {
+					draw(points);
+					points.clear();
+					continue;
+				}
+				if (points.empty()) points.push_back({line.points[i].x * scale, line.points[i].y * scale});
+				points.push_back({line.points[i + 1].x * scale, line.points[i + 1].y * scale});
+			}
+			draw(points);
 		}
 	}
 }

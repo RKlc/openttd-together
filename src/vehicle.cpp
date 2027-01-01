@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "error.h"
+#include "excavation.h"
 #include "roadveh.h"
 #include "ship.h"
 #include "spritecache.h"
@@ -2303,7 +2304,9 @@ static bool IsRoadVehicleVisibleInCut(const Vehicle *v)
 {
 	if (!_underground_rail_view || v->type != VehicleType::Road) return false;
 	const int16_t level = RoadVehicle::From(v)->buried_level;
-	return level != INT16_MIN && level == _rail_slice_level;
+	/* In an ordinary tunnel it is hidden, and only its height says where it is. */
+	if (level == INT16_MIN) return v->vehstatus.Test(VehState::Hidden) && RoadVehicle::From(v)->state == RVSB_WORMHOLE && IsTunnelTile(v->tile) && v->z_pos == _rail_slice_level * int(TILE_HEIGHT);
+	return level == _rail_slice_level;
 }
 
 /** A PXP train changes simulation layer at the tile edge. On the surface,
@@ -2363,7 +2366,7 @@ static bool IsVehicleAtViewDepth(const Vehicle *v)
 }
 
 template <bool update_vehicles>
-void ViewportAddVehiclesIntl(DrawPixelInfo *dpi)
+void ViewportAddVehiclesIntl(DrawPixelInfo *dpi, std::optional<ExcavationPart> only)
 {
 	/* The bounding rectangle */
 	const int l = dpi->left;
@@ -2386,7 +2389,7 @@ void ViewportAddVehiclesIntl(DrawPixelInfo *dpi)
 
 			while (v != nullptr) {
 
-				const SubSprite *portal_clip = _underground_rail_view ? nullptr : GetSurfaceTrainPortalClip(v);
+				const SubSprite *portal_clip = _underground_rail_view && !only.has_value() ? nullptr : GetSurfaceTrainPortalClip(v);
 				const bool tunnel_train = portal_clip != nullptr || IsTrainVisibleInCut(v);
 				const bool road_cut = IsRoadVehicleVisibleInCut(v);
 				/* Like a train on buried rail: a buried road vehicle is only shown at its own cut plane. */
@@ -2415,7 +2418,14 @@ void ViewportAddVehiclesIntl(DrawPixelInfo *dpi)
 							t <= v->coord.bottom &&
 							r >= v->coord.left &&
 							b >= v->coord.top) {
-						if (tunnel_train || road_cut || IsVehicleAtViewDepth(v)) DoDrawVehicle(v, tunnel_train || road_cut, portal_clip);
+						if (only.has_value()) {
+							/* A train at the mouth of a tunnel is on the surface, unless one looks at the level behind the mouth. */
+							const bool below = road_cut || IsTrainVisibleInCut(v);
+							const SubSprite *clip = below ? nullptr : portal_clip;
+							if (GetExcavationPart(v, below, clip) == only) DoDrawVehicle(v, tunnel_train || road_cut, clip);
+						} else if (tunnel_train || road_cut || IsVehicleAtViewDepth(v)) {
+							DoDrawVehicle(v, tunnel_train || road_cut, portal_clip);
+						}
 					}
 				}
 				v = v->hash_viewport_next;
@@ -2434,13 +2444,14 @@ void ViewportAddVehiclesIntl(DrawPixelInfo *dpi)
  * Add the vehicle sprites that should be drawn at a part of the screen.
  * @param dpi Rectangle being drawn.
  * @param update_vehicles Whether to update vehicles around drawing rectangle.
+ * @param only Only the vehicles there, seen from the opened land.
  */
-void ViewportAddVehicles(DrawPixelInfo *dpi, bool update_vehicles)
+void ViewportAddVehicles(DrawPixelInfo *dpi, bool update_vehicles, std::optional<ExcavationPart> only)
 {
 	if (update_vehicles) {
-		ViewportAddVehiclesIntl<true>(dpi);
+		ViewportAddVehiclesIntl<true>(dpi, only);
 	} else {
-		ViewportAddVehiclesIntl<false>(dpi);
+		ViewportAddVehiclesIntl<false>(dpi, only);
 	}
 }
 
@@ -2536,10 +2547,14 @@ Vehicle *CheckClickOnVehicle(const Viewport *vp, int x, int y)
 			Vehicle *v = _vehicle_viewport_hash[hx + hy]; // already masked & 0xFFF
 
 			while (v != nullptr) {
-				const SubSprite *portal_clip = _underground_rail_view ? nullptr : GetSurfaceTrainPortalClip(v);
+				const SubSprite *portal_clip = _underground_rail_view && !HasExcavation() ? nullptr : GetSurfaceTrainPortalClip(v);
+				const bool in_cut = IsTrainVisibleInCut(v) || IsRoadVehicleVisibleInCut(v);
+				if (in_cut) portal_clip = nullptr;
+				const SubSprite *edge_clip = portal_clip;
 				if (!v->vehstatus.Test(VehState::Unclickable) &&
-					((IsRoadVehicleVisibleInCut(v) || v->type != VehicleType::Road || RoadVehicle::From(v)->buried_level == INT16_MIN) &&
-					(portal_clip != nullptr || IsTrainVisibleInCut(v) || IsRoadVehicleVisibleInCut(v) || (v->IsDrawn() && IsVehicleAtViewDepth(v)))) &&
+					((in_cut || v->type != VehicleType::Road || RoadVehicle::From(v)->buried_level == INT16_MIN) &&
+					(portal_clip != nullptr || in_cut || (v->IsDrawn() && (HasExcavation() || IsVehicleAtViewDepth(v))))) &&
+					(!HasExcavation() || GetExcavationPart(v, in_cut, edge_clip).has_value()) &&
 					x >= v->coord.left && x <= v->coord.right &&
 					y >= v->coord.top && y <= v->coord.bottom) {
 

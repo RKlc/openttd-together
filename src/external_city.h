@@ -3,6 +3,7 @@
 #ifndef EXTERNAL_CITY_H
 #define EXTERNAL_CITY_H
 #include "external_city_type.h"
+#include <optional>
 #include "core/geometry_type.hpp"
 #include "core/pool_type.hpp"
 #include "core/tinystring_type.hpp"
@@ -113,7 +114,8 @@ ExternalCityID GetExternalOrderCity(const Order &order);
 TileIndex GetExternalFlightBoundary(ExternalCityID city, TileIndex from);
 TileIndex GetExternalFlightGateway(const ExternalBoundary &region);
 struct Viewport;
-void DrawExternalFlightBeacons();
+enum class ExcavationPart : uint8_t;
+void DrawExternalFlightBeacons(std::optional<ExcavationPart> only = std::nullopt);
 bool ClickExternalFlightBeacon(const Viewport *viewport, Point point);
 bool ClickExternalCityName(const Viewport *viewport, Point point);
 struct Vehicle;

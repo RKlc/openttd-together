@@ -13,6 +13,7 @@ add_test_files(
     default_fonts.cpp
     depot_plan.cpp
     enum_over_optimisation.cpp
+    excavation.cpp
     flatset_type.cpp
     format_target.cpp
     history_func.cpp

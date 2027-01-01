@@ -8,6 +8,8 @@
 /** @file rail_cmd.cpp Handling of rail tiles. */
 
 #include "stdafx.h"
+#include "excavation.h"
+#include "new_ground.h"
 #include "object_base.h"
 #include "station_cmd.h"
 #include "newgrf_station.h"
@@ -4988,6 +4990,9 @@ static void DrawTrackBitsOverlay(TileInfo *ti, TrackBits track, const RailTypeIn
 		if (pbs & TRACK_BIT_LEFT)  DrawTrackSprite(overlay + RTO_W, PALETTE_CRASH, ti, SLOPE_W, sub);
 	}
 
+	const bool bare = !buried && (rgt == RailGroundType::Barren || rgt == RailGroundType::SnowOrDesert || rgt == RailGroundType::HalfTileSnow);
+	if (bare && track != TRACK_BIT_NONE) DrawVerges(ti->tileh, sub);
+
 	if (IsValidCorner(halftile_corner) && (draw_half_tile == halftile_corner || draw_half_tile == Corner::Invalid)) {
 		DrawFoundation(ti, HalftileFoundation(halftile_corner));
 		overlay = GetCustomRailSprite(rti, ti->tile, RailSpriteType::Overlay, TileContext::UpperHalftile);
@@ -5020,6 +5025,7 @@ static void DrawTrackBitsOverlay(TileInfo *ti, TrackBits track, const RailTypeIn
 		}
 
 		DrawTrackSprite(ground + offset, PAL_NONE, ti, fake_slope);
+		if (bare) DrawVerges(fake_slope, &(_halftile_sub_sprite[halftile_corner]));
 		if (_settings_client.gui.show_track_reservation && HasReservedTracks(ti->tile, track)) {
 			DrawTrackSprite(overlay + offset, PALETTE_CRASH, ti, fake_slope);
 		}
@@ -6209,6 +6215,19 @@ extern const TileTypeProcs _tile_type_rail_procs = {
 	.get_foundation_proc = GetFoundation_Rail,
 	.terraform_tile_proc = TerraformTile_Rail,
 };
+
+/** Draw the track in the mouth of a tunnel that stands in an excavation. */
+void DrawTrackOfMouth(const TileInfo *ti, const RailTypeInfo *rti, DiagDirection dir)
+{
+	TileInfo flat = *ti;
+	flat.tileh = SLOPE_FLAT;
+	if (rti->UsesOverlay()) {
+		DrawTrackBitsOverlay(&flat, DiagDirToDiagTrackBits(dir), rti, RailGroundType::Barren, false, Corner::Invalid, Corner::Invalid, true);
+		if (!IsMouthDugOut(ti)) DrawVerges(SLOPE_FLAT);
+	} else {
+		DrawGroundSprite(DiagDirToAxis(dir) == Axis::X ? rti->base_sprites.single_x : rti->base_sprites.single_y, PAL_NONE);
+	}
+}
 
 void DrawBuriedTrack(TileInfo *ti, const BuriedTrack &track, TrackBits pieces)
 {

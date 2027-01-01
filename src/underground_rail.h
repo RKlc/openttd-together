@@ -195,7 +195,7 @@ void DrawBuriedTrack(TileInfo *ti, const BuriedTrack &track, TrackBits pieces);
 extern bool _underground_rail_view;
 extern int _rail_slice_level; ///< Absolute elevation of the local cut plane, in terrain levels.
 bool IsSurfaceTileVisibleAtLevel(TileIndex tile, int level);
-void SetUndergroundRailView(bool enabled, int level);
+void SetUndergroundRailView(bool enabled, int level, TileIndex at = INVALID_TILE, bool anew = false);
 /** A route step actually using a portal, at the elevation of its mouth. */
 bool IsBuriedPortal(const UndergroundRouteStep &step);
 /** A layered route step whose travel direction leads out onto the surface. */

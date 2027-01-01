@@ -537,8 +537,17 @@ static const uint8_t TREE_SPRITES_PER_KIND = TREE_STAGE_COUNT + TREE_MORE_GROWN_
 static const SpriteID SPR_ORIGINAL_TREES = 0x06AD;   ///< The first of their pictures in the base graphics.
 static const SpriteID SPR_DUP_TREES_BASE = SPR_TREES_BASE + TREE_KIND_COUNT * TREE_SPRITES_PER_KIND; ///< The old picture of every kind, fully grown, as the first file of the base graphics has it.
 
+/**
+ * The mouths of tunnels without the hill around them, as they stand in an excavation: first with the vault behind the wall, then the wall alone. For each of the four directions what lies below a
+ * vehicle, and what covers it.
+ */
+static const SpriteID SPR_TUNNEL_MOUTHS_BASE = SPR_DUP_TREES_BASE + TREE_KIND_COUNT;
+static const uint8_t TUNNEL_MOUTHS_COUNT = 160;       ///< Number of all pictures of ours on the land: 16 mouths in the excavation, 16 on the surface, and those below. The last numbers are free.
+static const SpriteID SPR_RIVER_BANKS = SPR_TUNNEL_MOUTHS_BASE + 32; ///< An empty one for each shape of a square: the program paints the banks itself.
+static const SpriteID SPR_WATER_ROCKS = SPR_RIVER_BANKS + 19;        ///< Rocks in the water and on the shore: four groups for each shape of a square.
+
 /* From where can we start putting NewGRFs? */
-static const SpriteID SPR_NEWGRFS_BASE = SPR_DUP_TREES_BASE + TREE_KIND_COUNT;
+static const SpriteID SPR_NEWGRFS_BASE = SPR_TUNNEL_MOUTHS_BASE + TUNNEL_MOUTHS_COUNT;
 
 /* Manager face sprites */
 static const SpriteID SPR_GRADIENT = 874; // background gradient behind manager face

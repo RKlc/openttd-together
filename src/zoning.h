@@ -68,6 +68,7 @@ SpriteID TileZoningSpriteEvaluation(TileIndex tile, Owner owner, ZoningEvaluatio
 
 int TileZoningEvaluation(TileIndex tile, Owner owner, ZoningEvaluationMode ev_mode);
 
+void DrawZoningSquare(const TileInfo *ti, PaletteID colour, bool inner);
 void DrawTileZoning(const TileInfo *ti);
 
 void ShowZoningToolbar();

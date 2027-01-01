@@ -3,6 +3,7 @@
 #include "stdafx.h"
 #include "external_city.h"
 #include "external_city_cmd.h"
+#include "excavation.h"
 #include "depot_base.h"
 #include "depot_map.h"
 #include "infrastructure_func.h"
@@ -106,12 +107,14 @@ static IntervalTimer<TimerGameRealtime> flight_radar_refresh({TimeType::Millisec
  }
 });
 
-void DrawExternalFlightBeacons()
+/** @param only Only those that stand there, seen from the opened land. */
+void DrawExternalFlightBeacons(std::optional<ExcavationPart> only)
 {
  if (!_settings_game.vehicle.external_connections || IsInvisibilitySet(TransparencyOption::Structures)) return;
  for (const auto *region : ExternalBoundary::Iterate()) {
   if (!ExternalCity::IsValidID(region->city) || GetExternalFlightGateway(*region) == INVALID_TILE) continue;
   const auto p = FlightBeaconPosition(*region);
+  if (only.has_value() && GetExcavationPart(p.x / int(TILE_SIZE), p.y / int(TILE_SIZE)) != *only) continue;
   AddSortableSpriteToDraw(SPR_AIRPORT_APRON, PAL_NONE, p.x - 7, p.y - 7, p.z, {{}, {16, 16, 0}, {}});
   AddSortableSpriteToDraw(FlightRadarSprite(), PAL_NONE, p.x, p.y, p.z, {{}, {2, 2, 8}, {}}, IsTransparencySet(TransparencyOption::Structures));
  }

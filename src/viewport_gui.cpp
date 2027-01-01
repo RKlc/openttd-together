@@ -12,6 +12,7 @@
 #include "landscape.h"
 #include "window_gui.h"
 #include "viewport_func.h"
+#include "excavation_gui.h"
 #include "rail_gui.h"
 #include "underground_rail.h"
 #include "strings_func.h"
@@ -193,6 +194,7 @@ public:
 	virtual void OnMouseOver(Point pt, WidgetID widget) override
 	{
 		if (pt.x != -1 && IsViewportMouseHoverActive()) {
+			if (const StringID text = GetExcavationTooltipAt(this->viewport, _cursor.pos); text != STR_NULL) { GuiShowTooltips(this, GetEncodedString(text), TooltipCloseCondition::HoverViewport); return; }
 			/* Show tooltip with last month production or town name */
 			const Point p = GetTileBelowCursor();
 			const TileIndex tile = TileVirtXY(p.x, p.y);

@@ -22,7 +22,10 @@
 #include "track_type.h"
 #include "livery.h"
 #include "cargo_type.h"
+#include <optional>
 #include <vector>
+
+enum class ExcavationPart : uint8_t;
 
 /**
  * Special values for Vehicle::spritenum and (Aircraft|Rail|Road|Ship)VehicleInfo::image_index
@@ -65,7 +68,7 @@ uint64_t ComputeVehicleTileHashOrderDigest();
 
 uint8_t GetBestFittingSubType(const Vehicle *v_from, Vehicle *v_for, CargoType dest_cargo_type);
 
-void ViewportAddVehicles(DrawPixelInfo *dpi, bool update_vehicles);
+void ViewportAddVehicles(DrawPixelInfo *dpi, bool update_vehicles, std::optional<ExcavationPart> only = std::nullopt);
 void ViewportMapDrawVehicles(DrawPixelInfo *dpi, Viewport *vp);
 
 void ShowNewGrfVehicleError(EngineID engine, StringID part1, StringID part2, GRFBug bug_type, bool critical);

@@ -39,6 +39,7 @@ TileIndex GetBridgeDeckBelowCursor(TransportType transport_type);
 struct Waypoint;
 void DrawBridgeWaypointSelection(const TileInfo &deck, const Waypoint *wp);
 void UpdateNextViewportPosition(Window *w, uint32_t delta_ms);
+void ForgetFollowedLayer();
 /** Retarget or detach every viewport following this pool ID. */
 void ChangeVehicleViewports(VehicleID from_index, VehicleID to_index);
 void ApplyNextViewportPosition(Window *w);
@@ -196,6 +197,8 @@ void MarkBridgeOrTunnelDirty(TileIndex tile, TileIndex end, ViewportMarkDirtyFla
 void MarkBridgeOrTunnelDirtyOnReservationChange(TileIndex tile, ViewportMarkDirtyFlags flags = VMDF_NONE);
 
 bool IsViewportMouseHoverActive();
+bool IsPointerBesideExcavation();
+void ExcavationSettingsChanged();
 
 void UpdateRouteStepSpriteSize();
 

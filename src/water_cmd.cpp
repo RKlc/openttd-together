@@ -8,6 +8,7 @@
 /** @file water_cmd.cpp Handling of water tiles. */
 
 #include "stdafx.h"
+#include "new_ground.h"
 #include "blueprint.h"
 #include "landscape.h"
 #include "landscape_cmd.h"
@@ -966,6 +967,7 @@ static void DrawCanalWater(TileIndex tile)
 	DrawWaterSprite(image, 0, CanalFeature::LockWaterSlope, tile);
 
 	DrawWaterEdges(true, 0, tile);
+	DrawVerges(SLOPE_FLAT);
 }
 
 #include "table/water_land.h"
@@ -1088,11 +1090,17 @@ static void DrawRiverWater(const TileInfo *ti)
 
 	DrawGroundSprite(image + offset, PAL_NONE);
 
+	if (HasNewGround()) { // Banks as nature makes them, in place of a line along the square.
+		DrawGroundSprite(SPR_RIVER_BANKS + SlopeToSpriteOffset(ti->tileh), PAL_NONE);
+		return;
+	}
+
 	/* Draw river edges if available. */
 	DrawWaterEdges(false, edges_offset, ti->tile);
 }
 
-void DrawShoreTile(Slope tileh)
+/** Get the picture of the land on a shore. */
+SpriteID GetShoreSprite(Slope tileh)
 {
 	/* Converts the enum Slope into an offset based on SPR_SHORE_BASE.
 	 * This allows to calculate the proper sprite to display for this Slope */
@@ -1106,7 +1114,13 @@ void DrawShoreTile(Slope tileh)
 
 	assert((tileh != SLOPE_EW) && (tileh != SLOPE_NS)); // No suitable sprites for current flooding behaviour
 
-	DrawGroundSprite(SPR_SHORE_BASE + tileh_to_shoresprite[tileh], PAL_NONE);
+	return SPR_SHORE_BASE + tileh_to_shoresprite[tileh];
+}
+
+void DrawShoreTile(Slope tileh)
+{
+	if (HasNewGround()) DrawGroundSprite(SPR_FLAT_WATER_TILE, PAL_NONE);
+	DrawGroundSprite(GetShoreSprite(tileh), PAL_NONE);
 }
 
 void DrawWaterClassGround(const TileInfo *ti)
@@ -1117,6 +1131,13 @@ void DrawWaterClassGround(const TileInfo *ti)
 		case WaterClass::River: DrawRiverWater(ti); break;
 		default: NOT_REACHED();
 	}
+}
+
+/** Rocks that stick out of the water, or lie on the shore. */
+static void DrawWaterRocks(const TileInfo *ti)
+{
+	const uint shape = SlopeToSpriteOffset(ti->tileh);
+	DrawGroundSprite(HasNewGround() ? SPR_WATER_ROCKS + shape * 4 + (TileX(ti->tile) * 5 + TileY(ti->tile) * 3) % 4 : SPR_OVERLAY_ROCKS_WATER_COAST + shape, PAL_NONE);
 }
 
 /** @copydoc DrawTileProc */
@@ -1158,7 +1179,7 @@ static void DrawTile_Water(TileInfo *ti, DrawTileProcParams params)
 		case WaterTileType::ClearRocks:
 			if (!params.no_ground_tiles) {
 				DrawWaterClassGround(ti);
-				DrawGroundSprite(SPR_OVERLAY_ROCKS_WATER_COAST + SlopeToSpriteOffset(ti->tileh), PAL_NONE);
+				DrawWaterRocks(ti);
 			}
 			DrawBridgeMiddle(ti);
 			break;
@@ -1166,7 +1187,7 @@ static void DrawTile_Water(TileInfo *ti, DrawTileProcParams params)
 		case WaterTileType::CoastRocks:
 			if (!params.no_ground_tiles) {
 				DrawShoreTile(ti->tileh);
-				DrawGroundSprite(SPR_OVERLAY_ROCKS_WATER_COAST + SlopeToSpriteOffset(ti->tileh), PAL_NONE);
+				DrawWaterRocks(ti);
 			}
 			DrawBridgeMiddle(ti);
 			break;

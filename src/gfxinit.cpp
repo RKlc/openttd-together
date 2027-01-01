@@ -16,6 +16,8 @@
 #include "gfx_func.h"
 #include "loading_screen.h"
 #include "redrawn_pictures.h"
+#include "excavation.h"
+#include "new_ground.h"
 #include "spritecache.h"
 #include "transparency.h"
 #include "blitter/factory.hpp"
@@ -293,6 +295,8 @@ static void LoadSpriteTables()
 	if (FioCheckFileExists("ships.grf", Subdirectory::Baseset)) LoadGrfFile("ships.grf", SPR_SHIPS_BASE, false);
 	/* The trees of the sub-arctic and the sub-tropical land, likewise. */
 	if (FioCheckFileExists("trees.grf", Subdirectory::Baseset)) LoadGrfFile("trees.grf", SPR_TREES_BASE, false);
+	/* The mouths of tunnels in an excavation. */
+	if (FioCheckFileExists("tunnel_mouths.grf", Subdirectory::Baseset)) LoadGrfFile("tunnel_mouths.grf", SPR_TUNNEL_MOUTHS_BASE, false);
 
 	/* The icons of the main toolbar. Without them it shows the pictures of the base graphics. */
 	if (FioCheckFileExists("toolbar_icons.grf", Subdirectory::Baseset)) LoadGrfFile("toolbar_icons.grf", SPR_TOOLBAR_ICONS_BASE, false);
@@ -586,6 +590,9 @@ void GfxLoadSprites()
 	UpdateRouteStepSpriteSize();
 
 	UpdateCursorSize();
+
+	PrepareNewGround();
+	PrepareExcavation();
 
 	Debug(sprite, 2, "Completed loading sprite set {}", _settings_game.game_creation.landscape);
 }

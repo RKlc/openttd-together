@@ -89,6 +89,7 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "tree_func.h"
 #include "tree_map.h"
 #include "underground_rail.h"
+#include "excavation.h"
 #include "underground_road.h"
 #include "error.h"
 #include "misc_cmd.h"
@@ -1609,7 +1610,7 @@ static std::optional<bool> PickTile(TileIndex tile)
  */
 static void UsePickerTool(TileIndex tile)
 {
-	const bool below_ground = _underground_rail_view && static_cast<int>(GetTileMaxZ(tile)) > _rail_slice_level;
+	const bool below_ground = IsSquareOpened(tile);
 	std::optional<bool> picked = below_ground ? PickBelowGround(tile) : PickBridgeDeck();
 	if (!picked.has_value() && !below_ground) picked = PickTile(tile);
 	if (picked == false) ShowErrorMessage(GetEncodedString(STR_ERROR_CAN_T_PICK), {}, WarningLevel::Info);

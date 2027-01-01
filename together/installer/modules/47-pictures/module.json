@@ -1,9 +1,121 @@
 {
- "name": "Headquarters, ships, trees, faces, squares and cargoes",
- "version": "1.1, ours",
- "what": "new pictures of the headquarters of a company and of the ships that the original game offers first, the trees of the sub-tropical and the sub-arctic land, the painted faces of the managers, the thin squares with which the zoning marks the ground, and the pictures of the cargoes",
+ "name": "The ground, headquarters, ships, trees, faces, squares and cargoes",
+ "version": "1.2, ours",
+ "what": "the ground of the land and everything that lies in it: the borders between two grounds, the rocks, the mouths of tunnels and the excavation; new pictures of the headquarters of a company and of the ships that the original game offers first, the trees of the sub-tropical and the sub-arctic land, the painted faces of the managers, the thin squares with which the zoning marks the ground, and the pictures of the cargoes",
  "licence": "All of them were made for this edition, the people of the faces with the picture generator FLUX.2 [klein] 4B. They are under the GNU General Public License, version 2.",
  "files": [
+  {
+   "id": "ground-grass",
+   "name": "Ground: grass",
+   "file": "ground_grass.dat",
+   "to": "baseset",
+   "what": "the grass"
+  },
+  {
+   "id": "ground-rough",
+   "name": "Ground: rough land",
+   "file": "ground_rough.dat",
+   "to": "baseset",
+   "what": "rough land"
+  },
+  {
+   "id": "ground-earth",
+   "name": "Ground: earth",
+   "file": "ground_earth.dat",
+   "to": "baseset",
+   "what": "bare earth"
+  },
+  {
+   "id": "ground-rock",
+   "name": "Ground: rock",
+   "file": "ground_rock.dat",
+   "to": "baseset",
+   "what": "rock in the grass"
+  },
+  {
+   "id": "ground-sand",
+   "name": "Ground: sand",
+   "file": "ground_sand.dat",
+   "to": "baseset",
+   "what": "the sand of the desert"
+  },
+  {
+   "id": "ground-steppe",
+   "name": "Ground: dry grass",
+   "file": "ground_steppe.dat",
+   "to": "baseset",
+   "what": "the dry grass between the desert and the green land"
+  },
+  {
+   "id": "ground-sandrock",
+   "name": "Ground: rock in the desert",
+   "file": "ground_sandrock.dat",
+   "to": "baseset",
+   "what": "rock in the desert"
+  },
+  {
+   "id": "ground-snow",
+   "name": "Ground: snow",
+   "file": "ground_snow.dat",
+   "to": "baseset",
+   "what": "the snow"
+  },
+  {
+   "id": "ground-snowrock",
+   "name": "Ground: rock in the snow",
+   "file": "ground_snowrock.dat",
+   "to": "baseset",
+   "what": "rock in the snow"
+  },
+  {
+   "id": "ground-chance",
+   "name": "Ground: borders",
+   "file": "ground_chance.dat",
+   "to": "baseset",
+   "what": "where the border between two grounds runs"
+  },
+  {
+   "id": "excavation-floor",
+   "name": "Excavation: floor",
+   "file": "excavation_floor.dat",
+   "to": "baseset",
+   "what": "the floor of an excavation"
+  },
+  {
+   "id": "excavation-earth",
+   "name": "Excavation: earth",
+   "file": "excavation_earth.dat",
+   "to": "baseset",
+   "what": "the earth in the walls of an excavation"
+  },
+  {
+   "id": "excavation-fence",
+   "name": "Excavation: fence",
+   "file": "excavation_fence.dat",
+   "to": "baseset",
+   "what": "the fence along an excavation"
+  },
+  {
+   "id": "excavation-bank",
+   "name": "Excavation: bank",
+   "file": "excavation_bank.dat",
+   "to": "baseset",
+   "what": "the low bank of earth at the foot of the fence"
+  },
+  {
+   "id": "tunnel-mouths",
+   "name": "Mouths of tunnels",
+   "file": "tunnel_mouths.grf",
+   "to": "baseset",
+   "what": "the mouths of tunnels, the rocks in the water, and the poles and the digger of an excavation"
+  },
+  {
+   "id": "tunnel-hills",
+   "name": "Hills around tunnels",
+   "file": "tunnel_mouths.dat",
+   "to": "baseset",
+   "what": "the shape of the hill around the mouth of a tunnel"
+  },
   {
    "id": "headquarters",
    "name": "Headquarters",

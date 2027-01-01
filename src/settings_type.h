@@ -335,6 +335,11 @@ struct GUISettings : public TimeSettings {
 	uint8_t     station_rating_tooltip_mode;                     ///< Station rating tooltip mode
 	bool        link_terraform_toolbar;                          ///< display terraform toolbar when displaying rail, road, water and airport toolbars
 	bool        link_underground_toolbar;                        ///< display the toolbar for building below the ground when displaying the rail and road toolbars, and after a tunnel mouth was built
+	bool        excavation;                                      ///< the view below the ground opens only a part of the land.
+	uint8_t     excavation_size;                                 ///< how many squares long its edges are at the beginning.
+	uint8_t     excavation_largest;                              ///< how many squares long the player can make them.
+	uint8_t     excavation_growth;                               ///< it is one square larger on each side for so many levels of depth, 0 for never.
+	uint8_t     excavation_water_depth;                          ///< so many levels deep one sees water at its edges, where it was dug in water.
 	uint8_t     smallmap_look;                                   ///< How the map looks. @see MapLook
 	bool        look_for_new_version;                            ///< ask at the start of the program whether there is a new version
 	bool        smallmap_keep_place;                             ///< the smallmap opens where it was closed, instead of centred on the main view
@@ -528,6 +533,7 @@ struct GUISettings : public TimeSettings {
 	bool        light_windows;                                   ///< windows have light grounds, thin lines and round corners instead of bevels.
 	bool        redrawn_pictures;                                ///< headquarters and the ships of the original game are drawn with new pictures instead of those of the base graphics.
 	bool        redrawn_trees;                                   ///< the trees of the sub-arctic and the sub-tropical land are drawn with new pictures instead of those of the base graphics.
+	bool        painted_ground;                                  ///< the land is painted with large pictures, instead of one picture for each square.
 	bool        painted_faces;                                   ///< the managers have painted faces, instead of those of the original game.
 	bool        scale_bevels;                                    ///< bevels are scaled with GUI scale.
 	bool        bigger_main_toolbar;                             ///< bigger main toolbar.

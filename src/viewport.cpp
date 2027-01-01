@@ -116,6 +116,9 @@
 #include "company_base.h"
 #include "command_func.h"
 #include "network/network_func.h"
+#include "excavation.h"
+#include "excavation_gui.h"
+#include "new_ground.h"
 #include "framerate_type.h"
 #include "depot_base.h"
 #include "depot_plan.h"
@@ -207,6 +210,7 @@ struct TileSpriteToDraw {
 	const SubSprite *sub;           ///< only draw a rectangular part of the sprite
 	int32_t x;                      ///< screen X coordinate of sprite
 	int32_t y;                      ///< screen Y coordinate of sprite
+	TileIndex tile;                 ///< the square whose ground it is
 };
 
 struct ChildScreenSpriteToDraw {
@@ -217,6 +221,7 @@ struct ChildScreenSpriteToDraw {
 	int32_t y;
 	ChildScreenSpritePositionMode position_mode;
 	int next;                       ///< next child to draw (-1 at the end)
+	TileIndex ground_of = INVALID_TILE; ///< the square whose ground it is, on a foundation
 };
 
 /**
@@ -310,6 +315,7 @@ struct ViewportDrawer {
 	TunnelToMapStorage tunnel_to_map_y;
 
 	ChildStoreID last_child;
+	bool see_through; ///< Whether everything that stands on the square is see-through, whatever the player has chosen.
 
 	SpriteCombineMode combine_sprites;               ///< Current mode of "sprite combining". @see StartSpriteCombine
 	uint combine_psd_index;
@@ -338,6 +344,7 @@ struct ViewportDrawerDynamic {
 
 	StringSpriteToDrawVector string_sprites_to_draw;
 	TileSpriteToDrawVector tile_sprites_to_draw;
+	TileSpriteToDrawVector excavation_rim;                  ///< The land of a hill where it ends in the excavation, painted before the floor.
 	ParentSpriteToDrawVector parent_sprites_to_draw;
 	std::vector<ViewportProcessParentSpritesData> parent_sprite_sets;
 	ParentSpriteToDrawSubSpriteHolder parent_sprite_subsprites;
@@ -346,6 +353,9 @@ struct ViewportDrawerDynamic {
 	btree::btree_map<TileIndex, TileIndex, BridgeSetYComparator> bridge_to_map_y;
 
 	NWidgetDisplayFlags display_flags;
+
+	std::vector<ExcavationWall> excavation_walls;           ///< Walls of the opened land, painted before what is in it.
+	std::vector<std::pair<size_t, size_t>> excavation_ends; ///< Where the sprites of the land and those of what stands on it end, for each part of an excavation but the last. Empty while there is none.
 
 	std::atomic<uint> draw_jobs_active;
 
@@ -1055,6 +1065,59 @@ Viewport *IsPtInWindowViewport(const Window *w, int x, int y)
 	return nullptr;
 }
 
+/** Is a place on the map beside the excavation, where one sees and uses the surface? */
+static bool IsBesideExcavation(Point at)
+{
+	return at.x != -1 && HasExcavation() && !_excavation.Contains(at.x / int(TILE_SIZE), at.y / int(TILE_SIZE));
+}
+
+/** Is the mouse pointer on the land beside the excavation? */
+bool IsPointerBesideExcavation()
+{
+	return HasExcavation() && IsBesideExcavation(GetTileBelowCursor());
+}
+
+/**
+ * Get the place on the map that one sees at a place on the screen while a part of the land is opened.
+ * @param sx Where on the screen, in the numbers of the viewport.
+ * @param sy Where on the screen, in the numbers of the viewport.
+ * @param clamp_to_map Whether a place outside of the map becomes one at its edge.
+ * @return The place. At a wall of the excavation it is the one in front of the wall.
+ */
+static Point GetPlaceInExcavation(int sx, int sy, bool clamp_to_map)
+{
+	auto is_inside = [](Point at) { return _excavation.Contains(DivTowardsNegativeInf(at.x, int(TILE_SIZE)), DivTowardsNegativeInf(at.y, int(TILE_SIZE))); };
+	/* What was begun in the excavation ends there, wherever the mouse goes. */
+	auto keep_inside = [&](Point at) {
+		if (_special_mouse_mode != SpecialMouseMode::Sizing || (at.x != -1 && is_inside(at))) return at;
+		const Point below = InverseRemapCoords(sx, sy + _rail_slice_level * int(TILE_HEIGHT * ZOOM_BASE));
+		return Point{Clamp<int>(below.x, _excavation.left * TILE_SIZE, (_excavation.right + 1) * TILE_SIZE - 1), Clamp<int>(below.y, _excavation.top * TILE_SIZE, (_excavation.bottom + 1) * TILE_SIZE - 1)};
+	};
+
+	const Point land = InverseRemapCoords2(sx, sy, clamp_to_map);
+	if (land.x == -1 || !is_inside(land)) return keep_inside(land);
+
+	/* This land may be taken away. Go back from there, along the line on which one looks, until it meets something. */
+	auto height_at = [](Point at) {
+		const TileIndex tile = TileVirtXY(at.x, at.y);
+		if (!IsSquareOpened(tile)) return GetSlopePixelZ(at.x, at.y);
+		const auto [slope, level] = GetUndergroundGround(_rail_slice_level, tile);
+		return level * int(TILE_HEIGHT) + int(GetPartialPixelZ(at.x & TILE_UNIT_MASK, at.y & TILE_UNIT_MASK, slope));
+	};
+	Point before = land;
+	for (int z = GetSlopePixelZ(land.x, land.y); z >= (_rail_slice_level - 1) * int(TILE_HEIGHT); z--) {
+		const Point at = InverseRemapCoords(sx, sy + z * int(ZOOM_BASE));
+		if (!IsInsideMM(at.x, 0, Map::MaxX() * TILE_SIZE) || !IsInsideMM(at.y, 0, Map::MaxY() * TILE_SIZE)) continue;
+		const int height = height_at(at);
+		if (height < z) {
+			before = at;
+			continue;
+		}
+		return is_inside(at) || height <= z + 2 ? keep_inside(at) : before; // Otherwise it is a wall, and the land on top of it is somewhere else on the screen.
+	}
+	return keep_inside(before);
+}
+
 /**
  * Translate screen coordinate in a viewport to underlying tile coordinate.
  *
@@ -1077,6 +1140,7 @@ Point TranslateXYToTileCoord(const Viewport *vp, int x, int y, bool clamp_to_map
 	if (_underground_rail_view && vp->zoom < ZoomLevel::DrawMap) {
 		const int sx = ScaleByZoom(x - vp->left, vp->zoom) + vp->virtual_left;
 		const int sy = ScaleByZoom(y - vp->top, vp->zoom) + vp->virtual_top;
+		if (HasExcavation()) return GetPlaceInExcavation(sx, sy, clamp_to_map);
 		/* Pick the visible face of a shaped cut, starting at the highest possible corner. */
 		if (!_underground_corners.empty()) {
 			const int plane = _rail_slice_level * int(TILE_HEIGHT);
@@ -1213,6 +1277,7 @@ static void AddTileSpriteToDraw(SpriteID image, PaletteID pal, int32_t x, int32_
 	Point pt = RemapCoords(x, y, z);
 	ts.x = pt.x + extra_offs_x;
 	ts.y = pt.y + extra_offs_y;
+	ts.tile = _cur_ti.tile;
 }
 
 /**
@@ -1238,6 +1303,7 @@ static void AddChildSpriteToFoundation(SpriteID image, PaletteID pal, const SubS
 	_vd.last_child = _vd.last_foundation_child[foundation_part];
 
 	AddChildSpriteScreen(image, pal, offs.x + extra_offs_x, offs.y + extra_offs_y, false, sub, false, ChildScreenSpritePositionMode::NonRelative);
+	if (old_child != NO_CHILD_STORE || _vd.last_child != NO_CHILD_STORE) if (!_vdd->child_screen_sprites_to_draw.empty()) _vdd->child_screen_sprites_to_draw.back().ground_of = _cur_ti.tile;
 
 	/* Switch back to last ChildSprite list */
 	_vd.last_child = old_child;
@@ -1385,7 +1451,7 @@ void AddSortableSpriteToDraw(SpriteID image, PaletteID pal, int x, int y, int z,
 	z += bounds.origin.z;
 
 	/* make the sprites transparent with the right palette */
-	if (transparent) {
+	if (transparent || _vd.see_through) {
 		SetBit(image, PALETTE_MODIFIER_TRANSPARENT);
 		pal = PALETTE_TO_TRANSPARENT;
 	}
@@ -1578,7 +1644,7 @@ void AddChildSpriteScreen(SpriteID image, PaletteID pal, int x, int y, bool tran
 	if (_vd.last_child == NO_CHILD_STORE) return;
 
 	/* make the sprites transparent with the right palette */
-	if (transparent) {
+	if (transparent || _vd.see_through) {
 		SetBit(image, PALETTE_MODIFIER_TRANSPARENT);
 		pal = PALETTE_TO_TRANSPARENT;
 	}
@@ -1821,10 +1887,12 @@ const TraceRestrictProgram *_viewport_highlight_tracerestrict_program; ///< Curr
 static TileHighlightType GetTileHighlightType(TileIndex t)
 {
 	if (IsExternalReturnHighlighted(t)) return TileHighlightType::LightBlue;
+	const bool below = _underground_rail_view && (!HasExcavation() || IsInExcavation(t));
 	/* The underground view frames the station tiles around the cut, whatever the
 	 * station type: the buried trackwork otherwise makes it impossible to tell
-	 * which tiles a station already occupies. Waypoints are not stations. */
-	if (_underground_rail_view) {
+	 * which tiles a station already occupies. Waypoints are not stations.
+	 * In the excavation only who builds needs to know, so there they come with a tool in the hand. */
+	if (below && (!HasExcavation() || _thd.place_mode != HT_NONE)) {
 		/* Only frame stations on the slice and its immediate neighbours: a station
 		 * several levels away is not what the player is working on. */
 		if (IsTileType(t, TileType::Station) && Station::IsValidID(GetStationIndex(t))) {
@@ -1842,7 +1910,7 @@ static TileHighlightType GetTileHighlightType(TileIndex t)
 					Station::IsValidID(StationID{buried_road->second.facility})) return TileHighlightType::LightBlue;
 		}
 	}
-	const bool cut = _underground_rail_view && GetTileMaxZ(t) > _rail_slice_level;
+	const bool cut = below && GetTileMaxZ(t) > _rail_slice_level;
 	auto visible_station = [&](const BaseStation *st) {
 		if (!cut) return true;
 		if (st->buried_levels.contains(_rail_slice_level) || st->buried_levels.contains(_rail_slice_level + 1)) return true;
@@ -1893,7 +1961,7 @@ static TileHighlightType GetTileHighlightType(TileIndex t)
 			if (GetTraceRestrictRefIdTileIndex(signal.ref) != t) continue;
 			if (!signal.IsBuried()) {
 				if (!cut) return TileHighlightType::LightBlue;
-			} else if (_underground_rail_view) {
+			} else if (below) {
 				const auto rail = FindBuriedTile(_rail_slice_level, t);
 				if (rail != _buried_tracks.end() && rail->second.level == signal.level) return TileHighlightType::LightBlue;
 			}
@@ -1954,6 +2022,9 @@ static void HighlightTownLocalAuthorityTiles(const TileInfo *ti)
 
 }
 
+static bool _selection_beside_excavation = false; ///< Whether the tool in the hand works on the land beside the excavation, and not in it.
+static bool _drag_beside_excavation = false; ///< Whether what the player drags with it has begun there.
+
 /**
  * Checks if the specified tile is selected and if so draws selection using correct selectionstyle.
  * @param *ti TileInfo Tile that is being drawn
@@ -1973,6 +2044,9 @@ static void DrawTileSelection(const TileInfo *ti)
 
 	TileHighlightType tht = GetTileHighlightType(ti->tile);
 	DrawTileHighlightType(ti, tht);
+
+	/* A tool works either in the excavation or on the land beside it, and only there one sees what it is going to do. */
+	if (HasExcavation() && IsInExcavation(ti->tile) == _selection_beside_excavation) return;
 
 	switch (_thd.drawstyle & HT_DRAG_MASK) {
 		default: break; // No tile selection active?
@@ -2082,8 +2156,9 @@ std::pair<const BuriedTrack *, TrackBits> GetBuriedTrackForView(int level, TileI
 
 /**
  * Add the landscape to the viewport, i.e. all ground tiles and buildings.
+ * @param only Only what lies there, seen from the opened land.
  */
-static void ViewportAddLandscape()
+static void ViewportAddLandscape(std::optional<ExcavationPart> only = std::nullopt)
 {
 	dbg_assert(_vdd->dpi.top <= _vdd->dpi.top + _vdd->dpi.height);
 	dbg_assert(_vdd->dpi.left <= _vdd->dpi.left + _vdd->dpi.width);
@@ -2146,9 +2221,16 @@ static void ViewportAddLandscape()
 			};
 			if (_underground_rail_view || tile_type == TileType::Void) std::tie(_cur_ti.tileh, _cur_ti.z) = read_slope();
 			const int plane = _rail_slice_level * int(TILE_HEIGHT);
-			const bool portal = _underground_rail_view && _cur_ti.z == plane && ((tile_type == TileType::TunnelBridge && IsTunnelTile(_cur_ti.tile)) || (tile_type == TileType::Object && (HasExtraplanarPortal(_cur_ti.tile) || _unfinished_road_portals.contains(_cur_ti.tile))));
-			const bool cut = !portal && _underground_rail_view && tile_type != TileType::Void && _cur_ti.z + GetSlopeMaxPixelZ(_cur_ti.tileh) > plane;
+			const ExcavationPart part = only.has_value() ? GetExcavationPart(tilecoord.x, tilecoord.y) : ExcavationPart::Inside;
+			const bool opened = _underground_rail_view && part == ExcavationPart::Inside;
+			const bool portal = opened && _cur_ti.z == plane && ((tile_type == TileType::TunnelBridge && IsTunnelTile(_cur_ti.tile)) || (tile_type == TileType::Object && (HasExtraplanarPortal(_cur_ti.tile) || _unfinished_road_portals.contains(_cur_ti.tile))));
+			const bool cut = !portal && opened && tile_type != TileType::Void && (_cur_ti.z + GetSlopeMaxPixelZ(_cur_ti.tileh) > plane || (only.has_value() && IsSquareAboveLevel(_cur_ti.tile)));
 			if (cut) {
+				if (only == ExcavationPart::Inside && IsSquareAtRim(_cur_ti.tile)) {
+					const Point at = RemapCoords(_cur_ti.x, _cur_ti.y, _cur_ti.z);
+					if (IsShoreAtRim(_cur_ti.tile)) _vdd->excavation_rim.push_back({SPR_FLAT_WATER_TILE, PAL_NONE, nullptr, at.x, at.y, _cur_ti.tile});
+					_vdd->excavation_rim.push_back({GetGroundOfRim(_cur_ti.tile, _cur_ti.tileh), PAL_NONE, nullptr, at.x, at.y, _cur_ti.tile});
+				}
 				const auto [slope, height] = GetUndergroundGround(_rail_slice_level, _cur_ti.tile);
 				_cur_ti.z = height * int(TILE_HEIGHT);
 				_cur_ti.tileh = slope;
@@ -2194,6 +2276,7 @@ static void ViewportAddLandscape()
 			if (tile_visible) {
 				if (!_underground_rail_view && tile_type != TileType::Void) std::tie(_cur_ti.tileh, _cur_ti.z) = read_slope();
 				last_row = false;
+				if (only.has_value() && part != *only) continue;
 				_vd.foundation_part = FoundationPart::None;
 				_vd.foundation[FoundationPart::Normal] = -1;
 				_vd.foundation[FoundationPart::Halftile] = -1;
@@ -2238,6 +2321,15 @@ static void ViewportAddLandscape()
 					}
 					if (track != nullptr) DrawBuriedTrack(&_cur_ti, *track, pieces);
 					if (track == nullptr && road != nullptr) DrawBuriedRoad(&_cur_ti, *road);
+					if (track == nullptr && road == nullptr) DrawInsideOfTunnel(&_cur_ti);
+				}
+				else if (only.has_value() && part != ExcavationPart::Inside && tile_type != TileType::Void && IsCutByExcavation(_cur_ti.tile)) {
+					if (tile_type == TileType::TunnelBridge) {
+						DrawSiteOfTakenAway(&_cur_ti);
+					} else {
+						AutoRestoreBackup see_through(_vd.see_through, true);
+						_tile_type_procs[tile_type]->draw_tile_proc(&_cur_ti, { min_visible_height, no_ground_tiles });
+					}
 				}
 				else {
 					/* The portal is drawn on a slope but its neighbours on the cut
@@ -2248,6 +2340,7 @@ static void ViewportAddLandscape()
 				if (_cur_ti.tile != INVALID_TILE && min_visible_height <= 0) {
 					DrawTileSelection(&_cur_ti);
 					DrawTileZoning(&_cur_ti);
+					if (only.has_value() && part != ExcavationPart::Inside) DrawExcavationPlan(&_cur_ti);
 				}
 			}
 		}
@@ -2662,9 +2755,19 @@ void ViewportSign::MarkDirty(ZoomLevel maxzoom) const
 	}
 }
 
-static void ViewportDrawTileSprites(const ViewportDrawerDynamic *vdd)
+static void ViewportDrawTileSprites(const ViewportDrawerDynamic *vdd, size_t begin, size_t end, bool excavation_floor)
 {
-	for (const TileSpriteToDraw &ts : vdd->tile_sprites_to_draw) {
+	if (!excavation_floor && HasNewGround()) {
+		for (size_t i = begin; i < end; i++) {
+			const TileSpriteToDraw &ts = vdd->tile_sprites_to_draw[i];
+			PaintEdgeOfNewGround(ts.image, ts.pal, ts.tile, ts.x, ts.y, vdd->dpi);
+		}
+	}
+	for (size_t i = begin; i < end; i++) {
+		const TileSpriteToDraw &ts = vdd->tile_sprites_to_draw[i];
+		if (excavation_floor && PaintExcavationFloor(ts.image, ts.x, ts.y, vdd->dpi)) continue;
+		if (PaintNewGround(ts.image, ts.pal, ts.sub, ts.tile, ts.x, ts.y, vdd->dpi)) continue;
+		PaintHillOfMouth(ts.image, ts.tile, ts.x, ts.y, vdd->dpi);
 		DrawSpriteViewport(vdd->sprite_data, &vdd->dpi, ts.image, ts.pal, ts.x, ts.y, ts.sub);
 	}
 }
@@ -2780,10 +2883,11 @@ static void ViewportSortParentSprites(ParentSpriteToSortVector *psdv)
 	}
 }
 
-static void ViewportDrawParentSprites(const ViewportDrawerDynamic *vdd, const DrawPixelInfo *dpi, const ParentSpriteToSortVector *psd, const ChildScreenSpriteToDrawVector *csstdv)
+static void ViewportDrawParentSprites(const ViewportDrawerDynamic *vdd, const DrawPixelInfo *dpi, const ParentSpriteToSortVector *psd, const ChildScreenSpriteToDrawVector *csstdv, bool excavation_floor = false)
 {
 	for (const ParentSpriteToDraw *ps : *psd) {
-		if (ps->image != SPR_EMPTY_BOUNDING_BOX) DrawSpriteViewport(vdd->sprite_data, dpi, ps->image, ps->pal, ps->x, ps->y, vdd->parent_sprite_subsprites.Get(ps));
+		if (ps->image != SPR_EMPTY_BOUNDING_BOX) PaintHillOfMouth(ps->image, TileVirtXY(ps->xmin, ps->ymin), ps->x, ps->y, *dpi);
+		if (ps->image != SPR_EMPTY_BOUNDING_BOX && !(excavation_floor && PaintExcavationFloor(ps->image, ps->x, ps->y, *dpi))) DrawSpriteViewport(vdd->sprite_data, dpi, ps->image, ps->pal, ps->x, ps->y, vdd->parent_sprite_subsprites.Get(ps));
 
 		int child_idx = ps->first_child;
 		while (child_idx >= 0) {
@@ -2804,6 +2908,8 @@ static void ViewportDrawParentSprites(const ViewportDrawerDynamic *vdd, const Dr
 					/* No adjustment */
 					break;
 			}
+			PaintHillOfMouth(cs->image, TileVirtXY(ps->xmin, ps->ymin), x, y, *dpi);
+			if (cs->ground_of != INVALID_TILE && PaintNewGround(cs->image, cs->pal, cs->sub, cs->ground_of, x, y, *dpi, true)) continue;
 			DrawSpriteViewport(vdd->sprite_data, dpi, cs->image, cs->pal, x, y, cs->sub);
 		}
 	}
@@ -5194,11 +5300,26 @@ void ViewportDoDraw(Viewport *vp, int left, int top, int right, int bottom, NWid
 			 * without this, windows and the pointer would leave their pictures there. */
 			BlitterFactory::GetCurrentBlitter()->DrawRect(_vdd->dpi.dst_ptr, UnScaleByZoom(_vdd->dpi.width, vp->zoom), UnScaleByZoom(_vdd->dpi.height, vp->zoom), PC_BLACK);
 		}
-		ViewportAddLandscape();
-		if (!_underground_rail_view) DrawExternalFlightBeacons();
-		ViewportAddVehicles(&_vdd->dpi, vp->update_vehicles);
+		if (HasExcavation()) {
+			/* One after the other: the land in front has to cover what moves and stands in the hole. */
+			FindTunnelsInExcavation();
+			_vdd->excavation_walls = GetExcavationWalls(_vdd->dpi);
+			for (ExcavationPart part : {ExcavationPart::Behind, ExcavationPart::Inside, ExcavationPart::InFront}) {
+				ViewportAddLandscape(part);
+				DrawExternalFlightBeacons(part);
+				ViewportAddVehicles(&_vdd->dpi, vp->update_vehicles && part == ExcavationPart::Behind, part);
+				if (part != ExcavationPart::InFront) _vdd->excavation_ends.emplace_back(_vdd->tile_sprites_to_draw.size(), _vdd->parent_sprites_to_draw.size());
+			}
+		} else {
+			ViewportAddLandscape();
+			if (!_underground_rail_view) DrawExternalFlightBeacons();
+			ViewportAddVehicles(&_vdd->dpi, vp->update_vehicles);
+		}
 
 		for (const TileSpriteToDraw &ts : _vdd->tile_sprites_to_draw) {
+			PrepareDrawSpriteViewportSpriteStore(_vdd->sprite_data, &_vdd->dpi, ts.image, ts.pal);
+		}
+		for (const TileSpriteToDraw &ts : _vdd->excavation_rim) {
 			PrepareDrawSpriteViewportSpriteStore(_vdd->sprite_data, &_vdd->dpi, ts.image, ts.pal);
 		}
 		for (const ParentSpriteToDraw &ps : _vdd->parent_sprites_to_draw) {
@@ -5297,18 +5418,36 @@ static void ViewportDoDrawRenderJob(Viewport *vp, ViewportDrawerDynamic *vdd)
 
 	DrawTextEffects(vdd, &vdd->dpi, vdd->IsTransparencySet(TransparencyOption::Loading));
 
-	if (vdd->tile_sprites_to_draw.size() != 0) {
-		ViewportDrawTileSprites(vdd);
+	size_t first_tile_sprite = 0, first_parent_sprite = 0;
+	auto begin_sprite_sets = [&](size_t end) {
+		vdd->parent_sprite_sets.clear();
+		vdd->parent_sprite_sets.resize(1);
+		vdd->parent_sprite_sets[0].psts.reserve(end - first_parent_sprite);
+		for (size_t i = first_parent_sprite; i < end; i++) {
+			vdd->parent_sprite_sets[0].psts.push_back(&vdd->parent_sprites_to_draw[i]);
+		}
+		vdd->parent_sprite_sets[0].dpi = vdd->dpi;
+		ViewportProcessParentSprites(vdd, 0);
+	};
+
+	for (size_t part = 0; part < vdd->excavation_ends.size(); part++) {
+		const auto [tile_sprites_end, parent_sprites_end] = vdd->excavation_ends[part];
+		const bool inside = part == to_underlying(ExcavationPart::Inside);
+		/* The land of a hill first, where it ends in the hole: what of it is too high is covered by the walls and by the floor behind it. */
+		if (inside) for (const TileSpriteToDraw &ts : vdd->excavation_rim) {
+			if (!PaintNewGround(ts.image, ts.pal, ts.sub, ts.tile, ts.x, ts.y, vdd->dpi)) DrawSpriteViewport(vdd->sprite_data, &vdd->dpi, ts.image, ts.pal, ts.x, ts.y, ts.sub);
+		}
+		if (inside) PaintExcavationWalls(vdd->excavation_walls, vdd->dpi);
+		ViewportDrawTileSprites(vdd, first_tile_sprite, tile_sprites_end, inside);
+		begin_sprite_sets(parent_sprites_end);
+		if (inside) PaintExcavationShadows(vdd->excavation_walls, vdd->dpi);
+		for (const ViewportProcessParentSpritesData &set : vdd->parent_sprite_sets) ViewportDrawParentSprites(vdd, &set.dpi, &set.psts, &vdd->child_screen_sprites_to_draw, inside);
+		first_tile_sprite = tile_sprites_end;
+		first_parent_sprite = parent_sprites_end;
 	}
 
-	vdd->parent_sprite_sets.resize(1);
-	vdd->parent_sprite_sets[0].psts.reserve(vdd->parent_sprites_to_draw.size());
-	for (auto &psd : vdd->parent_sprites_to_draw) {
-		vdd->parent_sprite_sets[0].psts.push_back(&psd);
-	}
-	vdd->parent_sprite_sets[0].dpi = vdd->dpi;
-
-	ViewportProcessParentSprites(vdd, 0);
+	ViewportDrawTileSprites(vdd, first_tile_sprite, vdd->tile_sprites_to_draw.size(), false);
+	begin_sprite_sets(vdd->parent_sprites_to_draw.size());
 
 	vdd->draw_jobs_active.store((uint)vdd->parent_sprite_sets.size(), std::memory_order_relaxed);
 
@@ -5387,11 +5526,23 @@ static void ViewportDoDrawPhase2(Viewport *vp, ViewportDrawerDynamic *vdd)
 bool _underground_rail_view = false;
 int _rail_slice_level = 0;
 
-void SetUndergroundRailView(bool enabled, int level)
+/**
+ * Look at the surface, or at a level below the ground.
+ * @param enabled Whether to look below the ground.
+ * @param level The level.
+ * @param at The square that the player wants to see there. Without one, the excavation stays where it is.
+ * @param anew Whether the excavation begins again around this square.
+ */
+void SetUndergroundRailView(bool enabled, int level, TileIndex at, bool anew)
 {
-	if (_underground_rail_view == enabled && _rail_slice_level == level) return;
+	SurfaceAction::ViewChanges();
+	const bool was_below = _underground_rail_view;
+	const bool elsewhere = enabled && at != INVALID_TILE && (anew || (HasExcavation() && !_excavation.Contains(TileX(at), TileY(at))));
+	if (was_below == enabled && _rail_slice_level == level && !elsewhere) return;
+	CancelExcavationDrag();
 	_underground_rail_view = enabled;
 	_rail_slice_level = level;
+	if (enabled) ChooseExcavation(was_below, at, anew);
 	for (Viewport *vp : _viewport_window_cache) {
 		vp->update_vehicles = true; // What is below ground was not drawn until now, and nobody kept the pictures of the vehicles there up to date.
 		if (vp->zoom >= ZoomLevel::DrawMap) ClearViewportLandPixelCache(vp); // Seen from far away, the tracks of the chosen level alone are drawn.
@@ -5399,6 +5550,57 @@ void SetUndergroundRailView(bool enabled, int level)
 	InvalidateWindowData(WindowClass::BuildToolbar, TransportType::Rail);
 	InvalidateWindowData(WindowClass::BuildToolbar, TransportType::Road);
 	MarkWholeScreenDirty();
+}
+
+/** The player has changed in the settings how one looks below the ground. */
+void ExcavationSettingsChanged()
+{
+	PrepareExcavation();
+	if (!_underground_rail_view) return;
+	CancelExcavationDrag();
+	ChooseExcavation(true, INVALID_TILE, false);
+	MarkWholeScreenDirty();
+}
+
+/** Draw a line around the land that will be opened when the player lets go of the handle, over everything that stands on it. */
+static void DrawExcavationPlanBorder(Viewport *vp, DrawPixelInfo &dp)
+{
+	const ExcavationArea &area = _excavation_plan.area;
+	auto line = [&](int x, int y, int to_x, int to_y, PixelColour colour, int width) {
+		auto at = [&](int cx, int cy) {
+			const Point p = RemapCoords(cx * TILE_SIZE, cy * TILE_SIZE, TileHeight(TileXY(cx, cy)) * TILE_HEIGHT);
+			return Point{UnScaleByZoom(p.x, vp->zoom), UnScaleByZoom(p.y, vp->zoom)};
+		};
+		const Point from = at(x, y), to = at(to_x, to_y);
+		GfxDrawLine(BlitterFactory::GetCurrentBlitter(), &dp, from.x, from.y, to.x, to.y, colour, width, 0);
+	};
+	/* Around all squares that have something to open. In flat land that is the rectangle, on a hill the frame ends with the hill. */
+	auto opened = [&](int x, int y) { return area.Contains(x, y) && IsSquareAboveLevel(TileXY(x, y)); };
+	for (const auto &[colour, width] : {std::pair{PC_BLACK, 6}, std::pair{PC_LIGHT_YELLOW, 3}}) {
+		for (int y = area.top; y <= area.bottom; y++) for (int x = area.left; x <= area.right; x++) {
+			if (!opened(x, y)) continue;
+			if (!opened(x, y - 1)) line(x, y, x + 1, y, colour, width);
+			if (!opened(x, y + 1)) line(x, y + 1, x + 1, y + 1, colour, width);
+			if (!opened(x - 1, y)) line(x, y, x, y + 1, colour, width);
+			if (!opened(x + 1, y)) line(x + 1, y, x + 1, y + 1, colour, width);
+		}
+	}
+}
+
+/** Draw the poles at the corners of the excavation and the digger, over everything else: one takes hold of them. */
+static void DrawExcavationHandles(const DrawPixelInfo &dpi, SpritePointerHolder &sprites)
+{
+	/* From far away they stay as large as from a middle distance, each at its place. */
+	DrawPixelInfo dp = dpi;
+	dp.zoom = GetZoomOfHandles(dpi.zoom);
+	dp.width = ScaleByZoom(UnScaleByZoom(dpi.width, dpi.zoom), dp.zoom);
+	dp.height = ScaleByZoom(UnScaleByZoom(dpi.height, dpi.zoom), dp.zoom);
+	for (const ExcavationHandlePicture &handle : GetExcavationHandles()) {
+		dp.left = handle.foot.x - ScaleByZoom(UnScaleByZoomLower(handle.foot.x - dpi.left, dpi.zoom), dp.zoom);
+		dp.top = handle.foot.y - ScaleByZoom(UnScaleByZoomLower(handle.foot.y - dpi.top, dpi.zoom), dp.zoom);
+		PrepareDrawSpriteViewportSpriteStore(sprites, &dp, handle.image, handle.palette);
+		DrawSpriteViewport(sprites, &dp, handle.image, handle.palette, handle.foot.x, handle.foot.y);
+	}
 }
 
 /** Draw the selected underground layer's native tunnels over a muted surface, in the UI thread. */
@@ -5418,6 +5620,7 @@ static void DrawUndergroundTunnels(Viewport *vp, DrawPixelInfo &dp)
 		const Point south = centre(TileXY(std::max(TileX(t->tile_n), TileX(t->tile_s)), std::max(TileY(t->tile_n), TileY(t->tile_s))));
 		if (t->laid_route.empty() && (south.y + 3 < dp.top || north.y - 3 >= dp.top + dp.height)) continue;
 		Point from = centre(t->tile_n);
+		if (HasExcavation()) continue;
 		for (size_t i = 1; t->laid_route.empty() && i < path.points.size(); ++i) {
 			if (path.points[i] == path.points[i - 1]) continue;
 			Point to = centre(path.points[i]);
@@ -5466,6 +5669,10 @@ static void ViewportDoDrawPhase3(Viewport *vp)
 	{
 		DrawPixelInfo boundary_dpi = _vdd->MakeDPIForText();
 		if (_underground_rail_view && vp->zoom < ZoomLevel::DrawMap) DrawUndergroundTunnels(vp, boundary_dpi);
+		if (HasExcavation() && vp->zoom < ZoomLevel::DrawMap) {
+			if (_excavation_plan.shown) DrawExcavationPlanBorder(vp, boundary_dpi);
+			if (_excavation.opened) DrawExcavationHandles(_vdd->dpi, _vdd->sprite_data);
+		}
 		DrawExternalCityBoundaries(vp, &boundary_dpi);
 	}
 
@@ -5473,7 +5680,7 @@ static void ViewportDoDrawPhase3(Viewport *vp)
 		DrawPixelInfo dp = _vdd->MakeDPIForText();
 		GfxFillRect(BlitterFactory::GetCurrentBlitter(), &dp, dp.left, dp.top, dp.left + dp.width, dp.top + dp.height,
 				_vdd->display_flags.Test(NWidgetDisplayFlag::ShadeDimmed) ? PALETTE_TO_TRANSPARENT : PALETTE_NEWSPAPER, FillRectMode::Recolour);
-	} else if (!_underground_rail_view) { // It does not rain below ground.
+	} else if (!_underground_rail_view || HasExcavation()) { // It does not rain below ground.
 		DrawPixelInfo dp = _vdd->MakeDPIForText();
 		if (_rain_shade_level != 0) {
 			/* Rain (or its fade) darkens the whole world, in discrete levels. */
@@ -5489,10 +5696,13 @@ static void ViewportDoDrawPhase3(Viewport *vp)
 	_vdd->bridge_to_map_y.clear();
 	_vdd->string_sprites_to_draw.clear();
 	_vdd->tile_sprites_to_draw.clear();
+	_vdd->excavation_rim.clear();
 	_vdd->parent_sprites_to_draw.clear();
 	_vdd->parent_sprite_sets.clear();
 	_vdd->parent_sprite_subsprites.Clear();
 	_vdd->child_screen_sprites_to_draw.clear();
+	_vdd->excavation_walls.clear();
+	_vdd->excavation_ends.clear();
 	_vdd->sprite_data.Clear();
 
 	_spare_viewport_drawers.emplace_back(std::move(_vdd));
@@ -5644,6 +5854,28 @@ bool IsFollowedTrainPartOnAdjacentLevel(const Train *part)
 }
 static int _previous_slice_level = 0;
 static bool _previous_slice_enabled = false;
+static Excavation _previous_excavation; ///< What the player had opened before.
+static TileIndex _followed_to = INVALID_TILE; ///< The square for which the excavation was moved last.
+
+/** Another world begins: the view follows nothing there, and there is nothing to go back to. */
+void ForgetFollowedLayer()
+{
+	_following_underground = false;
+	_followed_underground_consist = VehicleID::Invalid();
+	_previous_slice_enabled = false;
+	_previous_slice_level = 0;
+	_previous_excavation = {};
+	_followed_to = INVALID_TILE;
+}
+
+/** Does a vehicle that the view follows come too close to an edge of the excavation? At the end of the map it cannot go any further. */
+static bool ComesToEdgeOfExcavation(TileIndex tile)
+{
+	if (!HasExcavation() || tile == _followed_to) return false;
+	const Excavation &e = _excavation;
+	const int x = TileX(tile), y = TileY(tile), margin = std::min({4, e.LengthX() / 4, e.LengthY() / 4});
+	return (x < e.left + margin && e.left > 1) || (x > e.right - margin && e.right < int(Map::MaxX()) - 1) || (y < e.top + margin && e.top > 1) || (y > e.bottom - margin && e.bottom < int(Map::MaxY()) - 1);
+}
 
 static void FollowUndergroundLayer(const Vehicle *v)
 {
@@ -5656,12 +5888,20 @@ static void FollowUndergroundLayer(const Vehicle *v)
 	if (inside && !_following_underground) {
 		_previous_slice_enabled = _underground_rail_view;
 		_previous_slice_level = _rail_slice_level;
+		_previous_excavation = _excavation;
+	}
+	if (!inside) {
+		if (_previous_slice_enabled && _underground_rail_view) MarkWholeScreenDirty();
+		_excavation = _previous_excavation;
 	}
 	_following_underground = inside;
 	_followed_underground_consist = inside ? v->First()->index : VehicleID::Invalid();
 	const bool show = inside || _previous_slice_enabled;
 	const int level = !inside ? _previous_slice_level : road_inside ? RoadVehicle::From(v)->buried_level : GetUndergroundDisplayLevel(v->z_pos);
-	SetUndergroundRailView(show, level);
+	const TileIndex tile = inside ? TileVirtXY(v->x_pos, v->y_pos) : INVALID_TILE;
+	const bool moves = inside && ComesToEdgeOfExcavation(tile);
+	if (moves || !inside) _followed_to = tile;
+	SetUndergroundRailView(show, level, tile, moves);
 }
 
 void UpdateNextViewportPosition(Window *w, uint32_t delta_ms)
@@ -6518,7 +6758,10 @@ static void SetSelectionTilesDirty()
 			/* bottommost point */
 			TileIndex bottom_tile = TileVirtXY(bot_x, bot_y);
 			int bottom_z = conservative_mode ? 0 : GetTilePixelZ(bottom_tile);
-			if (_underground_rail_view) {
+			if (HasExcavation() || SurfaceAction::IsGoingOn()) {
+				/* It can be on the surface or in the excavation. */
+				bottom_z = std::min(bottom_z, (_rail_slice_level - 1) * int(TILE_HEIGHT));
+			} else if (_underground_rail_view) {
 				/* Selections are painted on the cut plane. A visible ramp can
 				 * extend one level either side, and a portal keeps its slope. */
 				top_z = std::min(top_z, (_rail_slice_level + 1) * int(TILE_HEIGHT));
@@ -6570,7 +6813,8 @@ static void SetSelectionTilesDirty()
 				if (x < Map::MaxX() && y < Map::MaxY()) {
 					TileIndex tile = TileXY(x, y);
 					int height = TileHeight(tile);
-					if (_underground_rail_view) height = std::min(height, _rail_slice_level);
+					if (HasExcavation() || SurfaceAction::IsGoingOn()) MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE, 0, _rail_slice_level);
+					else if (_underground_rail_view) height = std::min(height, _rail_slice_level);
 					MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE, 0, height);
 				}
 			}
@@ -6844,6 +7088,7 @@ void RebuildViewportKdtree()
 
 static bool CheckClickOnLandscape(const Viewport *vp, int x, int y)
 {
+	const SurfaceAction beside(IsPointerBesideExcavation());
 	const TileIndex deck = GetRailBridgeDeckBelowCursor();
 	if (deck != INVALID_TILE) {
 		if (const auto *wp = GetBridgeWaypoint(deck); wp != nullptr) {
@@ -6901,6 +7146,9 @@ static void PlaceObject()
 
 	pt = GetTileBelowCursor();
 	if (pt.x == -1) return;
+
+	const SurfaceAction beside(IsBesideExcavation(pt));
+	_drag_beside_excavation = SurfaceAction::IsGoingOn();
 
 	if ((_thd.place_mode & HT_DRAG_MASK) == HT_POINT) {
 		pt.x += TILE_SIZE / 2;
@@ -7182,6 +7430,9 @@ void UpdateTileSelection()
 	int y1;
 
 	if (_thd.freeze) return;
+
+	const SurfaceAction beside(_special_mouse_mode == SpecialMouseMode::Sizing ? _drag_beside_excavation : IsPointerBesideExcavation());
+	_selection_beside_excavation = SurfaceAction::IsGoingOn();
 
 	HighLightStyle new_drawstyle = HT_NONE;
 	bool new_diagonal = false;
@@ -8338,6 +8589,8 @@ EventState VpHandlePlaceSizingDrag()
 {
 	if (_special_mouse_mode != SpecialMouseMode::Sizing && _special_mouse_mode != SpecialMouseMode::Dragging) return EventState::NotHandled;
 
+	const SurfaceAction beside(_drag_beside_excavation);
+
 	/* stop drag mode if the window has been closed */
 	Window *w = _thd.GetCallbackWnd();
 	if (w == nullptr) {
@@ -8441,6 +8694,7 @@ void SetObjectToPlace(CursorID icon, PaletteID pal, HighLightStyle mode, WindowC
 		_special_mouse_mode = SpecialMouseMode::None;
 	}
 
+	if (HasExcavation() && (_thd.place_mode == HT_NONE) != (mode == HT_NONE)) MarkWholeNonMapViewportsDirty(); // The frames around the stations come or go.
 	_thd.place_mode = mode;
 	_thd.window_class = window_class;
 	_thd.window_number = window_num;

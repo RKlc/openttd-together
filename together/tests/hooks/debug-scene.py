@@ -471,9 +471,9 @@ sub("src/vehicle.cpp", '''	RVTransportSetVehicleTick(false);
 	extern void SceneTick();
 	SceneTick();
 ''')
-sub("src/viewport.cpp", '''	if (_underground_rail_view) {
+sub("src/viewport.cpp", '''	if (below && (!HasExcavation() || _thd.place_mode != HT_NONE)) {
 		/* Only frame stations on the slice and its immediate neighbours: a station
 ''', '''	extern bool _scene_plain;
-	if (_underground_rail_view && !_scene_plain) {
+	if (below && !_scene_plain && (!HasExcavation() || _thd.place_mode != HT_NONE)) {
 		/* Only frame stations on the slice and its immediate neighbours: a station
 ''')

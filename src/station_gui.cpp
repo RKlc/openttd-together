@@ -9,6 +9,7 @@
 
 #include "stdafx.h"
 #include "underground_rail.h"
+#include "excavation.h"
 #include "underground_road.h"
 #include "debug.h"
 #include "gui.h"
@@ -174,7 +175,7 @@ void FindStationsAroundSelection()
 	TileArea location(TileVirtXY(_thd.pos.x, _thd.pos.y), _thd.size.x / TILE_SIZE - 1, _thd.size.y / TILE_SIZE - 1);
 
 	if constexpr (std::is_same_v<T, StationTypeFilter>) {
-		if (_underground_rail_view && GetTileMaxZ(location.tile) > _rail_slice_level) {
+		if (IsSquareOpened(location.tile)) {
 			TileArea footprint(location.tile, std::max(1, _thd.size.x / int(TILE_SIZE)), std::max(1, _thd.size.y / int(TILE_SIZE)));
 			Station *adjacent = nullptr;
 			auto result = FindAdjacentUndergroundStation(footprint, _rail_slice_level, _local_company, adjacent);

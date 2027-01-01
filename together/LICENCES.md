@@ -10,6 +10,7 @@ The program, and every script in this folder, is under the [GNU General Public L
 | `Airport_Parts.grf` | drawn for this edition | GNU GPL, version 2 |
 | [`zoning_squares.grf`](squares) | drawn for this edition | GNU GPL, version 2 |
 | [`cargo_icons.grf`](icons/cargoes.py) | drawn for this edition | GNU GPL, version 2 |
+| [the ground of the land, `ground_*.dat`, the excavation, `excavation_*.dat`, and `tunnel_mouths.grf` and `.dat`](ground) | drawn, modelled and rendered for this edition | GNU GPL, version 2 |
 | [`headquarters.grf`, `ships.grf`, `trees.grf`](rendered) | modelled and rendered for this edition | GNU GPL, version 2 |
 | [`painted_faces.dat`](faces) | fourteen invented people, painted for this edition with the picture generator FLUX.2 [klein] 4B, and cut into their parts | GNU GPL, version 2 |
 | `CZTR_Bridges_roads.grf` | *CZTR Bridges* 0.9.1, by the CZTR Team; two road bridges and two railway bridges finished with the set's own pictures | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |

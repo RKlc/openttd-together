@@ -33,7 +33,10 @@ row "Rinnford North" in "Join station"
 expect no error
 expect station 1 squares 10 30
 expect button "Open the ground" enabled in "Rinnford North" within 3
-# And one that lies only below the ground
+# And one that lies only below the ground. Beside the hole the tool would work on the land, so the ground is opened there first
+point 34 24
+middle ctrl
+expect label "Elevation: -50 m"
 click 34 24
 expect no error
 expect stations 2
@@ -67,10 +70,10 @@ middle ctrl
 expect label "Part 1 of 3, level 1 below the ground"
 middle
 expect label "Surface"
-# Away from it the same click goes to the height under the pointer
+# Away from it the same click digs at the pointer, in flat land one level deep
 point 30 20
 middle ctrl
-expect label "Elevation: 50 m"
+expect label "Elevation: 0 m"
 middle
 close "Rinnford North"
 # The one below the ground has only the lower pin

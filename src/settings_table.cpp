@@ -60,6 +60,7 @@
 #include "window_func.h"
 #include "window_type.h"
 #include "zoning.h"
+#include "new_ground.h"
 #include "ai/ai.hpp"
 #include "ai/ai_config.hpp"
 #include "ai/ai_instance.hpp"

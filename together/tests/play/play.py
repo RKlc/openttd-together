@@ -24,8 +24,10 @@ def inside(r, x, y): return r[0] <= x <= r[2] and r[1] <= y <= r[3]
 def area(r): return (r[2] - r[0] + 1) * (r[3] - r[1] + 1)
 
 LAST = {}      # by player and vehicle: the station that a case has asked for last. A train can have been at the next one already, while the case was busy with another train
+HELD = set()     # the players whose left button is down
 NOTED = {}      # where the windows were at "note", by player and name
 FACES = {}      # of the managers, by company, as a case has seen them last
+HANDLES = ["top", "left", "right", "bottom", "digger"]      # of the excavation, in the order of the hook
 WAGONS = {}     # the numbers that "count" gave to the wagons in the depots, by player: vehicle -> (number, its parts)
 class Player:
     def __init__(self, n):
@@ -284,6 +286,12 @@ class Player:
             for row in rows:
                 for t in row["wagons"]: names.setdefault(t["id"], (len(names) + 1, sorted(t["parts"])))
             print("    wagons: " + " / ".join("train %d: " % row["train"] * (row["train"] > 0) + ", ".join("%d %s%s" % (names[t["id"]][0], t["name"], " of %d parts" % len(t["parts"]) if len(t["parts"]) > 1 else "") for t in row["wagons"]) for row in rows if row["wagons"]))
+        elif verb == "pull" and w[0] in HANDLES:      # a pole at a corner of the excavation, or its digger, so many squares along x and y:  pull bottom 4 4;  with hold the button stays down, "release" lets go
+            j = self.json("pit"); keep = "hold" in w
+            if not j["handles"]: raise Fault("there is no excavation with handles")
+            x, y = j["handles"][HANDLES.index(w[0])]; y -= 16; half = 128 >> j["zoom"]; dx, dy = float(w[1]), float(w[2]); to = x + (dy - dx) * half, y + (dx + dy) * half / 2; k = max(8, min(24, int(((x - to[0]) ** 2 + (y - to[1]) ** 2) ** .5 / 30)))
+            self.move(x, y); self.x("mousedown", 1, "sleep", ".12", *[q for i in range(1, k + 1) for q in ("mousemove", round(x + (to[0] - x) * i / k), round(y + (to[1] - y) * i / k), "sleep", ".03")], "sleep", ".15", *([] if keep else ["mouseup", 1])); HELD.update([self.n] if keep else []); time.sleep(.3 * self.pace)
+        elif verb == "release": self.x("mouseup", 1); HELD.discard(self.n); time.sleep(.3 * self.pace)
         elif verb == "pull":      # a wagon in the window of a depot:  pull 3 to 2 | pull 3 behind 5 | pull 3 aside | pull 3 to sell;  ctrl takes all that stand behind it along
             ctrl = "ctrl" in w; w = [q for q in w if q != "ctrl"]; rows = self.json("wagons"); names = WAGONS.get(self.n, {})
             def place(k):
@@ -303,7 +311,7 @@ class Player:
             self.move(x, y); k = max(8, min(24, int(((x - to[0]) ** 2 + (y - to[1]) ** 2) ** .5 / 30)))
             self.x(*(["keydown", "ctrl"] if ctrl else []), "mousedown", 1, "sleep", ".09", *[q for i in range(1, k + 1) for q in ("mousemove", round(x + (to[0] - x) * i / k), round(y + (to[1] - y) * i / k), "sleep", ".02")], "sleep", ".12", "mouseup", 1, *(["sleep", ".05", "keyup", "ctrl"] if ctrl else [])); time.sleep(.3 * self.pace)
         elif verb == "key":      # a key goes to the window under the pointer, there is no window manager
-            self.x("key", "--clearmodifiers", *w); time.sleep(.15 * self.pace)
+            self.x("key", *([] if self.n in HELD else ["--clearmodifiers"]), *w); time.sleep(.15 * self.pace)      # to clear them would let go of the button as well
         elif verb == "type": self.x("type", "--delay", "45", "--", " ".join(w)); time.sleep(.15)
         elif verb in ("choose", "row"):
             ww, t = self.line(" ".join(w), name, ("DropdownMenu",) if verb == "choose" else None); self.hit((t[0] + t[2]) // 2, (t[1] + t[3]) // 2, button, mods, double)
@@ -394,6 +402,7 @@ class Player:
                 r = self.box(name)["r"]; got[:] = r[2] - r[0] + 1, r[3] - r[1] + 1
                 return all(q == "any" or int(q.split("-")[0]) <= n <= int(q.split("-")[-1]) for q, n in zip(w[1:], got))
             every(test, lambda: "\"%s\" is %d x %d, not %s" % (name, *got, " x ".join(w[1:])))
+        elif w[:2] == ["no", "pit"]: every(lambda: not self.json("pit")["handles"] or not self.json("pit")["below"], "the view below the ground has opened something")
         elif w[0] == "unmoved":      # since "note"
             name = " ".join(w[1:]); every(lambda: self.box(name)["r"] == NOTED[self.n, name.lower()], lambda: "\"%s\" was at %s and is at %s" % (name, NOTED[self.n, name.lower()], self.box(name)["r"]))
         elif w[0] == "uncovered":      # no window lies over it
@@ -454,6 +463,10 @@ class Player:
             got = [None]
             def test(): got[0] = (self.json("below %s %s" % (w[1], w[2])).get(w[4]) or {"pieces": "nothing"})["pieces"]; return got[0] == " ".join(w[5:])
             every(test, lambda: "on tile %s %s at level %s lies %s, not %s" % (w[1], w[2], w[4], got[0], " ".join(w[5:])))
+        elif w[0] == "pit":      # what the view below the ground has opened:  pit 8 8 31 31 [level 0],  pit dragged 8 8 35 35,  pit level 0;  and "no pit" when one sees the surface, or nothing is opened
+            got = [None]; lv = int(w[w.index("level") + 1]) if "level" in w else None; where = [int(q) for q in (w[:w.index("level")] if "level" in w else w)[1:] if q != "dragged"]
+            def test(): j = got[0] = self.json("pit"); return j["below"] == 1 and len(j["handles"]) == 5 and (not where or j["area"] == where) and lv in (None, j["level"]) and ("dragged" in w) == (j["dragged"] == 1)
+            every(test, lambda: "the view below the ground has opened %s" % json.dumps(got[0]))
         elif w[0] == "station" and w[2] == "squares":      # of railway platform: above the ground, below it
             st = lambda: self.json("state")["stations"][int(w[1]) - 1]; every(lambda: [st()["above"], st()["below"]] == [int(w[3]), int(w[4])], lambda: "%s has %d squares of platform above the ground and %d below it, not %s and %s" % (st()["name"], st()["above"], st()["below"], w[3], w[4]))
         elif w[0] in ("vehicles", "stations"): every(lambda: len(self.json("state")[w[0]]) == int(w[1]), lambda: "not %s %s but %d" % (w[1], w[0], len(self.json("state")[w[0]])))

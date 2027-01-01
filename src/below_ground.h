@@ -112,6 +112,7 @@ private:
 };
 
 void UpdateStationFrames();
+void ForgetStationFrames();
 void DrawStationFrames(const DrawPixelInfo &dpi, ZoomLevel zoom);
 
 #endif /* BELOW_GROUND_H */

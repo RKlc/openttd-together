@@ -1,0 +1,32 @@
+# The view follows a train into a depot below the ground, the ground is opened around it, and then the player begins a new, smaller world. Nothing of the old one is looked for there.
+start --players 1 --save meadow.sav
+include rail.inc
+point 100 100
+turn up 2 ctrl
+expect label "Elevation: 0 m"
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 100 100
+expect no error
+# The view goes back to the surface with the bar
+close "Concrete"
+point 100 100
+turn up 2 ctrl
+expect label "Elevation: 0 m"
+click 100 100
+include buy-train.inc
+press "Centre main view on train" double in "Train #1"
+wait 2
+look follows
+con setting_newgame map_x 6
+con setting_newgame map_y 6
+con newgame 3
+wait 8
+expect no pit
+expect nobody crashed
+# The bar opens the ground in the middle of the view, not where it was open in the other world
+include rail.inc
+press "Use the arrows" 1st in "Underground construction"
+wait 1
+expect nobody crashed
+look new-world
