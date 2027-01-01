@@ -359,6 +359,8 @@ add_files(
     money_type.h
     music.cpp
     music_gui.cpp
+    new_world_sets.cpp
+    new_world_sets.h
     newgrf.cpp
     newgrf.h
     newgrf_act5.h

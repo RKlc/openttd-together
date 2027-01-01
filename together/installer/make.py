@@ -179,9 +179,22 @@ def write(path, rows):
         w.writerows(rows)
 
 
+def sets_of_new_worlds():
+    """The settings for the first start, whose sets have to be those that the program puts into the settings of a player who has an earlier version, and those that the game fetches."""
+    text = open(SRC + "/openttd.cfg").read()
+    program = [(i, md5, file, parameters) for i, md5, file, parameters in re.findall(r'^\t\{"(\w{8})", "(\w{32})", [^,]+, "([^"]+)", "([^"]*)"\},$', open(SRC + "/../../src/new_world_sets.cpp").read(), re.M)]
+    fetched = {tuple(s["url"].split("/")[4:6]) for s in sources if "/newgrf/" in s["url"]} | {("4f540301", grf_md5(open(REF + "/newgrf/CZTR_Bridges_roads.grf", "rb").read()).lower())}
+    for group in ("newgrf", "preset-Beautiful"):
+        lines = [l for l in re.search(r"^\[%s\]\n(.*?)(?=^\[)" % group, text, re.M | re.S)[1].splitlines() if l]
+        here = [(*re.split(r"[|=]", l)[:2], *(x.strip() for x in re.split(r"[|=]", l)[2:])) for l in lines]
+        assert here == program, "[%s] of openttd.cfg has other sets than src/new_world_sets.cpp: %s" % (group, sorted(set(here) ^ set(program)))
+        assert not (missing := [l for l in here if (l[0].lower(), l[1]) not in fetched]), "new worlds begin with sets that the game does not bring: %s" % missing
+    return text
+
+
 write(OUT + "/files.csv", files)
 write(OUT + "/sources.csv", sources)
-open(OUT + "/openttd.cfg", "wb").write(crlf(open(SRC + "/openttd.cfg", "rb").read().replace(b"@STATIC@", "\n".join(s + " = " for s in static).encode())))
+open(OUT + "/openttd.cfg", "wb").write(crlf(sets_of_new_worlds().replace("@STATIC@", "\n".join(s + " = " for s in static)).encode()))
 json.dump(dict(version=V, files=len(files), final=sum(f["bytes"] for f in files), fetch=sum(s["bytes"] for s in sources if s["url"] and s["how"] != "zip"), table=table, modules=modules), open(OUT + "/table.json", "w"), indent=1)
 if PIN:
     known = dict(pins)

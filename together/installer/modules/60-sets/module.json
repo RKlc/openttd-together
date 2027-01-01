@@ -1,7 +1,7 @@
 {
  "name": "Graphics sets, sounds and music",
- "version": "23 December 2026",
- "what": "26 graphics sets, the sounds and the music, from OpenTTD's own store",
+ "version": "1 January 2027",
+ "what": "28 graphics sets, seven of them in an older release as well for the worlds that were begun with it, the sounds and the music, from OpenTTD's own store",
  "licence": "The sets, the sounds and the music are fetched from OpenTTD's own store, each under the licence of its author.",
  "files": [
   {
@@ -52,11 +52,20 @@
   {
    "id": "4d490106",
    "name": "CZTR Station set",
-   "version": "2.2.2",
+   "version": "2.3.0",
    "how": "gz",
    "url": "store",
    "to": "content_download/newgrf",
    "what": "stations"
+  },
+  {
+   "id": "4d490107",
+   "name": "CZTR Cargo station set",
+   "version": "0.8.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "goods stations and their yards"
   },
   {
    "id": "4d490307",
@@ -115,7 +124,7 @@
   {
    "id": "4d490212",
    "name": "CZTR Wagons - Passengers",
-   "version": "1.3.0",
+   "version": "1.4.1",
    "how": "gz",
    "url": "store",
    "to": "content_download/newgrf",
@@ -124,7 +133,7 @@
   {
    "id": "4d490213",
    "name": "CZTR Wagons - Cargo",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "how": "gz",
    "url": "store",
    "to": "content_download/newgrf",
@@ -151,7 +160,7 @@
   {
    "id": "4d490208",
    "name": "CZTR Engines - Electric",
-   "version": "1.2.1",
+   "version": "1.3.0",
    "how": "gz",
    "url": "store",
    "to": "content_download/newgrf",
@@ -160,7 +169,7 @@
   {
    "id": "4d490210",
    "name": "CZTR Engines - EMU",
-   "version": "1.2.0",
+   "version": "1.3.0",
    "how": "gz",
    "url": "store",
    "to": "content_download/newgrf",
@@ -169,7 +178,7 @@
   {
    "id": "4d490211",
    "name": "CZTR Engines - DMU",
-   "version": "1.2.0",
+   "version": "1.3.0",
    "how": "gz",
    "url": "store",
    "to": "content_download/newgrf",
@@ -178,11 +187,20 @@
   {
    "id": "4d490217",
    "name": "CZTR - NTU",
-   "version": "1.1.0",
+   "version": "1.2.0",
    "how": "gz",
    "url": "store",
    "to": "content_download/newgrf",
    "what": "newer trains"
+  },
+  {
+   "id": "4d490214",
+   "name": "CZTR Service vehicles",
+   "version": "0.8.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "service trains"
   },
   {
    "id": "4d490202",
@@ -237,6 +255,69 @@
    "url": "store",
    "to": "content_download/newgrf",
    "what": "ships"
+  },
+  {
+   "id": "4d490106-2.2.2",
+   "name": "CZTR Station set 2.2.2",
+   "version": "2.2.2",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "stations, for worlds that were begun with it"
+  },
+  {
+   "id": "4d490212-1.3.0",
+   "name": "CZTR Wagons - Passengers 1.3.0",
+   "version": "1.3.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "passenger wagons, for worlds that were begun with it"
+  },
+  {
+   "id": "4d490213-1.1.0",
+   "name": "CZTR Wagons - Cargo 1.1.0",
+   "version": "1.1.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "freight wagons, for worlds that were begun with it"
+  },
+  {
+   "id": "4d490208-1.2.1",
+   "name": "CZTR Engines - Electric 1.2.1",
+   "version": "1.2.1",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "electric engines, for worlds that were begun with it"
+  },
+  {
+   "id": "4d490210-1.2.0",
+   "name": "CZTR Engines - EMU 1.2.0",
+   "version": "1.2.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "electric units, for worlds that were begun with it"
+  },
+  {
+   "id": "4d490211-1.2.0",
+   "name": "CZTR Engines - DMU 1.2.0",
+   "version": "1.2.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "diesel units, for worlds that were begun with it"
+  },
+  {
+   "id": "4d490217-1.1.0",
+   "name": "CZTR - NTU 1.1.0",
+   "version": "1.1.0",
+   "how": "gz",
+   "url": "store",
+   "to": "content_download/newgrf",
+   "what": "newer trains, for worlds that were begun with it"
   },
   {
    "id": "4f534658",

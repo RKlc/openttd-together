@@ -37,7 +37,7 @@ Used on Debian 13 with four cores and 16 GB of memory. The scripts install what 
 ```bash
 bash /opt/px/setup/build-windows.sh                      # the same source for Windows, with MinGW
 cd /opt/px/src/together
-python3 installer/fetch.py                               # 2.4 GB: the files that the game fetches by itself, compared with the list
+python3 installer/fetch.py                               # 3.6 GB: the files that the game fetches by itself, compared with the list
 python3 installer/make.py                                # the finished game in /opt/px/package/reference, and the lists of its files
 python3 release/release.py files /opt/px/package/reference /opt/px/package/files.csv /opt/px/package/sources.csv /tmp/out --version 6.2 --date 2027-01-01 --news release/news.txt
 python3 installer/setup/make-setup.py /opt/px/package/reference /tmp/out/files-win64.txt /opt/px/package/openttd.cfg /tmp/out/OpenTTD-Together-6.2.exe

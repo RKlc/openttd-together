@@ -45,6 +45,7 @@
 #include "ai/ai_config.hpp"
 #include "game/game_config.hpp"
 #include "newgrf_badge_config.h"
+#include "new_world_sets.h"
 #include "picker_func.h"
 #include "fios.h"
 #include "load_check.h"
@@ -1608,6 +1609,18 @@ void LoadFromConfig(bool startup)
 			_settings_client.gui.zoom_max = ZoomLevel::Max;
 		}
 	}
+}
+
+/**
+ * Once after an update, give new worlds the newest releases of the graphics sets that this edition chose.
+ * @param save Whether the settings may be written.
+ */
+void RenewSetsOfNewWorlds(bool save)
+{
+	ConfigIniFile ini(_config_file);
+	const RenewedSets renewed = RenewSetsOfNewWorlds(ini, [](const GRFIdentifier &ident) { return FindGRFConfig(ident.grfid, FindGRFConfigMode::Exact, &ident.md5sum) != nullptr; });
+	if (renewed.list) _grfconfig_newgame = GRFLoadConfig(ini, "newgrf", false);
+	if (renewed.settings && save) ini.SaveToDisk(_config_file);
 }
 
 /** Save the values to the configuration file */

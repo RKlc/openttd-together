@@ -22,6 +22,7 @@ add_test_files(
     light_look.cpp
     linkgraph_incremental_mcf.cpp
     math_func.cpp
+    new_world_sets.cpp
     orderlist_groups.cpp
     mock_environment.h
     mock_fontcache.h

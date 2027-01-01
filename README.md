@@ -20,7 +20,7 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## What you get
 
-- **The same game on every computer.** One small file installs it. At its first start the game fetches 26 graphics sets, sounds and music from their authors' own addresses and checks every file. Two computers that show the same code can play together.
+- **The same game on every computer.** One small file installs it. At its first start the game fetches 28 graphics sets, sounds and music from their authors' own addresses and checks every file. Two computers that show the same code can play together.
 - **It keeps itself up to date.** The main menu says when there is a new version. One click fetches what is new, and the game starts again with all your saved games.
 - **A world in full detail.** Tracks, trains, roads, towns, industries, airports and ships in high resolution, chosen and ordered so that they fit each other.
 - **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Before and after](https://openttd-together.games.itacon.sk/look.html)
@@ -66,8 +66,8 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 ## Install
 
 1. Download `OpenTTD-Together-6.2.exe` from the [newest release](https://github.com/RKlc/openttd-together/releases/latest).
-2. Start it. Windows does not know the program yet and asks: *More info*, then *Run anyway*. It needs no administrator and 3 GB on the drive, and it finds and updates a game that you have.
-3. Press *Play*. The first start fetches the graphics, 2.35 GB, once. Everybody who plays along needs the same version.
+2. Start it. Windows does not know the program yet and asks: *More info*, then *Run anyway*. It needs no administrator and 5 GB on the drive, and it finds and updates a game that you have.
+3. Press *Play*. The first start fetches the graphics, 3.58 GB, once. Everybody who plays along needs the same version.
 
 Later versions come by themselves: the main menu says when there is a new one, and one click fetches what is new.
 

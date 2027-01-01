@@ -22,6 +22,7 @@ void IConsoleGetSetting(std::string_view name, bool force_newgame = false);
 void IConsoleListSettings(std::string_view prefilter, bool show_defaults);
 
 void LoadFromConfig(bool minimal = false);
+void RenewSetsOfNewWorlds(bool save);
 
 enum SaveToConfigFlags : uint32_t {
 	STCF_NONE = 0,
