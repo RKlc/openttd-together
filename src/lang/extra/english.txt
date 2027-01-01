@@ -1598,6 +1598,7 @@ STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Whoever builds 
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Click on an action to read what it does.
 STR_LOCAL_AUTHORITY_WATCHING                                    :You are only watching. Only a company can act here.
 
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{RAW_STRING}{}Waiting: {CARGO_LONG}{}Rating: {COMMA}% ({STRING})
 STR_STATION_VIEW_DEPARTURES_BUTTON                              :{BLACK}Departures
 STR_STATION_VIEW_DEPARTURES_TOOLTIP                             :{BLACK}Show list of scheduled departures
 

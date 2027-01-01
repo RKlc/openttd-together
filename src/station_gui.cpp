@@ -18,6 +18,8 @@
 #include "command_func.h"
 #include "vehicle_gui.h"
 #include "cargotype.h"
+#include "cargo_flow.h"
+#include "cargo_icons.h"
 #include "station_gui.h"
 #include "rail_platform_geometry.h"
 #include "strings_func.h"
@@ -300,11 +302,12 @@ static void DrawRatingBar(const Rect &r, uint8_t rating)
  * @param left   left most coordinate to draw the box at
  * @param right  right most coordinate to draw the box at
  * @param y      coordinate to draw the box at
+ * @param row    Height of the row of the list. Only a picture of the cargo takes all of it.
  * @param cargo  Cargo type
  * @param amount Cargo amount
  * @param rating ratings data for that particular cargo
  */
-static void StationsWndShowStationRating(int left, int right, int y, CargoType cargo, uint amount, uint8_t rating)
+static void StationsWndShowStationRating(int left, int right, int y, int row, CargoType cargo, uint amount, uint8_t rating)
 {
 	static const uint units_full  = 576; ///< number of units to show station as 'full'
 	static const uint rating_full = 224; ///< rating needed so it is shown as 'full'
@@ -319,17 +322,35 @@ static void StationsWndShowStationRating(int left, int right, int y, CargoType c
 	uint w = std::min(amount + 5, units_full) * width / units_full;
 
 	int height = GetCharacterHeight(FontSize::Small) + padding - 1;
+	int bar_top = y + height + padding + 1;
+	int bar_height = padding;
+	const bool has_icon = HasCargoIcons();
+	if (has_icon) {
+		/* The picture takes the place of the letters, and the field is as high as the row allows. */
+		const int gap = std::max(1, padding / 2);
+		bar_height = std::max(1, ScaleGUITrad(3) / 2);
+		bar_top = y + row - gap - bar_height;
+		height = std::max<int>(GetCargoIconSize(0), row - bar_height - 2 * gap) - 1;
+	}
+	auto draw_cargo = [&](TextColour colour) {
+		if (has_icon) {
+			const uint size = GetCargoIconSize(height + 1);
+			DrawCargoIcon(cargo, CentreBounds(left, right - 1, size), CentreBounds(y, y + height, size), size);
+		} else {
+			DrawString(left + padding, right, y, cs->abbrev, colour, {AlignmentH::Centre, AlignmentV::Middle}, false, FontSize::Small);
+		}
+	};
 
 	if (HasLightLook()) {
 		/* A pale field in the colour of the cargo, fuller the more of it waits, and below it a bar for the rating. */
 		static constexpr Colour WHITE{255, 255, 255};
-		const Colour cargo_colour = _cur_palette.palette[colour.p];
+		const Colour cargo_colour = has_icon ? GetCargoColour(cargo) : _cur_palette.palette[colour.p];
 		const Rect field{left, y, right - 1, y + height};
 		DrawRoundedRect(field, MixColours(cargo_colour, WHITE, 74), padding);
 		DrawRoundedRect(field.WithWidth(std::max<int>(w, 2 * padding), false), MixColours(cargo_colour, WHITE, 40), padding);
-		DrawString(left + padding, right, y, cs->abbrev, TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle}, false, FontSize::Small);
+		draw_cargo(TextColour::Black);
 
-		const Rect bar = field.WithY(y + height + padding + 1, y + height + 2 * padding);
+		const Rect bar = field.WithY(bar_top, bar_top + bar_height - 1);
 		GfxBlendRect(bar, GetLightShades(Colours::Grey).track);
 		GfxBlendRect(bar.WithWidth(std::min<uint>(rating, rating_full) * bar.Width() / rating_full, false), GetRatingColour(rating));
 		return;
@@ -347,13 +368,13 @@ static void StationsWndShowStationRating(int left, int right, int y, CargoType c
 		}
 	}
 
-	DrawString(left + padding, right, y, cs->abbrev, tc, {AlignmentH::Centre, AlignmentV::Middle}, false, FontSize::Small);
+	draw_cargo(tc);
 
 	/* Draw green/red ratings bar (fits under the waiting bar) */
-	y += height + padding + 1;
-	GfxFillRect(left + padding, y, right - padding - 1, y + padding - 1, PC_RED);
+	y = bar_top;
+	GfxFillRect(left + padding, y, right - padding - 1, y + bar_height - 1, PC_RED);
 	w = std::min<uint>(rating, rating_full) * (width - padding - padding) / rating_full;
-	if (w != 0) GfxFillRect(left + padding, y, left + w - 1, y + padding - 1, PC_GREEN);
+	if (w != 0) GfxFillRect(left + padding, y, left + w - 1, y + bar_height - 1, PC_GREEN);
 }
 
 typedef GUIList<const Station*, const CargoTypes &> GUIStationList;
@@ -588,6 +609,28 @@ protected:
 		this->SetWidgetDirty(WID_STL_LIST);
 	}
 
+	/**
+	 * Get where the cargoes of a station are in its row of the list.
+	 * @param row The row.
+	 * @param st The station.
+	 * @return The places of those that have room, and if not all of them have, what is left of the row.
+	 */
+	std::pair<std::vector<std::pair<Rect, CargoType>>, std::optional<Rect>> GetCargoPlaces(const Rect &row, const Station *st) const
+	{
+		const bool rtl = _current_text_dir == TD_RTL;
+		std::vector<std::pair<Rect, CargoType>> places;
+		/* Spacing between station name and first rating graph. */
+		Rect rest = row.Indent(GetStringBoundingBox(GetString(STR_STATION_LIST_STATION, st->index, st->facilities)).width + WidgetDimensions::scaled.hsep_wide, rtl);
+		for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
+			if (!st->goods[cs->Index()].HasRating()) continue;
+			if (rest.Width() < static_cast<int>(this->rating_width)) return {std::move(places), rest.Width() > 0 ? std::optional<Rect>{rest} : std::nullopt};
+			places.emplace_back(rest.WithWidth(this->rating_width, rtl), cs->Index());
+			/* Spacing between additional rating graphs. */
+			rest = rest.Indent(this->rating_width + WidgetDimensions::scaled.hsep_normal, rtl);
+		}
+		return {std::move(places), std::nullopt};
+	}
+
 public:
 	CompanyStationsWindow(WindowDesc &desc, WindowNumber window_number) : Window(desc), name_editbox(MAX_LENGTH_STATION_NAME_CHARS * MAX_CHAR_LENGTH, MAX_LENGTH_STATION_NAME_CHARS)
 	{
@@ -649,6 +692,7 @@ public:
 
 			case WID_STL_LIST:
 				fill.height = resize.height = std::max(GetCharacterHeight(FontSize::Normal), GetCharacterHeight(FontSize::Small) + ScaleGUITrad(3));
+				if (HasCargoIcons()) fill.height = resize.height = std::max<int>(resize.height, GetCargoIconSize(0) + ScaleGUITrad(1) + 1);
 				size.height = padding.height + 5 * resize.height;
 
 				/* Determine appropriate width for mini station rating graph */
@@ -658,6 +702,7 @@ public:
 				}
 				/* Approximately match original 16 pixel wide rating bars by multiplying string width by 1.6 */
 				this->rating_width = this->rating_width * 16 / 10;
+				if (HasCargoIcons()) this->rating_width = std::max(this->rating_width, GetCargoIconSize(resize.height) * 5 / 4);
 				break;
 		}
 	}
@@ -679,13 +724,8 @@ public:
 				break;
 
 			case WID_STL_LIST: {
-				bool rtl = _current_text_dir == TD_RTL;
 				Rect tr = r.Shrink(WidgetDimensions::scaled.framerect);
 				uint line_height = this->GetWidget<NWidgetBase>(widget)->resize_y;
-				/* Spacing between station name and first rating graph. */
-				int text_spacing = WidgetDimensions::scaled.hsep_wide;
-				/* Spacing between additional rating graphs. */
-				int rating_spacing = WidgetDimensions::scaled.hsep_normal;
 
 				auto [first, last] = this->vscroll->GetVisibleRangeIterators(this->stations);
 				for (auto it = first; it != last; ++it) {
@@ -696,28 +736,16 @@ public:
 					 * when the order had been removed and the station list hasn't been removed yet */
 					assert(st->owner == owner || st->owner == OWNER_NONE);
 
-					int x = DrawString(tr.left, tr.right, tr.top + (line_height - GetCharacterHeight(FontSize::Normal)) / 2, GetString(STR_STATION_LIST_STATION, st->index, st->facilities));
-					x += rtl ? -text_spacing : text_spacing;
+					const int text_top = tr.top + (line_height - GetCharacterHeight(FontSize::Normal)) / 2;
+					DrawString(tr.left, tr.right, text_top, GetString(STR_STATION_LIST_STATION, st->index, st->facilities));
 
 					/* show cargo waiting and station ratings */
-					for (const CargoSpec *cs : _sorted_standard_cargo_specs) {
-						CargoType cargo_type = cs->Index();
-						if (st->goods[cargo_type].HasRating()) {
-							/* For RTL we work in exactly the opposite direction. So
-							 * decrement the space needed first, then draw to the left
-							 * instead of drawing to the left and then incrementing
-							 * the space. */
-							if (rtl) {
-								x -= rating_width + rating_spacing;
-								if (x < tr.left) break;
-							}
-							StationsWndShowStationRating(x, x + rating_width, tr.top, cargo_type, st->goods[cargo_type].CargoTotalCount(), st->goods[cargo_type].rating);
-							if (!rtl) {
-								x += rating_width + rating_spacing;
-								if (x > tr.right) break;
-							}
-						}
+					const auto [cargoes, rest] = this->GetCargoPlaces(tr.WithHeight(line_height), st);
+					for (const auto &[place, cargo_type] : cargoes) {
+						StationsWndShowStationRating(place.left, place.right + 1, place.top, line_height, cargo_type, st->goods[cargo_type].CargoTotalCount(), st->goods[cargo_type].rating);
 					}
+					/* No half of a picture: dots say that there is more. */
+					if (rest.has_value()) DrawString(rest->left, rest->right, text_top, "...", TextColour::Black);
 					tr.top += line_height;
 				}
 
@@ -744,6 +772,25 @@ public:
 		}
 
 		return this->Window::GetWidgetString(widget, stringid);
+	}
+
+	bool OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
+	{
+		if (widget != WID_STL_LIST) return false;
+
+		this->BuildStationsList((Owner)this->window_number);
+		this->SortStationsList();
+		const auto it = this->vscroll->GetScrolledItemFromWidget(this->stations, pt.y, this, widget, WidgetDimensions::scaled.framerect.top);
+		if (it == this->stations.end()) return false;
+
+		const Station *st = *it;
+		for (const auto &[place, cargo] : this->GetCargoPlaces(this->GetWidget<NWidgetBase>(widget)->GetCurrentRect().Shrink(WidgetDimensions::scaled.framerect), st).first) {
+			if (!IsInsideMM(pt.x, place.left, place.right + 1)) continue;
+			const GoodsEntry &ge = st->goods[cargo];
+			GuiShowTooltips(this, GetEncodedString(STR_STATION_LIST_CARGO_TOOLTIP, GetCargoNameWithoutSpace(cargo), cargo, ge.CargoTotalCount(), ToPercent8(ge.rating), STR_CARGO_RATING_APPALLING + (ge.rating >> 5)), close_cond);
+			return true;
+		}
+		return false;
 	}
 
 	DropDownList BuildCargoDropDownList(bool expanded) const

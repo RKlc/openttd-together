@@ -2026,6 +2026,7 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :V tomto meste z
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kto tu postaví stanicu, objaví sa tu aj so svojím hodnotením.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknite na činnosť a prečítajte si, čo urobí.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Iba sa pozeráte. Konať tu môže len spoločnosť.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Čaká: {CARGO_LONG}{}Hodnotenie: {COMMA} % ({STRING})
 STR_STATION_VIEW_DEPARTURES_BUTTON                              :{BLACK}Odchody
 STR_STATION_VIEW_DEPARTURES_TOOLTIP                             :{BLACK}Zobraziť zoznam plánovaných odchodov
 
