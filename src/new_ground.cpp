@@ -447,10 +447,10 @@ static bool IsPaintedToTheEdge(int x, int y)
  * @param y The same, at the height of its lowest corner.
  * @param dpi The part of the screen that is painted.
  * @param edge Whether only a narrow strip behind the square is painted, and not the square.
- * @param raised Whether it lies on a foundation. Then a little of what is behind it is painted over, for the walls of the foundations end a point too early.
+ * @param edges How far it reaches over its edges.
  * @return Whether it was painted.
  */
-static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, bool edge, bool raised)
+static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, bool edge, GroundEdges edges)
 {
 	if (tile >= Map::Size() || !HasNewGround()) return false;
 	if (image >= SPR_OVERLAY_ROCKS_BASE && image < SPR_OVERLAY_ROCKS_WATER_COAST && IsTileType(tile, TileType::Clear)) return true; // They are in the picture already.
@@ -580,7 +580,7 @@ static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, Til
 
 	/* The pictures of the water begin a little earlier and end a little later, and the grass beside a canal stands out behind it. */
 	const bool wet = shore || bank || canal;
-	const int more = wet ? std::max(2, step) : verge ? 6 : edge ? std::max(10, step) : raised ? std::max(4, step) : 0;
+	const int more = wet ? std::max(2, step) : verge ? 6 : edge ? std::max(10, step) : edges == GroundEdges::Raised ? std::max(4, step) : 0;
 	auto is_ours = [](int x, int y) { return IsPaintedToTheEdge(x, y) || IsTileType(TileXY(x, y), TileType::Water); };
 	const std::array<int, 2> behind = {wet && is_ours(tx, ty - 1) ? (canal ? 28 : 12) : more, wet && is_ours(tx - 1, ty) ? (canal ? 28 : 12) : more};
 	const int left = std::max(-HALF_WIDTH, sub == nullptr || sub->left <= -HALF_WIDTH ? -HALF_WIDTH : sub->left * int(ZOOM_BASE) - ASIDE);
@@ -590,7 +590,7 @@ static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, Til
 		const int aside = dpi.left + i * step - x;
 		const GroundShape::Column column = piece.GetColumn(aside);
 		const int first = std::max(highest, int(std::floor(column.first)) - behind[aside < 0 ? 0 : 1]);
-		const int last = edge ? int(std::floor(column.first)) : std::min<int>(lowest, int(std::floor(column.last)) + (wet ? 2 * step : step)); // One step more at the end, or there is a gap to the next square.
+		const int last = edge ? int(std::floor(column.first)) : std::min<int>(lowest, int(std::floor(column.last)) + (wet ? 2 * step : edges == GroundEdges::Exact ? 0 : step)); // One step more at the end, or there is a gap to the next square.
 		for (int j = GetFirstStep(y + first - dpi.top, step); j * step < dpi.height && dpi.top + j * step < y + last; j++) {
 			const GroundShape::Place place = column.Get(dpi.top + j * step - y);
 			paint(i, j, aside, place.down, 1.f + .20f * place.plane->along_x / LEVEL - .24f * place.plane->along_y / LEVEL, place.high);
@@ -608,7 +608,7 @@ void PaintEdgeOfNewGround(SpriteID image, PaletteID pal, TileIndex tile, int x, 
 	if (image < SPR_FLAT_BARE_LAND || image >= SPR_FLAT_SNOW_DESERT_TILE + SLOPES || tile >= Map::Size()) return;
 	const int tx = TileX(tile), ty = TileY(tile);
 	if (IsPaintedToTheEdge(tx - 1, ty) && IsPaintedToTheEdge(tx, ty - 1) && IsPaintedToTheEdge(tx - 1, ty - 1)) return;
-	if (GetMouthOnLand(tile) == DiagDirection::Invalid) PaintSquare(image, pal, nullptr, tile, x, y, dpi, true, false);
+	if (GetMouthOnLand(tile) == DiagDirection::Invalid) PaintSquare(image, pal, nullptr, tile, x, y, dpi, true, GroundEdges::Level);
 }
 
 /**
@@ -620,10 +620,10 @@ void PaintEdgeOfNewGround(SpriteID image, PaletteID pal, TileIndex tile, int x, 
  * @param x Where its top corner lies in the viewport.
  * @param y The same, at the height of its lowest corner.
  * @param dpi The part of the screen that is painted.
- * @param raised Whether it lies on a foundation.
+ * @param edges How far it reaches over its edges.
  * @return Whether it was painted.
  */
-bool PaintNewGround(SpriteID image, PaletteID pal, const SubSprite *sub, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, bool raised)
+bool PaintNewGround(SpriteID image, PaletteID pal, const SubSprite *sub, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, GroundEdges edges)
 {
-	return PaintSquare(image, pal, sub, tile, x, y, dpi, false, raised);
+	return PaintSquare(image, pal, sub, tile, x, y, dpi, false, edges);
 }
