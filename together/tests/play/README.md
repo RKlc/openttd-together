@@ -6,6 +6,7 @@
 bash /opt/px/setup/hooks.sh /opt/px/54-play debug-windows.py debug-track.py debug-play.py    # the test program. debug-track.py brings the command `held`; without it "expect track free" says that it is missing
 python3 play.py run cases/*.txt                       # the last line says NOTHING IS WRONG, or which cases failed; every fault with a picture of each player
 python3 play.py run --keep cases/01-first-line.txt    # the game stays open afterwards, to look around and go on by hand
+SLOW=4 python3 play.py run cases/*.txt                # with a program that watches over its memory and is much slower: everything may take four times as long
 python3 play.py start --players 2 --save meadow.sav   # or a new world: --seed 7 --size 8 --years 1995; --same-company; --set section.key=value
 python3 play.py windows 1 [all | "<window>"]          # what is open, what can be pressed, with every tooltip: the words for a case
 python3 play.py do 1 press "Build railway", choose "Concrete ( - ) - MECH/SSSR"

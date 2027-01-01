@@ -10,6 +10,7 @@ Needs the program with the hook debug-play.py (PROGRAM=/opt/px/54-play). The hoo
 import glob, json, os, re, shlex, shutil, signal, subprocess, sys, threading, time
 P = "/opt/px"; PROG = os.environ.get("PROGRAM", P + "/54-play"); HERE = os.path.dirname(os.path.abspath(__file__)); BASE = os.environ.get("PLAY", P + "/runs/play"); SHOTS = os.environ.get("SHOTS", P + "/shots/play")
 FIRST = int(os.environ.get("SCREEN", 71)); PORT = int(os.environ.get("PORT", 3870)); W, H = (int(n) for n in os.environ.get("SIZE", "1920x1080").split("x"))
+SLOW = float(os.environ.get("SLOW", 1))      # for a program with a watcher inside: a case waits so many times longer for what it expects, and the hand holds Ctrl so much longer while it turns the wheel
 CFG = {"misc.gui_scale": "100", "gui.pause_after_loading": "0", "misc.language": "english.lng", "gui.autosave_interval": "0", "gui.hover_delay_ms": "0", "gui.show_track_reservation": "true", "gui.errmsg_duration": "3", "gui.fast_forward_speed_limit": "1000",
     "vehicle.never_expire_vehicles": "true", "difficulty.vehicle_breakdowns": "0", "difficulty.max_no_competitors": "0", "difficulty.disasters": "false", "economy.inflation": "false",
     "network.max_join_time": "32000", "network.max_download_time": "32000", "network.max_init_time": "32000", "network.max_lag_time": "32000", "network.pause_on_join": "true", "network.server_port": str(PORT), "network.server_game_type": "local", "network.max_companies": "8", "network.max_clients": "8"}
@@ -349,7 +350,7 @@ class Player:
             ctrl = "ctrl" in w; w = [q for q in w if q != "ctrl"]
             if "in" in w: i = w.index("in"); r = self.box(" ".join(w[i + 1:]))["r"]; w = w[:i]; self.move((r[0] + r[2]) // 2, (r[1] + r[3]) // 2, 3)
             n = int(w[1]) if verb == "turn" and len(w) > 1 else 1; key = 2 if verb == "middle" else 4 if w[0] == "up" else 5
-            self.x(*(["keydown", "ctrl", "sleep", ".08"] if ctrl else []), *["click", key, "sleep", ".12"] * n, *(["keyup", "ctrl"] if ctrl else [])); time.sleep(.2 * self.pace)
+            self.x(*(["keydown", "ctrl", "sleep", .08 * SLOW] if ctrl else []), *["click", key, "sleep", .12 * SLOW if ctrl else .12] * n, *(["keyup", "ctrl"] if ctrl else [])); time.sleep(.2 * self.pace)
         elif verb == "chat": self.act(["away"]); self.x("key", "Return"); time.sleep(.4); self.act(["type", *w]); self.x("key", "Return"); time.sleep(.3)
         elif verb == "look": print("    " + self.look(w[0] if w else "look"))
         elif verb == "leave": self.end(False)
@@ -377,7 +378,7 @@ class Player:
         return got[0]
     def expect(self, words, line):
         w = list(words); within = 0
-        if "within" in w: i = w.index("within"); within = float(w[i + 1]); w = w[:i]
+        if "within" in w: i = w.index("within"); within = float(w[i + 1]) * SLOW; w = w[:i]
         name = None
         if "in" in w and (w[0] in ("button", "size", "text", "key") or w[:2] in (["no", "text"], ["no", "key"])): i = w.index("in"); name = " ".join(w[i + 1:]); w = w[:i]
         end = time.time() + within; first = None
