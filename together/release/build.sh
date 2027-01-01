@@ -7,10 +7,6 @@ OUT=$(readlink -f "$1"); mkdir -p "$OUT"; P=/opt/px; S=$P/src; J=$(nproc); expor
 [ -e "$S/CMakeLists.txt" ] || { echo "no source in $S" >&2; exit 1; }
 [ "$(readlink -f "$S")" = "$S" ] || { echo "$S is a link: the program names the places of its source, so it has to lie there itself" >&2; exit 1; }
 git config --global --get-all safe.directory | grep -q -x "$S" || git config --global --add safe.directory "$S"
-VERSION=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$S/together/installer/version.json"); DAY=$(python3 -c 'import json, sys, time; print(time.strftime("%Y-%m-%d", time.strptime(json.load(open(sys.argv[1]))["date"], "%d %B %Y")))' "$S/together/installer/version.json")
-TAG=$(git -C "$S" describe --tags --exact-match --match 'together-*' HEAD); [ "$TAG" = "together-$VERSION" ] || { echo "the tag says $TAG, and version.json says $VERSION" >&2; exit 1; }
-[ -z "$(git -C "$S" status --porcelain)" ] || { echo "the source has changes that are not in the tag" >&2; exit 1; }
-SOURCE_DATE_EPOCH=$(git -C "$S" log -1 --format=%ct); export SOURCE_DATE_EPOCH          # what asks for the time gets that of the source
 step() { echo "== $(date +%H:%M:%S) $*"; }
 
 step "what the build needs"
@@ -19,6 +15,11 @@ need=(build-essential ca-certificates ccache cmake dpkg-dev git libcurl4-openssl
 grep -rqs '^Types:.*deb-src\|^deb-src' /etc/apt/sources.list /etc/apt/sources.list.d/ || sed -i 's/^Types: deb$/Types: deb deb-src/' /etc/apt/sources.list.d/*.sources          # the libraries are built from Debian's own source
 missing=(); for p in "${need[@]}"; do dpkg-query -W -f='${Status}' "$p" 2> /dev/null | grep -q "install ok installed" || missing+=("$p"); done
 if [ ${#missing[@]} -gt 0 ]; then apt-get -qq update; apt-get -qq -y install --no-install-recommends "${missing[@]}" > /dev/null; fi
+
+VERSION=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' "$S/together/installer/version.json"); DAY=$(python3 -c 'import json, sys, time; print(time.strftime("%Y-%m-%d", time.strptime(json.load(open(sys.argv[1]))["date"], "%d %B %Y")))' "$S/together/installer/version.json")
+TAG=$(git -C "$S" describe --tags --exact-match --match 'together-*' HEAD); [ "$TAG" = "together-$VERSION" ] || { echo "the tag says $TAG, and version.json says $VERSION" >&2; exit 1; }
+[ -z "$(git -C "$S" status --porcelain)" ] || { echo "the source has changes that are not in the tag" >&2; exit 1; }
+SOURCE_DATE_EPOCH=$(git -C "$S" log -1 --format=%ct); export SOURCE_DATE_EPOCH          # what asks for the time gets that of the source
 
 step "its small helper programs"
 mkdir -p $P/build; cmake -S "$S" -B $P/build -G Ninja -DOPTION_TOOLS_ONLY=ON -DCMAKE_BUILD_TYPE=Release > $P/build.cmake.log 2>&1 || { tail -30 $P/build.cmake.log; exit 1; }
