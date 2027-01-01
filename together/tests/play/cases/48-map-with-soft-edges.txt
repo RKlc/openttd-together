@@ -1,4 +1,4 @@
-# The map: every layer, near and far, as near as it goes and the whole world. It opens again where it was left, and another world is loaded while it is open.
+# The map: every layer, near and far, as near as it goes and the whole world. It opens again as far away as it was, and another world is loaded while it is open.
 start --players 1 --save meadow.sav
 key m
 expect window "Map - Contours"
@@ -34,7 +34,7 @@ expect window "Map - Contours"
 turn down 9 in "Map - "
 expect button "Zoom out" disabled in "Map - "
 look world
-# it opens where it was left, as far away as it was
+# it opens as far away as it was
 press "Zoom in" in "Map - "
 close "Map - "
 key m

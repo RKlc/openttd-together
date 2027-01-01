@@ -34,6 +34,7 @@
 #include "smallmap_colours.h"
 #include "smallmap_gui.h"
 #include "smooth_map.h"
+#include "toolbar_icons.h"
 #include "core/enum_type.hpp"
 
 #include "widgets/smallmap_widget.h"
@@ -1359,6 +1360,8 @@ SmallMapWindow::SmallMapWindow(WindowDesc &desc, int window_number) : Window(des
 
 	this->SetWidgetLoweredState(WID_SM_SHOW_HEIGHT, _smallmap_show_heightmap);
 
+	this->GetWidget<NWidgetCore>(WID_SM_KEEP_PLACE)->SetSprite(GetButtonPicture(ToolbarIcon::KeepPlace, SPR_LOCK));
+	this->SetWidgetLoweredState(WID_SM_KEEP_PLACE, _settings_client.gui.smallmap_keep_place);
 	this->SetWidgetLoweredState(WID_SM_TOGGLETOWNNAME, this->show_towns);
 	this->SetWidgetLoweredState(WID_SM_SHOW_IND_NAMES, this->show_ind_names);
 
@@ -1368,7 +1371,7 @@ SmallMapWindow::SmallMapWindow(WindowDesc &desc, int window_number) : Window(des
 	this->FinishInitNested(window_number);
 
 	this->SetZoomLevel(ZoomLevelChange::Init, nullptr);
-	if (const std::optional<Point> centre = this->window_desc.last_seen.Get(); centre.has_value() && this->OpensAsLeft()) {
+	if (const std::optional<Point> centre = this->window_desc.last_seen.Get(); centre.has_value() && _settings_client.gui.smallmap_keep_place) {
 		this->SmallMapCenterOn(*centre);
 	} else {
 		this->SmallMapCenterOnCurrentPos();
@@ -1779,6 +1782,13 @@ int SmallMapWindow::GetPositionOnLegend(Point pt)
 			SndClickBeep();
 			break;
 
+		case WID_SM_KEEP_PLACE: // Open at the same spot the next time, or on the current position
+			_settings_client.gui.smallmap_keep_place = !_settings_client.gui.smallmap_keep_place;
+			this->SetWidgetLoweredState(WID_SM_KEEP_PLACE, _settings_client.gui.smallmap_keep_place);
+			this->SetWidgetDirty(WID_SM_KEEP_PLACE);
+			SndClickBeep();
+			break;
+
 		case WID_SM_TOGGLETOWNNAME: // Toggle town names
 			this->show_towns = !this->show_towns;
 			this->SetWidgetLoweredState(WID_SM_TOGGLETOWNNAME, this->show_towns);
@@ -2119,9 +2129,10 @@ class NWidgetSmallmapButtons : public NWidgetContainer {
 		{WID_SM_ZOOM_IN, WWT_PUSHIMGBTN, SPR_IMG_ZOOMIN, STR_TOOLBAR_TOOLTIP_ZOOM_THE_VIEW_IN},
 		{WID_SM_ZOOM_OUT, WWT_PUSHIMGBTN, SPR_IMG_ZOOMOUT, STR_TOOLBAR_TOOLTIP_ZOOM_THE_VIEW_OUT},
 		{WID_SM_CENTERMAP, WWT_PUSHIMGBTN, SPR_IMG_SMALLMAP, STR_SMALLMAP_CENTER_TOOLTIP},
+		{WID_SM_KEEP_PLACE, WWT_IMGBTN, SPR_LOCK, STR_SMALLMAP_KEEP_PLACE_TOOLTIP},
+		{INVALID_WIDGET, WWT_PANEL, SPR_EMPTY, STR_NULL}, // Resizable spacer between top and bottom halves, in 2-column layout.
 		{WID_SM_TOGGLETOWNNAME, WWT_IMGBTN, SPR_IMG_TOWN, STR_SMALLMAP_TOOLTIP_TOGGLE_TOWN_NAMES_ON_OFF},
-		{INVALID_WIDGET, WWT_PANEL, SPR_EMPTY, STR_NULL}, // Resizable spacer between top and bottom halves.
-		{WID_SM_BLANK, WWT_IMGBTN, SPR_EMPTY, STR_NULL}, // Optional spacer in 2-column layout only.
+		{INVALID_WIDGET, WWT_PANEL, SPR_EMPTY, STR_NULL}, // The same in 1-column layout.
 		{WID_SM_LINKSTATS, WWT_IMGBTN, SPR_IMG_CARGOFLOW, STR_SMALLMAP_TOOLTIP_SHOW_LINK_STATS_ON_MAP},
 		{WID_SM_ROUTES, WWT_IMGBTN, SPR_IMG_SHOW_ROUTES, STR_SMALLMAP_TOOLTIP_SHOW_TRANSPORT_ROUTES_ON},
 		{WID_SM_VEGETATION, WWT_IMGBTN, SPR_IMG_PLANTTREES, STR_SMALLMAP_TOOLTIP_SHOW_VEGETATION_ON_MAP},
@@ -2163,7 +2174,7 @@ public:
 			this->button.width = std::max(this->button.width, child_wid->smallest_y + child_wid->padding.Vertical());
 			this->button.height = std::max(this->button.height, child_wid->smallest_x + child_wid->padding.Horizontal());
 			WidgetID index = child_wid->GetIndex();
-			if (index != INVALID_WIDGET && index != WID_SM_BLANK) ++this->num_buttons;
+			if (index != INVALID_WIDGET) ++this->num_buttons;
 		}
 
 		this->smallest_x = this->button.width * 2;
@@ -2191,17 +2202,16 @@ public:
 
 		uint child_x = 0;
 		uint child_y = 0;
-		uint remaining = CeilDiv(this->num_buttons, this->smallest_x == this->current_x ? 2 : 1);
+		const uint columns = this->smallest_x == this->current_x ? 2 : 1;
+		uint remaining = CeilDiv(this->num_buttons, columns);
+		uint spacer = 2; // The first of the two spacers is for 2 columns, the second one for 1 column.
 
 		for (auto &child : this->children) {
 			if (child->type == WWT_PANEL) {
 				/* Spacer widget needs to fill the remaining space. */
-				uint height = given_height - child_y - (remaining * this->button.height);
+				uint height = spacer-- == columns ? given_height - child_y - (remaining * this->button.height) : 0;
 				child->AssignSizePosition(sizing, x, y + child_y, given_width, height, rtl);
 				child_y += height;
-			} else if (given_width == this->button.width && child->GetIndex() == WID_SM_BLANK) {
-				/* Blank button only appears in 2-column layout. */
-				child->AssignSizePosition(sizing, x + child_x, y + child_y, 0, 0, rtl);
 			} else {
 				child->AssignSizePosition(sizing, x + child_x, y + child_y, child->smallest_x, child->smallest_y, rtl);
 				child_x += child->current_x;

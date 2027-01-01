@@ -337,6 +337,7 @@ struct GUISettings : public TimeSettings {
 	bool        link_underground_toolbar;                        ///< display the toolbar for building below the ground when displaying the rail and road toolbars, and after a tunnel mouth was built
 	uint8_t     smallmap_look;                                   ///< How the map looks. @see MapLook
 	bool        look_for_new_version;                            ///< ask at the start of the program whether there is a new version
+	bool        smallmap_keep_place;                             ///< the smallmap opens where it was closed, instead of centred on the main view
 	uint8_t     smallmap_land_colour;                            ///< colour used for land and heightmap at the smallmap
 	ViewportScrollMode scroll_mode;                              ///< viewport scroll mode
 	bool        smooth_scroll;                                   ///< smooth scroll viewports

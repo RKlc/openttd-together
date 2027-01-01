@@ -98,7 +98,7 @@ public:
 
 	void Close([[maybe_unused]] int data = 0) override
 	{
-		this->window_desc.last_seen.Set({this->viewport->scrollpos_x + this->viewport->virtual_width / 2, this->viewport->scrollpos_y + this->viewport->virtual_height / 2});
+		if (_settings_client.gui.keep_window_places) this->window_desc.last_seen.Set({this->viewport->scrollpos_x + this->viewport->virtual_width / 2, this->viewport->scrollpos_y + this->viewport->virtual_height / 2});
 		this->Window::Close();
 	}
 

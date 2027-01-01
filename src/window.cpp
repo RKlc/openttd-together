@@ -224,7 +224,7 @@ void WindowDescPreferences::ForgetSize()
 void WorldPosition::Set(const Point &pos)
 {
 	const Window *main_window = FindWindowById(WindowClass::MainWindow, 0);
-	this->world = main_window != nullptr && _settings_client.gui.keep_window_places ? main_window->GetWindowToken() : WindowToken(0);
+	this->world = main_window != nullptr ? main_window->GetWindowToken() : WindowToken(0);
 	this->pos = pos;
 }
 
