@@ -203,5 +203,5 @@ LargePicture::Size LargePicture::GetSize(uint zoom)
 		if (this->largest.load(std::memory_order_relaxed) == State::Unread && this->largest.compare_exchange_strong(unread, State::Reading)) this->Start(true);
 		zoom = 1;
 	}
-	return {this->sizes[zoom].data(), this->width >> zoom, this->height >> zoom, zoom, this->drop >> zoom};
+	return DescribeSize(this->sizes, this->width, this->height, this->drop, zoom);
 }

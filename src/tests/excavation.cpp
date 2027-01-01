@@ -299,6 +299,12 @@ TEST_CASE("Ground - every shape of a square has its corners at their heights")
 		}
 		CHECK(shape.GetColumn(-GroundShape::HALF_WIDTH + 1).GetHeight(GroundShape::HEIGHT / 2) == Approx(height(Corner::W)).margin(1.5));
 		CHECK(shape.GetColumn(GroundShape::HALF_WIDTH - 1).GetHeight(GroundShape::HEIGHT / 2) == Approx(height(Corner::E)).margin(1.5));
+
+		/* Between the corners it is bent as the land is on which vehicles drive. */
+		for (int y = 0; y < int(TILE_SIZE); y++) for (int x = 0; x < int(TILE_SIZE); x++) {
+			CAPTURE(x, y);
+			CHECK(shape.GetColumn((y - x) * 2 * int(ZOOM_BASE)).GetHeight((x + y) * int(ZOOM_BASE)) == Approx(GetPartialPixelZ(x, y, slope) * ZOOM_BASE).margin(4.5));
+		}
 	}
 }
 
@@ -362,7 +368,7 @@ TEST_CASE("Ground - a picture that shows everything twice is kept by half, and l
 	constexpr int WIDTH = 128, HEIGHT = 64;
 	auto whole = [](int x, int y) {
 		const int column = x & (WIDTH - 1), row = (y + (column >= WIDTH / 2 ? HEIGHT / 2 : 0)) & (HEIGHT - 1), place = column % (WIDTH / 2);
-		return Colour(uint8_t(place * 3 + row), uint8_t(row * 4), uint8_t((place * 5) ^ (row * 3)));
+		return Colour(uint8_t((place * 3) ^ row), uint8_t((place * 2) ^ (row * 4)), uint8_t((place * 5) ^ (row * 3)));
 	};
 	std::vector<Colour> half;
 	for (int y = 0; y < HEIGHT; y++) for (int x = 0; x < WIDTH / 2; x++) half.push_back(whole(x, y));
@@ -379,8 +385,12 @@ TEST_CASE("Ground - a picture that shows everything twice is kept by half, and l
 			if (picture->GetSize(0).GetBetween(x, y + .5f).data != expected.data) wrong++;
 			/* The smaller sizes are made of the half, and have to repeat in the same way. */
 			const int left = x & ~1, top = y & ~1;
-			const int red = (whole(left, top).r + whole(left + 1, top).r + whole(left, top + 1).r + whole(left + 1, top + 1).r + 2) / 4;
-			if (picture->GetSize(1).Get(x, y).r != red) wrong++;
+			const std::array<Colour, 4> four{whole(left, top), whole(left + 1, top), whole(left, top + 1), whole(left + 1, top + 1)};
+			auto average = [&four](auto get) { return (get(four[0]) + get(four[1]) + get(four[2]) + get(four[3]) + 2) / 4; };
+			const Colour smaller = picture->GetSize(1).Get(x, y);
+			if (smaller.r != average([](const Colour &c) { return c.r; })) wrong++;
+			if (smaller.g != average([](const Colour &c) { return c.g; })) wrong++;
+			if (smaller.b != average([](const Colour &c) { return c.b; })) wrong++;
 			if (picture->GetSize(5).Get(x, y).data != picture->GetSize(5).Get(x + WIDTH / 2, y + HEIGHT / 2).data) wrong++;
 		}
 	}

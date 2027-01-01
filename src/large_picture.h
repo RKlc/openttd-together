@@ -62,6 +62,11 @@ public:
 		size_t GetStartOfRow(int column, int row) const { return size_t((row + ((column & this->width) != 0 ? this->drop : 0)) & (this->height - 1)) * this->width; }
 	};
 
+	using Sizes = std::array<std::vector<Colour>, SIZES>; ///< The pixels of each size.
+
+	/** Describe one of the sizes of a picture. Its width, height and drop are those of the largest one. */
+	static Size DescribeSize(const Sizes &sizes, int width, int height, int drop, uint zoom) { return {sizes[zoom].data(), width >> zoom, height >> zoom, zoom, drop >> zoom}; }
+
 	explicit LargePicture(std::string_view file) : file(file) {}
 	~LargePicture();
 
@@ -85,7 +90,7 @@ private:
 	std::thread reader; ///< Reads the file.
 	std::atomic<State> smaller = State::Unread; ///< All sizes but the largest.
 	std::atomic<State> largest = State::Unread; ///< The largest size.
-	std::array<std::vector<Colour>, SIZES> sizes; ///< The pixels of each size.
+	Sizes sizes; ///< The pixels of each size.
 	int width = 0; ///< Number of columns of the largest size.
 	int height = 0; ///< Number of its rows.
 	int drop = 0; ///< By how many of its rows every second copy is moved.
@@ -96,12 +101,12 @@ private:
 
 /** What is in the file of a large picture. */
 struct UnpackedLargePicture {
-	std::array<std::vector<Colour>, LargePicture::SIZES> sizes; ///< The pixels of each size.
+	LargePicture::Sizes sizes; ///< The pixels of each size.
 	int width = 0; ///< Number of columns of the largest size.
 	int height = 0; ///< Number of its rows.
 	int drop = 0; ///< By how many of its rows every second copy is moved.
 
-	LargePicture::Size GetSize(uint zoom) const { return {this->sizes[zoom].data(), this->width >> zoom, this->height >> zoom, zoom, this->drop >> zoom}; }
+	LargePicture::Size GetSize(uint zoom) const { return LargePicture::DescribeSize(this->sizes, this->width, this->height, this->drop, zoom); }
 };
 
 std::optional<UnpackedLargePicture> UnpackLargePicture(std::span<const uint8_t> data);
