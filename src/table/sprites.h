@@ -463,7 +463,7 @@ static const uint8_t DEPOT_DESIGNS_CZTR_COUNT = 36;     ///< Number of pictures 
 
 /** Icons for toolbars, menus and windows, see toolbar_icons.cpp: all of them in the smallest size, then all of them in the next one, and so on. */
 static const SpriteID SPR_TOOLBAR_ICONS_BASE = SPR_DEPOT_DESIGNS_BASE + DEPOT_DESIGNS_OPENGFX2_COUNT + DEPOT_DESIGNS_CZTR_COUNT;
-static const uint16_t TOOLBAR_ICON_COUNT = 225;     ///< Number of icons.
+static const uint16_t TOOLBAR_ICON_COUNT = 231;     ///< Number of icons.
 static const uint16_t TOOLBAR_ICON_SIZE_COUNT = 11; ///< Number of sizes that each of them is drawn for.
 static const uint16_t TOOLBAR_ICONS_SPRITE_COUNT = TOOLBAR_ICON_COUNT * TOOLBAR_ICON_SIZE_COUNT;
 

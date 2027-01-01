@@ -1,7 +1,7 @@
 """The drawings since version 5.1, in Blender:   blender -b --python-exit-code 1 -P more_objects.py -- <folder> [name]...      needs menu_objects.py and objects.py beside it
 What can be done for a town: advertising in three sizes, road works, a statue, a contract, an envelope. Waypoints, depot, stations and tunnel with the track of a tramway, and its crossing with the paving of the single
 track. The lorry station as a loading dock. A tramway for the ribbon without its tram. The arrow for levelling, the land that can be bought, with its sign, a house of glass, and what is simpler or white on the mouse pointer.
-For the zoning toolbar: the area of a station within a blue ring, the face that says what a town thinks of you, and the two grids for the streets of a town.
+A bookmark and two padlocks. For the zoning toolbar: the area of a station within a blue ring, the face that says what a town thinks of you, and the two grids for the streets of a town.
 Where a name is here and in menu_objects.py, this one counts. menu_order.py and menu_compose.py make the icons of them."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -160,6 +160,13 @@ def grid(n):                                         # a block of n by n tiles w
 def zone_grid2(): grid(2)
 @game('zone-grid3', 1.90, (.5, .5, -.04), 40)
 def zone_grid3(): grid(3)
+# ---- keeping a place: a bookmark for the map. A padlock for what belongs to one company alone; open, and green, where everybody may use it
+@front('b-bookmark', (0, 0))
+def b_bookmark(): shape(rounded([(-.56, -.95), (0, -.44), (.56, -.95), (.56, .95), (-.56, .95)], .07), -.14, .08, 'amber', bevel=.06)
+def padlock(x, bow, lift, m):
+    pipe([(bow - .36, -.10, 0), (bow - .36, .34 + lift, 0)] + [(bow - .36 * math.cos(math.pi * i / 24), .34 + lift + .36 * math.sin(math.pi * i / 24), 0) for i in range(1, 24)] + [(bow + .36, .34 + lift, 0), (bow + .36, .10 if bow > x else -.10, 0)], .125, 'steel')
+    shape(rounded(rect(x - .66, x + .66, -.94, .10), .16), -.22, .22, m, bevel=.07); shape(ring(x, -.32, .15), .20, .235, 'dark', bevel=.01); shape(rounded([(x - .075, -.34), (x + .075, -.34), (x + .12, -.66), (x - .12, -.66)], .03), .20, .236, 'dark', bevel=.01)
+front('padlock')(lambda: padlock(0, 0, 0, 'amber')); front('padlock-open')(lambda: padlock(-.28, .50, .12, 'green'))
 if __name__ == '__main__':
     O.FRONT = FRONT; O.GAME = GAME; a = sys.argv[sys.argv.index('--') + 1:]; os.makedirs(a[0], exist_ok=True); part_, parts = (int(q) for q in os.environ.get('PART', '0/1').split('/')); todo = [n for n in (*GAME, *FRONT) if len(a) < 2 or n in a[1:]]
     for name in todo[part_::parts]: s = O.scene(name); s.render.filepath = os.path.join(a[0], name + '.png'); bpy.ops.render.render(write_still=True); print('DONE', name, flush=True)

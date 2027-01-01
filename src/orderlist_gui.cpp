@@ -32,6 +32,7 @@
 #include "textbuf_gui.h"
 #include "strings_func.h"
 #include "light_look.h"
+#include "toolbar_icons.h"
 #include "string_func.h"
 #include "settings_gui.h"
 #include "openttd.h"
@@ -119,9 +120,16 @@ static WindowDesc _orderlist_desc(__FILE__, __LINE__,
 
 typedef GUIList<const OrderList *, const bool &> GUIOrderList;
 
-/** Draw on a logical pixel grid, scaling both edges together at fractional GUI scales. */
+/** Draw the icon of a button. Without the file with the icons: on a logical pixel grid, scaling both edges together at fractional GUI scales. */
 static void DrawScheduleButtonIcon(const Rect &r, WidgetID widget, bool is_public)
 {
+	const ToolbarIcon icon = widget == WID_OL_NEW ? ToolbarIcon::OrdersNew : widget == WID_OL_DELETE ? ToolbarIcon::OrdersDelete : widget == WID_OL_RENAME ? ToolbarIcon::OrdersRename :
+			is_public ? ToolbarIcon::PadlockOpen : ToolbarIcon::Padlock;
+	if (SpriteID sprite = GetSharpIcon(icon, GetIconSizeWithMargin(std::min<uint>(ScaleGUITrad(TRADITIONAL_ICON_SIZE), r.Height()))); sprite != 0) {
+		DrawSpriteIgnorePadding(sprite, PAL_NONE, r, {AlignmentH::Centre, AlignmentV::Middle});
+		return;
+	}
+
 	const int x = CentreBounds(r.left, r.right, ScaleGUITrad(22));
 	const int y = CentreBounds(r.top, r.bottom, ScaleGUITrad(20));
 	auto fill = [x, y](int left, int top, int width, int height, PixelColour colour) {
