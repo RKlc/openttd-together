@@ -391,3 +391,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Täiesti
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Ainult see osa juhuslikult
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Võta tagasi
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Tee uuesti
+STR_GAME_FILES_PROGRESS                                         :{STRING} / {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :umbes {NUM} tund{P "" i} jäänud
+STR_GAME_FILES_MINUTES_LEFT                                     :umbes {NUM} minut{P "" it} jäänud
+STR_GAME_FILES_SOON                                             :alla minuti jäänud
+STR_GAME_FILES_DATE                                             :{NUM}. {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Graafikat laaditakse alla
+STR_GAME_FILES_FETCHING_NOW                                     :Seda on vaja ainult üks kord. Praegu: {STRING}, fail {NUM}/{NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} praegu ei tule. Teised jätkuvad, ja lõpus proovitakse uuesti.
+STR_GAME_FILES_PAUSED                                           :Peatatud
+STR_GAME_FILES_PAUSED_KEPT                                      :Kõik juba allalaaditu jääb alles. Jätka, millal tahad.
+STR_GAME_FILES_STOP_HERE                                        :Kas lõpetada siin?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Kõik juba allalaaditu jääb alles. Järgmine käivitus jätkab siit.
+STR_GAME_FILES_OFFLINE                                          :Internetiühendus puudub
+STR_GAME_FILES_OFFLINE_KEPT                                     :Kõik juba allalaaditu jääb alles. Mäng proovib ise uuesti {NUM} sekundi pärast.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub ei vasta
+STR_GAME_FILES_NO_OPENTTD                                       :OpenTTD server ei vasta
+STR_GAME_FILES_STILL_MISSING                                    :Veel puudub {NUM} fail{P "" i}, {STRING}. Kõik muu on siin.{}Mäng proovib ise uuesti {NUM} sekundi pärast.
+STR_GAME_FILES_DISK_FULL                                        :Ketas on täis
+STR_GAME_FILES_DISK_NEEDS                                       :Kettal on puudu {STRING}. Tee seal ruumi ja jätka.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Kettal {STRING} on puudu {STRING}. Tee seal ruumi ja jätka.
+STR_GAME_FILES_ONE_MISSING                                      :Üks {NUM} failist ei tulnud
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} faili {NUM}-st ei tulnud
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING}: faili ei saanud alla laadida, ka teisel katsel mitte.{}Võid mängida ka ilma selleta. Mäng küsib seda järgmisel käivitusel uuesti.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Nende hulgas on {STRING}. Neid ei saanud alla laadida, ka teisel katsel mitte.{}Võid mängida ka ilma nendeta. Mäng küsib neid järgmisel käivitusel uuesti.
+STR_GAME_FILES_NEEDED                                           :Nende hulgas on põhigraafika. Ilma selleta ei saa mäng käivituda.
+STR_GAME_FILES_NOT_WRITABLE                                     :Mäng ei saa oma kausta kirjutada
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Käivita paigaldusfail veel kord ja vali teine kaust.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Laadi paigaldusfail alla ja käivita see: see teeb kõik korda. Sinu salvestatud mängud ja seadistused jäävad alles.
+STR_GAME_FILES_IN_USE                                           :Mängu teine aken on avatud
+STR_GAME_FILES_IN_USE_FIRST                                     :Graafikat laaditakse alla seal. Seda akent pole vaja.
+STR_GAME_FILES_IN_USE_LATER                                     :Sulge see enne. Midagi pole veel muutunud.
+STR_GAME_FILES_TIP_WHEEL                                        :Hea teada: hiire ratas viib lähemale ja kaugemale.
+STR_GAME_FILES_TIP_BUTTON                                       :Hea teada: maastiku liigutamiseks hoia all hiire paremat nuppu.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Hea teada: hiir nupu kohal ütleb, mida see teeb, ja selle klahvi.
+STR_GAME_FILES_PAUSE                                            :Paus
+STR_GAME_FILES_GO_ON                                            :Jätka
+STR_GAME_FILES_QUIT                                             :Välju
+STR_GAME_FILES_QUIT_NOW                                         :Välju kohe
+STR_GAME_FILES_TRY_NOW                                          :Proovi kohe
+STR_GAME_FILES_TRY_AGAIN                                        :Proovi uuesti
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Mängi ilma selleta
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Mängi ilma nendeta
+STR_GAME_FILES_CLOSE                                            :Sulge
+STR_GAME_FILES_CANCEL                                           :Loobu
+STR_GAME_FILES_LATER                                            :Hiljem
+STR_GAME_FILES_NOT_NOW                                          :Mitte praegu
+STR_GAME_FILES_UPDATE_NOW                                       :Uuenda kohe
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Uuenda ja liitu
+STR_GAME_FILES_START_AGAIN                                      :Käivita uuesti
+STR_GAME_FILES_COPY_CODE                                        :Kopeeri kood
+STR_GAME_FILES_OPEN_PAGE                                        :Ava leht
+STR_GAME_FILES_MENU_OFFER                                       :Versioon {STRING} on siin{}{STRING} alla laadida
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Versioon {STRING} on siin{}Vaata, mis on uut
+STR_GAME_FILES_MENU_NEWS                                        :Uuendatud versioonile {STRING}{}Vaata, mis on uut
+STR_GAME_FILES_MENU_FAILED                                      :Versioon {STRING} ei käivitunud{}Sul on jälle {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Näitab, mis on uut
+STR_GAME_FILES_CAPTION_NEW                                      :Uus versioon
+STR_GAME_FILES_CAPTION_UPDATING                                 :Uuendamine versioonile {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Uue versiooni otsimine
+STR_GAME_FILES_CAPTION_NEWS                                     :Mis on uut
+STR_GAME_FILES_CAPTION_CHECK                                    :Kõigi failide kontroll
+STR_GAME_FILES_CAPTION_JOIN                                     :Mänguga liitumine
+STR_GAME_FILES_THEN_RESTART                                     :Laaditakse alla {STRING}, siis käivitub mäng uuesti. Sinu salvestatud mängud ja seadistused jäävad alles.
+STR_GAME_FILES_WILL_RESTART                                     :Siis mäng sulgub ja käivitub ise uuesti.
+STR_GAME_FILES_ALL_HERE                                         :Kõik on siin
+STR_GAME_FILES_RESTARTS                                         :Mäng sulgub nüüd ja käivitub ise uuesti.
+STR_GAME_FILES_NEXT_START                                       :Versioon {STRING} võtab oma koha sisse, kui mäng järgmine kord käivitub. Võid edasi mängida.
+STR_GAME_FILES_KEPT                                             :{STRING} on siin ja jääb alles. Sinu mängus pole midagi muutunud.
+STR_GAME_FILES_TRIES_AGAIN                                      :Mäng proovib ise uuesti {NUM} sekundi pärast.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Võid versiooni {STRING} mängida nagu enne. Mäng küsib järgmisel käivitusel uuesti.
+STR_GAME_FILES_ASKING                                           :Küsitakse GitHubilt ...
+STR_GAME_FILES_NEWEST                                           :Sul on uusim versioon
+STR_GAME_FILES_NEWEST_IS                                        :See on versioon {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :See versioon on liiga vana, et uus ise alla laadida. Laadi paigaldusfail alla ja käivita see: sinu salvestatud mängud ja seadistused jäävad alles.
+STR_GAME_FILES_FAILED                                           :Versioon {STRING} ei käivitunud
+STR_GAME_FILES_FAILED_BACK                                      :Sul on jälle versioon {STRING}, koos kõigi salvestatud mängude ja seadistustega.
+STR_GAME_FILES_READING                                          :Mängu iga fail loetakse üks kord läbi.
+STR_GAME_FILES_ALL_RIGHT                                        :Kõik {NUM} faili on korras
+STR_GAME_FILES_CODE                                             :Koos mängivatel sõpradel on sama kood:
+STR_GAME_FILES_REPAIRING                                        :{NUM} fail{P "" i} pole korras ja laaditakse uuesti alla.
+STR_GAME_FILES_REPAIRED                                         :{NUM} fail{P "" i} parandatud
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} oli vigane ja laaditakse uuesti alla.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} puudus ja laaditakse uuesti alla.
+STR_GAME_FILES_AND_MORE                                         :ja veel {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Nüüd on kõik {NUM} faili korras. Nende kasutamiseks peab mäng uuesti käivituma.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Nüüd on kõik {NUM} faili korras. Mäng kasutab neid, kui see järgmine kord käivitub.
+STR_GAME_FILES_HOST_NEWER                                       :Võõrustajal on uuem versioon
+STR_GAME_FILES_HOST_OLDER                                       :Võõrustajal on vanem versioon
+STR_GAME_FILES_HOST_OTHER                                       :Võõrustajal on teine versioon
+STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" mängitakse versiooniga {STRING}. Sul on versioon {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Sul on versioon {STRING}, aga seda mängu mängitakse teisega.
+STR_GAME_FILES_THEN_JOIN                                        :Laaditakse alla {STRING}, siis käivitub mäng uuesti ja liitub ise.
+STR_GAME_FILES_BOTH_UPDATE                                      :Versioon {STRING} on uusim. Uuenda, ja palu võõrustajal sama teha.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHubil pole seda versiooni veel. Proovi mõne minuti pärast uuesti.
+STR_GAME_FILES_HOST_UPDATES                                     :Enne peab võõrustaja uuendama.
+STR_GAME_FILES_HOST_KNOWS                                       :Enne peab võõrustaja uuendama. Rida sealses vestluses juba ütleb seda.
+STR_GAME_FILES_LIST_NEWER                                       :Sul on versioon {STRING}, ja võõrustajal on uuem.
+STR_GAME_FILES_LIST_OLDER                                       :Sul on versioon {STRING}, ja võõrustajal on vanem.
+STR_GAME_FILES_CHAT_NEWER                                       :Mängija versiooniga {STRING} ei saanud liituda: sellel mängul on versioon {STRING}. Uuenda seda peamenüüs, siis saab.
+STR_GAME_FILES_CHAT_OLDER                                       :Mängija versiooniga {STRING} ei saanud liituda: sellel mängul on versioon {STRING}. Tema mäng pakub talle uuendust.
+STR_GAME_FILES_CHAT_OLD                                         :Mängija versiooniga {STRING} ei saanud liituda: sellel mängul on versioon {STRING}. Enne peab ta selle paigaldama.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}See mäng
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Mis on uut
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Otsi uut versiooni
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Kontrolli kõiki faile
+STR_GAME_FILES_OPTION_FRAME                                     :Uued versioonid
+STR_GAME_FILES_OPTION                                           :Otsi uut versiooni, kui mäng käivitub
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Mäng küsib GitHubilt, kas on uus versioon. See ei saada sinu kohta midagi ega laadi midagi alla ilma klõpsuta
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Kõrgus
+STR_SMALLMAP_NAMES                                              :{BLACK}Nimed
+STR_SMALLMAP_CHAIN                                              :{BLACK}Ahel
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Näita/peida tööstusahelaid{}Igast tööstusest läheb kaar lähima juurde, mis selle kaupa vastu võtab, selle tööstuse värvis, kust see algab
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Kuidas kaarti joonistatakse, selle aknas ja peavaates väga kaugelt. Heledal, tumedal ja atlasel on pehmed servad. Vanad kaardid on algsest mängust, ilma kaarte ja piltideta
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Hele
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tume
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Vana kaart, roheline
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Vana kaart, tumeroheline
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Vana kaart, violetne
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :eelmisel kuul
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :viimasel minutil
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :viimasel tootmisperioodil
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} toodetud
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} ära viidud
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Maa-aluse ehituse riba sidumine rööbaste ja teede ribadega: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Koos rööbaste, teede või trammide ribaga, ja pärast tunnelisuudme ehitamist, ava ka maa-aluse ehituse riba. Väljalülitatuna avaneb see ainult menüüst Maapinna kujundamine. Ctrl ja hiire ratas muudavad kõrgust ikka, ja klõps keskmise nupuga viib tagasi maapinnale

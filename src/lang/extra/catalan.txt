@@ -398,3 +398,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Només a
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Desfés
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Refés
 STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING} {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} de {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :falt{P 0 a en} unes {NUM} hor{P a es}
+STR_GAME_FILES_MINUTES_LEFT                                     :falt{P 0 a en} uns {NUM} minut{P "" s}
+STR_GAME_FILES_SOON                                             :falta menys d'un minut
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Es baixen els gràfics
+STR_GAME_FILES_FETCHING_NOW                                     :Només cal una vegada. Ara: {STRING}, fitxer {NUM} de {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} no arriba en aquest moment. Els altres continuen, i al final es torna a provar.
+STR_GAME_FILES_PAUSED                                           :En pausa
+STR_GAME_FILES_PAUSED_KEPT                                      :Tot el que ja s'ha baixat es conserva. Continua quan vulguis.
+STR_GAME_FILES_STOP_HERE                                        :Aturar-se aquí?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Tot el que ja s'ha baixat es conserva. La pròxima arrencada continua des d'aquí.
+STR_GAME_FILES_OFFLINE                                          :Sense connexió a internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Tot el que ja s'ha baixat es conserva. El joc ho torna a provar sol d'aquí a {NUM} segon{P "" s}.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub no respon
+STR_GAME_FILES_NO_OPENTTD                                       :El servidor d'OpenTTD no respon
+STR_GAME_FILES_STILL_MISSING                                    :Encara falt{P 0 a en} {NUM} fitxer{P "" s}, {STRING}. Tota la resta és aquí.{}El joc ho torna a provar sol d'aquí a {NUM} segon{P "" s}.
+STR_GAME_FILES_DISK_FULL                                        :El disc és ple
+STR_GAME_FILES_DISK_NEEDS                                       :Falten {STRING} al disc. Fes-hi lloc i continua.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Al disc {STRING} falten {STRING}. Fes-hi lloc i continua.
+STR_GAME_FILES_ONE_MISSING                                      :Un dels {NUM} fitxers no ha arribat
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} dels {NUM} fitxers no han arribat
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :No s'ha pogut baixar {STRING}, tampoc al segon intent.{}Pots jugar sense ell. El joc el tornarà a demanar a la pròxima arrencada.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Entre ells hi ha {STRING}. No s'han pogut baixar, tampoc al segon intent.{}Pots jugar sense ells. El joc els tornarà a demanar a la pròxima arrencada.
+STR_GAME_FILES_NEEDED                                           :Entre ells hi ha els gràfics bàsics. Sense ells el joc no pot començar.
+STR_GAME_FILES_NOT_WRITABLE                                     :El joc no pot escriure a la seva carpeta
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Executa el fitxer d'instal·lació una altra vegada i tria una altra carpeta.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Baixa el fitxer d'instal·lació i executa'l: ho posa tot en ordre. Les teves partides i opcions es conserven.
+STR_GAME_FILES_IN_USE                                           :Hi ha una altra finestra del joc oberta
+STR_GAME_FILES_IN_USE_FIRST                                     :Els gràfics es baixen allà. Aquesta finestra no cal.
+STR_GAME_FILES_IN_USE_LATER                                     :Tanca-la primer. Encara no ha canviat res.
+STR_GAME_FILES_TIP_WHEEL                                        :Bo de saber: la roda del ratolí acosta i allunya.
+STR_GAME_FILES_TIP_BUTTON                                       :Bo de saber: mantén premut el botó dret del ratolí per moure el terreny.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Bo de saber: el ratolí sobre un botó diu què fa, i la seva tecla.
+STR_GAME_FILES_PAUSE                                            :Pausa
+STR_GAME_FILES_GO_ON                                            :Continua
+STR_GAME_FILES_QUIT                                             :Surt
+STR_GAME_FILES_QUIT_NOW                                         :Surt ara
+STR_GAME_FILES_TRY_NOW                                          :Prova-ho ara
+STR_GAME_FILES_TRY_AGAIN                                        :Torna-ho a provar
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Juga sense ell
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Juga sense ells
+STR_GAME_FILES_CLOSE                                            :Tanca
+STR_GAME_FILES_CANCEL                                           :Cancel·la
+STR_GAME_FILES_LATER                                            :Més tard
+STR_GAME_FILES_NOT_NOW                                          :Ara no
+STR_GAME_FILES_UPDATE_NOW                                       :Actualitza
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Actualitza i connecta't
+STR_GAME_FILES_START_AGAIN                                      :Reinicia
+STR_GAME_FILES_COPY_CODE                                        :Copia el codi
+STR_GAME_FILES_OPEN_PAGE                                        :Obre la pàgina
+STR_GAME_FILES_MENU_OFFER                                       :Ja hi ha la versió {STRING}{}{STRING} per baixar
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Ja hi ha la versió {STRING}{}Mira què hi ha de nou
+STR_GAME_FILES_MENU_NEWS                                        :Actualitzat a {STRING}{}Mira què hi ha de nou
+STR_GAME_FILES_MENU_FAILED                                      :La versió {STRING} no ha arrencat{}Tornes a tenir la {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Mostra què hi ha de nou
+STR_GAME_FILES_CAPTION_NEW                                      :Versió nova
+STR_GAME_FILES_CAPTION_UPDATING                                 :S'actualitza a la versió {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Busca una versió nova
+STR_GAME_FILES_CAPTION_NEWS                                     :Què hi ha de nou
+STR_GAME_FILES_CAPTION_CHECK                                    :Comprova tots els fitxers
+STR_GAME_FILES_CAPTION_JOIN                                     :Connexió a una partida
+STR_GAME_FILES_THEN_RESTART                                     :Es baixen {STRING} i després el joc es reinicia. Les teves partides i opcions es conserven.
+STR_GAME_FILES_WILL_RESTART                                     :Després el joc es tanca i es reinicia sol.
+STR_GAME_FILES_ALL_HERE                                         :Tot és aquí
+STR_GAME_FILES_RESTARTS                                         :El joc es tanca ara i es reinicia sol.
+STR_GAME_FILES_NEXT_START                                       :La versió {STRING} ocuparà el seu lloc quan el joc arrenqui la pròxima vegada. Pots continuar jugant.
+STR_GAME_FILES_KEPT                                             :{STRING} ja són aquí i es conserven. No ha canviat res al teu joc.
+STR_GAME_FILES_TRIES_AGAIN                                      :El joc ho torna a provar sol d'aquí a {NUM} segon{P "" s}.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Pots jugar a la versió {STRING} com abans. El joc ho tornarà a preguntar a la pròxima arrencada.
+STR_GAME_FILES_ASKING                                           :Es pregunta a GitHub...
+STR_GAME_FILES_NEWEST                                           :Tens la versió més nova
+STR_GAME_FILES_NEWEST_IS                                        :És la versió {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Aquesta versió és massa antiga per baixar la nova per si sola. Baixa el fitxer d'instal·lació i executa'l: les teves partides i opcions es conserven.
+STR_GAME_FILES_FAILED                                           :La versió {STRING} no ha arrencat
+STR_GAME_FILES_FAILED_BACK                                      :Tornes a tenir la versió {STRING}, amb totes les teves partides i opcions.
+STR_GAME_FILES_READING                                          :Cada fitxer del joc es llegeix una vegada.
+STR_GAME_FILES_ALL_RIGHT                                        :Els {NUM} fitxers són correctes
+STR_GAME_FILES_CODE                                             :Els amics que juguen junts tenen el mateix codi:
+STR_GAME_FILES_REPAIRING                                        :{NUM} fitxer{P "" s} no {P 0 és són} correcte{P 0 "" s} i es torn{P 0 a en} a baixar.
+STR_GAME_FILES_REPAIRED                                         :{NUM} fitxer{P "" s} reparat{P 0 "" s}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} estava malmès i es torna a baixar.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} faltava i es torna a baixar.
+STR_GAME_FILES_AND_MORE                                         :i {NUM} més
+STR_GAME_FILES_REPAIRED_RESTART                                 :Ara els {NUM} fitxers són correctes. El joc s'ha de reiniciar per fer-los servir.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Ara els {NUM} fitxers són correctes. El joc els farà servir quan arrenqui la pròxima vegada.
+STR_GAME_FILES_HOST_NEWER                                       :L'amfitrió té una versió més nova
+STR_GAME_FILES_HOST_OLDER                                       :L'amfitrió té una versió més antiga
+STR_GAME_FILES_HOST_OTHER                                       :L'amfitrió té una altra versió
+STR_GAME_FILES_HOST_VERSIONS                                    :«{STRING}» es juga amb la versió {STRING}. Tu tens la versió {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Tens la versió {STRING}, i aquella partida es juga amb una altra.
+STR_GAME_FILES_THEN_JOIN                                        :Es baixen {STRING}, després el joc es reinicia i es connecta sol a la partida.
+STR_GAME_FILES_BOTH_UPDATE                                      :La versió {STRING} és la més nova. Actualitza, i demana a l'amfitrió que faci el mateix.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub encara no té aquesta versió. Torna-ho a provar d'aquí a uns minuts.
+STR_GAME_FILES_HOST_UPDATES                                     :Primer ha d'actualitzar l'amfitrió.
+STR_GAME_FILES_HOST_KNOWS                                       :Primer ha d'actualitzar l'amfitrió. Una línia al xat de la seva partida ja ho diu.
+STR_GAME_FILES_LIST_NEWER                                       :Tens la versió {STRING}, i l'amfitrió en té una de més nova.
+STR_GAME_FILES_LIST_OLDER                                       :Tens la versió {STRING}, i l'amfitrió en té una de més antiga.
+STR_GAME_FILES_CHAT_NEWER                                       :Un jugador amb la versió {STRING} no s'ha pogut connectar: aquest joc té la versió {STRING}. Actualitza'l al menú principal i podrà.
+STR_GAME_FILES_CHAT_OLDER                                       :Un jugador amb la versió {STRING} no s'ha pogut connectar: aquest joc té la versió {STRING}. El seu joc li ofereix l'actualització.
+STR_GAME_FILES_CHAT_OLD                                         :Un jugador amb la versió {STRING} no s'ha pogut connectar: aquest joc té la versió {STRING}. Primer l'ha d'instal·lar.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Aquest joc
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Què hi ha de nou
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Busca una versió nova
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Comprova tots els fitxers
+STR_GAME_FILES_OPTION_FRAME                                     :Versions noves
+STR_GAME_FILES_OPTION                                           :Busca una versió nova quan el joc arrenca
+STR_GAME_FILES_OPTION_TOOLTIP                                   :El joc pregunta a GitHub si hi ha una versió nova. No envia res sobre tu i no baixa res sense un clic
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Altura
+STR_SMALLMAP_NAMES                                              :{BLACK}Noms
+STR_SMALLMAP_CHAIN                                              :{BLACK}Cadena
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Mostra/amaga les cadenes d'indústries{}Un arc va de cada indústria a la més propera que accepta la seva càrrega, del color de la indústria on comença
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Com es dibuixa el mapa, a la seva finestra i a la vista principal de molt lluny. Clar, fosc i atles tenen les vores suaus. Els mapes antics són els del joc original, sense arcs ni imatges
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Clar
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Fosc
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atles
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Mapa antic, verd
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Mapa antic, verd fosc
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Mapa antic, violeta
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :el mes passat
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :l'últim minut
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :l'últim interval de producció
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} produïts
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} recollits
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Enllaça la barra de construcció subterrània a les de vies i carreteres: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Amb la barra de vies, carreteres o tramvies, i després de construir una boca de túnel, obre també la barra de construcció subterrània. Desactivat, només s'obre des del menú Modificació del paisatge. Ctrl i la roda del ratolí canvien l'altura igualment, i un clic amb el botó del mig torna a la superfície

@@ -393,3 +393,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Bara den
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Ångra
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Gör om
 STR_LAST_PAGE_DATE                                              :{STRING} {STRING} {STRING} {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} av {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :ungefär {NUM} timm{P e ar} kvar
+STR_GAME_FILES_MINUTES_LEFT                                     :ungefär {NUM} minut{P "" er} kvar
+STR_GAME_FILES_SOON                                             :mindre än en minut kvar
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Grafiken hämtas
+STR_GAME_FILES_FETCHING_NOW                                     :Det behövs bara en gång. Nu: {STRING}, fil {NUM} av {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} kommer inte just nu. De andra fortsätter, och i slutet görs ett nytt försök.
+STR_GAME_FILES_PAUSED                                           :Pausad
+STR_GAME_FILES_PAUSED_KEPT                                      :Allt som redan är hämtat finns kvar. Fortsätt när du vill.
+STR_GAME_FILES_STOP_HERE                                        :Sluta här?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Allt som redan är hämtat finns kvar. Nästa start fortsätter härifrån.
+STR_GAME_FILES_OFFLINE                                          :Ingen anslutning till internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Allt som redan är hämtat finns kvar. Spelet försöker igen av sig självt om {NUM} sekund{P "" er}.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub svarar inte
+STR_GAME_FILES_NO_OPENTTD                                       :OpenTTD:s server svarar inte
+STR_GAME_FILES_STILL_MISSING                                    :Det saknas ännu {NUM} fil{P "" er}, {STRING}. Allt annat finns här.{}Spelet försöker igen av sig självt om {NUM} sekund{P "" er}.
+STR_GAME_FILES_DISK_FULL                                        :Disken är full
+STR_GAME_FILES_DISK_NEEDS                                       :Det saknas {STRING} på disken. Gör plats där och fortsätt sedan.
+STR_GAME_FILES_DRIVE_NEEDS                                      :På enheten {STRING} saknas {STRING}. Gör plats där och fortsätt sedan.
+STR_GAME_FILES_ONE_MISSING                                      :En av {NUM} filer kom inte
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} av {NUM} filer kom inte
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} kunde inte hämtas, inte heller vid andra försöket.{}Du kan spela utan den. Spelet frågar efter den igen vid nästa start.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Bland dem finns {STRING}. De kunde inte hämtas, inte heller vid andra försöket.{}Du kan spela utan dem. Spelet frågar efter dem igen vid nästa start.
+STR_GAME_FILES_NEEDED                                           :Grundgrafiken är bland dem. Spelet kan inte starta utan den.
+STR_GAME_FILES_NOT_WRITABLE                                     :Spelet kan inte skriva i sin mapp
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Starta installationsfilen en gång till och välj en annan mapp.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Hämta installationsfilen och starta den: den ställer allt till rätta. Dina sparade spel och inställningar finns kvar.
+STR_GAME_FILES_IN_USE                                           :Ett annat fönster med spelet är öppet
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafiken hämtas där. Det här fönstret behövs inte.
+STR_GAME_FILES_IN_USE_LATER                                     :Stäng det först. Inget har ändrats ännu.
+STR_GAME_FILES_TIP_WHEEL                                        :Bra att veta: mushjulet går närmare och längre bort.
+STR_GAME_FILES_TIP_BUTTON                                       :Bra att veta: håll ner höger musknapp för att flytta landskapet.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Bra att veta: musen på en knapp berättar vad den gör, och vilken tangent den har.
+STR_GAME_FILES_PAUSE                                            :Pausa
+STR_GAME_FILES_GO_ON                                            :Fortsätt
+STR_GAME_FILES_QUIT                                             :Avsluta
+STR_GAME_FILES_QUIT_NOW                                         :Avsluta nu
+STR_GAME_FILES_TRY_NOW                                          :Försök nu
+STR_GAME_FILES_TRY_AGAIN                                        :Försök igen
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Spela utan den
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Spela utan dem
+STR_GAME_FILES_CLOSE                                            :Stäng
+STR_GAME_FILES_CANCEL                                           :Avbryt
+STR_GAME_FILES_LATER                                            :Senare
+STR_GAME_FILES_NOT_NOW                                          :Inte nu
+STR_GAME_FILES_UPDATE_NOW                                       :Uppdatera nu
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Uppdatera och gå med
+STR_GAME_FILES_START_AGAIN                                      :Starta om
+STR_GAME_FILES_COPY_CODE                                        :Kopiera koden
+STR_GAME_FILES_OPEN_PAGE                                        :Öppna sidan
+STR_GAME_FILES_MENU_OFFER                                       :Version {STRING} är här{}{STRING} att hämta
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Version {STRING} är här{}Se vad som är nytt
+STR_GAME_FILES_MENU_NEWS                                        :Uppdaterat till {STRING}{}Se vad som är nytt
+STR_GAME_FILES_MENU_FAILED                                      :Version {STRING} startade inte{}Du har {STRING} igen
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Visar vad som är nytt
+STR_GAME_FILES_CAPTION_NEW                                      :Ny version
+STR_GAME_FILES_CAPTION_UPDATING                                 :Uppdaterar till version {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Sök efter en ny version
+STR_GAME_FILES_CAPTION_NEWS                                     :Vad är nytt
+STR_GAME_FILES_CAPTION_CHECK                                    :Kontrollera alla filer
+STR_GAME_FILES_CAPTION_JOIN                                     :Gå med i ett spel
+STR_GAME_FILES_THEN_RESTART                                     :{STRING} hämtas, sedan startar spelet om. Dina sparade spel och inställningar finns kvar.
+STR_GAME_FILES_WILL_RESTART                                     :Sedan stängs spelet och startar om av sig självt.
+STR_GAME_FILES_ALL_HERE                                         :Allt är här
+STR_GAME_FILES_RESTARTS                                         :Spelet stängs nu och startar om av sig självt.
+STR_GAME_FILES_NEXT_START                                       :Version {STRING} tar sin plats nästa gång spelet startar. Du kan spela vidare.
+STR_GAME_FILES_KEPT                                             :{STRING} finns här och blir kvar. Inget i ditt spel har ändrats.
+STR_GAME_FILES_TRIES_AGAIN                                      :Spelet försöker igen av sig självt om {NUM} sekund{P "" er}.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Du kan spela version {STRING} som förut. Spelet frågar igen vid nästa start.
+STR_GAME_FILES_ASKING                                           :Frågar GitHub ...
+STR_GAME_FILES_NEWEST                                           :Du har den nyaste versionen
+STR_GAME_FILES_NEWEST_IS                                        :Det är version {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Den här versionen är för gammal för att själv hämta den nya. Hämta installationsfilen och starta den: dina sparade spel och inställningar finns kvar.
+STR_GAME_FILES_FAILED                                           :Version {STRING} startade inte
+STR_GAME_FILES_FAILED_BACK                                      :Du har version {STRING} igen, med alla dina sparade spel och inställningar.
+STR_GAME_FILES_READING                                          :Varje fil i spelet läses en gång.
+STR_GAME_FILES_ALL_RIGHT                                        :Alla {NUM} filer är rätt
+STR_GAME_FILES_CODE                                             :Vänner som spelar tillsammans har samma kod:
+STR_GAME_FILES_REPAIRING                                        :{NUM} fil{P "" er} är inte rätt och hämtas på nytt.
+STR_GAME_FILES_REPAIRED                                         :{NUM} fil{P "" er} {P 0 är är} reparera{P 0 d de}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} var skadad och hämtas på nytt.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} saknades och hämtas på nytt.
+STR_GAME_FILES_AND_MORE                                         :och {NUM} till
+STR_GAME_FILES_REPAIRED_RESTART                                 :Nu är alla {NUM} filer rätt. Spelet måste starta om för att använda dem.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Nu är alla {NUM} filer rätt. Spelet använder dem nästa gång det startar.
+STR_GAME_FILES_HOST_NEWER                                       :Värden har en nyare version
+STR_GAME_FILES_HOST_OLDER                                       :Värden har en äldre version
+STR_GAME_FILES_HOST_OTHER                                       :Värden har en annan version
+STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" spelas med version {STRING}. Du har version {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Du har version {STRING}, och det spelet spelas med en annan.
+STR_GAME_FILES_THEN_JOIN                                        :{STRING} hämtas, sedan startar spelet om och går med av sig självt.
+STR_GAME_FILES_BOTH_UPDATE                                      :Version {STRING} är den nyaste. Uppdatera, och be värden göra detsamma.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub har inte den versionen ännu. Försök igen om några minuter.
+STR_GAME_FILES_HOST_UPDATES                                     :Värden måste uppdatera först.
+STR_GAME_FILES_HOST_KNOWS                                       :Värden måste uppdatera först. En rad i chatten där säger det redan.
+STR_GAME_FILES_LIST_NEWER                                       :Du har version {STRING}, och värden har en nyare.
+STR_GAME_FILES_LIST_OLDER                                       :Du har version {STRING}, och värden har en äldre.
+STR_GAME_FILES_CHAT_NEWER                                       :En spelare med version {STRING} kunde inte gå med: det här spelet har version {STRING}. Uppdatera det i huvudmenyn, så går det.
+STR_GAME_FILES_CHAT_OLDER                                       :En spelare med version {STRING} kunde inte gå med: det här spelet har version {STRING}. Spelarens eget spel erbjuder uppdateringen.
+STR_GAME_FILES_CHAT_OLD                                         :En spelare med version {STRING} kunde inte gå med: det här spelet har version {STRING}. Den måste först installeras där.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Det här spelet
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Vad är nytt
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Sök efter en ny version
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Kontrollera alla filer
+STR_GAME_FILES_OPTION_FRAME                                     :Nya versioner
+STR_GAME_FILES_OPTION                                           :Sök efter en ny version när spelet startar
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Spelet frågar GitHub om det finns en ny version. Det skickar inget om dig, och hämtar inget utan ett klick
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Höjd
+STR_SMALLMAP_NAMES                                              :{BLACK}Namn
+STR_SMALLMAP_CHAIN                                              :{BLACK}Kedja
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Visa/dölj industrikedjor{}En båge går från varje industri till den närmaste som tar emot dess gods, i färgen hos industrin där den börjar
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Hur kartan ritas, i sitt fönster och i huvudvyn på långt håll. Ljus, mörk och atlas har mjuka kanter. De gamla kartorna är originalspelets, utan bågar och bilder
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Ljus
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Mörk
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Gammal karta, grön
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Gammal karta, mörkgrön
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Gammal karta, violett
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :förra månaden
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :senaste minuten
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :senaste produktionsintervallet
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} tillverkat
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} bortfört
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Koppla verktygsfältet för byggande under marken till dem för spår och väg: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :När verktygsfältet för spår, vägar eller spårvägar öppnas, och efter att en tunnelmynning byggts, öppnas även det för byggande under marken. Avstängt öppnas det bara från menyn Landskapsarkitektur. Ctrl och mushjulet ändrar ändå höjden, och ett klick med mittknappen går tillbaka till ytan

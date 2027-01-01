@@ -2820,3 +2820,111 @@ STR_PXP_RELIEF_RUN                                              :Záloha je ulo�
 STR_PXP_RELIEF_ABORT                                            :Presun sa prerušil. Vlaky môžu stáť alebo byť otočené. Načítajte {STRING}.
 STR_PXP_RELIEF_DONE                                             :Trať je voľná. Oba vlaky sa znova riadia návestidlami a môžu ešte čakať. Záloha: {STRING}
 STR_PXP_JOIN_OUTSIDE_LOCAL_CONTEXT                              :Počas kroku hry sa spoločnosť nedá zmeniť. Zadajte join v konzole hry.
+STR_GAME_FILES_PROGRESS                                         :{STRING} z {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :ešte asi {NUM} {P 0 hodina hodiny hodín}
+STR_GAME_FILES_MINUTES_LEFT                                     :ešte asi {NUM} {P 0 minúta minúty minút}
+STR_GAME_FILES_SOON                                             :ešte menej ako minúta
+STR_GAME_FILES_DATE                                             :{NUM}. {STRING.g} {NUM}
+STR_GAME_FILES_FETCHING                                         :Sťahuje sa grafika
+STR_GAME_FILES_FETCHING_NOW                                     :Stačí to raz. Teraz: {STRING}, súbor {NUM} z {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} sa teraz nedá stiahnuť. Ostatné súbory idú ďalej a na konci sa to skúsi znova.
+STR_GAME_FILES_PAUSED                                           :Pozastavené
+STR_GAME_FILES_PAUSED_KEPT                                      :Všetko, čo je stiahnuté, zostáva. Pokračujte, kedy chcete.
+STR_GAME_FILES_STOP_HERE                                        :Skončiť tu?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Všetko, čo je stiahnuté, zostáva. Pri ďalšom spustení sa pokračuje odtiaľto.
+STR_GAME_FILES_OFFLINE                                          :Bez pripojenia na internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Všetko, čo je stiahnuté, zostáva. Hra to skúsi sama znova o {NUM} s.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub neodpovedá
+STR_GAME_FILES_NO_OPENTTD                                       :Server OpenTTD neodpovedá
+STR_GAME_FILES_STILL_MISSING                                    :Ešte chýba: {NUM} súbor{P "" y ov}, {STRING}. Všetko ostatné je tu.{}Hra to skúsi sama znova o {NUM} s.
+STR_GAME_FILES_DISK_FULL                                        :Disk je plný
+STR_GAME_FILES_DISK_NEEDS                                       :Na disku chýba {STRING}. Uvoľnite miesto a pokračujte.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Na disku {STRING} chýba {STRING}. Uvoľnite miesto a pokračujte.
+STR_GAME_FILES_ONE_MISSING                                      :Jeden z {NUM} súborov sa nestiahol
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} z {NUM} súborov sa nestiahl{P 0 o i o}
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Súbor {STRING} sa nepodarilo stiahnuť ani na druhý pokus.{}Môžete hrať aj bez neho. Hra ho skúsi stiahnuť znova pri ďalšom spustení.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Je medzi nimi {STRING}. Nepodarilo sa ich stiahnuť ani na druhý pokus.{}Môžete hrať aj bez nich. Hra ich skúsi stiahnuť znova pri ďalšom spustení.
+STR_GAME_FILES_NEEDED                                           :Je medzi nimi základná grafika. Bez nej sa hra nedá spustiť.
+STR_GAME_FILES_NOT_WRITABLE                                     :Hra nemôže zapisovať do svojho priečinka
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Spustite inštalačný súbor ešte raz a vyberte iný priečinok.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Stiahnite inštalačný súbor a spustite ho: dá všetko do poriadku. Uložené hry a nastavenia zostanú.
+STR_GAME_FILES_IN_USE                                           :Hra je otvorená aj v inom okne
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafika sa sťahuje tam. Toto okno netreba.
+STR_GAME_FILES_IN_USE_LATER                                     :Najprv ho zatvorte. Zatiaľ sa nič nezmenilo.
+STR_GAME_FILES_TIP_WHEEL                                        :Dobré vedieť: kolieskom myši sa krajina približuje a vzďaľuje.
+STR_GAME_FILES_TIP_BUTTON                                       :Dobré vedieť: krajinu posúvate so stlačeným pravým tlačidlom myši.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Dobré vedieť: myš na tlačidle ukáže, čo robí, a jeho kláves.
+STR_GAME_FILES_PAUSE                                            :Pozastaviť
+STR_GAME_FILES_GO_ON                                            :Pokračovať
+STR_GAME_FILES_QUIT                                             :Ukončiť
+STR_GAME_FILES_QUIT_NOW                                         :Ukončiť teraz
+STR_GAME_FILES_TRY_NOW                                          :Skúsiť hneď
+STR_GAME_FILES_TRY_AGAIN                                        :Skúsiť znova
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Hrať bez neho
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Hrať bez nich
+STR_GAME_FILES_CLOSE                                            :Zavrieť
+STR_GAME_FILES_CANCEL                                           :Zrušiť
+STR_GAME_FILES_LATER                                            :Neskôr
+STR_GAME_FILES_NOT_NOW                                          :Teraz nie
+STR_GAME_FILES_UPDATE_NOW                                       :Aktualizovať
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Aktualizovať a pripojiť sa
+STR_GAME_FILES_START_AGAIN                                      :Spustiť znova
+STR_GAME_FILES_COPY_CODE                                        :Kopírovať kód
+STR_GAME_FILES_OPEN_PAGE                                        :Otvoriť stránku
+STR_GAME_FILES_MENU_OFFER                                       :Je tu verzia {STRING}{}na stiahnutie {STRING}
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Je tu verzia {STRING}{}Pozrite, čo je nové
+STR_GAME_FILES_MENU_NEWS                                        :Aktualizované na {STRING}{}Pozrite, čo je nové
+STR_GAME_FILES_MENU_FAILED                                      :Verzia {STRING} sa nespustila{}Máte znova {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Ukáže, čo je nové
+STR_GAME_FILES_CAPTION_NEW                                      :Nová verzia
+STR_GAME_FILES_CAPTION_UPDATING                                 :Aktualizácia na verziu {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Hľadanie novej verzie
+STR_GAME_FILES_CAPTION_NEWS                                     :Čo je nové
+STR_GAME_FILES_CAPTION_CHECK                                    :Kontrola všetkých súborov
+STR_GAME_FILES_CAPTION_JOIN                                     :Pripojenie k hre
+STR_GAME_FILES_THEN_RESTART                                     :Stiahne sa {STRING}, potom sa hra spustí znova. Uložené hry a nastavenia zostanú.
+STR_GAME_FILES_WILL_RESTART                                     :Potom sa hra zavrie a sama sa spustí znova.
+STR_GAME_FILES_ALL_HERE                                         :Všetko je tu
+STR_GAME_FILES_RESTARTS                                         :Hra sa teraz zavrie a sama sa spustí znova.
+STR_GAME_FILES_NEXT_START                                       :Verzia {STRING} nastúpi pri ďalšom spustení hry. Môžete hrať ďalej.
+STR_GAME_FILES_KEPT                                             :{STRING} je už tu a zostáva. V hre sa nič nezmenilo.
+STR_GAME_FILES_TRIES_AGAIN                                      :Hra to skúsi sama znova o {NUM} s.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Verziu {STRING} môžete hrať ako doteraz. Hra sa opýta znova pri ďalšom spustení.
+STR_GAME_FILES_ASKING                                           :Zisťuje sa na GitHube ...
+STR_GAME_FILES_NEWEST                                           :Máte najnovšiu verziu
+STR_GAME_FILES_NEWEST_IS                                        :Je to verzia {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Táto verzia je príliš stará na to, aby si novú stiahla sama. Stiahnite inštalačný súbor a spustite ho: uložené hry a nastavenia zostanú.
+STR_GAME_FILES_FAILED                                           :Verzia {STRING} sa nespustila
+STR_GAME_FILES_FAILED_BACK                                      :Máte znova verziu {STRING} so všetkými uloženými hrami a nastaveniami.
+STR_GAME_FILES_READING                                          :Každý súbor hry sa raz prečíta.
+STR_GAME_FILES_ALL_RIGHT                                        :Všetkých {NUM} súborov je v poriadku
+STR_GAME_FILES_CODE                                             :Priatelia, ktorí hrajú spolu, majú rovnaký kód:
+STR_GAME_FILES_REPAIRING                                        :{NUM} súbor{P "" y ov} nie {P 0 je sú je} v poriadku a stiahn{P 0 e u e} sa znova.
+STR_GAME_FILES_REPAIRED                                         :Opravené súbory: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING}: súbor bol poškodený a sťahuje sa znova.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING}: súbor chýbal a sťahuje sa znova.
+STR_GAME_FILES_AND_MORE                                         :a {NUM} ďalš{P í ie ích}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Teraz je všetkých {NUM} súborov v poriadku. Aby ich hra použila, musí sa spustiť znova.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Teraz je všetkých {NUM} súborov v poriadku. Hra ich použije pri ďalšom spustení.
+STR_GAME_FILES_HOST_NEWER                                       :Hostiteľ má novšiu verziu
+STR_GAME_FILES_HOST_OLDER                                       :Hostiteľ má staršiu verziu
+STR_GAME_FILES_HOST_OTHER                                       :Hostiteľ má inú verziu
+STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ sa hrá s verziou {STRING}. Vy máte verziu {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Máte verziu {STRING} a tá hra sa hrá s inou.
+STR_GAME_FILES_THEN_JOIN                                        :Stiahne sa {STRING}, potom sa hra spustí znova a sama sa pripojí.
+STR_GAME_FILES_BOTH_UPDATE                                      :Najnovšia je verzia {STRING}. Aktualizujte a požiadajte o to aj hostiteľa.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub túto verziu ešte nemá. Skúste to znova o pár minút.
+STR_GAME_FILES_HOST_UPDATES                                     :Najprv musí aktualizovať hostiteľ.
+STR_GAME_FILES_HOST_KNOWS                                       :Najprv musí aktualizovať hostiteľ. Riadok v čete tej hry to už hovorí.
+STR_GAME_FILES_LIST_NEWER                                       :Máte verziu {STRING} a hostiteľ má novšiu.
+STR_GAME_FILES_LIST_OLDER                                       :Máte verziu {STRING} a hostiteľ má staršiu.
+STR_GAME_FILES_CHAT_NEWER                                       :Hráč s verziou {STRING} sa nemohol pripojiť: táto hra má verziu {STRING}. Aktualizujte ju v hlavnej ponuke, potom to pôjde.
+STR_GAME_FILES_CHAT_OLDER                                       :Hráč s verziou {STRING} sa nemohol pripojiť: táto hra má verziu {STRING}. Jeho hra mu ponúkne aktualizáciu.
+STR_GAME_FILES_CHAT_OLD                                         :Hráč s verziou {STRING} sa nemohol pripojiť: táto hra má verziu {STRING}. Najprv si ju musí nainštalovať.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Táto hra
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Čo je nové
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Hľadať novú verziu
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Skontrolovať všetky súbory
+STR_GAME_FILES_OPTION_FRAME                                     :Nové verzie
+STR_GAME_FILES_OPTION                                           :Pri spustení hry zisťovať, či je nová verzia
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Hra sa opýta GitHubu, či je nová verzia. Neposiela nič o vás a bez kliknutia nič nestiahne

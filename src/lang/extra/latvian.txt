@@ -392,3 +392,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Pavisam 
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Tikai šī daļa pēc nejaušības
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Atsaukt
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Atcelt atsaukšanu
+STR_GAME_FILES_PROGRESS                                         :{STRING} no {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :vēl apmēram {NUM} h
+STR_GAME_FILES_MINUTES_LEFT                                     :vēl apmēram {NUM} min
+STR_GAME_FILES_SOON                                             :vēl mazāk par minūti
+STR_GAME_FILES_DATE                                             :{NUM}. {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Tiek lejupielādēta grafika
+STR_GAME_FILES_FETCHING_NOW                                     :Tas vajadzīgs tikai vienreiz. Tagad: {STRING}, {NUM}. fails no {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} pašlaik nenāk. Pārējie turpinās, un beigās tiek mēģināts vēlreiz.
+STR_GAME_FILES_PAUSED                                           :Pauzēts
+STR_GAME_FILES_PAUSED_KEPT                                      :Viss jau lejupielādētais paliek. Turpiniet, kad vēlaties.
+STR_GAME_FILES_STOP_HERE                                        :Vai beigt šeit?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Viss jau lejupielādētais paliek. Nākamā palaišana turpinās no šejienes.
+STR_GAME_FILES_OFFLINE                                          :Nav savienojuma ar internetu
+STR_GAME_FILES_OFFLINE_KEPT                                     :Viss jau lejupielādētais paliek. Spēle pati mēģinās vēlreiz pēc {NUM} s.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub neatbild
+STR_GAME_FILES_NO_OPENTTD                                       :OpenTTD serveris neatbild
+STR_GAME_FILES_STILL_MISSING                                    :Vēl trūkst failu: {NUM}, {STRING}. Viss pārējais ir šeit.{}Spēle pati mēģinās vēlreiz pēc {NUM} s.
+STR_GAME_FILES_DISK_FULL                                        :Disks ir pilns
+STR_GAME_FILES_DISK_NEEDS                                       :Diskā trūkst {STRING}. Atbrīvojiet vietu un turpiniet.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Diskā {STRING} trūkst {STRING}. Atbrīvojiet vietu un turpiniet.
+STR_GAME_FILES_ONE_MISSING                                      :Viens no {NUM} failiem neatnāca
+STR_GAME_FILES_SEVERAL_MISSING                                  :Neatnāca failu: {NUM} no {NUM}
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} neizdevās lejupielādēt arī otrajā mēģinājumā.{}Varat spēlēt arī bez tā. Nākamajā palaišanā spēle mēģinās vēlreiz.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Starp tiem ir {STRING}. Tos neizdevās lejupielādēt arī otrajā mēģinājumā.{}Varat spēlēt arī bez tiem. Nākamajā palaišanā spēle mēģinās vēlreiz.
+STR_GAME_FILES_NEEDED                                           :Starp tiem ir pamata grafika. Bez tās spēle nevar sākties.
+STR_GAME_FILES_NOT_WRITABLE                                     :Spēle nevar rakstīt savā mapē
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Palaidiet instalēšanas failu vēlreiz un izvēlieties citu mapi.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Lejupielādējiet instalēšanas failu un palaidiet to: tas visu savedīs kārtībā. Saglabātās spēles un iestatījumi paliek.
+STR_GAME_FILES_IN_USE                                           :Ir atvērts cits spēles logs
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafika tiek lejupielādēta tur. Šis logs nav vajadzīgs.
+STR_GAME_FILES_IN_USE_LATER                                     :Vispirms aizveriet to. Vēl nekas nav mainījies.
+STR_GAME_FILES_TIP_WHEEL                                        :Noderīgi zināt: peles ritenītis tuvina un tālina.
+STR_GAME_FILES_TIP_BUTTON                                       :Noderīgi zināt: lai pārvietotu ainavu, turiet nospiestu peles labo pogu.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Noderīgi zināt: pele virs pogas pasaka, ko tā dara, un tās taustiņu.
+STR_GAME_FILES_PAUSE                                            :Pauze
+STR_GAME_FILES_GO_ON                                            :Turpināt
+STR_GAME_FILES_QUIT                                             :Iziet
+STR_GAME_FILES_QUIT_NOW                                         :Iziet tagad
+STR_GAME_FILES_TRY_NOW                                          :Mēģināt tagad
+STR_GAME_FILES_TRY_AGAIN                                        :Mēģināt vēlreiz
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Spēlēt bez tā
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Spēlēt bez tiem
+STR_GAME_FILES_CLOSE                                            :Aizvērt
+STR_GAME_FILES_CANCEL                                           :Atcelt
+STR_GAME_FILES_LATER                                            :Vēlāk
+STR_GAME_FILES_NOT_NOW                                          :Ne tagad
+STR_GAME_FILES_UPDATE_NOW                                       :Atjaunināt
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Atjaunināt un pievienoties
+STR_GAME_FILES_START_AGAIN                                      :Palaist vēlreiz
+STR_GAME_FILES_COPY_CODE                                        :Kopēt kodu
+STR_GAME_FILES_OPEN_PAGE                                        :Atvērt lapu
+STR_GAME_FILES_MENU_OFFER                                       :Ir pieejama versija {STRING}{}Jālejupielādē {STRING}
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Ir pieejama versija {STRING}{}Skatīt, kas jauns
+STR_GAME_FILES_MENU_NEWS                                        :Atjaunināts uz {STRING}{}Skatīt, kas jauns
+STR_GAME_FILES_MENU_FAILED                                      :Versija {STRING} nepalaidās{}Jums atkal ir {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Parāda, kas jauns
+STR_GAME_FILES_CAPTION_NEW                                      :Jauna versija
+STR_GAME_FILES_CAPTION_UPDATING                                 :Atjaunināšana uz versiju {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Jaunas versijas meklēšana
+STR_GAME_FILES_CAPTION_NEWS                                     :Kas jauns
+STR_GAME_FILES_CAPTION_CHECK                                    :Visu failu pārbaude
+STR_GAME_FILES_CAPTION_JOIN                                     :Pievienošanās spēlei
+STR_GAME_FILES_THEN_RESTART                                     :Tiek lejupielādēti {STRING}, tad spēle palaižas vēlreiz. Saglabātās spēles un iestatījumi paliek.
+STR_GAME_FILES_WILL_RESTART                                     :Tad spēle aizveras un pati palaižas vēlreiz.
+STR_GAME_FILES_ALL_HERE                                         :Viss ir šeit
+STR_GAME_FILES_RESTARTS                                         :Spēle tagad aizveras un pati palaižas vēlreiz.
+STR_GAME_FILES_NEXT_START                                       :Versija {STRING} ieņems savu vietu, kad spēle tiks palaista nākamreiz. Varat spēlēt tālāk.
+STR_GAME_FILES_KEPT                                             :{STRING} jau ir šeit un paliek. Jūsu spēlē nekas nav mainījies.
+STR_GAME_FILES_TRIES_AGAIN                                      :Spēle pati mēģinās vēlreiz pēc {NUM} s.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Versiju {STRING} varat spēlēt kā līdz šim. Nākamajā palaišanā spēle jautās vēlreiz.
+STR_GAME_FILES_ASKING                                           :Jautā GitHub ...
+STR_GAME_FILES_NEWEST                                           :Jums ir jaunākā versija
+STR_GAME_FILES_NEWEST_IS                                        :Tā ir versija {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Šī versija ir pārāk veca, lai pati lejupielādētu jauno. Lejupielādējiet instalēšanas failu un palaidiet to: saglabātās spēles un iestatījumi paliek.
+STR_GAME_FILES_FAILED                                           :Versija {STRING} nepalaidās
+STR_GAME_FILES_FAILED_BACK                                      :Jums atkal ir versija {STRING}, ar visām saglabātajām spēlēm un iestatījumiem.
+STR_GAME_FILES_READING                                          :Katrs spēles fails tiek vienreiz izlasīts.
+STR_GAME_FILES_ALL_RIGHT                                        :Visi faili ir kārtībā ({NUM})
+STR_GAME_FILES_CODE                                             :Draugiem, kas spēlē kopā, ir viens un tas pats kods:
+STR_GAME_FILES_REPAIRING                                        :Faili, kas nav kārtībā: {NUM}. Tie tiek lejupielādēti no jauna.
+STR_GAME_FILES_REPAIRED                                         :Salaboti faili: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} bija bojāts un tiek lejupielādēts no jauna.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} trūka un tiek lejupielādēts no jauna.
+STR_GAME_FILES_AND_MORE                                         :un vēl {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Tagad visi faili ir kārtībā ({NUM}). Lai tos izmantotu, spēle jāpalaiž vēlreiz.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Tagad visi faili ir kārtībā ({NUM}). Spēle tos izmantos, kad tiks palaista nākamreiz.
+STR_GAME_FILES_HOST_NEWER                                       :Saimniekam ir jaunāka versija
+STR_GAME_FILES_HOST_OLDER                                       :Saimniekam ir vecāka versija
+STR_GAME_FILES_HOST_OTHER                                       :Saimniekam ir cita versija
+STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" spēlē ar versiju {STRING}. Jums ir versija {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Jums ir versija {STRING}, bet to spēli spēlē ar citu.
+STR_GAME_FILES_THEN_JOIN                                        :Tiek lejupielādēti {STRING}, tad spēle palaižas vēlreiz un pati pievienojas.
+STR_GAME_FILES_BOTH_UPDATE                                      :Versija {STRING} ir jaunākā. Atjauniniet un palūdziet saimniekam darīt to pašu.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub šīs versijas vēl nav. Mēģiniet vēlreiz pēc dažām minūtēm.
+STR_GAME_FILES_HOST_UPDATES                                     :Vispirms jāatjaunina saimniekam.
+STR_GAME_FILES_HOST_KNOWS                                       :Vispirms jāatjaunina saimniekam. Rinda tās spēles tērzēšanā to jau saka.
+STR_GAME_FILES_LIST_NEWER                                       :Jums ir versija {STRING}, bet saimniekam ir jaunāka.
+STR_GAME_FILES_LIST_OLDER                                       :Jums ir versija {STRING}, bet saimniekam ir vecāka.
+STR_GAME_FILES_CHAT_NEWER                                       :Spēlētājs ar versiju {STRING} nevarēja pievienoties: šai spēlei ir versija {STRING}. Atjauniniet to galvenajā izvēlnē, tad izdosies.
+STR_GAME_FILES_CHAT_OLDER                                       :Spēlētājs ar versiju {STRING} nevarēja pievienoties: šai spēlei ir versija {STRING}. Viņa spēle piedāvā viņam atjauninājumu.
+STR_GAME_FILES_CHAT_OLD                                         :Spēlētājs ar versiju {STRING} nevarēja pievienoties: šai spēlei ir versija {STRING}. Vispirms tā jāinstalē.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Šī spēle
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Kas jauns
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Meklēt jaunu versiju
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Pārbaudīt visus failus
+STR_GAME_FILES_OPTION_FRAME                                     :Jaunas versijas
+STR_GAME_FILES_OPTION                                           :Meklēt jaunu versiju, kad spēle tiek palaista
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Spēle jautā GitHub, vai ir jauna versija. Tā neko par jums nesūta un neko nelejupielādē bez klikšķa
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Augstums
+STR_SMALLMAP_NAMES                                              :{BLACK}Nosaukumi
+STR_SMALLMAP_CHAIN                                              :{BLACK}Ķēde
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Rādīt/slēpt ražotņu ķēdes{}No katras ražotnes iet loks uz tuvāko, kas pieņem tās kravu, tās ražotnes krāsā, kur tas sākas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Kā tiek zīmēta karte, tās logā un galvenajā skatā no ļoti tālu. Gaišajai, tumšajai un atlantam ir mīkstas malas. Vecās kartes ir no sākotnējās spēles, bez lokiem un attēliem
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Gaiša
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tumša
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlants
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Veca karte, zaļa
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Veca karte, tumši zaļa
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Veca karte, violeta
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :pagājušajā mēnesī
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :pēdējā minūtē
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :pēdējā ražošanas periodā
+STR_INDUSTRY_CHAIN_MADE                                         :saražots: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :aizvests: {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Sasaistīt pazemes būvniecības rīkjoslu ar sliežu un ceļu rīkjoslām: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Kopā ar sliežu, ceļu vai tramvaju rīkjoslu, kā arī pēc tuneļa ieejas uzbūvēšanas atvērt arī pazemes būvniecības rīkjoslu. Ja izslēgts, tā atveras tikai no izvēlnes Ainavas veidošana. Ctrl un peles ritenītis tāpat maina augstumu, un klikšķis ar vidējo pogu atgriež virszemē

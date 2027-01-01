@@ -392,3 +392,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Μόνο
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Αναίρεση
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Επανάληψη
 STR_LAST_PAGE_DATE                                              :{STRING}, {STRING.date} {STRING} {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} από {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :απομέν{P 0 ει ουν} περίπου {NUM} ώρ{P α ες}
+STR_GAME_FILES_MINUTES_LEFT                                     :απομέν{P 0 ει ουν} περίπου {NUM} λεπτ{P ό ά}
+STR_GAME_FILES_SOON                                             :απομένει λιγότερο από ένα λεπτό
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Λήψη των γραφικών
+STR_GAME_FILES_FETCHING_NOW                                     :Χρειάζεται μόνο μία φορά. Τώρα: {STRING}, αρχείο {NUM} από {NUM}
+STR_GAME_FILES_SKIPPED                                          :Το {STRING} δεν έρχεται αυτή τη στιγμή. Τα άλλα συνεχίζουν, και στο τέλος γίνεται νέα προσπάθεια.
+STR_GAME_FILES_PAUSED                                           :Σε παύση
+STR_GAME_FILES_PAUSED_KEPT                                      :Όλα όσα έχουν ήδη ληφθεί διατηρούνται. Συνεχίστε όποτε θέλετε.
+STR_GAME_FILES_STOP_HERE                                        :Διακοπή εδώ;
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Όλα όσα έχουν ήδη ληφθεί διατηρούνται. Η επόμενη εκκίνηση συνεχίζει από εδώ.
+STR_GAME_FILES_OFFLINE                                          :Δεν υπάρχει σύνδεση στο διαδίκτυο
+STR_GAME_FILES_OFFLINE_KEPT                                     :Όλα όσα έχουν ήδη ληφθεί διατηρούνται. Το παιχνίδι προσπαθεί ξανά μόνο του σε {NUM} δευτ.
+STR_GAME_FILES_NO_GITHUB                                        :Το GitHub δεν απαντά
+STR_GAME_FILES_NO_OPENTTD                                       :Ο διακομιστής του OpenTTD δεν απαντά
+STR_GAME_FILES_STILL_MISSING                                    :Λείπουν ακόμα αρχεία: {NUM}, {STRING}. Όλα τα άλλα είναι εδώ.{}Το παιχνίδι προσπαθεί ξανά μόνο του σε {NUM} δευτ.
+STR_GAME_FILES_DISK_FULL                                        :Ο δίσκος είναι γεμάτος
+STR_GAME_FILES_DISK_NEEDS                                       :Λείπουν {STRING} από τον δίσκο. Κάντε χώρο και συνεχίστε.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Στον δίσκο {STRING} λείπουν {STRING}. Κάντε χώρο και συνεχίστε.
+STR_GAME_FILES_ONE_MISSING                                      :Ένα από τα {NUM} αρχεία δεν ήρθε
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} από τα {NUM} αρχεία δεν ήρθαν
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Δεν ήταν δυνατή η λήψη του {STRING}, ούτε στη δεύτερη προσπάθεια.{}Μπορείτε να παίξετε χωρίς αυτό. Το παιχνίδι θα το ζητήσει ξανά στην επόμενη εκκίνηση.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Ανάμεσά τους είναι το {STRING}. Δεν ήταν δυνατή η λήψη τους, ούτε στη δεύτερη προσπάθεια.{}Μπορείτε να παίξετε χωρίς αυτά. Το παιχνίδι θα τα ζητήσει ξανά στην επόμενη εκκίνηση.
+STR_GAME_FILES_NEEDED                                           :Ανάμεσά τους είναι τα βασικά γραφικά. Χωρίς αυτά το παιχνίδι δεν μπορεί να ξεκινήσει.
+STR_GAME_FILES_NOT_WRITABLE                                     :Το παιχνίδι δεν μπορεί να γράψει στον φάκελό του
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Εκκινήστε ξανά το αρχείο εγκατάστασης και επιλέξτε άλλον φάκελο.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Κατεβάστε το αρχείο εγκατάστασης και εκκινήστε το: τα διορθώνει όλα. Τα αποθηκευμένα παιχνίδια και οι ρυθμίσεις σας μένουν.
+STR_GAME_FILES_IN_USE                                           :Είναι ανοιχτό ένα άλλο παράθυρο του παιχνιδιού
+STR_GAME_FILES_IN_USE_FIRST                                     :Τα γραφικά λαμβάνονται εκεί. Αυτό το παράθυρο δεν χρειάζεται.
+STR_GAME_FILES_IN_USE_LATER                                     :Κλείστε το πρώτα. Τίποτα δεν έχει αλλάξει ακόμα.
+STR_GAME_FILES_TIP_WHEEL                                        :Καλό να ξέρετε: ο τροχός του ποντικιού πλησιάζει και απομακρύνει.
+STR_GAME_FILES_TIP_BUTTON                                       :Καλό να ξέρετε: κρατήστε το δεξί κουμπί του ποντικιού για να μετακινήσετε το τοπίο.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Καλό να ξέρετε: το ποντίκι πάνω σε ένα κουμπί λέει τι κάνει, και το πλήκτρο του.
+STR_GAME_FILES_PAUSE                                            :Παύση
+STR_GAME_FILES_GO_ON                                            :Συνέχεια
+STR_GAME_FILES_QUIT                                             :Έξοδος
+STR_GAME_FILES_QUIT_NOW                                         :Έξοδος τώρα
+STR_GAME_FILES_TRY_NOW                                          :Προσπάθεια τώρα
+STR_GAME_FILES_TRY_AGAIN                                        :Νέα προσπάθεια
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Παιχνίδι χωρίς αυτό
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Παιχνίδι χωρίς αυτά
+STR_GAME_FILES_CLOSE                                            :Κλείσιμο
+STR_GAME_FILES_CANCEL                                           :Άκυρο
+STR_GAME_FILES_LATER                                            :Αργότερα
+STR_GAME_FILES_NOT_NOW                                          :Όχι τώρα
+STR_GAME_FILES_UPDATE_NOW                                       :Ενημέρωση τώρα
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Ενημέρωση και συμμετοχή
+STR_GAME_FILES_START_AGAIN                                      :Επανεκκίνηση
+STR_GAME_FILES_COPY_CODE                                        :Αντιγραφή του κωδικού
+STR_GAME_FILES_OPEN_PAGE                                        :Άνοιγμα της σελίδας
+STR_GAME_FILES_MENU_OFFER                                       :Η έκδοση {STRING} είναι εδώ{}{STRING} για λήψη
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Η έκδοση {STRING} είναι εδώ{}Δείτε τι νέο υπάρχει
+STR_GAME_FILES_MENU_NEWS                                        :Ενημερώθηκε στην {STRING}{}Δείτε τι νέο υπάρχει
+STR_GAME_FILES_MENU_FAILED                                      :Η έκδοση {STRING} δεν ξεκίνησε{}Έχετε πάλι την {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Δείχνει τι νέο υπάρχει
+STR_GAME_FILES_CAPTION_NEW                                      :Νέα έκδοση
+STR_GAME_FILES_CAPTION_UPDATING                                 :Ενημέρωση στην έκδοση {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Αναζήτηση νέας έκδοσης
+STR_GAME_FILES_CAPTION_NEWS                                     :Τι νέο υπάρχει
+STR_GAME_FILES_CAPTION_CHECK                                    :Έλεγχος όλων των αρχείων
+STR_GAME_FILES_CAPTION_JOIN                                     :Συμμετοχή σε παιχνίδι
+STR_GAME_FILES_THEN_RESTART                                     :Λαμβάνονται {STRING}, και μετά το παιχνίδι ξεκινά ξανά. Τα αποθηκευμένα παιχνίδια και οι ρυθμίσεις σας μένουν.
+STR_GAME_FILES_WILL_RESTART                                     :Μετά το παιχνίδι κλείνει και ξεκινά ξανά μόνο του.
+STR_GAME_FILES_ALL_HERE                                         :Όλα είναι εδώ
+STR_GAME_FILES_RESTARTS                                         :Το παιχνίδι κλείνει τώρα και ξεκινά ξανά μόνο του.
+STR_GAME_FILES_NEXT_START                                       :Η έκδοση {STRING} παίρνει τη θέση της όταν το παιχνίδι ξεκινήσει την επόμενη φορά. Μπορείτε να συνεχίσετε να παίζετε.
+STR_GAME_FILES_KEPT                                             :{STRING} είναι εδώ και μένουν. Τίποτα στο παιχνίδι σας δεν έχει αλλάξει.
+STR_GAME_FILES_TRIES_AGAIN                                      :Το παιχνίδι προσπαθεί ξανά μόνο του σε {NUM} δευτ.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Μπορείτε να παίξετε την έκδοση {STRING} όπως πριν. Το παιχνίδι ρωτά ξανά στην επόμενη εκκίνηση.
+STR_GAME_FILES_ASKING                                           :Ερώτηση στο GitHub ...
+STR_GAME_FILES_NEWEST                                           :Έχετε τη νεότερη έκδοση
+STR_GAME_FILES_NEWEST_IS                                        :Είναι η έκδοση {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Αυτή η έκδοση είναι πολύ παλιά για να κατεβάσει μόνη της τη νέα. Κατεβάστε το αρχείο εγκατάστασης και εκκινήστε το: τα αποθηκευμένα παιχνίδια και οι ρυθμίσεις σας μένουν.
+STR_GAME_FILES_FAILED                                           :Η έκδοση {STRING} δεν ξεκίνησε
+STR_GAME_FILES_FAILED_BACK                                      :Έχετε πάλι την έκδοση {STRING}, με όλα τα αποθηκευμένα παιχνίδια και τις ρυθμίσεις σας.
+STR_GAME_FILES_READING                                          :Κάθε αρχείο του παιχνιδιού διαβάζεται μία φορά.
+STR_GAME_FILES_ALL_RIGHT                                        :Και τα {NUM} αρχεία είναι σωστά
+STR_GAME_FILES_CODE                                             :Οι φίλοι που παίζουν μαζί έχουν τον ίδιο κωδικό:
+STR_GAME_FILES_REPAIRING                                        :Αρχεία που δεν είναι σωστά και λαμβάνονται ξανά: {NUM}
+STR_GAME_FILES_REPAIRED                                         :Αρχεία που διορθώθηκαν: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :Το {STRING} ήταν κατεστραμμένο και λαμβάνεται ξανά.
+STR_GAME_FILES_WAS_MISSING                                      :Το {STRING} έλειπε και λαμβάνεται ξανά.
+STR_GAME_FILES_AND_MORE                                         :και {NUM} ακόμα
+STR_GAME_FILES_REPAIRED_RESTART                                 :Τώρα και τα {NUM} αρχεία είναι σωστά. Το παιχνίδι πρέπει να ξεκινήσει ξανά για να τα χρησιμοποιήσει.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Τώρα και τα {NUM} αρχεία είναι σωστά. Το παιχνίδι θα τα χρησιμοποιήσει όταν ξεκινήσει την επόμενη φορά.
+STR_GAME_FILES_HOST_NEWER                                       :Ο οικοδεσπότης έχει νεότερη έκδοση
+STR_GAME_FILES_HOST_OLDER                                       :Ο οικοδεσπότης έχει παλαιότερη έκδοση
+STR_GAME_FILES_HOST_OTHER                                       :Ο οικοδεσπότης έχει άλλη έκδοση
+STR_GAME_FILES_HOST_VERSIONS                                    :Το «{STRING}» παίζεται με την έκδοση {STRING}. Έχετε την έκδοση {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Έχετε την έκδοση {STRING}, και εκείνο το παιχνίδι παίζεται με άλλη.
+STR_GAME_FILES_THEN_JOIN                                        :Λαμβάνονται {STRING}, και μετά το παιχνίδι ξεκινά ξανά και συμμετέχει μόνο του.
+STR_GAME_FILES_BOTH_UPDATE                                      :Η έκδοση {STRING} είναι η νεότερη. Ενημερώστε, και ζητήστε από τον οικοδεσπότη να κάνει το ίδιο.
+STR_GAME_FILES_NOT_THERE_YET                                    :Το GitHub δεν έχει ακόμα αυτή την έκδοση. Προσπαθήστε ξανά σε λίγα λεπτά.
+STR_GAME_FILES_HOST_UPDATES                                     :Πρώτα πρέπει να ενημερώσει ο οικοδεσπότης.
+STR_GAME_FILES_HOST_KNOWS                                       :Πρώτα πρέπει να ενημερώσει ο οικοδεσπότης. Μια γραμμή στη συνομιλία εκεί το λέει ήδη.
+STR_GAME_FILES_LIST_NEWER                                       :Έχετε την έκδοση {STRING}, και ο οικοδεσπότης έχει νεότερη.
+STR_GAME_FILES_LIST_OLDER                                       :Έχετε την έκδοση {STRING}, και ο οικοδεσπότης έχει παλαιότερη.
+STR_GAME_FILES_CHAT_NEWER                                       :Ένας παίκτης με την έκδοση {STRING} δεν μπόρεσε να συμμετάσχει: αυτό το παιχνίδι έχει την έκδοση {STRING}. Ενημερώστε το από το κύριο μενού, και τότε θα μπορεί.
+STR_GAME_FILES_CHAT_OLDER                                       :Ένας παίκτης με την έκδοση {STRING} δεν μπόρεσε να συμμετάσχει: αυτό το παιχνίδι έχει την έκδοση {STRING}. Το δικό του παιχνίδι του προτείνει την ενημέρωση.
+STR_GAME_FILES_CHAT_OLD                                         :Ένας παίκτης με την έκδοση {STRING} δεν μπόρεσε να συμμετάσχει: αυτό το παιχνίδι έχει την έκδοση {STRING}. Πρέπει πρώτα να την εγκαταστήσει.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Αυτό το παιχνίδι
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Τι νέο υπάρχει
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Αναζήτηση νέας έκδοσης
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Έλεγχος όλων των αρχείων
+STR_GAME_FILES_OPTION_FRAME                                     :Νέες εκδόσεις
+STR_GAME_FILES_OPTION                                           :Αναζήτηση νέας έκδοσης κατά την εκκίνηση του παιχνιδιού
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Το παιχνίδι ρωτά το GitHub αν υπάρχει νέα έκδοση. Δεν στέλνει τίποτα για εσάς, και δεν κατεβάζει τίποτα χωρίς κλικ
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Ύψος
+STR_SMALLMAP_NAMES                                              :{BLACK}Ονόματα
+STR_SMALLMAP_CHAIN                                              :{BLACK}Αλυσίδα
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Εμφάνιση/απόκρυψη των αλυσίδων βιομηχανιών{}Ένα τόξο πηγαίνει από κάθε βιομηχανία στην πλησιέστερη που δέχεται το φορτίο της, στο χρώμα της βιομηχανίας όπου αρχίζει
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Πώς σχεδιάζεται ο χάρτης, στο παράθυρό του και στην κύρια προβολή από πολύ μακριά. Ο φωτεινός, ο σκούρος και ο άτλας έχουν απαλές άκρες. Οι παλιοί χάρτες είναι του αρχικού παιχνιδιού, χωρίς τόξα και εικόνες
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Φωτεινός
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Σκούρος
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Άτλας
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Παλιός χάρτης, πράσινος
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Παλιός χάρτης, σκούρος πράσινος
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Παλιός χάρτης, μοβ
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :τον προηγούμενο μήνα
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :το τελευταίο λεπτό
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :το τελευταίο διάστημα παραγωγής
+STR_INDUSTRY_CHAIN_MADE                                         :παρήχθησαν {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :μεταφέρθηκαν {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Σύνδεση γραμμής εργαλείων υπόγειας κατασκευής με αυτές των σιδηροτροχιών και των δρόμων: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Μαζί με τη γραμμή εργαλείων για σιδηροτροχιές, δρόμους ή τραμ, και μετά την κατασκευή ενός στομίου σήραγγας, ανοίγει και αυτή της υπόγειας κατασκευής. Αν είναι ανενεργό, ανοίγει μόνο από το μενού Μορφοποίηση εδάφους. Το Ctrl και ο τροχός του ποντικιού αλλάζουν έτσι κι αλλιώς το ύψος, και ένα κλικ με το μεσαίο κουμπί επιστρέφει στην επιφάνεια

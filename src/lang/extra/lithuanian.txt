@@ -388,3 +388,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Visiška
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Tik ši dalis atsitiktinai
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Atšaukti
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Grąžinti
+STR_GAME_FILES_PROGRESS                                         :{STRING} iš {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :liko apie {NUM} val.
+STR_GAME_FILES_MINUTES_LEFT                                     :liko apie {NUM} min.
+STR_GAME_FILES_SOON                                             :liko mažiau nei minutė
+STR_GAME_FILES_DATE                                             :{2:NUM} m. {1:STRING} {0:NUM} d.
+STR_GAME_FILES_FETCHING                                         :Atsiunčiama grafika
+STR_GAME_FILES_FETCHING_NOW                                     :To reikia tik vieną kartą. Dabar: {STRING}, {NUM} failas iš {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} šiuo metu neateina. Kiti tęsiami, o pabaigoje bandoma dar kartą.
+STR_GAME_FILES_PAUSED                                           :Pristabdyta
+STR_GAME_FILES_PAUSED_KEPT                                      :Viskas, kas jau atsiųsta, išlieka. Tęskite, kada norite.
+STR_GAME_FILES_STOP_HERE                                        :Baigti čia?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Viskas, kas jau atsiųsta, išlieka. Kitas paleidimas tęs nuo čia.
+STR_GAME_FILES_OFFLINE                                          :Nėra interneto ryšio
+STR_GAME_FILES_OFFLINE_KEPT                                     :Viskas, kas jau atsiųsta, išlieka. Žaidimas pats bandys dar kartą po {NUM} s.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub neatsako
+STR_GAME_FILES_NO_OPENTTD                                       :OpenTTD serveris neatsako
+STR_GAME_FILES_STILL_MISSING                                    :Dar trūksta failų: {NUM}, {STRING}. Visa kita jau čia.{}Žaidimas pats bandys dar kartą po {NUM} s.
+STR_GAME_FILES_DISK_FULL                                        :Diskas pilnas
+STR_GAME_FILES_DISK_NEEDS                                       :Diske trūksta {STRING}. Atlaisvinkite vietos ir tęskite.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Diske {STRING} trūksta {STRING}. Atlaisvinkite vietos ir tęskite.
+STR_GAME_FILES_ONE_MISSING                                      :Vienas iš {NUM} failų neatėjo
+STR_GAME_FILES_SEVERAL_MISSING                                  :Neatėjo failų: {NUM} iš {NUM}
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Nepavyko atsiųsti {STRING}, net ir antru bandymu.{}Galite žaisti ir be jo. Kitą kartą paleistas žaidimas bandys dar kartą.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Tarp jų yra {STRING}. Jų nepavyko atsiųsti net ir antru bandymu.{}Galite žaisti ir be jų. Kitą kartą paleistas žaidimas bandys dar kartą.
+STR_GAME_FILES_NEEDED                                           :Tarp jų yra pagrindinė grafika. Be jos žaidimas negali pasileisti.
+STR_GAME_FILES_NOT_WRITABLE                                     :Žaidimas negali rašyti į savo aplanką
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Dar kartą paleiskite diegimo failą ir pasirinkite kitą aplanką.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Atsisiųskite diegimo failą ir paleiskite jį: jis viską sutvarkys. Išsaugoti žaidimai ir nustatymai išliks.
+STR_GAME_FILES_IN_USE                                           :Atidarytas kitas žaidimo langas
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafika atsiunčiama ten. Šio lango nereikia.
+STR_GAME_FILES_IN_USE_LATER                                     :Pirmiausia jį uždarykite. Dar niekas nepasikeitė.
+STR_GAME_FILES_TIP_WHEEL                                        :Verta žinoti: pelės ratukas priartina ir nutolina.
+STR_GAME_FILES_TIP_BUTTON                                       :Verta žinoti: norėdami judinti žemėlapį, laikykite dešinįjį pelės mygtuką.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Verta žinoti: pelė ant mygtuko pasako, ką jis daro, ir jo klavišą.
+STR_GAME_FILES_PAUSE                                            :Pauzė
+STR_GAME_FILES_GO_ON                                            :Tęsti
+STR_GAME_FILES_QUIT                                             :Išeiti
+STR_GAME_FILES_QUIT_NOW                                         :Išeiti dabar
+STR_GAME_FILES_TRY_NOW                                          :Bandyti dabar
+STR_GAME_FILES_TRY_AGAIN                                        :Bandyti dar kartą
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Žaisti be jo
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Žaisti be jų
+STR_GAME_FILES_CLOSE                                            :Užverti
+STR_GAME_FILES_CANCEL                                           :Atšaukti
+STR_GAME_FILES_LATER                                            :Vėliau
+STR_GAME_FILES_NOT_NOW                                          :Ne dabar
+STR_GAME_FILES_UPDATE_NOW                                       :Atnaujinti
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Atnaujinti ir prisijungti
+STR_GAME_FILES_START_AGAIN                                      :Paleisti iš naujo
+STR_GAME_FILES_COPY_CODE                                        :Kopijuoti kodą
+STR_GAME_FILES_OPEN_PAGE                                        :Atverti puslapį
+STR_GAME_FILES_MENU_OFFER                                       :Yra versija {STRING}{}Atsiųsti {STRING}
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Yra versija {STRING}{}Pažiūrėkite, kas naujo
+STR_GAME_FILES_MENU_NEWS                                        :Atnaujinta į {STRING}{}Pažiūrėkite, kas naujo
+STR_GAME_FILES_MENU_FAILED                                      :Versija {STRING} nepasileido{}Vėl turite {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Rodo, kas naujo
+STR_GAME_FILES_CAPTION_NEW                                      :Nauja versija
+STR_GAME_FILES_CAPTION_UPDATING                                 :Atnaujinama į versiją {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Naujos versijos paieška
+STR_GAME_FILES_CAPTION_NEWS                                     :Kas naujo
+STR_GAME_FILES_CAPTION_CHECK                                    :Visų failų tikrinimas
+STR_GAME_FILES_CAPTION_JOIN                                     :Prisijungimas prie žaidimo
+STR_GAME_FILES_THEN_RESTART                                     :Atsiunčiama {STRING}, tada žaidimas pasileidžia iš naujo. Išsaugoti žaidimai ir nustatymai išlieka.
+STR_GAME_FILES_WILL_RESTART                                     :Tada žaidimas užsidaro ir pats pasileidžia iš naujo.
+STR_GAME_FILES_ALL_HERE                                         :Viskas čia
+STR_GAME_FILES_RESTARTS                                         :Žaidimas dabar užsidaro ir pats pasileidžia iš naujo.
+STR_GAME_FILES_NEXT_START                                       :Versija {STRING} užims savo vietą, kai žaidimas bus paleistas kitą kartą. Galite žaisti toliau.
+STR_GAME_FILES_KEPT                                             :{STRING} jau čia ir išlieka. Jūsų žaidime niekas nepasikeitė.
+STR_GAME_FILES_TRIES_AGAIN                                      :Žaidimas pats bandys dar kartą po {NUM} s.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Versiją {STRING} galite žaisti kaip anksčiau. Kitą kartą paleistas žaidimas paklaus dar kartą.
+STR_GAME_FILES_ASKING                                           :Klausiama GitHub ...
+STR_GAME_FILES_NEWEST                                           :Turite naujausią versiją
+STR_GAME_FILES_NEWEST_IS                                        :Tai versija {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Ši versija per sena, kad pati atsisiųstų naują. Atsisiųskite diegimo failą ir paleiskite jį: išsaugoti žaidimai ir nustatymai išliks.
+STR_GAME_FILES_FAILED                                           :Versija {STRING} nepasileido
+STR_GAME_FILES_FAILED_BACK                                      :Vėl turite versiją {STRING}, su visais išsaugotais žaidimais ir nustatymais.
+STR_GAME_FILES_READING                                          :Kiekvienas žaidimo failas perskaitomas vieną kartą.
+STR_GAME_FILES_ALL_RIGHT                                        :Visi failai tvarkingi ({NUM})
+STR_GAME_FILES_CODE                                             :Draugai, kurie žaidžia kartu, turi tą patį kodą:
+STR_GAME_FILES_REPAIRING                                        :Netvarkingų failų: {NUM}. Jie atsiunčiami iš naujo.
+STR_GAME_FILES_REPAIRED                                         :Pataisyta failų: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} buvo sugadintas ir atsiunčiamas iš naujo.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} trūko, jis atsiunčiamas iš naujo.
+STR_GAME_FILES_AND_MORE                                         :ir dar {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Dabar visi failai tvarkingi ({NUM}). Kad juos naudotų, žaidimas turi pasileisti iš naujo.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Dabar visi failai tvarkingi ({NUM}). Žaidimas juos naudos, kai bus paleistas kitą kartą.
+STR_GAME_FILES_HOST_NEWER                                       :Šeimininkas turi naujesnę versiją
+STR_GAME_FILES_HOST_OLDER                                       :Šeimininkas turi senesnę versiją
+STR_GAME_FILES_HOST_OTHER                                       :Šeimininkas turi kitą versiją
+STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ žaidžiamas su versija {STRING}. Jūs turite versiją {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Turite versiją {STRING}, o tas žaidimas žaidžiamas su kita.
+STR_GAME_FILES_THEN_JOIN                                        :Atsiunčiama {STRING}, tada žaidimas pasileidžia iš naujo ir pats prisijungia.
+STR_GAME_FILES_BOTH_UPDATE                                      :Versija {STRING} yra naujausia. Atnaujinkite ir paprašykite šeimininko padaryti tą patį.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub šios versijos dar neturi. Bandykite dar kartą po kelių minučių.
+STR_GAME_FILES_HOST_UPDATES                                     :Pirmiausia turi atnaujinti šeimininkas.
+STR_GAME_FILES_HOST_KNOWS                                       :Pirmiausia turi atnaujinti šeimininkas. Eilutė to žaidimo pokalbyje tai jau sako.
+STR_GAME_FILES_LIST_NEWER                                       :Turite versiją {STRING}, o šeimininkas turi naujesnę.
+STR_GAME_FILES_LIST_OLDER                                       :Turite versiją {STRING}, o šeimininkas turi senesnę.
+STR_GAME_FILES_CHAT_NEWER                                       :Žaidėjas su versija {STRING} negalėjo prisijungti: šis žaidimas turi versiją {STRING}. Atnaujinkite jį pagrindiniame meniu, tada pavyks.
+STR_GAME_FILES_CHAT_OLDER                                       :Žaidėjas su versija {STRING} negalėjo prisijungti: šis žaidimas turi versiją {STRING}. Jo žaidimas pasiūlys jam atnaujinimą.
+STR_GAME_FILES_CHAT_OLD                                         :Žaidėjas su versija {STRING} negalėjo prisijungti: šis žaidimas turi versiją {STRING}. Pirmiausia ją reikia įdiegti.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Šis žaidimas
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Kas naujo
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Ieškoti naujos versijos
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Tikrinti visus failus
+STR_GAME_FILES_OPTION_FRAME                                     :Naujos versijos
+STR_GAME_FILES_OPTION                                           :Paleidžiant žaidimą ieškoti naujos versijos
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Žaidimas klausia GitHub, ar yra nauja versija. Jis nieko nesiunčia apie jus ir nieko neatsiunčia be spustelėjimo
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Aukštis
+STR_SMALLMAP_NAMES                                              :{BLACK}Pavadinimai
+STR_SMALLMAP_CHAIN                                              :{BLACK}Grandinė
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Rodyti/slėpti pramonės grandines{}Nuo kiekvienos įmonės eina lankas iki artimiausios, kuri priima jos krovinį, tos įmonės spalva, kur jis prasideda
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Kaip piešiamas žemėlapis, savo lange ir pagrindiniame vaizde iš labai toli. Šviesus, tamsus ir atlasas turi minkštus kraštus. Seni žemėlapiai yra iš pradinio žaidimo, be lankų ir paveikslėlių
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Šviesus
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tamsus
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlasas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Senas žemėlapis, žalias
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Senas žemėlapis, tamsiai žalias
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Senas žemėlapis, violetinis
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :praėjusį mėnesį
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :paskutinę minutę
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :paskutinį gamybos laikotarpį
+STR_INDUSTRY_CHAIN_MADE                                         :pagaminta: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :išvežta: {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Susieti statybos po žeme įrankių juostą su bėgių ir kelių juostomis: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Kartu su bėgių, kelių ar tramvajų įrankių juosta, taip pat pastačius tunelio angą, atidaryti ir statybos po žeme juostą. Išjungus, ji atidaroma tik iš meniu Formuoti kraštovaizdį. Ctrl ir pelės ratukas vis tiek keičia aukštį, o spustelėjus viduriniu mygtuku grįžtama į paviršių

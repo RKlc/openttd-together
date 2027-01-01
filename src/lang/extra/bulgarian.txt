@@ -381,3 +381,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Съвс
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Само тази част наслуки
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Отмяна
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Повторение
+STR_GAME_FILES_PROGRESS                                         :{STRING} от {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :остават около {NUM} ч
+STR_GAME_FILES_MINUTES_LEFT                                     :остават около {NUM} мин
+STR_GAME_FILES_SOON                                             :остава по-малко от минута
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Изтегля се графиката
+STR_GAME_FILES_FETCHING_NOW                                     :Нужно е само веднъж. Сега: {STRING}, файл {NUM} от {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} в момента не идва. Останалите продължават, а накрая се опитва отново.
+STR_GAME_FILES_PAUSED                                           :На пауза
+STR_GAME_FILES_PAUSED_KEPT                                      :Всичко изтеглено досега се пази. Продължете, когато искате.
+STR_GAME_FILES_STOP_HERE                                        :Да спрем ли тук?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Всичко изтеглено досега се пази. Следващото стартиране продължава оттук.
+STR_GAME_FILES_OFFLINE                                          :Няма връзка с интернет
+STR_GAME_FILES_OFFLINE_KEPT                                     :Всичко изтеглено досега се пази. Играта сама опитва отново след {NUM} с.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub не отговаря
+STR_GAME_FILES_NO_OPENTTD                                       :Сървърът на OpenTTD не отговаря
+STR_GAME_FILES_STILL_MISSING                                    :Още липсва{P 0 "" т} {NUM} файл{P "" а}, {STRING}. Всичко останало е тук.{}Играта сама опитва отново след {NUM} с.
+STR_GAME_FILES_DISK_FULL                                        :Дискът е пълен
+STR_GAME_FILES_DISK_NEEDS                                       :На диска не достигат {STRING}. Освободете място и продължете.
+STR_GAME_FILES_DRIVE_NEEDS                                      :На диск {STRING} не достигат {STRING}. Освободете място и продължете.
+STR_GAME_FILES_ONE_MISSING                                      :Един от {NUM} файла не дойде
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} от {NUM} файла не дойдоха
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} не можа да бъде изтеглен, дори при втория опит.{}Можете да играете и без него. При следващото стартиране играта ще опита отново.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Сред тях е {STRING}. Не можаха да бъдат изтеглени, дори при втория опит.{}Можете да играете и без тях. При следващото стартиране играта ще опита отново.
+STR_GAME_FILES_NEEDED                                           :Сред тях е основната графика. Без нея играта не може да стартира.
+STR_GAME_FILES_NOT_WRITABLE                                     :Играта не може да пише в папката си
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Стартирайте инсталационния файл още веднъж и изберете друга папка.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Изтеглете инсталационния файл и го стартирайте: той оправя всичко. Запазените игри и настройките остават.
+STR_GAME_FILES_IN_USE                                           :Отворен е друг прозорец на играта
+STR_GAME_FILES_IN_USE_FIRST                                     :Графиката се изтегля там. Този прозорец не е нужен.
+STR_GAME_FILES_IN_USE_LATER                                     :Първо го затворете. Още нищо не е променено.
+STR_GAME_FILES_TIP_WHEEL                                        :Добре е да знаете: колелцето на мишката приближава и отдалечава.
+STR_GAME_FILES_TIP_BUTTON                                       :Добре е да знаете: задръжте десния бутон на мишката, за да местите терена.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Добре е да знаете: мишката върху бутон казва какво прави той и кой е клавишът му.
+STR_GAME_FILES_PAUSE                                            :Пауза
+STR_GAME_FILES_GO_ON                                            :Продължаване
+STR_GAME_FILES_QUIT                                             :Изход
+STR_GAME_FILES_QUIT_NOW                                         :Изход сега
+STR_GAME_FILES_TRY_NOW                                          :Опит сега
+STR_GAME_FILES_TRY_AGAIN                                        :Нов опит
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Игра без него
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Игра без тях
+STR_GAME_FILES_CLOSE                                            :Затваряне
+STR_GAME_FILES_CANCEL                                           :Отказ
+STR_GAME_FILES_LATER                                            :По-късно
+STR_GAME_FILES_NOT_NOW                                          :Не сега
+STR_GAME_FILES_UPDATE_NOW                                       :Обновяване
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Обновяване и влизане
+STR_GAME_FILES_START_AGAIN                                      :Рестартиране
+STR_GAME_FILES_COPY_CODE                                        :Копиране на кода
+STR_GAME_FILES_OPEN_PAGE                                        :Отваряне на страницата
+STR_GAME_FILES_MENU_OFFER                                       :Има версия {STRING}{}{STRING} за изтегляне
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Има версия {STRING}{}Вижте какво е новото
+STR_GAME_FILES_MENU_NEWS                                        :Обновено до {STRING}{}Вижте какво е новото
+STR_GAME_FILES_MENU_FAILED                                      :Версия {STRING} не стартира{}Отново имате {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Показва какво е новото
+STR_GAME_FILES_CAPTION_NEW                                      :Нова версия
+STR_GAME_FILES_CAPTION_UPDATING                                 :Обновяване до версия {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Търсене на нова версия
+STR_GAME_FILES_CAPTION_NEWS                                     :Какво е новото
+STR_GAME_FILES_CAPTION_CHECK                                    :Проверка на всички файлове
+STR_GAME_FILES_CAPTION_JOIN                                     :Влизане в игра
+STR_GAME_FILES_THEN_RESTART                                     :Изтеглят се {STRING}, после играта стартира отново. Запазените игри и настройките остават.
+STR_GAME_FILES_WILL_RESTART                                     :После играта се затваря и сама стартира отново.
+STR_GAME_FILES_ALL_HERE                                         :Всичко е тук
+STR_GAME_FILES_RESTARTS                                         :Играта сега се затваря и сама стартира отново.
+STR_GAME_FILES_NEXT_START                                       :Версия {STRING} заема мястото си при следващото стартиране на играта. Можете да продължите да играете.
+STR_GAME_FILES_KEPT                                             :{STRING} са тук и остават. В играта ви нищо не е променено.
+STR_GAME_FILES_TRIES_AGAIN                                      :Играта сама опитва отново след {NUM} с.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Можете да играете версия {STRING} както досега. При следващото стартиране играта ще попита отново.
+STR_GAME_FILES_ASKING                                           :Питане към GitHub ...
+STR_GAME_FILES_NEWEST                                           :Имате най-новата версия
+STR_GAME_FILES_NEWEST_IS                                        :Това е версия {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Тази версия е твърде стара, за да изтегли новата сама. Изтеглете инсталационния файл и го стартирайте: запазените игри и настройките остават.
+STR_GAME_FILES_FAILED                                           :Версия {STRING} не стартира
+STR_GAME_FILES_FAILED_BACK                                      :Отново имате версия {STRING}, с всички запазени игри и настройки.
+STR_GAME_FILES_READING                                          :Всеки файл на играта се прочита веднъж.
+STR_GAME_FILES_ALL_RIGHT                                        :Всички {NUM} файла са наред
+STR_GAME_FILES_CODE                                             :Приятелите, които играят заедно, имат един и същ код:
+STR_GAME_FILES_REPAIRING                                        :{NUM} файл{P "" а} не {P 0 е са} наред и се изтегля{P 0 "" т} отново.
+STR_GAME_FILES_REPAIRED                                         :Поправени файлове: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} беше повреден и се изтегля отново.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} липсваше и се изтегля отново.
+STR_GAME_FILES_AND_MORE                                         :и още {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Сега всички {NUM} файла са наред. За да ги използва, играта трябва да стартира отново.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Сега всички {NUM} файла са наред. Играта ще ги използва при следващото стартиране.
+STR_GAME_FILES_HOST_NEWER                                       :Домакинът има по-нова версия
+STR_GAME_FILES_HOST_OLDER                                       :Домакинът има по-стара версия
+STR_GAME_FILES_HOST_OTHER                                       :Домакинът има друга версия
+STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ се играе с версия {STRING}. Вие имате версия {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Имате версия {STRING}, а онази игра се играе с друга.
+STR_GAME_FILES_THEN_JOIN                                        :Изтеглят се {STRING}, после играта стартира отново и сама влиза.
+STR_GAME_FILES_BOTH_UPDATE                                      :Версия {STRING} е най-новата. Обновете и помолете домакина да направи същото.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub още няма тази версия. Опитайте отново след няколко минути.
+STR_GAME_FILES_HOST_UPDATES                                     :Първо трябва да обнови домакинът.
+STR_GAME_FILES_HOST_KNOWS                                       :Първо трябва да обнови домакинът. Един ред в чата там вече го казва.
+STR_GAME_FILES_LIST_NEWER                                       :Имате версия {STRING}, а домакинът има по-нова.
+STR_GAME_FILES_LIST_OLDER                                       :Имате версия {STRING}, а домакинът има по-стара.
+STR_GAME_FILES_CHAT_NEWER                                       :Играч с версия {STRING} не можа да влезе: тази игра е с версия {STRING}. Обновете я от главното меню и ще стане.
+STR_GAME_FILES_CHAT_OLDER                                       :Играч с версия {STRING} не можа да влезе: тази игра е с версия {STRING}. Неговата игра му предлага обновяването.
+STR_GAME_FILES_CHAT_OLD                                         :Играч с версия {STRING} не можа да влезе: тази игра е с версия {STRING}. Първо трябва да я инсталира.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Тази игра
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Какво е новото
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Търсене на нова версия
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Проверка на всички файлове
+STR_GAME_FILES_OPTION_FRAME                                     :Нови версии
+STR_GAME_FILES_OPTION                                           :Търсене на нова версия при стартиране на играта
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Играта пита GitHub дали има нова версия. Не изпраща нищо за вас и не изтегля нищо без щракване
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Височина
+STR_SMALLMAP_NAMES                                              :{BLACK}Имена
+STR_SMALLMAP_CHAIN                                              :{BLACK}Верига
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Показване/скриване на веригите от индустрии{}От всяка индустрия тръгва дъга към най-близката, която приема товара ѝ, в цвета на индустрията, от която започва
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Как се рисува картата, в нейния прозорец и в главния изглед отдалеч. Светлата, тъмната и атласът имат меки краища. Старите карти са от оригиналната игра, без дъги и картинки
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Светла
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Тъмна
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Атлас
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Стара карта, зелена
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Стара карта, тъмнозелена
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Стара карта, виолетова
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :миналия месец
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :последната минута
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :последния производствен интервал
+STR_INDUSTRY_CHAIN_MADE                                         :произведено: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :извозено: {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Инструменти за строеж под земята заедно с тези за релси и пътища: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Заедно с лентата за релси, пътища или трамваи, както и след построяване на вход на тунел, се отваря и лентата за строеж под земята. Ако е изключено, тя се отваря само от менюто Тераформиране. Ctrl и колелцето на мишката пак променят височината, а щракване със средния бутон връща на повърхността

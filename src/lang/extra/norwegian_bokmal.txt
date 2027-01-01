@@ -391,3 +391,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Et helt 
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Bare denne delen på måfå
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Angre
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Gjør om
+STR_GAME_FILES_PROGRESS                                         :{STRING} av {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :omtrent {NUM} time{P "" r} igjen
+STR_GAME_FILES_MINUTES_LEFT                                     :omtrent {NUM} minutt{P "" er} igjen
+STR_GAME_FILES_SOON                                             :mindre enn ett minutt igjen
+STR_GAME_FILES_DATE                                             :{NUM}. {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Grafikken hentes
+STR_GAME_FILES_FETCHING_NOW                                     :Dette trengs bare én gang. Nå: {STRING}, fil {NUM} av {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} kommer ikke akkurat nå. De andre fortsetter, og til slutt prøves det igjen.
+STR_GAME_FILES_PAUSED                                           :Satt på pause
+STR_GAME_FILES_PAUSED_KEPT                                      :Alt som er hentet, blir liggende. Fortsett når du vil.
+STR_GAME_FILES_STOP_HERE                                        :Stoppe her?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Alt som er hentet, blir liggende. Neste start fortsetter herfra.
+STR_GAME_FILES_OFFLINE                                          :Ingen forbindelse til internett
+STR_GAME_FILES_OFFLINE_KEPT                                     :Alt som er hentet, blir liggende. Spillet prøver igjen av seg selv om {NUM} sekund{P "" er}.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub svarer ikke
+STR_GAME_FILES_NO_OPENTTD                                       :OpenTTDs tjener svarer ikke
+STR_GAME_FILES_STILL_MISSING                                    :Det mangler ennå {NUM} fil{P "" er}, {STRING}. Alt annet er her.{}Spillet prøver igjen av seg selv om {NUM} sekund{P "" er}.
+STR_GAME_FILES_DISK_FULL                                        :Disken er full
+STR_GAME_FILES_DISK_NEEDS                                       :Det mangler {STRING} på disken. Skaff plass der, og fortsett så.
+STR_GAME_FILES_DRIVE_NEEDS                                      :På stasjonen {STRING} mangler det {STRING}. Skaff plass der, og fortsett så.
+STR_GAME_FILES_ONE_MISSING                                      :En av {NUM} filer kom ikke
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} av {NUM} filer kom ikke
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} kunne ikke hentes, heller ikke i andre forsøk.{}Du kan spille uten den. Spillet spør etter den igjen ved neste start.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Blant dem er {STRING}. De kunne ikke hentes, heller ikke i andre forsøk.{}Du kan spille uten dem. Spillet spør etter dem igjen ved neste start.
+STR_GAME_FILES_NEEDED                                           :Grunngrafikken er blant dem. Spillet kan ikke starte uten den.
+STR_GAME_FILES_NOT_WRITABLE                                     :Spillet kan ikke skrive i mappen sin
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Start installasjonsfilen en gang til, og velg en annen mappe.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Hent installasjonsfilen og start den: den ordner alt. Dine lagrede spill og innstillinger blir.
+STR_GAME_FILES_IN_USE                                           :Et annet vindu med spillet er åpent
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafikken hentes der. Dette vinduet trengs ikke.
+STR_GAME_FILES_IN_USE_LATER                                     :Lukk det først. Ingenting er endret ennå.
+STR_GAME_FILES_TIP_WHEEL                                        :Godt å vite: musehjulet går nærmere og lenger bort.
+STR_GAME_FILES_TIP_BUTTON                                       :Godt å vite: hold høyre museknapp nede for å flytte landet.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Godt å vite: musen på en knapp forteller hva den gjør, og tasten dens.
+STR_GAME_FILES_PAUSE                                            :Pause
+STR_GAME_FILES_GO_ON                                            :Fortsett
+STR_GAME_FILES_QUIT                                             :Avslutt
+STR_GAME_FILES_QUIT_NOW                                         :Avslutt nå
+STR_GAME_FILES_TRY_NOW                                          :Prøv nå
+STR_GAME_FILES_TRY_AGAIN                                        :Prøv igjen
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Spill uten den
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Spill uten dem
+STR_GAME_FILES_CLOSE                                            :Lukk
+STR_GAME_FILES_CANCEL                                           :Avbryt
+STR_GAME_FILES_LATER                                            :Senere
+STR_GAME_FILES_NOT_NOW                                          :Ikke nå
+STR_GAME_FILES_UPDATE_NOW                                       :Oppdater nå
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Oppdater og bli med
+STR_GAME_FILES_START_AGAIN                                      :Start på nytt
+STR_GAME_FILES_COPY_CODE                                        :Kopier koden
+STR_GAME_FILES_OPEN_PAGE                                        :Åpne siden
+STR_GAME_FILES_MENU_OFFER                                       :Versjon {STRING} er her{}{STRING} å hente
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Versjon {STRING} er her{}Se hva som er nytt
+STR_GAME_FILES_MENU_NEWS                                        :Oppdatert til {STRING}{}Se hva som er nytt
+STR_GAME_FILES_MENU_FAILED                                      :Versjon {STRING} startet ikke{}Du har {STRING} igjen
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Viser hva som er nytt
+STR_GAME_FILES_CAPTION_NEW                                      :Ny versjon
+STR_GAME_FILES_CAPTION_UPDATING                                 :Oppdaterer til versjon {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Se etter en ny versjon
+STR_GAME_FILES_CAPTION_NEWS                                     :Hva er nytt
+STR_GAME_FILES_CAPTION_CHECK                                    :Kontroller alle filer
+STR_GAME_FILES_CAPTION_JOIN                                     :Bli med i et spill
+STR_GAME_FILES_THEN_RESTART                                     :{STRING} hentes, så starter spillet på nytt. Dine lagrede spill og innstillinger blir.
+STR_GAME_FILES_WILL_RESTART                                     :Så lukkes spillet og starter på nytt av seg selv.
+STR_GAME_FILES_ALL_HERE                                         :Alt er her
+STR_GAME_FILES_RESTARTS                                         :Spillet lukkes nå og starter på nytt av seg selv.
+STR_GAME_FILES_NEXT_START                                       :Versjon {STRING} tar plassen sin neste gang spillet starter. Du kan spille videre.
+STR_GAME_FILES_KEPT                                             :{STRING} er her og blir. Ingenting i spillet ditt er endret.
+STR_GAME_FILES_TRIES_AGAIN                                      :Spillet prøver igjen av seg selv om {NUM} sekund{P "" er}.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Du kan spille versjon {STRING} som før. Spillet spør igjen ved neste start.
+STR_GAME_FILES_ASKING                                           :Spør GitHub ...
+STR_GAME_FILES_NEWEST                                           :Du har den nyeste versjonen
+STR_GAME_FILES_NEWEST_IS                                        :Det er versjon {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Denne versjonen er for gammel til å hente den nye selv. Hent installasjonsfilen og start den: dine lagrede spill og innstillinger blir.
+STR_GAME_FILES_FAILED                                           :Versjon {STRING} startet ikke
+STR_GAME_FILES_FAILED_BACK                                      :Du har versjon {STRING} igjen, med alle lagrede spill og innstillinger.
+STR_GAME_FILES_READING                                          :Hver fil i spillet leses én gang.
+STR_GAME_FILES_ALL_RIGHT                                        :Alle {NUM} filer er riktige
+STR_GAME_FILES_CODE                                             :Venner som spiller sammen, har samme kode:
+STR_GAME_FILES_REPAIRING                                        :{NUM} fil{P "" er} er ikke riktig{P 0 "" e} og hentes på nytt.
+STR_GAME_FILES_REPAIRED                                         :{NUM} fil{P "" er} er reparert
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} var skadet og hentes på nytt.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} manglet og hentes på nytt.
+STR_GAME_FILES_AND_MORE                                         :og {NUM} til
+STR_GAME_FILES_REPAIRED_RESTART                                 :Nå er alle {NUM} filer riktige. Spillet må starte på nytt for å bruke dem.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Nå er alle {NUM} filer riktige. Spillet bruker dem neste gang det starter.
+STR_GAME_FILES_HOST_NEWER                                       :Verten har en nyere versjon
+STR_GAME_FILES_HOST_OLDER                                       :Verten har en eldre versjon
+STR_GAME_FILES_HOST_OTHER                                       :Verten har en annen versjon
+STR_GAME_FILES_HOST_VERSIONS                                    :«{STRING}» spilles med versjon {STRING}. Du har versjon {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Du har versjon {STRING}, og det spillet spilles med en annen.
+STR_GAME_FILES_THEN_JOIN                                        :{STRING} hentes, så starter spillet på nytt og blir med av seg selv.
+STR_GAME_FILES_BOTH_UPDATE                                      :Versjon {STRING} er den nyeste. Oppdater, og be verten gjøre det samme.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub har ikke den versjonen ennå. Prøv igjen om noen minutter.
+STR_GAME_FILES_HOST_UPDATES                                     :Verten må oppdatere først.
+STR_GAME_FILES_HOST_KNOWS                                       :Verten må oppdatere først. En linje i chatten der sier det allerede.
+STR_GAME_FILES_LIST_NEWER                                       :Du har versjon {STRING}, og verten har en nyere.
+STR_GAME_FILES_LIST_OLDER                                       :Du har versjon {STRING}, og verten har en eldre.
+STR_GAME_FILES_CHAT_NEWER                                       :En spiller med versjon {STRING} kunne ikke bli med: dette spillet har versjon {STRING}. Oppdater det i hovedmenyen, så går det.
+STR_GAME_FILES_CHAT_OLDER                                       :En spiller med versjon {STRING} kunne ikke bli med: dette spillet har versjon {STRING}. Spillerens eget spill tilbyr oppdateringen.
+STR_GAME_FILES_CHAT_OLD                                         :En spiller med versjon {STRING} kunne ikke bli med: dette spillet har versjon {STRING}. Den må først installeres der.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Dette spillet
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Hva er nytt
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Se etter en ny versjon
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Kontroller alle filer
+STR_GAME_FILES_OPTION_FRAME                                     :Nye versjoner
+STR_GAME_FILES_OPTION                                           :Se etter en ny versjon når spillet starter
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Spillet spør GitHub om det finnes en ny versjon. Det sender ingenting om deg, og henter ingenting uten et klikk
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Høyde
+STR_SMALLMAP_NAMES                                              :{BLACK}Navn
+STR_SMALLMAP_CHAIN                                              :{BLACK}Kjede
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Vis/skjul industrikjeder{}En bue går fra hver industri til den nærmeste som tar imot varene dens, i fargen til industrien der den begynner
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Hvordan kartet tegnes, i vinduet sitt og i hovedbildet på lang avstand. Lyst, mørkt og atlas har myke kanter. De gamle kartene er det opprinnelige spillets, uten buer og bilder
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Lyst
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Mørkt
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Gammelt kart, grønt
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Gammelt kart, mørkegrønt
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Gammelt kart, fiolett
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :forrige måned
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :siste minutt
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :siste produksjonsintervall
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} laget
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} hentet
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Koble verktøylinjen for bygging under bakken til dem for spor og vei: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Når verktøylinjen for spor, veier eller trikk åpnes, og etter at en tunnelåpning er bygget, åpnes også den for bygging under bakken. Slått av åpnes den bare fra menyen Landskapsverktøy. Ctrl og musehjulet endrer høyden likevel, og et klikk med midtknappen går tilbake til overflaten

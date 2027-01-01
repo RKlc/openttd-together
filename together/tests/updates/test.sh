@@ -52,7 +52,7 @@ spoiled) # one file changed, one is cut off, one is gone, and one of the player'
 	fresh 6.2 6.2; echo mine > "$T/run/mine.txt"; printf X | dd of="$T/run/baseset/ships.grf" bs=1 seek=5000000 conv=notrunc 2> /dev/null; truncate -s 100000 "$T/run/content_download/newgrf/4d490401-CZTR_Effects-1.0.0.tar"; rm "$T/run/docs/changes.txt"
 	sed -i 's/^file [0-9]* \(.*Effects\)/&/' "$T/run/files.txt"; start check.restart.check.quit; verdict "$c" "$(says '6.2: all right'; is 6.2; grep -q mine "$T/run/mine.txt" || echo 'a file of the player is gone')" ;;
 two) # another copy runs: nothing is changed, and later it is
-	fresh 6.2 6.3; run look.update.restart.sleep.sleep.sleep.sleep.sleep.restart.quit 100 "(cd '$T/run'; PX_UPDATES_OUT= PX_UPDATES=sleep.sleep.sleep.sleep.quit $PROGRAM -c '$T/run/other.cfg' -x -v null:until_exit -s null -m null > /dev/null 2>&1) & sleep 1; $(game)"; rm -f "$T/run/other.cfg"
+	fresh 6.2 6.3; touch "$T/run/hold"; run look.update.restart.free.sleep.sleep.sleep.sleep.sleep.restart.quit 100 "(cd '$T/run'; PX_UPDATES_OUT= PX_UPDATES=hold.quit $PROGRAM -c '$T/run/other.cfg' -x -v null:until_exit -s null -m null > /dev/null 2>&1) & until [ -e '$T/run/running.lock' ]; do sleep .2; done; $(game)"; rm -f "$T/run/other.cfg"
 	verdict "$c" "$(says '6.2: in use' 'does not start again' 'ends and starts again'; is 6.3)" ;;
 locked) # the folder of the game cannot be written
 	fresh 6.2 6.3; rm -rf "$T/cfg"; mkdir "$T/cfg"; run look.update.quit 100 "mount --bind '$T/run' '$T/run' && mount -o remount,bind,ro '$T/run' && cd '$T/run' && $PROGRAM -c '$T/cfg/openttd.cfg' -v null:until_exit -s null -m null -d misc=0,net=0$END"

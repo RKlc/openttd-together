@@ -2272,3 +2272,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Náhoda 
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Zpět
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Znovu
 STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING.gen} {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} z {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :ještě asi {NUM} {P 0 hodina hodiny hodin}
+STR_GAME_FILES_MINUTES_LEFT                                     :ještě asi {NUM} {P 0 minuta minuty minut}
+STR_GAME_FILES_SOON                                             :ještě méně než minuta
+STR_GAME_FILES_DATE                                             :{NUM}. {STRING.gen} {NUM}
+STR_GAME_FILES_FETCHING                                         :Stahuje se grafika
+STR_GAME_FILES_FETCHING_NOW                                     :Stačí to jednou. Teď: {STRING}, soubor {NUM} z {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} teď nejde stáhnout. Ostatní soubory pokračují a na konci se to zkusí znovu.
+STR_GAME_FILES_PAUSED                                           :Pozastaveno
+STR_GAME_FILES_PAUSED_KEPT                                      :Všechno, co je stažené, zůstává. Pokračujte, kdy chcete.
+STR_GAME_FILES_STOP_HERE                                        :Skončit tady?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Všechno, co je stažené, zůstává. Při dalším spuštění se pokračuje odtud.
+STR_GAME_FILES_OFFLINE                                          :Bez připojení k internetu
+STR_GAME_FILES_OFFLINE_KEPT                                     :Všechno, co je stažené, zůstává. Hra to zkusí sama znovu za {NUM} s.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub neodpovídá
+STR_GAME_FILES_NO_OPENTTD                                       :Server OpenTTD neodpovídá
+STR_GAME_FILES_STILL_MISSING                                    :Ještě chybí: {NUM} soubor{P "" y ů}, {STRING}. Všechno ostatní je tady.{}Hra to zkusí sama znovu za {NUM} s.
+STR_GAME_FILES_DISK_FULL                                        :Disk je plný
+STR_GAME_FILES_DISK_NEEDS                                       :Na disku chybí {STRING}. Uvolněte místo a pokračujte.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Na disku {STRING} chybí {STRING}. Uvolněte místo a pokračujte.
+STR_GAME_FILES_ONE_MISSING                                      :Jeden z {NUM} souborů se nestáhl
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} z {NUM} souborů se nestáhl{P 0 "" y o}
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Soubor {STRING} se nepodařilo stáhnout ani na druhý pokus.{}Můžete hrát i bez něj. Hra ho zkusí stáhnout znovu při dalším spuštění.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Je mezi nimi {STRING}. Nepodařilo se je stáhnout ani na druhý pokus.{}Můžete hrát i bez nich. Hra je zkusí stáhnout znovu při dalším spuštění.
+STR_GAME_FILES_NEEDED                                           :Je mezi nimi základní grafika. Bez ní se hra nedá spustit.
+STR_GAME_FILES_NOT_WRITABLE                                     :Hra nemůže zapisovat do své složky
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Spusťte instalační soubor ještě jednou a vyberte jinou složku.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Stáhněte instalační soubor a spusťte ho: dá všechno do pořádku. Uložené hry a nastavení zůstanou.
+STR_GAME_FILES_IN_USE                                           :Hra je otevřená i v jiném okně
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafika se stahuje tam. Toto okno není potřeba.
+STR_GAME_FILES_IN_USE_LATER                                     :Nejdřív ho zavřete. Zatím se nic nezměnilo.
+STR_GAME_FILES_TIP_WHEEL                                        :Dobré vědět: kolečkem myši se krajina přibližuje a vzdaluje.
+STR_GAME_FILES_TIP_BUTTON                                       :Dobré vědět: krajinu posouváte se stisknutým pravým tlačítkem myši.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Dobré vědět: myš na tlačítku ukáže, co dělá, a jeho klávesu.
+STR_GAME_FILES_PAUSE                                            :Pozastavit
+STR_GAME_FILES_GO_ON                                            :Pokračovat
+STR_GAME_FILES_QUIT                                             :Ukončit
+STR_GAME_FILES_QUIT_NOW                                         :Ukončit teď
+STR_GAME_FILES_TRY_NOW                                          :Zkusit hned
+STR_GAME_FILES_TRY_AGAIN                                        :Zkusit znovu
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Hrát bez něj
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Hrát bez nich
+STR_GAME_FILES_CLOSE                                            :Zavřít
+STR_GAME_FILES_CANCEL                                           :Zrušit
+STR_GAME_FILES_LATER                                            :Později
+STR_GAME_FILES_NOT_NOW                                          :Teď ne
+STR_GAME_FILES_UPDATE_NOW                                       :Aktualizovat
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Aktualizovat a připojit se
+STR_GAME_FILES_START_AGAIN                                      :Spustit znovu
+STR_GAME_FILES_COPY_CODE                                        :Kopírovat kód
+STR_GAME_FILES_OPEN_PAGE                                        :Otevřít stránku
+STR_GAME_FILES_MENU_OFFER                                       :Je tu verze {STRING}{}ke stažení {STRING}
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Je tu verze {STRING}{}Podívejte se, co je nového
+STR_GAME_FILES_MENU_NEWS                                        :Aktualizováno na {STRING}{}Podívejte se, co je nového
+STR_GAME_FILES_MENU_FAILED                                      :Verze {STRING} se nespustila{}Máte znovu {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Ukáže, co je nového
+STR_GAME_FILES_CAPTION_NEW                                      :Nová verze
+STR_GAME_FILES_CAPTION_UPDATING                                 :Aktualizace na verzi {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Hledání nové verze
+STR_GAME_FILES_CAPTION_NEWS                                     :Co je nového
+STR_GAME_FILES_CAPTION_CHECK                                    :Kontrola všech souborů
+STR_GAME_FILES_CAPTION_JOIN                                     :Připojení ke hře
+STR_GAME_FILES_THEN_RESTART                                     :Stáhne se {STRING}, potom se hra spustí znovu. Uložené hry a nastavení zůstanou.
+STR_GAME_FILES_WILL_RESTART                                     :Potom se hra zavře a sama se spustí znovu.
+STR_GAME_FILES_ALL_HERE                                         :Všechno je tady
+STR_GAME_FILES_RESTARTS                                         :Hra se teď zavře a sama se spustí znovu.
+STR_GAME_FILES_NEXT_START                                       :Verze {STRING} nastoupí při dalším spuštění hry. Můžete hrát dál.
+STR_GAME_FILES_KEPT                                             :{STRING} už je tady a zůstává. Ve hře se nic nezměnilo.
+STR_GAME_FILES_TRIES_AGAIN                                      :Hra to zkusí sama znovu za {NUM} s.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Verzi {STRING} můžete hrát jako dosud. Hra se zeptá znovu při dalším spuštění.
+STR_GAME_FILES_ASKING                                           :Zjišťuje se na GitHubu ...
+STR_GAME_FILES_NEWEST                                           :Máte nejnovější verzi
+STR_GAME_FILES_NEWEST_IS                                        :Je to verze {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Tato verze je příliš stará na to, aby si novou stáhla sama. Stáhněte instalační soubor a spusťte ho: uložené hry a nastavení zůstanou.
+STR_GAME_FILES_FAILED                                           :Verze {STRING} se nespustila
+STR_GAME_FILES_FAILED_BACK                                      :Máte znovu verzi {STRING} se všemi uloženými hrami a nastavením.
+STR_GAME_FILES_READING                                          :Každý soubor hry se jednou přečte.
+STR_GAME_FILES_ALL_RIGHT                                        :Všech {NUM} souborů je v pořádku
+STR_GAME_FILES_CODE                                             :Přátelé, kteří hrají spolu, mají stejný kód:
+STR_GAME_FILES_REPAIRING                                        :{NUM} soubor{P "" y ů} {P 0 není nejsou není} v pořádku a stáhn{P 0 e ou e} se znovu.
+STR_GAME_FILES_REPAIRED                                         :Opravené soubory: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING}: soubor byl poškozený a stahuje se znovu.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING}: soubor chyběl a stahuje se znovu.
+STR_GAME_FILES_AND_MORE                                         :a ještě {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Teď je všech {NUM} souborů v pořádku. Aby je hra použila, musí se spustit znovu.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Teď je všech {NUM} souborů v pořádku. Hra je použije při dalším spuštění.
+STR_GAME_FILES_HOST_NEWER                                       :Hostitel má novější verzi
+STR_GAME_FILES_HOST_OLDER                                       :Hostitel má starší verzi
+STR_GAME_FILES_HOST_OTHER                                       :Hostitel má jinou verzi
+STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ se hraje s verzí {STRING}. Vy máte verzi {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Máte verzi {STRING} a ta hra se hraje s jinou.
+STR_GAME_FILES_THEN_JOIN                                        :Stáhne se {STRING}, potom se hra spustí znovu a sama se připojí.
+STR_GAME_FILES_BOTH_UPDATE                                      :Nejnovější je verze {STRING}. Aktualizujte a požádejte o to i hostitele.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub tuto verzi ještě nemá. Zkuste to znovu za pár minut.
+STR_GAME_FILES_HOST_UPDATES                                     :Nejdřív musí aktualizovat hostitel.
+STR_GAME_FILES_HOST_KNOWS                                       :Nejdřív musí aktualizovat hostitel. Řádek v chatu té hry to už říká.
+STR_GAME_FILES_LIST_NEWER                                       :Máte verzi {STRING} a hostitel má novější.
+STR_GAME_FILES_LIST_OLDER                                       :Máte verzi {STRING} a hostitel má starší.
+STR_GAME_FILES_CHAT_NEWER                                       :Hráč s verzí {STRING} se nemohl připojit: tato hra má verzi {STRING}. Aktualizujte ji v hlavní nabídce, potom to půjde.
+STR_GAME_FILES_CHAT_OLDER                                       :Hráč s verzí {STRING} se nemohl připojit: tato hra má verzi {STRING}. Jeho hra mu nabídne aktualizaci.
+STR_GAME_FILES_CHAT_OLD                                         :Hráč s verzí {STRING} se nemohl připojit: tato hra má verzi {STRING}. Nejdřív si ji musí nainstalovat.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Tato hra
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Co je nového
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Hledat novou verzi
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Zkontrolovat všechny soubory
+STR_GAME_FILES_OPTION_FRAME                                     :Nové verze
+STR_GAME_FILES_OPTION                                           :Při spuštění hry zjišťovat, jestli je nová verze
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Hra se zeptá GitHubu, jestli je nová verze. Neposílá nic o vás a bez kliknutí nic nestáhne
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Výška
+STR_SMALLMAP_NAMES                                              :{BLACK}Názvy
+STR_SMALLMAP_CHAIN                                              :{BLACK}Řetězec
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Zobrazit/skrýt řetězce průmyslu{}Od každého podniku vede oblouk k nejbližšímu, který bere jeho náklad, v barvě podniku, kde začíná
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Jak se kreslí mapa, v jejím okně i v hlavním pohledu z velké dálky. Světlá, tmavá a atlas mají měkké okraje. Staré mapy jsou z původní hry, bez oblouků a obrázků
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Světlá
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tmavá
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Stará mapa, zelená
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Stará mapa, tmavě zelená
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Stará mapa, fialová
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :minulý měsíc
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :poslední minuta
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :poslední výrobní interval
+STR_INDUSTRY_CHAIN_MADE                                         :vyrobeno: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odvezeno: {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Otevírat lištu stavby pod zemí s lištami kolejí a silnic: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Spolu s lištou na stavbu kolejí, silnic nebo tramvajových tratí a po postavení ústí tunelu otevřít i lištu na stavbu pod zemí. Po vypnutí se otevírá jen z nabídky Úpravy krajiny. Výšku i tak změníte klávesou Ctrl s kolečkem myši a na povrch se vrátíte kliknutím prostředním tlačítkem

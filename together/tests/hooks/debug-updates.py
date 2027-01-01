@@ -2,7 +2,7 @@
 """For tests only, never in a program that is handed out. Usage: <this> <source folder> [undo]
 
 The updater works without a window. PX_UPDATES says what to do, one after the other, with points between, as soon as the program runs and nothing else is under way:
-look, update, check, restart, quit, and sleep, which waits for a second. Every change of its state goes into the file PX_UPDATES_OUT, in lines with UPDATES. PX_UPDATES_KEY is the key of the test,
+look, update, check, restart, quit, sleep, which waits for a second, hold, which waits as long as there is a file with that name, and free, which removes it. Every change of its state goes into the file PX_UPDATES_OUT, in lines with UPDATES. PX_UPDATES_KEY is the key of the test,
 and PX_UPDATES_FAULT the version that ends by itself before it runs.
 """
 import sys
@@ -37,6 +37,8 @@ sub("src/game_updates.cpp", '''	this->HandleText();
 			if (what == "check") this->BeginCheck();
 			if (what == "restart") say(this->StartAgain() ? "ends and starts again" : "does not start again");
 			if (what == "sleep") next = std::chrono::steady_clock::now() + std::chrono::seconds(1);
+			if (what == "hold" && std::filesystem::exists("hold")) plan = "hold." + plan;
+			if (what == "free") std::filesystem::remove("hold");
 			if (what == "quit") _exit_game = true;
 			if (what == "check" && this->step == Step::Reading) last.clear();
 		}

@@ -391,3 +391,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Potpuno 
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Samo ovaj deo nasumice
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Poništi
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Ponovi
+STR_GAME_FILES_PROGRESS                                         :{STRING} od {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :još oko {NUM} h
+STR_GAME_FILES_MINUTES_LEFT                                     :još oko {NUM} min
+STR_GAME_FILES_SOON                                             :još manje od minuta
+STR_GAME_FILES_DATE                                             :{NUM}. {STRING} {NUM}.
+STR_GAME_FILES_FETCHING                                         :Preuzima se grafika
+STR_GAME_FILES_FETCHING_NOW                                     :Potrebno je samo jednom. Sada: {STRING}, datoteka {NUM} od {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} trenutno ne dolazi. Ostale datoteke idu dalje, a na kraju se pokušava ponovo.
+STR_GAME_FILES_PAUSED                                           :Pauzirano
+STR_GAME_FILES_PAUSED_KEPT                                      :Sve što je preuzeto ostaje. Nastavite kad god želite.
+STR_GAME_FILES_STOP_HERE                                        :Stati ovde?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Sve što je preuzeto ostaje. Sledeće pokretanje nastavlja odavde.
+STR_GAME_FILES_OFFLINE                                          :Nema veze sa internetom
+STR_GAME_FILES_OFFLINE_KEPT                                     :Sve što je preuzeto ostaje. Igra će sama pokušati ponovo za {NUM} s.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub ne odgovara
+STR_GAME_FILES_NO_OPENTTD                                       :Server OpenTTD-a ne odgovara
+STR_GAME_FILES_STILL_MISSING                                    :Još nedostaje datoteka: {NUM}, {STRING}. Sve ostalo je ovde.{}Igra će sama pokušati ponovo za {NUM} s.
+STR_GAME_FILES_DISK_FULL                                        :Disk je pun
+STR_GAME_FILES_DISK_NEEDS                                       :Na disku nedostaje {STRING}. Oslobodite mesto pa nastavite.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Na disku {STRING} nedostaje {STRING}. Oslobodite mesto pa nastavite.
+STR_GAME_FILES_ONE_MISSING                                      :Jedna od {NUM} datoteka nije stigla
+STR_GAME_FILES_SEVERAL_MISSING                                  :Nije stiglo datoteka: {NUM} od {NUM}
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nije moglo da se preuzme, ni iz drugog pokušaja.{}Možete da igrate i bez toga. Igra će pokušati ponovo pri sledećem pokretanju.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Među njima je {STRING}. Nisu mogle da se preuzmu, ni iz drugog pokušaja.{}Možete da igrate i bez njih. Igra će pokušati ponovo pri sledećem pokretanju.
+STR_GAME_FILES_NEEDED                                           :Među njima je osnovna grafika. Bez nje igra ne može da se pokrene.
+STR_GAME_FILES_NOT_WRITABLE                                     :Igra ne može da piše u svoju fasciklu
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Pokrenite instalacionu datoteku još jednom i izaberite drugu fasciklu.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Preuzmite instalacionu datoteku i pokrenite je: sve dovodi u red. Sačuvane igre i podešavanja ostaju.
+STR_GAME_FILES_IN_USE                                           :Otvoren je drugi prozor igre
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafika se preuzima tamo. Ovaj prozor nije potreban.
+STR_GAME_FILES_IN_USE_LATER                                     :Prvo ga zatvorite. Još se ništa nije promenilo.
+STR_GAME_FILES_TIP_WHEEL                                        :Dobro je znati: točkić miša približava i udaljava.
+STR_GAME_FILES_TIP_BUTTON                                       :Dobro je znati: držite desni taster miša da biste pomerali predeo.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Dobro je znati: miš na dugmetu kaže šta ono radi i koji mu je taster.
+STR_GAME_FILES_PAUSE                                            :Pauza
+STR_GAME_FILES_GO_ON                                            :Nastavi
+STR_GAME_FILES_QUIT                                             :Izađi
+STR_GAME_FILES_QUIT_NOW                                         :Izađi sada
+STR_GAME_FILES_TRY_NOW                                          :Pokušaj sada
+STR_GAME_FILES_TRY_AGAIN                                        :Pokušaj ponovo
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Igraj bez toga
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Igraj bez njih
+STR_GAME_FILES_CLOSE                                            :Zatvori
+STR_GAME_FILES_CANCEL                                           :Otkaži
+STR_GAME_FILES_LATER                                            :Kasnije
+STR_GAME_FILES_NOT_NOW                                          :Ne sada
+STR_GAME_FILES_UPDATE_NOW                                       :Ažuriraj
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Ažuriraj i priključi se
+STR_GAME_FILES_START_AGAIN                                      :Pokreni ponovo
+STR_GAME_FILES_COPY_CODE                                        :Kopiraj kod
+STR_GAME_FILES_OPEN_PAGE                                        :Otvori stranicu
+STR_GAME_FILES_MENU_OFFER                                       :Stigla je verzija {STRING}{}{STRING} za preuzimanje
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Stigla je verzija {STRING}{}Pogledajte šta je novo
+STR_GAME_FILES_MENU_NEWS                                        :Ažurirano na {STRING}{}Pogledajte šta je novo
+STR_GAME_FILES_MENU_FAILED                                      :Verzija {STRING} se nije pokrenula{}Opet imate {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Pokazuje šta je novo
+STR_GAME_FILES_CAPTION_NEW                                      :Nova verzija
+STR_GAME_FILES_CAPTION_UPDATING                                 :Ažuriranje na verziju {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Traženje nove verzije
+STR_GAME_FILES_CAPTION_NEWS                                     :Šta je novo
+STR_GAME_FILES_CAPTION_CHECK                                    :Provera svih datoteka
+STR_GAME_FILES_CAPTION_JOIN                                     :Priključivanje igri
+STR_GAME_FILES_THEN_RESTART                                     :Preuzima se {STRING}, a zatim se igra ponovo pokreće. Sačuvane igre i podešavanja ostaju.
+STR_GAME_FILES_WILL_RESTART                                     :Zatim se igra zatvara i sama ponovo pokreće.
+STR_GAME_FILES_ALL_HERE                                         :Sve je ovde
+STR_GAME_FILES_RESTARTS                                         :Igra se sada zatvara i sama ponovo pokreće.
+STR_GAME_FILES_NEXT_START                                       :Verzija {STRING} zauzima svoje mesto pri sledećem pokretanju igre. Možete da igrate dalje.
+STR_GAME_FILES_KEPT                                             :{STRING} je ovde i ostaje. U vašoj igri se ništa nije promenilo.
+STR_GAME_FILES_TRIES_AGAIN                                      :Igra će sama pokušati ponovo za {NUM} s.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Verziju {STRING} možete da igrate kao i do sada. Igra će ponovo pitati pri sledećem pokretanju.
+STR_GAME_FILES_ASKING                                           :Pita se GitHub ...
+STR_GAME_FILES_NEWEST                                           :Imate najnoviju verziju
+STR_GAME_FILES_NEWEST_IS                                        :To je verzija {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Ova verzija je prestara da bi sama preuzela novu. Preuzmite instalacionu datoteku i pokrenite je: sačuvane igre i podešavanja ostaju.
+STR_GAME_FILES_FAILED                                           :Verzija {STRING} se nije pokrenula
+STR_GAME_FILES_FAILED_BACK                                      :Opet imate verziju {STRING}, sa svim sačuvanim igrama i podešavanjima.
+STR_GAME_FILES_READING                                          :Svaka datoteka igre se pročita jednom.
+STR_GAME_FILES_ALL_RIGHT                                        :Sve datoteke su ispravne ({NUM})
+STR_GAME_FILES_CODE                                             :Prijatelji koji igraju zajedno imaju isti kod:
+STR_GAME_FILES_REPAIRING                                        :Neispravnih datoteka: {NUM}. Preuzimaju se ponovo.
+STR_GAME_FILES_REPAIRED                                         :Popravljenih datoteka: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} je bilo oštećeno i preuzima se ponovo.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} je nedostajalo i preuzima se ponovo.
+STR_GAME_FILES_AND_MORE                                         :i još {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Sada su sve datoteke ispravne ({NUM}). Da bi ih upotrebila, igra mora ponovo da se pokrene.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Sada su sve datoteke ispravne ({NUM}). Igra će ih upotrebiti pri sledećem pokretanju.
+STR_GAME_FILES_HOST_NEWER                                       :Domaćin ima noviju verziju
+STR_GAME_FILES_HOST_OLDER                                       :Domaćin ima stariju verziju
+STR_GAME_FILES_HOST_OTHER                                       :Domaćin ima drugu verziju
+STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ se igra sa verzijom {STRING}. Vi imate verziju {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Imate verziju {STRING}, a ta igra se igra sa drugom.
+STR_GAME_FILES_THEN_JOIN                                        :Preuzima se {STRING}, a zatim se igra ponovo pokreće i sama priključuje.
+STR_GAME_FILES_BOTH_UPDATE                                      :Verzija {STRING} je najnovija. Ažurirajte i zamolite domaćina da uradi isto.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub još nema tu verziju. Pokušajte ponovo za nekoliko minuta.
+STR_GAME_FILES_HOST_UPDATES                                     :Prvo mora da ažurira domaćin.
+STR_GAME_FILES_HOST_KNOWS                                       :Prvo mora da ažurira domaćin. Red u tamošnjem razgovoru to već kaže.
+STR_GAME_FILES_LIST_NEWER                                       :Imate verziju {STRING}, a domaćin ima noviju.
+STR_GAME_FILES_LIST_OLDER                                       :Imate verziju {STRING}, a domaćin ima stariju.
+STR_GAME_FILES_CHAT_NEWER                                       :Igrač sa verzijom {STRING} nije mogao da se priključi: ova igra ima verziju {STRING}. Ažurirajte je u glavnom meniju i moći će.
+STR_GAME_FILES_CHAT_OLDER                                       :Igrač sa verzijom {STRING} nije mogao da se priključi: ova igra ima verziju {STRING}. Njegova igra mu nudi ažuriranje.
+STR_GAME_FILES_CHAT_OLD                                         :Igrač sa verzijom {STRING} nije mogao da se priključi: ova igra ima verziju {STRING}. Prvo mora da je instalira.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Ova igra
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Šta je novo
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Potraži novu verziju
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Proveri sve datoteke
+STR_GAME_FILES_OPTION_FRAME                                     :Nove verzije
+STR_GAME_FILES_OPTION                                           :Potraži novu verziju pri pokretanju igre
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Igra pita GitHub da li postoji nova verzija. Ne šalje ništa o vama i ništa ne preuzima bez klika
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Visina
+STR_SMALLMAP_NAMES                                              :{BLACK}Imena
+STR_SMALLMAP_CHAIN                                              :{BLACK}Lanac
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Prikaži/sakrij lance industrija{}Od svake industrije ide luk do najbliže koja prima njen teret, u boji industrije od koje počinje
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Kako se crta karta, u svom prozoru i u glavnom pogledu iz velike daljine. Svetla, tamna i atlas imaju meke ivice. Stare karte su iz prvobitne igre, bez lukova i slika
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Svetla
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tamna
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Stara karta, zelena
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Stara karta, tamnozelena
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Stara karta, ljubičasta
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :prošli mesec
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :poslednji minut
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :poslednji proizvodni interval
+STR_INDUSTRY_CHAIN_MADE                                         :proizvedeno: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odvezeno: {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Poveži traku alatki za gradnju ispod zemlje sa onima za šine i puteve: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Sa trakom alatki za šine, puteve ili tramvaje, i posle gradnje ulaza u tunel, otvori i onu za gradnju ispod zemlje. Isključeno, otvara se samo iz menija Oblikovanje terena. Ctrl i točkić miša svejedno menjaju visinu, a klik srednjim tasterom vraća na površinu

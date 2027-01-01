@@ -392,3 +392,131 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Лише
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Скасувати
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Повторити
 STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} {STRING.r} {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} з {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :залишилося близько {NUM} год
+STR_GAME_FILES_MINUTES_LEFT                                     :залишилося близько {NUM} хв
+STR_GAME_FILES_SOON                                             :залишилося менше хвилини
+STR_GAME_FILES_DATE                                             :{NUM} {STRING.r} {NUM}
+STR_GAME_FILES_FETCHING                                         :Завантажується графіка
+STR_GAME_FILES_FETCHING_NOW                                     :Це потрібно лише один раз. Зараз: {STRING}, файл {NUM} з {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} зараз не завантажується. Решта файлів іде далі, а наприкінці буде ще одна спроба.
+STR_GAME_FILES_PAUSED                                           :Призупинено
+STR_GAME_FILES_PAUSED_KEPT                                      :Усе, що вже завантажено, збережено. Продовжуйте, коли захочете.
+STR_GAME_FILES_STOP_HERE                                        :Зупинитися тут?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Усе, що вже завантажено, збережено. Наступний запуск продовжить звідси.
+STR_GAME_FILES_OFFLINE                                          :Немає з'єднання з інтернетом
+STR_GAME_FILES_OFFLINE_KEPT                                     :Усе, що вже завантажено, збережено. Гра сама спробує знову через {NUM} с.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub не відповідає
+STR_GAME_FILES_NO_OPENTTD                                       :Сервер OpenTTD не відповідає
+STR_GAME_FILES_STILL_MISSING                                    :Ще бракує: {NUM} файл{P "" и ів}, {STRING}. Усе інше вже тут.{}Гра сама спробує знову через {NUM} с.
+STR_GAME_FILES_DISK_FULL                                        :Диск заповнено
+STR_GAME_FILES_DISK_NEEDS                                       :На диску бракує {STRING}. Звільніть місце й продовжуйте.
+STR_GAME_FILES_DRIVE_NEEDS                                      :На диску {STRING} бракує {STRING}. Звільніть місце й продовжуйте.
+STR_GAME_FILES_ONE_MISSING                                      :Один з {NUM} файлів не завантажився
+STR_GAME_FILES_SEVERAL_MISSING                                  :Не завантажилося файлів: {NUM} з {NUM}
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Не вдалося завантажити: {STRING}, навіть з другої спроби.{}Можна грати й без цього файлу. Під час наступного запуску гра спробує знову.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Серед них {STRING}. Їх не вдалося завантажити навіть з другої спроби.{}Можна грати й без них. Під час наступного запуску гра спробує знову.
+STR_GAME_FILES_NEEDED                                           :Серед них базова графіка. Без неї гра не запуститься.
+STR_GAME_FILES_NOT_WRITABLE                                     :Гра не може записувати у свою теку
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Запустіть файл встановлення ще раз і виберіть іншу теку.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Завантажте файл встановлення та запустіть його: він усе виправить. Збережені ігри та налаштування залишаться.
+STR_GAME_FILES_IN_USE                                           :Відкрито інше вікно гри
+STR_GAME_FILES_IN_USE_FIRST                                     :Графіка завантажується там. Це вікно не потрібне.
+STR_GAME_FILES_IN_USE_LATER                                     :Спочатку закрийте його. Поки нічого не змінилося.
+STR_GAME_FILES_TIP_WHEEL                                        :Корисно знати: коліщатко миші наближає та віддаляє.
+STR_GAME_FILES_TIP_BUTTON                                       :Корисно знати: щоб рухати карту, тримайте праву кнопку миші.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Корисно знати: миша над кнопкою підкаже, що вона робить, і її клавішу.
+STR_GAME_FILES_PAUSE                                            :Пауза
+STR_GAME_FILES_GO_ON                                            :Продовжити
+STR_GAME_FILES_QUIT                                             :Вийти
+STR_GAME_FILES_QUIT_NOW                                         :Вийти зараз
+STR_GAME_FILES_TRY_NOW                                          :Спробувати зараз
+STR_GAME_FILES_TRY_AGAIN                                        :Спробувати знову
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Грати без нього
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Грати без них
+STR_GAME_FILES_CLOSE                                            :Закрити
+STR_GAME_FILES_CANCEL                                           :Скасувати
+STR_GAME_FILES_LATER                                            :Пізніше
+STR_GAME_FILES_NOT_NOW                                          :Не зараз
+STR_GAME_FILES_UPDATE_NOW                                       :Оновити
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Оновити й увійти
+STR_GAME_FILES_START_AGAIN                                      :Перезапустити
+STR_GAME_FILES_COPY_CODE                                        :Копіювати код
+STR_GAME_FILES_OPEN_PAGE                                        :Відкрити сторінку
+STR_GAME_FILES_MENU_OFFER                                       :Вийшла версія {STRING}{}Завантажити {STRING}
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Вийшла версія {STRING}{}Подивитися, що нового
+STR_GAME_FILES_MENU_NEWS                                        :Оновлено до {STRING}{}Подивитися, що нового
+STR_GAME_FILES_MENU_FAILED                                      :Версія {STRING} не запустилася{}У вас знову {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Показує, що нового
+STR_GAME_FILES_CAPTION_NEW                                      :Нова версія
+STR_GAME_FILES_CAPTION_UPDATING                                 :Оновлення до версії {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Пошук нової версії
+STR_GAME_FILES_CAPTION_NEWS                                     :Що нового
+STR_GAME_FILES_CAPTION_CHECK                                    :Перевірка всіх файлів
+STR_GAME_FILES_CAPTION_JOIN                                     :Вхід у гру
+STR_GAME_FILES_THEN_RESTART                                     :Буде завантажено {STRING}, потім гра запуститься знову. Збережені ігри та налаштування залишаться.
+STR_GAME_FILES_WILL_RESTART                                     :Потім гра закриється й сама запуститься знову.
+STR_GAME_FILES_ALL_HERE                                         :Усе готово
+STR_GAME_FILES_RESTARTS                                         :Зараз гра закриється й сама запуститься знову.
+STR_GAME_FILES_NEXT_START                                       :Версія {STRING} займе своє місце під час наступного запуску гри. Можна грати далі.
+STR_GAME_FILES_KEPT                                             :{STRING} уже тут і залишиться. У грі нічого не змінилося.
+STR_GAME_FILES_TRIES_AGAIN                                      :Гра сама спробує знову через {NUM} с.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :У версію {STRING} можна грати, як раніше. Під час наступного запуску гра запитає знову.
+STR_GAME_FILES_ASKING                                           :Запит до GitHub ...
+STR_GAME_FILES_NEWEST                                           :У вас найновіша версія
+STR_GAME_FILES_NEWEST_IS                                        :Це версія {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Ця версія надто стара, щоб завантажити нову самій. Завантажте файл встановлення та запустіть його: збережені ігри та налаштування залишаться.
+STR_GAME_FILES_FAILED                                           :Версія {STRING} не запустилася
+STR_GAME_FILES_FAILED_BACK                                      :У вас знову версія {STRING}, з усіма збереженими іграми та налаштуваннями.
+STR_GAME_FILES_READING                                          :Кожен файл гри читається один раз.
+STR_GAME_FILES_ALL_RIGHT                                        :Усі файли в порядку ({NUM})
+STR_GAME_FILES_CODE                                             :Друзі, які грають разом, мають однаковий код:
+STR_GAME_FILES_REPAIRING                                        :Файлів не в порядку: {NUM}. Вони завантажуються заново.
+STR_GAME_FILES_REPAIRED                                         :Виправлено файлів: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING}: файл був пошкоджений і завантажується заново.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING}: файлу не було, він завантажується заново.
+STR_GAME_FILES_AND_MORE                                         :і ще {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Тепер усі файли в порядку ({NUM}). Щоб їх використати, гра має запуститися знову.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Тепер усі файли в порядку ({NUM}). Гра використає їх під час наступного запуску.
+STR_GAME_FILES_HOST_NEWER                                       :У господаря гри новіша версія
+STR_GAME_FILES_HOST_OLDER                                       :У господаря гри старіша версія
+STR_GAME_FILES_HOST_OTHER                                       :У господаря гри інша версія
+STR_GAME_FILES_HOST_VERSIONS                                    :У «{STRING}» грають з версією {STRING}. У вас версія {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :У вас версія {STRING}, а в тій грі інша.
+STR_GAME_FILES_THEN_JOIN                                        :Буде завантажено {STRING}, потім гра запуститься знову й сама увійде.
+STR_GAME_FILES_BOTH_UPDATE                                      :Найновіша версія — {STRING}. Оновіть гру й попросіть господаря зробити те саме.
+STR_GAME_FILES_NOT_THERE_YET                                    :На GitHub цієї версії ще немає. Спробуйте знову за кілька хвилин.
+STR_GAME_FILES_HOST_UPDATES                                     :Спочатку має оновитися господар гри.
+STR_GAME_FILES_HOST_KNOWS                                       :Спочатку має оновитися господар гри. Рядок у чаті тієї гри вже каже про це.
+STR_GAME_FILES_LIST_NEWER                                       :У вас версія {STRING}, а в господаря новіша.
+STR_GAME_FILES_LIST_OLDER                                       :У вас версія {STRING}, а в господаря старіша.
+STR_GAME_FILES_CHAT_NEWER                                       :Гравець з версією {STRING} не зміг увійти: у цій грі версія {STRING}. Оновіть її в головному меню, і все вийде.
+STR_GAME_FILES_CHAT_OLDER                                       :Гравець з версією {STRING} не зміг увійти: у цій грі версія {STRING}. Його гра запропонує йому оновлення.
+STR_GAME_FILES_CHAT_OLD                                         :Гравець з версією {STRING} не зміг увійти: у цій грі версія {STRING}. Спочатку її треба встановити.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Ця гра
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Що нового
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Знайти нову версію
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Перевірити всі файли
+STR_GAME_FILES_OPTION_FRAME                                     :Нові версії
+STR_GAME_FILES_OPTION                                           :Шукати нову версію під час запуску гри
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Гра питає в GitHub, чи є нова версія. Вона нічого не надсилає про вас і нічого не завантажує без клацання
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Висота
+STR_SMALLMAP_NAMES                                              :{BLACK}Назви
+STR_SMALLMAP_CHAIN                                              :{BLACK}Ланцюжок
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Показати/сховати ланцюжки підприємств{}Від кожного підприємства йде дуга до найближчого, яке приймає його вантаж, кольором підприємства, де вона починається
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Як малюється карта, у своєму вікні та в головному вигляді здалеку. Світла, темна й атлас мають м'які краї. Старі карти взято з початкової гри, без дуг і картинок
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Світла
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Темна
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Атлас
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Стара карта, зелена
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Стара карта, темно-зелена
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Стара карта, фіолетова
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :за минулий місяць
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :за останню хвилину
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :за останній виробничий цикл
+STR_INDUSTRY_CHAIN_MADE                                         :вироблено: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :вивезено: {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Пов'язати панель підземного будівництва з панелями колій і доріг: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Разом з панеллю колій, доріг або трамваїв, а також після побудови входу в тунель відкривати й панель підземного будівництва. Якщо вимкнено, вона відкривається лише з меню «Ландшафт». Ctrl і коліщатко миші все одно змінюють висоту, а клацання середньою кнопкою повертає на поверхню
+STR_GAME_FILES_MEGABYTES                                        :{NUM} МБ
+STR_GAME_FILES_GIGABYTES                                        :{DECIMAL} ГБ

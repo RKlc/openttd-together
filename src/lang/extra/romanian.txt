@@ -392,3 +392,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}O față
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Doar această parte la întâmplare
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Anulare
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Refacere
+STR_GAME_FILES_PROGRESS                                         :{STRING} din {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :încă aproximativ {NUM} h
+STR_GAME_FILES_MINUTES_LEFT                                     :încă aproximativ {NUM} min
+STR_GAME_FILES_SOON                                             :încă mai puțin de un minut
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Se descarcă grafica
+STR_GAME_FILES_FETCHING_NOW                                     :Este nevoie o singură dată. Acum: {STRING}, fișierul {NUM} din {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} nu vine momentan. Celelalte continuă, iar la sfârșit se încearcă din nou.
+STR_GAME_FILES_PAUSED                                           :În pauză
+STR_GAME_FILES_PAUSED_KEPT                                      :Tot ce s-a descărcat se păstrează. Continuați când doriți.
+STR_GAME_FILES_STOP_HERE                                        :Oprim aici?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Tot ce s-a descărcat se păstrează. Următoarea pornire continuă de aici.
+STR_GAME_FILES_OFFLINE                                          :Nicio conexiune la internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Tot ce s-a descărcat se păstrează. Jocul încearcă din nou singur peste {NUM} s.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub nu răspunde
+STR_GAME_FILES_NO_OPENTTD                                       :Serverul OpenTTD nu răspunde
+STR_GAME_FILES_STILL_MISSING                                    :Fișiere care mai lipsesc: {NUM}, {STRING}. Toate celelalte sunt aici.{}Jocul încearcă din nou singur peste {NUM} s.
+STR_GAME_FILES_DISK_FULL                                        :Discul este plin
+STR_GAME_FILES_DISK_NEEDS                                       :Pe disc mai lipsesc {STRING}. Eliberați spațiu, apoi continuați.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Pe discul {STRING} mai lipsesc {STRING}. Eliberați spațiu, apoi continuați.
+STR_GAME_FILES_ONE_MISSING                                      :Unul din cele {NUM} fișiere nu a venit
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} din cele {NUM} fișiere nu au venit
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nu a putut fi descărcat, nici la a doua încercare.{}Puteți juca și fără el. Jocul îl va cere din nou la următoarea pornire.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Printre ele este {STRING}. Nu au putut fi descărcate, nici la a doua încercare.{}Puteți juca și fără ele. Jocul le va cere din nou la următoarea pornire.
+STR_GAME_FILES_NEEDED                                           :Printre ele este grafica de bază. Fără ea jocul nu poate porni.
+STR_GAME_FILES_NOT_WRITABLE                                     :Jocul nu poate scrie în dosarul său
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Porniți încă o dată fișierul de instalare și alegeți alt dosar.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Descărcați fișierul de instalare și porniți-l: pune totul în ordine. Jocurile salvate și setările rămân.
+STR_GAME_FILES_IN_USE                                           :Este deschisă altă fereastră a jocului
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafica se descarcă acolo. Această fereastră nu este necesară.
+STR_GAME_FILES_IN_USE_LATER                                     :Închideți-o mai întâi. Încă nu s-a schimbat nimic.
+STR_GAME_FILES_TIP_WHEEL                                        :Bine de știut: rotița mouse-ului apropie și depărtează.
+STR_GAME_FILES_TIP_BUTTON                                       :Bine de știut: țineți apăsat butonul drept al mouse-ului pentru a muta terenul.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Bine de știut: mouse-ul pe un buton spune ce face acesta și tasta lui.
+STR_GAME_FILES_PAUSE                                            :Pauză
+STR_GAME_FILES_GO_ON                                            :Continuă
+STR_GAME_FILES_QUIT                                             :Ieșire
+STR_GAME_FILES_QUIT_NOW                                         :Ieșire acum
+STR_GAME_FILES_TRY_NOW                                          :Încearcă acum
+STR_GAME_FILES_TRY_AGAIN                                        :Încearcă din nou
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Joacă fără el
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Joacă fără ele
+STR_GAME_FILES_CLOSE                                            :Închide
+STR_GAME_FILES_CANCEL                                           :Anulează
+STR_GAME_FILES_LATER                                            :Mai târziu
+STR_GAME_FILES_NOT_NOW                                          :Nu acum
+STR_GAME_FILES_UPDATE_NOW                                       :Actualizează
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Actualizează și intră
+STR_GAME_FILES_START_AGAIN                                      :Repornește
+STR_GAME_FILES_COPY_CODE                                        :Copiază codul
+STR_GAME_FILES_OPEN_PAGE                                        :Deschide pagina
+STR_GAME_FILES_MENU_OFFER                                       :A apărut versiunea {STRING}{}{STRING} de descărcat
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :A apărut versiunea {STRING}{}Vedeți ce este nou
+STR_GAME_FILES_MENU_NEWS                                        :Actualizat la {STRING}{}Vedeți ce este nou
+STR_GAME_FILES_MENU_FAILED                                      :Versiunea {STRING} nu a pornit{}Aveți din nou {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Arată ce este nou
+STR_GAME_FILES_CAPTION_NEW                                      :Versiune nouă
+STR_GAME_FILES_CAPTION_UPDATING                                 :Actualizare la versiunea {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Caută o versiune nouă
+STR_GAME_FILES_CAPTION_NEWS                                     :Ce este nou
+STR_GAME_FILES_CAPTION_CHECK                                    :Verifică toate fișierele
+STR_GAME_FILES_CAPTION_JOIN                                     :Intră într-un joc
+STR_GAME_FILES_THEN_RESTART                                     :Se descarcă {STRING}, apoi jocul pornește din nou. Jocurile salvate și setările rămân.
+STR_GAME_FILES_WILL_RESTART                                     :Apoi jocul se închide și pornește din nou singur.
+STR_GAME_FILES_ALL_HERE                                         :Totul este aici
+STR_GAME_FILES_RESTARTS                                         :Jocul se închide acum și pornește din nou singur.
+STR_GAME_FILES_NEXT_START                                       :Versiunea {STRING} își ia locul la următoarea pornire a jocului. Puteți juca mai departe.
+STR_GAME_FILES_KEPT                                             :{STRING} sunt aici și rămân. În jocul dumneavoastră nu s-a schimbat nimic.
+STR_GAME_FILES_TRIES_AGAIN                                      :Jocul încearcă din nou singur peste {NUM} s.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Puteți juca versiunea {STRING} ca înainte. Jocul întreabă din nou la următoarea pornire.
+STR_GAME_FILES_ASKING                                           :Se întreabă GitHub ...
+STR_GAME_FILES_NEWEST                                           :Aveți cea mai nouă versiune
+STR_GAME_FILES_NEWEST_IS                                        :Este versiunea {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Această versiune este prea veche pentru a o descărca singură pe cea nouă. Descărcați fișierul de instalare și porniți-l: jocurile salvate și setările rămân.
+STR_GAME_FILES_FAILED                                           :Versiunea {STRING} nu a pornit
+STR_GAME_FILES_FAILED_BACK                                      :Aveți din nou versiunea {STRING}, cu toate jocurile salvate și setările.
+STR_GAME_FILES_READING                                          :Fiecare fișier al jocului este citit o dată.
+STR_GAME_FILES_ALL_RIGHT                                        :Toate fișierele sunt în regulă ({NUM})
+STR_GAME_FILES_CODE                                             :Prietenii care joacă împreună au același cod:
+STR_GAME_FILES_REPAIRING                                        :Fișiere care nu sunt în regulă și se descarcă din nou: {NUM}
+STR_GAME_FILES_REPAIRED                                         :Fișiere reparate: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} era deteriorat și se descarcă din nou.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} lipsea și se descarcă din nou.
+STR_GAME_FILES_AND_MORE                                         :și încă {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Acum toate fișierele sunt în regulă ({NUM}). Jocul trebuie să pornească din nou ca să le folosească.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Acum toate fișierele sunt în regulă ({NUM}). Jocul le folosește la următoarea pornire.
+STR_GAME_FILES_HOST_NEWER                                       :Gazda are o versiune mai nouă
+STR_GAME_FILES_HOST_OLDER                                       :Gazda are o versiune mai veche
+STR_GAME_FILES_HOST_OTHER                                       :Gazda are altă versiune
+STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}” se joacă cu versiunea {STRING}. Aveți versiunea {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Aveți versiunea {STRING}, iar jocul acela se joacă cu alta.
+STR_GAME_FILES_THEN_JOIN                                        :Se descarcă {STRING}, apoi jocul pornește din nou și intră singur.
+STR_GAME_FILES_BOTH_UPDATE                                      :Versiunea {STRING} este cea mai nouă. Actualizați și rugați gazda să facă la fel.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub nu are încă acea versiune. Încercați din nou peste câteva minute.
+STR_GAME_FILES_HOST_UPDATES                                     :Mai întâi trebuie să actualizeze gazda.
+STR_GAME_FILES_HOST_KNOWS                                       :Mai întâi trebuie să actualizeze gazda. Un rând din chatul de acolo o spune deja.
+STR_GAME_FILES_LIST_NEWER                                       :Aveți versiunea {STRING}, iar gazda are una mai nouă.
+STR_GAME_FILES_LIST_OLDER                                       :Aveți versiunea {STRING}, iar gazda are una mai veche.
+STR_GAME_FILES_CHAT_NEWER                                       :Un jucător cu versiunea {STRING} nu a putut intra: acest joc are versiunea {STRING}. Actualizați-l din meniul principal și va putea.
+STR_GAME_FILES_CHAT_OLDER                                       :Un jucător cu versiunea {STRING} nu a putut intra: acest joc are versiunea {STRING}. Jocul său îi oferă actualizarea.
+STR_GAME_FILES_CHAT_OLD                                         :Un jucător cu versiunea {STRING} nu a putut intra: acest joc are versiunea {STRING}. Mai întâi trebuie să o instaleze.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Acest joc
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Ce este nou
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Caută o versiune nouă
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Verifică toate fișierele
+STR_GAME_FILES_OPTION_FRAME                                     :Versiuni noi
+STR_GAME_FILES_OPTION                                           :Caută o versiune nouă la pornirea jocului
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Jocul întreabă GitHub dacă există o versiune nouă. Nu trimite nimic despre dumneavoastră și nu descarcă nimic fără un clic
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Înălțime
+STR_SMALLMAP_NAMES                                              :{BLACK}Nume
+STR_SMALLMAP_CHAIN                                              :{BLACK}Lanț
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Arată/ascunde lanțurile industriale{}Un arc merge de la fiecare industrie la cea mai apropiată care îi acceptă marfa, în culoarea industriei de la care pornește
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Cum este desenată harta, în fereastra ei și în vederea principală de foarte departe. Cea deschisă, cea închisă și atlasul au margini moi. Hărțile vechi sunt ale jocului original, fără arcuri și imagini
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Deschisă
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Închisă
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Hartă veche, verde
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Hartă veche, verde închis
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Hartă veche, violet
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :luna trecută
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :ultimul minut
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :ultimul interval de producție
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} produse
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} preluate
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Conectează bara pentru construcții subterane cu cele pentru șine și drumuri: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Împreună cu bara pentru șine, drumuri sau tramvaie, și după construirea unei guri de tunel, deschide și bara pentru construcții subterane. Dezactivat, ea se deschide numai din meniul Modificare peisaj. Ctrl și rotița mouse-ului schimbă oricum înălțimea, iar un clic cu butonul din mijloc revine la suprafață

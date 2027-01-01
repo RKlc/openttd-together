@@ -400,3 +400,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Zupełni
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Tylko ta część na chybił trafił
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Cofnij
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Ponów
+STR_GAME_FILES_PROGRESS                                         :{STRING} z {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :jeszcze około {NUM} {P 0 godzina godziny godzin}
+STR_GAME_FILES_MINUTES_LEFT                                     :jeszcze około {NUM} {P 0 minuta minuty minut}
+STR_GAME_FILES_SOON                                             :jeszcze mniej niż minuta
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Pobieranie grafiki
+STR_GAME_FILES_FETCHING_NOW                                     :Wystarczy raz. Teraz: {STRING}, plik {NUM} z {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} chwilowo nie daje się pobrać. Pozostałe pliki idą dalej, a na końcu gra spróbuje jeszcze raz.
+STR_GAME_FILES_PAUSED                                           :Wstrzymano
+STR_GAME_FILES_PAUSED_KEPT                                      :Wszystko, co pobrano, zostaje. Możesz kontynuować, kiedy chcesz.
+STR_GAME_FILES_STOP_HERE                                        :Zakończyć tutaj?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Wszystko, co pobrano, zostaje. Następne uruchomienie zacznie od tego miejsca.
+STR_GAME_FILES_OFFLINE                                          :Brak połączenia z internetem
+STR_GAME_FILES_OFFLINE_KEPT                                     :Wszystko, co pobrano, zostaje. Gra sama spróbuje ponownie za {NUM} s.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub nie odpowiada
+STR_GAME_FILES_NO_OPENTTD                                       :Serwer OpenTTD nie odpowiada
+STR_GAME_FILES_STILL_MISSING                                    :Jeszcze brakuje: {NUM} plik{P "" i ów}, {STRING}. Cała reszta już jest.{}Gra sama spróbuje ponownie za {NUM} s.
+STR_GAME_FILES_DISK_FULL                                        :Dysk jest pełny
+STR_GAME_FILES_DISK_NEEDS                                       :Na dysku brakuje {STRING}. Zwolnij miejsce i kontynuuj.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Na dysku {STRING} brakuje {STRING}. Zwolnij miejsce i kontynuuj.
+STR_GAME_FILES_ONE_MISSING                                      :Jeden z {NUM} plików nie został pobrany
+STR_GAME_FILES_SEVERAL_MISSING                                  :Nie pobrano {NUM} z {NUM} plików
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Nie udało się pobrać: {STRING}, także za drugim razem.{}Możesz grać bez tego pliku. Gra spróbuje znowu przy następnym uruchomieniu.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Jest wśród nich {STRING}. Nie udało się ich pobrać, także za drugim razem.{}Możesz grać bez nich. Gra spróbuje znowu przy następnym uruchomieniu.
+STR_GAME_FILES_NEEDED                                           :Jest wśród nich podstawowa grafika. Bez niej gra się nie uruchomi.
+STR_GAME_FILES_NOT_WRITABLE                                     :Gra nie może zapisywać w swoim folderze
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Uruchom plik instalacyjny jeszcze raz i wybierz inny folder.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Pobierz plik instalacyjny i uruchom go: wszystko naprawi. Zapisane gry i ustawienia zostaną.
+STR_GAME_FILES_IN_USE                                           :Gra jest otwarta w innym oknie
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafika pobiera się tam. To okno nie jest potrzebne.
+STR_GAME_FILES_IN_USE_LATER                                     :Najpierw je zamknij. Jeszcze nic się nie zmieniło.
+STR_GAME_FILES_TIP_WHEEL                                        :Warto wiedzieć: kółko myszy przybliża i oddala krajobraz.
+STR_GAME_FILES_TIP_BUTTON                                       :Warto wiedzieć: krajobraz przesuwa się z wciśniętym prawym przyciskiem myszy.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Warto wiedzieć: mysz na przycisku pokazuje, co on robi, i jego klawisz.
+STR_GAME_FILES_PAUSE                                            :Wstrzymaj
+STR_GAME_FILES_GO_ON                                            :Kontynuuj
+STR_GAME_FILES_QUIT                                             :Zakończ
+STR_GAME_FILES_QUIT_NOW                                         :Zakończ teraz
+STR_GAME_FILES_TRY_NOW                                          :Spróbuj teraz
+STR_GAME_FILES_TRY_AGAIN                                        :Spróbuj ponownie
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Graj bez niego
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Graj bez nich
+STR_GAME_FILES_CLOSE                                            :Zamknij
+STR_GAME_FILES_CANCEL                                           :Anuluj
+STR_GAME_FILES_LATER                                            :Później
+STR_GAME_FILES_NOT_NOW                                          :Nie teraz
+STR_GAME_FILES_UPDATE_NOW                                       :Aktualizuj
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Aktualizuj i dołącz
+STR_GAME_FILES_START_AGAIN                                      :Uruchom ponownie
+STR_GAME_FILES_COPY_CODE                                        :Kopiuj kod
+STR_GAME_FILES_OPEN_PAGE                                        :Otwórz stronę
+STR_GAME_FILES_MENU_OFFER                                       :Jest wersja {STRING}{}{STRING} do pobrania
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Jest wersja {STRING}{}Zobacz, co nowego
+STR_GAME_FILES_MENU_NEWS                                        :Zaktualizowano do {STRING}{}Zobacz, co nowego
+STR_GAME_FILES_MENU_FAILED                                      :Wersja {STRING} się nie uruchomiła{}Masz znowu {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Pokazuje, co nowego
+STR_GAME_FILES_CAPTION_NEW                                      :Nowa wersja
+STR_GAME_FILES_CAPTION_UPDATING                                 :Aktualizacja do wersji {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Sprawdzanie nowej wersji
+STR_GAME_FILES_CAPTION_NEWS                                     :Co nowego
+STR_GAME_FILES_CAPTION_CHECK                                    :Sprawdzanie wszystkich plików
+STR_GAME_FILES_CAPTION_JOIN                                     :Dołączanie do gry
+STR_GAME_FILES_THEN_RESTART                                     :Gra pobierze {STRING}, a potem uruchomi się ponownie. Zapisane gry i ustawienia zostaną.
+STR_GAME_FILES_WILL_RESTART                                     :Potem gra się zamknie i sama uruchomi ponownie.
+STR_GAME_FILES_ALL_HERE                                         :Wszystko już jest
+STR_GAME_FILES_RESTARTS                                         :Gra teraz się zamknie i sama uruchomi ponownie.
+STR_GAME_FILES_NEXT_START                                       :Wersja {STRING} zajmie swoje miejsce przy następnym uruchomieniu gry. Możesz grać dalej.
+STR_GAME_FILES_KEPT                                             :{STRING} już tu jest i zostaje. W grze nic się nie zmieniło.
+STR_GAME_FILES_TRIES_AGAIN                                      :Gra sama spróbuje ponownie za {NUM} s.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :W wersję {STRING} możesz grać jak dotąd. Gra zapyta znowu przy następnym uruchomieniu.
+STR_GAME_FILES_ASKING                                           :Pytanie do GitHuba ...
+STR_GAME_FILES_NEWEST                                           :Masz najnowszą wersję
+STR_GAME_FILES_NEWEST_IS                                        :To wersja {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Ta wersja jest za stara, żeby sama pobrać nową. Pobierz plik instalacyjny i uruchom go: zapisane gry i ustawienia zostaną.
+STR_GAME_FILES_FAILED                                           :Wersja {STRING} się nie uruchomiła
+STR_GAME_FILES_FAILED_BACK                                      :Masz znowu wersję {STRING}, ze wszystkimi zapisanymi grami i ustawieniami.
+STR_GAME_FILES_READING                                          :Każdy plik gry jest raz odczytywany.
+STR_GAME_FILES_ALL_RIGHT                                        :Wszystkie pliki są w porządku ({NUM})
+STR_GAME_FILES_CODE                                             :Znajomi, którzy grają razem, mają ten sam kod:
+STR_GAME_FILES_REPAIRING                                        :Pliki, które nie są w porządku: {NUM}. Zostaną pobrane na nowo.
+STR_GAME_FILES_REPAIRED                                         :Naprawione pliki: {NUM}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING}: plik był uszkodzony i pobiera się na nowo.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING}: brakowało pliku i pobiera się on na nowo.
+STR_GAME_FILES_AND_MORE                                         :i jeszcze {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Teraz wszystkie pliki są w porządku ({NUM}). Żeby gra ich użyła, musi uruchomić się ponownie.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Teraz wszystkie pliki są w porządku ({NUM}). Gra użyje ich przy następnym uruchomieniu.
+STR_GAME_FILES_HOST_NEWER                                       :Gospodarz ma nowszą wersję
+STR_GAME_FILES_HOST_OLDER                                       :Gospodarz ma starszą wersję
+STR_GAME_FILES_HOST_OTHER                                       :Gospodarz ma inną wersję
+STR_GAME_FILES_HOST_VERSIONS                                    :W „{STRING}” gra się wersją {STRING}. Masz wersję {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Masz wersję {STRING}, a w tamtej grze jest inna.
+STR_GAME_FILES_THEN_JOIN                                        :Gra pobierze {STRING}, uruchomi się ponownie i sama dołączy.
+STR_GAME_FILES_BOTH_UPDATE                                      :Najnowsza jest wersja {STRING}. Zaktualizuj i poproś o to samo gospodarza.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub nie ma jeszcze tej wersji. Spróbuj ponownie za kilka minut.
+STR_GAME_FILES_HOST_UPDATES                                     :Najpierw musi zaktualizować gospodarz.
+STR_GAME_FILES_HOST_KNOWS                                       :Najpierw musi zaktualizować gospodarz. Wiersz na czacie tamtej gry już to mówi.
+STR_GAME_FILES_LIST_NEWER                                       :Masz wersję {STRING}, a gospodarz ma nowszą.
+STR_GAME_FILES_LIST_OLDER                                       :Masz wersję {STRING}, a gospodarz ma starszą.
+STR_GAME_FILES_CHAT_NEWER                                       :Gracz z wersją {STRING} nie mógł dołączyć: ta gra ma wersję {STRING}. Zaktualizuj ją w menu głównym, wtedy się uda.
+STR_GAME_FILES_CHAT_OLDER                                       :Gracz z wersją {STRING} nie mógł dołączyć: ta gra ma wersję {STRING}. Jego gra zaproponuje mu aktualizację.
+STR_GAME_FILES_CHAT_OLD                                         :Gracz z wersją {STRING} nie mógł dołączyć: ta gra ma wersję {STRING}. Najpierw musi ją zainstalować.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Ta gra
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Co nowego
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Sprawdź, czy jest nowa wersja
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Sprawdź wszystkie pliki
+STR_GAME_FILES_OPTION_FRAME                                     :Nowe wersje
+STR_GAME_FILES_OPTION                                           :Sprawdzaj przy uruchomieniu gry, czy jest nowa wersja
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Gra pyta GitHuba, czy jest nowa wersja. Nie wysyła nic o tobie i nic nie pobiera bez kliknięcia
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Wysokość
+STR_SMALLMAP_NAMES                                              :{BLACK}Nazwy
+STR_SMALLMAP_CHAIN                                              :{BLACK}Łańcuch
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Pokaż/ukryj łańcuchy przemysłu{}Od każdego przedsiębiorstwa biegnie łuk do najbliższego, które przyjmuje jego ładunek, w kolorze przedsiębiorstwa, od którego się zaczyna
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Jak rysowana jest mapa, w jej oknie i w głównym widoku z dużej odległości. Jasna, ciemna i atlas mają miękkie krawędzie. Stare mapy pochodzą z oryginalnej gry, bez łuków i obrazków
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Jasna
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Ciemna
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Stara mapa, zielona
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Stara mapa, ciemnozielona
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Stara mapa, fioletowa
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :zeszły miesiąc
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :ostatnia minuta
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :ostatni okres produkcji
+STR_INDUSTRY_CHAIN_MADE                                         :wyprodukowano: {CARGO_SHORT}
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odebrano: {CARGO_SHORT}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Otwieraj pasek budowy pod ziemią z paskami torów i dróg: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Razem z paskiem budowy torów, dróg lub linii tramwajowych, a także po zbudowaniu wlotu tunelu, otwieraj też pasek budowy pod ziemią. Po wyłączeniu otwiera się on tylko z menu Kształtowanie krajobrazu. Wysokość i tak zmienisz klawiszem Ctrl z kółkiem myszy, a kliknięcie środkowym przyciskiem wraca na powierzchnię

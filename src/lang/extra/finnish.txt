@@ -395,3 +395,131 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Vain tä
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Kumoa
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Tee uudelleen
 STR_LAST_PAGE_DATE                                              :{STRING} {STRING} {STRING} {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} / {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :noin {NUM} tunti{P "" a} jäljellä
+STR_GAME_FILES_MINUTES_LEFT                                     :noin {NUM} minuutti{P "" a} jäljellä
+STR_GAME_FILES_SOON                                             :alle minuutti jäljellä
+STR_GAME_FILES_DATE                                             :{NUM}. {STRING}ta {NUM}
+STR_GAME_FILES_FETCHING                                         :Haetaan grafiikkaa
+STR_GAME_FILES_FETCHING_NOW                                     :Tämä tarvitaan vain kerran. Nyt: {STRING}, tiedosto {NUM}/{NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} ei tule juuri nyt. Muut jatkuvat, ja lopuksi yritetään uudelleen.
+STR_GAME_FILES_PAUSED                                           :Keskeytetty
+STR_GAME_FILES_PAUSED_KEPT                                      :Kaikki jo haettu säilyy. Jatka milloin haluat.
+STR_GAME_FILES_STOP_HERE                                        :Lopetetaanko tähän?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Kaikki jo haettu säilyy. Seuraava käynnistys jatkaa tästä.
+STR_GAME_FILES_OFFLINE                                          :Ei yhteyttä internetiin
+STR_GAME_FILES_OFFLINE_KEPT                                     :Kaikki jo haettu säilyy. Peli yrittää itse uudelleen {NUM} sekunnin kuluttua.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub ei vastaa
+STR_GAME_FILES_NO_OPENTTD                                       :OpenTTD:n palvelin ei vastaa
+STR_GAME_FILES_STILL_MISSING                                    :Vielä puuttuu {NUM} tiedosto{P "" a}, {STRING}. Kaikki muu on täällä.{}Peli yrittää itse uudelleen {NUM} sekunnin kuluttua.
+STR_GAME_FILES_DISK_FULL                                        :Levy on täynnä
+STR_GAME_FILES_DISK_NEEDS                                       :Levyltä puuttuu {STRING} tilaa. Vapauta tilaa ja jatka.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Levyltä {STRING} puuttuu {STRING} tilaa. Vapauta tilaa ja jatka.
+STR_GAME_FILES_ONE_MISSING                                      :Yksi {NUM} tiedostosta ei tullut
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM}/{NUM} tiedostoa ei tullut
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Tiedostoa {STRING} ei voitu hakea, ei toisellakaan yrityksellä.{}Voit pelata ilman sitä. Peli pyytää sitä uudelleen seuraavassa käynnistyksessä.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Niiden joukossa on {STRING}. Niitä ei voitu hakea, ei toisellakaan yrityksellä.{}Voit pelata ilman niitä. Peli pyytää niitä uudelleen seuraavassa käynnistyksessä.
+STR_GAME_FILES_NEEDED                                           :Perusgrafiikka on niiden joukossa. Peli ei voi käynnistyä ilman sitä.
+STR_GAME_FILES_NOT_WRITABLE                                     :Peli ei voi kirjoittaa kansioonsa
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Käynnistä asennustiedosto vielä kerran ja valitse toinen kansio.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Hae asennustiedosto ja käynnistä se: se laittaa kaiken kuntoon. Tallennetut pelisi ja asetuksesi säilyvät.
+STR_GAME_FILES_IN_USE                                           :Pelin toinen ikkuna on auki
+STR_GAME_FILES_IN_USE_FIRST                                     :Grafiikka haetaan siellä. Tätä ikkunaa ei tarvita.
+STR_GAME_FILES_IN_USE_LATER                                     :Sulje se ensin. Mikään ei ole vielä muuttunut.
+STR_GAME_FILES_TIP_WHEEL                                        :Hyvä tietää: hiiren rulla vie lähemmäs ja kauemmas.
+STR_GAME_FILES_TIP_BUTTON                                       :Hyvä tietää: siirrä maisemaa pitämällä hiiren oikeaa painiketta alhaalla.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Hyvä tietää: hiiri painikkeen päällä kertoo, mitä se tekee, ja sen näppäimen.
+STR_GAME_FILES_PAUSE                                            :Tauko
+STR_GAME_FILES_GO_ON                                            :Jatka
+STR_GAME_FILES_QUIT                                             :Lopeta
+STR_GAME_FILES_QUIT_NOW                                         :Lopeta nyt
+STR_GAME_FILES_TRY_NOW                                          :Yritä nyt
+STR_GAME_FILES_TRY_AGAIN                                        :Yritä uudelleen
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Pelaa ilman sitä
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Pelaa ilman niitä
+STR_GAME_FILES_CLOSE                                            :Sulje
+STR_GAME_FILES_CANCEL                                           :Peruuta
+STR_GAME_FILES_LATER                                            :Myöhemmin
+STR_GAME_FILES_NOT_NOW                                          :Ei nyt
+STR_GAME_FILES_UPDATE_NOW                                       :Päivitä nyt
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Päivitä ja liity
+STR_GAME_FILES_START_AGAIN                                      :Käynnistä uudelleen
+STR_GAME_FILES_COPY_CODE                                        :Kopioi koodi
+STR_GAME_FILES_OPEN_PAGE                                        :Avaa sivu
+STR_GAME_FILES_MENU_OFFER                                       :Versio {STRING} on täällä{}{STRING} haettavana
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Versio {STRING} on täällä{}Katso, mitä uutta
+STR_GAME_FILES_MENU_NEWS                                        :Päivitetty versioon {STRING}{}Katso, mitä uutta
+STR_GAME_FILES_MENU_FAILED                                      :Versio {STRING} ei käynnistynyt{}Sinulla on taas {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Näyttää, mitä uutta
+STR_GAME_FILES_CAPTION_NEW                                      :Uusi versio
+STR_GAME_FILES_CAPTION_UPDATING                                 :Päivitetään versioon {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Etsi uutta versiota
+STR_GAME_FILES_CAPTION_NEWS                                     :Mitä uutta
+STR_GAME_FILES_CAPTION_CHECK                                    :Tarkista kaikki tiedostot
+STR_GAME_FILES_CAPTION_JOIN                                     :Liity peliin
+STR_GAME_FILES_THEN_RESTART                                     :Haetaan {STRING}, sitten peli käynnistyy uudelleen. Tallennetut pelisi ja asetuksesi säilyvät.
+STR_GAME_FILES_WILL_RESTART                                     :Sitten peli sulkeutuu ja käynnistyy itse uudelleen.
+STR_GAME_FILES_ALL_HERE                                         :Kaikki on täällä
+STR_GAME_FILES_RESTARTS                                         :Peli sulkeutuu nyt ja käynnistyy itse uudelleen.
+STR_GAME_FILES_NEXT_START                                       :Versio {STRING} ottaa paikkansa, kun peli käynnistyy seuraavan kerran. Voit jatkaa pelaamista.
+STR_GAME_FILES_KEPT                                             :{STRING} on täällä ja säilyy. Pelissäsi ei ole muuttunut mitään.
+STR_GAME_FILES_TRIES_AGAIN                                      :Peli yrittää itse uudelleen {NUM} sekunnin kuluttua.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Voit pelata versiota {STRING} kuten ennenkin. Peli kysyy uudelleen seuraavassa käynnistyksessä.
+STR_GAME_FILES_ASKING                                           :Kysytään GitHubilta ...
+STR_GAME_FILES_NEWEST                                           :Sinulla on uusin versio
+STR_GAME_FILES_NEWEST_IS                                        :Se on versio {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Tämä versio on liian vanha hakemaan uutta itse. Hae asennustiedosto ja käynnistä se: tallennetut pelisi ja asetuksesi säilyvät.
+STR_GAME_FILES_FAILED                                           :Versio {STRING} ei käynnistynyt
+STR_GAME_FILES_FAILED_BACK                                      :Sinulla on taas versio {STRING}, kaikkine tallennettuine peleineen ja asetuksineen.
+STR_GAME_FILES_READING                                          :Pelin jokainen tiedosto luetaan kerran.
+STR_GAME_FILES_ALL_RIGHT                                        :Kaikki {NUM} tiedostoa ovat kunnossa
+STR_GAME_FILES_CODE                                             :Yhdessä pelaavilla ystävillä on sama koodi:
+STR_GAME_FILES_REPAIRING                                        :{NUM} tiedosto{P "" a} ei ole kunnossa ja haetaan uudelleen.
+STR_GAME_FILES_REPAIRED                                         :{NUM} tiedosto{P "" a} korjattu
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} oli vioittunut ja haetaan uudelleen.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} puuttui ja haetaan uudelleen.
+STR_GAME_FILES_AND_MORE                                         :ja {NUM} muuta
+STR_GAME_FILES_REPAIRED_RESTART                                 :Nyt kaikki {NUM} tiedostoa ovat kunnossa. Pelin on käynnistyttävä uudelleen, jotta se käyttää niitä.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Nyt kaikki {NUM} tiedostoa ovat kunnossa. Peli käyttää niitä, kun se käynnistyy seuraavan kerran.
+STR_GAME_FILES_HOST_NEWER                                       :Isännällä on uudempi versio
+STR_GAME_FILES_HOST_OLDER                                       :Isännällä on vanhempi versio
+STR_GAME_FILES_HOST_OTHER                                       :Isännällä on toinen versio
+STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" pelataan versiolla {STRING}. Sinulla on versio {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Sinulla on versio {STRING}, ja sitä peliä pelataan toisella.
+STR_GAME_FILES_THEN_JOIN                                        :Haetaan {STRING}, sitten peli käynnistyy uudelleen ja liittyy itse.
+STR_GAME_FILES_BOTH_UPDATE                                      :Versio {STRING} on uusin. Päivitä, ja pyydä isäntää tekemään samoin.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHubilla ei ole vielä sitä versiota. Yritä uudelleen muutaman minuutin kuluttua.
+STR_GAME_FILES_HOST_UPDATES                                     :Isännän on päivitettävä ensin.
+STR_GAME_FILES_HOST_KNOWS                                       :Isännän on päivitettävä ensin. Rivi sen pelin keskustelussa kertoo sen jo.
+STR_GAME_FILES_LIST_NEWER                                       :Sinulla on versio {STRING}, ja isännällä on uudempi.
+STR_GAME_FILES_LIST_OLDER                                       :Sinulla on versio {STRING}, ja isännällä on vanhempi.
+STR_GAME_FILES_CHAT_NEWER                                       :Pelaaja, jolla on versio {STRING}, ei voinut liittyä: tässä pelissä on versio {STRING}. Päivitä se päävalikossa, niin se onnistuu.
+STR_GAME_FILES_CHAT_OLDER                                       :Pelaaja, jolla on versio {STRING}, ei voinut liittyä: tässä pelissä on versio {STRING}. Hänen pelinsä tarjoaa päivitystä.
+STR_GAME_FILES_CHAT_OLD                                         :Pelaaja, jolla on versio {STRING}, ei voinut liittyä: tässä pelissä on versio {STRING}. Hänen on ensin asennettava se.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Tämä peli
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Mitä uutta
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Etsi uutta versiota
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Tarkista kaikki tiedostot
+STR_GAME_FILES_OPTION_FRAME                                     :Uudet versiot
+STR_GAME_FILES_OPTION                                           :Etsi uutta versiota, kun peli käynnistyy
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Peli kysyy GitHubilta, onko uutta versiota. Se ei lähetä mitään sinusta eikä hae mitään ilman napsautusta
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Korkeus
+STR_SMALLMAP_NAMES                                              :{BLACK}Nimet
+STR_SMALLMAP_CHAIN                                              :{BLACK}Ketju
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Näytä/piilota teollisuusketjut{}Jokaisesta laitoksesta kulkee kaari lähimpään, joka ottaa vastaan sen rahtia, sen laitoksen värissä, josta se alkaa
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Miten kartta piirretään, omassa ikkunassaan ja päänäkymässä hyvin kaukaa. Vaalealla, tummalla ja atlaksella on pehmeät reunat. Vanhat kartat ovat alkuperäisen pelin, ilman kaaria ja kuvia
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Vaalea
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Tumma
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Vanha kartta, vihreä
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Vanha kartta, tummanvihreä
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Vanha kartta, violetti
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :viime kuussa
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :viime minuutilla
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :viime tuotantojaksolla
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} valmistettu
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} viety
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Kiinnitä maanalaisen rakentamisen palkki ratojen ja teiden palkkeihin: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Avaa ratojen, teiden tai raitioteiden palkin mukana sekä tunnelinsuun rakentamisen jälkeen myös maanalaisen rakentamisen palkki. Pois päältä se avautuu vain valikosta Maastonmuokkaus. Ctrl ja hiiren rulla muuttavat korkeutta silti, ja keskipainikkeen napsautus palaa maan pinnalle
+STR_GAME_FILES_MEGABYTES                                        :{NUM} Mt
+STR_GAME_FILES_GIGABYTES                                        :{DECIMAL} Gt

@@ -151,3 +151,4 @@ STR_INTRO_CAPTION_TRADITIONAL                                   :{WHITE}OpenTTD 
 
 STR_CONFIG_SETTING_LINEAR_MAINTENANCE                           :Linear maintenance growth: {STRING}
 STR_CONFIG_SETTING_LINEAR_MAINTENANCE_HELPTEXT                  :When enabled, infrastructure maintenance costs grow linearly rather than polynomially
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Toggle display of industry chains{}An arc goes from each industry to the nearest one that takes its cargo, in the color of the industry where it starts

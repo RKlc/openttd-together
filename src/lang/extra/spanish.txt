@@ -396,3 +396,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Solo est
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Deshacer
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Rehacer
 STR_LAST_PAGE_DATE                                              :{STRING}, {STRING} de {STRING} de {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} de {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :queda{P 0 "" n} {NUM} hora{P "" s} aproximadamente
+STR_GAME_FILES_MINUTES_LEFT                                     :queda{P 0 "" n} {NUM} minuto{P "" s} aproximadamente
+STR_GAME_FILES_SOON                                             :queda menos de un minuto
+STR_GAME_FILES_DATE                                             :{NUM} de {STRING} de {NUM}
+STR_GAME_FILES_FETCHING                                         :Descargando los gráficos
+STR_GAME_FILES_FETCHING_NOW                                     :Solo hace falta una vez. Ahora: {STRING}, archivo {NUM} de {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} no llega por el momento. Los demás continúan, y al final se vuelve a intentar.
+STR_GAME_FILES_PAUSED                                           :En pausa
+STR_GAME_FILES_PAUSED_KEPT                                      :Todo lo descargado se conserva. Continúa cuando quieras.
+STR_GAME_FILES_STOP_HERE                                        :¿Parar aquí?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Todo lo descargado se conserva. El próximo inicio sigue desde aquí.
+STR_GAME_FILES_OFFLINE                                          :Sin conexión a internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Todo lo descargado se conserva. El juego lo vuelve a intentar solo en {NUM} segundo{P "" s}.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub no responde
+STR_GAME_FILES_NO_OPENTTD                                       :El servidor de OpenTTD no responde
+STR_GAME_FILES_STILL_MISSING                                    :Falta{P 0 "" n} todavía {NUM} archivo{P "" s}, {STRING}. Todo lo demás está aquí.{}El juego lo vuelve a intentar solo en {NUM} segundo{P "" s}.
+STR_GAME_FILES_DISK_FULL                                        :El disco está lleno
+STR_GAME_FILES_DISK_NEEDS                                       :Faltan {STRING} en el disco. Libera espacio y continúa.
+STR_GAME_FILES_DRIVE_NEEDS                                      :En el disco {STRING} faltan {STRING}. Libera espacio y continúa.
+STR_GAME_FILES_ONE_MISSING                                      :Uno de los {NUM} archivos no ha llegado
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} de {NUM} archivos no han llegado
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} no se ha podido descargar, tampoco al segundo intento.{}Puedes jugar sin él. El juego lo pedirá de nuevo en el próximo inicio.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Entre ellos está {STRING}. No se han podido descargar, tampoco al segundo intento.{}Puedes jugar sin ellos. El juego los pedirá de nuevo en el próximo inicio.
+STR_GAME_FILES_NEEDED                                           :Entre ellos están los gráficos básicos. Sin ellos el juego no puede empezar.
+STR_GAME_FILES_NOT_WRITABLE                                     :El juego no puede escribir en su carpeta
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Ejecuta el instalador otra vez y elige otra carpeta.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Descarga el instalador y ejecútalo: lo pone todo en orden. Tus partidas y ajustes se conservan.
+STR_GAME_FILES_IN_USE                                           :Hay otra ventana del juego abierta
+STR_GAME_FILES_IN_USE_FIRST                                     :Los gráficos se descargan allí. Esta ventana no hace falta.
+STR_GAME_FILES_IN_USE_LATER                                     :Ciérrala primero. Todavía no ha cambiado nada.
+STR_GAME_FILES_TIP_WHEEL                                        :Bueno es saberlo: la rueda del ratón acerca y aleja.
+STR_GAME_FILES_TIP_BUTTON                                       :Bueno es saberlo: mantén pulsado el botón derecho del ratón para mover el terreno.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Bueno es saberlo: el ratón sobre un botón dice qué hace, y su tecla.
+STR_GAME_FILES_PAUSE                                            :Pausa
+STR_GAME_FILES_GO_ON                                            :Continuar
+STR_GAME_FILES_QUIT                                             :Salir
+STR_GAME_FILES_QUIT_NOW                                         :Salir ahora
+STR_GAME_FILES_TRY_NOW                                          :Intentar ahora
+STR_GAME_FILES_TRY_AGAIN                                        :Intentar de nuevo
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Jugar sin él
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Jugar sin ellos
+STR_GAME_FILES_CLOSE                                            :Cerrar
+STR_GAME_FILES_CANCEL                                           :Cancelar
+STR_GAME_FILES_LATER                                            :Más tarde
+STR_GAME_FILES_NOT_NOW                                          :Ahora no
+STR_GAME_FILES_UPDATE_NOW                                       :Actualizar
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Actualizar y unirse
+STR_GAME_FILES_START_AGAIN                                      :Reiniciar
+STR_GAME_FILES_COPY_CODE                                        :Copiar el código
+STR_GAME_FILES_OPEN_PAGE                                        :Abrir la página
+STR_GAME_FILES_MENU_OFFER                                       :La versión {STRING} está aquí{}{STRING} por descargar
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :La versión {STRING} está aquí{}Mira las novedades
+STR_GAME_FILES_MENU_NEWS                                        :Actualizado a {STRING}{}Mira las novedades
+STR_GAME_FILES_MENU_FAILED                                      :La versión {STRING} no ha arrancado{}Tienes de nuevo {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Muestra las novedades
+STR_GAME_FILES_CAPTION_NEW                                      :Nueva versión
+STR_GAME_FILES_CAPTION_UPDATING                                 :Actualizando a la versión {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Buscar una nueva versión
+STR_GAME_FILES_CAPTION_NEWS                                     :Novedades
+STR_GAME_FILES_CAPTION_CHECK                                    :Comprobar todos los archivos
+STR_GAME_FILES_CAPTION_JOIN                                     :Unirse a una partida
+STR_GAME_FILES_THEN_RESTART                                     :Se descargan {STRING} y después el juego se reinicia. Tus partidas y ajustes se conservan.
+STR_GAME_FILES_WILL_RESTART                                     :Después el juego se cierra y se reinicia solo.
+STR_GAME_FILES_ALL_HERE                                         :Todo está aquí
+STR_GAME_FILES_RESTARTS                                         :El juego se cierra ahora y se reinicia solo.
+STR_GAME_FILES_NEXT_START                                       :La versión {STRING} ocupará su lugar en el próximo inicio del juego. Puedes seguir jugando.
+STR_GAME_FILES_KEPT                                             :{STRING} ya están aquí y se conservan. Nada ha cambiado en tu juego.
+STR_GAME_FILES_TRIES_AGAIN                                      :El juego lo vuelve a intentar solo en {NUM} segundo{P "" s}.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Puedes jugar a la versión {STRING} como antes. El juego preguntará de nuevo en el próximo inicio.
+STR_GAME_FILES_ASKING                                           :Preguntando a GitHub...
+STR_GAME_FILES_NEWEST                                           :Tienes la versión más reciente
+STR_GAME_FILES_NEWEST_IS                                        :Es la versión {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Esta versión es demasiado antigua para descargar la nueva por sí misma. Descarga el instalador y ejecútalo: tus partidas y ajustes se conservan.
+STR_GAME_FILES_FAILED                                           :La versión {STRING} no ha arrancado
+STR_GAME_FILES_FAILED_BACK                                      :Tienes de nuevo la versión {STRING}, con todas tus partidas y ajustes.
+STR_GAME_FILES_READING                                          :Cada archivo del juego se lee una vez.
+STR_GAME_FILES_ALL_RIGHT                                        :Los {NUM} archivos están bien
+STR_GAME_FILES_CODE                                             :Los amigos que juegan juntos tienen el mismo código:
+STR_GAME_FILES_REPAIRING                                        :{NUM} archivo{P "" s} no está{P 0 "" n} bien y se descarga{P 0 "" n} de nuevo.
+STR_GAME_FILES_REPAIRED                                         :{NUM} archivo{P "" s} reparado{P 0 "" s}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} estaba dañado y se descarga de nuevo.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} faltaba y se descarga de nuevo.
+STR_GAME_FILES_AND_MORE                                         :y {NUM} más
+STR_GAME_FILES_REPAIRED_RESTART                                 :Ahora los {NUM} archivos están bien. El juego tiene que reiniciarse para usarlos.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Ahora los {NUM} archivos están bien. El juego los usará en el próximo inicio.
+STR_GAME_FILES_HOST_NEWER                                       :El anfitrión tiene una versión más nueva
+STR_GAME_FILES_HOST_OLDER                                       :El anfitrión tiene una versión más antigua
+STR_GAME_FILES_HOST_OTHER                                       :El anfitrión tiene otra versión
+STR_GAME_FILES_HOST_VERSIONS                                    :«{STRING}» se juega con la versión {STRING}. Tú tienes la versión {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Tienes la versión {STRING}, y esa partida se juega con otra.
+STR_GAME_FILES_THEN_JOIN                                        :Se descargan {STRING}, después el juego se reinicia y se une solo a la partida.
+STR_GAME_FILES_BOTH_UPDATE                                      :La versión {STRING} es la más reciente. Actualiza, y pide al anfitrión que haga lo mismo.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub todavía no tiene esa versión. Inténtalo de nuevo en unos minutos.
+STR_GAME_FILES_HOST_UPDATES                                     :Primero tiene que actualizar el anfitrión.
+STR_GAME_FILES_HOST_KNOWS                                       :Primero tiene que actualizar el anfitrión. Una línea en el chat de su partida ya lo dice.
+STR_GAME_FILES_LIST_NEWER                                       :Tienes la versión {STRING}, y el anfitrión tiene una más nueva.
+STR_GAME_FILES_LIST_OLDER                                       :Tienes la versión {STRING}, y el anfitrión tiene una más antigua.
+STR_GAME_FILES_CHAT_NEWER                                       :Un jugador con la versión {STRING} no ha podido unirse: este juego tiene la versión {STRING}. Actualízalo en el menú principal y podrá.
+STR_GAME_FILES_CHAT_OLDER                                       :Un jugador con la versión {STRING} no ha podido unirse: este juego tiene la versión {STRING}. Su juego le ofrece la actualización.
+STR_GAME_FILES_CHAT_OLD                                         :Un jugador con la versión {STRING} no ha podido unirse: este juego tiene la versión {STRING}. Primero tiene que instalarla.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Este juego
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Novedades
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Buscar una nueva versión
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Comprobar todos los archivos
+STR_GAME_FILES_OPTION_FRAME                                     :Nuevas versiones
+STR_GAME_FILES_OPTION                                           :Buscar una nueva versión al iniciar el juego
+STR_GAME_FILES_OPTION_TOOLTIP                                   :El juego pregunta a GitHub si hay una nueva versión. No envía nada sobre ti y no descarga nada sin un clic
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Altura
+STR_SMALLMAP_NAMES                                              :{BLACK}Nombres
+STR_SMALLMAP_CHAIN                                              :{BLACK}Cadena
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Mostrar/ocultar las cadenas de industrias{}Un arco va de cada industria a la más cercana que acepta su carga, en el color de la industria donde empieza
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Cómo se dibuja el mapa, en su ventana y en la vista principal desde muy lejos. Claro, oscuro y atlas tienen bordes suaves. Los mapas antiguos son los del juego original, sin arcos ni imágenes
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Claro
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Oscuro
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Mapa antiguo, verde
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Mapa antiguo, verde oscuro
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Mapa antiguo, violeta
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :el mes pasado
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :el último minuto
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :el último intervalo de producción
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} producidos
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} recogidos
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Une la barra de construcción subterránea a las de vías y carreteras: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Al abrir la barra de vías, carreteras o tranvías, y después de construir una boca de túnel, se abre también la barra de construcción subterránea. Desactivado, solo se abre desde el menú Terreno. Ctrl y la rueda del ratón cambian la altura de todos modos, y un clic con el botón central vuelve a la superficie

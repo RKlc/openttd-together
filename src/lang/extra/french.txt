@@ -402,3 +402,131 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Seulemen
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Annuler
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Rétablir
 STR_LAST_PAGE_DATE                                              :{STRING} {STRING} {STRING} {NUM}
+STR_GAME_FILES_PROGRESS                                         :{STRING} sur {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :encore {NUM} heure{P "" s} environ
+STR_GAME_FILES_MINUTES_LEFT                                     :encore {NUM} minute{P "" s} environ
+STR_GAME_FILES_SOON                                             :encore moins d'une minute
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :Téléchargement des graphismes
+STR_GAME_FILES_FETCHING_NOW                                     :Une seule fois suffit. En ce moment{NBSP}: {STRING}, fichier {NUM} sur {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} n'arrive pas pour l'instant. Les autres continuent, et un nouvel essai a lieu à la fin.
+STR_GAME_FILES_PAUSED                                           :En pause
+STR_GAME_FILES_PAUSED_KEPT                                      :Tout ce qui est déjà téléchargé est gardé. Continuez quand vous voulez.
+STR_GAME_FILES_STOP_HERE                                        :S'arrêter ici{NBSP}?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Tout ce qui est déjà téléchargé est gardé. Le prochain démarrage reprendra ici.
+STR_GAME_FILES_OFFLINE                                          :Pas de connexion à Internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Tout ce qui est déjà téléchargé est gardé. Le jeu réessaie tout seul dans {NUM} seconde{P "" s}.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub ne répond pas
+STR_GAME_FILES_NO_OPENTTD                                       :Le serveur d'OpenTTD ne répond pas
+STR_GAME_FILES_STILL_MISSING                                    :Il manque encore {NUM} fichier{P "" s}, {STRING}. Tout le reste est là.{}Le jeu réessaie tout seul dans {NUM} seconde{P "" s}.
+STR_GAME_FILES_DISK_FULL                                        :Le disque est plein
+STR_GAME_FILES_DISK_NEEDS                                       :Il manque {STRING} sur le disque. Faites-y de la place, puis continuez.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Il manque {1:STRING} sur le disque {0:STRING}. Faites-y de la place, puis continuez.
+STR_GAME_FILES_ONE_MISSING                                      :Un des {NUM} fichiers n'est pas arrivé
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} des {NUM} fichiers ne sont pas arrivés
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} n'a pas pu être téléchargé, même au deuxième essai.{}Vous pouvez jouer sans ce fichier. Le jeu réessaiera au prochain démarrage.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :{STRING} en fait partie. Ils n'ont pas pu être téléchargés, même au deuxième essai.{}Vous pouvez jouer sans eux. Le jeu réessaiera au prochain démarrage.
+STR_GAME_FILES_NEEDED                                           :Les graphismes de base en font partie. Sans eux, le jeu ne peut pas démarrer.
+STR_GAME_FILES_NOT_WRITABLE                                     :Le jeu ne peut pas écrire dans son dossier
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Lancez encore une fois le fichier d'installation et choisissez un autre dossier.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Téléchargez le fichier d'installation et lancez-le{NBSP}: il remet tout en ordre. Vos parties et vos réglages restent.
+STR_GAME_FILES_IN_USE                                           :Une autre fenêtre du jeu est ouverte
+STR_GAME_FILES_IN_USE_FIRST                                     :Les graphismes y sont téléchargés. Cette fenêtre est inutile.
+STR_GAME_FILES_IN_USE_LATER                                     :Fermez-la d'abord. Rien n'a encore changé.
+STR_GAME_FILES_TIP_WHEEL                                        :Bon à savoir{NBSP}: la molette de la souris rapproche et éloigne la vue.
+STR_GAME_FILES_TIP_BUTTON                                       :Bon à savoir{NBSP}: maintenez le bouton droit de la souris pour déplacer le paysage.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Bon à savoir{NBSP}: la souris sur un bouton indique ce qu'il fait, et sa touche.
+STR_GAME_FILES_PAUSE                                            :Pause
+STR_GAME_FILES_GO_ON                                            :Continuer
+STR_GAME_FILES_QUIT                                             :Quitter
+STR_GAME_FILES_QUIT_NOW                                         :Quitter maintenant
+STR_GAME_FILES_TRY_NOW                                          :Essayer maintenant
+STR_GAME_FILES_TRY_AGAIN                                        :Réessayer
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Jouer sans lui
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Jouer sans eux
+STR_GAME_FILES_CLOSE                                            :Fermer
+STR_GAME_FILES_CANCEL                                           :Annuler
+STR_GAME_FILES_LATER                                            :Plus tard
+STR_GAME_FILES_NOT_NOW                                          :Pas maintenant
+STR_GAME_FILES_UPDATE_NOW                                       :Mettre à jour
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Mettre à jour et rejoindre
+STR_GAME_FILES_START_AGAIN                                      :Redémarrer
+STR_GAME_FILES_COPY_CODE                                        :Copier le code
+STR_GAME_FILES_OPEN_PAGE                                        :Ouvrir la page
+STR_GAME_FILES_MENU_OFFER                                       :La version {STRING} est là{}{STRING} à télécharger
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :La version {STRING} est là{}Voir les nouveautés
+STR_GAME_FILES_MENU_NEWS                                        :Mis à jour vers {STRING}{}Voir les nouveautés
+STR_GAME_FILES_MENU_FAILED                                      :La version {STRING} n'a pas démarré{}Vous avez de nouveau {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Montre les nouveautés
+STR_GAME_FILES_CAPTION_NEW                                      :Nouvelle version
+STR_GAME_FILES_CAPTION_UPDATING                                 :Mise à jour vers la version {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Chercher une nouvelle version
+STR_GAME_FILES_CAPTION_NEWS                                     :Nouveautés
+STR_GAME_FILES_CAPTION_CHECK                                    :Vérifier tous les fichiers
+STR_GAME_FILES_CAPTION_JOIN                                     :Rejoindre une partie
+STR_GAME_FILES_THEN_RESTART                                     :{STRING} sont téléchargés, puis le jeu redémarre. Vos parties et vos réglages restent.
+STR_GAME_FILES_WILL_RESTART                                     :Ensuite, le jeu se ferme et redémarre tout seul.
+STR_GAME_FILES_ALL_HERE                                         :Tout est là
+STR_GAME_FILES_RESTARTS                                         :Le jeu se ferme maintenant et redémarre tout seul.
+STR_GAME_FILES_NEXT_START                                       :La version {STRING} prendra sa place au prochain démarrage du jeu. Vous pouvez continuer à jouer.
+STR_GAME_FILES_KEPT                                             :{STRING} sont là et y restent. Rien n'a changé dans votre jeu.
+STR_GAME_FILES_TRIES_AGAIN                                      :Le jeu réessaie tout seul dans {NUM} seconde{P "" s}.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Vous pouvez jouer avec la version {STRING} comme avant. Le jeu redemandera au prochain démarrage.
+STR_GAME_FILES_ASKING                                           :Question à GitHub...
+STR_GAME_FILES_NEWEST                                           :Vous avez la version la plus récente
+STR_GAME_FILES_NEWEST_IS                                        :C'est la version {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Cette version est trop ancienne pour télécharger la nouvelle toute seule. Téléchargez le fichier d'installation et lancez-le{NBSP}: vos parties et vos réglages restent.
+STR_GAME_FILES_FAILED                                           :La version {STRING} n'a pas démarré
+STR_GAME_FILES_FAILED_BACK                                      :Vous avez de nouveau la version {STRING}, avec toutes vos parties et tous vos réglages.
+STR_GAME_FILES_READING                                          :Chaque fichier du jeu est lu une fois.
+STR_GAME_FILES_ALL_RIGHT                                        :Les {NUM} fichiers sont bons
+STR_GAME_FILES_CODE                                             :Les amis qui jouent ensemble ont le même code{NBSP}:
+STR_GAME_FILES_REPAIRING                                        :{NUM} fichier{P "" s} {P 0 n'est "ne sont"} pas bon{P 0 "" s} et {P 0 est sont} téléchargé{P 0 "" s} à nouveau.
+STR_GAME_FILES_REPAIRED                                         :{NUM} fichier{P "" s} réparé{P 0 "" s}
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} était abîmé et est téléchargé à nouveau.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} manquait et est téléchargé à nouveau.
+STR_GAME_FILES_AND_MORE                                         :et {NUM} de plus
+STR_GAME_FILES_REPAIRED_RESTART                                 :Maintenant, les {NUM} fichiers sont bons. Le jeu doit redémarrer pour les utiliser.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Maintenant, les {NUM} fichiers sont bons. Le jeu les utilisera au prochain démarrage.
+STR_GAME_FILES_HOST_NEWER                                       :L'hôte a une version plus récente
+STR_GAME_FILES_HOST_OLDER                                       :L'hôte a une version plus ancienne
+STR_GAME_FILES_HOST_OTHER                                       :L'hôte a une autre version
+STR_GAME_FILES_HOST_VERSIONS                                    :«{NBSP}{STRING}{NBSP}» se joue avec la version {STRING}. Vous avez la version {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Vous avez la version {STRING}, et cette partie se joue avec une autre.
+STR_GAME_FILES_THEN_JOIN                                        :{STRING} sont téléchargés, puis le jeu redémarre et rejoint la partie tout seul.
+STR_GAME_FILES_BOTH_UPDATE                                      :La version {STRING} est la plus récente. Mettez à jour, et demandez à l'hôte d'en faire autant.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub n'a pas encore cette version. Réessayez dans quelques minutes.
+STR_GAME_FILES_HOST_UPDATES                                     :L'hôte doit d'abord mettre à jour.
+STR_GAME_FILES_HOST_KNOWS                                       :L'hôte doit d'abord mettre à jour. Une ligne dans le chat de sa partie le dit déjà.
+STR_GAME_FILES_LIST_NEWER                                       :Vous avez la version {STRING}, et l'hôte en a une plus récente.
+STR_GAME_FILES_LIST_OLDER                                       :Vous avez la version {STRING}, et l'hôte en a une plus ancienne.
+STR_GAME_FILES_CHAT_NEWER                                       :Un joueur avec la version {STRING} n'a pas pu rejoindre la partie{NBSP}: ce jeu a la version {STRING}. Mettez-le à jour dans le menu principal, et ce sera possible.
+STR_GAME_FILES_CHAT_OLDER                                       :Un joueur avec la version {STRING} n'a pas pu rejoindre la partie{NBSP}: ce jeu a la version {STRING}. Son jeu lui propose la mise à jour.
+STR_GAME_FILES_CHAT_OLD                                         :Un joueur avec la version {STRING} n'a pas pu rejoindre la partie{NBSP}: ce jeu a la version {STRING}. Il doit d'abord l'installer.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Ce jeu
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Nouveautés
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Chercher une nouvelle version
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Vérifier tous les fichiers
+STR_GAME_FILES_OPTION_FRAME                                     :Nouvelles versions
+STR_GAME_FILES_OPTION                                           :Chercher une nouvelle version au démarrage du jeu
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Le jeu demande à GitHub s'il y a une nouvelle version. Il n'envoie rien sur vous et ne télécharge rien sans un clic
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Hauteur
+STR_SMALLMAP_NAMES                                              :{BLACK}Noms
+STR_SMALLMAP_CHAIN                                              :{BLACK}Chaîne
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Montrer/masquer les chaînes industrielles{}Un arc va de chaque industrie à la plus proche qui accepte sa marchandise, dans la couleur de l'industrie où il commence
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Comment la carte est dessinée, dans sa fenêtre et dans la vue principale de très loin. Claire, sombre et atlas ont des bords doux. Les anciennes cartes sont celles du jeu d'origine, sans arcs ni images
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Claire
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Sombre
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Ancienne carte, verte
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Ancienne carte, vert foncé
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Ancienne carte, violette
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :le mois dernier
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :la dernière minute
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :le dernier intervalle de production
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} produits
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} emportés
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Relier la barre de construction souterraine à celles des rails et des routes{NBSP}: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Avec la barre des rails, des routes ou des tramways, et après la construction d'une bouche de tunnel, ouvrir aussi la barre de construction souterraine. Sinon, elle ne s'ouvre que depuis le menu Modification du paysage. Ctrl et la molette de la souris changent quand même la hauteur, et un clic du bouton central ramène à la surface
+STR_GAME_FILES_MEGABYTES                                        :{NUM}{NBSP}Mo
+STR_GAME_FILES_GIGABYTES                                        :{DECIMAL}{NBSP}Go

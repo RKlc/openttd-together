@@ -396,3 +396,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Csak ez 
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Vissza
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Újra
 STR_LAST_PAGE_DATE                                              :{3:NUM}. {2:STRING} {1:STRING}, {0:STRING}
+STR_GAME_FILES_PROGRESS                                         :{STRING} / {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :még körülbelül {NUM} óra
+STR_GAME_FILES_MINUTES_LEFT                                     :még körülbelül {NUM} perc
+STR_GAME_FILES_SOON                                             :még kevesebb mint egy perc
+STR_GAME_FILES_DATE                                             :{2:NUM}. {1:STRING} {0:NUM}.
+STR_GAME_FILES_FETCHING                                         :A grafika letöltése
+STR_GAME_FILES_FETCHING_NOW                                     :Erre csak egyszer van szükség. Most: {STRING}, {NUM}. fájl a(z) {NUM} közül
+STR_GAME_FILES_SKIPPED                                          :{STRING} most nem érkezik. A többi folytatódik, és a végén újra próbálkozik vele a játék.
+STR_GAME_FILES_PAUSED                                           :Szünetel
+STR_GAME_FILES_PAUSED_KEPT                                      :Minden megmarad, ami már letöltődött. Folytasd, amikor csak szeretnéd.
+STR_GAME_FILES_STOP_HERE                                        :Megálljunk itt?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Minden megmarad, ami már letöltődött. A következő indítás innen folytatja.
+STR_GAME_FILES_OFFLINE                                          :Nincs internetkapcsolat
+STR_GAME_FILES_OFFLINE_KEPT                                     :Minden megmarad, ami már letöltődött. A játék {NUM} másodperc múlva magától újra próbálkozik.
+STR_GAME_FILES_NO_GITHUB                                        :A GitHub nem válaszol
+STR_GAME_FILES_NO_OPENTTD                                       :Az OpenTTD kiszolgálója nem válaszol
+STR_GAME_FILES_STILL_MISSING                                    :Még hiányzik {NUM} fájl, {STRING}. Minden más itt van.{}A játék {NUM} másodperc múlva magától újra próbálkozik.
+STR_GAME_FILES_DISK_FULL                                        :A lemez megtelt
+STR_GAME_FILES_DISK_NEEDS                                       :A lemezen még {STRING} hiányzik. Szabadíts fel helyet, aztán folytasd.
+STR_GAME_FILES_DRIVE_NEEDS                                      :A(z) {STRING} lemezen még {STRING} hiányzik. Szabadíts fel helyet, aztán folytasd.
+STR_GAME_FILES_ONE_MISSING                                      :{NUM} fájlból egy nem érkezett meg
+STR_GAME_FILES_SEVERAL_MISSING                                  :{1:NUM} fájlból {0:NUM} nem érkezett meg
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nem töltődött le, másodszorra sem.{}Nélküle is játszhatsz. A játék a következő indításkor újra kéri.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Köztük van: {STRING}. Nem töltődtek le, másodszorra sem.{}Nélkülük is játszhatsz. A játék a következő indításkor újra kéri őket.
+STR_GAME_FILES_NEEDED                                           :Az alapgrafika is köztük van. Nélküle a játék nem indul el.
+STR_GAME_FILES_NOT_WRITABLE                                     :A játék nem tud írni a saját mappájába
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Indítsd el még egyszer a telepítőfájlt, és válassz másik mappát.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Töltsd le a telepítőfájlt, és indítsd el: mindent rendbe tesz. A mentett játékaid és a beállításaid megmaradnak.
+STR_GAME_FILES_IN_USE                                           :A játék egy másik ablakban is nyitva van
+STR_GAME_FILES_IN_USE_FIRST                                     :A grafika ott töltődik le. Erre az ablakra nincs szükség.
+STR_GAME_FILES_IN_USE_LATER                                     :Előbb zárd be. Még semmi sem változott.
+STR_GAME_FILES_TIP_WHEEL                                        :Jó tudni: az egér görgője közelít és távolít.
+STR_GAME_FILES_TIP_BUTTON                                       :Jó tudni: a jobb egérgombot lenyomva tartva mozgathatod a tájat.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Jó tudni: az egér egy gombon megmutatja, mit csinál, és mi a billentyűje.
+STR_GAME_FILES_PAUSE                                            :Szünet
+STR_GAME_FILES_GO_ON                                            :Folytatás
+STR_GAME_FILES_QUIT                                             :Kilépés
+STR_GAME_FILES_QUIT_NOW                                         :Kilépés most
+STR_GAME_FILES_TRY_NOW                                          :Próba most
+STR_GAME_FILES_TRY_AGAIN                                        :Újra próbálom
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Játék nélküle
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Játék nélkülük
+STR_GAME_FILES_CLOSE                                            :Bezárás
+STR_GAME_FILES_CANCEL                                           :Mégse
+STR_GAME_FILES_LATER                                            :Később
+STR_GAME_FILES_NOT_NOW                                          :Most nem
+STR_GAME_FILES_UPDATE_NOW                                       :Frissítés most
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Frissítés és csatlakozás
+STR_GAME_FILES_START_AGAIN                                      :Újraindítás
+STR_GAME_FILES_COPY_CODE                                        :A kód másolása
+STR_GAME_FILES_OPEN_PAGE                                        :Az oldal megnyitása
+STR_GAME_FILES_MENU_OFFER                                       :Itt a(z) {STRING} verzió{}Letöltendő: {STRING}
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Itt a(z) {STRING} verzió{}Nézd meg, mi az új
+STR_GAME_FILES_MENU_NEWS                                        :Frissítve: {STRING}{}Nézd meg, mi az új
+STR_GAME_FILES_MENU_FAILED                                      :A(z) {STRING} verzió nem indult el{}Újra ez van: {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Megmutatja, mi az új
+STR_GAME_FILES_CAPTION_NEW                                      :Új verzió
+STR_GAME_FILES_CAPTION_UPDATING                                 :Frissítés erre a verzióra: {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Új verzió keresése
+STR_GAME_FILES_CAPTION_NEWS                                     :Mi az új
+STR_GAME_FILES_CAPTION_CHECK                                    :Minden fájl ellenőrzése
+STR_GAME_FILES_CAPTION_JOIN                                     :Csatlakozás egy játékhoz
+STR_GAME_FILES_THEN_RESTART                                     :{STRING} letöltődik, aztán a játék újraindul. A mentett játékaid és a beállításaid megmaradnak.
+STR_GAME_FILES_WILL_RESTART                                     :Aztán a játék bezárul, és magától újraindul.
+STR_GAME_FILES_ALL_HERE                                         :Minden itt van
+STR_GAME_FILES_RESTARTS                                         :A játék most bezárul, és magától újraindul.
+STR_GAME_FILES_NEXT_START                                       :A(z) {STRING} verzió a játék következő indításakor foglalja el a helyét. Nyugodtan játszhatsz tovább.
+STR_GAME_FILES_KEPT                                             :{STRING} már itt van, és megmarad. A játékodban semmi sem változott.
+STR_GAME_FILES_TRIES_AGAIN                                      :A játék {NUM} másodperc múlva magától újra próbálkozik.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :A(z) {STRING} verzióval ugyanúgy játszhatsz, mint eddig. A játék a következő indításkor újra megkérdezi.
+STR_GAME_FILES_ASKING                                           :A GitHub megkérdezése ...
+STR_GAME_FILES_NEWEST                                           :A legújabb verzió van nálad
+STR_GAME_FILES_NEWEST_IS                                        :Ez a(z) {STRING} verzió.
+STR_GAME_FILES_TOO_OLD                                          :Ez a verzió túl régi ahhoz, hogy maga töltse le az újat. Töltsd le a telepítőfájlt, és indítsd el: a mentett játékaid és a beállításaid megmaradnak.
+STR_GAME_FILES_FAILED                                           :A(z) {STRING} verzió nem indult el
+STR_GAME_FILES_FAILED_BACK                                      :Újra a(z) {STRING} verzió van nálad, minden mentett játékkal és beállítással.
+STR_GAME_FILES_READING                                          :A játék minden fájlját egyszer elolvassa.
+STR_GAME_FILES_ALL_RIGHT                                        :Mind a(z) {NUM} fájl rendben van
+STR_GAME_FILES_CODE                                             :Akik együtt játszanak, azoknak ugyanaz a kódjuk:
+STR_GAME_FILES_REPAIRING                                        :{NUM} fájl nincs rendben, és újra letöltődik.
+STR_GAME_FILES_REPAIRED                                         :{NUM} fájl kijavítva
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} megsérült, és újra letöltődik.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} hiányzott, és újra letöltődik.
+STR_GAME_FILES_AND_MORE                                         :és még {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Most mind a(z) {NUM} fájl rendben van. Hogy a játék használja őket, újra kell indulnia.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Most mind a(z) {NUM} fájl rendben van. A játék a következő indításkor használja őket.
+STR_GAME_FILES_HOST_NEWER                                       :A házigazdának újabb verziója van
+STR_GAME_FILES_HOST_OLDER                                       :A házigazdának régebbi verziója van
+STR_GAME_FILES_HOST_OTHER                                       :A házigazdának másik verziója van
+STR_GAME_FILES_HOST_VERSIONS                                    :A(z) „{STRING}” játékban a(z) {STRING} verziót használják. Nálad a(z) {STRING} verzió van.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Nálad a(z) {STRING} verzió van, abban a játékban pedig egy másik.
+STR_GAME_FILES_THEN_JOIN                                        :{STRING} letöltődik, aztán a játék újraindul, és magától csatlakozik.
+STR_GAME_FILES_BOTH_UPDATE                                      :A(z) {STRING} verzió a legújabb. Frissíts, és kérd meg a házigazdát, hogy ő is tegye meg.
+STR_GAME_FILES_NOT_THERE_YET                                    :A GitHubon még nincs meg az a verzió. Próbáld újra néhány perc múlva.
+STR_GAME_FILES_HOST_UPDATES                                     :Előbb a házigazdának kell frissítenie.
+STR_GAME_FILES_HOST_KNOWS                                       :Előbb a házigazdának kell frissítenie. Az ottani csevegésben egy sor már szól erről.
+STR_GAME_FILES_LIST_NEWER                                       :Nálad a(z) {STRING} verzió van, a házigazdánál pedig egy újabb.
+STR_GAME_FILES_LIST_OLDER                                       :Nálad a(z) {STRING} verzió van, a házigazdánál pedig egy régebbi.
+STR_GAME_FILES_CHAT_NEWER                                       :Egy játékos a(z) {STRING} verzióval nem tudott csatlakozni: ez a játék a(z) {STRING} verziót használja. Frissítsd a főmenüben, akkor sikerülni fog.
+STR_GAME_FILES_CHAT_OLDER                                       :Egy játékos a(z) {STRING} verzióval nem tudott csatlakozni: ez a játék a(z) {STRING} verziót használja. A saját játéka felajánlja neki a frissítést.
+STR_GAME_FILES_CHAT_OLD                                         :Egy játékos a(z) {STRING} verzióval nem tudott csatlakozni: ez a játék a(z) {STRING} verziót használja. Előbb telepítenie kell azt.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Ez a játék
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Mi az új
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Új verzió keresése
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Minden fájl ellenőrzése
+STR_GAME_FILES_OPTION_FRAME                                     :Új verziók
+STR_GAME_FILES_OPTION                                           :Új verzió keresése a játék indításakor
+STR_GAME_FILES_OPTION_TOOLTIP                                   :A játék megkérdezi a GitHubot, van-e új verzió. Semmit sem küld rólad, és kattintás nélkül semmit sem tölt le
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Magasság
+STR_SMALLMAP_NAMES                                              :{BLACK}Nevek
+STR_SMALLMAP_CHAIN                                              :{BLACK}Lánc
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Ipari láncok megjelenítése/elrejtése{}Minden gazdasági épülettől egy ív vezet a legközelebbihez, amelyik átveszi a rakományát, annak az épületnek a színében, ahol kezdődik
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Hogyan rajzolódik ki a térkép a saját ablakában és a főnézetben nagyon messziről. A világosnak, a sötétnek és az atlasznak lágy a széle. A régi térképek az eredeti játékéi, ívek és képek nélkül
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Világos
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Sötét
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlasz
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Régi térkép, zöld
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Régi térkép, sötétzöld
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Régi térkép, lila
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :múlt hónap
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :utolsó perc
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :utolsó termelési időszak
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} készült
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} elszállítva
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :A föld alatti építés eszköztárának megnyitása a vasút és az út eszköztárával: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :A vasút, az út vagy a villamos eszköztárával együtt, és egy alagútszáj megépítése után is nyissa meg a föld alatti építés eszköztárát. Kikapcsolva csak a Tájrendezés menüből nyílik meg. A Ctrl és az egér görgője így is állítja a magasságot, a középső gombbal kattintva pedig visszatérsz a felszínre

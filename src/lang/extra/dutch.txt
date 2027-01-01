@@ -397,3 +397,129 @@ STR_PAINTED_FACE_TOOLTIP_NEW_FACE                               :{BLACK}Een heel
 STR_PAINTED_FACE_TOOLTIP_NEW_PART                               :{BLACK}Alleen dit deel door toeval
 STR_PAINTED_FACE_TOOLTIP_UNDO                                   :{BLACK}Ongedaan maken
 STR_PAINTED_FACE_TOOLTIP_REDO                                   :{BLACK}Opnieuw
+STR_GAME_FILES_PROGRESS                                         :{STRING} van {STRING}
+STR_GAME_FILES_HOURS_LEFT                                       :nog ongeveer {NUM} uur
+STR_GAME_FILES_MINUTES_LEFT                                     :nog ongeveer {NUM} minu{P ut ten}
+STR_GAME_FILES_SOON                                             :nog minder dan een minuut
+STR_GAME_FILES_DATE                                             :{NUM} {STRING} {NUM}
+STR_GAME_FILES_FETCHING                                         :De graphics worden opgehaald
+STR_GAME_FILES_FETCHING_NOW                                     :Dit is maar één keer nodig. Nu: {STRING}, bestand {NUM} van {NUM}
+STR_GAME_FILES_SKIPPED                                          :{STRING} komt op dit moment niet. De andere gaan door, en aan het eind wordt het opnieuw geprobeerd.
+STR_GAME_FILES_PAUSED                                           :Gepauzeerd
+STR_GAME_FILES_PAUSED_KEPT                                      :Alles wat al is opgehaald, blijft bewaard. Ga door wanneer je wilt.
+STR_GAME_FILES_STOP_HERE                                        :Hier stoppen?
+STR_GAME_FILES_STOP_HERE_KEPT                                   :Alles wat al is opgehaald, blijft bewaard. De volgende start gaat hier verder.
+STR_GAME_FILES_OFFLINE                                          :Geen verbinding met internet
+STR_GAME_FILES_OFFLINE_KEPT                                     :Alles wat al is opgehaald, blijft bewaard. Het spel probeert het over {NUM} seconde{P "" n} vanzelf opnieuw.
+STR_GAME_FILES_NO_GITHUB                                        :GitHub antwoordt niet
+STR_GAME_FILES_NO_OPENTTD                                       :De server van OpenTTD antwoordt niet
+STR_GAME_FILES_STILL_MISSING                                    :Er ontbre{P 0 ekt ken} nog {NUM} bestand{P "" en}, {STRING}. Al het andere is er.{}Het spel probeert het over {NUM} seconde{P "" n} vanzelf opnieuw.
+STR_GAME_FILES_DISK_FULL                                        :De schijf is vol
+STR_GAME_FILES_DISK_NEEDS                                       :Op de schijf is {STRING} te weinig ruimte. Maak daar ruimte en ga dan door.
+STR_GAME_FILES_DRIVE_NEEDS                                      :Op schijf {STRING} is {STRING} te weinig ruimte. Maak daar ruimte en ga dan door.
+STR_GAME_FILES_ONE_MISSING                                      :Eén van de {NUM} bestanden is niet gekomen
+STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} van de {NUM} bestanden zijn niet gekomen
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} kon niet worden opgehaald, ook niet bij de tweede poging.{}Je kunt ook zonder spelen. Het spel vraagt er bij de volgende start weer om.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Daarbij is {STRING}. Ze konden niet worden opgehaald, ook niet bij de tweede poging.{}Je kunt ook zonder spelen. Het spel vraagt er bij de volgende start weer om.
+STR_GAME_FILES_NEEDED                                           :De basisgraphics zijn erbij. Zonder kan het spel niet starten.
+STR_GAME_FILES_NOT_WRITABLE                                     :Het spel kan niet in zijn map schrijven
+STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Start het installatiebestand nog een keer en kies een andere map.
+STR_GAME_FILES_NOT_WRITABLE_LATER                               :Haal het installatiebestand op en start het: het brengt alles in orde. Je opgeslagen spellen en instellingen blijven.
+STR_GAME_FILES_IN_USE                                           :Er is nog een venster van het spel open
+STR_GAME_FILES_IN_USE_FIRST                                     :De graphics worden daar opgehaald. Dit venster is niet nodig.
+STR_GAME_FILES_IN_USE_LATER                                     :Sluit dat eerst. Er is nog niets veranderd.
+STR_GAME_FILES_TIP_WHEEL                                        :Goed om te weten: het muiswiel gaat dichterbij en verder weg.
+STR_GAME_FILES_TIP_BUTTON                                       :Goed om te weten: houd de rechtermuisknop ingedrukt om het land te verschuiven.
+STR_GAME_FILES_TIP_TOOLTIP                                      :Goed om te weten: de muis op een knop vertelt wat die doet, en de toets ervoor.
+STR_GAME_FILES_PAUSE                                            :Pauze
+STR_GAME_FILES_GO_ON                                            :Doorgaan
+STR_GAME_FILES_QUIT                                             :Afsluiten
+STR_GAME_FILES_QUIT_NOW                                         :Nu afsluiten
+STR_GAME_FILES_TRY_NOW                                          :Nu proberen
+STR_GAME_FILES_TRY_AGAIN                                        :Opnieuw proberen
+STR_GAME_FILES_PLAY_WITHOUT_IT                                  :Zonder spelen
+STR_GAME_FILES_PLAY_WITHOUT_THEM                                :Zonder spelen
+STR_GAME_FILES_CLOSE                                            :Sluiten
+STR_GAME_FILES_CANCEL                                           :Annuleren
+STR_GAME_FILES_LATER                                            :Later
+STR_GAME_FILES_NOT_NOW                                          :Nu niet
+STR_GAME_FILES_UPDATE_NOW                                       :Nu bijwerken
+STR_GAME_FILES_UPDATE_AND_JOIN                                  :Bijwerken en meespelen
+STR_GAME_FILES_START_AGAIN                                      :Opnieuw starten
+STR_GAME_FILES_COPY_CODE                                        :Code kopiëren
+STR_GAME_FILES_OPEN_PAGE                                        :Pagina openen
+STR_GAME_FILES_MENU_OFFER                                       :Versie {STRING} is er{}{STRING} op te halen
+STR_GAME_FILES_MENU_OFFER_PAGE                                  :Versie {STRING} is er{}Bekijk wat er nieuw is
+STR_GAME_FILES_MENU_NEWS                                        :Bijgewerkt naar {STRING}{}Bekijk wat er nieuw is
+STR_GAME_FILES_MENU_FAILED                                      :Versie {STRING} is niet gestart{}Je hebt weer {STRING}
+STR_GAME_FILES_MENU_TOOLTIP                                     :{BLACK}Toont wat er nieuw is
+STR_GAME_FILES_CAPTION_NEW                                      :Nieuwe versie
+STR_GAME_FILES_CAPTION_UPDATING                                 :Bijwerken naar versie {STRING}
+STR_GAME_FILES_CAPTION_LOOK                                     :Naar een nieuwe versie zoeken
+STR_GAME_FILES_CAPTION_NEWS                                     :Wat is er nieuw
+STR_GAME_FILES_CAPTION_CHECK                                    :Alle bestanden controleren
+STR_GAME_FILES_CAPTION_JOIN                                     :Meespelen
+STR_GAME_FILES_THEN_RESTART                                     :{STRING} wordt opgehaald, daarna start het spel opnieuw. Je opgeslagen spellen en instellingen blijven.
+STR_GAME_FILES_WILL_RESTART                                     :Daarna sluit het spel en start het vanzelf opnieuw.
+STR_GAME_FILES_ALL_HERE                                         :Alles is er
+STR_GAME_FILES_RESTARTS                                         :Het spel sluit nu en start vanzelf opnieuw.
+STR_GAME_FILES_NEXT_START                                       :Versie {STRING} neemt haar plaats in als het spel de volgende keer start. Je kunt verder spelen.
+STR_GAME_FILES_KEPT                                             :{STRING} is er en blijft. In je spel is niets veranderd.
+STR_GAME_FILES_TRIES_AGAIN                                      :Het spel probeert het over {NUM} seconde{P "" n} vanzelf opnieuw.
+STR_GAME_FILES_PLAY_AS_BEFORE                                   :Je kunt versie {STRING} spelen zoals voorheen. Het spel vraagt het bij de volgende start opnieuw.
+STR_GAME_FILES_ASKING                                           :Het wordt aan GitHub gevraagd ...
+STR_GAME_FILES_NEWEST                                           :Je hebt de nieuwste versie
+STR_GAME_FILES_NEWEST_IS                                        :Het is versie {STRING}.
+STR_GAME_FILES_TOO_OLD                                          :Deze versie is te oud om de nieuwe zelf op te halen. Haal het installatiebestand op en start het: je opgeslagen spellen en instellingen blijven.
+STR_GAME_FILES_FAILED                                           :Versie {STRING} is niet gestart
+STR_GAME_FILES_FAILED_BACK                                      :Je hebt weer versie {STRING}, met al je opgeslagen spellen en instellingen.
+STR_GAME_FILES_READING                                          :Elk bestand van het spel wordt één keer gelezen.
+STR_GAME_FILES_ALL_RIGHT                                        :Alle {NUM} bestanden zijn in orde
+STR_GAME_FILES_CODE                                             :Vrienden die samen spelen, hebben dezelfde code:
+STR_GAME_FILES_REPAIRING                                        :{NUM} bestand{P "" en} {P 0 is zijn} niet in orde en word{P 0 t en} opnieuw opgehaald.
+STR_GAME_FILES_REPAIRED                                         :{NUM} bestand{P "" en} hersteld
+STR_GAME_FILES_WAS_DAMAGED                                      :{STRING} was beschadigd en wordt opnieuw opgehaald.
+STR_GAME_FILES_WAS_MISSING                                      :{STRING} ontbrak en wordt opnieuw opgehaald.
+STR_GAME_FILES_AND_MORE                                         :en nog {NUM}
+STR_GAME_FILES_REPAIRED_RESTART                                 :Nu zijn alle {NUM} bestanden in orde. Het spel moet opnieuw starten om ze te gebruiken.
+STR_GAME_FILES_REPAIRED_NEXT_START                              :Nu zijn alle {NUM} bestanden in orde. Het spel gebruikt ze als het de volgende keer start.
+STR_GAME_FILES_HOST_NEWER                                       :De gastheer heeft een nieuwere versie
+STR_GAME_FILES_HOST_OLDER                                       :De gastheer heeft een oudere versie
+STR_GAME_FILES_HOST_OTHER                                       :De gastheer heeft een andere versie
+STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" wordt met versie {STRING} gespeeld. Jij hebt versie {STRING}.
+STR_GAME_FILES_HOST_UNKNOWN                                     :Je hebt versie {STRING}, en dat spel wordt met een andere gespeeld.
+STR_GAME_FILES_THEN_JOIN                                        :{STRING} wordt opgehaald, daarna start het spel opnieuw en speelt het vanzelf mee.
+STR_GAME_FILES_BOTH_UPDATE                                      :Versie {STRING} is de nieuwste. Werk bij, en vraag de gastheer hetzelfde te doen.
+STR_GAME_FILES_NOT_THERE_YET                                    :GitHub heeft die versie nog niet. Probeer het over een paar minuten opnieuw.
+STR_GAME_FILES_HOST_UPDATES                                     :De gastheer moet eerst bijwerken.
+STR_GAME_FILES_HOST_KNOWS                                       :De gastheer moet eerst bijwerken. Een regel in de chat daar zegt het al.
+STR_GAME_FILES_LIST_NEWER                                       :Je hebt versie {STRING}, en de gastheer heeft een nieuwere.
+STR_GAME_FILES_LIST_OLDER                                       :Je hebt versie {STRING}, en de gastheer heeft een oudere.
+STR_GAME_FILES_CHAT_NEWER                                       :Een speler met versie {STRING} kon niet meespelen: dit spel heeft versie {STRING}. Werk het bij in het hoofdmenu, dan kan het.
+STR_GAME_FILES_CHAT_OLDER                                       :Een speler met versie {STRING} kon niet meespelen: dit spel heeft versie {STRING}. Het spel van die speler biedt de nieuwe versie aan.
+STR_GAME_FILES_CHAT_OLD                                         :Een speler met versie {STRING} kon niet meespelen: dit spel heeft versie {STRING}. Die moet daar eerst worden geïnstalleerd.
+STR_GAME_FILES_HELP_OWN                                         :{BLACK}Dit spel
+STR_GAME_FILES_HELP_NEWS                                        :{BLACK}Wat is er nieuw
+STR_GAME_FILES_HELP_LOOK                                        :{BLACK}Naar een nieuwe versie zoeken
+STR_GAME_FILES_HELP_CHECK                                       :{BLACK}Alle bestanden controleren
+STR_GAME_FILES_OPTION_FRAME                                     :Nieuwe versies
+STR_GAME_FILES_OPTION                                           :Naar een nieuwe versie zoeken als het spel start
+STR_GAME_FILES_OPTION_TOOLTIP                                   :Het spel vraagt GitHub of er een nieuwe versie is. Het verstuurt niets over jou, en haalt niets op zonder een klik
+STR_SMALLMAP_HEIGHT                                             :{BLACK}Hoogte
+STR_SMALLMAP_NAMES                                              :{BLACK}Namen
+STR_SMALLMAP_CHAIN                                              :{BLACK}Keten
+STR_SMALLMAP_CHAIN_TOOLTIP                                      :{BLACK}Industrieketens tonen/verbergen{}Van elke industrie loopt een boog naar de dichtstbijzijnde die haar vracht aanneemt, in de kleur van de industrie waar hij begint
+STR_CONFIG_SETTING_SMALLMAP_LOOK_HELPTEXT                       :Hoe de kaart wordt getekend, in haar venster en in het hoofdbeeld van heel ver weg. Licht, donker en atlas hebben zachte randen. De oude kaarten zijn die van het oorspronkelijke spel, zonder bogen en plaatjes
+STR_CONFIG_SETTING_SMALLMAP_LOOK_LIGHT                          :Licht
+STR_CONFIG_SETTING_SMALLMAP_LOOK_DARK                           :Donker
+STR_CONFIG_SETTING_SMALLMAP_LOOK_ATLAS                          :Atlas
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_GREEN                      :Oude kaart, groen
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_DARK_GREEN                 :Oude kaart, donkergroen
+STR_CONFIG_SETTING_SMALLMAP_LOOK_OLD_VIOLET                     :Oude kaart, violet
+STR_INDUSTRY_CHAIN_LAST_MONTH                                   :vorige maand
+STR_INDUSTRY_CHAIN_LAST_MINUTE                                  :laatste minuut
+STR_INDUSTRY_CHAIN_LAST_INTERVAL                                :laatste productie-interval
+STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} gemaakt
+STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} opgehaald
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Knoppenbalk voor ondergronds bouwen koppelen aan die voor spoor en weg: {STRING}
+STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Met de knoppenbalk voor spoor, weg of tram, en na het bouwen van een tunnelmond, ook die voor ondergronds bouwen openen. Uitgeschakeld opent hij alleen uit het menu Terreinaanpassing. Ctrl en het muiswiel veranderen de hoogte toch, en een klik met de middelste knop gaat terug naar de oppervlakte
