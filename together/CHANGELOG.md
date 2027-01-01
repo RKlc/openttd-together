@@ -2,6 +2,24 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 7.0 — 1 January 2027
+
+Below the ground is a building site now, and the land has a new face. This version plays only with itself, so everybody who plays together needs it.
+
+- **Below the ground you look into an excavation.** Only the land around the pointer is opened, with walls of earth and a fence at the back, and the town around it stays as it is.
+  - It begins with 24 by 24 tiles. Drag one of the poles at its corners to make it larger, up to 48 by 48 tiles, or smaller again, and the digger to move it. While you drag, a frame shows what will be opened.
+  - *Ctrl* and a click with the wheel digs at the pointer, and *Ctrl* with the wheel goes deeper or comes up again, as before.
+  - Its edges go around houses, industries and stations instead of cutting them. Bridges that reach into it are not shown meanwhile. In hilly land it ends where the hill ends. Where it touches the sea, a lake or a river, its edge shows water three levels deep and earth below it, and a click in the water opens the ground below its bottom.
+  - Inside it every tool works below the ground, outside of it on the surface.
+  - The mouths of tunnels, for trains and for cars, are seen without the hill around them.
+  - The settings beginning with *Open only an excavation below the ground* change the sizes, or bring back the view that opens the whole map.
+- **New ground in every land but Toyland:** grass, dry grass, rough land, earth, rock, sand and snow. Each is one large picture over many tiles, so the land no longer shows a pattern of squares, and one ground runs into the other in an uneven line. Beaches and the banks of rivers and canals belong to it, and the mouths of tunnels stand in the ground that is around them. The setting *New ground* brings back the old one.
+- **Stations below the ground are easy to find.** Their label has a sign, and their window a second pin with a piece of ground over it. That pin, or *Ctrl* and a click with the wheel on the label, opens the ground at the station, one part after the other. The pins of depots, vehicles, waypoints, signals and the land information go below the ground as well when their thing lies there, and back to the surface when it does not. While the window of a station is open, a thin line goes around its tiles.
+- **New worlds get the newest sets of the CZTR Team,** with 52 more vehicles, such as the *Pendolino*, the *Flirt* and more than twenty coaches, and two sets that are new: cargo stations with a yard for each cargo, and service trains. A world that you have keeps the sets with which it began. The game fetches 1.23 GB once for that.
+- **The mouse for new players:** the map follows the hand while the right button is held, and a right click closes a window that is not pinned. Whoever has played before keeps the settings of before.
+- **The map window opens centred on your view again,** and the new button *Keep this place* lets it stay where you left it, for this world.
+- **The list of stations shows a picture for each cargo.** Rest on it with the mouse, and it says how much waits and how good the rating is. The buttons at the bottom of *Order lists* have pictures like all the others.
+
 ## 6.2 — 1 January 2027
 
 The first version for everybody. Its program plays only with itself, so everybody who plays together needs this version.

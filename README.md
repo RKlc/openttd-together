@@ -23,6 +23,8 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **The same game on every computer.** One small file installs it. At its first start the game fetches 28 graphics sets, sounds and music from their authors' own addresses and checks every file. Two computers that show the same code can play together.
 - **It keeps itself up to date.** The main menu says when there is a new version. One click fetches what is new, and the game starts again with all your saved games.
 - **A world in full detail.** Tracks, trains, roads, towns, industries, airports and ships in high resolution, chosen and ordered so that they fit each other.
+- **Ground that looks like ground.** Grass, sand, snow and rock are painted as large pictures over many tiles, so the land shows no pattern of squares. One runs into the other in an uneven line, and beaches, river banks and the mouths of tunnels fit in.
+- **An excavation below the ground.** Only the land around the pointer is opened, with walls of earth and a fence, and the city around it goes on. Pull its corners to make it larger, or the digger to move it, and build in it with the usual tools. A sign and a pin lead to every station that lies below.
 - **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Before and after](https://openttd-together.games.itacon.sk/look.html)
 - **The first picture at once.** A small train with real smoke shows how long you have to wait, at the start and on the way into every world.
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
@@ -47,9 +49,9 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ![A city with windows over it, the left part in the original look, the right part in the light one](together/pictures/windows-before-after.png)
 
-**Below the ground.** The hill is cut open here: trains go through tunnels to a station below the city.
+**Below the ground,** with the city around the excavation as it is:
 
-![A city on a hill. A part of the hill is cut away, and there lies a station with its trains, a depot, and the tunnels that lead to it](together/pictures/below-the-ground.jpg)
+![A city with an excavation in its middle: walls of earth, a fence, and on its floor a station with trains](together/pictures/below-the-ground.jpg)
 
 **The cargo flow,** with a picture of every cargo on its way:
 
@@ -65,9 +67,9 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-6.2.exe` from the [newest release](https://github.com/RKlc/openttd-together/releases/latest).
+1. Download `OpenTTD-Together-7.0.exe` from the [newest release](https://github.com/RKlc/openttd-together/releases/latest).
 2. Start it. Windows does not know the program yet and asks: *More info*, then *Run anyway*. It needs no administrator and 5 GB on the drive, and it finds and updates a game that you have.
-3. Press *Play*. The first start fetches the graphics, 3.58 GB, once. Everybody who plays along needs the same version.
+3. Press *Play*. The first start fetches the graphics, 3.72 GB, once. Everybody who plays along needs the same version.
 
 Later versions come by themselves: the main menu says when there is a new one, and one click fetches what is new.
 
@@ -87,10 +89,11 @@ Every change is one commit on top of the unchanged release `pxp-2701.1-p1`, with
 | **Trains** | A train whose line has been cut no longer blocks the others for good: it drives on to the next free place, also through tunnels, and turns round where it cannot go on. Four buildings for train depots go on every kind of track, beside it, at its end or in its middle, and the depot of the original game is one of them, on the ground that is there. Below ground trains turn round at the end of a line. A train gives back all of the track that it has booked, also behind a tunnel, and turns off to the next depot ahead of it. A tunnel is converted to another kind of track as a whole, and a platform with wires over one half only serves electric trains too. With a setting, trains that have loaded wait in the station while there is no way to the next one. |
 | **Vehicles** | A depot in the orders no longer makes them stand still or wander: train depots back to back are one hall for the orders too, and a new depot or stop is joined to its road or track as soon as nothing stands in the way. One whose graphics set has no picture for its load looks as with the most similar load, and not like a vehicle of the original game. A road vehicle that is renewed with a load on board has its weight at once. |
 | **Tunnels** | A road that is dragged up to a tunnel is joined to it, and a mouth can be built again. A copied area holds its tunnels, for roads and for railways, and one drag of the bulldozer takes a whole tunnel away. An electric train that sets out below the ground keeps its power at the mouth. |
-| **Below the ground** | Track and roads of another kind join those that are there, by the same rule as above. A station of a chosen size goes down with one click. A copy that is pasted there leaves the land above alone, and the game names what cannot be there. Block signals of a copied line become path signals. A long lorry or bus that turns round there stays in one piece, and the game goes on. |
+| **Below the ground** | Only an excavation around the pointer is opened in place of the whole map. Its edges go around buildings, a tool works below the ground inside it and on the surface beside it, and the mouths of tunnels are seen without the hill. The label of a station has a sign when a part of it lies below, and pins lead there. Track and roads of another kind join those that are there, by the same rule as above. A station of a chosen size goes down with one click. A copy that is pasted there leaves the land above alone, and the game names what cannot be there. Block signals of a copied line become path signals. A long lorry or bus that turns round there stays in one piece, and the game goes on. |
 | **Copy and paste** | The game tries the whole paste before the click: what does not fit is red, and the price is the one that is paid. A bridge with a road and a tram track keeps both. |
+| **The land** | The program paints the ground itself, in every land but Toyland and on every screen with full colours, and the borders between two grounds as well. What a graphics set puts on a ground of its own stands on the new one. |
 | **Map** | The map window is drawn anew, light and smooth, and one step nearer. The cargo flow runs in arcs with pictures of the cargoes. The names of the towns show all five opinions of the town again, also on light glass; signs that are set to invisible are all invisible; the stops of a vehicle are marked with light glass and joined by arcs, and the cities outside the map have names like the towns. Stations on the motorways of a road set have no stray pictures on them. Two railway bridges of the CZTR set have all their pictures and no longer hide the trains, and the suspension bridges have both their sides on roads and tramways. Stations near an industry have proper names. |
-| **New worlds** | Shops, schools and other houses of an industry set find their places in the towns. |
+| **New worlds** | They begin with the newest sets of the CZTR Team, and a world that runs keeps those with which it was begun, side by side. Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 
 What came with which version is in the [changelog](together/CHANGELOG.md).
@@ -116,12 +119,13 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 | [`together/icons/`](together/icons) | how the icons, the sign and the letters are made |
 | [`together/start-screen/`](together/start-screen) | the script that builds the world behind the main menu |
 | [`together/airports/`](together/airports), [`together/bridges/`](together/bridges) | the two graphics sets of this edition |
+| [`together/ground/`](together/ground) | how the ground, the mouths of tunnels and the excavation are drawn |
 | [`together/faces/`](together/faces), [`together/rendered/`](together/rendered), [`together/squares/`](together/squares) | the faces of the managers, the headquarters, ships and trees, and the squares of the zoning |
 | [`together/tests/`](together/tests) | tests with several players, of new worlds and of saved games |
 
 ## How far to trust it
 
-Every version goes through the program's 1,156 unit tests, 66 small stories that are played with mouse and keyboard, the tests of the setup file and of the updates, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. The Windows program runs under Wine on Linux in these tests. It is also played on real computers with Windows 10 and 11, but not every version on each of them before it comes out. The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 1,182 unit tests, 73 small stories that are played with mouse and keyboard, the tests of the setup file and of the updates, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. The Windows program runs under Wine on Linux in these tests. It is also played on real computers with Windows 10 and 11, but not every version on each of them before it comes out. The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 
