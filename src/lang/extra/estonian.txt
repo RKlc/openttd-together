@@ -413,8 +413,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Kettal on puudu
 STR_GAME_FILES_DRIVE_NEEDS                                      :Kettal {STRING} on puudu {STRING}. Tee seal ruumi ja jätka.
 STR_GAME_FILES_ONE_MISSING                                      :Üks {NUM} failist ei tulnud
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} faili {NUM}-st ei tulnud
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING}: faili ei saanud alla laadida, ka teisel katsel mitte.{}Võid mängida ka ilma selleta. Mäng küsib seda järgmisel käivitusel uuesti.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Nende hulgas on {STRING}. Neid ei saanud alla laadida, ka teisel katsel mitte.{}Võid mängida ka ilma nendeta. Mäng küsib neid järgmisel käivitusel uuesti.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING}: faili ei saanud alla laadida, ka kolmandal katsel mitte.{}Võid mängida ka ilma selleta. Mäng küsib seda järgmisel käivitusel uuesti.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Nende hulgas on {STRING}. Neid ei saanud alla laadida, ka kolmandal katsel mitte.{}Võid mängida ka ilma nendeta. Mäng küsib neid järgmisel käivitusel uuesti.
 STR_GAME_FILES_NEEDED                                           :Nende hulgas on põhigraafika. Ilma selleta ei saa mäng käivituda.
 STR_GAME_FILES_NOT_WRITABLE                                     :Mäng ei saa oma kausta kirjutada
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Käivita paigaldusfail veel kord ja vali teine kaust.

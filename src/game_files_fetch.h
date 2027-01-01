@@ -97,6 +97,7 @@ public:
 	PartServer GetSilentServer() const { return this->silent_server; }
 	uint64_t GetMissingRoom() const { return this->missing_room; }
 	uint64_t GetMissingBytes() const;
+	uint GetRounds() const { return this->rounds; }
 
 private:
 	/** How far a part is. */
@@ -108,6 +109,14 @@ private:
 		Ready,     ///< Its files are here.
 	};
 
+	/** What became of the files of a part. */
+	enum class Unpacked : uint8_t {
+		Working,    ///< They are being taken out of it.
+		Right,      ///< All of them are there.
+		Wrong,      ///< Something in it is not what it should be.
+		NotWritten, ///< They could not be written, or not be put in their places.
+	};
+
 	/** One part to be fetched. */
 	struct Work {
 		const FilePart *part;                 ///< The part.
@@ -115,6 +124,7 @@ private:
 		std::string address;                  ///< Where it is.
 		Step step = Step::Waiting;            ///< How far it is.
 		uint64_t here = 0;                    ///< How much of it is here.
+		std::pair<uint64_t, FileChecksummer> sum{}; ///< The checksum of so many bytes of it, so that they need not be read again when it goes on.
 		uint tries = 0;                       ///< How often it did not come, or came wrong.
 		uint silences = 0;                    ///< How often nothing came at all. Among those that were tried equally often, the one with the fewest is next.
 		uint breaks = 0;                      ///< How often the connection broke in the middle of it.
@@ -149,7 +159,7 @@ private:
 
 	std::thread unpacker{};              ///< Takes files out of a part.
 	size_t unpacked = 0;                 ///< The part that it works on.
-	std::atomic<int> unpack_result = -1; ///< 1 when it is finished and all is right, 0 when something is wrong, -1 while it works.
+	std::atomic<Unpacked> unpack_result = Unpacked::Working; ///< What became of it.
 	std::atomic<bool> unpack_stop = false; ///< Ends its work.
 
 	std::filesystem::path GetFetchedPath(const Work &w, bool whole) const;
@@ -161,6 +171,7 @@ private:
 	void HandleDownload();
 	void CountTry(Work &w);
 	void StartUnpacking(size_t index);
+	Unpacked Unpack(const Work &w) const;
 	void HandleUnpacking();
 	void FindAddresses();
 	void StartProbes();

@@ -140,11 +140,12 @@ TEST_CASE("Game files - of two programs it is known which one is newer")
 
 TEST_CASE("Game files - a path stays in the folder of the game and away from what belongs to the player")
 {
-	for (std::string_view path : {"openttd-together.exe", "lang/6.2/slovak.lng", "content_download/newgrf/4d490102-CZTR_Ground_set-2.0.0.tar", "READ ME.txt", "saves.txt", "ai/a.b/c"}) {
+	for (std::string_view path : {"openttd-together.exe", "lang/6.2/slovak.lng", "content_download/newgrf/4d490102-CZTR_Ground_set-2.0.0.tar", "READ ME.txt", "saves.txt", "ai/a.b/c", "console.txt", "com.txt", "com10.txt", "a/nullable.txt", "docs/hs.dat"}) {
 		INFO(path);
 		CHECK(IsPathOfGameFile(path));
 	}
-	for (std::string_view path : {"", "/etc/passwd", "../x", "a/../x", "a/./x", "a//x", "a/", "C:/x", "a\\x", "a:b", "x.", "x ", ".hidden", "save/world.sav", "SAVE/world.sav", "openttd.cfg", "private.cfg", "scenario/x", "update/ready", "a\nb", "a?"}) {
+	for (std::string_view path : {"", "/etc/passwd", "../x", "a/../x", "a/./x", "a//x", "a/", "C:/x", "a\\x", "a:b", "x.", "x ", ".hidden", "save/world.sav", "SAVE/world.sav", "openttd.cfg", "private.cfg", "scenario/x", "update/ready", "a\nb", "a?",
+			"openttd.CFG", "a/b.Cfg", "CON", "con.txt", "a/NUL.x/b", "aux", "a/com1.log", "LPT9", "nul .txt", "hs.dat", "Session.log", "files.txt", "RUNNING.LOCK"}) {
 		INFO(path);
 		CHECK_FALSE(IsPathOfGameFile(path));
 	}
@@ -433,6 +434,7 @@ TEST_CASE("Game files - the files are changed only when no other copy of the pro
 	CHECK(one.Hold(game.folder, false));
 	CHECK(two.Hold(game.folder, false));
 	CHECK_FALSE(updater.Hold(game.folder, true));
+	CHECK(updater.IsBusy());
 	one.Release();
 	CHECK_FALSE(updater.Hold(game.folder, true, std::chrono::milliseconds(120)));
 	two.Release();
@@ -440,7 +442,47 @@ TEST_CASE("Game files - the files are changed only when no other copy of the pro
 	CHECK_FALSE(one.Hold(game.folder, false));
 	updater.Release();
 	CHECK(one.Hold(game.folder, false));
+	CHECK_FALSE(one.IsBusy());
 	CHECK_FALSE(one.Hold(game.folder / "no such folder", false));
+	CHECK_FALSE(one.IsBusy()); // That is not the fault of another copy.
+
+	/* Who runs and who fetches are two things. */
+	std::filesystem::create_directories(game.folder / UPDATE_FOLDER);
+	GameFilesInUse fetching{FETCHING_LOCK}, other{FETCHING_LOCK};
+	CHECK(one.Hold(game.folder, false));
+	CHECK(fetching.Hold(game.folder, true));
+	CHECK_FALSE(other.Hold(game.folder, true));
+	CHECK(other.IsBusy());
+	CHECK(two.Hold(game.folder, false));
+	fetching.Release();
+	CHECK(other.Hold(game.folder, true));
+}
+
+TEST_CASE("Game files - a new program that cannot be started gives the place back, also when that is cut off")
+{
+	static const std::string FRESH[] = {"changed.grf", "folder/changed.grf", "folder/fresh.grf", "program"};
+	static const std::string GONE[] = {"gone.txt"};
+	for (int cut = 0; cut < 20; cut++) {
+		SmallGame game;
+		GameFilesChange change(game.folder);
+		REQUIRE(change.Begin());
+		for (const std::string &path : FRESH) game.Put(fmt::format("{}/{}", NEW_FILES_FOLDER, path), "new");
+		REQUIRE(change.Decide(FRESH, GONE));
+		REQUIRE(change.HandleStart());
+
+		/* The old program still runs, and takes everything back. */
+		int steps = cut;
+		try {
+			CutChange old(game.folder, steps);
+			old.Try();
+			old.TakeBack();
+		} catch (const PowerCut &) {}
+		for (int starts = 0; starts < 4 && change.GetState() != GameFilesChange::State::None; starts++) change.HandleStart();
+		INFO("cut at " << cut);
+		CHECK(change.GetState() == GameFilesChange::State::None);
+		std::filesystem::remove_all(game.folder / "update");
+		CHECK(game.Read() == SmallGame::OLD);
+	}
 }
 
 /** Write a tar as the tools of a release make it. */
@@ -626,7 +668,7 @@ struct FakeRelease {
 		std::filesystem::remove_all(this->game.folder);
 		std::filesystem::create_directories(this->game.folder);
 		this->network.files["https://github.com/robots.txt"] = "x";
-		this->network.files["https://www.openttd.org/robots.txt"] = "x";
+		this->network.files["https://www.openttd.org/"] = "x";
 		this->Add("base", "https://ours/base", std::string(50000, 'b'));
 		this->Add("one", "https://store/1", std::string(30000, '1'), 1);
 		this->Add("two", "https://store/2", std::string(20000, '2'), 2);
@@ -795,7 +837,7 @@ TEST_CASE("Game files - it says which of the two servers does not answer")
 {
 	FakeRelease release;
 	release.network.content_server = false;
-	release.network.files.erase("https://www.openttd.org/robots.txt");
+	release.network.files.erase("https://www.openttd.org/");
 	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NoAnswer);
 	CHECK(fetcher.GetSilentServer() == PartServer::Content);
@@ -814,12 +856,25 @@ TEST_CASE("Game files - it says which of the two servers does not answer")
 	CHECK(fetcher.GetMissingBytes() == 30000);
 
 	/* The server is there again, but has one of its parts no more. */
-	release.network.files["https://www.openttd.org/robots.txt"] = "x";
+	release.network.files["https://www.openttd.org/"] = "x";
 	release.network.now += std::chrono::seconds(61);
 	fetcher.Loop();
 	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Missing);
 	CHECK(fetcher.GetMissingNames() == std::vector<std::string_view>{"one"});
 	CHECK(std::filesystem::exists(release.game.folder / "data/two"));
+}
+
+TEST_CASE("Game files - what has come is not fetched again when it cannot be put in its place")
+{
+	FakeRelease release;
+	release.game.Put("data", "somebody has put a file where a folder has to be");
+	GameFilesFetcher fetcher(release.network, release.game.folder, release.list, release.wanted, true);
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::NotWritten);
+	std::filesystem::remove(release.game.folder / "data");
+	fetcher.GoOn();
+	CHECK(FakeRelease::Run(fetcher) == GameFilesFetcher::State::Finished);
+	CHECK(release.IsWhole());
+	for (std::string_view address : {"https://ours/base", "https://store/1", "https://store/2"}) CHECK(release.Count(address) == 1);
 }
 
 TEST_CASE("Game files - a server that cannot begin in the middle is asked from the front in the end")

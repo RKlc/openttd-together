@@ -418,8 +418,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Faltan {STRING}
 STR_GAME_FILES_DRIVE_NEEDS                                      :En el disco {STRING} faltan {STRING}. Libera espacio y continúa.
 STR_GAME_FILES_ONE_MISSING                                      :Uno de los {NUM} archivos no ha llegado
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} de {NUM} archivos no han llegado
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} no se ha podido descargar, tampoco al segundo intento.{}Puedes jugar sin él. El juego lo pedirá de nuevo en el próximo inicio.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Entre ellos está {STRING}. No se han podido descargar, tampoco al segundo intento.{}Puedes jugar sin ellos. El juego los pedirá de nuevo en el próximo inicio.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} no se ha podido descargar, tampoco al tercer intento.{}Puedes jugar sin él. El juego lo pedirá de nuevo en el próximo inicio.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Entre ellos está {STRING}. No se han podido descargar, tampoco al tercer intento.{}Puedes jugar sin ellos. El juego los pedirá de nuevo en el próximo inicio.
 STR_GAME_FILES_NEEDED                                           :Entre ellos están los gráficos básicos. Sin ellos el juego no puede empezar.
 STR_GAME_FILES_NOT_WRITABLE                                     :El juego no puede escribir en su carpeta
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Ejecuta el instalador otra vez y elige otra carpeta.

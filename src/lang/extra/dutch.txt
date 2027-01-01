@@ -419,8 +419,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Op de schijf is
 STR_GAME_FILES_DRIVE_NEEDS                                      :Op schijf {STRING} is {STRING} te weinig ruimte. Maak daar ruimte en ga dan door.
 STR_GAME_FILES_ONE_MISSING                                      :Eén van de {NUM} bestanden is niet gekomen
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} van de {NUM} bestanden zijn niet gekomen
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} kon niet worden opgehaald, ook niet bij de tweede poging.{}Je kunt ook zonder spelen. Het spel vraagt er bij de volgende start weer om.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Daarbij is {STRING}. Ze konden niet worden opgehaald, ook niet bij de tweede poging.{}Je kunt ook zonder spelen. Het spel vraagt er bij de volgende start weer om.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} kon niet worden opgehaald, ook niet bij de derde poging.{}Je kunt ook zonder spelen. Het spel vraagt er bij de volgende start weer om.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Daarbij is {STRING}. Ze konden niet worden opgehaald, ook niet bij de derde poging.{}Je kunt ook zonder spelen. Het spel vraagt er bij de volgende start weer om.
 STR_GAME_FILES_NEEDED                                           :De basisgraphics zijn erbij. Zonder kan het spel niet starten.
 STR_GAME_FILES_NOT_WRITABLE                                     :Het spel kan niet in zijn map schrijven
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Start het installatiebestand nog een keer en kies een andere map.

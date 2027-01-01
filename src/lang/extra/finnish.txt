@@ -417,8 +417,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Levyltä puuttu
 STR_GAME_FILES_DRIVE_NEEDS                                      :Levyltä {STRING} puuttuu {STRING} tilaa. Vapauta tilaa ja jatka.
 STR_GAME_FILES_ONE_MISSING                                      :Yksi {NUM} tiedostosta ei tullut
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM}/{NUM} tiedostoa ei tullut
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :Tiedostoa {STRING} ei voitu hakea, ei toisellakaan yrityksellä.{}Voit pelata ilman sitä. Peli pyytää sitä uudelleen seuraavassa käynnistyksessä.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Niiden joukossa on {STRING}. Niitä ei voitu hakea, ei toisellakaan yrityksellä.{}Voit pelata ilman niitä. Peli pyytää niitä uudelleen seuraavassa käynnistyksessä.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Tiedostoa {STRING} ei voitu hakea, ei kolmannellakaan yrityksellä.{}Voit pelata ilman sitä. Peli pyytää sitä uudelleen seuraavassa käynnistyksessä.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Niiden joukossa on {STRING}. Niitä ei voitu hakea, ei kolmannellakaan yrityksellä.{}Voit pelata ilman niitä. Peli pyytää niitä uudelleen seuraavassa käynnistyksessä.
 STR_GAME_FILES_NEEDED                                           :Perusgrafiikka on niiden joukossa. Peli ei voi käynnistyä ilman sitä.
 STR_GAME_FILES_NOT_WRITABLE                                     :Peli ei voi kirjoittaa kansioonsa
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Käynnistä asennustiedosto vielä kerran ja valitse toinen kansio.

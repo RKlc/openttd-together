@@ -422,8 +422,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Na dysku brakuj
 STR_GAME_FILES_DRIVE_NEEDS                                      :Na dysku {STRING} brakuje {STRING}. Zwolnij miejsce i kontynuuj.
 STR_GAME_FILES_ONE_MISSING                                      :Jeden z {NUM} plików nie został pobrany
 STR_GAME_FILES_SEVERAL_MISSING                                  :Nie pobrano {NUM} z {NUM} plików
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :Nie udało się pobrać: {STRING}, także za drugim razem.{}Możesz grać bez tego pliku. Gra spróbuje znowu przy następnym uruchomieniu.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Jest wśród nich {STRING}. Nie udało się ich pobrać, także za drugim razem.{}Możesz grać bez nich. Gra spróbuje znowu przy następnym uruchomieniu.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Nie udało się pobrać: {STRING}, także za trzecim razem.{}Możesz grać bez tego pliku. Gra spróbuje znowu przy następnym uruchomieniu.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Jest wśród nich {STRING}. Nie udało się ich pobrać, także za trzecim razem.{}Możesz grać bez nich. Gra spróbuje znowu przy następnym uruchomieniu.
 STR_GAME_FILES_NEEDED                                           :Jest wśród nich podstawowa grafika. Bez niej gra się nie uruchomi.
 STR_GAME_FILES_NOT_WRITABLE                                     :Gra nie może zapisywać w swoim folderze
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Uruchom plik instalacyjny jeszcze raz i wybierz inny folder.

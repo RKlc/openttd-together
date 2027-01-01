@@ -417,8 +417,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Der mangler {ST
 STR_GAME_FILES_DRIVE_NEEDS                                      :På drev {STRING} mangler der {STRING}. Skaf plads der, og fortsæt så.
 STR_GAME_FILES_ONE_MISSING                                      :En af {NUM} filer kom ikke
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} af {NUM} filer kom ikke
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} kunne ikke hentes, heller ikke i andet forsøg.{}Du kan spille uden den. Spillet beder om den igen ved næste start.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Blandt dem er {STRING}. De kunne ikke hentes, heller ikke i andet forsøg.{}Du kan spille uden dem. Spillet beder om dem igen ved næste start.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} kunne ikke hentes, heller ikke i tredje forsøg.{}Du kan spille uden den. Spillet beder om den igen ved næste start.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Blandt dem er {STRING}. De kunne ikke hentes, heller ikke i tredje forsøg.{}Du kan spille uden dem. Spillet beder om dem igen ved næste start.
 STR_GAME_FILES_NEEDED                                           :Grundgrafikken er blandt dem. Spillet kan ikke starte uden den.
 STR_GAME_FILES_NOT_WRITABLE                                     :Spillet kan ikke skrive i sin mappe
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Start installationsfilen en gang til, og vælg en anden mappe.

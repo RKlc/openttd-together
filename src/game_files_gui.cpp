@@ -15,6 +15,7 @@
 #include "game_files_gui.h"
 #include "console_func.h"
 #include "core/string_consumer.hpp"
+#include "error.h"
 #include "fontcache.h"
 #include "game_updates.h"
 #include "gfx_func.h"
@@ -238,6 +239,25 @@ class FirstStartWindow : public Window {
 		return GetString(TIPS[(std::chrono::steady_clock::now() - this->opened) / std::chrono::seconds(15) % std::size(TIPS)]);
 	}
 
+	/**
+	 * Set the buttons of a page that says what keeps the files from coming. If the base graphics are here, the rest can wait: the game runs without it.
+	 * @param p The page.
+	 * @param text What is on the button that tries it again.
+	 * @param action What that button does.
+	 * @param missing How many files are missing.
+	 * @param quit What the last button does.
+	 * @return Whether the rest can wait.
+	 */
+	static bool OfferToPlay(FirstStartPage &p, StringID text, FirstStartAction action, size_t missing, FirstStartAction quit = FirstStartAction::AskToQuit)
+	{
+		const bool can_wait = missing != 0 && _game_updates.HasBaseGraphics();
+		p.warning = true;
+		p.buttons = {{text, action, true}};
+		if (can_wait) p.buttons.push_back({missing == 1 ? STR_GAME_FILES_PLAY_WITHOUT_IT : STR_GAME_FILES_PLAY_WITHOUT_THEM, FirstStartAction::PlayWithout});
+		p.buttons.push_back({STR_GAME_FILES_QUIT, quit});
+		return can_wait;
+	}
+
 	/** Work out what there is to say. */
 	FirstStartPage GetPage()
 	{
@@ -247,16 +267,10 @@ class FirstStartWindow : public Window {
 		FirstStartPage p{};
 		const GameFilesFetcher *fetcher = _game_updates.GetFetcher();
 		if (fetcher == nullptr) {
-			p.warning = true;
-			if (_game_updates.GetStep() == UpdateStep::InUse) {
-				p.word = GetString(STR_GAME_FILES_IN_USE);
-				p.details = GetString(STR_GAME_FILES_IN_USE_FIRST);
-				p.buttons = {{STR_GAME_FILES_TRY_AGAIN, FirstStartAction::Begin, true}, {STR_GAME_FILES_QUIT, FirstStartAction::Quit}};
-			} else {
-				p.word = GetString(STR_GAME_FILES_NOT_WRITABLE);
-				p.details = GetString(STR_GAME_FILES_NOT_WRITABLE_FIRST);
-				p.buttons = {{STR_GAME_FILES_TRY_AGAIN, FirstStartAction::Begin, true}, {STR_GAME_FILES_QUIT, FirstStartAction::Quit}};
-			}
+			const bool in_use = _game_updates.GetStep() == UpdateStep::InUse;
+			p.word = GetString(in_use ? STR_GAME_FILES_IN_USE : STR_GAME_FILES_NOT_WRITABLE);
+			p.details = GetString(in_use ? STR_GAME_FILES_IN_USE_FIRST : STR_GAME_FILES_NOT_WRITABLE_FIRST);
+			OfferToPlay(p, STR_GAME_FILES_TRY_AGAIN, FirstStartAction::Begin, _game_updates.GetMissingCount(), FirstStartAction::Quit);
 			return p;
 		}
 
@@ -299,46 +313,37 @@ class FirstStartWindow : public Window {
 				break;
 
 			case FetcherState::Offline:
-				p.warning = true;
 				p.word = GetString(STR_GAME_FILES_OFFLINE);
 				p.details = GetString(STR_GAME_FILES_OFFLINE_KEPT, fetcher->GetTimeToNextTry().count());
-				p.buttons = {{STR_GAME_FILES_TRY_NOW, FirstStartAction::GoOn, true}, QUIT};
+				OfferToPlay(p, STR_GAME_FILES_TRY_NOW, FirstStartAction::GoOn, fetcher->GetMissingNames().size());
 				break;
 
 			case FetcherState::NoAnswer:
-				p.warning = true;
 				p.word = GetSilenceText(fetcher->GetSilentServer());
 				p.details = GetString(STR_GAME_FILES_STILL_MISSING, fetcher->GetMissingNames().size(), GetFetchText(fetcher->GetMissingBytes()), fetcher->GetTimeToNextTry().count());
-				p.buttons = {{STR_GAME_FILES_TRY_NOW, FirstStartAction::GoOn, true}, QUIT};
+				OfferToPlay(p, STR_GAME_FILES_TRY_NOW, FirstStartAction::GoOn, fetcher->GetMissingNames().size());
 				break;
 
 			case FetcherState::DiskFull:
-				p.warning = true;
 				p.word = GetString(STR_GAME_FILES_DISK_FULL);
 				p.details = GetRoomText(fetcher->GetMissingRoom());
-				p.buttons = {{STR_GAME_FILES_GO_ON, FirstStartAction::GoOn, true}, QUIT};
+				OfferToPlay(p, STR_GAME_FILES_GO_ON, FirstStartAction::GoOn, fetcher->GetMissingNames().size());
 				break;
 
 			case FetcherState::NotWritten:
-				p.warning = true;
 				p.word = GetString(STR_GAME_FILES_NOT_WRITABLE);
 				p.details = GetString(STR_GAME_FILES_NOT_WRITABLE_FIRST);
-				p.buttons = {{STR_GAME_FILES_TRY_AGAIN, FirstStartAction::GoOn, true}, QUIT};
+				OfferToPlay(p, STR_GAME_FILES_TRY_AGAIN, FirstStartAction::GoOn, fetcher->GetMissingNames().size());
 				break;
 
 			case FetcherState::Missing: {
 				const std::vector<std::string_view> names = fetcher->GetMissingNames();
-				const bool one = names.size() == 1;
-				p.warning = true;
 				p.word = GetMissingText(names.size(), fetcher->GetCount());
-				p.buttons = {{STR_GAME_FILES_TRY_AGAIN, FirstStartAction::GoOn, true}};
-				if (names.empty() || !_game_updates.HasBaseGraphics()) {
-					p.details = GetString(STR_GAME_FILES_NEEDED);
+				if (OfferToPlay(p, STR_GAME_FILES_TRY_AGAIN, FirstStartAction::GoOn, names.size())) {
+					p.details = GetString(names.size() == 1 ? STR_GAME_FILES_ONE_MISSING_PLAY : STR_GAME_FILES_SEVERAL_MISSING_PLAY, std::string{names.front()});
 				} else {
-					p.details = GetString(one ? STR_GAME_FILES_ONE_MISSING_PLAY : STR_GAME_FILES_SEVERAL_MISSING_PLAY, std::string{names.front()});
-					p.buttons.push_back({one ? STR_GAME_FILES_PLAY_WITHOUT_IT : STR_GAME_FILES_PLAY_WITHOUT_THEM, FirstStartAction::PlayWithout});
+					p.details = GetString(STR_GAME_FILES_NEEDED);
 				}
-				p.buttons.push_back(QUIT);
 				break;
 			}
 		}
@@ -654,7 +659,7 @@ static void SayFetching(FilesPage &p)
 	}
 
 	p.mark = FileMark::Question;
-	p.text = GetString(STR_GAME_FILES_KEPT, GetProgressText(done, total));
+	if (done >= MEGABYTE) p.text = GetString(STR_GAME_FILES_KEPT, GetProgressText(done, total)); // Nothing to speak of is here before the first megabyte.
 	p.main_button = {STR_GAME_FILES_TRY_AGAIN, FilesAction::GoOn};
 	p.other_button = {STR_GAME_FILES_LATER, FilesAction::Close};
 	switch (state) {
@@ -1080,7 +1085,7 @@ class FilesWindow : public Window {
 
 			case FilesAction::Update:
 				/* After the update the game of the host is joined, if that will be possible. */
-				_game_updates.join = this->topic == FilesTopic::Join && this->page.main_button.text == STR_GAME_FILES_UPDATE_AND_JOIN ? _host.address : std::string{};
+				_game_updates.join_next = this->topic == FilesTopic::Join && this->page.main_button.text == STR_GAME_FILES_UPDATE_AND_JOIN ? _host.address : std::string{};
 				_game_updates.BeginUpdate();
 				break;
 
@@ -1100,6 +1105,8 @@ public:
 		this->ChooseParts();
 		this->FinishInitNested(0);
 	}
+
+	bool IsAbout(FilesTopic topic) const { return this->topic == topic; }
 
 	void Close([[maybe_unused]] int data = 0) override
 	{
@@ -1272,11 +1279,13 @@ void TellHostAboutOtherVersion(std::string_view revision)
 	const auto other = ReadProgramName(revision);
 	if (!own.has_value() || !other.has_value() || *own == *other) return;
 
-	/* Who tries it again and again is mentioned once a minute. */
+	/* Who tries it again and again is mentioned once a minute, and nobody can fill the chat with ever new versions. */
+	static constexpr size_t MAX_LINES_IN_A_MINUTE = 3;
 	static std::map<std::string, std::chrono::steady_clock::time_point, std::less<>> _told;
 	const auto now = std::chrono::steady_clock::now();
-	if (const auto it = _told.find(revision); it != _told.end() && now - it->second < std::chrono::minutes(1)) return;
-	_told[std::string{revision}] = now;
+	std::erase_if(_told, [now](const auto &told) { return now - told.second >= std::chrono::minutes(1); });
+	if (_told.size() >= MAX_LINES_IN_A_MINUTE || _told.contains(revision)) return;
+	_told.emplace(revision, now);
 
 	const StringID text = *other > *own ? STR_GAME_FILES_CHAT_NEWER : *other < FIRST_WITH_UPDATES ? STR_GAME_FILES_CHAT_OLD : STR_GAME_FILES_CHAT_OLDER;
 	const std::string line = GetString(text, other->GetVersion(), own->GetVersion());
@@ -1383,11 +1392,20 @@ static const IntervalTimer<TimerWindow> _game_updates_interval{TimerWindow::TPer
 		RefreshMainMenu();
 	}
 
-	if (_host.revision.empty() && !_host.address.empty() && FindWindowByClass(WindowClass::GameFiles) != nullptr) {
+	const auto *window = static_cast<const FilesWindow *>(FindWindowByClass(WindowClass::GameFiles));
+	if (_host.revision.empty() && !_host.address.empty() && window != nullptr && window->IsAbout(FilesTopic::Join)) {
 		for (const auto &item : _network_game_list) {
-			if (item->connection_string != _host.address || item->info.server_revision.empty() || !CompareWithHost(item->info.server_revision).has_value()) continue;
-			_host.revision = item->info.server_revision;
-			_host.game = item->info.server_name;
+			if (item->connection_string != _host.address || item->info.server_revision.empty()) continue;
+			if (CompareWithHost(item->info.server_revision).has_value()) {
+				_host.revision = item->info.server_revision;
+				_host.game = item->info.server_name;
+			} else {
+				/* It is no version of this edition, or the very same one: nothing that we know helps. */
+				_host = {};
+				CloseWindowByClass(WindowClass::GameFiles); // From here on there is no window.
+				ShowErrorMessage(GetEncodedString(STR_NETWORK_ERROR_WRONG_REVISION), {}, WarningLevel::Critical);
+			}
+			break;
 		}
 	}
 

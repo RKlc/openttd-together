@@ -402,8 +402,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Na disku nedost
 STR_GAME_FILES_DRIVE_NEEDS                                      :Na disku {STRING} nedostaje {STRING}. Oslobodite mjesto pa nastavite.
 STR_GAME_FILES_ONE_MISSING                                      :Jedna od {NUM} datoteka nije stigla
 STR_GAME_FILES_SEVERAL_MISSING                                  :Nije stiglo datoteka: {NUM} od {NUM}
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} se nije moglo preuzeti, ni iz drugog pokušaja.{}Možete igrati i bez toga. Igra će pokušati ponovno pri sljedećem pokretanju.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Među njima je {STRING}. Nisu se mogle preuzeti, ni iz drugog pokušaja.{}Možete igrati i bez njih. Igra će pokušati ponovno pri sljedećem pokretanju.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} se nije moglo preuzeti, ni iz trećeg pokušaja.{}Možete igrati i bez toga. Igra će pokušati ponovno pri sljedećem pokretanju.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Među njima je {STRING}. Nisu se mogle preuzeti, ni iz trećeg pokušaja.{}Možete igrati i bez njih. Igra će pokušati ponovno pri sljedećem pokretanju.
 STR_GAME_FILES_NEEDED                                           :Među njima je osnovna grafika. Bez nje se igra ne može pokrenuti.
 STR_GAME_FILES_NOT_WRITABLE                                     :Igra ne može pisati u svoju mapu
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Pokrenite instalacijsku datoteku još jednom i odaberite drugu mapu.

@@ -10,9 +10,11 @@
 #ifndef GAME_FILES_CHANGE_H
 #define GAME_FILES_CHANGE_H
 
+#include <atomic>
 #include <chrono>
 #include <filesystem>
 #include <span>
+#include <string_view>
 
 /** The folder for everything that belongs to a change of files, below the folder of the game. */
 static constexpr std::string_view UPDATE_FOLDER = "update";
@@ -25,6 +27,12 @@ static constexpr std::string_view FETCHED_FOLDER = "update/parts";
 
 /** The list of all files that belong to the present version. Without it the program does not look after its files. */
 static constexpr std::string_view GAME_FILE_LIST = "files.txt";
+
+/** Is held by every copy of the program that runs. */
+static constexpr std::string_view RUNNING_LOCK = "running.lock";
+
+/** Is held by the one copy of the program that fetches files. */
+static constexpr std::string_view FETCHING_LOCK = "update/fetching.lock";
 
 /**
  * A change of files of the game. What was done is always read from what lies where, so it can be cut off at any moment and goes on, or back, at the next start.
@@ -56,11 +64,11 @@ public:
 	void TidyUp();
 
 	std::filesystem::path GetPath(std::string_view path) const;
+	virtual bool Write(const std::filesystem::path &path, std::string_view text);
 
 protected:
 	virtual bool Move(const std::filesystem::path &from, const std::filesystem::path &to);
 	virtual bool Remove(const std::filesystem::path &path, bool patient = true);
-	virtual bool Write(const std::filesystem::path &path, std::string_view text);
 
 private:
 	const std::filesystem::path game; ///< The folder of the game.
@@ -71,8 +79,10 @@ private:
 	bool MoveBack(State state);
 };
 
-/** Tells other copies of the program that this one uses the files of the game. */
+/** Tells other copies of the program what this one does with the files of the game. */
 class GameFilesInUse {
+	const std::string_view name; ///< The file that says it.
+	bool busy = false;           ///< Whether it was not possible the last time because of another copy.
 #ifdef _WIN32
 	void *handle = nullptr; ///< The file that is held open.
 #else
@@ -80,19 +90,24 @@ class GameFilesInUse {
 #endif
 
 public:
-	GameFilesInUse() = default;
+	explicit GameFilesInUse(std::string_view name = RUNNING_LOCK) : name(name) {}
 	GameFilesInUse(const GameFilesInUse &) = delete;
 	GameFilesInUse &operator=(const GameFilesInUse &) = delete;
 	~GameFilesInUse() { this->Release(); }
 
 	bool Hold(const std::filesystem::path &game, bool alone, std::chrono::milliseconds patience = {});
 	void Release();
+
+	/** When it was not possible: was that because of another copy? Otherwise the folder cannot be written. */
+	bool IsBusy() const { return this->busy; }
 };
 
-bool WriteToDisk(const std::filesystem::path &path);
+bool WriteToDisk(const std::filesystem::path &path, const std::atomic<bool> *stop = nullptr);
+bool MoveWithPatience(const std::filesystem::path &from, const std::filesystem::path &to, const std::atomic<bool> *stop = nullptr);
 void KeepAwake(bool awake);
 void TellSystemAboutGame(const std::filesystem::path &game, std::string_view version);
 std::filesystem::path GetPathOfProgram();
+bool WasStartedByItself();
 bool StartProgram(const std::filesystem::path &program, std::span<char * const> arguments);
 
 #endif /* GAME_FILES_CHANGE_H */

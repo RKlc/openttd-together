@@ -3690,8 +3690,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :The disk needs 
 STR_GAME_FILES_DRIVE_NEEDS                                      :Drive {RAW_STRING} needs {RAW_STRING} more. Make room there, then go on.
 STR_GAME_FILES_ONE_MISSING                                      :One of {NUM} files did not come
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} of {NUM} files did not come
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{RAW_STRING} could not be fetched, also not at the second try.{}You can play without it. The game asks for it again at the next start.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Among them is {RAW_STRING}. They could not be fetched, also not at the second try.{}You can play without them. The game asks for them again at the next start.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{RAW_STRING} could not be fetched, also not at the third try.{}You can play without it. The game asks for it again at the next start.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Among them is {RAW_STRING}. They could not be fetched, also not at the third try.{}You can play without them. The game asks for them again at the next start.
 STR_GAME_FILES_NEEDED                                           :The base graphics are among them. The game cannot start without them.
 STR_GAME_FILES_NOT_WRITABLE                                     :The game cannot write into its folder
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Start the setup file once more, and choose another folder.

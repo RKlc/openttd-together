@@ -414,8 +414,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Pe disc mai lip
 STR_GAME_FILES_DRIVE_NEEDS                                      :Pe discul {STRING} mai lipsesc {STRING}. Eliberați spațiu, apoi continuați.
 STR_GAME_FILES_ONE_MISSING                                      :Unul din cele {NUM} fișiere nu a venit
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} din cele {NUM} fișiere nu au venit
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nu a putut fi descărcat, nici la a doua încercare.{}Puteți juca și fără el. Jocul îl va cere din nou la următoarea pornire.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Printre ele este {STRING}. Nu au putut fi descărcate, nici la a doua încercare.{}Puteți juca și fără ele. Jocul le va cere din nou la următoarea pornire.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nu a putut fi descărcat, nici la a treia încercare.{}Puteți juca și fără el. Jocul îl va cere din nou la următoarea pornire.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Printre ele este {STRING}. Nu au putut fi descărcate, nici la a treia încercare.{}Puteți juca și fără ele. Jocul le va cere din nou la următoarea pornire.
 STR_GAME_FILES_NEEDED                                           :Printre ele este grafica de bază. Fără ea jocul nu poate porni.
 STR_GAME_FILES_NOT_WRITABLE                                     :Jocul nu poate scrie în dosarul său
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Porniți încă o dată fișierul de instalare și alegeți alt dosar.

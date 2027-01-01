@@ -1013,8 +1013,10 @@ int openttd_main(std::span<char * const> arguments)
 	if (!valid_graphics_set) {
 		BaseGraphics::SetSet(nullptr);
 
-		ErrorMessageData msg(GetEncodedString(STR_CONFIG_ERROR), GetEncodedString(STR_CONFIG_ERROR_INVALID_BASE_GRAPHICS_NOT_FOUND, graphics_set));
-		ScheduleErrorMessage(msg);
+		if (!_game_updates.HasMissingFiles()) { // Otherwise it may be one of the files that are fetched now.
+			ErrorMessageData msg(GetEncodedString(STR_CONFIG_ERROR), GetEncodedString(STR_CONFIG_ERROR_INVALID_BASE_GRAPHICS_NOT_FOUND, graphics_set));
+			ScheduleErrorMessage(msg);
+		}
 	}
 
 	/* Initialize game palette */

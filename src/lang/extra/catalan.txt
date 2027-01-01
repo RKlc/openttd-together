@@ -420,8 +420,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Falten {STRING}
 STR_GAME_FILES_DRIVE_NEEDS                                      :Al disc {STRING} falten {STRING}. Fes-hi lloc i continua.
 STR_GAME_FILES_ONE_MISSING                                      :Un dels {NUM} fitxers no ha arribat
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} dels {NUM} fitxers no han arribat
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :No s'ha pogut baixar {STRING}, tampoc al segon intent.{}Pots jugar sense ell. El joc el tornarà a demanar a la pròxima arrencada.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Entre ells hi ha {STRING}. No s'han pogut baixar, tampoc al segon intent.{}Pots jugar sense ells. El joc els tornarà a demanar a la pròxima arrencada.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :No s'ha pogut baixar {STRING}, tampoc al tercer intent.{}Pots jugar sense ell. El joc el tornarà a demanar a la pròxima arrencada.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Entre ells hi ha {STRING}. No s'han pogut baixar, tampoc al tercer intent.{}Pots jugar sense ells. El joc els tornarà a demanar a la pròxima arrencada.
 STR_GAME_FILES_NEEDED                                           :Entre ells hi ha els gràfics bàsics. Sense ells el joc no pot començar.
 STR_GAME_FILES_NOT_WRITABLE                                     :El joc no pot escriure a la seva carpeta
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Executa el fitxer d'instal·lació una altra vegada i tria una altra carpeta.

@@ -414,8 +414,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Diskā trūkst 
 STR_GAME_FILES_DRIVE_NEEDS                                      :Diskā {STRING} trūkst {STRING}. Atbrīvojiet vietu un turpiniet.
 STR_GAME_FILES_ONE_MISSING                                      :Viens no {NUM} failiem neatnāca
 STR_GAME_FILES_SEVERAL_MISSING                                  :Neatnāca failu: {NUM} no {NUM}
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} neizdevās lejupielādēt arī otrajā mēģinājumā.{}Varat spēlēt arī bez tā. Nākamajā palaišanā spēle mēģinās vēlreiz.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Starp tiem ir {STRING}. Tos neizdevās lejupielādēt arī otrajā mēģinājumā.{}Varat spēlēt arī bez tiem. Nākamajā palaišanā spēle mēģinās vēlreiz.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} neizdevās lejupielādēt arī trešajā mēģinājumā.{}Varat spēlēt arī bez tā. Nākamajā palaišanā spēle mēģinās vēlreiz.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Starp tiem ir {STRING}. Tos neizdevās lejupielādēt arī trešajā mēģinājumā.{}Varat spēlēt arī bez tiem. Nākamajā palaišanā spēle mēģinās vēlreiz.
 STR_GAME_FILES_NEEDED                                           :Starp tiem ir pamata grafika. Bez tās spēle nevar sākties.
 STR_GAME_FILES_NOT_WRITABLE                                     :Spēle nevar rakstīt savā mapē
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Palaidiet instalēšanas failu vēlreiz un izvēlieties citu mapi.

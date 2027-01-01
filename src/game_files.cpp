@@ -45,6 +45,12 @@ static constexpr size_t MAX_NEWEST_VERSION_BYTES = 64 * 1024;
 /** What belongs to the player: no list of ours may name it, whatever goes wrong with the making of one. */
 static constexpr std::string_view FOLDERS_OF_PLAYER[] = {"save", "scenario", "screenshot", "recording", "blueprint", "crash", "update"};
 
+/** Files right in the folder of the game that the program writes for the player. Every file with settings is one of them as well. */
+static constexpr std::string_view FILES_OF_PLAYER[] = {"hs.dat", "session.log", "running.lock", "together.txt", "files.txt"};
+
+/** Names that stand for something else than a file on Windows, whatever follows behind a dot. */
+static constexpr std::string_view NAMES_OF_DEVICES[] = {"con", "prn", "aux", "nul", "conin$", "conout$"};
+
 /**
  * Get the checksum of something that is in memory.
  * @param data The thing.
@@ -167,13 +173,26 @@ const GameFile *GameFileList::FindFile(std::string_view path) const
 }
 
 /**
+ * Does Windows take a name for that of a device, and not of a file?
+ * @param name The name of a file or folder.
+ * @return Whether it does.
+ */
+static bool IsNameOfDevice(std::string_view name)
+{
+	name = name.substr(0, name.find('.'));
+	while (name.ends_with(' ')) name.remove_suffix(1);
+	if (std::ranges::any_of(NAMES_OF_DEVICES, [name](std::string_view device) { return StrEqualsIgnoreCase(name, device); })) return true;
+	return name.size() == 4 && (StrStartsWithIgnoreCase(name, "com") || StrStartsWithIgnoreCase(name, "lpt")) && name[3] >= '0' && name[3] <= '9';
+}
+
+/**
  * May a file with this path belong to the game? It has to stay in the folder of the game, and away from what belongs to the player.
  * @param path The path.
  * @return Whether it may.
  */
 bool IsPathOfGameFile(std::string_view path)
 {
-	if (path.empty() || path.size() > 200 || path.ends_with(".cfg")) return false;
+	if (path.empty() || path.size() > 200 || StrEndsWithIgnoreCase(path, ".cfg")) return false;
 	for (char c : path) {
 		if (static_cast<uint8_t>(c) < ' ' || c == '\\' || c == ':' || c == '*' || c == '?' || c == '"' || c == '<' || c == '>' || c == '|') return false;
 	}
@@ -181,10 +200,13 @@ bool IsPathOfGameFile(std::string_view path)
 	for (std::string_view name : FOLDERS_OF_PLAYER) {
 		if (StrEqualsIgnoreCase(folder, name)) return false;
 	}
+	for (std::string_view name : FILES_OF_PLAYER) {
+		if (StrEqualsIgnoreCase(path, name)) return false;
+	}
 	for (;;) {
 		const size_t end = path.find('/');
 		const std::string_view name = path.substr(0, end);
-		if (name.empty() || name.starts_with('.') || name.ends_with('.') || name.ends_with(' ')) return false; // No way up, and nothing that Windows would call otherwise.
+		if (name.empty() || name.starts_with('.') || name.ends_with('.') || name.ends_with(' ') || IsNameOfDevice(name)) return false; // No way up, and nothing that Windows would call otherwise.
 		if (end == std::string_view::npos) return true;
 		path.remove_prefix(end + 1);
 	}

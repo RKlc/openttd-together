@@ -418,8 +418,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :A lemezen még 
 STR_GAME_FILES_DRIVE_NEEDS                                      :A(z) {STRING} lemezen még {STRING} hiányzik. Szabadíts fel helyet, aztán folytasd.
 STR_GAME_FILES_ONE_MISSING                                      :{NUM} fájlból egy nem érkezett meg
 STR_GAME_FILES_SEVERAL_MISSING                                  :{1:NUM} fájlból {0:NUM} nem érkezett meg
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nem töltődött le, másodszorra sem.{}Nélküle is játszhatsz. A játék a következő indításkor újra kéri.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Köztük van: {STRING}. Nem töltődtek le, másodszorra sem.{}Nélkülük is játszhatsz. A játék a következő indításkor újra kéri őket.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nem töltődött le, harmadszorra sem.{}Nélküle is játszhatsz. A játék a következő indításkor újra kéri.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Köztük van: {STRING}. Nem töltődtek le, harmadszorra sem.{}Nélkülük is játszhatsz. A játék a következő indításkor újra kéri őket.
 STR_GAME_FILES_NEEDED                                           :Az alapgrafika is köztük van. Nélküle a játék nem indul el.
 STR_GAME_FILES_NOT_WRITABLE                                     :A játék nem tud írni a saját mappájába
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Indítsd el még egyszer a telepítőfájlt, és válassz másik mappát.

@@ -74,7 +74,7 @@ class Web(http.server.BaseHTTPRequestHandler):
         say("GET %s %s%s" % (address, self.headers.get("Range", ""), " [" + " ".join(what) + "]" if what[0] else ""))
         if what[0] == "away": self.close_connection = True; return self.connection.close()
         if what[0] in ("404", "500"): return self.answer(int(what[0]), b"no")
-        if self.path == "/robots.txt": return self.answer(200, b"User-agent: *\n")
+        if address in ("github.com/robots.txt", "www.openttd.org/"): return self.answer(200, b"User-agent: *\n")          # as in the real one: www.openttd.org has no robots.txt
         if m := re.fullmatch(r"github\.com/([\w.-]+/[\w.-]+)/releases/latest/download/([\w.-]+)", address):
             tag = open(F + "/github/latest").read().strip()
             return self.answer(302, Location="https://github.com/%s/releases/download/%s/%s" % (m[1], tag, m[2]))

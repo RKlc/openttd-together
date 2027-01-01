@@ -35,6 +35,9 @@ GameUpdates _game_updates; ///< What the program does about its own files.
 /** No list of files is longer. */
 static constexpr uint64_t MAX_LIST_BYTES = 4 * 1024 * 1024;
 
+/** Without a window it goes on without what does not come after so many times of waiting. */
+static constexpr uint MAX_ROUNDS = 3;
+
 /** The file that says which version did not start. */
 static constexpr std::string_view FAILED_VERSION_FILE = "update/failed";
 
@@ -54,6 +57,17 @@ static std::optional<std::string> ReadText(const std::filesystem::path &path)
 	std::ifstream file(path, std::ios::binary);
 	if (!file.is_open()) return std::nullopt;
 	return std::string{std::istreambuf_iterator<char>(file), {}};
+}
+
+/**
+ * Does the program need a file to run? A text or a helper that is missing, or that somebody has changed, is put right when all files are compared.
+ * @param file The file.
+ * @return Whether it does.
+ */
+static bool IsNeededToRun(const GameFile &file)
+{
+	if (file.runs) return false; // It runs, so it is there. Whether it is the right one is seen when all files are compared.
+	return file.path.find('/') != std::string::npos && !file.path.starts_with("docs/") && !file.path.starts_with("scripts/");
 }
 
 /** Write a small file. */
@@ -103,14 +117,19 @@ GameUpdates::~GameUpdates()
  */
 bool GameUpdates::HandleStart(std::span<char * const> arguments)
 {
+	const bool by_itself = WasStartedByItself();
 	this->program = GetPathOfProgram();
 	this->game = this->program.parent_path();
+	/* While it was starting, another copy may have put a new version in its place. Some systems say then where the file of this one lies now. */
+	if (this->game.filename() == "old" && this->game.parent_path().filename() == UPDATE_FOLDER) return StartProgram(this->game.parent_path().parent_path() / this->program.filename(), arguments);
 	const std::filesystem::path list = this->game / std::filesystem::path(GAME_FILE_LIST);
 	std::error_code error;
 	if (this->program.empty() || !std::filesystem::exists(list, error)) return false;
 
 	GameFilesChange change(this->game);
 	const auto state = change.GetState();
+	/* Others do not say that. When a person starts it at the moment in which another copy has put the new files in their places, and the new program does not run yet, this may be the one of the version before. */
+	if (state == GameFilesChange::State::Made && !by_itself && StartProgram(this->program, arguments)) return true;
 	if (state == GameFilesChange::State::Ready || state == GameFilesChange::State::Tried) {
 		/* The copy that has started this one may still end. When another one runs, all stays as it is until the next start. */
 		const auto end = std::chrono::steady_clock::now() + std::chrono::seconds(5);
@@ -120,21 +139,32 @@ bool GameUpdates::HandleStart(std::span<char * const> arguments)
 		} while (!alone && change.GetState() == state && std::chrono::steady_clock::now() < end);
 
 		if (alone && change.GetState() == state) {
-			if (state == GameFilesChange::State::Tried) {
-				const auto text = ReadText(list);
-				const auto files = text.has_value() ? ReadGameFileList(*text) : std::nullopt;
-				if (files.has_value()) WriteText(this->game / std::filesystem::path(FAILED_VERSION_FILE), fmt::format("{} {}\nnew\n", files->version.serial, files->version.name));
-			}
+			if (state == GameFilesChange::State::Tried) this->NoteFailure();
 			const bool changed = change.HandleStart();
 			this->in_use.Release();
-			if (changed && StartProgram(this->program, arguments)) return true;
+			if (changed) {
+				if (StartProgram(this->program, arguments)) return true;
+				/* The version before is back, but this program belongs to the other one. Whoever starts the game once more gets the right one. */
+				if (state == GameFilesChange::State::Tried || !this->in_use.Hold(this->game, true, std::chrono::seconds(1))) return true;
+				/* Something keeps the new program from starting, such as one that looks for viruses. This one goes on, with its own files. */
+				this->NoteFailure();
+				change.Try(); // If it is cut off now, the next start goes on with it.
+				change.TakeBack();
+			}
+		} else if (change.GetState() != state) {
+			/* Another copy has exchanged the files in the meantime, and this program may be the one of the other version. */
+			this->in_use.Release();
+			if (StartProgram(this->program, arguments)) return true;
 		}
-		this->in_use.Release();
+		/* Some files could not be put back, or another copy tries the new version right now. Whoever runs beside that has not shown that the new version works. */
+		this->is_mixed = change.GetState() == GameFilesChange::State::Tried;
+		this->in_use.Hold(this->game, false, std::chrono::seconds(5));
 	} else {
+		/* This comes first: a version that is being tried while nobody holds the files counts as one that did not come far. */
+		this->in_use.Hold(this->game, false, std::chrono::seconds(5));
 		this->was_updated = state == GameFilesChange::State::Made;
 		change.HandleStart();
 	}
-	this->in_use.Hold(this->game, false, std::chrono::seconds(5));
 
 	const auto text = ReadText(list);
 	if (text.has_value()) this->own = ReadGameFileList(*text);
@@ -142,10 +172,17 @@ bool GameUpdates::HandleStart(std::span<char * const> arguments)
 	this->ReadFailure();
 	for (size_t i = 0; i < this->own->files.size(); i++) {
 		const GameFile &file = this->own->files[i];
-		if (file.runs) continue; // It runs, so it is there. Whether it is the right one is seen when all files are compared.
-		if (std::filesystem::file_size(change.GetPath(file.path), error) != file.bytes || error) this->missing.push_back(static_cast<uint32_t>(i));
+		if (IsNeededToRun(file) && (std::filesystem::file_size(change.GetPath(file.path), error) != file.bytes || error)) this->missing.push_back(static_cast<uint32_t>(i));
 	}
 	return false;
+}
+
+/** Write down that the version of which the files are here does not start. */
+void GameUpdates::NoteFailure()
+{
+	const auto text = ReadText(this->game / std::filesystem::path(GAME_FILE_LIST));
+	const auto files = text.has_value() ? ReadGameFileList(*text) : std::nullopt;
+	if (files.has_value()) WriteText(this->game / std::filesystem::path(FAILED_VERSION_FILE), fmt::format("{} {}\nnew\n", files->version.serial, files->version.name));
 }
 
 /** Read which version did not start, if there was one. */
@@ -173,7 +210,7 @@ void GameUpdates::HandleRunning()
 	this->runs = true;
 	if (!this->IsActive()) return;
 	TellSystemAboutGame(this->game, this->own->version.name);
-	if (GameFilesChange(this->game).Confirm()) SessionLog(fmt::format("version {} has taken its place", this->own->version.name));
+	if (!this->is_mixed && GameFilesChange(this->game).Confirm()) SessionLog(fmt::format("version {} has taken its place", this->own->version.name));
 	if (!this->failed_name.empty()) {
 		SessionLog(fmt::format("version {} did not start, so version {} is back", this->failed_name, this->own->version.name));
 		WriteText(this->game / std::filesystem::path(FAILED_VERSION_FILE), fmt::format("{} {}\n", this->failed_serial, this->failed_name));
@@ -207,7 +244,7 @@ void GameUpdates::HandleEnd(std::span<char * const> arguments)
 bool GameUpdates::HandleMissingFiles()
 {
 	SessionLog(fmt::format("{} of {} files are not there", this->missing.size(), this->own->files.size()));
-	GameFilesChange(this->game).Confirm(); // The program has come as far as this, so nothing is wrong with it.
+	if (!this->is_mixed) GameFilesChange(this->game).Confirm(); // The program has come as far as this, so nothing is wrong with it.
 	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 0) {
 		this->FetchWithoutWindow();
 		return true;
@@ -245,6 +282,10 @@ void GameUpdates::FetchWithoutWindow()
 		if (text != last) say(text);
 		last = std::move(text);
 		if (state == GameFilesFetcher::State::DiskFull || state == GameFilesFetcher::State::NotWritten || state == GameFilesFetcher::State::Missing) break;
+		if (state != GameFilesFetcher::State::Fetching && this->fetcher->GetRounds() >= MAX_ROUNDS && this->HasBaseGraphics()) {
+			say("The game goes on without the files that did not come. It asks for them again at the next start.");
+			break;
+		}
 		CSleep(20);
 	}
 	if (this->step == Step::NotWritable) say("The folder of the game cannot be written.");
@@ -259,7 +300,8 @@ void GameUpdates::EndFirstStart()
 	this->missing.clear();
 	TarScanner::DoScan(TarScanner::Mode::Baseset);
 	BaseGraphics::FindSets();
-	if (BaseGraphics::GetUsedSet() == nullptr) BaseGraphics::SetSet(nullptr);
+	/* The set that the settings name could not be found before it was here. */
+	if (BaseGraphics::GetUsedSet() == nullptr && !BaseGraphics::SetSetByName(BaseGraphics::ini_data.name)) BaseGraphics::SetSet(nullptr);
 }
 
 /** Are the graphics there without which there is no game? */
@@ -275,12 +317,13 @@ bool GameUpdates::HasBaseGraphics() const
 void GameUpdates::BeginFirstStart()
 {
 	this->Cancel();
-	/* Two copies would write into the same files. */
-	const bool alone = this->in_use.Hold(this->game, true);
+	/* Two copies would write into the same files. When both were started at the same moment, one of them has to win. */
+	const bool alone = this->in_use.Hold(this->game, true, std::chrono::milliseconds(500));
+	const bool busy = this->in_use.IsBusy();
 	this->in_use.Hold(this->game, false);
 	if (!alone) {
 		this->reason = Reason::FirstStart;
-		this->step = Step::InUse;
+		this->step = busy ? Step::InUse : Step::NotWritable;
 		return;
 	}
 	this->next = this->own;
@@ -380,8 +423,16 @@ void GameUpdates::BeginFetching(Reason reason)
 {
 	this->reason = reason;
 	GameFilesChange change(this->game);
+	/* Another copy may be fetching already. Both would write into the same files, and each would throw away what the other one has. */
+	std::error_code error;
+	std::filesystem::create_directories(change.GetPath(UPDATE_FOLDER), error);
+	if (!this->fetching.Hold(this->game, true, std::chrono::milliseconds(500))) {
+		this->step = this->fetching.IsBusy() ? Step::InUse : Step::NotWritable;
+		return;
+	}
 	if (!change.Begin()) {
 		this->step = change.GetState() == GameFilesChange::State::None ? Step::NotWritable : Step::InUse;
+		this->fetching.Release();
 		return;
 	}
 	if (this->network == nullptr) this->network = MakePartNetwork();
@@ -396,9 +447,10 @@ void GameUpdates::Decide()
 	std::vector<std::string> files, gone;
 	if (this->reason == Reason::Update) {
 		/* The list goes with the files, and the program comes last. */
-		const std::filesystem::path list = change.GetPath(fmt::format("{}/{}", NEW_FILES_FOLDER, GAME_FILE_LIST));
-		WriteText(list, this->next_text);
-		WriteToDisk(list);
+		if (!change.Write(change.GetPath(fmt::format("{}/{}", NEW_FILES_FOLDER, GAME_FILE_LIST)), this->next_text)) {
+			this->step = Step::NotWritable;
+			return;
+		}
 		files.emplace_back(GAME_FILE_LIST);
 
 		std::error_code error;
@@ -412,6 +464,7 @@ void GameUpdates::Decide()
 		for (uint32_t index : this->wanted) if (this->next->files[index].runs == runs) files.push_back(this->next->files[index].path);
 	}
 	this->step = change.Decide(files, gone) ? Step::Decided : Step::NotWritable;
+	if (this->step == Step::Decided && this->reason == Reason::Repair) this->ForgetCheck();
 }
 
 /** May the program end now? A game that is played would be lost, so then the new files wait for the next start. */
@@ -427,6 +480,11 @@ bool GameUpdates::CanStartAgain() const
 bool GameUpdates::StartAgain()
 {
 	if ((this->step != Step::Decided && this->step != Step::InUse) || !this->CanStartAgain()) return false;
+	if (this->step == Step::InUse && GameFilesChange(this->game).GetState() == GameFilesChange::State::None) {
+		/* Another copy was fetching, and has been closed before it had everything. So this one does it. */
+		this->BeginFetching(this->reason);
+		return false;
+	}
 	/* Nobody else may use the files. This copy does not count. */
 	const bool alone = this->in_use.Hold(this->game, true);
 	this->in_use.Hold(this->game, false);
@@ -434,7 +492,7 @@ bool GameUpdates::StartAgain()
 		this->step = Step::InUse;
 		return false;
 	}
-	if (!this->join.empty()) WriteText(this->game / std::filesystem::path(JOIN_FILE), this->join);
+	if (!this->join_next.empty()) WriteText(this->game / std::filesystem::path(JOIN_FILE), this->join_next);
 	SessionLog("the program starts again with new files");
 	this->start_again = true;
 	_exit_game = true;
@@ -465,6 +523,13 @@ void GameUpdates::BeginCheck(bool quiet)
 	if (!StartNewThread(&this->reader, "ottd:check", [run]() { run(); })) run();
 }
 
+/** The files were compared, and are right or will be. The next start need not do it again. */
+void GameUpdates::ForgetCheck()
+{
+	std::error_code error;
+	std::filesystem::remove(this->game / std::filesystem::path(CHECK_FILE), error);
+}
+
 /** Look whether every file was read. */
 void GameUpdates::HandleReader()
 {
@@ -473,6 +538,7 @@ void GameUpdates::HandleReader()
 	const bool quiet = std::exchange(this->quiet, false);
 	if (quiet) SessionLog(fmt::format("after the setup {} files were compared, {} of them are wrong", this->own->files.size(), this->read_result.size()));
 	if (this->read_result.empty()) {
+		this->ForgetCheck();
 		this->step = quiet ? Step::Idle : Step::AllRight;
 		if (quiet && _settings_client.gui.look_for_new_version) this->Look(false);
 		return;
@@ -500,6 +566,7 @@ void GameUpdates::Cancel()
 	this->read_stop = true;
 	if (this->reader.joinable()) this->reader.join();
 	this->fetcher.reset();
+	this->fetching.Release();
 	this->newest.reset();
 	if (this->step == Step::Decided) return; // That cannot be taken back: the next start does it.
 	this->next.reset();
@@ -518,7 +585,7 @@ void GameUpdates::Loop()
 		/* Nobody is disturbed in the middle of a game, and on a server there is nobody to ask. */
 		if (_game_mode == GameMode::Menu && BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 0) {
 			std::error_code error;
-			if (std::filesystem::remove(this->game / std::filesystem::path(CHECK_FILE), error)) {
+			if (std::filesystem::exists(this->game / std::filesystem::path(CHECK_FILE), error)) {
 				this->BeginCheck(true);
 			} else if (_settings_client.gui.look_for_new_version) {
 				this->Look(false);
@@ -533,5 +600,6 @@ void GameUpdates::Loop()
 	if (this->step == Step::Fetching && this->reason != Reason::FirstStart && this->fetcher->GetState() == GameFilesFetcher::State::Finished) {
 		this->fetcher.reset();
 		this->Decide();
+		this->fetching.Release();
 	}
 }

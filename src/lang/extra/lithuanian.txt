@@ -410,8 +410,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Diske trūksta 
 STR_GAME_FILES_DRIVE_NEEDS                                      :Diske {STRING} trūksta {STRING}. Atlaisvinkite vietos ir tęskite.
 STR_GAME_FILES_ONE_MISSING                                      :Vienas iš {NUM} failų neatėjo
 STR_GAME_FILES_SEVERAL_MISSING                                  :Neatėjo failų: {NUM} iš {NUM}
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :Nepavyko atsiųsti {STRING}, net ir antru bandymu.{}Galite žaisti ir be jo. Kitą kartą paleistas žaidimas bandys dar kartą.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Tarp jų yra {STRING}. Jų nepavyko atsiųsti net ir antru bandymu.{}Galite žaisti ir be jų. Kitą kartą paleistas žaidimas bandys dar kartą.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Nepavyko atsiųsti {STRING}, net ir trečiu bandymu.{}Galite žaisti ir be jo. Kitą kartą paleistas žaidimas bandys dar kartą.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Tarp jų yra {STRING}. Jų nepavyko atsiųsti net ir trečiu bandymu.{}Galite žaisti ir be jų. Kitą kartą paleistas žaidimas bandys dar kartą.
 STR_GAME_FILES_NEEDED                                           :Tarp jų yra pagrindinė grafika. Be jos žaidimas negali pasileisti.
 STR_GAME_FILES_NOT_WRITABLE                                     :Žaidimas negali rašyti į savo aplanką
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Dar kartą paleiskite diegimo failą ir pasirinkite kitą aplanką.

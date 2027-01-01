@@ -37,8 +37,8 @@ static constexpr uint64_t SPARE_ROOM = 200 * 1000 * 1000; ///< What stays free o
 static constexpr std::chrono::seconds TIMES_TO_NEXT_TRY[] = {std::chrono::seconds(15), std::chrono::seconds(30), std::chrono::seconds(60)}; ///< How long it waits when nobody answers.
 static constexpr std::chrono::seconds SPEED_TIME{30}; ///< The speed is that of so many seconds.
 
-/** Something small that each server always has, to see whether it is there at all. */
-static constexpr std::array<std::string_view, to_underlying(PartServer::End)> PROBE_ADDRESSES = {"https://github.com/robots.txt", "https://www.openttd.org/robots.txt"};
+/** Something small that each server always has, to see whether it is there at all. An address that the server does not know counts as no answer. */
+static constexpr std::array<std::string_view, to_underlying(PartServer::End)> PROBE_ADDRESSES = {"https://github.com/robots.txt", "https://www.openttd.org/"};
 
 /** @copydoc PartNetwork::GetRoom */
 uint64_t PartNetwork::GetRoom(const std::filesystem::path &folder) const
@@ -74,15 +74,20 @@ public:
 	/**
 	 * Go on with what is on the disk already.
 	 * @param path The file.
+	 * @param known The checksum of so many bytes of it, when that is known.
 	 * @return Whether it can be written.
 	 */
-	bool Open(const std::filesystem::path &path)
+	bool Open(const std::filesystem::path &path, const std::pair<uint64_t, FileChecksummer> &known)
 	{
 		std::error_code error;
-		if (const auto size = std::filesystem::file_size(path, error); !error && size > this->GetMaxBytes()) std::filesystem::remove(path, error);
+		const auto size = std::filesystem::file_size(path, error);
+		if (!error && size > this->GetMaxBytes()) std::filesystem::remove(path, error);
 
 		const std::string name = FS2OTTD(path.native());
-		if (auto file = FileHandle::Open(name, "rb"); file.has_value()) {
+		if (!error && size == known.first) {
+			this->here = known.first;
+			this->sum = known.second;
+		} else if (auto file = FileHandle::Open(name, "rb"); file.has_value()) {
 			std::vector<uint8_t> buffer(256 * 1024);
 			while (const size_t read = fread(buffer.data(), 1, buffer.size(), *file)) {
 				this->sum.Add(std::span{buffer}.first(read));
@@ -93,6 +98,9 @@ public:
 		if (this->file.has_value() && this->here == this->bytes) this->Finish();
 		return this->file.has_value() || this->result == Result::Whole;
 	}
+
+	/** Get the checksum of what is here, as long as it is not whole. */
+	std::pair<uint64_t, FileChecksummer> GetSum() const { return {this->here, this->sum}; }
 
 	/** Nobody waits for it any more. What came stays on the disk. */
 	void Drop()
@@ -176,6 +184,7 @@ GameFilesFetcher::GameFilesFetcher(PartNetwork &network, std::filesystem::path g
 
 		std::error_code error;
 		if (std::filesystem::exists(this->GetFetchedPath(w, true), error)) {
+			std::filesystem::remove(this->GetFetchedPath(w, false), error); // What is whole counts.
 			w.step = Step::Fetched;
 			w.here = part.bytes;
 		} else if (const auto size = std::filesystem::file_size(this->GetFetchedPath(w, false), error); !error) {
@@ -222,6 +231,7 @@ void GameFilesFetcher::StopDownload()
 		Work &w = this->work[this->download->index];
 		w.step = Step::Waiting;
 		w.here = this->download->here;
+		if (this->download->result == Download::Result::Running) w.sum = this->download->GetSum();
 		this->download->Drop();
 		this->download.reset();
 	}
@@ -346,7 +356,7 @@ void GameFilesFetcher::StartDownload(size_t index)
 	this->present = index;
 	w.step = Step::Fetching;
 	this->download = std::make_shared<Download>(index, w.part->bytes, w.part->IsFromContentServer());
-	if (!this->download->Open(this->GetFetchedPath(w, false))) {
+	if (!this->download->Open(this->GetFetchedPath(w, false), w.sum)) {
 		this->StopDownload();
 		this->SetState(State::NotWritten);
 		return;
@@ -369,6 +379,7 @@ void GameFilesFetcher::HandleDownload()
 
 	const std::shared_ptr<Download> finished = std::exchange(this->download, nullptr);
 	w.step = Step::Waiting;
+	w.sum = finished->result == Download::Result::Broken ? finished->GetSum() : std::pair<uint64_t, FileChecksummer>{};
 	std::error_code error;
 	switch (finished->result) {
 		case Download::Result::Running: NOT_REACHED();
@@ -392,13 +403,8 @@ void GameFilesFetcher::HandleDownload()
 
 		case Download::Result::TooLong:
 		case Download::Result::Whole:
-			if (finished->result == Download::Result::Whole && (finished->checksum == w.part->checksum || finished->may_differ) && WriteToDisk(this->GetFetchedPath(w, false))) {
-				std::filesystem::rename(this->GetFetchedPath(w, false), this->GetFetchedPath(w, true), error);
-				if (error) {
-					this->SetState(State::NotWritten);
-				} else {
-					w.step = Step::Fetched;
-				}
+			if (finished->result == Download::Result::Whole && (finished->checksum == w.part->checksum || finished->may_differ)) {
+				w.step = Step::Fetched;
 				break;
 			}
 			Debug(net, 0, "{} came, but it is not what it should be", w.part->name);
@@ -510,50 +516,53 @@ void GameFilesFetcher::StartUnpacking(size_t index)
 	Work &w = this->work[index];
 	w.step = Step::Unpacking;
 	this->unpacked = index;
-	this->unpack_result = -1;
+	this->unpack_result = Unpacked::Working;
 
-	std::error_code error;
-	if (w.part->kind == PartKind::File && this->into_place && !w.part->IsFromContentServer()) {
-		/* It is the file already, it was compared, and nobody needs it twice. */
-		const std::filesystem::path place = this->GetPlace(*w.files.front());
-		std::filesystem::create_directories(place.parent_path(), error);
-		std::filesystem::rename(this->GetFetchedPath(w, true), place, error);
-		this->unpack_result = error ? 0 : 1;
-		this->HandleUnpacking();
-		return;
-	}
-
-	const auto run = [this, &w]() {
-		this->unpack_result = UnpackGameFiles(w.part->kind, this->GetFetchedPath(w, true), w.files, [this](const GameFile &file) { return this->GetPlace(file); }, this->unpack_stop) ? 1 : 0;
-	};
+	const auto run = [this, &w]() { this->unpack_result = this->Unpack(w); };
 	if (!StartNewThread(&this->unpacker, "ottd:unpack", [run]() { run(); })) {
 		run();
 		this->HandleUnpacking();
 	}
 }
 
+/**
+ * Take the wanted files out of a part. Everything that waits for the disk, or for a program that looks for viruses in every new file, is done here, so that the window does not stand still.
+ * @param w The part.
+ * @return What became of them.
+ */
+GameFilesFetcher::Unpacked GameFilesFetcher::Unpack(const Work &w) const
+{
+	/* What came gets its name for good only when it is on the disk: whoever finds something under that name does not compare it again. */
+	const std::filesystem::path fetched = this->GetFetchedPath(w, true);
+	const std::filesystem::path fresh = this->GetFetchedPath(w, false);
+	std::error_code error;
+	if (std::filesystem::exists(fresh, error) && (!WriteToDisk(fresh, &this->unpack_stop) || !MoveWithPatience(fresh, fetched, &this->unpack_stop))) return Unpacked::NotWritten;
+	if (!std::filesystem::exists(fetched, error)) return Unpacked::Wrong; // Somebody has taken it away.
+
+	const auto get_place = [this](const GameFile &file) { return this->game / std::filesystem::path(OTTD2FS(file.path)); };
+	if (w.part->kind == PartKind::File && this->into_place && !w.part->IsFromContentServer()) {
+		/* It is the file already, it was compared, and nobody needs it twice. */
+		return MoveWithPatience(fetched, get_place(*w.files.front()), &this->unpack_stop) ? Unpacked::Right : Unpacked::NotWritten;
+	}
+
+	if (!UnpackGameFiles(w.part->kind, fetched, w.files, [this](const GameFile &file) { return this->GetPlace(file); }, this->unpack_stop)) return Unpacked::Wrong;
+	if (this->into_place) {
+		for (const GameFile *file : w.files) {
+			if (!MoveWithPatience(this->GetPlace(*file), get_place(*file), &this->unpack_stop)) return Unpacked::NotWritten;
+		}
+		std::filesystem::remove(fetched, error);
+	}
+	return Unpacked::Right;
+}
+
 /** Look whether the files are out of the part. */
 void GameFilesFetcher::HandleUnpacking()
 {
-	if (this->unpacked >= this->work.size() || this->work[this->unpacked].step != Step::Unpacking || this->unpack_result == -1) return;
+	if (this->unpacked >= this->work.size() || this->work[this->unpacked].step != Step::Unpacking || this->unpack_result == Unpacked::Working) return;
 	if (this->unpacker.joinable()) this->unpacker.join();
 
 	Work &w = this->work[this->unpacked];
-	std::error_code error;
-	bool right = this->unpack_result == 1;
-	if (right && this->into_place) {
-		for (const GameFile *file : w.files) {
-			const std::filesystem::path place = this->game / std::filesystem::path(OTTD2FS(file->path));
-			std::filesystem::create_directories(place.parent_path(), error);
-			std::filesystem::rename(this->GetPlace(*file), place, error);
-			if (!error) continue;
-			this->SetState(State::NotWritten);
-			w.step = Step::Fetched;
-			return;
-		}
-		std::filesystem::remove(this->GetFetchedPath(w, true), error);
-	}
-	if (right) {
+	if (this->unpack_result == Unpacked::Right) {
 		w.step = Step::Ready;
 		return;
 	}
@@ -563,8 +572,13 @@ void GameFilesFetcher::HandleUnpacking()
 		if (this->state == State::Fetching) this->SetState(State::DiskFull);
 		return;
 	}
+	if (this->unpack_result == Unpacked::NotWritten) {
+		this->SetState(State::NotWritten);
+		return;
+	}
 	/* Its checksum was right, and yet it is not what it should be: the disk has lost something, or the list is wrong. */
 	Debug(net, 0, "{} cannot be unpacked", w.part->name);
+	std::error_code error;
 	std::filesystem::remove(this->GetFetchedPath(w, true), error);
 	w.step = Step::Waiting;
 	w.here = 0;

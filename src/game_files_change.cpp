@@ -61,10 +61,11 @@ static bool IsThere(const std::filesystem::path &path)
  * Do something with a file, and try again for a while when somebody else holds it.
  * @param action What to do. It says whether it worked.
  * @param patience How long to try.
+ * @param stop Ends the patience early. May be nullptr.
  * @return Whether it worked in the end.
  */
 template <typename F>
-static bool DoWithPatience(F action, std::chrono::seconds patience = PATIENCE)
+static bool DoWithPatience(F action, std::chrono::seconds patience = PATIENCE, [[maybe_unused]] const std::atomic<bool> *stop = nullptr)
 {
 	const auto end = std::chrono::steady_clock::now() + patience;
 	for (;;) {
@@ -72,9 +73,27 @@ static bool DoWithPatience(F action, std::chrono::seconds patience = PATIENCE)
 #ifndef _WIN32
 		return false; // Nobody can hold a file here.
 #endif
-		if (std::chrono::steady_clock::now() >= end) return false;
+		if (std::chrono::steady_clock::now() >= end || (stop != nullptr && *stop)) return false;
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 	}
+}
+
+/**
+ * Move a file. What has its name at the other place is lost. When somebody else holds it, it is tried again for a while.
+ * @param from Where it is.
+ * @param to Where it goes. Folders are made as needed.
+ * @param stop Ends the patience early. May be nullptr.
+ * @return Whether it is there.
+ */
+bool MoveWithPatience(const std::filesystem::path &from, const std::filesystem::path &to, const std::atomic<bool> *stop)
+{
+	std::error_code error;
+	std::filesystem::create_directories(to.parent_path(), error);
+	return DoWithPatience([&]() {
+		std::error_code error;
+		std::filesystem::rename(from, to, error);
+		return !error;
+	}, PATIENCE, stop);
 }
 
 /**
@@ -85,13 +104,7 @@ static bool DoWithPatience(F action, std::chrono::seconds patience = PATIENCE)
  */
 bool GameFilesChange::Move(const std::filesystem::path &from, const std::filesystem::path &to)
 {
-	std::error_code error;
-	std::filesystem::create_directories(to.parent_path(), error);
-	return DoWithPatience([&]() {
-		std::error_code error;
-		std::filesystem::rename(from, to, error);
-		return !error;
-	});
+	return MoveWithPatience(from, to);
 }
 
 /**
@@ -110,17 +123,22 @@ bool GameFilesChange::Remove(const std::filesystem::path &path, bool patient)
 }
 
 /**
- * Wait until a file is on the disk and not only on the way there.
+ * Wait until a file is on the disk and not only on the way there. When somebody else holds it, such as a program that looks for viruses in every new file, it is tried again for a while.
  * @param path The file.
+ * @param stop Ends the patience early. May be nullptr.
  * @return Whether it is.
  */
-bool WriteToDisk(const std::filesystem::path &path)
+bool WriteToDisk(const std::filesystem::path &path, [[maybe_unused]] const std::atomic<bool> *stop)
 {
 #ifdef _WIN32
-	const HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-	if (file == INVALID_HANDLE_VALUE) return false;
-	const bool result = FlushFileBuffers(file) != 0;
-	CloseHandle(file);
+	bool result = false;
+	DoWithPatience([&]() {
+		const HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+		if (file == INVALID_HANDLE_VALUE) return GetLastError() == ERROR_FILE_NOT_FOUND || GetLastError() == ERROR_PATH_NOT_FOUND; // Nobody holds what is not there.
+		result = FlushFileBuffers(file) != 0;
+		CloseHandle(file);
+		return true;
+	}, PATIENCE, stop);
 #else
 	const int file = open(path.c_str(), O_RDONLY | O_CLOEXEC);
 	if (file == -1) return false;
@@ -152,7 +170,8 @@ bool GameFilesChange::Write(const std::filesystem::path &path, std::string_view 
 /** Get how far the change is. */
 GameFilesChange::State GameFilesChange::GetState() const
 {
-	for (State state : {State::Done, State::Tried, State::Made, State::Ready}) {
+	/* In the order in which they follow each other: another copy may be at it, and a state that goes on meanwhile is not missed then. */
+	for (State state : {State::Ready, State::Made, State::Tried, State::Done}) {
 		if (IsThere(this->GetPath(GetStateFile(state)))) return state;
 	}
 	return State::None;
@@ -363,7 +382,8 @@ bool GameFilesChange::HandleStart()
 bool GameFilesInUse::Hold(const std::filesystem::path &game, bool alone, std::chrono::milliseconds patience)
 {
 	this->Release();
-	const std::filesystem::path path = game / "running.lock";
+	this->busy = false;
+	const std::filesystem::path path = game / std::filesystem::path(this->name);
 	const auto end = std::chrono::steady_clock::now() + patience;
 	for (;;) {
 #ifdef _WIN32
@@ -380,6 +400,7 @@ bool GameFilesInUse::Hold(const std::filesystem::path &game, bool alone, std::ch
 #endif
 		if (std::chrono::steady_clock::now() >= end) {
 			this->Release();
+			this->busy = true;
 			return false;
 		}
 		std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -461,6 +482,22 @@ std::filesystem::path GetPathOfProgram()
 #endif
 }
 
+/** Is set for a program that another copy of it has started. */
+static constexpr const char *STARTED_BY_ITSELF = "OPENTTD_TOGETHER_STARTED_BY_ITSELF";
+
+/** Was this program started by another copy of it, and not by a person? That is known only once. */
+bool WasStartedByItself()
+{
+#ifdef _WIN32
+	const bool result = GetEnvironmentVariableA(STARTED_BY_ITSELF, nullptr, 0) != 0;
+	SetEnvironmentVariableA(STARTED_BY_ITSELF, nullptr);
+#else
+	const bool result = getenv(STARTED_BY_ITSELF) != nullptr;
+	unsetenv(STARTED_BY_ITSELF);
+#endif
+	return result;
+}
+
 /**
  * Start the program anew, beside this one or in its place. Whoever calls this ends afterwards.
  * @param program The program.
@@ -490,7 +527,10 @@ bool StartProgram(const std::filesystem::path &program, std::span<char * const> 
 	STARTUPINFOW startup{};
 	startup.cb = sizeof(startup);
 	PROCESS_INFORMATION process{};
-	if (!CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process)) return false;
+	if (!SetEnvironmentVariableA(STARTED_BY_ITSELF, "1")) return false; // It could start itself for ever.
+	const bool started = CreateProcessW(program.c_str(), line.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &startup, &process) != 0;
+	SetEnvironmentVariableA(STARTED_BY_ITSELF, nullptr);
+	if (!started) return false;
 	/* The new window may come to the front, although this one has not closed yet. */
 	AllowSetForegroundWindow(process.dwProcessId);
 	CloseHandle(process.hThread);
@@ -501,7 +541,9 @@ bool StartProgram(const std::filesystem::path &program, std::span<char * const> 
 	std::string name = program.string();
 	if (list.empty()) list.push_back(name.data());
 	list.push_back(nullptr);
+	if (setenv(STARTED_BY_ITSELF, "1", 1) != 0) return false; // It could start itself for ever.
 	execv(program.c_str(), list.data());
+	unsetenv(STARTED_BY_ITSELF);
 	return false;
 #endif
 }

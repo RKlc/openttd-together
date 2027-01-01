@@ -2842,8 +2842,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Na disku chýba
 STR_GAME_FILES_DRIVE_NEEDS                                      :Na disku {STRING} chýba {STRING}. Uvoľnite miesto a pokračujte.
 STR_GAME_FILES_ONE_MISSING                                      :Jeden z {NUM} súborov sa nestiahol
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} z {NUM} súborov sa nestiahl{P 0 o i o}
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :Súbor {STRING} sa nepodarilo stiahnuť ani na druhý pokus.{}Môžete hrať aj bez neho. Hra ho skúsi stiahnuť znova pri ďalšom spustení.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Je medzi nimi {STRING}. Nepodarilo sa ich stiahnuť ani na druhý pokus.{}Môžete hrať aj bez nich. Hra ich skúsi stiahnuť znova pri ďalšom spustení.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :Súbor {STRING} sa nepodarilo stiahnuť ani na tretí pokus.{}Môžete hrať aj bez neho. Hra ho skúsi stiahnuť znova pri ďalšom spustení.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Je medzi nimi {STRING}. Nepodarilo sa ich stiahnuť ani na tretí pokus.{}Môžete hrať aj bez nich. Hra ich skúsi stiahnuť znova pri ďalšom spustení.
 STR_GAME_FILES_NEEDED                                           :Je medzi nimi základná grafika. Bez nej sa hra nedá spustiť.
 STR_GAME_FILES_NOT_WRITABLE                                     :Hra nemôže zapisovať do svojho priečinka
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Spustite inštalačný súbor ešte raz a vyberte iný priečinok.

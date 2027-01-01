@@ -1989,8 +1989,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Auf der Festpla
 STR_GAME_FILES_DRIVE_NEEDS                                      :Auf Laufwerk {STRING} fehlen {STRING}. Schaffe dort Platz, dann geht es weiter.
 STR_GAME_FILES_ONE_MISSING                                      :Eine von {NUM} Dateien ist nicht gekommen
 STR_GAME_FILES_SEVERAL_MISSING                                  :{NUM} von {NUM} Dateien sind nicht gekommen
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} konnte nicht geladen werden, auch nicht beim zweiten Versuch.{}Du kannst auch so spielen. Beim nächsten Start versucht es das Spiel wieder.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Darunter ist {STRING}. Sie konnten nicht geladen werden, auch nicht beim zweiten Versuch.{}Du kannst auch so spielen. Beim nächsten Start versucht es das Spiel wieder.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} konnte nicht geladen werden, auch nicht beim dritten Versuch.{}Du kannst auch so spielen. Beim nächsten Start versucht es das Spiel wieder.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Darunter ist {STRING}. Sie konnten nicht geladen werden, auch nicht beim dritten Versuch.{}Du kannst auch so spielen. Beim nächsten Start versucht es das Spiel wieder.
 STR_GAME_FILES_NEEDED                                           :Die Grundgrafik ist darunter. Ohne sie kann das Spiel nicht starten.
 STR_GAME_FILES_NOT_WRITABLE                                     :Das Spiel kann nicht in seinen Ordner schreiben
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Starte die Setup-Datei noch einmal und wähle einen anderen Ordner.

@@ -57,6 +57,7 @@ public:
 	const GameFileList &GetOwnFiles() const { return *this->own; }
 	const std::filesystem::path &GetFolder() const { return this->game; }
 	bool HasMissingFiles() const { return !this->missing.empty(); }
+	size_t GetMissingCount() const { return this->missing.size(); }
 	bool HasBaseGraphics() const;
 
 	void BeginFirstStart();
@@ -81,7 +82,8 @@ public:
 	const std::vector<WrongFile> &GetWrongFiles() const { return this->wrong; }
 	size_t GetWrongCount() const { return this->read_result.size(); }
 
-	std::string join{}; ///< The game that is joined after the program has started again. Empty for none.
+	std::string join{};      ///< The game that is joined now, because the player wanted that before the program has started again. Empty for none.
+	std::string join_next{}; ///< The game that is joined after the program has started again. Empty for none.
 
 private:
 	class Text;
@@ -91,6 +93,7 @@ private:
 	std::optional<GameFileList> own{};      ///< All files of this version.
 	std::vector<uint32_t> missing{};        ///< Those of them that are not there.
 	GameFilesInUse in_use{};                ///< Tells other copies that this one runs.
+	GameFilesInUse fetching{FETCHING_LOCK}; ///< Tells them that this one fetches files.
 
 	Step step = Step::Idle;                 ///< What it is busy with.
 	Reason reason = Reason::FirstStart;     ///< What the files are fetched for.
@@ -109,6 +112,7 @@ private:
 	std::vector<WrongFile> wrong{};         ///< The files that were not what they should be, a graphics set only once.
 	bool runs = false;                      ///< Whether the program has come as far as the main menu, or a game.
 	bool was_updated = false;               ///< Whether this is the first start of this version.
+	bool is_mixed = false;                  ///< Whether some files of the version before could not be put back. The next start tries it again, so nothing of it may go.
 	bool start_again = false;               ///< Whether the program starts again after its end.
 	uint32_t failed_serial = 0;             ///< The number of a version that did not start.
 	std::string failed_name{};              ///< Its name, if that has just happened. Empty otherwise.
@@ -126,6 +130,8 @@ private:
 	void FetchWithoutWindow();
 	void BeginFetching(Reason reason);
 	void Decide();
+	void ForgetCheck();
+	void NoteFailure();
 	void ReadFailure();
 };
 

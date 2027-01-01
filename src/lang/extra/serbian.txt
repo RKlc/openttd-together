@@ -413,8 +413,8 @@ STR_GAME_FILES_DISK_NEEDS                                       :Na disku nedost
 STR_GAME_FILES_DRIVE_NEEDS                                      :Na disku {STRING} nedostaje {STRING}. Oslobodite mesto pa nastavite.
 STR_GAME_FILES_ONE_MISSING                                      :Jedna od {NUM} datoteka nije stigla
 STR_GAME_FILES_SEVERAL_MISSING                                  :Nije stiglo datoteka: {NUM} od {NUM}
-STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nije moglo da se preuzme, ni iz drugog pokušaja.{}Možete da igrate i bez toga. Igra će pokušati ponovo pri sledećem pokretanju.
-STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Među njima je {STRING}. Nisu mogle da se preuzmu, ni iz drugog pokušaja.{}Možete da igrate i bez njih. Igra će pokušati ponovo pri sledećem pokretanju.
+STR_GAME_FILES_ONE_MISSING_PLAY                                 :{STRING} nije moglo da se preuzme, ni iz trećeg pokušaja.{}Možete da igrate i bez toga. Igra će pokušati ponovo pri sledećem pokretanju.
+STR_GAME_FILES_SEVERAL_MISSING_PLAY                             :Među njima je {STRING}. Nisu mogle da se preuzmu, ni iz trećeg pokušaja.{}Možete da igrate i bez njih. Igra će pokušati ponovo pri sledećem pokretanju.
 STR_GAME_FILES_NEEDED                                           :Među njima je osnovna grafika. Bez nje igra ne može da se pokrene.
 STR_GAME_FILES_NOT_WRITABLE                                     :Igra ne može da piše u svoju fasciklu
 STR_GAME_FILES_NOT_WRITABLE_FIRST                               :Pokrenite instalacionu datoteku još jednom i izaberite drugu fasciklu.
