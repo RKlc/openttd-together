@@ -47,7 +47,7 @@ void OpenTestOrderWindow(const Vehicle *v, int what)
 		case 2: ShowRVTransportWindow(w, target, 0); break;
 		case 3: ShowCoupleOptionsWindow(w, target, 0); break;
 		case 4: ShowWaitCoupleOptionsWindow(w, target, 0); break;
-		case 5: if (orders != nullptr) ShowDecoupleSchedulePicker(*orders, true, OrderDecoupleOrdersFlags{}); break;
+		case 5: if (orders != nullptr) ShowDecoupleSchedulePicker(*orders, true, OrderDecoupleOrdersFlags{}, SchedulePickerMode::Own); break;
 	}
 }
 ''')

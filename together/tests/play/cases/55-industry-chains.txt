@@ -1,0 +1,66 @@
+# The chains of the industries on the map: the button in the layer of the industries, no industry and all of them, the height and the names beside it, the old maps, which have no arcs, and the window of a chain that leads to the map
+start --players 1 --seed 7 --size 8 --years 1995
+wait 2
+away
+key m
+expect window "Map - " within 5
+size 1100 860 in "Map - "
+expect button "Toggle display of industry chains" missing in "Map - "
+press "Show industries on map" in "Map - "
+expect window "Map - Industries"
+expect button "Toggle display of industry chains" released in "Map - "
+look none
+press "Toggle display of industry chains" in "Map - "
+expect button "Toggle display of industry chains" pressed in "Map - "
+look chains
+press "Display no industries" in "Map - "
+look no-industry
+press "Display all industries" in "Map - "
+# the height and the names
+press "Toggle display of heightmap" in "Map - "
+press "Toggle display of industry names" in "Map - "
+look height-and-names
+press "Toggle display of industry names" in "Map - "
+press "Toggle display of heightmap" in "Map - "
+# as near as it goes and as far, while the arcs are there
+turn up 9 in "Map - "
+look near
+turn down 9 in "Map - "
+look far
+turn up 3 in "Map - "
+# the old map has no arcs, and ours has them again
+press "Options, settings, sound and music"
+choose "Game options"
+press "Advanced" in "Game Options"
+press "Enter one or more keywords" in "Game Options"
+type "land colour used"
+switch "Land colour used at the smallmap" in "Game Options"
+choose "Old map, green"
+look old
+switch "Land colour used at the smallmap" in "Game Options"
+choose "Dark"
+look dark
+switch "Land colour used at the smallmap" in "Game Options"
+choose "Light"
+close "Game Options"
+# the window of one chain chooses on the map what belongs to it
+press "Toggle display of industry chains" in "Map - "
+close "Map - "
+con open chain 0
+expect window "Industry Chain" within 5
+# the map was closed, and the arcs are switched on by the link
+press "Link to smallmap" in "Industry Chain"
+expect window "Map - Industries" within 5
+expect button "Toggle display of industry chains" pressed in "Map - " within 3
+look linked
+# switched off by hand they stay off, also when the window of the chain shows another kind
+press "Toggle display of industry chains" in "Map - "
+con open chain 1
+wait 1
+expect button "Toggle display of industry chains" released in "Map - "
+# released and pressed again, the link switches them on also in a map that is open
+press "Link to smallmap" in "Industry Chain"
+press "Link to smallmap" in "Industry Chain"
+expect button "Toggle display of industry chains" pressed in "Map - " within 3
+expect no error
+expect nobody crashed

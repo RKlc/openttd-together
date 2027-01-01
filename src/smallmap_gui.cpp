@@ -1363,7 +1363,6 @@ SmallMapWindow::SmallMapWindow(WindowDesc &desc, int window_number) : Window(des
 	this->SetWidgetLoweredState(WID_SM_SHOW_IND_NAMES, this->show_ind_names);
 
 	this->SetWidgetLoweredState(WID_SM_SHOW_CHAIN, SmallMapWindow::show_chain);
-	this->linked = GetIndustryChainLink().has_value();
 
 	this->SetupWidgetData();
 	this->FinishInitNested(window_number);

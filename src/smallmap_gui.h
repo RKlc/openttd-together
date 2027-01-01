@@ -103,7 +103,7 @@ protected:
 	GUITimer refresh{}; ///< Refresh timer.
 	std::unique_ptr<LinkGraphOverlay> overlay{};
 	CargoFlowScaleMouse flow_scale{}; ///< The mouse on the scale of the cargo flow.
-	bool linked = false;   ///< Whether the window with the industry chain was linked to this one when it was drawn.
+	bool linked = false;   ///< Whether the window with the industry chain was linked to this one when it was drawn. No, when the link has just opened this one.
 
 	static void BreakIndustryChainLink();
 
