@@ -103,6 +103,7 @@
 #include "fontcache.h"
 #include "light_look.h"
 #include "route_line.h"
+#include "below_ground.h"
 #include "spritecache.h"
 #include "tilehighlight_func.h"
 #include "zoning.h"
@@ -2264,6 +2265,27 @@ static constexpr std::pair<StationFacility, int> _name_vehicles[] = {
 	{StationFacility::Airport,   130},
 };
 
+static constexpr int NAME_SIGN_BELOW_WIDTH = 118; ///< The width of the room for the sign behind them that tells that the station has a part below the ground, in the same unit.
+static constexpr int NAME_SIGN_BELOW_GAP = 20; ///< The room between the last vehicle and this sign: it is none of them.
+
+/**
+ * Get the size of the sign that tells that a station has a part below the ground, where its name is written in small letters and has no vehicles.
+ * @return The size in percent.
+ */
+static int GetSmallNameSignScale()
+{
+	return std::max(100, _gui_scale * 7 / 10);
+}
+
+/**
+ * Get the width of this sign behind a name in small letters, with the room before it.
+ * @return The width in pixels.
+ */
+static int GetSmallNameSignWidth()
+{
+	return (NAME_SIGN_BELOW_WIDTH * GetSmallNameSignScale() + 500) / 1000 + ScaleGUITrad(2);
+}
+
 /**
  * Get the width of the stripe in the colour of the owner, at the left of a name plate.
  * @return The width in pixels.
@@ -2316,11 +2338,12 @@ static bool HasTownColours(bool small)
 /**
  * Get the width of the vehicles behind the name of a station, with the room between the name and the first one.
  * @param facilities What the station has.
+ * @param below Whether the sign for what lies below the ground stands there too.
  * @return The width in pixels, or 0 if there are none.
  */
-static int GetNameVehiclesWidth(StationFacilities facilities)
+static int GetNameVehiclesWidth(StationFacilities facilities, bool below)
 {
-	int width = 0;
+	int width = below ? NAME_SIGN_BELOW_WIDTH + (facilities.Any() ? NAME_SIGN_BELOW_GAP : 0) : 0;
 	for (const auto &[facility, step] : _name_vehicles) {
 		if (facilities.Test(facility)) width += step;
 	}
@@ -2468,7 +2491,7 @@ static void ViewportAddStationStrings(ViewportDrawerDynamic *vdd, DrawPixelInfo 
 
 		Colours colour = (st->owner == OWNER_NONE || !st->IsInUse()) ? Colours::Grey : _company_colours[st->owner];
 		if (Station::IsExpected(st)) { /* Station */
-			str->FillDetails(small ? STR_STATION_NAME : STR_VIEWPORT_STATION, st->index.base(), st->facilities.base(), colour);
+			str->FillDetails(small ? STR_STATION_NAME : STR_VIEWPORT_STATION, st->index.base(), GetLabelFacilities(*st), colour);
 		} else { /* Waypoint */
 			str->FillDetails(STR_WAYPOINT_NAME, st->index.base(), 0, colour);
 		}
@@ -2578,15 +2601,19 @@ void ViewportSign::UpdatePosition(ZoomLevel maxzoom, int center, int top, std::s
 	format_buffer buffer;
 
 	StationFacilities facilities{};
+	bool below = false;
 	if (str == STR_VIEWPORT_STATION && HasNameVehicles()) {
 		/* The vehicles of a station are drawn apart from its name. */
-		if (const uint64_t *value = std::get_if<uint64_t>(&params[1].data); value != nullptr) facilities = StationFacilities(static_cast<StationFacilities::BaseType>(*value));
+		if (const uint64_t *value = std::get_if<uint64_t>(&params[1].data); value != nullptr) {
+			facilities = StationFacilities(static_cast<StationFacilities::BaseType>(*value));
+			below = (*value & LABEL_BELOW_GROUND) != 0;
+		}
 		AppendStringWithArgsInPlace(buffer, STR_STATION_NAME, params);
 		for (StringParameter &param : params) param.type = 0;
 	} else {
 		AppendStringWithArgsInPlace(buffer, str, params);
 	}
-	this->width_normal = Align(GetStringBoundingBox(buffer).width + GetNameVehiclesWidth(facilities) + GetNamePlateStripe() + 2 * GetNamePlateGap(false), 2);
+	this->width_normal = Align(GetStringBoundingBox(buffer).width + GetNameVehiclesWidth(facilities, below) + GetNamePlateStripe() + 2 * GetNamePlateGap(false), 2);
 	this->center = center;
 
 	/* zoomed out version */
@@ -2597,7 +2624,7 @@ void ViewportSign::UpdatePosition(ZoomLevel maxzoom, int center, int top, std::s
 		}
 		AppendStringWithArgsInPlace(buffer, str_small, params);
 	}
-	this->width_small = Align(GetStringBoundingBox(buffer, FontSize::Small).width + GetNamePlateStripe() + 2 * GetNamePlateGap(true), 2);
+	this->width_small = Align(GetStringBoundingBox(buffer, FontSize::Small).width + (below ? GetSmallNameSignWidth() : 0) + GetNamePlateStripe() + 2 * GetNamePlateGap(true), 2);
 
 	this->MarkDirty(maxzoom);
 }
@@ -2959,9 +2986,10 @@ void ViewportDrawDirtyBlocks(const DrawPixelInfo *dpi, bool increment_colour)
  * @param colour Colour of the owner, or #Colours::Invalid if there is none.
  * @param name The name.
  * @param facilities The vehicles to draw behind the name.
+ * @param below Whether to draw the sign for what lies below the ground behind them.
  * @param fs Size of the letters.
  */
-static void DrawNamePlate(const Rect &r, Colours colour, std::string_view name, StationFacilities facilities, FontSize fs)
+static void DrawNamePlate(const Rect &r, Colours colour, std::string_view name, StationFacilities facilities, bool below, FontSize fs)
 {
 	static constexpr Colour PAPER{252, 252, 252};
 	const bool owned = colour != Colours::Invalid;
@@ -2979,7 +3007,7 @@ static void DrawNamePlate(const Rect &r, Colours colour, std::string_view name, 
 	if (owned) DrawRoundedRect(r.WithWidth(stripe, false), bright, radius, {RectCorner::TopLeft, RectCorner::BottomLeft});
 
 	const int gap = GetNamePlateGap(fs == FontSize::Small);
-	const int vehicles = GetNameVehiclesWidth(facilities);
+	const int vehicles = fs != FontSize::Small ? GetNameVehiclesWidth(facilities, below) : below ? GetSmallNameSignWidth() : 0;
 	const bool rtl = _current_text_dir == TD_RTL;
 	const Rect inside = r.Shrink(stripe + gap, 0, gap, 0);
 	const int top = CentreBounds(r.top, r.bottom + 1, GetCharacterHeight(fs));
@@ -3009,6 +3037,10 @@ static void DrawNamePlate(const Rect &r, Colours colour, std::string_view name, 
 		if (!facilities.Test(_name_vehicles[i].first)) continue;
 		DrawNameVehicle(i, (x + 50) / 100, base, bright, line);
 		x += _name_vehicles[i].second * _gui_scale / 10;
+	}
+	if (below) {
+		if (facilities.Any()) x += NAME_SIGN_BELOW_GAP * _gui_scale / 10;
+		DrawNameVehicle(static_cast<uint>(std::size(_name_vehicles)), (x + 50) / 100, base, bright, line, fs == FontSize::Small ? GetSmallNameSignScale() : _gui_scale);
 	}
 }
 
@@ -3082,12 +3114,14 @@ static void ViewportDrawStrings(ViewportDrawerDynamic *vdd, ZoomLevel zoom, cons
 		const bool town = ss.string == STR_VIEWPORT_TOWN_LABEL || ss.string == STR_VIEWPORT_TOWN_LABEL_TINY;
 		AutoRestoreBackup town_name(_town_name_on_glass, town && ss.flags.Test(ViewportStringFlag::Plate) && HasTownColours(small));
 
+		const bool below = (ss.string == STR_VIEWPORT_STATION || ss.string == STR_STATION_NAME) && (ss.params[1] & LABEL_BELOW_GROUND) != 0 && HasNameVehicles();
+
 		format_buffer string;
 		if (ss.flags.Test(ViewportStringFlag::Plate)) {
 			/* The vehicles of a station are drawn apart from its name. */
 			const bool vehicles = ss.string == STR_VIEWPORT_STATION && HasNameVehicles();
 			AppendStringInPlace(string, vehicles ? STR_STATION_NAME : ss.string, ss.params[0], ss.params[1]);
-			DrawNamePlate({x, y, x + w - 1, y + h - 1}, ss.colour, string, vehicles ? StationFacilities(static_cast<StationFacilities::BaseType>(ss.params[1])) : StationFacilities{}, small ? FontSize::Small : FontSize::Normal);
+			DrawNamePlate({x, y, x + w - 1, y + h - 1}, ss.colour, string, vehicles ? StationFacilities(static_cast<StationFacilities::BaseType>(ss.params[1])) : StationFacilities{}, below, small ? FontSize::Small : FontSize::Normal);
 			continue;
 		}
 		AppendStringInPlace(string, ss.string, ss.params[0], ss.params[1]);
@@ -3112,7 +3146,17 @@ static void ViewportDrawStrings(ViewportDrawerDynamic *vdd, ZoomLevel zoom, cons
 			DrawString(left + shadow_offset, right + shadow_offset, top, string, ExtendedTextColour{TextColour::Black, ExtendedTextColourFlag::Forced}, AlignmentH::Centre, false, FontSize::Small);
 		}
 
-		DrawString(left, right, top - shadow_offset, string, colour, AlignmentH::Centre, false, small ? FontSize::Small : FontSize::Normal);
+		const FontSize fs = small ? FontSize::Small : FontSize::Normal;
+		const int scale = small ? GetSmallNameSignScale() : _gui_scale;
+		const int sign = below ? (NAME_SIGN_BELOW_WIDTH * scale + 500) / 1000 + ScaleGUITrad(3) : 0;
+		const bool rtl = _current_text_dir == TD_RTL;
+		if (rtl) left += sign; else right -= sign;
+		const int end = DrawString(left, right, top - shadow_offset, string, colour, AlignmentH::Centre, false, fs);
+		if (below) {
+			/* The sign for what lies below the ground is no letter. It stands behind the others, in the same colour and with a dark line around it. */
+			DrawNameVehicle(static_cast<uint>(std::size(_name_vehicles)), rtl ? left + right - end - sign : end + ScaleGUITrad(3), top + FontCache::Get(fs)->GetAscender(),
+					_cur_palette.palette[GetColourGradient(ss.colour, Shade::Lighter).p], Colour{20, 20, 20}, scale);
+		}
 	}
 }
 
@@ -5335,6 +5379,7 @@ static void ViewportDoDrawPhase2(Viewport *vp, ViewportDrawerDynamic *vdd)
 		}
 	}
 
+	DrawStationFrames(vdd->MakeDPIForText(), vp->zoom);
 	if (_settings_client.gui.show_vehicle_route_mode != 0 && _settings_client.gui.show_vehicle_route) ViewportDrawVehicleRoutePath(vp, vdd);
 	ViewportDrawClientRoute(vp, vdd);
 }
@@ -6584,9 +6629,10 @@ static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y, const Vie
  * @param vp the clicked viewport
  * @param x X position of click
  * @param y Y position of click
+ * @param[out] found If given, nothing is dispatched: the station or waypoint is stored here if it was its sign that was hit.
  * @return true if the sign was hit
  */
-static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y)
+static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y, const BaseStation **found = nullptr)
 {
 	if (_game_mode == GameMode::Menu) return false;
 	if (IsInvisibilitySet(TransparencyOption::Signs)) return false;
@@ -6654,6 +6700,11 @@ static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y)
 		}
 	});
 
+	if (found != nullptr) {
+		*found = last_st;
+		return last_st != nullptr;
+	}
+
 	/* Select which hit to handle based on priority */
 	if (last_st != nullptr) {
 		if (Station::IsExpected(last_st)) {
@@ -6673,6 +6724,19 @@ static bool CheckClickOnViewportSign(const Viewport *vp, int x, int y)
 	}
 }
 
+/**
+ * Get the station or waypoint whose label is at a place on the screen.
+ * @param vp The viewport.
+ * @param x X position.
+ * @param y Y position.
+ * @return The station or waypoint, or nullptr if there is no such label.
+ */
+const BaseStation *GetLabelledStation(const Viewport *vp, int x, int y)
+{
+	const BaseStation *st = nullptr;
+	CheckClickOnViewportSign(vp, x, y, &st);
+	return st;
+}
 
 ViewportSignKdtreeItem ViewportSignKdtreeItem::MakeStation(StationID id)
 {

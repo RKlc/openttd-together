@@ -45,6 +45,8 @@
 
 #include "widgets/depot_widget.h"
 
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include "waypoint_base.h"
@@ -829,6 +831,7 @@ struct DepotWindow : Window {
 
 	void OnInit() override
 	{
+		SetLocationPin(*this, WID_D_LOCATION, this->workshop != DepotID::Invalid());
 		this->cell_size = GetVehicleImageCellSize(this->type, EngineImageType::InDepot);
 		this->flag_size = maxdim(GetScaledSpriteSize(SPR_FLAG_VEH_STOPPED), GetScaledSpriteSize(SPR_FLAG_VEH_RUNNING));
 	}
@@ -992,7 +995,7 @@ struct DepotWindow : Window {
 				break;
 
 			case WID_D_LOCATION:
-				if (this->type == VehicleType::Train) {
+				if (this->type == VehicleType::Train || this->workshop != DepotID::Invalid()) {
 					const Depot *depot = this->Workshop();
 					if (this->workshop != DepotID::Invalid() && depot == nullptr) break;
 					LocateTrainDepot(this->depot_tile, depot != nullptr ? depot->buried_level : INT16_MIN, _ctrl_pressed);

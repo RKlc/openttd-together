@@ -33,6 +33,9 @@ enum StationViewWidgets : WidgetID {
 	WID_SV_DEPARTURES,         ///< Departures button.
 	WID_SV_TICKET_QUERY,
 	WID_SV_HISTORY,            ///< Cargo history button.
+	WID_SV_LOCATION_BELOW,     ///< 'Location' button for the part below the ground.
+	WID_SV_LOCATION_SURFACE_SEL, ///< Container of the 'location' button.
+	WID_SV_LOCATION_BELOW_SEL, ///< Container of the one for the part below the ground.
 };
 
 /** Widgets of the #CompanyStationsWindow class. */

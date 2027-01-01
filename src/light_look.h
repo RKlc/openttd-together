@@ -121,7 +121,7 @@ void DrawGhost(const Rect &r, Colour colour);
 PicturePixels ReadPicture(SpriteID sprite);
 std::pair<int, int> GetVisibleColumns(SpriteID sprite);
 void DrawShape(SpriteID sprite, int x, int y, Colour colour);
-void DrawNameVehicle(uint number, int x, int y, Colour colour, Colour line);
+void DrawNameVehicle(uint number, int x, int y, Colour colour, Colour line, int scale = _gui_scale);
 
 int GetMarkerMargin();
 MarkerShape MakeMarkerShape(int width, int height, int pointer, float line_width);

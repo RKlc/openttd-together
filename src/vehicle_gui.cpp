@@ -70,6 +70,8 @@
 #include <vector>
 #include <algorithm>
 
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include "company_gui.h"
@@ -4953,6 +4955,8 @@ public:
 		if (this->fixed_route_overlay_active) {
 			this->LowerWidget(WID_VV_ROUTE_SETTINGS);
 		}
+		this->UpdateLocationPin();
+		SetLocationPin(*this, WID_VV_ORDER_LOCATION, GetOrderPlace(*v).IsBelow());
 
 		this->DrawWidgets();
 	}
@@ -5269,14 +5273,8 @@ public:
 
 			case WID_VV_ORDER_LOCATION: {
 				/* Scroll to current order destination */
-				TileIndex tile = v->current_order.GetLocation(v);
-				if (tile == INVALID_TILE) break;
-
-				if (_ctrl_pressed) {
-					ShowExtraViewportWindow(tile);
-				} else {
-					ScrollMainWindowToTile(tile);
-				}
+				const MapPlace place = GetOrderPlace(*v);
+				if (place.tile != INVALID_TILE) ShowMapPlace(place, _ctrl_pressed);
 				break;
 			}
 
@@ -5285,16 +5283,22 @@ public:
 				const Vehicle *front = shown->GetMovingFront();
 				const Window *mainwindow = GetMainWindow();
 				if (!_ctrl_pressed && click_count > 1 && mainwindow->viewport->zoom < ZoomLevel::DrawMap) {
+					/* The first click may have opened the ground. Once the vehicle comes out, the view shall show the surface again. */
+					if (GetVehicleLevel(*front) != MapPlace::SURFACE) SetUndergroundRailView(false, _rail_slice_level);
 					/* A carried road vehicle is followed at its carrier. */
 					mainwindow->viewport->follow_vehicle = v->index;
 				} else if (front->type == VehicleType::Train && front->IsInDepot()) {
 					const bool buried = Train::From(front)->flags.Test(VehicleRailFlag::ShelteredInBuriedDepot);
 					LocateTrainDepot(front->tile, buried ? GetUndergroundDisplayLevel(front->z_pos) : INT16_MIN, _ctrl_pressed);
+				} else if (const int16_t level = GetVehicleLevel(*front); level != MapPlace::SURFACE) {
+					if (!_ctrl_pressed && mainwindow->viewport->follow_vehicle == v->index) mainwindow->viewport->follow_vehicle = VehicleID::Invalid();
+					ShowBelowGround(TileVirtXY(front->x_pos, front->y_pos), level, _ctrl_pressed);
 				} else if (_ctrl_pressed) {
-					ShowExtraViewportWindow(TileVirtXY(shown->x_pos, shown->y_pos));
+					ShowOnSurface(TileVirtXY(shown->x_pos, shown->y_pos), true);
 				} else {
 					if (mainwindow->viewport->follow_vehicle == v->index) mainwindow->viewport->follow_vehicle = VehicleID::Invalid();
 					ScrollMainWindowTo(front->x_pos, front->y_pos, front->z_pos);
+					SetUndergroundRailView(false, _rail_slice_level);
 				}
 				this->HandleButtonClick(widget);
 				break;
@@ -5584,6 +5588,13 @@ public:
 		}
 	}
 
+	/** The pin in the title says whether the vehicle is below the ground now. */
+	void UpdateLocationPin()
+	{
+		const Vehicle *v = Vehicle::GetIfValid(VehicleID{this->window_number});
+		if (v != nullptr) SetLocationPin(*this, WID_VV_LOCATION, GetVehicleLevel(*RVTransportGetFollowVehicle(v)->GetMovingFront()) != MapPlace::SURFACE);
+	}
+
 	void OnGameTick() override
 	{
 		const Vehicle *v = Vehicle::GetIfValid(VehicleID{this->window_number});
@@ -5603,6 +5614,7 @@ public:
 	virtual void OnRealtimeTick(uint delta_ms) override
 	{
 		this->UpdateAircraftReservationButton();
+		this->UpdateLocationPin();
 		if (_pause_mode.Any()) this->OnGameTick();
 	}
 
@@ -5733,20 +5745,7 @@ bool VehicleClicked(const GUIVehicleGroup &vehgroup)
 /** Centre a train or depot window on its actual layer. INT16_MIN denotes the surface. */
 void LocateTrainDepot(TileIndex tile, int level, bool extra_viewport)
 {
-	const bool buried = level != INT16_MIN;
-	const int z = buried ? level * int(TILE_HEIGHT) : -1;
-	if (extra_viewport) {
-		ShowExtraViewportWindow(tile, z);
-	} else {
-		Window *main = GetMainWindow();
-		/* A map zoom cannot display a cutaway. Preserve an existing close-up. */
-		if (buried && main->viewport->zoom >= ZoomLevel::DrawMap) {
-			while (main->viewport->zoom > ZoomLevel::Normal && DoZoomInOutWindow(ZOOM_IN, main)) {}
-		}
-		ScrollMainWindowTo(TileX(tile) * TILE_SIZE + TILE_SIZE / 2, TileY(tile) * TILE_SIZE + TILE_SIZE / 2, z);
-	}
-	/* Scrolling first cancels a previous follow and restores its slice. */
-	SetUndergroundRailView(buried, buried ? level : _rail_slice_level);
+	ShowMapPlace({tile, static_cast<int16_t>(level)}, extra_viewport);
 }
 
 void StopGlobalFollowVehicle(const Vehicle *v)

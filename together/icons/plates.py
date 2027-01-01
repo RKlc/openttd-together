@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the vehicles that stand behind the name of a station: train, lorry, bus, aircraft, ship.   plates.py <out folder> [scale in % ...]
+"""Draws the vehicles that stand behind the name of a station: train, lorry, bus, aircraft, ship, and the sign for a part below the ground.   plates.py <out folder> [scale in % ...]
 
 Each is two shapes, one in the colour of the company and one for the fine line around it, as masks: how much of each pixel they cover. The line lies
 outside of the body of a vehicle, but inside of its wheels and its chimney, so that these do not get fat; windows stay open. The shapes are those of
@@ -16,7 +16,8 @@ W, H, TOP, LEFT, Q = 15, 12, 10, 2, 16               # units: the size of a pict
 TRAIN = [rect(.9, 2.3, 10.2, 3.2), rrect(1, 3, 7, 6, .6), rect(7, 3, 10, 7.6), rect(6.6, 7.1, 10.4, 7.7), hole(7.9, 5, 9.2, 7.1)], [disc(2.4, 1.2, 1.2), disc(5.2, 1.2, 1.2), disc(8.5, 1.45, 1.45), poly((2.15, 5.6), (1.75, 8.1), (4.25, 8.1), (3.85, 5.6)), poly((0, .6), (.8, 2.6), (1.3, 2.6), (1.3, .6))], [(2.4, 1.2), (5.2, 1.2), (8.5, 1.45)]
 LORRY = [rect(4.3, 2.2, 10, 7.7), poly((.7, 1.8), (.7, 3.9), (1.65, 6.4), (3.6, 6.4), (3.6, 1.8)), [0] + poly((1.35, 4), (2.9, 4), (2.9, 5.7), (2.05, 5.7)), rect(.7, 1.8, 10, 2.5)], [disc(2.5, 1.2, 1.2), disc(8.1, 1.2, 1.2)], [(2.5, 1.2), (8.1, 1.2)]
 BUS = [rrect(.7, 1.8, 10.8, 7.7, .8)] + [hole(x, 4.4, x + 1.4, 6.5) for x in (1.45, 3.5, 5.55, 7.6)] + [hole(9.6, 3.3, 10.15, 6.5)], [disc(2.8, 1.2, 1.2), disc(8.4, 1.2, 1.2)], [(2.8, 1.2), (8.4, 1.2)]
-VEHICLES = {"train": TRAIN, "lorry": LORRY, "bus": BUS, "ship": (Y.SHIP, [], []), "plane": (Y.PLANE, [], [])}      # in the order of the program
+BELOW = [rect(.6, 6.2, 9.8, 7.7), poly((3.9, 5.1), (3.9, 3.2), (1.9, 3.2), (5.2, .1), (8.5, 3.2), (6.5, 3.2), (6.5, 5.1))], [], []      # no vehicle: the surface and an arrow under it, for a station that has a part below the ground
+VEHICLES = {"train": TRAIN, "lorry": LORRY, "bus": BUS, "ship": (Y.SHIP, [], []), "plane": (Y.PLANE, [], []), "below": BELOW}      # in the order of the program
 def points(outline):                                 # the corners of an outline, its curves in short pieces
     out = []
     for e in outline:

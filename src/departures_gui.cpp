@@ -44,13 +44,20 @@
 #include "3rdparty/robin_hood/robin_hood.h"
 
 #include "table/sprites.h"
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 static constexpr NWidgetPart _nested_departures_list[] = {
 	NWidget(NWID_HORIZONTAL),
 		NWidget(WWT_CLOSEBOX, Colours::Grey),
 		NWidget(WWT_CAPTION, Colours::Grey, WID_DB_CAPTION),
-		NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_DB_LOCATION), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION, STR_STATION_VIEW_CENTER_TOOLTIP),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_DB_LOCATION_SURFACE_SEL),
+			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_DB_LOCATION), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION, STR_STATION_VIEW_CENTER_TOOLTIP),
+		EndContainer(),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_DB_LOCATION_BELOW_SEL),
+			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_DB_LOCATION_BELOW), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION),
+		EndContainer(),
 		NWidget(WWT_TEXTBTN, Colours::Grey, WID_DB_DUPLICATE), SetStringTip(STR_DEPARTURES_DUPLICATE, STR_DEPARTURES_DUPLICATE_TOOLTIP),
 		NWidget(WWT_SHADEBOX, Colours::Grey),
 		NWidget(WWT_STICKYBOX, Colours::Grey),
@@ -174,6 +181,8 @@ protected:
 	DepartureSourceType source_type{};          ///< Source type.
 	TileIndex depot_tile = INVALID_TILE; ///< Location is independent of the board identifier.
 	VehicleType depot_type = VehicleType::Invalid; ///< Vehicle type of the source depot, independent of list filters.
+	StationID pins_station = StationID::Invalid(); ///< The station or waypoint that the pins lead to.
+	LocationPins pins{*this, WID_DB_LOCATION_SURFACE_SEL, WID_DB_LOCATION_BELOW_SEL, WID_DB_LOCATION_BELOW}; ///< The pins in the title.
 	DepartureOrderDestinationDetector source{}; ///< Source order detector.
 	DepartureList departures{};                 ///< The current list of departures and/or arrivals from this station.
 	bool departures_invalid = true;             ///< The departures/arrivals list is currently invalid.
@@ -370,6 +379,19 @@ protected:
 		this->calc_tick_countdown = 0;
 	}
 
+	/** The depot of this board, if it lies below the ground. */
+	const Depot *GetBuriedDepot() const
+	{
+		if (this->source_type != DST_DEPOT || this->depot_type == VehicleType::Aircraft) return nullptr;
+		const Depot *depot = Depot::GetIfValid(this->source.destination.ToDepotID());
+		return depot != nullptr && depot->IsBuried() && depot->xy == this->depot_tile ? depot : nullptr;
+	}
+
+	void OnInit() override
+	{
+		this->pins.Init(this->pins_station);
+	}
+
 	void ConstructWidgetLayout(WindowNumber window_number)
 	{
 		this->SetupValues();
@@ -422,6 +444,7 @@ protected:
 public:
 	DeparturesWindow(WindowDesc &desc, StationID station) : Window(desc)
 	{
+		this->pins_station = station;
 		this->ConstructWidgetLayout(station);
 
 		this->title_params[1] = station;
@@ -506,6 +529,7 @@ public:
 		this->title_params[2] = this->source.destination;
 
 		this->GetWidget<NWidgetCore>(WID_DB_LOCATION)->SetToolTip(STR_DEPOT_TRAIN_LOCATION_TOOLTIP + to_underlying(vt));
+		SetLocationPin(*this, WID_DB_LOCATION, this->GetBuriedDepot() != nullptr);
 
 		this->UpdateVehicleTypeFilterDisableState();
 		this->show_types[vt] = true;
@@ -607,6 +631,7 @@ public:
 
 	virtual bool OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
 	{
+		if (this->pins.ShowTooltip(widget, close_cond)) return true;
 		switch (widget) {
 			case WID_DB_SHOW_TRAINS:
 			case WID_DB_SHOW_ROADVEHS:
@@ -744,19 +769,18 @@ public:
 			}
 
 			case WID_DB_LOCATION: {
-				TileIndex tile;
 				if (this->source_type == DST_DEPOT) {
-					tile = this->depot_tile;
+					const Depot *depot = this->GetBuriedDepot();
+					ShowMapPlace({this->depot_tile, depot != nullptr ? depot->buried_level : MapPlace::SURFACE}, _ctrl_pressed);
 				} else {
-					tile = BaseStation::Get(this->window_number)->xy;
-				}
-				if (_ctrl_pressed) {
-					ShowExtraViewportWindow(tile);
-				} else {
-					ScrollMainWindowToTile(tile);
+					this->pins.ShowSurface(_ctrl_pressed, BaseStation::Get(this->window_number)->xy);
 				}
 				break;
 			}
+
+			case WID_DB_LOCATION_BELOW:
+				this->pins.ShowBelow(_ctrl_pressed);
+				break;
 		}
 	}
 

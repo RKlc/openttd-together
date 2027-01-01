@@ -71,6 +71,8 @@
 
 #include "widgets/rail_widget.h"
 
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include <variant>
@@ -2056,13 +2058,17 @@ void ChangeUndergroundViewLevel(int by)
 	SetUndergroundViewByMouse(true, ClampUndergroundLevel(from + by));
 }
 
-/** A click with the middle mouse button on the map: back to the surface, or with Ctrl to the level of what is below the mouse pointer. */
+/** A click with the middle mouse button on the map: back to the surface, or with Ctrl to the level of what is below the mouse pointer. On the label of a station that is its first level below the ground. */
 void HandleUndergroundViewClick()
 {
 	if (_game_mode != GameMode::Normal) return;
 
 	if (!_ctrl_pressed) {
 		SetUndergroundViewByMouse(false, _rail_slice_level);
+		return;
+	}
+	if (ShowStationOfLabelBelowGround()) {
+		if (auto *w = static_cast<UndergroundViewWindow *>(FindWindowById(WindowClass::UndergroundView, 0)); w != nullptr) w->StopPicking();
 		return;
 	}
 	const TileIndex tile = GetTileAtPointer();

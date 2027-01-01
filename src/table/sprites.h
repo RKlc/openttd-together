@@ -476,7 +476,7 @@ static const SpriteID SPR_SMALL_ICONS_BASE = SPR_TITLE_SIGN_BASE + TITLE_SIGN_SP
 
 /** The small marks of windows and lists, in the same order as the icons for the main toolbar. */
 static const SpriteID SPR_SMALL_MARKS_BASE = SPR_SMALL_ICONS_BASE + TOOLBAR_ICON_COUNT;
-static const uint16_t SMALL_MARK_COUNT = 59;      ///< Number of marks.
+static const uint16_t SMALL_MARK_COUNT = 61;      ///< Number of marks.
 static const uint16_t SMALL_MARK_SIZE_COUNT = 18; ///< Number of sizes that each of them is drawn for.
 static const uint16_t SMALL_MARKS_SPRITE_COUNT = SMALL_MARK_COUNT * SMALL_MARK_SIZE_COUNT;
 
@@ -491,7 +491,7 @@ static const uint16_t WORLD_PICTURE_COUNT = 4;       ///< Number of worlds.
 
 /** The vehicles behind the name of a station: for each of the sizes that the mouse pointers have, all of them, and for each vehicle its shape and that of the line around it. */
 static const SpriteID SPR_NAME_VEHICLES_BASE = SPR_WORLD_PICTURES_BASE + WORLD_PICTURE_COUNT;
-static const uint16_t NAME_VEHICLE_COUNT = 2 * 5;    ///< Number of pictures in one size.
+static const uint16_t NAME_VEHICLE_COUNT = 2 * 6;    ///< Number of pictures in one size: of five vehicles, and of the sign for what lies below the ground.
 
 /** The near sides and the pillars of the original bridges once more, for when a NewGRF has replaced them. */
 static const SpriteID SPR_DUP_BRIDGE_PARTS_BASE = SPR_NAME_VEHICLES_BASE + NAME_VEHICLE_COUNT * SHARP_POINTER_SCALE_COUNT;

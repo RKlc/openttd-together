@@ -3,6 +3,7 @@ add_test_files(
     aircraft_reservations.cpp
     alternating_iterator.cpp
     audit_regressions.cpp
+    below_ground.cpp
     bitmath_func.cpp
     cleared_objects.cpp
     command.cpp

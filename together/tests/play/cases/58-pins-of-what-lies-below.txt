@@ -1,0 +1,122 @@
+# The pins of a depot, a train, its next stop, a signal, a waypoint, a board of departures and the land information lead below the ground when the thing lies there, and to the surface when it does not.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway tunnel"
+click 7 30
+click 16 30
+press "Autorail"
+drag 8 30 15 30
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 11 31
+press "Autorail"
+point 24 24
+turn up ctrl
+expect label "Elevation: 0 m"
+press "Build railway station"
+press "Select railway station orientation" 1st
+press "2" after "Number of tracks"
+press "5" after "Platform length"
+click 24 24
+close "Concrete"
+expect no error
+press "Landscaping"
+choose "Underground construction"
+expect text "0 m" in "Underground construction"
+press "Surface" in "Underground construction"
+expect text "Surface" in "Underground construction"
+# The depot
+press "Click ground or a portal"
+click 7 30
+click 11 31
+away
+middle
+expect text "Surface" in "Underground construction"
+press "Centre main view on train depot location" in "Train Depot"
+expect text "50 m" in "Underground construction"
+include buy-train.inc
+away
+middle
+expect text "Surface" in "Underground construction"
+# The train in the depot below, and the depot itself
+press "Centre main view on train's location" in "Train #1"
+expect text "50 m" in "Underground construction"
+look train-in-the-depot
+press "Show train's orders" in "Train #1"
+point 24 24
+turn up ctrl
+click 26 25
+expect train 1 orders 1
+close "Orders"
+away
+middle
+press "Current train action" in "Train #1"
+expect button "Centre main view on order destination" enabled in "Train #1" within 10
+press "Centre main view on order destination" in "Train #1"
+expect text "0 m" in "Underground construction"
+look next-stop
+# The board of departures of the station, which lies only below the ground
+click 26 25
+press "Departures" in "Rinnford North"
+close "Rinnford North"
+expect button "Centre main view on station location" missing in "Live Travel Information"
+away
+middle
+press "Open the ground" in "Live Travel Information"
+expect label "Level 1 below the ground"
+expect text "0 m" in "Underground construction"
+close "Live Travel Information"
+# The land information of a tile below the ground, and of one on the surface
+press "Open town directory"
+choose "Land area info"
+click 26 25
+expect window "Land Area Information"
+look land
+away
+middle
+expect text "Surface" in "Underground construction"
+press "Centre the main view on tile location" in "Land Area Information"
+expect text "0 m" in "Underground construction"
+close "Land Area Information"
+away
+middle
+click 26 27
+away
+turn up ctrl
+press "Centre the main view on tile location" in "Land Area Information"
+expect text "Surface" in "Underground construction"
+close "Land Area Information"
+# A signal below the ground
+include rail.inc
+press "Build signal on railway"
+press "Click ground or a portal" in "Underground construction"
+click 7 30
+press "Build signal on railway"
+click 10 30
+expect no error
+press "Routefinding restriction"
+click 10 30
+press "Routefinding restriction"
+press "Build waypoint"
+click 13 30
+expect no error
+close "Concrete"
+away
+middle
+press "Go to signal" in "Routefinding restriction"
+press "Landscaping"
+choose "Underground construction"
+expect text "50 m" in "Underground construction"
+# A waypoint below the ground
+close "Routefinding restriction"
+click 13 30
+expect window "Waypoint"
+look waypoint
+expect button "Centre main view on waypoint" missing in "Waypoint"
+away
+middle
+press "Open the ground" in "Waypoint"
+expect label "Level 1 below the ground"
+expect text "50 m" in "Underground construction"
+expect no error
+expect nobody crashed

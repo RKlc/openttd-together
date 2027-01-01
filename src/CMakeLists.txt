@@ -87,6 +87,8 @@ add_files(
     base_media_music.h
     base_media_sounds.h
     base_station_base.h
+    below_ground.cpp
+    below_ground.h
     bitmap_type.h
     blueprint.cpp
     blueprint.h

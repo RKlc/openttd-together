@@ -95,6 +95,8 @@ extern CommandCost RemoveAirport(TileIndex tile, DoCommandFlags flags);
 #include "widgets/station_widget.h"
 #include "widgets/misc_widget.h"
 
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include "3rdparty/cpp-btree/btree_set.h"
@@ -616,7 +618,7 @@ void Station::UpdateVirtCoord()
 
 	if (_viewport_sign_kdtree_valid && this->sign.kdtree_valid()) _viewport_sign_kdtree.Remove(ViewportSignKdtreeItem::MakeStation(this->index));
 
-	auto params = MakeParameters(this->index, this->facilities);
+	auto params = MakeParameters(this->index, GetLabelFacilities(*this));
 	this->sign.UpdatePosition(ShouldShowBaseStationViewportLabel(this) ? ZoomLevel::SpriteMax : ZoomLevel::End, pt.x, pt.y, params, STR_VIEWPORT_STATION, STR_STATION_NAME);
 
 	if (_viewport_sign_kdtree_valid) _viewport_sign_kdtree.Insert(ViewportSignKdtreeItem::MakeStation(this->index));

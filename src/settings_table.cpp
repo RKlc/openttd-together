@@ -82,6 +82,8 @@
 
 #include "sl/saveload.h"
 
+#include "below_ground.h"
+
 #include "table/strings.h"
 #include "table/settings.h"
 #include "table/settings_compat.h"

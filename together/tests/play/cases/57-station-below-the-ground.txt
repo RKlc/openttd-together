@@ -1,0 +1,106 @@
+# One finds the parts of a station below the ground: with the second pin in its window, one part after the other, and with Ctrl and a click with the wheel on its label. A station that lies only on the surface has the pin of old, one that lies only below the ground has only the other one.
+start --players 1 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 1st
+press "2" after "Number of tracks"
+press "5" after "Platform length"
+# One on the surface
+click 20 20
+expect stations 1
+close "Concrete"
+click 20 20
+expect window "Rinnford North"
+expect button "Centre main view on station location" enabled in "Rinnford North"
+expect button "Open the ground" missing in "Rinnford North"
+look only-above
+# Two more parts on the first level below the ground and one on the next join it, while its window is open
+include rail.inc
+press "Build railway station"
+point 20 24
+turn up ctrl
+expect label "Elevation: 0 m"
+click 20 24 ctrl
+row "Rinnford North" in "Join station"
+expect no error
+click 20 30 ctrl
+row "Rinnford North" in "Join station"
+expect no error
+turn up ctrl
+expect label "Elevation: -50 m"
+click 20 27 ctrl
+row "Rinnford North" in "Join station"
+expect no error
+expect station 1 squares 10 30
+expect button "Open the ground" enabled in "Rinnford North" within 3
+# And one that lies only below the ground
+click 34 24
+expect no error
+expect stations 2
+close "Concrete"
+middle
+expect label "Surface"
+# Each click goes to the next part
+press "Open the ground" in "Rinnford North"
+expect label "Part 1 of 3, level 1 below the ground"
+look first-part
+press "Open the ground" in "Rinnford North"
+expect label "Part 2 of 3, level 1 below the ground"
+press "Open the ground" in "Rinnford North"
+expect label "Part 3 of 3, level 2 below the ground"
+look third-part
+press "Open the ground" in "Rinnford North"
+expect label "Part 1 of 3, level 1 below the ground"
+press "Centre main view on station location" in "Rinnford North"
+look back
+# With Ctrl in a view of its own
+press "Open the ground" ctrl in "Rinnford North"
+expect window "Viewport 1"
+look own-view
+close "Viewport 1"
+middle
+# The label of the station, above its first tile
+goto 20 20
+wait 1
+point 19.1 19.1
+middle ctrl
+expect label "Part 1 of 3, level 1 below the ground"
+middle
+expect label "Surface"
+# Away from it the same click goes to the height under the pointer
+point 30 20
+middle ctrl
+expect label "Elevation: 50 m"
+middle
+close "Rinnford North"
+# The one below the ground has only the lower pin
+point 34 24
+turn up 2 ctrl
+expect label "Elevation: -50 m"
+click 36 25
+expect window "Rinnford West"
+look only-below
+expect button "Centre main view on station location" missing in "Rinnford West"
+expect button "Open the ground" enabled in "Rinnford West"
+away
+middle
+expect label "Surface"
+press "Open the ground" in "Rinnford West"
+expect label "Level 2 below the ground"
+look only-below-open
+# It is taken away while its window is open and the view is there
+include rail.inc
+press "Build railway station"
+press "Drag & Drop"
+press "Toggle build/remove"
+drag 34 24 38 25
+wait 1
+expect no error
+expect button "Centre main view on station location" enabled in "Rinnford West" within 3
+expect button "Open the ground" missing in "Rinnford West"
+look taken-away
+speed 10
+expect stations 1 within 60
+expect no window "Rinnford West" within 60
+expect no error
+expect nobody crashed

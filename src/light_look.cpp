@@ -723,10 +723,11 @@ void DrawShape(SpriteID sprite, int x, int y, Colour colour)
  * @param y The line that the letters stand on.
  * @param colour The colour of the vehicle.
  * @param line The colour of the fine line around it.
+ * @param scale Its size in percent.
  */
-void DrawNameVehicle(uint number, int x, int y, Colour colour, Colour line)
+void DrawNameVehicle(uint number, int x, int y, Colour colour, Colour line, int scale)
 {
-	const auto larger = std::ranges::upper_bound(SHARP_POINTER_SCALES, static_cast<uint>(_gui_scale));
+	const auto larger = std::ranges::upper_bound(SHARP_POINTER_SCALES, static_cast<uint>(scale));
 	const uint scale_index = larger == std::begin(SHARP_POINTER_SCALES) ? 0 : static_cast<uint>(std::distance(std::begin(SHARP_POINTER_SCALES), larger)) - 1;
 	const SpriteID sprite = SPR_NAME_VEHICLES_BASE + scale_index * NAME_VEHICLE_COUNT + 2 * number;
 

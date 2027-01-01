@@ -58,6 +58,8 @@
 #include "widgets/station_widget.h"
 #include "widgets/misc_widget.h"
 
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include "dropdown_common_type.h"
@@ -1055,7 +1057,12 @@ static constexpr std::initializer_list<NWidgetPart> _nested_station_view_widgets
 		NWidget(WWT_CLOSEBOX, Colours::Grey),
 		NWidget(WWT_IMGBTN, Colours::Grey, WID_SV_RENAME), SetAspect(WidgetDimensions::ASPECT_RENAME), SetSpriteTip(SPR_RENAME, STR_NULL),
 		NWidget(WWT_CAPTION, Colours::Grey, WID_SV_CAPTION),
-		NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_SV_LOCATION), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION, STR_STATION_VIEW_CENTER_TOOLTIP),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_SV_LOCATION_SURFACE_SEL),
+			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_SV_LOCATION), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION, STR_STATION_VIEW_CENTER_TOOLTIP),
+		EndContainer(),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_SV_LOCATION_BELOW_SEL),
+			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_SV_LOCATION_BELOW), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION),
+		EndContainer(),
 		NWidget(WWT_DEBUGBOX, Colours::Grey),
 		NWidget(WWT_SHADEBOX, Colours::Grey),
 		NWidget(WWT_DEFSIZEBOX, Colours::Grey),
@@ -1635,6 +1642,7 @@ struct StationViewWindow : public Window {
 	int ratings_list_y = 0;                      ///< Y coordinate of first line in station ratings panel.
 	Mode current_mode{};                         ///< Currently selected display mode of cargo view.
 	std::array<Grouping, NUM_COLUMNS> groupings; ///< Grouping modes for the different columns.
+	LocationPins pins{*this, WID_SV_LOCATION_SURFACE_SEL, WID_SV_LOCATION_BELOW_SEL, WID_SV_LOCATION_BELOW}; ///< The pins in the title.
 
 	CargoDataEntry expanded_rows{}; ///< Parent entry of currently expanded rows.
 	CargoDataEntry cached_destinations{}; ///< Cache for the flows passing through this station.
@@ -1939,6 +1947,7 @@ struct StationViewWindow : public Window {
 		this->SelectSortOrder((SortOrder)_settings_client.gui.station_gui_sort_order);
 		this->owner = st->owner;
 		ZoningStationWindowOpenClose(st);
+		UpdateStationFrames();
 	}
 
 	void OnInit() override
@@ -1949,6 +1958,7 @@ struct StationViewWindow : public Window {
 
 		const Station *st = Station::Get(this->window_number);
 		SetWidgetDisabledState(WID_SV_HISTORY, st->station_cargo_history_cargoes.None());
+		this->pins.Init(st->index);
 	}
 
 	void Close([[maybe_unused]] int data = 0) override
@@ -1961,6 +1971,7 @@ struct StationViewWindow : public Window {
 
 		SetViewportCatchmentStation(Station::Get(this->window_number), false);
 		this->Window::Close();
+		UpdateStationFrames();
 	}
 
 	/**
@@ -2038,6 +2049,7 @@ struct StationViewWindow : public Window {
 
 	bool OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
 	{
+		if (this->pins.ShowTooltip(widget, close_cond)) return true;
 		if (widget == WID_SV_WAITING) {
 			const int row = this->vscroll->GetScrolledRowFromWidget(pt.y, this, widget, WidgetDimensions::scaled.framerect.top) - this->vscroll->GetPosition();
 			if (auto item = this->visible_services.find(row); item != this->visible_services.end()) {
@@ -2772,11 +2784,11 @@ struct StationViewWindow : public Window {
 				break;
 
 			case WID_SV_LOCATION:
-				if (_ctrl_pressed) {
-					ShowExtraViewportWindow(Station::Get(this->window_number)->xy);
-				} else {
-					ScrollMainWindowToTile(Station::Get(this->window_number)->xy);
-				}
+				this->pins.ShowSurface(_ctrl_pressed, Station::Get(this->window_number)->xy);
+				break;
+
+			case WID_SV_LOCATION_BELOW:
+				this->pins.ShowBelow(_ctrl_pressed);
 				break;
 
 			case WID_SV_ACCEPTS_RATINGS: {

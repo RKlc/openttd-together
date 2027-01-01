@@ -62,6 +62,8 @@
 #include "3rdparty/cpp-ring-buffer/ring_buffer.hpp"
 
 #include "table/sprites.h"
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -2443,6 +2445,7 @@ public:
 		this->GetWidget<NWidgetStacked>(TR_WIDGET_SEL_TOP_LEFT_AUX)->SetDisplayedPlane(SZSP_NONE);
 		this->GetWidget<NWidgetStacked>(TR_WIDGET_EXTRA_PANEL_SEL)->SetDisplayedPlane(SZSP_HORIZONTAL);
 		this->current_left_aux_plane = SZSP_NONE;
+		SetLocationPin(*this, TR_WIDGET_GOTO_SIGNAL, level != INT16_MIN);
 		this->FinishInitNested(level == INT16_MIN ? MakeTraceRestrictRefId(tile, track) : UINT32_MAX);
 
 		this->ReloadProgramme();
@@ -2893,7 +2896,7 @@ public:
 			}
 
 			case TR_WIDGET_GOTO_SIGNAL: {
-				ScrollMainWindowToTile(this->tile);
+				ShowMapPlace({this->tile, static_cast<int16_t>(this->level)}, false);
 				this->RaiseButtons();
 				this->UpdateButtonState();
 				break;

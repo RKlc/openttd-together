@@ -29,6 +29,7 @@ SpriteID GetButtonIcon(SpriteID sprite, uint size);
 uint GetIconSizeWithMargin(uint size);
 uint GetMainMenuIconSize(uint toolbar_icon_size);
 SpriteID GetButtonPicture(ToolbarIcon icon, SpriteID traditional);
+SpriteID GetBelowGroundPin();
 bool HasTitleSign();
 SpriteID GetTitleSign(uint width, uint height);
 ZoomLevel GetIconZoom(SpriteID sprite);

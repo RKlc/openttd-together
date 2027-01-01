@@ -201,6 +201,7 @@ static constexpr std::pair<SpriteID, SmallMark> _mark_pictures[] = {
 	{SPR_WINDOW_RESIZE_LEFT,   SmallMark::ResizeLeft},
 	{SPR_WINDOW_RESIZE_RIGHT,  SmallMark::ResizeRight},
 	{SPR_GOTO_LOCATION,        SmallMark::Location},
+	{SPR_SMALL_MARKS_BASE + to_underlying(SmallMark::LocationBelow), SmallMark::LocationBelow}, // It has no traditional picture, see GetBelowGroundPin().
 	{SPR_RENAME,               SmallMark::Rename},
 	{SPR_LARGE_SMALL_WINDOW,   SmallMark::Bigger},
 	{SPR_EXTRA_MENU,           SmallMark::Menu},
@@ -373,6 +374,15 @@ SpriteID GetButtonPicture(ToolbarIcon icon, SpriteID traditional)
 	return HasSharpIcons() ? SPR_TOOLBAR_ICONS_BASE + to_underlying(icon) : traditional;
 }
 
+/**
+ * Get the picture of a pin that leads below the ground.
+ * @return The picture, or an arrow down if there are no marks.
+ */
+SpriteID GetBelowGroundPin()
+{
+	return SpriteExists(SPR_SMALL_MARKS_BASE + SMALL_MARKS_SPRITE_COUNT - 1) && HasSharpIcons() ? SPR_SMALL_MARKS_BASE + to_underlying(SmallMark::LocationBelow) : SPR_ARROW_DOWN;
+}
+
 /** Is there a sign for over the main menu? It is in the file with the icons, and in 32bpp only. */
 bool HasTitleSign()
 {
@@ -413,6 +423,7 @@ std::optional<SharpMark> GetSharpMark(SpriteID traditional, PaletteID pal)
 	const bool light = _light_marks || (HasBit(pal, PALETTE_TEXT_RECOLOUR) && GB(pal, 0, PALETTE_WIDTH) == to_underlying(TextColour::Silver));
 	if (light && mark <= SmallMark::Menu) mark = static_cast<SmallMark>(to_underlying(SmallMark::CloseLight) + to_underlying(mark));
 
+	if (it->second == SmallMark::LocationBelow) traditional = SPR_GOTO_LOCATION; // As large as the other pin.
 	const Sprite *picture = GetSprite(traditional, SpriteType::Normal, LowZoomMask(ZoomLevel::Normal));
 	const int left = ScaleGUITrad(UnScaleByZoom(picture->x_offs, ZoomLevel::Normal));
 	const int top = ScaleGUITrad(UnScaleByZoom(picture->y_offs, ZoomLevel::Normal));
@@ -585,5 +596,6 @@ std::vector<CursorSprite> GetSharpPointer(std::span<const CursorSprite> cursor)
  */
 ZoomLevel GetIconZoom(SpriteID sprite)
 {
+	if (sprite == SPR_SMALL_MARKS_BASE + to_underlying(SmallMark::LocationBelow)) return _gui_zoom; // It stands for a traditional picture, see GetSharpMark().
 	return IsInsideMM(sprite, SPR_TOOLBAR_ICONS_BASE, SPR_NEWGRFS_BASE) ? ZoomLevel::Normal : _gui_zoom;
 }

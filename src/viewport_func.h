@@ -110,6 +110,7 @@ enum HandleViewportClickedResult {
 };
 
 bool HandleViewportDoubleClicked(Window *w, int x, int y);
+const struct BaseStation *GetLabelledStation(const Viewport *vp, int x, int y);
 HandleViewportClickedResult HandleViewportClicked(const Viewport *vp, int x, int y, bool double_click);
 void SetRedErrorSquare(TileIndex tile);
 void RedrawSelection();

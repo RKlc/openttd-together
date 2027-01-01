@@ -365,6 +365,9 @@ STR_PURCHASE_VIEW_FULL                                          :Full
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL                    :Allow hiding waypoint viewport labels: {STRING2}
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL_HELPTEXT           :When enabled, waypoints can have their viewport labels individually hidden.{}This is useful when waypoints are used decoratively or when minor waypoints do not require a label.
 
+STR_CONFIG_SETTING_STATION_FRAME                                :Frame the squares of a station while its window is open: {STRING2}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :While the window of a station is open, a thin line on the map goes around the squares that belong to it, on the surface or on the level below the ground that is shown
+
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION                      :Disable water animation: {STRING2}
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION_HELPTEXT             :When enabled, disables water animation when the zoom level is at or more zoomed out than the specified zoom level.{}This can be useful to avoid visual artefacts with animated water at high zoom levels with some basesets.
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION_8X                   :8x zoom and above
@@ -1604,6 +1607,13 @@ STR_STATION_VIEW_DEPARTURES_TOOLTIP                             :{BLACK}Show lis
 
 STR_STATION_VIEW_HISTORY_BUTTON                                 :{BLACK}History
 STR_STATION_VIEW_HISTORY_TOOLTIP                                :{BLACK}Show waiting cargo history
+
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Open the ground at the part of this station that lies below it. Ctrl+Click to open a new viewport there. Ctrl and a middle click on its name on the map do the same{}Level {NUM} below the ground
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Open the ground at the parts of this station that lie below it. Each click goes to the next one. Ctrl+Click to open a new viewport there. Ctrl and a middle click on its name on the map go to the first one{}The next click: part {NUM} of {NUM}, level {NUM} below the ground
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Open the ground at the part of this waypoint that lies below it. Ctrl+Click to open a new viewport there{}Level {NUM} below the ground
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Open the ground at the parts of this waypoint that lie below it. Each click goes to the next one. Ctrl+Click to open a new viewport there{}The next click: part {NUM} of {NUM}, level {NUM} below the ground
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Level {NUM} below the ground
+STR_BELOW_GROUND_PART                                           :{BLACK}Part {NUM} of {NUM}, level {NUM} below the ground
 
 STR_DEPARTURES_CAPTION                                          :{WHITE}{STRING2} Live Travel Information
 STR_DEPARTURES_CAPTION_FILTER                                   :{WHITE}{STRING3} - Calling at {STRING1}

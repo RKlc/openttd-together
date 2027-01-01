@@ -1,0 +1,51 @@
+# The window of a station below the ground is open, with the frame around its squares, when its company goes, and when the player opens another world. Nothing of it stays, and the game goes on.
+start --players 2 --save meadow.sav
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 1st
+press "2" after "Number of tracks"
+press "5" after "Platform length"
+point 20 24
+turn up ctrl
+expect label "Elevation: 0 m"
+click 20 24
+expect no error
+close "Concrete"
+point 20 24
+turn up ctrl
+click 22 25
+expect window "Rinnford North"
+press "Open the ground" in "Rinnford North"
+expect label "Level 1 below the ground"
+# The other player looks at it as well, and the company goes
+player 2: point 20 24
+player 2: turn up ctrl
+player 2: click 22 25
+player 2: expect window "Rinnford North"
+player 2: press "Open the ground" in "Rinnford North"
+player 2: expect label "Level 1 below the ground"
+con save with-a-station
+wait 2
+con move 1 255
+wait 1
+con reset_company 1
+wait 3
+player 2: expect no error
+player 2: look company-gone
+expect everybody in sync
+player 2: leave
+# The world of before is opened, and once more while the window is there
+con load with-a-station
+wait 8
+expect stations 1
+point 20 24
+turn up ctrl
+click 22 25
+expect window "Rinnford North"
+press "Open the ground" in "Rinnford North"
+con load with-a-station
+wait 8
+expect nobody crashed
+expect no window "Rinnford North"
+expect stations 1
+look opened-again

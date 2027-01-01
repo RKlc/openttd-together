@@ -28,6 +28,9 @@ enum DeparturesWindowWidgets : WidgetID {
 	WID_DB_SHOW_SHIPS,          ///< Toggle ships button
 	WID_DB_SHOW_PLANES,         ///< Toggle planes button
 	WID_DB_FILTER,              ///< Filter
+	WID_DB_LOCATION_BELOW,      ///< Location button for the part below the ground
+	WID_DB_LOCATION_SURFACE_SEL, ///< Container of the location button
+	WID_DB_LOCATION_BELOW_SEL,  ///< Container of the one for the part below the ground
 };
 
 #endif /* WIDGETS_DEPARTURES_WIDGET_H */

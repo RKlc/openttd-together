@@ -52,6 +52,8 @@
 #include "together.h"
 
 #include "table/control_codes.h"
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -161,6 +163,7 @@ public:
 
 	void OnInit() override
 	{
+		SetLocationPin(*this, WID_LI_LOCATION, this->inspected_level != INT_MIN);
 		if (this->inspected_level != INT_MIN) {
 			this->landinfo_data.clear();
 			this->cargo_acceptance.clear();
@@ -365,11 +368,7 @@ public:
 	{
 		switch (widget) {
 			case WID_LI_LOCATION:
-				if (_ctrl_pressed) {
-					ShowExtraViewportWindow(this->tile);
-				} else {
-					ScrollMainWindowToTile(this->tile);
-				}
+				ShowMapPlace({this->tile, this->inspected_level == INT_MIN ? MapPlace::SURFACE : static_cast<int16_t>(this->inspected_level)}, _ctrl_pressed);
 				break;
 		}
 	}

@@ -9,7 +9,7 @@
 | `compose.py`, `menu_compose.py` | make icons in twelve sizes out of the drawings: shrunk in linear light, made crisp, with a dark rim; smoke goes over them |
 | `marks.py` | the small marks of lists and window frames, drawn for each size by itself |
 | `pointers.py` | the mouse pointer, the sign that holds the tool in hand, and the hourglass, for nine sizes of the interface |
-| `plates.py` | the vehicles behind the names of stations. Only their shapes: the program gives them the colour of the company |
+| `plates.py` | the vehicles behind the names of stations, and the sign for a part below the ground. Only their shapes: the program gives them the colour of the company |
 | `toolbar_icons.py` | packs all of them, and the sign, into the file the program reads |
 | `loading_screen.py`, `side_train.py` | the pictures of the loading screen in a small file of their own, which the program reads before everything else: the sign, the train that runs on the bar, and its smoke; and that train, in Blender |
 | `cargoes.py` | the pictures of the cargoes for the cargo flow, drawn as lines and faces for each size, into a file of their own, `cargo_icons.grf`; and `src/table/cargo_pictures.h`, the program's list of them with the colour of the button of each |

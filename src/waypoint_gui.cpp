@@ -36,6 +36,8 @@
 #include "widgets/waypoint_widget.h"
 #include "widgets/misc_widget.h"
 
+#include "below_ground.h"
+
 #include "table/strings.h"
 
 #include "safeguards.h"
@@ -47,6 +49,7 @@ private:
 	Waypoint *wp = nullptr; ///< Waypoint displayed by the window.
 	bool show_hide_label = false; ///< Show hide label button
 	bool place_object_active = false;
+	LocationPins pins{*this, WID_W_CENTER_VIEW_SURFACE_SEL, WID_W_CENTER_VIEW_BELOW_SEL, WID_W_CENTER_VIEW_BELOW}; ///< The pins in the title.
 
 	/**
 	 * Get the center tile of the waypoint.
@@ -146,6 +149,7 @@ public:
 
 	bool OnTooltip(Point pt, WidgetID widget, TooltipCloseCondition close_cond) override
 	{
+		if (this->pins.ShowTooltip(widget, close_cond)) return true;
 		if (widget == WID_W_RENAME) {
 			StringID str = this->GetWidget<NWidgetCore>(WID_W_RENAME)->GetToolTip();
 			GuiShowTooltips(this, GetEncodedString(STR_WAYPOINT_VIEW_RENAME_TOOLTIP_EXTRA, str), close_cond);
@@ -164,17 +168,28 @@ public:
 		this->DrawWidgets();
 	}
 
+	void OnInit() override
+	{
+		this->pins.Init(this->wp->index);
+	}
+
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
 		Window *w = FindWindowByClass(WindowClass::QueryString);
 
 		switch (widget) {
 			case WID_W_CENTER_VIEW: // scroll to location
-				if (_ctrl_pressed) {
+				if (!this->wp->buried_levels.empty()) {
+					this->pins.ShowSurface(_ctrl_pressed, this->GetCenterTile());
+				} else if (_ctrl_pressed) {
 					ShowExtraViewportWindow(this->GetCenterTile(), this->wp->bridge_waypoint_tiles.empty() ? -1 : GetBridgePixelHeight(this->wp->bridge_ramp));
 				} else {
 					this->CenterOnWaypoint(GetMainWindow(), false);
 				}
+				break;
+
+			case WID_W_CENTER_VIEW_BELOW:
+				this->pins.ShowBelow(_ctrl_pressed);
 				break;
 
 			case WID_W_RENAME: // rename
@@ -304,7 +319,12 @@ static constexpr std::initializer_list<NWidgetPart> _nested_waypoint_view_widget
 		NWidget(WWT_CLOSEBOX, Colours::Grey),
 		NWidget(WWT_IMGBTN, Colours::Grey, WID_W_RENAME), SetAspect(WidgetDimensions::ASPECT_RENAME), SetSpriteTip(SPR_RENAME, STR_BUOY_VIEW_RENAME_TOOLTIP),
 		NWidget(WWT_CAPTION, Colours::Grey, WID_W_CAPTION),
-		NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_W_CENTER_VIEW), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION, STR_BUOY_VIEW_CENTER_TOOLTIP),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_W_CENTER_VIEW_SURFACE_SEL),
+			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_W_CENTER_VIEW), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION, STR_BUOY_VIEW_CENTER_TOOLTIP),
+		EndContainer(),
+		NWidget(NWID_SELECTION, Colours::Invalid, WID_W_CENTER_VIEW_BELOW_SEL),
+			NWidget(WWT_PUSHIMGBTN, Colours::Grey, WID_W_CENTER_VIEW_BELOW), SetAspect(WidgetDimensions::ASPECT_LOCATION), SetSpriteTip(SPR_GOTO_LOCATION),
+		EndContainer(),
 		NWidget(WWT_DEBUGBOX, Colours::Grey),
 		NWidget(WWT_SHADEBOX, Colours::Grey),
 		NWidget(WWT_DEFSIZEBOX, Colours::Grey),

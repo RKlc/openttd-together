@@ -227,6 +227,9 @@ STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_DUAL_BUTTONS_HELPTEXT:Ak je z
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL                    :Povoliť skrytie názvov smerových bodov: {STRING}
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL_HELPTEXT           :Názov každého smerového bodu na mape sa dá jednotlivo skryť.{}Hodí sa pri ozdobných alebo menej dôležitých bodoch.
 
+STR_CONFIG_SETTING_STATION_FRAME                                :Orámovať políčka stanice, kým je otvorené jej okno: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Kým je okno stanice otvorené, na mape vedie okolo políčok, ktoré k nej patria, tenká čiara, na povrchu alebo na práve zobrazenej úrovni pod zemou
+
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION                      :Vypnúť animáciu vody: {STRING}
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION_HELPTEXT             :Vypne animáciu vody od zvoleného oddialenia.{}Zabráni to chybám obrazu pri niektorých sadách grafiky.
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION_8X                   :od oddialenia 8x
@@ -2032,6 +2035,13 @@ STR_STATION_VIEW_DEPARTURES_TOOLTIP                             :{BLACK}Zobrazi�
 
 STR_STATION_VIEW_HISTORY_BUTTON                                 :{BLACK}História
 STR_STATION_VIEW_HISTORY_TOOLTIP                                :{BLACK}Zobraziť históriu čakajúceho nákladu
+
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Otvoriť zem pri časti stanice, ktorá leží pod ňou. Ctrl+Klik tam otvorí nové okno s pohľadom. Ctrl a stredné tlačidlo na jej názve na mape urobí to isté{}{NUM}. úroveň pod zemou
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Otvoriť zem pri častiach stanice, ktoré ležia pod ňou. Každé kliknutie prejde na ďalšiu. Ctrl+Klik tam otvorí nové okno s pohľadom. Ctrl a stredné tlačidlo na jej názve na mape prejde na prvú{}Ďalšie kliknutie: časť {NUM} z {NUM}, {NUM}. úroveň pod zemou
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Otvoriť zem pri časti smerového bodu, ktorá leží pod ňou. Ctrl+Klik tam otvorí nové okno s pohľadom{}{NUM}. úroveň pod zemou
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Otvoriť zem pri častiach smerového bodu, ktoré ležia pod ňou. Každé kliknutie prejde na ďalšiu. Ctrl+Klik tam otvorí nové okno s pohľadom{}Ďalšie kliknutie: časť {NUM} z {NUM}, {NUM}. úroveň pod zemou
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}{NUM}. úroveň pod zemou
+STR_BELOW_GROUND_PART                                           :{BLACK}Časť {NUM} z {NUM}, {NUM}. úroveň pod zemou
 
 STR_DEPARTURES_CAPTION                                          :{WHITE}{STRING} - odchody a príchody
 STR_DEPARTURES_CAPTION_FILTER                                   :{WHITE}{STRING} - cez {STRING}

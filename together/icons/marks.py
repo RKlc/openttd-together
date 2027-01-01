@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 K = 16                                               # drawn so much larger, then made smaller in linear light
 INK, RIM = (34, 38, 46), (26, 30, 38)
 RED, GREEN, AMBER, BLUE, GREY, WHITE, PAPER = (214, 40, 30), (40, 158, 62), (252, 190, 20), (24, 92, 208), (150, 156, 166), (248, 249, 250), (255, 255, 255)
+EARTH, DARK_EARTH = (158, 110, 64), (92, 54, 24)
 class Box:
     def __init__(s, n): s.n = n; s.im = Image.new("RGBA", (n * K, n * K), (0, 0, 0, 0)); s.t = max(1, round(n * .125)); s.rim = max(1, round(n * .055))
     def lay(s, draw, c):                             # one shape over what is there already
@@ -55,6 +56,11 @@ def location(b):
     n = b.n; u = n / 14; c = n / 2; r = 3.1 * u; y = 5.4 * u
     def drop(g, col): b.ball(c, y, r + g, col); a = math.radians(32); q = r + g; b.poly([(c - q * math.cos(a), y + q * math.sin(a)), (c + q * math.cos(a), y + q * math.sin(a)), (c, y + 6.6 * u + g * 1.6)], col)
     rimmed(b, drop, RED); b.ball(c, y, 1.25 * u, WHITE)
+def below(b):                                        # its sister for what lies below the ground: the same drop, smaller, under a piece of ground. In the small sizes the ground has no rim, or nothing would be left for the drop
+    n = b.n; u = n / 14; c = n / 2; side = round(1.4 * u); top = round(.7 * u); small = round(2.3 * u) < 2 * b.rim + 1; foot = top + max(2, round(2.3 * u)); r = min(2.8 * u, (n - foot - .2 * u - 2.6 * b.rim) / 3); y = foot + .2 * u + b.rim + r
+    b.rect(side, top, n - side, foot, DARK_EARTH if small else RIM); small or b.rect(side + b.rim, top + b.rim, n - side - b.rim, foot - b.rim, EARTH)
+    def drop(g, col): b.ball(c, y, r + g, col); a = math.radians(32); q = r + g; b.poly([(c - q * math.cos(a), y + q * math.sin(a)), (c + q * math.cos(a), y + q * math.sin(a)), (c, y + 2 * r + g * 1.6)], col)
+    rimmed(b, drop, RED); b.ball(c, y, .4 * r, WHITE)
 def rename(b):
     n = b.n; u = n / 14; d = .7071; o = lambda a, s: (2.6 * u + (a * d + s * d) * u, 11.4 * u - (a * d - s * d) * u); w = 1.75
     b.poly([o(-1.0, 0), o(2.4, -w - .85), o(12.0, -w - .85), o(12.0, w + .85), o(2.4, w + .85)], RIM); b.poly([o(3.0, -w), o(9.0, -w), o(9.0, w), o(3.0, w)], AMBER); b.poly([o(9.6, -w), o(11.2, -w), o(11.2, w), o(9.6, w)], (236, 96, 88)); b.poly([o(.6, 0), o(3.0, -w), o(3.0, w)], (242, 214, 170)); b.poly([o(.2, 0), o(1.3, -.75), o(1.3, .75)], RIM)
@@ -139,13 +145,13 @@ def drive(b, kind):                                  # what drives an engine: an
     b.ball(c, c, c, {"diesel": (38, 104, 184), "electric": (206, 36, 28)}[kind])
     if kind == "electric": b.poly([(x * u, y * u) for x, y in ((10.2, 1.9), (4.1, 9.5), (7.6, 9.5), (6.4, 15.1), (12.9, 7.3), (9.2, 7.3))], (255, 226, 70))
     else: a = math.radians(28); q = 3.9 * u; y = 10.2 * u; b.ball(c, y, q, PAPER); b.poly([(c - q * math.cos(a), y - q * math.sin(a)), (c + q * math.cos(a), y - q * math.sin(a)), (c, 2.3 * u)], PAPER)
-MARKS = {"close": close, "shade": shade, "unshade": unshade, "defsize": defsize, "pin-off": lambda b: pin(b, False), "pin-on": lambda b: pin(b, True), "lens": lens, "location": location, "rename": rename, "bigger": bigger, "menu": menu, "resize-left": lambda b: resize(b, True), "resize-right": resize,
+MARKS = {"close": close, "shade": shade, "unshade": unshade, "defsize": defsize, "pin-off": lambda b: pin(b, False), "pin-on": lambda b: pin(b, True), "lens": lens, "location": location, "location-below": below, "rename": rename, "bigger": bigger, "menu": menu, "resize-left": lambda b: resize(b, True), "resize-right": resize,
          "arrow-up": lambda b: tri(b, "up"), "arrow-down": lambda b: tri(b, "down"), "arrow-left": lambda b: tri(b, "left"), "arrow-right": lambda b: tri(b, "right"),
          "running": running, "stopped": stopped, "profit-none": dots, "profit-negative": loss, "profit-some": some, "profit-lot": lot, "warning": warning, "lock-mark": lock,
          "fold-out": lambda b: fold(b, True), "fold-in": lambda b: fold(b, False), "tick-off": lambda b: tickbox(b, False), "tick-on": lambda b: tickbox(b, True), "erase-left": lambda b: erase(b, True), "erase-right": lambda b: erase(b, False),
          "chat": bubble, "admin": gear, "join": join, "host": host, "self": lambda b: person(b, GREEN), "face-none": dots, "face-bad": sad, "face-fair": lambda b: face(b, AMBER, 0), "face-good": lambda b: face(b, (96, 190, 84), 1), "unread": unread, "home": home, "link": link, "guard": guard, "swap": swap,
          "drive-steam": lambda b: drive(b, "steam"), "drive-diesel": lambda b: drive(b, "diesel"), "drive-electric": lambda b: drive(b, "electric")}
-LIGHT = ["close", "shade", "unshade", "defsize", "pin-off", "pin-on", "lens", "location", "rename", "bigger", "menu"]      # what stands in the title of a window
+LIGHT = ["close", "shade", "unshade", "defsize", "pin-off", "pin-on", "lens", "location", "location-below", "rename", "bigger", "menu"]      # what stands in the title of a window
 MARKS |= {n + "-light": MARKS[n] for n in LIGHT}
 MARK_SIZES = [7, 8, 10, 12, 14, 15, 16, 18, 20, 21, 24, 28, 30, 32, 36, 40, 48, 60]
 def cut(im): return im.crop(im.getchannel("A").point(lambda v: 255 if v > 40 else 0).getbbox())

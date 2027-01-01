@@ -487,6 +487,7 @@ struct GUISettings : public TimeSettings {
 	bool        dual_pane_train_purchase_window_dual_buttons;    ///< Dual pane train purchase window: dual buttons
 	uint8_t     purchase_view;                                   ///< How much a window for buying vehicles tells. @see PurchaseView
 	bool        allow_hiding_waypoint_labels;                    ///< Allow hiding waypoint viewport labels
+	bool        station_frame;                                   ///< Frame the tiles of a station on the map while its window is open
 	uint8_t     disable_water_animation;                         ///< Disable water animation depending on zoom level
 	bool        show_order_occupancy_by_default;                 ///< Show order occupancy by default in vehicle order window
 	bool        show_group_hierarchy_name;                       ///< Show the full hierarchy in group names

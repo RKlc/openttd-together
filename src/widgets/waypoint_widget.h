@@ -21,6 +21,9 @@ enum WaypointWidgets : WidgetID {
 	WID_W_CATCHMENT,     ///< Coverage button.
 	WID_W_TOGGLE_HIDDEN, ///< Toggle label hidden.
 	WID_W_TOGGLE_HIDDEN_SEL, ///< Toggle label hidden selector.
+	WID_W_CENTER_VIEW_BELOW, ///< Center the main view on the part of this waypoint below the ground.
+	WID_W_CENTER_VIEW_SURFACE_SEL, ///< Container of the button for the surface.
+	WID_W_CENTER_VIEW_BELOW_SEL, ///< Container of the one for below the ground.
 };
 
 #endif /* WIDGETS_WAYPOINT_WIDGET_H */
