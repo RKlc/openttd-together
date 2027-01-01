@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Vilcieni
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Autotransporta līdzekļi
 STR_VEHICLE_TYPE_SHIPS                                          :Kuģi
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Lidaparāti
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Paturēt šo vietu{}Kamēr poga ir nospiesta, karte atkal atveras tur, kur to aizvēra. Citādi tā atveras, centrēta uz pašreizējo vietu
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Automātiskā saglabāšana: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Izvēlēties spēles automātiskās saglabāšanas starplaikus
@@ -129,6 +130,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Pamata rāda to
 STR_PURCHASE_VIEW_BASIC                                         :Pamata
 STR_PURCHASE_VIEW_NORMAL                                        :Parastais
 STR_PURCHASE_VIEW_FULL                                          :Pilnais
+STR_CONFIG_SETTING_STATION_FRAME                                :Ierāmēt stacijas lauciņus, kamēr atvērts tās logs: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Kamēr stacijas logs ir atvērts, kartē tieva līnija apvij lauciņus, kas tai pieder, virszemē vai parādītajā pazemes līmenī
 STR_ENGINE_DRIVE_STEAM                                          :Tvaika
 STR_ENGINE_DRIVE_DIESEL                                         :Dīzeļa
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektriskā
@@ -214,6 +217,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Šajā pilsēt�
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kas šeit uzbūvēs staciju, parādīsies šeit ar savu vērtējumu.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Noklikšķiniet uz darbības, lai izlasītu, ko tā dara.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Jūs tikai skatāties. Rīkoties šeit var tikai uzņēmums.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Gaida: {CARGO_LONG}{}Vērtējums: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Atver zemi pie šīs stacijas pazemes daļas. Ctrl+klikšķis tur atver jaunu skatlauku. Ctrl un klikšķis ar vidējo pogu uz tās nosaukuma kartē dara to pašu{}{NUM}. pazemes līmenis
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Atver zemi pie šīs stacijas pazemes daļām. Katrs klikšķis pāriet uz nākamo. Ctrl+klikšķis tur atver jaunu skatlauku. Ctrl un klikšķis ar vidējo pogu uz tās nosaukuma kartē pāriet uz pirmo{}Nākamais klikšķis: daļa {NUM} no {NUM}, {NUM}. pazemes līmenis
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Atver zemi pie šī pieturas punkta pazemes daļas. Ctrl+klikšķis tur atver jaunu skatlauku{}{NUM}. pazemes līmenis
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Atver zemi pie šī pieturas punkta pazemes daļām. Katrs klikšķis pāriet uz nākamo. Ctrl+klikšķis tur atver jaunu skatlauku{}Nākamais klikšķis: daļa {NUM} no {NUM}, {NUM}. pazemes līmenis
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}{NUM}. pazemes līmenis
+STR_BELOW_GROUND_PART                                           :{BLACK}Daļa {NUM} no {NUM}, {NUM}. pazemes līmenis
 STR_TRANSPARENCY_STATE_NORMAL                                   :Parasti
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Caurspīdīgi
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Rāda karti šajā stāvoklī. Katrs no abiem atceras savu izvēli
@@ -269,6 +279,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Jaunas vadības
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Uzņēmumu vadības ēkas un sākotnējās spēles kuģi ir uzzīmēti no jauna augstā izšķirtspējā. Izslēgti tie izskatās kā sākotnējā spēlē. Tas, ko nes NewGRF, vienmēr tiek rādīts tāds, kāds tas ir
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Jauni koki karstajā un aukstajā zemē: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Subtropu un subarktiskās zemes koki ir uzzīmēti no jauna augstā izšķirtspējā, arī ar sniegu, un katram pieaugušam kokam ir četras formas. Izslēgti tie izskatās kā sākotnējā spēlē. Koki, ko nes NewGRF, vienmēr tiek rādīti tādi, kādi tie ir
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Jauna zemes virsma: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Zāle, zeme, smiltis, sniegs, klintis, pludmales un upju krasti ir zīmēti ar lieliem attēliem, kas nav vienādi katrā lauciņā, un tuneļu ieejas tiem pieskaņotas. Tie aizstāj arī NewGRF zemes virsmu. Ja izslēgts, zeme izskatās kā sākotnējā spēlē vai jūsu NewGRF. Rotaļlietu zemei un ekrānam ar 256 krāsām vienmēr ir vecā virsma
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Kravas plūsmas izskats: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kā kravas plūsma tiek rādīta kartē un kartes logā. Loki iet no stacijas uz staciju, tiem ir josla katram virzienam un tie nes savu kravu attēlus. Taisnas līnijas un logs ar burtiem ir no sākotnējās spēles
@@ -333,6 +345,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Noklikš
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Virszeme
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Augstums: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Ar bultiņām maināt augstumu par 50 m, vai noklikšķiniet uz tā un ievadiet. Aizveriet pazemes joslu, lai atgrieztos virszemē
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Velciet šo mietu, lai būvbedri palielinātu vai samazinātu
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Velciet ekskavatoru, lai būvbedri pārvietotu
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Vadītāja seja
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Cilvēki
 STR_PAINTED_FACE_TAB_HEAD                                       :Galva
@@ -518,3 +532,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :saražots: {CAR
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :aizvests: {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Sasaistīt pazemes būvniecības rīkjoslu ar sliežu un ceļu rīkjoslām: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Kopā ar sliežu, ceļu vai tramvaju rīkjoslu, kā arī pēc tuneļa ieejas uzbūvēšanas atvērt arī pazemes būvniecības rīkjoslu. Ja izslēgts, tā atveras tikai no izvēlnes Ainavas veidošana. Ctrl un peles ritenītis tāpat maina augstumu, un klikšķis ar vidējo pogu atgriež virszemē
+STR_CONFIG_SETTING_EXCAVATION                                   :Pazemē atvērt tikai būvbedri: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pazemē tiek atvērta tikai daļa zemes, un viss ap to paliek, kā ir. Velciet kādu no mietiem, lai būvbedri palielinātu vai samazinātu, un ekskavatoru, lai to pārvietotu. Ctrl un klikšķis ar peles vidējo pogu rok pie rādītāja. Ja izslēgts, visa karte tiek nogriezta parādītajā augstumā
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Jaunas būvbedres lielums: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cik garas ir būvbedres malas sākumā. Īsākas tās padarīt nevar
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Lielākā būvbedre: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Cik garas var būt būvbedres malas. Lielu būvbedri dators zīmē ilgāk
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Lielāka būvbedre lielākā dziļumā: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Dziļa būvbedre ir lielāka jau no sākuma, jo tās malas aizsedz vairāk pamatnes
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Par lauciņu vairāk katrā pusē uz {COMMA} līme{P ni ņiem ņiem}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Nekad
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Ūdens dziļums būvbedres malā: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Ja būvbedre ir jūrā, ezerā vai upē, tās malā līdz šim dziļumam redzams ūdens un zem tā zeme. Tas maina tikai to, ko redzat, nevis to, kur var būvēt
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} līme{P nis ņi ņu}

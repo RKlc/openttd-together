@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Trenuri
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Autovehicule
 STR_VEHICLE_TYPE_SHIPS                                          :Nave
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Aeronave
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Păstrează acest loc{}Cât timp butonul este apăsat, harta se redeschide acolo unde a fost închisă. Altfel se deschide centrată pe poziția curentă
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Autosalvare: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Alege intervalul de timp dintre salvările automate
@@ -129,6 +130,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :De bază arată
 STR_PURCHASE_VIEW_BASIC                                         :De bază
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Complet
+STR_CONFIG_SETTING_STATION_FRAME                                :Încadrează pătratele unei stații cât timp fereastra ei este deschisă: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Cât timp fereastra unei stații este deschisă, pe hartă o linie subțire înconjoară pătratele care îi aparțin, la suprafață sau la nivelul subteran afișat
 STR_ENGINE_DRIVE_STEAM                                          :Abur
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Electrică
@@ -214,6 +217,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Încă nu exist
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Cine construiește o stație aici apare cu evaluarea sa.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Clic pe o acțiune pentru a citi ce face.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Doar privești. Numai o companie poate acționa aici.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}În așteptare: {CARGO_LONG}{}Evaluare: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Deschide pământul la partea subterană a acestei stații. Ctrl+Click deschide acolo o fereastră nouă. Ctrl și un clic cu butonul din mijloc pe numele ei de pe hartă fac același lucru{}Nivelul {NUM} sub pământ
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Deschide pământul la părțile subterane ale acestei stații. Fiecare clic trece la următoarea. Ctrl+Click deschide acolo o fereastră nouă. Ctrl și un clic cu butonul din mijloc pe numele ei de pe hartă duc la prima{}Următorul clic: partea {NUM} din {NUM}, nivelul {NUM} sub pământ
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Deschide pământul la partea subterană a acestui punct de tranzit. Ctrl+Click deschide acolo o fereastră nouă{}Nivelul {NUM} sub pământ
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Deschide pământul la părțile subterane ale acestui punct de tranzit. Fiecare clic trece la următoarea. Ctrl+Click deschide acolo o fereastră nouă{}Următorul clic: partea {NUM} din {NUM}, nivelul {NUM} sub pământ
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Nivelul {NUM} sub pământ
+STR_BELOW_GROUND_PART                                           :{BLACK}Partea {NUM} din {NUM}, nivelul {NUM} sub pământ
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Transparent
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Arată harta în această stare. Fiecare dintre cele două își amintește propriile alegeri
@@ -269,6 +279,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Sedii noi și p
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sediile companiilor și navele jocului original sunt desenate din nou la rezoluție mare. Dezactivat, arată ca în jocul original. Ce aduce un NewGRF este arătat mereu așa cum este
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Copaci noi în ținuturile calde și reci: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Copacii climei subtropicale și subarctice sunt desenați din nou la rezoluție mare, și cu zăpadă, iar fiecare copac matur are patru forme. Dezactivat, arată ca în jocul original. Copacii aduși de un NewGRF sunt arătați mereu așa cum sunt
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Sol nou: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Iarba, pământul, nisipul, zăpada, stâncile, plajele și malurile râurilor sunt pictate cu imagini mari, care nu sunt la fel pe fiecare pătrat, iar gurile tunelurilor se potrivesc cu ele. Înlocuiesc și solul dintr-un NewGRF. Dezactivat, terenul arată ca în jocul original sau ca în NewGRF-urile tale. Țara jucăriilor și un ecran cu 256 de culori au întotdeauna solul vechi
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspectul fluxului de încărcătură: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Cum este arătat fluxul de încărcătură pe hartă și în fereastra hărții. Arcele merg din stație în stație, cu o bandă pentru fiecare sens, și poartă imaginile încărcăturilor lor. Liniile drepte și fereastra cu litere sunt cele din jocul original
@@ -333,6 +345,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Apasă p
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Suprafață
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Înălțime: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Cu săgețile schimbi înălțimea cu 50 m, sau apasă pe ea pentru a o introduce. Închide bara subterană pentru a reveni la suprafață
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Trage acest jalon pentru a mări sau micșora excavația
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Trage excavatorul pentru a muta excavația
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Fața președintelui
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Persoane
 STR_PAINTED_FACE_TAB_HEAD                                       :Cap
@@ -518,3 +532,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} p
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} preluate
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Conectează bara pentru construcții subterane cu cele pentru șine și drumuri: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Împreună cu bara pentru șine, drumuri sau tramvaie, și după construirea unei guri de tunel, deschide și bara pentru construcții subterane. Dezactivat, ea se deschide numai din meniul Modificare peisaj. Ctrl și rotița mouse-ului schimbă oricum înălțimea, iar un clic cu butonul din mijloc revine la suprafață
+STR_CONFIG_SETTING_EXCAVATION                                   :Deschide sub pământ doar o excavație: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sub pământ se deschide doar o parte a terenului, iar tot ce este în jur rămâne cum este. Trage unul dintre jaloane pentru a mări sau micșora excavația și excavatorul pentru a o muta. Ctrl și un clic cu butonul din mijloc al mouse-ului sapă la cursor. Dezactivat, întreaga hartă este tăiată la înălțimea afișată
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Mărimea unei excavații noi: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cât de lungi sunt laturile unei excavații la început. Nu pot fi făcute mai scurte
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Cea mai mare excavație: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Cât de lungi pot fi laturile unei excavații. Pe una mare calculatorul o desenează mai încet
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavație mai mare la adâncime mai mare: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :O excavație adâncă este mai mare de la început, pentru că marginile ei ascund mai mult din fund
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Un pătrat în plus pe fiecare latură la {COMMA} {P nivel niveluri "de niveluri"}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Niciodată
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Adâncimea apei la marginea unei excavații: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Unde excavația este în mare, într-un lac sau într-un râu, marginea ei arată apă până la această adâncime și pământ dedesubt. Aceasta schimbă doar ce se vede, nu și unde se poate construi
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} {P nivel niveluri "de niveluri"}

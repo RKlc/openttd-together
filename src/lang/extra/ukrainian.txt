@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Поїзди
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Авто
 STR_VEHICLE_TYPE_SHIPS                                          :Кораблі
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Авіація
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Зберігати це місце{}Поки кнопку натиснуто, мапа знову відкривається там, де її закрили. Інакше вона відкривається на поточному місці
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Автозбереження: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Оберіть проміжок між автоматичними збереженнями гри
@@ -128,6 +129,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Основне 
 STR_PURCHASE_VIEW_BASIC                                         :Основне
 STR_PURCHASE_VIEW_NORMAL                                        :Звичайне
 STR_PURCHASE_VIEW_FULL                                          :Повне
+STR_CONFIG_SETTING_STATION_FRAME                                :Обводити клітинки станції, поки відкрите її вікно: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Поки вікно станції відкрите, на мапі тонка лінія обводить клітинки, що до неї належать, на поверхні або на показаному підземному рівні
 STR_ENGINE_DRIVE_STEAM                                          :Парова
 STR_ENGINE_DRIVE_DIESEL                                         :Дизельна
 STR_ENGINE_DRIVE_ELECTRIC                                       :Електрична
@@ -213,6 +216,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :У цьому �
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Хто збудує тут станцію, з'явиться тут зі своїм рейтингом.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Клацніть дію, щоб прочитати, що вона робить.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Ви лише спостерігаєте. Діяти тут може тільки компанія.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Чекає: {CARGO_LONG}{}Рейтинг: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Відкрити землю біля підземної частини цієї станції. Ctrl+клік відкриває там нове вікно перегляду. Те саме робить Ctrl із кліком середньою кнопкою по її назві на мапі{}Підземний рівень {NUM}
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Відкрити землю біля підземних частин цієї станції. Кожен клік веде до наступної. Ctrl+клік відкриває там нове вікно перегляду. Ctrl із кліком середньою кнопкою по її назві на мапі веде до першої{}Наступний клік: частина {NUM} з {NUM}, підземний рівень {NUM}
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Відкрити землю біля підземної частини цієї точки маршруту. Ctrl+клік відкриває там нове вікно перегляду{}Підземний рівень {NUM}
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Відкрити землю біля підземних частин цієї точки маршруту. Кожен клік веде до наступної. Ctrl+клік відкриває там нове вікно перегляду{}Наступний клік: частина {NUM} з {NUM}, підземний рівень {NUM}
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Підземний рівень {NUM}
+STR_BELOW_GROUND_PART                                           :{BLACK}Частина {NUM} з {NUM}, підземний рівень {NUM}
 STR_TRANSPARENCY_STATE_NORMAL                                   :Звичайний
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Прозорий
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показує карту в цьому стані. Кожен із двох пам'ятає власний вибір
@@ -268,6 +278,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Нові шта
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Штаб-квартири компаній і кораблі оригінальної гри намальовано заново у високій роздільності. Якщо вимкнено, вони мають вигляд як в оригінальній грі. Те, що приносить NewGRF, завжди показується таким, яким воно є
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Нові дерева спекотної та холодної місцевості: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Дерева субтропічної та субарктичної місцевості намальовано заново у високій роздільності, також зі снігом, і кожне доросле дерево має чотири форми. Якщо вимкнено, вони мають вигляд як в оригінальній грі. Дерева, які приносить NewGRF, завжди показуються такими, якими вони є
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Нова поверхня землі: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Трава, земля, пісок, сніг, скелі, пляжі та береги річок намальовані великими зображеннями, які не однакові на кожній клітинці, і входи в тунелі до них пасують. Вони заміняють і поверхню з NewGRF. Якщо вимкнено, місцевість виглядає як у початковій грі або у ваших NewGRF. Країна іграшок і екран із 256 кольорами завжди мають стару поверхню
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вигляд вантажопотоків: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Як вантажопотоки показано на карті та у вікні карти. Дуги йдуть від станції до станції, мають смугу для кожного напрямку й несуть зображення своїх вантажів. Прямі лінії та вікно з літерами взято з оригінальної гри
@@ -332,6 +344,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Клац
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Поверхня
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Висота: {NUM} м
 STR_RAIL_SLICE_HELP                                             :{BLACK}Стрілки змінюють висоту на 50 м, або клацніть її та введіть. Закрийте підземну панель, щоб повернутися на поверхню
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Перетягніть цю віху, щоб збільшити або зменшити котлован
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Перетягніть екскаватор, щоб перемістити котлован
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Обличчя керівника
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Люди
 STR_PAINTED_FACE_TAB_HEAD                                       :Голова
@@ -518,5 +532,18 @@ STR_INDUSTRY_CHAIN_MADE                                         :виробле�
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :вивезено: {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Пов'язати панель підземного будівництва з панелями колій і доріг: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Разом з панеллю колій, доріг або трамваїв, а також після побудови входу в тунель відкривати й панель підземного будівництва. Якщо вимкнено, вона відкривається лише з меню «Ландшафт». Ctrl і коліщатко миші все одно змінюють висоту, а клацання середньою кнопкою повертає на поверхню
+STR_CONFIG_SETTING_EXCAVATION                                   :Під землею відкривати лише котлован: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Під землею відкривається лише частина місцевості, а все навколо лишається як є. Перетягніть одну з віх, щоб збільшити або зменшити котлован, а екскаватор - щоб перемістити його. Ctrl і клік середньою кнопкою миші копають біля вказівника. Якщо вимкнено, усю мапу зрізано на показаній висоті
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Розмір нового котлована: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Довжина сторін котлована на початку. Коротшими їх зробити не можна
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Найбільший котлован: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Якої довжини можуть бути сторони котлована. Великий котлован комп'ютер малює довше
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Збільшувати котлован із глибиною: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Глибокий котлован одразу більший, бо його краї закривають більше дна
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :На клітинку більше з кожного боку на {COMMA} рів{P ень ні нів}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Ніколи
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Глибина води біля краю котлована: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Якщо котлован викопано в морі, озері чи річці, біля його краю до цієї глибини видно воду, а нижче землю. Це змінює лише те, що видно, а не те, де можна будувати
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} рів{P ень ні нів}
 STR_GAME_FILES_MEGABYTES                                        :{NUM} МБ
 STR_GAME_FILES_GIGABYTES                                        :{DECIMAL} ГБ

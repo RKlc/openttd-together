@@ -4,6 +4,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Влакове
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Камиони/Автобуси
 STR_VEHICLE_TYPE_SHIPS                                          :Кораби
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Самолети
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Запазване на това място{}Докато бутонът е натиснат, картата се отваря отново там, където е била затворена. Иначе се отваря върху текущото място
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Автоматично запазване: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Изберете интервал между автоматично запаметяване на играта
@@ -118,6 +119,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Основно 
 STR_PURCHASE_VIEW_BASIC                                         :Основно
 STR_PURCHASE_VIEW_NORMAL                                        :Нормално
 STR_PURCHASE_VIEW_FULL                                          :Пълно
+STR_CONFIG_SETTING_STATION_FRAME                                :Ограждане на полетата на станция, докато прозорецът ѝ е отворен: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Докато прозорецът на станция е отворен, на картата тънка линия огражда полетата, които ѝ принадлежат, на повърхността или на показаното ниво под земята
 STR_ENGINE_DRIVE_STEAM                                          :Парно
 STR_ENGINE_DRIVE_DIESEL                                         :Дизелово
 STR_ENGINE_DRIVE_ELECTRIC                                       :Електрическо
@@ -203,6 +206,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :В този г�
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Който построи станция тук, се появява с рейтинга си.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Щракнете върху дейност, за да прочетете какво прави.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Само наблюдавате. Тук може да действа само компания.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Чака: {CARGO_LONG}{}Оценка: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Отваря земята при подземната част на тази станция. Ctrl+Click отваря там нов изглед. Ctrl и щракване със средния бутон върху името ѝ на картата правят същото{}Ниво {NUM} под земята
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Отваря земята при подземните части на тази станция. Всяко щракване води към следващата. Ctrl+Click отваря там нов изглед. Ctrl и щракване със средния бутон върху името ѝ на картата водят към първата{}Следващото щракване: част {NUM} от {NUM}, ниво {NUM} под земята
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Отваря земята при подземната част на този междинен пункт. Ctrl+Click отваря там нов изглед{}Ниво {NUM} под земята
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Отваря земята при подземните части на този междинен пункт. Всяко щракване води към следващата. Ctrl+Click отваря там нов изглед{}Следващото щракване: част {NUM} от {NUM}, ниво {NUM} под земята
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Ниво {NUM} под земята
+STR_BELOW_GROUND_PART                                           :{BLACK}Част {NUM} от {NUM}, ниво {NUM} под земята
 STR_TRANSPARENCY_STATE_NORMAL                                   :Нормално
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Прозрачно
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показва картата в това състояние. Всяко от двете помни собствения си избор
@@ -258,6 +268,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Нови сед
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Седалищата на компаниите и корабите от оригиналната игра са нарисувани наново с висока разделителна способност. Изключено, те изглеждат като в оригиналната игра. Това, което носи NewGRF, винаги се показва такова, каквото е
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Нови дървета в горещата и студената земя: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Дърветата от субтропичния и субарктичния климат са нарисувани наново с висока разделителна способност, също и със сняг, и всяко пораснало дърво има четири форми. Изключено, те изглеждат като в оригиналната игра. Дърветата, които носи NewGRF, винаги се показват такива, каквито са
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Нова земна повърхност: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Тревата, пръстта, пясъкът, снегът, скалите, плажовете и речните брегове са нарисувани с големи изображения, които не са еднакви на всяко поле, и входовете на тунелите им подхождат. Те заменят и повърхността от NewGRF. Ако е изключено, земята изглежда както в оригиналната игра или във вашите NewGRF. Страната на играчките и екран с 256 цвята винаги имат старата повърхност
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вид на товарните потоци: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Как се показват товарните потоци на картата и в прозореца на картата. Дъгите водят от гара до гара, имат лента за всяка посока и носят картинки на своите товари. Правите линии и прозорецът с букви са от оригиналната игра
@@ -322,6 +334,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Щрак
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Повърхност
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Височина: {NUM} м
 STR_RAIL_SLICE_HELP                                             :{BLACK}Със стрелките променяте височината с по 50 м или щракнете върху нея и я въведете. Затворете подземната лента, за да се върнете на повърхността
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Издърпайте този прът, за да увеличите или намалите изкопа
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Издърпайте багера, за да преместите изкопа
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Лице на управителя
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Хора
 STR_PAINTED_FACE_TAB_HEAD                                       :Глава
@@ -507,3 +521,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :произве�
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :извозено: {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Инструменти за строеж под земята заедно с тези за релси и пътища: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Заедно с лентата за релси, пътища или трамваи, както и след построяване на вход на тунел, се отваря и лентата за строеж под земята. Ако е изключено, тя се отваря само от менюто Тераформиране. Ctrl и колелцето на мишката пак променят височината, а щракване със средния бутон връща на повърхността
+STR_CONFIG_SETTING_EXCAVATION                                   :Под земята да се отваря само изкоп: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Под земята се отваря само част от терена, а всичко около нея остава както е. Издърпайте някой от прътите, за да увеличите или намалите изкопа, и багера, за да го преместите. Ctrl и щракване със средния бутон на мишката копаят при показалеца. Ако е изключено, цялата карта се отрязва на показаната височина
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Размер на нов изкоп: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Колко дълги са страните на изкопа в началото. По-къси не могат да станат
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Най-голям изкоп: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Колко дълги могат да станат страните на изкопа. Голям изкоп се рисува по-бавно от компютъра
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :По-голям изкоп на по-голяма дълбочина: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Дълбокият изкоп е по-голям от самото начало, защото краищата му скриват повече от дъното
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :С едно поле повече от всяка страна на {COMMA} нив{P о а}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Никога
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Дълбочина на водата в края на изкоп: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Когато изкопът е в море, езеро или река, в края му до тази дълбочина се вижда вода, а под нея земя. Това променя само какво се вижда, а не къде може да се строи
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} нив{P о а}

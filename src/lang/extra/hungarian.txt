@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Vonat
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Közúti Jármű
 STR_VEHICLE_TYPE_SHIPS                                          :Hajó
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Repülőgép
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Hely megtartása{}Amíg be van nyomva, a térkép ott nyílik meg újra, ahol bezártad. Egyébként az aktuális helyre igazítva nyílik meg
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Automatikus mentés: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Az automatikus mentések között eltelő idő
@@ -132,6 +133,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Az Alap azt mut
 STR_PURCHASE_VIEW_BASIC                                         :Alap
 STR_PURCHASE_VIEW_NORMAL                                        :Normál
 STR_PURCHASE_VIEW_FULL                                          :Teljes
+STR_CONFIG_SETTING_STATION_FRAME                                :Az állomás mezőinek keretezése, amíg az ablaka nyitva van: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Amíg egy állomás ablaka nyitva van, a térképen vékony vonal veszi körül a hozzá tartozó mezőket, a felszínen vagy az éppen látható föld alatti szinten
 STR_ENGINE_DRIVE_STEAM                                          :Gőz
 STR_ENGINE_DRIVE_DIESEL                                         :Dízel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Villamos
@@ -217,6 +220,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Ebben a városb
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Aki itt állomást épít, az értékelésével együtt megjelenik itt.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kattints egy intézkedésre, hogy elolvasd, mit tesz.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Te csak nézelődsz. Itt csak egy vállalat cselekedhet.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Várakozik: {CARGO_LONG}{}Értékelés: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Megnyitja a földet az állomás föld alatti részénél. Ctrl+kattintással új nézet nyílik ott. A Ctrl és a középső gomb a nevén a térképen ugyanezt teszi{}{NUM}. szint a föld alatt
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Megnyitja a földet az állomás föld alatti részeinél. Minden kattintás a következőhöz visz. Ctrl+kattintással új nézet nyílik ott. A Ctrl és a középső gomb a nevén a térképen az elsőhöz visz{}A következő kattintás: {NUM}/{NUM}. rész, {NUM}. szint a föld alatt
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Megnyitja a földet az ellenőrzőpont föld alatti részénél. Ctrl+kattintással új nézet nyílik ott{}{NUM}. szint a föld alatt
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Megnyitja a földet az ellenőrzőpont föld alatti részeinél. Minden kattintás a következőhöz visz. Ctrl+kattintással új nézet nyílik ott{}A következő kattintás: {NUM}/{NUM}. rész, {NUM}. szint a föld alatt
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}{NUM}. szint a föld alatt
+STR_BELOW_GROUND_PART                                           :{BLACK}{NUM}/{NUM}. rész, {NUM}. szint a föld alatt
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normál
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Átlátszó
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Ebben az állapotban mutatja a térképet. Mindkettő megjegyzi a saját beállításait
@@ -272,6 +282,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Új székházak
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :A vállalatok székházai és az eredeti játék hajói újra vannak rajzolva, nagy felbontásban. Kikapcsolva úgy néznek ki, mint az eredeti játékban. Amit egy NewGRF hoz, az mindig úgy látszik, ahogy van
 STR_CONFIG_SETTING_REDRAWN_TREES                                :A forró és a hideg táj új fái: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :A szubtrópusi és a szubarktikus táj fái újra vannak rajzolva, nagy felbontásban, hóval is, és minden kifejlett fának négy alakja van. Kikapcsolva úgy néznek ki, mint az eredeti játékban. Azok a fák, amelyeket egy NewGRF hoz, mindig úgy látszanak, ahogy vannak
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Új talaj: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :A füvet, a földet, a homokot, a havat, a sziklákat, a partokat és a folyópartokat nagy képek rajzolják ki, amelyek nem minden mezőn egyformák, és az alagútszájak is illeszkednek hozzájuk. A NewGRF-ek talaját is felváltják. Kikapcsolva a táj olyan, mint az eredeti játékban vagy a NewGRF-ekben. Játékországnak és a 256 színű képernyőnek mindig a régi talaja van
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :A rakományáramlás megjelenése: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hogyan látszik a rakományáramlás a térképen és a térképablakban. Az ívek állomástól állomásig futnak, minden iránynak külön sávja van, és a rakományaik képét viselik. Az egyenes vonalak és a betűs ablak az eredeti játékból valók
@@ -336,6 +348,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kattints
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Felszín
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Magasság: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}A nyilakkal 50 m-enként változik a magasság, vagy kattints rá és írd be. A felszínre a föld alatti eszköztár bezárásával térsz vissza
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Húzd ezt a rudat a munkagödör nagyításához vagy kicsinyítéséhez
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Húzd a kotrógépet a munkagödör áthelyezéséhez
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Az elnök arca
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Személyek
 STR_PAINTED_FACE_TAB_HEAD                                       :Fej
@@ -522,3 +536,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} k
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} elszállítva
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :A föld alatti építés eszköztárának megnyitása a vasút és az út eszköztárával: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :A vasút, az út vagy a villamos eszköztárával együtt, és egy alagútszáj megépítése után is nyissa meg a föld alatti építés eszköztárát. Kikapcsolva csak a Tájrendezés menüből nyílik meg. A Ctrl és az egér görgője így is állítja a magasságot, a középső gombbal kattintva pedig visszatérsz a felszínre
+STR_CONFIG_SETTING_EXCAVATION                                   :A föld alatt csak munkagödör nyíljon: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :A föld alatt a tájnak csak egy része nyílik meg, körülötte minden marad, ahogy van. Az egyik rúd húzásával nagyobb vagy kisebb lesz a munkagödör, a kotrógépével áthelyezhető. A Ctrl és az egér középső gombja a mutatónál ás. Kikapcsolva az egész térkép le van vágva a nézett magasságban
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Új munkagödör mérete: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Milyen hosszúak a munkagödör oldalai az elején. Ennél rövidebbre nem húzhatók
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Legnagyobb munkagödör: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Milyen hosszúak lehetnek a munkagödör oldalai. Egy nagyot tovább rajzol a számítógép
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Nagyobb munkagödör nagyobb mélységben: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :A mély munkagödör már az elején nagyobb, mert a szélei többet takarnak el az aljából
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Egy mezővel több minden oldalon {COMMA} szintenként
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Soha
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Vízmélység a munkagödör szélén: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Ahol a munkagödör tengerben, tóban vagy folyóban van, a szélén eddig a mélységig víz látszik, alatta pedig föld. Ez csak azt változtatja meg, amit látsz, azt nem, hogy hol lehet építeni
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} szint

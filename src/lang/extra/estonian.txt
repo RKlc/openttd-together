@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Rongid
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Mootorsõidukid
 STR_VEHICLE_TYPE_SHIPS                                          :Laevad
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Õhusõidukid
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Hoia seda kohta{}Kui nupp on all, avaneb kaart jälle seal, kus see suleti. Muidu avaneb see praeguse asukoha järgi keskele
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Salvestusväłp: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Vali välpsalvestuste vaheline ajavahemik
@@ -128,6 +129,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Põhiline näit
 STR_PURCHASE_VIEW_BASIC                                         :Põhiline
 STR_PURCHASE_VIEW_NORMAL                                        :Tavaline
 STR_PURCHASE_VIEW_FULL                                          :Kõik
+STR_CONFIG_SETTING_STATION_FRAME                                :Raami jaama ruudud, kuni selle aken on lahti: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Kuni jaama aken on lahti, ümbritseb kaardil peenike joon ruute, mis jaamale kuuluvad, maapinnal või näidataval maa-alusel tasandil
 STR_ENGINE_DRIVE_STEAM                                          :Aur
 STR_ENGINE_DRIVE_DIESEL                                         :Diisel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elekter
@@ -213,6 +216,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Selles asulas e
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kes siia jaama ehitab, ilmub siia koos oma hinnanguga.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klõpsa toimingul, et lugeda, mida see teeb.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Sa ainult vaatad. Siin saab tegutseda vaid ettevõte.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Ootab: {CARGO_LONG}{}Hinnang: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Avab maa selle jaama maa-aluse osa kohal. Ctrl+klõps avab seal uue vaate. Ctrl ja klõps keskmise nupuga selle nimel kaardil teevad sama{}Maa-alune tasand {NUM}
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Avab maa selle jaama maa-aluste osade kohal. Iga klõps viib järgmise juurde. Ctrl+klõps avab seal uue vaate. Ctrl ja klõps keskmise nupuga selle nimel kaardil viivad esimese juurde{}Järgmine klõps: osa {NUM}/{NUM}, maa-alune tasand {NUM}
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Avab maa selle teemärgise maa-aluse osa kohal. Ctrl+klõps avab seal uue vaate{}Maa-alune tasand {NUM}
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Avab maa selle teemärgise maa-aluste osade kohal. Iga klõps viib järgmise juurde. Ctrl+klõps avab seal uue vaate{}Järgmine klõps: osa {NUM}/{NUM}, maa-alune tasand {NUM}
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Maa-alune tasand {NUM}
+STR_BELOW_GROUND_PART                                           :{BLACK}Osa {NUM}/{NUM}, maa-alune tasand {NUM}
 STR_TRANSPARENCY_STATE_NORMAL                                   :Tavaline
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Läbipaistev
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näitab kaarti selles olekus. Kumbki mäletab oma valikuid
@@ -268,6 +278,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Uued peakorteri
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Ettevõtete peakorterid ja algse mängu laevad on uuesti joonistatud suure lahutusega. Väljalülitatult näevad nad välja nagu algses mängus. Mida NewGRF kaasa toob, näidatakse alati sellisena, nagu see on
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Kuuma ja külma maa uued puud: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Lähistroopilise ja lähisarktilise maa puud on uuesti joonistatud suure lahutusega, ka lumega, ja igal täiskasvanud puul on neli kuju. Väljalülitatult näevad nad välja nagu algses mängus. Puid, mille NewGRF kaasa toob, näidatakse alati sellistena, nagu need on
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Uus maapind: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Rohi, muld, liiv, lumi, kaljud, rannad ja jõekaldad on maalitud suurte piltidega, mis ei ole igal ruudul ühesugused, ja tunnelisuudmed sobivad nendega. Need asendavad ka NewGRF-i maapinna. Väljalülitatuna näeb maastik välja nagu algses mängus või sinu NewGRF-ides. Mänguasjamaal ja 256 värviga ekraanil on alati vana maapind
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Kaubavoo välimus: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kuidas kaubavoogu kaardil ja kaardiaknas näidatakse. Kaared kulgevad jaamast jaama, neil on kummagi suuna jaoks oma rada ja nad kannavad oma kaupade pilte. Sirged jooned ja tähtedega aken on algsest mängust
@@ -332,6 +344,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klõpsa 
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Maapind
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Kõrgus: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Nooltega muudad kõrgust 50 m kaupa, või klõpsa kõrgusel ja sisesta see. Maapinnale naased maa-aluse tööriistariba sulgemisega
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Lohista seda tulpa, et teha kaevik suuremaks või väiksemaks
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Lohista ekskavaatorit, et kaevikut liigutada
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Presidendi nägu
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Inimesed
 STR_PAINTED_FACE_TAB_HEAD                                       :Pea
@@ -517,3 +531,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} t
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} ära viidud
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Maa-aluse ehituse riba sidumine rööbaste ja teede ribadega: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Koos rööbaste, teede või trammide ribaga, ja pärast tunnelisuudme ehitamist, ava ka maa-aluse ehituse riba. Väljalülitatuna avaneb see ainult menüüst Maapinna kujundamine. Ctrl ja hiire ratas muudavad kõrgust ikka, ja klõps keskmise nupuga viib tagasi maapinnale
+STR_CONFIG_SETTING_EXCAVATION                                   :Ava maa all ainult kaevik: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Maa all avatakse ainult osa maastikust ja kõik selle ümber jääb nii, nagu on. Lohista üht tulpa, et teha kaevik suuremaks või väiksemaks, ja ekskavaatorit, et seda liigutada. Ctrl ja klõps hiire keskmise nupuga kaevavad kursori kohal. Väljalülitatuna lõigatakse kogu kaart näidataval kõrgusel ära
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Uue kaeviku suurus: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kui pikad on kaeviku küljed alguses. Lühemaks neid teha ei saa
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Suurim kaevik: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kui pikaks saab kaeviku külgi teha. Suure kaeviku joonistamine võtab arvutil kauem aega
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Suurem kaevik suuremas sügavuses: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Sügav kaevik on algusest peale suurem, sest selle servad varjavad rohkem põhja
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Igal küljel üks ruut rohkem {COMMA} tasandi kohta
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Mitte kunagi
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Vee sügavus kaeviku serval: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Kui kaevik on meres, järves või jões, on selle serval kuni selle sügavuseni näha vesi ja selle all maa. See muudab ainult seda, mida näed, mitte seda, kuhu saab ehitada
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} tasand{P "" it}

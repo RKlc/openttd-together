@@ -95,6 +95,7 @@ STR_GRAPH_DELIVERED_CARGO_BY_CARGO_MODE_TOOLTIP                 :{BLACK}Отоб
 STR_GRAPH_LAST_N_PRODUCTION_INTERVALS_TIME_LABEL                :{TINY_FONT}{BLACK}Последние {NUM} производственных интервала
 
 STR_SMALLMAP_SCREENSHOT                                         :{BLACK}Скриншот
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Сохранять это место{}Пока кнопка нажата, карта снова открывается там, где её закрыли. Иначе она открывается на текущей позиции
 
 STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} не имеет задания на посещение депо в своём расписании
 STR_NEWS_TRAIN_OVERSHOT_STATION                                 :{WHITE}{VEHICLE} не смог остановиться в {STRING} из-за чрезмерной скорости
@@ -275,6 +276,8 @@ STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_DUAL_BUTTONS_HELPTEXT:Есл�
 
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL                    :Скрывать метки в окне просмотра путевых точек: {STRING}
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL_HELPTEXT           :Если включено, то ярлыки путевых точек могут быть скрыты по отдельности.{}Полезно, когда незначительные путевые точки не требуют обозначения или путевые точки используются декоративно.
+STR_CONFIG_SETTING_STATION_FRAME                                :Обводить клетки станции, пока открыто её окно: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Пока окно станции открыто, на карте тонкая линия обводит относящиеся к ней клетки, на поверхности или на показанном подземном уровне
 
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION                      :Отключать анимацию воды: {STRING}
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION_HELPTEXT             :Если включено, то анимация воды отключится, если масштаб изображения будет на указанном и большем уровене отдаления.{}Это может помочь избежать графических артефактов с анимированной водой при высоких уровнях отдаления в некоторых наборах базовой графики.
@@ -1262,6 +1265,12 @@ STR_STATION_VIEW_DEPARTURES_TOOLTIP                             :{BLACK}Пока
 
 STR_STATION_VIEW_HISTORY_BUTTON                                 :{BLACK}История
 STR_STATION_VIEW_HISTORY_TOOLTIP                                :{BLACK}Показать историю ожидающих грузов
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Открыть землю у подземной части этой станции. Ctrl+щелчок открывает там новое окно просмотра. То же делает Ctrl со щелчком средней кнопкой по её названию на карте{}Подземный уровень {NUM}
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Открыть землю у подземных частей этой станции. Каждый щелчок ведёт к следующей. Ctrl+щелчок открывает там новое окно просмотра. Ctrl со щелчком средней кнопкой по её названию на карте ведёт к первой{}Следующий щелчок: часть {NUM} из {NUM}, подземный уровень {NUM}
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Открыть землю у подземной части этой маршрутной точки. Ctrl+щелчок открывает там новое окно просмотра{}Подземный уровень {NUM}
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Открыть землю у подземных частей этой маршрутной точки. Каждый щелчок ведёт к следующей. Ctrl+щелчок открывает там новое окно просмотра{}Следующий щелчок: часть {NUM} из {NUM}, подземный уровень {NUM}
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Подземный уровень {NUM}
+STR_BELOW_GROUND_PART                                           :{BLACK}Часть {NUM} из {NUM}, подземный уровень {NUM}
 
 STR_DEPARTURES_CAPTION                                          :{WHITE}{STRING} Информация о путешествиях в реальном времени
 STR_DEPARTURES_CAPTION_FILTER                                   :{WHITE}{STRING} - В направлении {STRING}
@@ -2416,6 +2425,7 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :В этом г�
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Тот, кто построит здесь станцию, появится здесь со своим рейтингом.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Щёлкните по действию, чтобы прочитать, что оно делает.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Вы только наблюдаете. Действовать здесь может только компания.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Ожидает: {CARGO_LONG}{}Рейтинг: {COMMA}% ({STRING})
 STR_TRANSPARENCY_STATE_NORMAL                                   :Обычный
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Прозрачный
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Показывает карту в этом состоянии. Каждое из двух помнит свой выбор
@@ -2436,6 +2446,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Новые шт
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Штаб-квартиры компаний и корабли исходной игры нарисованы заново в высоком разрешении. Если выключено, они выглядят как в исходной игре. То, что приносит NewGRF, всегда показывается таким, какое оно есть
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Новые деревья жаркой и холодной местности: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Деревья субтропической и субарктической местности нарисованы заново в высоком разрешении, в том числе со снегом, и у каждого взрослого дерева четыре формы. Если выключено, они выглядят как в исходной игре. Деревья, которые приносит NewGRF, всегда показываются такими, какие они есть
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Новая поверхность земли: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Трава, земля, песок, снег, скалы, пляжи и берега рек нарисованы большими картинками, которые не повторяются на каждой клетке, и входы в туннели к ним подходят. Они заменяют и поверхность из NewGRF. Если выключено, местность выглядит как в исходной игре или в ваших NewGRF. В стране игрушек и на экране с 256 цветами поверхность всегда старая
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вид грузопотоков: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Как грузопотоки показываются на карте и в окне карты. Дуги идут от станции к станции, у каждого направления своя полоса, и они несут изображения своих грузов. Прямые линии и окно с буквами взяты из исходной игры
@@ -2500,6 +2512,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Щёлк
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Поверхность
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Высота: {NUM} м
 STR_RAIL_SLICE_HELP                                             :{BLACK}Стрелки меняют высоту на 50 м, или щёлкните по ней и введите. Закройте подземную панель, чтобы вернуться на поверхность
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Перетащите эту веху, чтобы увеличить или уменьшить котлован
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Перетащите экскаватор, чтобы переместить котлован
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Лицо директора
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Люди
 STR_PAINTED_FACE_TAB_HEAD                                       :Голова
@@ -2686,5 +2700,18 @@ STR_INDUSTRY_CHAIN_MADE                                         :произве�
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :вывезено: {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Связать панель подземного строительства с панелями рельсов и дорог: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Вместе с панелью рельсов, дорог или трамваев, а также после постройки входа в туннель открывать и панель подземного строительства. Если выключено, она открывается только из меню «Ландшафт». Ctrl и колесо мыши всё равно меняют высоту, а щелчок средней кнопкой возвращает на поверхность
+STR_CONFIG_SETTING_EXCAVATION                                   :Под землёй открывать только котлован: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Под землёй открывается только часть местности, а всё вокруг остаётся как есть. Перетащите одну из вех, чтобы увеличить или уменьшить котлован, а экскаватор - чтобы переместить его. Ctrl и щелчок средней кнопкой мыши роют у указателя. Если выключено, вся карта срезается на показанной высоте
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Размер нового котлована: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Длина сторон котлована в начале. Короче их сделать нельзя
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Наибольший котлован: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Какой длины могут быть стороны котлована. Большой котлован компьютер рисует дольше
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Увеличивать котлован с глубиной: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Глубокий котлован сразу больше, потому что его края закрывают больше дна
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :На клетку больше с каждой стороны на {COMMA} уров{P ень ня ней}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Никогда
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Глубина воды у края котлована: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Если котлован вырыт в море, озере или реке, у его края до этой глубины видна вода, а ниже земля. Это меняет только то, что видно, а не то, где можно строить
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} уров{P ень ня ней}
 STR_GAME_FILES_MEGABYTES                                        :{NUM} МБ
 STR_GAME_FILES_GIGABYTES                                        :{DECIMAL} ГБ

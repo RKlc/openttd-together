@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Junat
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Ajoneuvot
 STR_VEHICLE_TYPE_SHIPS                                          :Laivat
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Ilma-alukset
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Säilytä tämä paikka{}Kun painike on painettuna, kartta avautuu uudelleen siihen, missä se suljettiin. Muuten se avautuu keskitettynä nykyiseen sijaintiin
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Automaattitallennus: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Valitse aikaväli automaattisille pelitallennuksille
@@ -131,6 +132,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Perustaso näyt
 STR_PURCHASE_VIEW_BASIC                                         :Perustaso
 STR_PURCHASE_VIEW_NORMAL                                        :Tavallinen
 STR_PURCHASE_VIEW_FULL                                          :Kaikki
+STR_CONFIG_SETTING_STATION_FRAME                                :Kehystä aseman ruudut, kun sen ikkuna on auki: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Kun aseman ikkuna on auki, ohut viiva kiertää kartalla siihen kuuluvat ruudut maan pinnalla tai näytettävällä maanalaisella tasolla
 STR_ENGINE_DRIVE_STEAM                                          :Höyry
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Sähkö
@@ -216,6 +219,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Tässä kunnass
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Se, joka rakentaa tänne aseman, näkyy tässä arvioineen.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Napsauta toimintoa lukeaksesi, mitä se tekee.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Olet vain katsomassa. Vain yhtiö voi toimia täällä.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Odottaa: {CARGO_LONG}{}Arvio: {COMMA} % ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Avaa maan tämän aseman maanalaisen osan kohdalta. Ctrl+napsautus avaa sinne uuden näkymän. Ctrl ja keskipainikkeen napsautus sen nimeen kartalla tekevät saman{}Maanalainen taso {NUM}
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Avaa maan tämän aseman maanalaisten osien kohdalta. Jokainen napsautus siirtyy seuraavaan. Ctrl+napsautus avaa sinne uuden näkymän. Ctrl ja keskipainikkeen napsautus sen nimeen kartalla siirtyvät ensimmäiseen{}Seuraava napsautus: osa {NUM}/{NUM}, maanalainen taso {NUM}
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Avaa maan tämän reittipisteen maanalaisen osan kohdalta. Ctrl+napsautus avaa sinne uuden näkymän{}Maanalainen taso {NUM}
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Avaa maan tämän reittipisteen maanalaisten osien kohdalta. Jokainen napsautus siirtyy seuraavaan. Ctrl+napsautus avaa sinne uuden näkymän{}Seuraava napsautus: osa {NUM}/{NUM}, maanalainen taso {NUM}
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Maanalainen taso {NUM}
+STR_BELOW_GROUND_PART                                           :{BLACK}Osa {NUM}/{NUM}, maanalainen taso {NUM}
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normaali
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Läpinäkyvä
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Näyttää kartan tässä tilassa. Kumpikin muistaa omat valintansa
@@ -271,6 +281,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Uudet päämaja
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Yhtiöiden päämajat ja alkuperäisen pelin laivat on piirretty uudelleen tarkkoina. Pois päältä ne näyttävät samalta kuin alkuperäisessä pelissä. NewGRF:n tuomat näytetään aina sellaisina kuin ne ovat
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Kuuman ja kylmän maan uudet puut: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Subtrooppisen ja subarktisen maan puut on piirretty uudelleen tarkkoina, myös lumisina, ja jokaisella täysikasvuisella puulla on neljä muotoa. Pois päältä ne näyttävät samalta kuin alkuperäisessä pelissä. NewGRF:n tuomat puut näytetään aina sellaisina kuin ne ovat
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Uusi maanpinta: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Ruoho, maa, hiekka, lumi, kivet, rannat ja jokien penkat maalataan suurilla kuvilla, jotka eivät ole samanlaisia joka ruudussa, ja tunnelinsuut sopivat niihin. Ne korvaavat myös NewGRF:n maanpinnan. Pois päältä maa näyttää samalta kuin alkuperäisessä pelissä tai NewGRF:issäsi. Lelumaassa ja 256 värin näytöllä on aina vanha maanpinta
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Rahtivirran ulkoasu: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Miten rahtivirta näytetään kartalla ja karttaikkunassa. Kaaret kulkevat asemalta asemalle, niissä on kaista kumpaankin suuntaan ja ne kantavat rahtiensa kuvia. Suorat viivat ja kirjainikkuna ovat alkuperäisestä pelistä
@@ -335,6 +347,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Napsauta
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Pinta
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Korkeus: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Nuolilla muutat korkeutta 50 m kerrallaan, tai napsauta korkeutta ja kirjoita se. Palaa pinnalle sulkemalla maanalainen työkalupalkki
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Vedä tätä seivästä suurentaaksesi tai pienentääksesi kaivantoa
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Vedä kaivinkonetta siirtääksesi kaivantoa
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Johtajan kasvot
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Henkilöt
 STR_PAINTED_FACE_TAB_HEAD                                       :Pää
@@ -521,5 +535,18 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} v
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} viety
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Kiinnitä maanalaisen rakentamisen palkki ratojen ja teiden palkkeihin: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Avaa ratojen, teiden tai raitioteiden palkin mukana sekä tunnelinsuun rakentamisen jälkeen myös maanalaisen rakentamisen palkki. Pois päältä se avautuu vain valikosta Maastonmuokkaus. Ctrl ja hiiren rulla muuttavat korkeutta silti, ja keskipainikkeen napsautus palaa maan pinnalle
+STR_CONFIG_SETTING_EXCAVATION                                   :Avaa maan alla vain kaivanto: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Maan alla avataan vain osa maastosta, ja kaikki sen ympärillä pysyy ennallaan. Vedä jotakin seivästä suurentaaksesi tai pienentääksesi kaivantoa ja kaivinkonetta siirtääksesi sitä. Ctrl ja hiiren keskipainikkeen napsautus kaivavat osoittimen kohdalta. Pois päältä koko kartta leikataan näytettävältä korkeudelta
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Uuden kaivannon koko: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kuinka pitkiä kaivannon sivut ovat alussa. Lyhyemmiksi niitä ei voi tehdä
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Suurin kaivanto: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kuinka pitkiksi kaivannon sivut voi tehdä. Suuren kaivannon piirtäminen kestää tietokoneelta kauemmin
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Suurempi kaivanto syvemmällä: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Syvä kaivanto on alusta alkaen suurempi, koska sen reunat peittävät enemmän pohjasta
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Yksi ruutu lisää joka sivulle {COMMA} taso{P "" a} kohti
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Ei koskaan
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Veden syvyys kaivannon reunalla: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Kun kaivanto on meressä, järvessä tai joessa, sen reunalla näkyy vettä tähän syvyyteen asti ja maata sen alla. Tämä muuttaa vain sen, mitä näkyy, ei sitä, mihin voi rakentaa
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} taso{P "" a}
 STR_GAME_FILES_MEGABYTES                                        :{NUM} Mt
 STR_GAME_FILES_GIGABYTES                                        :{DECIMAL} Gt

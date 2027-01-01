@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Treinen
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Wegvoertuigen
 STR_VEHICLE_TYPE_SHIPS                                          :Schepen
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Vliegtuigen
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Deze plek vasthouden{}Zolang de knop is ingedrukt, opent de kaart weer waar hij is gesloten. Anders opent hij gecentreerd op de huidige positie
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Automatisch opslaan: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Tijdsduur kiezen voor automatische spelopslag
@@ -134,6 +135,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basis toont wat
 STR_PURCHASE_VIEW_BASIC                                         :Basis
 STR_PURCHASE_VIEW_NORMAL                                        :Normaal
 STR_PURCHASE_VIEW_FULL                                          :Volledig
+STR_CONFIG_SETTING_STATION_FRAME                                :Tegels van een station omlijnen zolang het venster open is: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Zolang het venster van een station open is, loopt op de kaart een dunne lijn om de tegels die erbij horen, aan de oppervlakte of op het getoonde niveau onder de grond
 STR_ENGINE_DRIVE_STEAM                                          :Stoom
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisch
@@ -219,6 +222,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Er is nog geen 
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Wie hier een station bouwt, verschijnt hier met zijn beoordeling.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klik op een actie om te lezen wat die doet.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Je kijkt alleen toe. Alleen een bedrijf kan hier iets doen.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Wachtend: {CARGO_LONG}{}Waardering: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Opent de grond bij het deel van dit station dat eronder ligt. Ctrl+klik opent daar een nieuw venster. Ctrl en een klik met de middelste knop op de naam op de kaart doen hetzelfde{}Niveau {NUM} onder de grond
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Opent de grond bij de delen van dit station die eronder liggen. Elke klik gaat naar het volgende. Ctrl+klik opent daar een nieuw venster. Ctrl en een klik met de middelste knop op de naam op de kaart gaan naar het eerste{}De volgende klik: deel {NUM} van {NUM}, niveau {NUM} onder de grond
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Opent de grond bij het deel van dit routepunt dat eronder ligt. Ctrl+klik opent daar een nieuw venster{}Niveau {NUM} onder de grond
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Opent de grond bij de delen van dit routepunt die eronder liggen. Elke klik gaat naar het volgende. Ctrl+klik opent daar een nieuw venster{}De volgende klik: deel {NUM} van {NUM}, niveau {NUM} onder de grond
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Niveau {NUM} onder de grond
+STR_BELOW_GROUND_PART                                           :{BLACK}Deel {NUM} van {NUM}, niveau {NUM} onder de grond
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normaal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Doorzichtig
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Toont de kaart in deze stand. Elk van de twee onthoudt zijn eigen keuzes
@@ -274,6 +284,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nieuwe hoofdkan
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :De hoofdkantoren van bedrijven en de schepen van het oorspronkelijke spel zijn opnieuw getekend in hoge resolutie. Uitgeschakeld zien ze eruit als in het oorspronkelijke spel. Wat een NewGRF meebrengt, wordt altijd getoond zoals het is
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nieuwe bomen van het hete en het koude land: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :De bomen van het subtropische en het subarctische land zijn opnieuw getekend in hoge resolutie, ook met sneeuw, en elke volgroeide boom heeft vier vormen. Uitgeschakeld zien ze eruit als in het oorspronkelijke spel. Bomen die een NewGRF meebrengt, worden altijd getoond zoals ze zijn
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Nieuwe grond: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gras, aarde, zand, sneeuw, rotsen, stranden en rivieroevers worden geschilderd met grote afbeeldingen die niet op elke tegel gelijk zijn, en de tunnelmonden passen erbij. Ze vervangen ook de grond van een NewGRF. Uitgeschakeld ziet het land eruit als in het oorspronkelijke spel of in je NewGRF's. Speelgoedland en een scherm met 256 kleuren hebben altijd de oude grond
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Uiterlijk van de vrachtstroom: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hoe de vrachtstroom op de kaart en in het kaartvenster wordt getoond. Bogen lopen van station naar station, met een baan voor elke richting, en dragen plaatjes van hun vrachten. Rechte lijnen en het venster met letters zijn die van het oorspronkelijke spel
@@ -338,6 +350,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klik op 
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Oppervlak
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Hoogte: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Met de pijlen verander je de hoogte met 50 m, of klik op de hoogte om die in te voeren. Sluit de ondergrondse balk om naar het oppervlak terug te keren
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Sleep deze paal om de bouwput groter of kleiner te maken
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Sleep de graafmachine om de bouwput te verplaatsen
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Gezicht van de directeur
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personen
 STR_PAINTED_FACE_TAB_HEAD                                       :Hoofd
@@ -523,3 +537,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} g
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} opgehaald
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Knoppenbalk voor ondergronds bouwen koppelen aan die voor spoor en weg: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Met de knoppenbalk voor spoor, weg of tram, en na het bouwen van een tunnelmond, ook die voor ondergronds bouwen openen. Uitgeschakeld opent hij alleen uit het menu Terreinaanpassing. Ctrl en het muiswiel veranderen de hoogte toch, en een klik met de middelste knop gaat terug naar de oppervlakte
+STR_CONFIG_SETTING_EXCAVATION                                   :Onder de grond alleen een bouwput openen: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Onder de grond wordt maar een deel van het land geopend, en alles eromheen blijft zoals het is. Sleep een van de palen om de bouwput groter of kleiner te maken, en de graafmachine om hem te verplaatsen. Ctrl en een klik met de middelste muisknop graven bij de aanwijzer. Uitgeschakeld wordt de hele kaart afgesneden op de getoonde hoogte
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Grootte van een nieuwe bouwput: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hoe lang de zijden van een bouwput in het begin zijn. Korter kunnen ze niet worden gemaakt
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Grootste bouwput: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hoe lang de zijden van een bouwput kunnen worden. Een grote tekent de computer langzamer
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Grotere bouwput op grotere diepte: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Een diepe bouwput is vanaf het begin groter, omdat de randen meer van de bodem verbergen
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Eén tegel meer aan elke kant per {COMMA} niveau{P "" s}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Nooit
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Waterdiepte aan de rand van een bouwput: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Waar een bouwput in zee, een meer of een rivier ligt, toont de rand water tot deze diepte en daaronder aarde. Dit verandert alleen wat je ziet, niet waar je kunt bouwen
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} niveau{P "" s}

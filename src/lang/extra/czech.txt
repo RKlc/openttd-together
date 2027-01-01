@@ -86,6 +86,7 @@ STR_GRAPH_DELIVERED_CARGO_BY_COMPANY_MODE_TOOLTIP               :{BLACK}Vykresli
 STR_GRAPH_DELIVERED_CARGO_BY_CARGO_MODE_TOOLTIP                 :{BLACK}Vykreslit čáry odpovídající zvoleným druhům nákladu
 
 STR_SMALLMAP_SCREENSHOT                                         :{BLACK}Snímek obrazovky
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Držet toto místo{}Když je stisknuté, mapa se znovu otevře tam, kde jste ji zavřeli. Jinak se otevře vystředěná na aktuální pozici
 
 STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} nemá příkaz do depa
 STR_NEWS_TRAIN_OVERSHOT_STATION                                 :{WHITE}{VEHICLE} nezvládl zastavit v {STRING} kvůli nepřiměřené rychlosti
@@ -244,6 +245,8 @@ STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_DUAL_BUTTONS_HELPTEXT:Je-li z
 
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL                    :Povolit skrytí popisku směrovacího bodu: {STRING}
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL_HELPTEXT           :Je-li zapnuto, popisky směrovacích bodů mohou být individuálně skryty. {}Může se to hodit, pokud jsou směrovací body používány jako dekorace nebo když méně významné směrovací body nevyžadují viditelný popisek.
+STR_CONFIG_SETTING_STATION_FRAME                                :Orámovat políčka stanice, dokud je otevřené její okno: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Dokud je okno stanice otevřené, vede na mapě kolem políček, která k ní patří, tenká čára, na povrchu nebo na právě zobrazené úrovni pod zemí
 
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION                      :Vyloučit animaci vody: {STRING}
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION_HELPTEXT             :Je-li zapnuto, zastavuje animaci vody, když se pohled oddálí na stanovenou úroveň nebo ještě dál.{}Touto volbou lze předejít rušivým efektům animované vody v některých základních sadách grafiky.
@@ -1134,6 +1137,12 @@ STR_STATION_VIEW_DEPARTURES_TOOLTIP                             :{BLACK}Zobrazit
 
 STR_STATION_VIEW_HISTORY_BUTTON                                 :{BLACK}Historie
 STR_STATION_VIEW_HISTORY_TOOLTIP                                :{BLACK}Zobrazit historii čekajícího nákladu
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Otevřít zem u části stanice, která leží pod ní. Ctrl+Klik tam otevře nové okno s pohledem. Ctrl a prostřední tlačítko na jejím názvu na mapě udělají totéž{}{NUM}. úroveň pod zemí
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Otevřít zem u částí stanice, které leží pod ní. Každé kliknutí přejde na další. Ctrl+Klik tam otevře nové okno s pohledem. Ctrl a prostřední tlačítko na jejím názvu na mapě přejdou na první{}Další kliknutí: část {NUM} z {NUM}, {NUM}. úroveň pod zemí
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Otevřít zem u části bodu na trase, která leží pod ní. Ctrl+Klik tam otevře nové okno s pohledem{}{NUM}. úroveň pod zemí
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Otevřít zem u částí bodu na trase, které leží pod ní. Každé kliknutí přejde na další. Ctrl+Klik tam otevře nové okno s pohledem{}Další kliknutí: část {NUM} z {NUM}, {NUM}. úroveň pod zemí
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}{NUM}. úroveň pod zemí
+STR_BELOW_GROUND_PART                                           :{BLACK}Část {NUM} z {NUM}, {NUM}. úroveň pod zemí
 
 STR_DEPARTURES_CAPTION                                          :{WHITE}Aktuální dopravní informace - {STRING}
 STR_DEPARTURES_DEPARTURES                                       :{BLACK}{TINY_FONT}O
@@ -2128,6 +2137,7 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :V tomto městě
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kdo tu postaví stanici, objeví se zde i se svým hodnocením.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klikněte na činnost a přečtěte si, co udělá.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Jen se díváte. Jednat tu může pouze společnost.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Čeká: {CARGO_LONG}{}Hodnocení: {COMMA} % ({STRING})
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normálně
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Průhledně
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zobrazí mapu v tomto stavu. Každý z obou stavů si pamatuje vlastní volby
@@ -2148,6 +2158,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nová sídla sp
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sídla společností a lodě původní hry jsou nakresleny znovu ve vysokém rozlišení. Po vypnutí vypadají jako v původní hře. Co přináší NewGRF, se vždy ukáže takové, jaké je
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nové stromy horké a studené krajiny: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Stromy subtropické a subarktické krajiny jsou nakresleny znovu ve vysokém rozlišení, i se sněhem, a každý dospělý strom má čtyři podoby. Po vypnutí vypadají jako v původní hře. Stromy, které přináší NewGRF, se vždy ukážou takové, jaké jsou
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Nový povrch krajiny: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Tráva, hlína, písek, sníh, skály, pláže a břehy řek jsou namalované velkými obrázky, které nevypadají na každém políčku stejně, a ústí tunelů k nim pasují. Nahradí i povrch z NewGRF. Po vypnutí vypadá krajina jako v původní hře nebo ve vašich NewGRF. Krajina hraček a obrazovka s 256 barvami mají vždy starý povrch
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Vzhled toku nákladu: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Jak se tok nákladu ukáže na mapě a v okně mapy. Oblouky vedou ze stanice do stanice, mají pruh pro každý směr a nesou obrázky svých nákladů. Rovné čáry a okno s písmeny jsou ty z původní hry
@@ -2212,6 +2224,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknět
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Povrch
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Výška: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Šipkami měňte výšku po 50 m, nebo na ni klikněte a zadejte ji. Na povrch se vrátíte zavřením panelu podzemí
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Tažením této tyče výkop zvětšíte nebo zmenšíte
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Tažením bagru výkop přesunete
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Tvář prezidenta
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Lidé
 STR_PAINTED_FACE_TAB_HEAD                                       :Hlava
@@ -2398,3 +2412,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :vyrobeno: {CARG
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odvezeno: {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Otevírat lištu stavby pod zemí s lištami kolejí a silnic: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Spolu s lištou na stavbu kolejí, silnic nebo tramvajových tratí a po postavení ústí tunelu otevřít i lištu na stavbu pod zemí. Po vypnutí se otevírá jen z nabídky Úpravy krajiny. Výšku i tak změníte klávesou Ctrl s kolečkem myši a na povrch se vrátíte kliknutím prostředním tlačítkem
+STR_CONFIG_SETTING_EXCAVATION                                   :Pod zemí otevřít jen výkop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod zemí se otevře jen část krajiny a všechno kolem ní zůstane, jak je. Tažením některé tyče výkop zvětšíte nebo zmenšíte, tažením bagru ho přesunete. Ctrl a kliknutí prostředním tlačítkem myši ho vykope pod kurzorem. Po vypnutí se ve výšce, na kterou se díváte, odřízne celá mapa
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Velikost nového výkopu: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Jak dlouhé jsou strany výkopu na začátku. Kratší je udělat nelze
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Největší výkop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Jak dlouhé mohou být strany výkopu. Velký výkop kreslí počítač déle
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Větší výkop ve větší hloubce: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Hluboký výkop je větší už od začátku, protože jeho okraje zakrývají víc dna
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :O políčko na každé straně za {COMMA} úrov{P eň ně ní}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Nikdy
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Hloubka vody na okraji výkopu: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Je-li výkop v moři, v jezeře nebo v řece, je na jeho okraji do této hloubky vidět voda a pod ní zem. Mění to jen to, co vidíte, ne to, kde se dá stavět
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} úrov{P eň ně ní}

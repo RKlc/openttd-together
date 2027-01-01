@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Trens
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Automòbils
 STR_VEHICLE_TYPE_SHIPS                                          :Vaixells
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Avions
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Conserva aquest lloc{}Mentre està premut, el mapa es torna a obrir on es va tancar. Si no, s'obre centrat a la posició actual
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Desada automàtica: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Selecciona l'interval entre desades automàtiques de les partides.
@@ -134,6 +135,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Bàsic mostra a
 STR_PURCHASE_VIEW_BASIC                                         :Bàsic
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Complet
+STR_CONFIG_SETTING_STATION_FRAME                                :Emmarca les cel·les d'una estació mentre la seva finestra és oberta: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Mentre la finestra d'una estació és oberta, una línia fina envolta al mapa les cel·les que li pertanyen, a la superfície o al nivell subterrani que es mostra
 STR_ENGINE_DRIVE_STEAM                                          :Vapor
 STR_ENGINE_DRIVE_DIESEL                                         :Dièsel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elèctrica
@@ -219,6 +222,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Encara no hi ha
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Qui construeixi una estació aquí hi apareix amb la seva valoració.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Feu clic en una acció per llegir què fa.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Només esteu mirant. Aquí només pot actuar una companyia.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}En espera: {CARGO_LONG}{}Valoració: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Obre el terra a la part d'aquesta estació que hi ha a sota. Ctrl+clic hi obre una vista nova. Ctrl i un clic amb el botó del mig al seu nom al mapa fan el mateix{}Nivell {NUM} sota terra
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Obre el terra a les parts d'aquesta estació que hi ha a sota. Cada clic passa a la següent. Ctrl+clic hi obre una vista nova. Ctrl i un clic amb el botó del mig al seu nom al mapa van a la primera{}El clic següent: part {NUM} de {NUM}, nivell {NUM} sota terra
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Obre el terra a la part d'aquest punt de pas que hi ha a sota. Ctrl+clic hi obre una vista nova{}Nivell {NUM} sota terra
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Obre el terra a les parts d'aquest punt de pas que hi ha a sota. Cada clic passa a la següent. Ctrl+clic hi obre una vista nova{}El clic següent: part {NUM} de {NUM}, nivell {NUM} sota terra
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Nivell {NUM} sota terra
+STR_BELOW_GROUND_PART                                           :{BLACK}Part {NUM} de {NUM}, nivell {NUM} sota terra
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Transparent
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Mostra el mapa en aquest estat. Cadascun dels dos recorda les seves pròpies opcions
@@ -274,6 +284,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Seus noves i pr
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les seus de les companyies i els vaixells del joc original estan dibuixats de nou en alta resolució. Desactivat, es veuen com en el joc original. El que porta un NewGRF es mostra sempre tal com és
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Arbres nous de les terres càlida i freda: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Els arbres dels climes subtropical i subàrtic estan dibuixats de nou en alta resolució, també amb neu, i cada arbre adult té quatre formes. Desactivat, es veuen com en el joc original. Els arbres que porta un NewGRF es mostren sempre tal com són
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Terreny nou: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :L'herba, la terra, la sorra, la neu, les roques, les platges i les ribes dels rius es pinten amb imatges grans que no són iguals a cada cel·la, i les boques dels túnels hi encaixen. També substitueixen el terreny d'un NewGRF. Desactivat, el terreny es veu com al joc original o als vostres NewGRF. El país de les joguines i una pantalla de 256 colors tenen sempre el terreny antic
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspecte del flux de càrrega: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Com es mostra el flux de càrrega al mapa i a la finestra del mapa. Els arcs van d'estació a estació, amb un carril per a cada sentit, i porten dibuixos de les seves càrregues. Les línies rectes i la finestra amb lletres són les del joc original
@@ -338,6 +350,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Feu clic
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superfície
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Altura: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Feu servir les fletxes per canviar l'altura en 50 m, o feu-hi clic per escriure-la. Tanqueu la barra subterrània per tornar a la superfície
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Arrossegueu aquest jaló per fer l'excavació més gran o més petita
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Arrossegueu l'excavadora per moure l'excavació
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Cara del president
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Persones
 STR_PAINTED_FACE_TAB_HEAD                                       :Cap
@@ -524,3 +538,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} p
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} recollits
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Enllaça la barra de construcció subterrània a les de vies i carreteres: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Amb la barra de vies, carreteres o tramvies, i després de construir una boca de túnel, obre també la barra de construcció subterrània. Desactivat, només s'obre des del menú Modificació del paisatge. Ctrl i la roda del ratolí canvien l'altura igualment, i un clic amb el botó del mig torna a la superfície
+STR_CONFIG_SETTING_EXCAVATION                                   :Obre només una excavació sota terra: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sota terra només s'obre una part del terreny, i tot el que hi ha al voltant queda com està. Arrossegueu un dels jalons per fer l'excavació més gran o més petita, i l'excavadora per moure-la. Ctrl i un clic amb el botó del mig del ratolí excaven al punter. Desactivat, tot el mapa es talla a l'altura que es mostra
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Mida d'una excavació nova: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quina llargada tenen els costats d'una excavació al principi. No es poden fer més curts
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Excavació més gran: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Quina llargada poden tenir els costats d'una excavació. L'ordinador triga més a dibuixar-ne una de gran
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavació més gran a més profunditat: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Una excavació profunda és més gran des del principi, perquè les seves vores amaguen més part del fons
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Una cel·la més a cada costat per {COMMA} nivell{P "" s}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Mai
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Profunditat de l'aigua a la vora d'una excavació: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :On s'excava al mar, en un llac o en un riu, la vora mostra aigua fins a aquesta profunditat i terra a sota. Això només canvia el que es veu, no on es pot construir
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} nivell{P "" s}

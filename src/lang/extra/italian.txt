@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Treni
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Automezzi
 STR_VEHICLE_TYPE_SHIPS                                          :Navi
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Aeromobili
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Mantieni questo punto{}Finché è premuto, la mappa si riapre dove è stata chiusa. Altrimenti si apre centrata sulla posizione attuale
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Salvataggi automatici: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Seleziona l'intervallo fra i salvataggi automatici della partita
@@ -134,6 +135,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Base mostra ci�
 STR_PURCHASE_VIEW_BASIC                                         :Base
 STR_PURCHASE_VIEW_NORMAL                                        :Normale
 STR_PURCHASE_VIEW_FULL                                          :Completo
+STR_CONFIG_SETTING_STATION_FRAME                                :Incornicia le caselle di una stazione finché la sua finestra è aperta: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Finché la finestra di una stazione è aperta, sulla mappa una linea sottile circonda le caselle che le appartengono, in superficie o al livello sotterraneo mostrato
 STR_ENGINE_DRIVE_STEAM                                          :Vapore
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elettrica
@@ -219,6 +222,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Per ora nessuna
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Chi costruisce una stazione qui compare con la sua valutazione.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Fare clic su un'azione per leggere che cosa fa.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Si sta solo osservando. Solo una compagnia può agire qui.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}In attesa: {CARGO_LONG}{}Valutazione: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Apre il terreno in corrispondenza della parte sotterranea di questa stazione. Ctrl+clic vi apre una nuova visuale. Ctrl e un clic con il tasto centrale sul suo nome sulla mappa fanno lo stesso{}Livello {NUM} sotto terra
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Apre il terreno in corrispondenza delle parti sotterranee di questa stazione. Ogni clic passa alla successiva. Ctrl+clic vi apre una nuova visuale. Ctrl e un clic con il tasto centrale sul suo nome sulla mappa portano alla prima{}Il prossimo clic: parte {NUM} di {NUM}, livello {NUM} sotto terra
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Apre il terreno in corrispondenza della parte sotterranea di questo waypoint. Ctrl+clic vi apre una nuova visuale{}Livello {NUM} sotto terra
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Apre il terreno in corrispondenza delle parti sotterranee di questo waypoint. Ogni clic passa alla successiva. Ctrl+clic vi apre una nuova visuale{}Il prossimo clic: parte {NUM} di {NUM}, livello {NUM} sotto terra
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Livello {NUM} sotto terra
+STR_BELOW_GROUND_PART                                           :{BLACK}Parte {NUM} di {NUM}, livello {NUM} sotto terra
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normale
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :In trasparenza
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Mostra la mappa in questo stato. Ciascuno dei due ricorda le proprie scelte
@@ -274,6 +284,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nuove sedi e pr
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Le sedi delle compagnie e le navi del gioco originale sono ridisegnate ad alta risoluzione. Disattivato, appaiono come nel gioco originale. Ciò che porta un NewGRF è sempre mostrato così com'è
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nuovi alberi delle terre calde e fredde: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Gli alberi dei climi subtropicale e subartico sono ridisegnati ad alta risoluzione, anche con la neve, e ogni albero adulto ha quattro forme. Disattivato, appaiono come nel gioco originale. Gli alberi che porta un NewGRF sono sempre mostrati così come sono
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Nuovo terreno: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Erba, terra, sabbia, neve, rocce, spiagge e rive dei fiumi sono dipinte con grandi immagini che non sono uguali su ogni casella, e gli imbocchi delle gallerie vi si adattano. Sostituiscono anche il terreno di un NewGRF. Se disattivato, il terreno appare come nel gioco originale o nei NewGRF in uso. Il paese dei giocattoli e uno schermo a 256 colori hanno sempre il vecchio terreno
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspetto delle rotte commerciali: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Come le rotte commerciali appaiono sulla mappa e nella finestra della mappa. Gli archi vanno da stazione a stazione, con una corsia per ogni direzione, e portano le immagini dei loro carichi. Le linee rette e la finestra con le lettere sono quelle del gioco originale
@@ -338,6 +350,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Fai clic
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Superficie
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Quota: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Usa le frecce per cambiare la quota di 50 m, o fai clic sulla quota per inserirla. Chiudi la barra sotterranea per tornare in superficie
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Trascina questa palina per ingrandire o ridurre lo scavo
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Trascina l'escavatore per spostare lo scavo
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Volto del presidente
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Persone
 STR_PAINTED_FACE_TAB_HEAD                                       :Testa
@@ -523,3 +537,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} p
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} portati via
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Apri la barra di costruzione sotterranea assieme a quelle di binari e strade: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Assieme alla barra di binari, strade o tram, e dopo la costruzione di un imbocco di galleria, apre anche la barra di costruzione sotterranea. Se disattivato, si apre solo dal menu Modellazione terreno. Ctrl e la rotella del mouse cambiano comunque l'altezza, e un clic con il tasto centrale riporta in superficie
+STR_CONFIG_SETTING_EXCAVATION                                   :Sotto terra apri solo uno scavo: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sotto terra si apre solo una parte del terreno, e tutto ciò che sta attorno resta com'è. Trascina una delle paline per ingrandire o ridurre lo scavo, e l'escavatore per spostarlo. Ctrl e un clic con il tasto centrale del mouse scavano sotto il puntatore. Se disattivato, l'intera mappa viene tagliata all'altezza mostrata
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Dimensione di un nuovo scavo: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quanto sono lunghi i lati di uno scavo all'inizio. Non si possono accorciare oltre
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Scavo più grande: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Quanto possono essere lunghi i lati di uno scavo. Uno scavo grande richiede al computer più tempo per essere disegnato
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Scavo più grande a maggiore profondità: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Uno scavo profondo è più grande fin dall'inizio, perché i suoi bordi nascondono una parte maggiore del fondo
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Una casella in più su ogni lato per {COMMA} livell{P o i}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Mai
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Profondità dell'acqua al bordo di uno scavo: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Dove si scava nel mare, in un lago o in un fiume, il bordo mostra acqua fino a questa profondità e terra al di sotto. Cambia solo ciò che si vede, non dove si può costruire
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} livell{P o i}

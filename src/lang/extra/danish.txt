@@ -28,6 +28,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Toge
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Vejkøretøjer
 STR_VEHICLE_TYPE_SHIPS                                          :Skibe
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Fly
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Behold dette sted{}Mens knappen er trykket ned, åbner kortet igen der, hvor det blev lukket. Ellers åbner det centreret på den aktuelle position
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Auto gem: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Vælg interval mellem automatisk gemte spil
@@ -149,6 +150,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grundlæggende 
 STR_PURCHASE_VIEW_BASIC                                         :Grundlæggende
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Alt
+STR_CONFIG_SETTING_STATION_FRAME                                :Indram en stations felter, mens dens vindue er åbent: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Mens en stations vindue er åbent, går en tynd linje på kortet rundt om de felter, der hører til den, på overfladen eller på det viste niveau under jorden
 STR_ENGINE_DRIVE_STEAM                                          :Damp
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisk
@@ -234,6 +237,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Der er endnu in
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Den, der bygger en station her, vises med sin bedømmelse.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klik på en handling for at læse, hvad den gør.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Du ser kun på. Kun et selskab kan handle her.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Venter: {CARGO_LONG}{}Vurdering: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Åbner jorden ved den del af stationen, der ligger under den. Ctrl+Klik åbner et nyt vindue der. Ctrl og et klik med den midterste knap på dens navn på kortet gør det samme{}Niveau {NUM} under jorden
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Åbner jorden ved de dele af stationen, der ligger under den. Hvert klik går til den næste. Ctrl+Klik åbner et nyt vindue der. Ctrl og et klik med den midterste knap på dens navn på kortet går til den første{}Næste klik: del {NUM} af {NUM}, niveau {NUM} under jorden
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Åbner jorden ved den del af rutepunktet, der ligger under den. Ctrl+Klik åbner et nyt vindue der{}Niveau {NUM} under jorden
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Åbner jorden ved de dele af rutepunktet, der ligger under den. Hvert klik går til den næste. Ctrl+Klik åbner et nyt vindue der{}Næste klik: del {NUM} af {NUM}, niveau {NUM} under jorden
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Niveau {NUM} under jorden
+STR_BELOW_GROUND_PART                                           :{BLACK}Del {NUM} af {NUM}, niveau {NUM} under jorden
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Gennemsigtig
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Viser kortet i denne tilstand. Hver af de to husker sine egne valg
@@ -272,6 +282,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nye hovedkvarte
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Selskabernes hovedkvarterer og det oprindelige spils skibe er tegnet på ny i høj opløsning. Slået fra ser de ud som i det oprindelige spil. Det, som en NewGRF har med, vises altid, som det er
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nye træer i det varme og det kolde land: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Træerne i det subtropiske og det subarktiske land er tegnet på ny i høj opløsning, også med sne på, og hvert udvokset træ har fire former. Slået fra ser de ud som i det oprindelige spil. Træer, som en NewGRF har med, vises altid, som de er
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Ny jordbund: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Græs, jord, sand, sne, klipper, strande og flodbredder males med store billeder, som ikke er ens på alle felter, og tunnelmundingerne passer til dem. De erstatter også jorden i en NewGRF. Slået fra ser landet ud som i det oprindelige spil eller i dine NewGRF'er. Legetøjslandet og en skærm med 256 farver har altid den gamle jordbund
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Lastflowets udseende: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hvordan lastflowet vises på kortet og i kortvinduet. Buer går fra station til station med en bane for hver retning og bærer billeder af deres laster. Lige linjer og vinduet med bogstaver er dem fra det oprindelige spil
@@ -336,6 +348,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klik på
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Overflade
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Højde: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilene ændrer du højden med 50 m, eller klik på højden for at skrive den. Luk undergrundslinjen for at vende tilbage til overfladen
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Træk i denne stok for at gøre udgravningen større eller mindre
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Træk i gravemaskinen for at flytte udgravningen
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Direktørens ansigt
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personer
 STR_PAINTED_FACE_TAB_HEAD                                       :Hoved
@@ -521,3 +535,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} f
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} hentet
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Forbind værktøjslinjen til byggeri under jorden med dem til skinner og veje: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Når værktøjslinjen til skinner, veje eller sporveje åbnes, og efter at en tunnelmunding er bygget, åbnes også den til byggeri under jorden. Slået fra åbnes den kun fra menuen Landskabsværktøjer. Ctrl og musehjulet ændrer alligevel højden, og et klik med den midterste knap går tilbage til overfladen
+STR_CONFIG_SETTING_EXCAVATION                                   :Åbn kun en udgravning under jorden: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under jorden åbnes kun en del af landet, og alt omkring den bliver, som det er. Træk i en af stokkene for at gøre udgravningen større eller mindre, og i gravemaskinen for at flytte den. Ctrl og et klik med den midterste museknap graver ved markøren. Slået fra skæres hele kortet af i den viste højde
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Størrelse på en ny udgravning: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hvor lange siderne i en udgravning er i begyndelsen. De kan ikke gøres kortere
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Største udgravning: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hvor lange siderne i en udgravning kan gøres. En stor tager det længere tid for computeren at tegne
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Større udgravning i større dybde: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :En dyb udgravning er større fra begyndelsen, fordi dens kanter skjuler mere af bunden
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Et felt mere på hver side for {COMMA} niveau{P "" er}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Aldrig
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Vanddybde ved kanten af en udgravning: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Hvor en udgravning ligger i havet, en sø eller en flod, viser dens kant vand ned til denne dybde og jord derunder. Det ændrer kun, hvad man ser, ikke hvor man kan bygge
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} niveau{P "" er}

@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Pociągi
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Samochody i tramwaje
 STR_VEHICLE_TYPE_SHIPS                                          :Statki
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Samoloty
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Zachowaj to miejsce{}Gdy jest wciśnięty, mapa otwiera się ponownie tam, gdzie została zamknięta. W przeciwnym razie otwiera się wyśrodkowana na bieżącej pozycji
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Autozapis: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Częstotliwość automatycznego zapisu stanu gry
@@ -137,6 +138,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Podstawowy poka
 STR_PURCHASE_VIEW_BASIC                                         :Podstawowy
 STR_PURCHASE_VIEW_NORMAL                                        :Zwykły
 STR_PURCHASE_VIEW_FULL                                          :Pełny
+STR_CONFIG_SETTING_STATION_FRAME                                :Obramuj pola stacji, gdy jej okno jest otwarte: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Gdy okno stacji jest otwarte, na mapie cienka linia otacza pola, które do niej należą, na powierzchni albo na pokazywanym właśnie poziomie pod ziemią
 STR_ENGINE_DRIVE_STEAM                                          :Parowy
 STR_ENGINE_DRIVE_DIESEL                                         :Spalinowy
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektryczny
@@ -222,6 +225,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :W tym mieście 
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Kto zbuduje tu stację, pojawi się tutaj ze swoją oceną.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknij działanie, aby przeczytać, co robi.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Tylko obserwujesz. Działać może tu tylko firma.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Czeka: {CARGO_LONG}{}Ocena: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Otwórz ziemię przy części tej stacji, która leży pod nią. Ctrl+klik otwiera tam nowy podgląd. Ctrl i kliknięcie środkowym przyciskiem na jej nazwie na mapie robią to samo{}Poziom {NUM} pod ziemią
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Otwórz ziemię przy częściach tej stacji, które leżą pod nią. Każde kliknięcie przechodzi do następnej. Ctrl+klik otwiera tam nowy podgląd. Ctrl i kliknięcie środkowym przyciskiem na jej nazwie na mapie prowadzą do pierwszej{}Następne kliknięcie: część {NUM} z {NUM}, poziom {NUM} pod ziemią
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Otwórz ziemię przy części tego posterunku, która leży pod nią. Ctrl+klik otwiera tam nowy podgląd{}Poziom {NUM} pod ziemią
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Otwórz ziemię przy częściach tego posterunku, które leżą pod nią. Każde kliknięcie przechodzi do następnej. Ctrl+klik otwiera tam nowy podgląd{}Następne kliknięcie: część {NUM} z {NUM}, poziom {NUM} pod ziemią
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Poziom {NUM} pod ziemią
+STR_BELOW_GROUND_PART                                           :{BLACK}Część {NUM} z {NUM}, poziom {NUM} pod ziemią
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normalnie
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Przeźroczyście
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Pokazuje mapę w tym stanie. Każdy z dwóch stanów pamięta własne ustawienia
@@ -277,6 +287,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nowe siedziby f
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Siedziby firm i statki z oryginalnej gry są narysowane na nowo w wysokiej rozdzielczości. Po wyłączeniu wyglądają jak w oryginalnej grze. To, co wnosi NewGRF, zawsze jest pokazane takie, jakie jest
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nowe drzewa gorącej i zimnej krainy: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Drzewa krainy podzwrotnikowej i subarktycznej są narysowane na nowo w wysokiej rozdzielczości, także ze śniegiem, a każde dorosłe drzewo ma cztery kształty. Po wyłączeniu wyglądają jak w oryginalnej grze. Drzewa, które wnosi NewGRF, zawsze są pokazane takie, jakie są
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Nowe podłoże: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Trawa, ziemia, piasek, śnieg, skały, plaże i brzegi rzek są malowane dużymi obrazami, które nie wyglądają tak samo na każdym polu, a wloty tuneli do nich pasują. Zastępują też podłoże z NewGRF. Po wyłączeniu teren wygląda jak w oryginalnej grze albo w twoich NewGRF. Kraina zabawek i ekran z 256 kolorami mają zawsze stare podłoże
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Wygląd przepływu ładunków: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Jak przepływ ładunków jest pokazany na mapie i w oknie mapy. Łuki biegną od stacji do stacji, mają pas dla każdego kierunku i niosą obrazki swoich ładunków. Proste linie i okno z literami pochodzą z oryginalnej gry
@@ -341,6 +353,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknij 
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Powierzchnia
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Wysokość: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Strzałkami zmieniasz wysokość o 50 m, możesz też ją kliknąć i wpisać. Aby wrócić na powierzchnię, zamknij pasek podziemi
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Przeciągnij tę tyczkę, aby powiększyć lub zmniejszyć wykop
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Przeciągnij koparkę, aby przesunąć wykop
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Twarz prezesa
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Osoby
 STR_PAINTED_FACE_TAB_HEAD                                       :Głowa
@@ -526,3 +540,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :wyprodukowano: 
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odebrano: {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Otwieraj pasek budowy pod ziemią z paskami torów i dróg: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Razem z paskiem budowy torów, dróg lub linii tramwajowych, a także po zbudowaniu wlotu tunelu, otwieraj też pasek budowy pod ziemią. Po wyłączeniu otwiera się on tylko z menu Kształtowanie krajobrazu. Wysokość i tak zmienisz klawiszem Ctrl z kółkiem myszy, a kliknięcie środkowym przyciskiem wraca na powierzchnię
+STR_CONFIG_SETTING_EXCAVATION                                   :Pod ziemią otwieraj tylko wykop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod ziemią otwiera się tylko część terenu, a wszystko wokół pozostaje bez zmian. Przeciągnij jedną z tyczek, aby powiększyć lub zmniejszyć wykop, a koparkę, aby go przesunąć. Ctrl i kliknięcie środkowym przyciskiem myszy kopią przy wskaźniku. Po wyłączeniu cała mapa jest odcinana na wysokości, na którą patrzysz
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Rozmiar nowego wykopu: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Jak długie są boki wykopu na początku. Krótszych zrobić się nie da
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Największy wykop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Jak długie mogą być boki wykopu. Duży wykop komputer rysuje dłużej
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Większy wykop na większej głębokości: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Głęboki wykop jest od początku większy, bo jego krawędzie zasłaniają więcej dna
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :O jedno pole więcej z każdej strony na {COMMA} poziom{P "" y ów}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Nigdy
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Głębokość wody na krawędzi wykopu: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Gdy wykop jest w morzu, jeziorze lub rzece, na jego krawędzi do tej głębokości widać wodę, a niżej ziemię. Zmienia to tylko to, co widać, a nie to, gdzie można budować
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} poziom{P "" y ów}

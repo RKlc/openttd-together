@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Trains
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Véhicules routiers
 STR_VEHICLE_TYPE_SHIPS                                          :Navires
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Aéronefs
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Garder cet endroit{}Tant que ce bouton est enfoncé, la carte se rouvre là où elle a été fermée. Sinon, elle s'ouvre centrée sur la position actuelle
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Sauvegarde automatique{NBSP}: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Sélectionner l'intervalle de temps entre les sauvegardes automatiques
@@ -138,6 +139,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Basique montre 
 STR_PURCHASE_VIEW_BASIC                                         :Basique
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Complet
+STR_CONFIG_SETTING_STATION_FRAME                                :Encadrer les cases d'une station tant que sa fenêtre est ouverte{NBSP}: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Tant que la fenêtre d'une station est ouverte, une fine ligne entoure sur la carte les cases qui lui appartiennent, à la surface ou au niveau souterrain affiché
 STR_ENGINE_DRIVE_STEAM                                          :Vapeur
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Électrique
@@ -223,6 +226,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Aucune compagni
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Celle qui construit une station ici apparaît avec son évaluation.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Cliquez sur une action pour lire ce qu'elle fait.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Vous êtes spectateur. Seule une compagnie peut agir ici.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}En attente{NBSP}: {CARGO_LONG}{}Évaluation{NBSP}: {COMMA}{NBSP}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Ouvrir le sol à l'endroit de la partie souterraine de cette station. Ctrl+clic pour y ouvrir une nouvelle vue. Ctrl et un clic du bouton central sur son nom sur la carte font de même{}Niveau {NUM} sous terre
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Ouvrir le sol à l'endroit des parties souterraines de cette station. Chaque clic passe à la suivante. Ctrl+clic pour y ouvrir une nouvelle vue. Ctrl et un clic du bouton central sur son nom sur la carte mènent à la première{}Prochain clic{NBSP}: partie {NUM} sur {NUM}, niveau {NUM} sous terre
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Ouvrir le sol à l'endroit de la partie souterraine de ce point de passage. Ctrl+clic pour y ouvrir une nouvelle vue{}Niveau {NUM} sous terre
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Ouvrir le sol à l'endroit des parties souterraines de ce point de passage. Chaque clic passe à la suivante. Ctrl+clic pour y ouvrir une nouvelle vue{}Prochain clic{NBSP}: partie {NUM} sur {NUM}, niveau {NUM} sous terre
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Niveau {NUM} sous terre
+STR_BELOW_GROUND_PART                                           :{BLACK}Partie {NUM} sur {NUM}, niveau {NUM} sous terre
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :En transparence
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Affiche la carte dans cet état. Chacun des deux garde ses propres choix
@@ -278,6 +288,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nouveaux siège
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les sièges sociaux des compagnies et les navires du jeu original sont redessinés en haute résolution. Désactivé, ils ont l'aspect du jeu original. Ce qu'apporte un NewGRF est toujours montré tel quel
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nouveaux arbres des pays chaud et froid{NBSP}: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Les arbres des climats subtropical et subarctique sont redessinés en haute résolution, aussi sous la neige, et chaque arbre adulte a quatre formes. Désactivé, ils ont l'aspect du jeu original. Les arbres qu'apporte un NewGRF sont toujours montrés tels quels
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Nouveau sol{NBSP}: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :L'herbe, la terre, le sable, la neige, les rochers, les plages et les rives sont peints avec de grandes images qui ne sont pas identiques sur chaque case, et les bouches des tunnels s'y accordent. Elles remplacent aussi le sol d'un NewGRF. Désactivé, le terrain a l'aspect du jeu d'origine ou de vos NewGRF. Le pays des jouets et un écran de 256 couleurs gardent toujours l'ancien sol
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspect du flux de marchandises{NBSP}: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Comment le flux de marchandises est montré sur la carte et dans la fenêtre de la carte. Des arcs vont de station en station, avec une voie pour chaque sens, et portent les images de leurs marchandises. Les lignes droites et la fenêtre avec des lettres sont celles du jeu original
@@ -342,6 +354,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Cliquez 
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Surface
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Altitude : {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Utilisez les flèches pour changer l'altitude de 50 m, ou cliquez dessus pour la saisir. Fermez la barre souterraine pour revenir à la surface
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Tirer ce jalon pour agrandir ou réduire l'excavation
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Tirer la pelleteuse pour déplacer l'excavation
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Visage du président
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personnes
 STR_PAINTED_FACE_TAB_HEAD                                       :Tête
@@ -528,5 +542,18 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} p
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} emportés
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Relier la barre de construction souterraine à celles des rails et des routes{NBSP}: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Avec la barre des rails, des routes ou des tramways, et après la construction d'une bouche de tunnel, ouvrir aussi la barre de construction souterraine. Sinon, elle ne s'ouvre que depuis le menu Modification du paysage. Ctrl et la molette de la souris changent quand même la hauteur, et un clic du bouton central ramène à la surface
+STR_CONFIG_SETTING_EXCAVATION                                   :N'ouvrir qu'une excavation sous terre{NBSP}: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sous terre, seule une partie du terrain est ouverte, et tout reste en place autour. Tirez l'un des jalons pour agrandir ou réduire l'excavation, et la pelleteuse pour la déplacer. Ctrl et un clic du bouton central de la souris creusent sous le pointeur. Désactivé, toute la carte est coupée à la hauteur affichée
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Taille d'une nouvelle excavation{NBSP}: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Longueur des côtés d'une excavation au début. Ils ne peuvent pas être plus courts
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Plus grande excavation{NBSP}: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Longueur maximale des côtés d'une excavation. Une grande excavation est plus longue à dessiner pour l'ordinateur
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavation plus grande en profondeur{NBSP}: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Une excavation profonde est plus grande dès le début, car ses bords cachent une plus grande partie du fond
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Une case de plus de chaque côté pour {COMMA} niveau{P "" x}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Jamais
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Profondeur de l'eau au bord d'une excavation{NBSP}: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Là où une excavation est creusée dans la mer, un lac ou une rivière, son bord montre de l'eau jusqu'à cette profondeur, et de la terre en dessous. Cela ne change que ce que l'on voit, pas les endroits où l'on peut construire
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} niveau{P "" x}
 STR_GAME_FILES_MEGABYTES                                        :{NUM}{NBSP}Mo
 STR_GAME_FILES_GIGABYTES                                        :{DECIMAL}{NBSP}Go

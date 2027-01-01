@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Τρένα
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Οχήματα
 STR_VEHICLE_TYPE_SHIPS                                          :Πλοία
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Αεροσκάφη
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Διατήρηση αυτής της θέσης{}Όσο είναι πατημένο, ο χάρτης ανοίγει ξανά εκεί όπου έκλεισε. Αλλιώς ανοίγει με κέντρο την τρέχουσα θέση
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Αυτόματο σώσιμο: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Επιλέξτε το διάστημα ανάμεσα σε δυο διαδοχικά σωσίματα του παιχνιδιου
@@ -128,6 +129,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Το Βασικ
 STR_PURCHASE_VIEW_BASIC                                         :Βασικό
 STR_PURCHASE_VIEW_NORMAL                                        :Κανονικό
 STR_PURCHASE_VIEW_FULL                                          :Πλήρες
+STR_CONFIG_SETTING_STATION_FRAME                                :Πλαίσιο γύρω από τα τετράγωνα ενός σταθμού όσο είναι ανοιχτό το παράθυρό του: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Όσο το παράθυρο ενός σταθμού είναι ανοιχτό, μια λεπτή γραμμή στον χάρτη περιβάλλει τα τετράγωνα που του ανήκουν, στην επιφάνεια ή στο υπόγειο επίπεδο που φαίνεται
 STR_ENGINE_DRIVE_STEAM                                          :Ατμός
 STR_ENGINE_DRIVE_DIESEL                                         :Ντίζελ
 STR_ENGINE_DRIVE_ELECTRIC                                       :Ηλεκτρισμός
@@ -213,6 +216,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Δεν υπάρ
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Όποιος χτίσει σταθμό εδώ, εμφανίζεται με τη βαθμολογία του.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Πατήστε σε μια πράξη για να διαβάσετε τι κάνει.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Απλώς παρακολουθείτε. Μόνο μια εταιρεία μπορεί να δράσει εδώ.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Σε αναμονή: {CARGO_LONG}{}Αξιολόγηση: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Ανοίγει το έδαφος στο υπόγειο τμήμα αυτού του σταθμού. Ctrl+Κλικ ανοίγει εκεί νέο παράθυρο προβολής. Το Ctrl και ένα κλικ με το μεσαίο κουμπί στο όνομά του στον χάρτη κάνουν το ίδιο{}Υπόγειο επίπεδο {NUM}
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Ανοίγει το έδαφος στα υπόγεια τμήματα αυτού του σταθμού. Κάθε κλικ πηγαίνει στο επόμενο. Ctrl+Κλικ ανοίγει εκεί νέο παράθυρο προβολής. Το Ctrl και ένα κλικ με το μεσαίο κουμπί στο όνομά του στον χάρτη πηγαίνουν στο πρώτο{}Το επόμενο κλικ: τμήμα {NUM} από {NUM}, υπόγειο επίπεδο {NUM}
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Ανοίγει το έδαφος στο υπόγειο τμήμα αυτού του σημείου καθοδήγησης. Ctrl+Κλικ ανοίγει εκεί νέο παράθυρο προβολής{}Υπόγειο επίπεδο {NUM}
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Ανοίγει το έδαφος στα υπόγεια τμήματα αυτού του σημείου καθοδήγησης. Κάθε κλικ πηγαίνει στο επόμενο. Ctrl+Κλικ ανοίγει εκεί νέο παράθυρο προβολής{}Το επόμενο κλικ: τμήμα {NUM} από {NUM}, υπόγειο επίπεδο {NUM}
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Υπόγειο επίπεδο {NUM}
+STR_BELOW_GROUND_PART                                           :{BLACK}Τμήμα {NUM} από {NUM}, υπόγειο επίπεδο {NUM}
 STR_TRANSPARENCY_STATE_NORMAL                                   :Κανονικά
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Διάφανα
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Δείχνει τον χάρτη σε αυτήν την κατάσταση. Καθεμία από τις δύο θυμάται τις δικές της επιλογές
@@ -268,6 +278,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Νέες έδρ
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Οι έδρες των εταιρειών και τα πλοία του αρχικού παιχνιδιού έχουν σχεδιαστεί ξανά σε υψηλή ανάλυση. Αν είναι ανενεργό, φαίνονται όπως στο αρχικό παιχνίδι. Ό,τι φέρνει ένα NewGRF εμφανίζεται πάντα όπως είναι
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Νέα δέντρα της θερμής και της ψυχρής γης: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Τα δέντρα της υποτροπικής και της υποαρκτικής γης έχουν σχεδιαστεί ξανά σε υψηλή ανάλυση, και με χιόνι, και κάθε μεγάλο δέντρο έχει τέσσερις μορφές. Αν είναι ανενεργό, φαίνονται όπως στο αρχικό παιχνίδι. Τα δέντρα που φέρνει ένα NewGRF εμφανίζονται πάντα όπως είναι
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Νέο έδαφος: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Το γρασίδι, το χώμα, η άμμος, το χιόνι, οι βράχοι, οι παραλίες και οι όχθες των ποταμών ζωγραφίζονται με μεγάλες εικόνες που δεν είναι ίδιες σε κάθε τετράγωνο, και τα στόμια των σηράγγων ταιριάζουν με αυτές. Αντικαθιστούν και το έδαφος ενός NewGRF. Απενεργοποιημένο, το τοπίο φαίνεται όπως στο αρχικό παιχνίδι ή στα NewGRF σας. Η χώρα των παιχνιδιών και μια οθόνη 256 χρωμάτων έχουν πάντα το παλιό έδαφος
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Εμφάνιση της ροής φορτίου: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Πώς φαίνεται η ροή φορτίου στον χάρτη και στο παράθυρο του χάρτη. Τα τόξα πηγαίνουν από σταθμό σε σταθμό, έχουν μια λωρίδα για κάθε κατεύθυνση και φέρουν εικόνες των φορτίων τους. Οι ευθείες γραμμές και το παράθυρο με τα γράμματα είναι του αρχικού παιχνιδιού
@@ -332,6 +344,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Κάντ
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Επιφάνεια
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Ύψος: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Με τα βέλη αλλάζετε το ύψος κατά 50 m, ή κάντε κλικ σε αυτό για να το γράψετε. Κλείστε την υπόγεια γραμμή για να επιστρέψετε στην επιφάνεια
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Σύρετε αυτόν τον πάσσαλο για να μεγαλώσετε ή να μικρύνετε την εκσκαφή
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Σύρετε τον εκσκαφέα για να μετακινήσετε την εκσκαφή
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Πρόσωπο του διευθυντή
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Άτομα
 STR_PAINTED_FACE_TAB_HEAD                                       :Κεφάλι
@@ -518,3 +532,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :παρήχθη�
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :μεταφέρθηκαν {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Σύνδεση γραμμής εργαλείων υπόγειας κατασκευής με αυτές των σιδηροτροχιών και των δρόμων: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Μαζί με τη γραμμή εργαλείων για σιδηροτροχιές, δρόμους ή τραμ, και μετά την κατασκευή ενός στομίου σήραγγας, ανοίγει και αυτή της υπόγειας κατασκευής. Αν είναι ανενεργό, ανοίγει μόνο από το μενού Μορφοποίηση εδάφους. Το Ctrl και ο τροχός του ποντικιού αλλάζουν έτσι κι αλλιώς το ύψος, και ένα κλικ με το μεσαίο κουμπί επιστρέφει στην επιφάνεια
+STR_CONFIG_SETTING_EXCAVATION                                   :Άνοιγμα μόνο μιας εκσκαφής κάτω από το έδαφος: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Κάτω από το έδαφος ανοίγει μόνο ένα μέρος του τοπίου, και όλα γύρω του μένουν όπως είναι. Σύρετε έναν από τους πασσάλους για να μεγαλώσετε ή να μικρύνετε την εκσκαφή, και τον εκσκαφέα για να τη μετακινήσετε. Το Ctrl και ένα κλικ με το μεσαίο κουμπί του ποντικιού σκάβουν στον δείκτη. Απενεργοποιημένο, ολόκληρος ο χάρτης κόβεται στο ύψος που φαίνεται
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Μέγεθος νέας εκσκαφής: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Πόσο μακριές είναι οι πλευρές μιας εκσκαφής στην αρχή. Δεν γίνονται πιο κοντές
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Μέγιστη εκσκαφή: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Πόσο μακριές μπορούν να γίνουν οι πλευρές μιας εκσκαφής. Ο υπολογιστής χρειάζεται περισσότερο χρόνο για να σχεδιάσει μια μεγάλη
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Μεγαλύτερη εκσκαφή σε μεγαλύτερο βάθος: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Μια βαθιά εκσκαφή είναι μεγαλύτερη από την αρχή, γιατί τα άκρα της κρύβουν περισσότερο από τον πυθμένα
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Ένα τετράγωνο ακόμη σε κάθε πλευρά ανά {COMMA} επίπεδ{P ο α}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Ποτέ
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Βάθος νερού στην άκρη μιας εκσκαφής: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Όπου μια εκσκαφή γίνεται στη θάλασσα, σε λίμνη ή σε ποτάμι, η άκρη της δείχνει νερό ως αυτό το βάθος και χώμα από κάτω. Αυτό αλλάζει μόνο ό,τι φαίνεται, όχι το πού μπορείτε να χτίσετε
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} επίπεδ{P ο α}

@@ -76,6 +76,7 @@ STR_GRAPH_CARGO_TOOLTIP_TIME_MODE                               :{BLACK}Lieferze
 STR_GRAPH_CARGO_TOOLTIP_SPEED_MODE                              :{BLACK}Durchschnittsgeschwindigkeit auf X-Achse des Diagramms anzeigen
 
 STR_SMALLMAP_SCREENSHOT                                         :{BLACK}Screenshot
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Diese Stelle behalten{}Solange gedrückt, öffnet sich die Karte wieder dort, wo sie geschlossen wurde. Sonst öffnet sie sich auf die aktuelle Position zentriert
 
 STR_NEWS_VEHICLE_NO_DEPOT_ORDER                                 :{WHITE}{VEHICLE} hat keinen Depotauftrag im Fahrplan
 STR_NEWS_TRAIN_OVERSHOT_STATION                                 :{WHITE}{VEHICLE} konnte wegen zu hoher Geschwindigkeit nicht bei {STRING} anhalten
@@ -218,6 +219,8 @@ STR_CONFIG_SETTING_DUAL_PANE_TRAIN_PURCHASE_WINDOW_HELPTEXT     :Wenn aktiviert,
 
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL                    :Erlaube das verbergen von Wegpunktnamensschildern: {STRING}
 STR_CONFIG_SETTING_ALLOW_HIDE_WAYPOINT_LABEL_HELPTEXT           :Wenn aktiviert, können Namensschilder für Wegpunkte einzeln verborgen werden.{}Dies ist sinnvoll für Wegpunkte, die zu dekorativen Zwecken gesetzt wurden oder für Wegpunkte, die kein Namensschild brauchen.
+STR_CONFIG_SETTING_STATION_FRAME                                :Felder einer Station umrahmen, solange ihr Fenster offen ist: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Solange das Fenster einer Station offen ist, läuft auf der Karte eine dünne Linie um die Felder, die zu ihr gehören, an der Oberfläche oder auf der gerade gezeigten Ebene unter der Erde
 
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION                      :Deaktiviere die Animation von Wasser: {STRING}
 STR_CONFIG_SETTING_DISABLE_WATER_ANIMATION_HELPTEXT             :Wenn aktiviert, wird die Wasseranimation ab der angegebenen Zoom-Stufe und weiter entfernt.{}Damit können grafische Artefakte der Wasseranimation in hohen Zoom-Stufen vermieden werden.
@@ -1025,6 +1028,12 @@ STR_STATION_VIEW_DEPARTURES_TOOLTIP                             :{BLACK}Zeige Li
 
 STR_STATION_VIEW_HISTORY_BUTTON                                 :{BLACK}Historie
 STR_STATION_VIEW_HISTORY_TOOLTIP                                :{BLACK}Zeige Verlauf der wartenden Frachten
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Öffnet die Erde bei dem Teil dieser Station, der darunter liegt. Strg+Klick öffnet dort eine neue Ansicht. Strg und ein Klick mit der mittleren Taste auf ihren Namen auf der Karte tun dasselbe{}Ebene {NUM} unter der Erde
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Öffnet die Erde bei den Teilen dieser Station, die darunter liegen. Jeder Klick führt zum nächsten. Strg+Klick öffnet dort eine neue Ansicht. Strg und ein Klick mit der mittleren Taste auf ihren Namen auf der Karte führen zum ersten{}Der nächste Klick: Teil {NUM} von {NUM}, Ebene {NUM} unter der Erde
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Öffnet die Erde bei dem Teil dieses Wegpunkts, der darunter liegt. Strg+Klick öffnet dort eine neue Ansicht{}Ebene {NUM} unter der Erde
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Öffnet die Erde bei den Teilen dieses Wegpunkts, die darunter liegen. Jeder Klick führt zum nächsten. Strg+Klick öffnet dort eine neue Ansicht{}Der nächste Klick: Teil {NUM} von {NUM}, Ebene {NUM} unter der Erde
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Ebene {NUM} unter der Erde
+STR_BELOW_GROUND_PART                                           :{BLACK}Teil {NUM} von {NUM}, Ebene {NUM} unter der Erde
 
 STR_DEPARTURES_CAPTION                                          :{WHITE}{STRING} Ankunfts- und Abfahrtszeiten
 STR_DEPARTURES_DEPARTURES                                       :{BLACK}{TINY_FONT}Ab
@@ -1824,6 +1833,7 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :In dieser Stadt
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Wer hier eine Station baut, erscheint hier mit seiner Bewertung.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klicken Sie auf eine Maßnahme, um zu lesen, was sie bewirkt.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Sie sehen nur zu. Nur eine Firma kann hier handeln.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Wartet: {CARGO_LONG}{}Bewertung: {COMMA} % ({STRING})
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Durchsichtig
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Zeigt die Karte in diesem Zustand. Jeder der beiden merkt sich seine eigene Auswahl
@@ -1844,6 +1854,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Neue Firmensitz
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Die Firmensitze und die Schiffe des ursprünglichen Spiels sind neu und in hoher Auflösung gezeichnet. Ausgeschaltet sehen sie aus wie im ursprünglichen Spiel. Was ein NewGRF mitbringt, wird immer so gezeigt, wie es ist
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Neue Bäume des heißen und des kalten Landes: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Die Bäume des subtropischen und des subarktischen Landes sind neu und in hoher Auflösung gezeichnet, auch mit Schnee, und jeder ausgewachsene Baum hat vier Formen. Ausgeschaltet sehen sie aus wie im ursprünglichen Spiel. Bäume, die ein NewGRF mitbringt, werden immer so gezeigt, wie sie sind
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Neuer Boden: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gras, Erde, Sand, Schnee, Felsen, Strände und Flussufer werden mit großen Bildern gemalt, die nicht auf jedem Feld gleich aussehen, und die Tunnelöffnungen passen dazu. Sie ersetzen auch den Boden eines NewGRF. Ausgeschaltet sieht das Land aus wie im Originalspiel oder in den NewGRFs. Das Spielzeugland und ein Bildschirm mit 256 Farben haben immer den alten Boden
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aussehen der Frachtverbindungen: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Wie die Frachtverbindungen auf der Karte und im Kartenfenster gezeigt werden. Bögen führen von Station zu Station, haben eine Spur für jede Richtung und tragen Bilder ihrer Frachten. Gerade Linien und das Fenster mit Buchstaben sind die des ursprünglichen Spiels
@@ -1908,6 +1920,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klicken 
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Oberfläche
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Höhe: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Mit den Pfeilen ändern Sie die Höhe um 50 m, oder klicken Sie auf die Höhe, um sie einzugeben. Schließen Sie die Leiste für den Untergrund, um zur Oberfläche zurückzukehren
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Diese Stange ziehen, um die Baugrube größer oder kleiner zu machen
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Den Bagger ziehen, um die Baugrube zu verschieben
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Gesicht des Managers
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personen
 STR_PAINTED_FACE_TAB_HEAD                                       :Kopf
@@ -2093,3 +2107,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} e
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} abgeholt
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Leiste für das Bauen unter der Erde an die für Schienen und Straßen binden: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Mit der Leiste für Schienen, Straßen oder Straßenbahnen und nach dem Bau einer Tunnelöffnung auch die Leiste für das Bauen unter der Erde öffnen. Ausgeschaltet öffnet sie sich nur aus dem Menü Landschaftsbau. Strg und das Mausrad ändern die Höhe trotzdem, und ein Klick mit der mittleren Taste führt zurück an die Oberfläche
+STR_CONFIG_SETTING_EXCAVATION                                   :Unter der Erde nur eine Baugrube öffnen: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Unter der Erde wird nur ein Teil des Landes geöffnet, und alles darum herum bleibt, wie es ist. An einer der Stangen wird die Baugrube größer oder kleiner gezogen, am Bagger verschoben. Strg und ein Klick mit der mittleren Maustaste graben beim Mauszeiger. Ausgeschaltet wird die ganze Karte in der Höhe abgeschnitten, die gerade gezeigt wird
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Größe einer neuen Baugrube: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Wie lang die Seiten einer Baugrube am Anfang sind. Kürzer lassen sie sich nicht machen
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Größte Baugrube: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Wie lang die Seiten einer Baugrube werden können. Eine große zeichnet der Computer langsamer
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Größere Baugrube in größerer Tiefe: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Eine tiefe Baugrube ist von Anfang an größer, weil ihre Ränder mehr vom Boden verdecken
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Ein Feld mehr auf jeder Seite für {COMMA} Ebene{P "" n}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Nie
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Wassertiefe am Rand einer Baugrube: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Wo eine Baugrube im Meer, in einem See oder in einem Fluss liegt, ist an ihrem Rand bis zu dieser Tiefe Wasser zu sehen und darunter Erde. Das ändert nur, was zu sehen ist, nicht, wo gebaut werden kann
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} Ebene{P "" n}

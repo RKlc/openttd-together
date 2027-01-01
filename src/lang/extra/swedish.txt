@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Tåg
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Vägfordon
 STR_VEHICLE_TYPE_SHIPS                                          :Skepp
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Flygplan
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Behåll denna plats{}Medan knappen är intryckt öppnas kartan igen där den stängdes. Annars öppnas den centrerad på den aktuella positionen
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Autospara: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Välj intervall mellan automatisk sparande
@@ -129,6 +130,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Grundläggande 
 STR_PURCHASE_VIEW_BASIC                                         :Grundläggande
 STR_PURCHASE_VIEW_NORMAL                                        :Normal
 STR_PURCHASE_VIEW_FULL                                          :Allt
+STR_CONFIG_SETTING_STATION_FRAME                                :Rama in en stations rutor medan dess fönster är öppet: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Medan en stations fönster är öppet går en tunn linje på kartan runt de rutor som hör till den, på ytan eller på den visade nivån under marken
 STR_ENGINE_DRIVE_STEAM                                          :Ånga
 STR_ENGINE_DRIVE_DIESEL                                         :Diesel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Elektrisk
@@ -214,6 +217,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :Det finns ännu
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Den som bygger en station här visas med sitt betyg.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Klicka på en åtgärd för att läsa vad den gör.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Du tittar bara på. Bara ett företag kan agera här.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Väntar: {CARGO_LONG}{}Betyg: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Öppnar marken vid den del av stationen som ligger under den. Ctrl+Klick öppnar en ny vy där. Ctrl och ett klick med mittknappen på dess namn på kartan gör detsamma{}Nivå {NUM} under marken
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Öppnar marken vid de delar av stationen som ligger under den. Varje klick går till nästa. Ctrl+Klick öppnar en ny vy där. Ctrl och ett klick med mittknappen på dess namn på kartan går till den första{}Nästa klick: del {NUM} av {NUM}, nivå {NUM} under marken
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Öppnar marken vid den del av riktmärket som ligger under den. Ctrl+Klick öppnar en ny vy där{}Nivå {NUM} under marken
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Öppnar marken vid de delar av riktmärket som ligger under den. Varje klick går till nästa. Ctrl+Klick öppnar en ny vy där{}Nästa klick: del {NUM} av {NUM}, nivå {NUM} under marken
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Nivå {NUM} under marken
+STR_BELOW_GROUND_PART                                           :{BLACK}Del {NUM} av {NUM}, nivå {NUM} under marken
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normal
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Genomskinlig
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Visar kartan i detta läge. Vart och ett av de två minns sina egna val
@@ -269,6 +279,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nya huvudkontor
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Företagens huvudkontor och originalspelets fartyg är ritade på nytt i hög upplösning. Avstängt ser de ut som i originalspelet. Det som en NewGRF har med sig visas alltid som det är
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nya träd i det varma och det kalla landet: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Träden i det subtropiska och det subarktiska landet är ritade på nytt i hög upplösning, även med snö på, och varje fullvuxet träd har fyra former. Avstängt ser de ut som i originalspelet. Träd som en NewGRF har med sig visas alltid som de är
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Ny mark: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gräs, jord, sand, snö, klippor, stränder och flodbankar målas med stora bilder som inte är likadana på varje ruta, och tunnelmynningarna passar till dem. De ersätter även marken i en NewGRF. Avstängt ser landskapet ut som i originalspelet eller i dina NewGRF:er. Leksakslandet och en skärm med 256 färger har alltid den gamla marken
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Godsflödets utseende: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hur godsflödet visas på kartan och i kartfönstret. Bågar går från station till station med en bana för varje riktning och bär bilder av sina godstyper. Raka linjer och fönstret med bokstäver är de från originalspelet
@@ -333,6 +345,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Klicka p
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Yta
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Höjd: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Med pilarna ändrar du höjden med 50 m, eller klicka på höjden för att skriva in den. Stäng underjordens verktygsfält för att återgå till ytan
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Dra i denna stång för att göra schaktet större eller mindre
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Dra i grävmaskinen för att flytta schaktet
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Direktörens ansikte
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Personer
 STR_PAINTED_FACE_TAB_HEAD                                       :Huvud
@@ -519,3 +533,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :{CARGO_SHORT} t
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :{CARGO_SHORT} bortfört
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Koppla verktygsfältet för byggande under marken till dem för spår och väg: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :När verktygsfältet för spår, vägar eller spårvägar öppnas, och efter att en tunnelmynning byggts, öppnas även det för byggande under marken. Avstängt öppnas det bara från menyn Landskapsarkitektur. Ctrl och mushjulet ändrar ändå höjden, och ett klick med mittknappen går tillbaka till ytan
+STR_CONFIG_SETTING_EXCAVATION                                   :Öppna bara ett schakt under marken: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under marken öppnas bara en del av landskapet, och allt runt omkring förblir som det är. Dra i en av stängerna för att göra schaktet större eller mindre, och i grävmaskinen för att flytta det. Ctrl och ett klick med musens mittknapp gräver vid pekaren. Avstängt skärs hela kartan av på den visade höjden
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Storlek på ett nytt schakt: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hur långa sidorna i ett schakt är i början. De kan inte göras kortare
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Största schakt: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hur långa sidorna i ett schakt kan göras. Ett stort tar längre tid för datorn att rita
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Större schakt på större djup: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Ett djupt schakt är större från början, eftersom dess kanter döljer mer av botten
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :En ruta till på varje sida per {COMMA} nivå{P "" er}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Aldrig
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Vattendjup vid kanten av ett schakt: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Där ett schakt ligger i havet, en sjö eller en flod visar kanten vatten ned till detta djup och jord därunder. Det ändrar bara vad man ser, inte var man kan bygga
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} nivå{P "" er}

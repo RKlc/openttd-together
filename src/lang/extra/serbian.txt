@@ -10,6 +10,7 @@ STR_VEHICLE_TYPE_TRAINS                                         :Vozovi
 STR_VEHICLE_TYPE_ROAD_VEHICLES                                  :Drumska vozila
 STR_VEHICLE_TYPE_SHIPS                                          :Brodovi
 STR_VEHICLE_TYPE_AIRCRAFT                                       :Letelice
+STR_SMALLMAP_KEEP_PLACE_TOOLTIP                                 :{BLACK}Zadrži ovo mesto{}Dok je pritisnuto, mapa se ponovo otvara tamo gde je zatvorena. Inače se otvara centrirana na trenutni položaj
 
 STR_CONFIG_SETTING_AUTOSAVE                                     :Autočuvanje: {STRING}
 STR_CONFIG_SETTING_AUTOSAVE_HELPTEXT                            :Odabir vremenskog intervala između dve automatski sačuvane igre
@@ -128,6 +129,8 @@ STR_CONFIG_SETTING_PURCHASE_VIEW_HELPTEXT                       :Osnovno prikazu
 STR_PURCHASE_VIEW_BASIC                                         :Osnovno
 STR_PURCHASE_VIEW_NORMAL                                        :Uobičajeno
 STR_PURCHASE_VIEW_FULL                                          :Potpuno
+STR_CONFIG_SETTING_STATION_FRAME                                :Uokviri polja stanice dok je njen prozor otvoren: {STRING}
+STR_CONFIG_SETTING_STATION_FRAME_HELPTEXT                       :Dok je prozor stanice otvoren, na mapi tanka linija okružuje polja koja joj pripadaju, na površini ili na prikazanom nivou ispod zemlje
 STR_ENGINE_DRIVE_STEAM                                          :Parni
 STR_ENGINE_DRIVE_DIESEL                                         :Dizel
 STR_ENGINE_DRIVE_ELECTRIC                                       :Električni
@@ -213,6 +216,13 @@ STR_LOCAL_AUTHORITY_NO_COMPANY                                  :U ovom naselju 
 STR_LOCAL_AUTHORITY_NO_COMPANY_HINT                             :Ko ovde izgradi stanicu, pojaviće se ovde sa svojom ocenom.
 STR_LOCAL_AUTHORITY_ACTIONS_HINT                                :Kliknite na akciju da biste pročitali šta radi.
 STR_LOCAL_AUTHORITY_WATCHING                                    :Vi samo gledate. Ovde može da deluje samo preduzeće.
+STR_STATION_LIST_CARGO_TOOLTIP                                  :{BLACK}{STRING}{}Čeka: {CARGO_LONG}{}Ocena: {COMMA}% ({STRING})
+STR_STATION_VIEW_BELOW_TOOLTIP                                  :{BLACK}Otvara zemlju kod podzemnog dela ove stanice. Ctrl+klik tamo otvara novi pogled. Ctrl i klik srednjim tasterom na njeno ime na mapi rade isto{}Nivo {NUM} ispod zemlje
+STR_STATION_VIEW_BELOW_PARTS_TOOLTIP                            :{BLACK}Otvara zemlju kod podzemnih delova ove stanice. Svaki klik ide na sledeći. Ctrl+klik tamo otvara novi pogled. Ctrl i klik srednjim tasterom na njeno ime na mapi idu na prvi{}Sledeći klik: deo {NUM} od {NUM}, nivo {NUM} ispod zemlje
+STR_WAYPOINT_VIEW_BELOW_TOOLTIP                                 :{BLACK}Otvara zemlju kod podzemnog dela ovog čvorišta. Ctrl+klik tamo otvara novi pogled{}Nivo {NUM} ispod zemlje
+STR_WAYPOINT_VIEW_BELOW_PARTS_TOOLTIP                           :{BLACK}Otvara zemlju kod podzemnih delova ovog čvorišta. Svaki klik ide na sledeći. Ctrl+klik tamo otvara novi pogled{}Sledeći klik: deo {NUM} od {NUM}, nivo {NUM} ispod zemlje
+STR_BELOW_GROUND_LEVEL                                          :{BLACK}Nivo {NUM} ispod zemlje
+STR_BELOW_GROUND_PART                                           :{BLACK}Deo {NUM} od {NUM}, nivo {NUM} ispod zemlje
 STR_TRANSPARENCY_STATE_NORMAL                                   :Normalno
 STR_TRANSPARENCY_STATE_SEE_THROUGH                              :Prozirno
 STR_TRANSPARENCY_STATE_TOOLTIP                                  :{BLACK}Prikazuje mapu u ovom stanju. Svako od dva stanja pamti svoje izbore
@@ -268,6 +278,8 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES                             :Nova sedišta i
 STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sedišta preduzeća i brodovi izvorne igre ponovo su nacrtani u visokoj rezoluciji. Isključeno, izgledaju kao u izvornoj igri. Ono što donosi NewGRF uvek se prikazuje takvo kakvo jeste
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Novo drveće vruće i hladne zemlje: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Drveće suptropske i subarktičke zemlje ponovo je nacrtano u visokoj rezoluciji, i sa snegom, a svako odraslo drvo ima četiri oblika. Isključeno, izgleda kao u izvornoj igri. Drveće koje donosi NewGRF uvek se prikazuje takvo kakvo jeste
+STR_CONFIG_SETTING_PAINTED_GROUND                               :Novo tlo: {STRING}
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Trava, zemlja, pesak, sneg, stene, plaže i obale reka naslikane su velikim slikama koje nisu iste na svakom polju, a ulazi u tunele im odgovaraju. Zamenjuju i tlo iz NewGRF-a. Isključeno, zemljište izgleda kao u originalnoj igri ili u vašim NewGRF-ovima. Zemlja igračaka i ekran sa 256 boja uvek imaju staro tlo
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Izgled toka tereta: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kako se tok tereta prikazuje na mapi i u prozoru mape. Lukovi idu od stanice do stanice, imaju traku za svaki smer i nose sličice svojih tereta. Prave linije i prozor sa slovima su iz izvorne igre
@@ -332,6 +344,8 @@ STR_RAIL_SLICE_PICK_TOOLTIP                                     :{BLACK}Kliknite
 STR_RAIL_SLICE_SURFACE_LABEL                                    :{BLACK}Površina
 STR_RAIL_SLICE_ELEVATION_LABEL                                  :{BLACK}Visina: {NUM} m
 STR_RAIL_SLICE_HELP                                             :{BLACK}Strelicama menjate visinu za 50 m, ili kliknite na nju i upišite je. Zatvorite podzemnu traku za povratak na površinu
+STR_EXCAVATION_TOOLTIP_POLE                                     :{BLACK}Prevucite ovaj stub da povećate ili smanjite iskop
+STR_EXCAVATION_TOOLTIP_DIGGER                                   :{BLACK}Prevucite bager da premestite iskop
 STR_PAINTED_FACE_CAPTION                                        :{WHITE}Lice vlasnika
 STR_PAINTED_FACE_TAB_PEOPLE                                     :Osobe
 STR_PAINTED_FACE_TAB_HEAD                                       :Glava
@@ -517,3 +531,16 @@ STR_INDUSTRY_CHAIN_MADE                                         :proizvedeno: {C
 STR_INDUSTRY_CHAIN_TAKEN_AWAY                                   :odvezeno: {CARGO_SHORT}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR                     :Poveži traku alatki za gradnju ispod zemlje sa onima za šine i puteve: {STRING}
 STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Sa trakom alatki za šine, puteve ili tramvaje, i posle gradnje ulaza u tunel, otvori i onu za gradnju ispod zemlje. Isključeno, otvara se samo iz menija Oblikovanje terena. Ctrl i točkić miša svejedno menjaju visinu, a klik srednjim tasterom vraća na površinu
+STR_CONFIG_SETTING_EXCAVATION                                   :Ispod zemlje otvori samo iskop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Ispod zemlje se otvara samo deo zemljišta, a sve oko njega ostaje kako jeste. Prevucite jedan od stubova da povećate ili smanjite iskop, a bager da ga premestite. Ctrl i klik srednjim tasterom miša kopaju kod pokazivača. Isključeno, cela mapa se odseca na prikazanoj visini
+STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Veličina novog iskopa: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Koliko su duge stranice iskopa na početku. Kraće ne mogu biti
+STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Najveći iskop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Koliko duge mogu biti stranice iskopa. Veliki iskop računar crta duže
+STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Veći iskop na većoj dubini: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_HELPTEXT                   :Dubok iskop je veći od početka, jer njegove ivice skrivaju više dna
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_VALUE                      :Jedno polje više sa svake strane na {COMMA} nivo{P "" a a}
+STR_CONFIG_SETTING_EXCAVATION_GROWTH_NEVER                      :Nikad
+STR_CONFIG_SETTING_EXCAVATION_WATER                             :Dubina vode na ivici iskopa: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_WATER_HELPTEXT                    :Gde je iskop u moru, jezeru ili reci, na njegovoj ivici se do te dubine vidi voda, a ispod nje zemlja. To menja samo ono što vidite, a ne gde možete da gradite
+STR_CONFIG_SETTING_EXCAVATION_WATER_VALUE                       :{COMMA} nivo{P "" a a}
