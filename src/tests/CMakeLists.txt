@@ -34,6 +34,7 @@ add_test_files(
     purchase_window.cpp
     route_line.cpp
     smooth_map.cpp
+    snow_of_set.cpp
     serialisation.cpp
     game_files.cpp
     game_recording.cpp

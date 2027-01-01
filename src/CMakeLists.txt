@@ -633,6 +633,8 @@ add_files(
     smooth_map.cpp
     smooth_map.h
     smallmap_table.cpp
+    snow_of_set.cpp
+    snow_of_set.h
     social_integration.cpp
     social_integration.h
     sortlist_type.h
