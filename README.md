@@ -1,7 +1,7 @@
 <p align="center"><img src="together/pictures/sign.png" alt="OpenTTD Together" width="640"></p>
 
 <p align="center"><b>Get the old company back together.</b><br>
-An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
+An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patchpack</a>.</p>
 
 <p align="center">
 <a href="https://github.com/RKlc/openttd-together/releases/latest"><img src="https://img.shields.io/github/v/release/RKlc/openttd-together?label=newest%20version&color=f5a623" alt="The newest version"></a>
@@ -128,7 +128,7 @@ Every version goes through the program's 1,156 unit tests, 66 small stories that
 This edition stands on the work of many others, and none of them has anything to do with its faults.
 
 - **[OpenTTD](https://www.openttd.org)** by the OpenTTD team, after *Transport Tycoon Deluxe* by Chris Sawyer
-- **[JGR's Patch Pack](https://github.com/JGRennison/OpenTTD-patches)** by Jonathan G. Rennison
+- **[JGR's Patchpack](https://github.com/JGRennison/OpenTTD-patches)** by Jonathan G. Rennison
 - **[The PX patch](https://github.com/pulsexlb/OpenTTD-patches)** by pulsexlb
 - **Graphics** by the CZTR Team, by Temporal8 and by the team of OpenGFX2 High Def; **sounds and music** OpenSFX and OpenMSX
 - **Letters**: Overpass and Archivo Black

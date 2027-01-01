@@ -10,7 +10,7 @@ Open an [issue](../../issues) and say
 - what you did, what happened, and what you expected;
 - and send the zip that `SEND-LOG.cmd` in the game's folder makes. When a player was thrown out of a network game, the one of the host and that of the player.
 
-Look first whether it also happens in the [PX patch](https://github.com/pulsexlb/OpenTTD-patches), if you can. **Please do not report faults of this edition to OpenTTD, to JGR's Patch Pack or to the PX patch.** Their authors cannot know what was changed here.
+Look first whether it also happens in the [PX patch](https://github.com/pulsexlb/OpenTTD-patches), if you can. **Please do not report faults of this edition to OpenTTD, to JGR's Patchpack or to the PX patch.** Their authors cannot know what was changed here.
 
 ## A change
 
@@ -42,7 +42,7 @@ Look first whether it also happens in the [PX patch](https://github.com/pulsexlb
 
 Changes made with the help of AI are fine here, as most of this edition was made that way. Say so in the pull request, and be sure that you understand what you send.
 
-This does not hold elsewhere: **do not send anything made here with AI to OpenTTD or to JGR's Patch Pack.**
+This does not hold elsewhere: **do not send anything made here with AI to OpenTTD or to JGR's Patchpack.**
 
 ## A picture
 
