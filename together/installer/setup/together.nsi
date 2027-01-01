@@ -785,6 +785,15 @@ Function .onInit
 		${EndIf}
 	${EndIf}
 	${If} ${Silent}
+		${If} $Folder == ""
+			SetErrorLevel 2
+			Quit
+		${EndIf}
+		${If} $Found == ""
+			Push $Folder
+			Call OwnFolder
+			Pop $Folder
+		${EndIf}
 		StrCpy $INSTDIR $Folder
 		${If} $FoundSerial > ${SERIAL}
 			SetErrorLevel 3
@@ -1044,15 +1053,20 @@ Function OwnFolder
 	${If} $1 == ""
 	${AndIfNot} ${FileExists} "$0\remove-the-game.exe"                     ; it was stopped in the middle, or removed with the saved games kept
 	${AndIfNot} ${FileExists} "$0\openttd.cfg"
-		FindFirst $1 $2 "$0\*.*"
-		${Do}
-			${If} $2 != "."
-			${AndIf} $2 != ".."
-				${Break}
-			${EndIf}
-			FindNext $1 $2
-		${Loop}
-		FindClose $1
+		StrLen $1 $0
+		${If} $1 < 4
+			StrCpy $2 "a whole drive"
+		${Else}
+			FindFirst $1 $2 "$0\*.*"
+			${Do}
+				${If} $2 != "."
+				${AndIf} $2 != ".."
+					${Break}
+				${EndIf}
+				FindNext $1 $2
+			${Loop}
+			FindClose $1
+		${EndIf}
 		${If} $2 != ""
 			StrCpy $1 $0 1 -1
 			${If} $1 == "\"
@@ -1182,6 +1196,11 @@ FunctionEnd
 !macroend
 
 Section
+	StrLen $0 $INSTDIR
+	${If} $0 < 4                                                           ; no folder, or a whole drive: below it things are removed
+		SetErrorLevel 2
+		Abort
+	${EndIf}
 	SetOutPath $INSTDIR
 	SetDetailsPrint textonly
 	${If} $Found != ""
@@ -1326,6 +1345,14 @@ Function un.onInit
 		${Loop}
 		FindClose $0
 	${Next}
+	${If} ${Silent}
+		Call un.WaitForGame
+		Pop $0
+		${If} $0 <> 0
+			SetErrorLevel 4
+			Quit
+		${EndIf}
+	${EndIf}
 FunctionEnd
 Function un.onGUIInit
 	Call un.WindowInit
@@ -1379,7 +1406,6 @@ Section Uninstall
 	Push ""
 	Call un.DeleteListed
 	RMDir /r "$INSTDIR\update"
-	RMDir /r "$INSTDIR\content_download"   ; what the game fetched itself
 	RMDir "$INSTDIR\baseset"
 	Delete "$INSTDIR\files.txt"
 	Delete "$INSTDIR\running.lock"
@@ -1388,15 +1414,21 @@ Section Uninstall
 	Push "$DESKTOP\OpenTTD Together.lnk"
 	Call un.DropOwnLink
 	${If} $KeepSaves <> ${BST_CHECKED}
+		RMDir /r "$INSTDIR\content_download"   ; what the player fetched from inside the game: saved games need it
 		RMDir /r "$INSTDIR\save"
 		RMDir /r "$INSTDIR\scenario"
 		RMDir /r "$INSTDIR\screenshot"
 		RMDir /r "$INSTDIR\recording"
-		Delete "$INSTDIR\*.cfg"
-		Delete "$INSTDIR\*.log"
+		Delete "$INSTDIR\openttd.cfg"
+		Delete "$INSTDIR\private.cfg"
+		Delete "$INSTDIR\secrets.cfg"
+		Delete "$INSTDIR\favs.cfg"
+		Delete "$INSTDIR\hotkeys.cfg"
+		Delete "$INSTDIR\windows.cfg"
+		Delete "$INSTDIR\session*.log"
 		Delete "$INSTDIR\hs.dat"
 		Delete "$INSTDIR\together.txt"
-		Delete "$INSTDIR\crash*.*"
+		Delete "$INSTDIR\crash-20*.*"
 	${EndIf}
 	SetOutPath $TEMP                       ; nobody may stand in a folder that goes
 	RMDir "$INSTDIR"                       ; only if nothing is left in it
