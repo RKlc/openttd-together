@@ -17,17 +17,17 @@
 #include <string_view>
 
 /** Name and version of this edition, as in its package. */
-static constexpr std::string_view TOGETHER_NAME = "OpenTTD Together 6.1";
+static constexpr std::string_view TOGETHER_NAME = "OpenTTD Together 6.2";
 
 /** The tag in the source repository from which the program of the package is built. */
-static constexpr std::string_view TOGETHER_TAG = "together-6.1";
+static constexpr std::string_view TOGETHER_TAG = "together-6.2";
 
 /**
  * Which program of this version this is. The package of a version can be made anew with a repair in it, under the same name and number.
  * Only the very same program may join a network game, so the second one tells other programs that it is another.
  * It is 1 again with the next version.
  */
-static constexpr uint TOGETHER_PROGRAM = 3;
+static constexpr uint TOGETHER_PROGRAM = 1;
 
 /** The public halves of the keys that sign releases: the one in use, and one in reserve whose other half lies apart. All zeros is no key. */
 static constexpr std::array<std::array<uint8_t, 32>, 2> RELEASE_KEYS = {{

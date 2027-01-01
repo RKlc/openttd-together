@@ -6,7 +6,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 |---|---|
 | [`lay-out.sh`](lay-out.sh) | copies the tools of this folder to the places in the work folder where they expect each other |
 | [`build/`](build) | builds the program for Linux and for Windows, on Linux |
-| [`installer/`](installer) | the package: installer, removal of older games, its modules, and the script that puts the zip together |
+| [`installer/`](installer) | the setup file, the parts of the game, and the script that lays the finished game out of them |
 | [`release/`](release) | what lies beside the setup file in a release, so that an installed game can fetch what it needs and what is new, and the tool that makes it |
 | [`icons/`](icons) | icons of the ribbon, the menus, the tools and the windows; small marks, mouse pointers and the worlds for a new game; the sign; the letters |
 | [`start-screen/`](start-screen) | the world behind the main menu: a script that builds a city, its railway, airports and harbour |
@@ -35,22 +35,19 @@ Used on Debian 13 with four cores and 16 GB of memory. The scripts install what 
 ## The package for Windows
 
 ```bash
-bash /opt/px/setup/build-windows.sh            # the same source for Windows, with MinGW
-python3 /opt/px/package/in/fetch.py            # 2.2 GB: the files that the installer will fetch, compared with the list
-python3 /opt/px/package/in/make.py 6.1 /opt/px/package/in
+bash /opt/px/setup/build-windows.sh                      # the same source for Windows, with MinGW
+cd /opt/px/src/together
+python3 installer/fetch.py                               # 2.4 GB: the files that the game fetches by itself, compared with the list
+python3 installer/make.py                                # the finished game in /opt/px/package/reference, and the lists of its files
+python3 release/release.py files /opt/px/package/reference /opt/px/package/files.csv /opt/px/package/sources.csv /tmp/out --version 6.2 --date 2027-01-01 --news release/news.txt
+python3 installer/setup/make-setup.py /opt/px/package/reference /tmp/out/files-win64.txt /opt/px/package/openttd.cfg /tmp/out/OpenTTD-Together-6.2.exe
 ```
 
-`make.py` lays the finished installation out by itself in `/opt/px/package/reference`, writes the list of all files with their SHA-256, and packs the zip. The installer has to come to the same files on its own way. That is what its tests compare:
-
-```bash
-bash /opt/px/package/in/test-all.sh            # 15 minutes: from nothing, over older versions, stopped in the middle, damaged files, moved games
-```
-
-They need Wine, PowerShell 7 in `/opt/px/pwsh` (for Linux) and `/opt/px/pwsh-win` (for Windows), and the files of the older versions.
+`release/build.sh` does all of that by itself for a tag, in a new Debian, and GitHub runs it for every release. The same source gives the same files there as here, byte for byte. What a game fetches, and how it is tried without the internet, is in [`release/`](release); the setup file and its tests are in [`installer/`](installer).
 
 **To add a part to the game**, add a folder to [`installer/modules/`](installer/modules) with a `module.json`: its name, version, licence and files. Nothing else has to change. The head of [`make.py`](installer/make.py) describes the format.
 
-**A new version** needs its number in [`src/together.h`](../src/together.h) and [`installer/version.json`](installer/version.json), an entry in the [changelog](CHANGELOG.md), and a tag `together-<number>` on the commit the program is built from. Only the very same program may join a network game, so every new build is a new version for everybody.
+**A new version** needs its number in [`src/together.h`](../src/together.h) and [`installer/version.json`](installer/version.json), an entry in the [changelog](CHANGELOG.md), three to five lines in [`release/news.txt`](release/news.txt), and a tag `together-<number>` on the commit the program is built from. Only the very same program may join a network game, so every new build is a new version for everybody.
 
 **When it crashes somewhere,** a player sends the zip that `SEND-LOG.cmd` makes. `build-windows.sh` keeps every program it builds with the names and lines of its source in `/opt/px/win/symbols`: keep that file of each version that is handed out. With it one command names the line that was running, its callers, and the windows and buttons that were used last:
 
@@ -130,7 +127,7 @@ What has cost the most time so far.
 - With original braking the window of signals hides block signals until *Toggle showing advanced signal types* is pressed. `dump_tile <x> <y>` shows on which sides a signal stands.
 - Use case 05 can miss the first arrival of a train on a busy computer, and then fails without a fault of the game.
 - Each Windows program in a test needs a Wine installation of its own. Two in one share the size of a window.
-- PowerShell for Windows ends at once under Wine, and says nothing, unless it has a terminal: `script -qec`. In a script for it all variables share one space of names: a new `$note` overwrote another one, and moving the game failed.
+- The setup file finds every game on the computer, also one on a drive that Wine shows of Linux. Its tests take the drive `Z:` away.
 
 **Pictures**
 

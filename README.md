@@ -1,10 +1,10 @@
 <p align="center"><img src="together/pictures/sign.png" alt="OpenTTD Together" width="640"></p>
 
-<p align="center"><b>The same beautiful OpenTTD on every computer, ready to play together.</b><br>
+<p align="center"><b>Get the old company back together.</b><br>
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-6.1-f5a623" alt="Version 6.1"></a>
+<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-6.2-f5a623" alt="Version 6.2"></a>
 <img src="https://img.shields.io/badge/Windows%2010%20or%20newer-64%20bit-2d6cdf" alt="Windows 10 or newer, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
@@ -13,14 +13,16 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## What you get
 
-- **One package for everybody.** The installer fetches the game, 26 graphics sets, sounds and music from their authors' own addresses, checks every file, and ends with a code. Two computers that show the same code can play together.
+- **The same game on every computer.** One small file installs it. At its first start the game fetches 26 graphics sets, sounds and music from their authors' own addresses and checks every file. Two computers that show the same code can play together.
+- **It keeps itself up to date.** The main menu says when there is a new version. One click fetches what is new, and the game starts again with all your saved games.
 - **A world in full detail.** Tracks, trains, roads, towns, industries, airports and ships in high resolution, chosen and ordered so that they fit each other.
-- **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Everything before and after](https://claude.ai/artifact/FxbVmgXFCfhAzpCucdvZYk)
+- **Light windows.** Fine lines, round corners and clear letters in every window, in the colours the game has always had. One switch in the options brings the old look back. [Before and after](https://openttd-together.games.itacon.sk/look.html)
 - **The first picture at once.** A small train with real smoke shows how long you have to wait, at the start and on the way into every world.
 - **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size.
 - **Painted faces for the managers.** Fourteen people, from the investor to Granny, whose eyes, noses, hair, glasses, coats and hats can be mixed as you like.
 - **New pictures everywhere:** building tools, menus, vehicle windows, lists, pointers, the headquarters, the ships of the early years, the trees of the hot and the cold land, and the names of towns and stations on glass.
 - **A map that is easy to read:** light and smooth, with shaded hills, soft shores and fine lines for roads and railways.
+- **The chain of every industry,** as arcs on the map: where its goods go, and where the next one is that takes them.
 - **The cargo flow in arcs,** with a picture of every cargo on its way, coloured by how full the vehicles are, and a filter for the links that carry too much or nothing.
 - **A window that helps you to choose a vehicle.** It tells as much as you want to know, and it has a search and a filter for every number, also when you replace vehicles.
 - **The way of a vehicle at a glance.** Yellow arcs hop from stop to stop, there and back beside each other.
@@ -33,7 +35,6 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **Zoning** with another one: what your stations reach, which houses and industries nobody serves, and what the towns think of you.
 - **A log for every session,** and a recording of the whole game for those who switch it on. If something goes wrong, one double click packs everything into one zip that can be sent, also while the game goes on, and the same game can be played again to find the fault.
 - **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
-- **Updates only add.** A newer package finds the game you have, wherever it lies, and keeps your saved games.
 
 ![The same windows, at the left as before, at the right as now](together/pictures/windows-before-after.png)
 
@@ -43,15 +44,15 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-6.1-win.zip` from the [releases](../../releases). Right-click it, *Properties*, tick *Unblock*, *OK*; then *Extract All*.
-2. Start `INSTALL.cmd`. It asks where the game shall go. It needs no administrator, 2.6 GB on the drive, and the first time about 2.2 GB of download.
-3. Start the game with *OpenTTD Together* on the desktop, or with `START.cmd` in its folder. Everybody who plays along must see the same code at the end of the installation.
+1. Download `OpenTTD-Together-6.2.exe` from the [newest release](../../releases/latest).
+2. Start it. Windows does not know the program yet and asks: *More info*, then *Run anyway*. It needs no administrator and 3 GB on the drive, and it finds and updates a game that you have.
+3. Press *Play*. The first start fetches the graphics, 2.35 GB, once. Everybody who plays along needs the same version.
 
-The program is not signed, so *Smart App Control* of Windows 11 blocks it while it is on. The [guide](https://claude.ai/artifact/3GtCa4u83M7HfDJMAGRJ2t) shows that and every other step, how to host and join a game, how to remove an older OpenTTD completely, and what to do when a message appears.
+The program is not signed, so *Smart App Control* of Windows 11 blocks it while it is on. The [guide](https://openttd-together.games.itacon.sk/guide.html) shows that and every other step, how to host and join a game, and what to do when something goes wrong.
 
 ## What is different from the PX patch
 
-Every change is one commit on top of the unchanged release `pxp-2612.1-p5`, with its reason in the message.
+Every change is one commit on top of the unchanged release `pxp-2701.1-p1`, with its reason in the message.
 
 | | |
 |---|---|
@@ -88,7 +89,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 | | |
 |---|---|
 | [`src/`](src), [`media/`](media), [`docs/`](docs) and the rest | the program, as in the PX patch, whose own README is [docs/px-patch.md](docs/px-patch.md) |
-| [`together/installer/`](together/installer) | the installer, the tool that removes older games, the modules of the package, and their tests |
+| [`together/installer/`](together/installer), [`together/release/`](together/release) | the setup file, the parts of the game, how a release is made and fetched, and their tests |
 | [`together/icons/`](together/icons) | how the icons, the sign and the letters are made |
 | [`together/start-screen/`](together/start-screen) | the script that builds the world behind the main menu |
 | [`together/airports/`](together/airports), [`together/bridges/`](together/bridges) | the two graphics sets of this edition |
@@ -97,7 +98,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 1,013 unit tests, the tests of the installer, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 1,154 unit tests, the tests of the setup file and of the updates, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 

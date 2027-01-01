@@ -1,0 +1,66 @@
+# Makes the files of a version and hands them out. Nothing comes from a computer of ours: GitHub builds everything out of the source of the tag, and its log shows to everybody how.
+#   tag together-6.2     builds every file of 6.2 and lays them out as a trial. No game offers that version yet, so it can be tried in peace
+#   tag offer-6.2        adds the signed text about the newest version, together/release/signed/6.2.txt, and makes the trial the latest release. From then on every game offers it
+name: Release
+
+on:
+  push:
+    tags: ['together-*', 'offer-*']
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build every file, and lay them out as a trial
+    if: startsWith(github.ref_name, 'together-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: write
+
+    steps:
+    - name: Build in a new Debian, out of the source of this tag
+      run: |
+        mkdir out
+        docker run --rm -e REPO="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" -e TAG="$GITHUB_REF_NAME" -v "$PWD/out:/out" \
+          debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 bash -euc '
+            apt-get -qq update; DEBIAN_FRONTEND=noninteractive apt-get -qq -y install --no-install-recommends ca-certificates git > /dev/null
+            git clone -q --branch "$TAG" "$REPO" /opt/px/src
+            bash /opt/px/src/together/release/build.sh /out'
+
+    - name: Lay the files out
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version=${GITHUB_REF_NAME#together-}
+        curl -sSfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/together/CHANGELOG.md" | awk -v version="$version" '/^## / { on = $2 == version; next } on' > notes.md
+        test -s notes.md
+        gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "OpenTTD Together $version" --notes-file notes.md
+
+  offer:
+    name: Offer a version to every game
+    if: startsWith(github.ref_name, 'offer-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+
+    steps:
+    - name: Add the signed text, and make it the latest release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version=${GITHUB_REF_NAME#offer-}; tag=together-$version
+        curl -sSfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/together/release/signed/$version.txt" -o newest.txt
+        grep -q '^signature ' newest.txt
+        gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern 'files-*.txt'
+        for list in files-*.txt; do        # the text has to name the very lists that lie there
+          computer=${list#files-}; computer=${computer%.txt}
+          grep -q -x -F "files $computer $(stat -c %s "$list") $(b2sum -l 256 "$list" | cut -d' ' -f1) $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$list" newest.txt
+        done
+        gh release upload "$tag" newest.txt --repo "$GITHUB_REPOSITORY" --clobber
+        gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

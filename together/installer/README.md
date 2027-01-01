@@ -1,16 +1,36 @@
-# The installer
+# The setup file, and what it lays down
 
-One package puts the same game on every computer. [`READ-ME.txt`](READ-ME.txt) is what lies in it for the player.
+A player gets one small file, `OpenTTD-Together-<version>.exe`. It brings the program and everything that is ours. What comes from others, the graphics sets, sounds and music, the game fetches by itself at its first start from the addresses of their authors ([`release/`](../release)).
 
 | | |
 |---|---|
-| `INSTALL.cmd`, `install.ps1` | installs, updates, repairs and moves the game. Written for Windows PowerShell 5.1, which every Windows 10 and 11 has |
-| `REMOVE-OLD.cmd`, `remove-old.ps1` | finds every older OpenTTD, also a broken one, and removes it; saved games are moved, never deleted |
+| [`setup/`](setup) | the setup file: `together.nsi` for NSIS 3, and `make-setup.py`, which puts it together out of a finished game |
+| [`modules/`](modules) | the parts of the game, one folder each, with a `module.json` |
+| `make.py` | lays the finished game out of its parts, and writes the lists that a release is made of |
+| `pinned.csv` | the very files from elsewhere that were tested: address, size and checksums |
+| `elsewhere.csv` | what comes out of those files, so that a release can be made without them |
+| `fetch.py` | gets them; `fetch.py --needed` only the one that `make.py` cannot do without |
 | `openttd.cfg` | the settings of the first start |
-| `modules/` | the parts of the game, one folder each, with a `module.json` |
-| `pinned.csv` | the very files from the internet that were tested: address, size and SHA-256 |
-| `fetch.py`, `make.py` | get those files, and put the package together |
-| `version.json` | the version of the next package and its date |
-| `tests/` | from nothing, over older versions, stopped in the middle, with damaged and exchanged files, moved between drives; removal of 26 real old versions |
+| `READ-ME.txt` | the text that lies in the game: what it is, whose work it is, and the licence of every part |
+| `version.json` | the version and its date |
+| [`tests/`](tests) | the setup file under Wine: a new game, over older ones, stopped in the middle, several games, removal; and its pages as pictures |
 
-**What the installer promises:** it never touches a file that is not its own, needs no administrator, may be stopped at any moment, and ends with a code that is reckoned from every file it laid down.
+## What the setup file promises
+
+- It needs no administrator, and it writes only into the folder that the player sees on its first page.
+- It finds the game that is there: by Windows' list of programs, the shortcuts, the usual folders, and then a short search. It brings that one up to date where it lies.
+- It never touches a file that is not the game's own. Saved games, settings and everything that a player has put there stay.
+- A folder with other things in it is not used itself: the game gets a folder of its own inside.
+- It may be stopped at any moment. Started again, it goes on, and nothing is fetched twice.
+- An older file does not replace a newer game.
+- `remove-the-game.exe` removes what `files.txt` names and nothing else, and keeps saved games and settings unless the player says otherwise.
+
+For whoever installs on many computers: `OpenTTD-Together-<version>.exe /S /D=C:\Games\OpenTTD` asks nothing. It ends with 0, with 3 when a newer version is there, and with 4 while the game runs. `/D=` comes last and takes no quotation marks, also when the path has spaces.
+
+## The tests
+
+```bash
+python3 setup/make-setup.py <finished game> <files-win64.txt> <openttd.cfg> /tmp/setup.exe --fast        # --fast packs nothing: ten seconds instead of a minute
+bash tests/test-setup.sh /tmp/setup.exe <finished game> <files-win64.txt>                                # 13 cases, two minutes
+bash tests/look-setup.sh /tmp/setup.exe /tmp/pages 175                                                   # every page as a picture, at 175 %
+```

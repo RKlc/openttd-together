@@ -8,7 +8,7 @@ ok() { if [ "$2" = "$3" ]; then echo "ok    $1"; else echo "WRONG $1: expected $
 begin() { (setsid bash pair.sh start $w -X -c "Z:\\opt\\px\\pair\\$w\\openttd.cfg" "$@" > /tmp/crash-$w.out 2>&1 < /dev/null &); }
 con() { pair do $w move 640 420 key grave wait .5 type "$1" key Return wait "${2:-1}"; }
 lives() { WINEPREFIX=$P/pair/windows-$w pgrep -f "pair.$w.openttd-together.exe" > /dev/null && echo yes || echo no; }
-WINEPREFIX=$P/pair/windows-$w wineserver -k 2>/dev/null; rm -rf "$D" /tmp/crash-zip; rm -f $P/shots/pair-crash-*; mkdir -p "$D" /tmp/crash-zip; cp -al $P/package/reference/. "$D/"; rm -f "$D/openttd.cfg"; cp $P/package/PX-Together/files/openttd.cfg "$D/"
+WINEPREFIX=$P/pair/windows-$w wineserver -k 2>/dev/null; rm -rf "$D" /tmp/crash-zip; rm -f $P/shots/pair-crash-*; mkdir -p "$D" /tmp/crash-zip; cp -al $P/package/reference/. "$D/"; rm -f "$D/openttd.cfg"; cp $P/package/openttd.cfg $P/package/files.txt "$D/"
 begin; for i in $(seq 60); do pair do $w shot button-$w.png; read -r x y <<< "$(python3 first-button.py $P/shots/pair-button-$w.png 1)"; [ "$y" -gt 0 ] && break; sleep 1; done; pair do $w click $x $y wait 2.5 click 640 582 wait 30      # New Game, Generate
 # a player with a name and a password, neither of which may leave the computer
 con "name Geheimnis"; pair do $w key grave; con "setting network.server_password streng-geheim"; pair do $w key grave wait .5

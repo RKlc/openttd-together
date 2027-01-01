@@ -2,6 +2,28 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 6.2 — 1 January 2027
+
+The first version for everybody. Its program plays only with itself, so everybody who plays together needs this version.
+
+- **One small file installs the game.** `OpenTTD-Together-6.2.exe` brings the program and everything that is ours. At its first start the game fetches the graphics, sounds and music of the others from their authors' own addresses: 2.35 GB, once. You can pause, quit or lose the connection, and it goes on where it was. The file finds the game that you have, also in an unusual folder, brings it up to date where it lies, and keeps your saved games and settings. Windows' own list of programs removes it. `INSTALL.cmd` and `REMOVE-OLD.cmd` are gone.
+- **The game looks after itself.** The main menu says when there is a new version, and what it brings. One click fetches only what is new, and the game starts again. If a new version should ever not start, the old one comes back by itself. *Check All Files* in *Help & Manuals* reads every file, puts right what is damaged, and shows the code that friends compare. The game asks GitHub at its start and sends nothing about you; a switch in *Game Options* turns that off.
+- **A friend with another version is no riddle any more.** Whoever wants to join a game with another version is told who has the older one. If it is you, the game offers the new version, and joins by itself after that. If it is the host, a line in the chat there says so.
+- **The industry chains on the map.** The button *Chain* in the layer of the industries draws an arc from each industry to the nearest one that takes its cargo, in the colour of the industry where it starts. The window of the chains leads there too. *Height* and *Names* beside it show and hide the hills and the names.
+- **The old maps are back as a choice.** The setting *Land colour used at the smallmap* has six: light, dark and atlas with soft edges, and the three of the original game.
+- **Two new stations in the city behind the main menu,** built of the halls, roofs and platforms of the CZTR set.
+- **New worlds have towns with streets in squares of 3x3.** A world that you have keeps its streets, and the setting *Road layout for new towns* has the others.
+- **The bar for building below the ground can stay away.** With the setting *Link underground construction toolbar to rail/road toolbars* switched off, it opens only from the menu of the landscaping.
+- **The release of the PX patch of 31 December 2026 is in it.** Its author has repaired the 33 faults that this edition had found, and more. What you meet of it:
+  - *Page Down* and *Page Up* go one level down and up below the ground.
+  - The ticket search of a station has a row to choose the day, a line for every departure, and it sorts by a click on the head of a column.
+  - The window of the schedules that companies share lists the trains, with sorting and a filter by cargo, and a padlock says who may use a schedule.
+  - Trains are cut cleanly at the mouth of a tunnel, and inside see-through tunnels one sees them.
+- **Repaired:** a train on the surface finds its way to a depot in a tunnel that has no signal. Until now it could wait for a free path for good.
+- **Repaired:** a train in a tunnel keeps the platform that it has booked, also when another train looks for a place to wait.
+- **Repaired:** a train whose way ends in a depot no longer leaves track booked behind it.
+- **Repaired:** the schedules of a company go on to the one that takes it over. Until now nobody could change them any more.
+
 ## 6.1 — 31 December 2026
 
 Repairs, most of them for trains that block each other and for whatever is built or driven below the ground. Its program plays only with itself, so everybody who plays together needs this version.

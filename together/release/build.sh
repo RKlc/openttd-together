@@ -28,13 +28,20 @@ step "the program, with $J jobs"
 bash "$S/together/build/build-windows.sh" "$J" > $P/build-windows.log 2>&1 || { grep -a -A8 'error:\|FAILED' $P/build-windows.log | head -60; tail -20 $P/build-windows.log; exit 1; }
 
 step "the finished game"
-python3 "$S/together/installer/fetch.py" game; python3 "$S/together/installer/make.py" $P/package
+python3 "$S/together/installer/fetch.py" --needed; python3 "$S/together/installer/make.py" $P/package
 
 step "the files of the release"
-before=("$S"/together/release/versions/*.txt); last=$(for f in "${before[@]}"; do [ -e "$f" ] && echo "$(sed -n 's/^serial //p' "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+last=$(python3 - "$S/together/release/versions" <<'PY'
+import glob, sys
+lists = [(int(next(l for l in open(f, encoding="utf-8") if l.startswith("serial ")).split()[1]), f) for f in glob.glob(sys.argv[1] + "/*.txt")]
+print(max(lists)[1] if lists else "")
+PY
+)        # what did not change since the newest version that was handed out stays where that one put it
 python3 "$S/together/release/release.py" files $P/package/reference $P/package/files.csv $P/package/sources.csv "$OUT" --version "$VERSION" --date "$DAY" --news "$S/together/release/news.txt" ${last:+--before "$last"}
-python3 "$S/together/release/release.py" newest "$OUT" > /dev/null; python3 "$S/together/release/release.py" check "$OUT" --game $P/package/reference
+python3 "$S/together/release/release.py" check "$OUT" --game $P/package/reference
+
+cp "$OUT/files-win64.txt" $P/package/files.txt          # the tests put it into the finished game, as the setup file does
 
 step "the setup file"
 python3 "$S/together/installer/setup/make-setup.py" $P/package/reference "$OUT/files-win64.txt" $P/package/openttd.cfg "$OUT/OpenTTD-Together-$VERSION.exe"
-cp "$P"/win/symbols/*.exe.zst "$OUT/"; (cd "$OUT" && sha256sum * > "$P/checksums.txt"); step "done"; cat "$P/checksums.txt"
+(cd "$OUT" && sha256sum * > "$P/checksums.txt"); step "done"; cat "$P/checksums.txt"; echo "$(sha256sum < $P/win/ours/openttd.exe | cut -d" " -f1)  the program"

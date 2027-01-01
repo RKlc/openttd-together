@@ -6,9 +6,9 @@ This is a hobby project, and help is welcome: a report of a fault, an idea, a pi
 
 Open an [issue](../../issues) and say
 
-- the code the installer shows at its end, such as `1234-ABCD`, and the version of the package;
+- the version, at the top of the main menu, and the code that *Help & Manuals*, *Check All Files* shows, such as `1234-ABCD`;
 - what you did, what happened, and what you expected;
-- for a crash: the files that begin with `crash` in the game's folder; for a player thrown out of a network game: the files that begin with `desync`, from the host and from that player.
+- and send the zip that `SEND-LOG.cmd` in the game's folder makes. When a player was thrown out of a network game, the one of the host and that of the player.
 
 Look first whether it also happens in the [PX patch](https://github.com/pulsexlb/OpenTTD-patches), if you can. **Please do not report faults of this edition to OpenTTD, to JGR's Patch Pack or to the PX patch.** Their authors cannot know what was changed here.
 
@@ -35,7 +35,8 @@ Look first whether it also happens in the [PX patch](https://github.com/pulsexlb
 | windows | [`all-windows.sh`](together/icons/tests/all-windows.sh) and [`storm.sh`](together/tests/storm.sh); look at the pictures |
 | texts | [`lost-texts.sh`](together/tests/lost-texts.sh), [`letters.sh`](together/tests/letters.sh) |
 | how things are drawn | [`opengl.sh`](together/tests/opengl.sh) |
-| the installer | [`test-all.sh`](together/installer/tests/test-all.sh) |
+| the setup file, or the parts of the game | [`test-setup.sh`](together/installer/tests/test-setup.sh) |
+| how the game fetches and changes its files | [`updates/test.sh`](together/tests/updates/test.sh), for Linux and for Windows |
 
 [together/tests/](together/tests/README.md) says what each one does and how it is started. Whoever cannot run one of them says so in the pull request.
 

@@ -1,0 +1,6 @@
+Version 6.2
+New versions come with one click, and the game says so when a friend has another one
+Industry chains on the map: an arc from each industry to the next that takes its cargo
+The old maps are back as a choice, and the map can be dark or an atlas too
+Two new stations in the city behind the main menu, and towns with streets in 3x3 blocks
+The newest PX patch is in it, with many repairs for trains in tunnels and below ground

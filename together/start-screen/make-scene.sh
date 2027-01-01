@@ -8,7 +8,7 @@
 set -uo pipefail
 P=/opt/px; H=$(cd "$(dirname "$(readlink -f "$0")")" && pwd); out=$(readlink -m "$1"); seed=${2:-1}; prog=${PROGRAM:-$P/dev}; run=$P/runs/start-screen-$seed; D=${S:-$((300 + seed))}; Y=${YEAR:-2010}; mkdir -p "$out"
 rm -rf "$run"; mkdir -p "$run/game" "$run/scripts" "$run/save" "$run/newgrf"; ln -s $P/dev/content_download "$run/content_download"; ln -s $P/dev/newgrf/* "$run/newgrf/" 2> /dev/null; cp -f $P/parts/Airport_Parts.grf "$run/newgrf/"; cp -r "$H/scene" "$run/game/start-screen"; cp "$H/scene/pieces.scr" "$run/scripts/"
-python3 - "$P/package/PX-Together/files/openttd.cfg" "$run/openttd.cfg" "$Y" <<'Q'
+python3 - "$P/package/openttd.cfg" "$run/openttd.cfg" "$Y" <<'Q'
 import re, sys
 d, cur = {}, None
 for l in open(sys.argv[1], encoding="utf-8"):

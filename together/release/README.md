@@ -51,9 +51,8 @@ end
 `release.py` stands on the finished game that [`installer/make.py`](../installer/make.py) lays out, and its two tables.
 
 ```bash
-cd /opt/px/package
-R=PX-Together/files; T=/opt/px/src/together/release/release.py
-python3 $T files reference $R/files.csv $R/sources.csv out --version 6.3 --date 2027-01-14 --news news.txt --before 6.2/files-win64.txt      # the first line of news.txt is "Version 6.3", then come three to five points
+cd /opt/px/package; T=/opt/px/src/together/release/release.py
+python3 $T files reference files.csv sources.csv out --version 6.3 --date 2027-01-14 --news news.txt --before 6.2/files-win64.txt      # the first line of news.txt is "Version 6.3", then come three to five points
 python3 $T newest out
 python3 $T sign out key.pem                    # only the one who has the key
 python3 $T check out --game reference          # unpacks and compares everything that is ours
@@ -62,6 +61,17 @@ python3 $T check out --game reference          # unpacks and compares everything
 `--before` is the list of the version before: what has not changed since then is not made again. For a trial, `--version 6.3-trial-1` and `--look <address of newest.txt of the trials>`.
 
 All of `out` belongs to the release `together-6.3` on GitHub, beside the setup file. The names of the files matter, because the lists name them.
+
+## How a version is handed out
+
+[`build.sh`](build.sh) does all of the above for a tag, in a new Debian, and GitHub does the rest ([`release.yml`](../../.github/workflows/release.yml)):
+
+1. The tag `together-6.3` is pushed. GitHub builds every file out of the source of that tag and lays them out as a *pre-release*. No game offers it yet.
+2. That release is tried, with the very files that lie there.
+3. `release.py newest` writes `newest.txt` out of its list, the one who has the key signs it, and it goes into the source as `signed/6.3.txt`. The list goes there as well, as `versions/6.3.txt`: what does not change in the next version stays where this one put it, and no game fetches it again.
+4. The tag `offer-6.3` is pushed on that commit. GitHub compares the text with the list, lays it beside the files and makes the release the latest one. From then on every game offers it.
+
+The same source gives the same files, byte for byte, on GitHub and on any other computer. `build.sh` says the checksum of each at its end.
 
 **The key** is an Ed25519 key. Its public half stands in [`src/together.h`](../../src/together.h), `RELEASE_KEYS`, which has room for a second one: a new key is put there one version before it is used. The private half lies neither here nor on GitHub.
 
