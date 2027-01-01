@@ -123,7 +123,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_network_content_down
 static WindowDesc _network_content_download_status_window_desc(__FILE__, __LINE__,
 	WindowPosition::Center, nullptr, 0, 0,
 	WindowClass::NetworkStatus, WindowClass::None,
-	WindowDefaultFlag::Modal,
+	{WindowDefaultFlag::Modal, WindowDefaultFlag::NoClose},
 	_nested_network_content_download_status_window_widgets
 );
 

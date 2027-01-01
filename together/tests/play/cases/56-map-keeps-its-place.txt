@@ -1,0 +1,100 @@
+# The map opens with its middle where the main view is. While its new button is pressed, it opens where it was closed. Each picture behind a station says what waits there, and a right click closes windows, but no drag does and no pinned one
+start --players 1 --save meadow.sav
+con setting gui.hover_delay_ms 250
+goto 27 32
+key m
+press "Zoom in" in "Map - "
+press "Zoom in" in "Map - "
+expect text "Rinnford" in "Map - "
+expect no text "Chindingstone" in "Map - "
+expect button "Keep this place" released in "Map - "
+rest "Keep this place" in "Map - "
+expect label "Otherwise it opens centred" within 5
+# The main view goes to the other end of the world. The map stays, and when it is opened again it is there too
+goto 110 97
+expect text "Rinnford" in "Map - "
+close "Map - "
+key m
+expect text "Chindingstone" in "Map - "
+expect no text "Rinnford" in "Map - "
+# Pressed: the same way back, and the map stays where it was closed
+press "Keep this place" in "Map - "
+expect button "Keep this place" pressed in "Map - "
+look kept
+goto 27 32
+close "Map - "
+key m
+expect text "Chindingstone" in "Map - "
+expect no text "Rinnford" in "Map - "
+expect button "Keep this place" pressed in "Map - "
+# Pulled aside with the right button, closed with a right click on one of its buttons, and it is there again
+slide 400 300 in "Map - "
+expect window "Map - "
+expect no text "Chindingstone" in "Map - "
+press "Zoom in" right in "Map - "
+expect no window "Map - " within 2
+key m
+expect no text "Chindingstone" in "Map - "
+expect no text "Rinnford" in "Map - "
+# The button that centres it is the one above
+press "Centre the smallmap" in "Map - "
+expect text "Rinnford" in "Map - "
+press "Keep this place" in "Map - "
+expect button "Keep this place" released in "Map - "
+close "Map - "
+# The picture of a town cannot be dragged, and whoever tries does not lose the window. A click closes it, unless it is pinned
+con open town 0
+expect window "Rinnford"
+slide 60 30 in "Rinnford"
+expect window "Rinnford"
+slide 0 0 in "Rinnford"
+expect no window "Rinnford" within 2
+con open town 0
+press "Mark this window" in "Rinnford"
+slide 0 0 in "Rinnford"
+wait 1
+expect window "Rinnford"
+close "Rinnford"
+# The stations of the company: a picture for each cargo, and what it says
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 2nd
+drag 84 36 84 40
+press "Select railway station orientation" 1st
+drag 54 95 50 95
+expect stations 2
+press "Autorail"
+drag 84 41 84 68
+drag 84.2 69.2 58.2 95.2
+drag 58 95 55 95
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 85 45
+close "Concrete"
+expect no error
+click 85 45
+expect window "Train Depot"
+include buy-train.inc
+press "Show train's orders" in "Train #1"
+click 84 38
+click 52 95
+expect train 1 orders 2
+close "Orders"
+press "Current train action" in "Train #1"
+close "Train #1"
+speed 20
+expect train 1 at station 1 within 60
+expect train 1 at station 2 within 120
+speed 1
+press "Open list of company's stations"
+choose "Transport"
+expect window "Stations"
+behind "Wutbridge Main" 16 in "Stations"
+expect label "Waiting: " within 5
+expect label "Rating: "
+look stations
+# A right click closes this one as well
+slide 0 0 in "Stations"
+expect no window "Stations" within 2
+expect no error
+expect nobody crashed

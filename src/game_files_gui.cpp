@@ -967,6 +967,7 @@ class FilesWindow : public Window {
 	void ChooseParts()
 	{
 		this->GetWidget<NWidgetStacked>(WID_GF_CLOSE_SEL)->SetDisplayedPlane(this->page.progress >= 0 ? SZSP_NONE : 0);
+		this->flags.Set(WindowFlag::Sticky, this->page.progress >= 0); // Without a cross it is not closed by a right click either, which would call off what is fetched.
 		this->GetWidget<NWidgetStacked>(WID_GF_BAR_SEL)->SetDisplayedPlane(this->page.progress >= 0 ? 0 : SZSP_NONE);
 		this->GetWidget<NWidgetStacked>(WID_GF_OTHER_SEL)->SetDisplayedPlane(this->page.other_button.action == FilesAction::None ? SZSP_NONE : 0);
 		this->GetWidget<NWidgetStacked>(WID_GF_MAIN_SEL)->SetDisplayedPlane(this->page.main_button.action == FilesAction::None ? SZSP_NONE : 0);

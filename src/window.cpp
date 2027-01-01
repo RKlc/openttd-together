@@ -3748,6 +3748,17 @@ void HandleMouseEvents()
 		click = MouseClick::Middle;
 	}
 
+	/* The picture in a window cannot be dragged. Whoever tries shall not lose the window, so there a click that closes it counts when the button is released where it was pressed. */
+	static std::optional<Point> picture_click;
+	if (const Window *w = click == MouseClick::Right ? FindWindowFromPt(_cursor.pos.x, _cursor.pos.y) : nullptr; w != nullptr && w->flags.Test(WindowFlag::DisableVpScroll) &&
+			_settings_client.gui.right_click_wnd_close != RightClickClose::No && IsPtInWindowViewport(w, _cursor.pos.x, _cursor.pos.y) != nullptr) {
+		picture_click = _cursor.pos;
+		click = MouseClick::None;
+	} else if (picture_click.has_value() && !_right_button_down) {
+		if (click == MouseClick::None && Delta(picture_click->x, _cursor.pos.x) < MAX_OFFSET_DOUBLE_CLICK && Delta(picture_click->y, _cursor.pos.y) < MAX_OFFSET_DOUBLE_CLICK) click = MouseClick::Right;
+		picture_click.reset();
+	}
+
 	if (click != MouseClick::None) _no_keys_until = {}; // The player has seen what is there now.
 
 	int mousewheel = 0;

@@ -2255,7 +2255,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_scan_progress_widget
 static WindowDesc _scan_progress_desc(__FILE__, __LINE__,
 	WindowPosition::Center, nullptr, 0, 0,
 	WindowClass::ModalProgress, WindowClass::None,
-	{},
+	WindowDefaultFlag::NoClose,
 	_nested_scan_progress_widgets
 );
 

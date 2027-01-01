@@ -2411,7 +2411,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_network_join_status_
 static WindowDesc _network_join_status_window_desc(__FILE__, __LINE__,
 	WindowPosition::Center, nullptr, 0, 0,
 	WindowClass::NetworkStatus, WindowClass::None,
-	{ WindowDefaultFlag::Modal, WindowDefaultFlag::Network },
+	{ WindowDefaultFlag::Modal, WindowDefaultFlag::Network, WindowDefaultFlag::NoClose },
 	_nested_network_join_status_window_widgets
 );
 

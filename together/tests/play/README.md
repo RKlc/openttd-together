@@ -24,6 +24,7 @@ python3 play.py con 1 land 1 1 126 126                # the map as letters, to f
 | `switch "<setting>" [in "<window>"]` | the switch in front of a setting that is on or off |
 | `size <width> <height> in "<window>"` | pulls the corner of the window until it is so large, or as far as the corner goes. `any` leaves it as it is |
 | `click <x> <y>`, `drag <x1> <y1> <x2> <y2>`, `point <x> <y>` | tiles of the world; `point` presses nothing. `84.2` is a point near the upper edge of tile 84, a curve of track needs that. The view moves when a window is in the way |
+| `slide <dx> <dy> in "<window>"`, `behind "<text>" <dx> in "<window>"` | the right button goes down in the middle of a window and the hand moves so many pixels before it is released; the pointer rests so many pixels behind the end of a line, such as on a picture there |
 | `turn up\|down [n] [ctrl] [in "<window>"]`, `middle [ctrl] [in "<window>"]` | the wheel and the middle button where the pointer is, or in the middle of the window |
 | `key <name>`, `type "<text>"`, `chat "<text>"`, `goto <x> <y>`, `zoom in\|out [n]`, `wait <s>`, `close "<window>"`, `away` | `away` puts the pointer on the world, so that a key goes there |
 | `count wagons`, `pull <n> [ctrl] to\|behind <m>`, `pull <n> aside`, `pull <n> to sell` | in the open window of a depot: every wagon gets a number in the order of reading, and is dragged in front of another one, to the end of its row, to an empty row or away; `ctrl` takes all that stand behind it along |

@@ -331,6 +331,12 @@ class Player:
         elif verb == "note": NOTED[self.n, " ".join(w).lower()] = self.box(" ".join(w))["r"]      # where a window is, for "expect unmoved"
         elif verb == "point":      # the pointer onto a tile, and nothing is pressed
             (x, y), = self.at([(float(w[0]), float(w[1]))]); self.move(x, y); time.sleep(.2)
+        elif verb == "slide":      # the right button goes down in the middle of a window, and the hand moves so far before it is released; 0 0 is a click
+            r = self.box(" ".join(w[w.index("in") + 1:]))["r"]; x, y = (r[0] + r[2]) // 2, (r[1] + r[3]) // 2; self.move(x, y); self.x("mousedown", 3, "sleep", ".09", *[q for i in range(1, 9) for q in ("mousemove", x + int(w[0]) * i // 8, y + int(w[1]) * i // 8, "sleep", ".02")], "sleep", ".1", "mouseup", 3); time.sleep(.3 * self.pace)
+        elif verb == "behind":      # the pointer so many pixels behind the end of a line of a list, such as on a picture there
+            i = w.index("in"); got = self.text(w[0], " ".join(w[i + 1:]))
+            if not got: raise Fault("nowhere can be read \"%s\"" % w[0])
+            t = got[1]; self.move(t[2] + int(w[1]), (t[1] + t[3]) // 2); time.sleep(.2)
         elif verb in ("turn", "middle"):      # the wheel or the middle button where the pointer is, or in the middle of a window
             ctrl = "ctrl" in w; w = [q for q in w if q != "ctrl"]
             if "in" in w: i = w.index("in"); r = self.box(" ".join(w[i + 1:]))["r"]; w = w[:i]; self.move((r[0] + r[2]) // 2, (r[1] + r[3]) // 2, 3)

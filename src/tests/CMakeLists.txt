@@ -66,5 +66,6 @@ add_test_files(
     utf8.cpp
     vehicle_pictures.cpp
     widget_rows.cpp
+    window_habits.cpp
     window_place.cpp
 )
