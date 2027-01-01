@@ -11,7 +11,8 @@ USER_=$(ls -d "$WINEPREFIX"/drive_c/users/*/ | grep -v Public | head -1); DESK=$
 clean() { wineserver -k 2> /dev/null; rm -rf "$D/Games" "$D/Stuff" "$D/OpenTTD-Together" "$D/Hry"*; find "$USER_" -name '*OpenTTD*.lnk' -delete; wine reg delete "$KEY" /f > /dev/null 2>&1; wine reg delete 'HKCU\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache' /f > /dev/null 2>&1; wineserver -w; }
 setup() { (cd "$D" && timeout -s KILL 100 wine setup.exe /S "$@" > /dev/null 2>&1; echo $? > "$T/code"); wineserver -w; }                    # its last parameter may be /D=<folder>
 code() { [ "$(cat "$T/code")" = "$1" ] || echo "it ends with $(cat "$T/code") and not with $1"; }
-ours() { awk '$1 == "part" { n++; ours[n] = index($5, "/openttd-together/") > 0 } ($1 == "file" || $1 == "run") && ours[$4] { sub(/^[^ ]+ [^ ]+ [^ ]+ [^ ]+ /, ""); print }' "$LIST"; }
+LATER=$(sed -n 's/^LATER = re.compile(r"\([^"]*\)").*/\1/p' "$HERE/../setup/make-setup.py"); [ -n "$LATER" ] || { echo "make-setup.py does not say what the game fetches later"; exit 1; }
+ours() { awk '$1 == "part" { n++; ours[n] = index($5, "/openttd-together/") > 0 } ($1 == "file" || $1 == "run") && ours[$4] { sub(/^[^ ]+ [^ ]+ [^ ]+ [^ ]+ /, ""); print }' "$LIST" | grep -v -E "^$LATER"; }                    # what the setup file brings
 whole() { ours | while IFS= read -r f; do cmp -s "$GAME/$f" "$1/$f" || echo "another $f"; done | head -5; cmp -s "$LIST" "$1/files.txt" || echo "another files.txt"; }                    # everything that the setup brings is there
 only() { (cd "$1" && find . -type f | sed 's|^\./||' | grep -v -x -E 'files\.txt|openttd\.cfg|together\.txt|remove-the-game\.exe|update/check|save/.*|mine/.*|mine\.txt|content_download/.*|baseset/OpenGFX2_HighDef.*' | sort) > "$T/there"; ours | sort | comm -13 - "$T/there" | sed 's/^/too much: /' | head -5; }
 value() { python3 - "$WINEPREFIX/user.reg" "$1" <<'PY'

@@ -1,6 +1,6 @@
 # The setup file, and what it lays down
 
-A player gets one small file, `OpenTTD-Together-<version>.exe`. It brings the program and everything that is ours. What comes from others, the graphics sets, sounds and music, the game fetches by itself at its first start from the addresses of their authors ([`release/`](../release)).
+A player gets one small file, `OpenTTD-Together-<version>.exe`. It brings the program and everything that is ours, but for the large pictures of the ground. Those, and what comes from others, the graphics sets, sounds and music, the game fetches by itself at its first start, the latter from the addresses of their authors ([`release/`](../release)).
 
 | | |
 |---|---|

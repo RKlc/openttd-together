@@ -3,27 +3,30 @@
 
     make-setup.py <game> <files-win64.txt> <openttd.cfg> <out.exe> [--fast]
 
-<game> is the folder that make.py lays out, <files-win64.txt> what release/release.py wrote for it, <openttd.cfg> the settings for the first start. The setup file brings what is ours; the graphics that
-come from elsewhere are fetched by the game at its first start. The same files give the same setup file. Needs makensis (NSIS 3), Pillow and NumPy. With --fast nothing is packed.
+<game> is the folder that make.py lays out, <files-win64.txt> what release/release.py wrote for it, <openttd.cfg> the settings for the first start. The setup file brings what is ours, but for the large
+pictures of the land. Those, and the graphics that come from elsewhere, are fetched by the game at its first start. The same files give the same setup file. Needs makensis (NSIS 3), Pillow and NumPy. With --fast nothing is packed.
 """
 import os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); SOURCE = os.path.join(HERE, "..", "..", ".."); sys.path.insert(0, HERE)
 game, listed, settings, out = [os.path.abspath(p) for p in sys.argv[1:5]]; fast = "--fast" in sys.argv
 
+LATER = re.compile(r"baseset/(ground_\w+|excavation_floor|excavation_earth)\.dat$")     # 140 MB, and nobody sees land before the first start is over
 about, parts, files = {}, [], []
 for line in open(listed, encoding="utf-8").read().split("\n")[1:-2]:
     word, rest = line.split(" ", 1)
-    if word == "part": size, _, _, address = rest.split(" ", 3); parts.append((int(size), "/openttd-together/" in address.split(" ")[0]))
-    elif word in ("file", "run"): size, _, part, path = rest.split(" ", 3); files.append((path, int(size), parts[int(part) - 1][1]))
+    if word == "part": size, _, _, address = rest.split(" ", 3); parts.append([int(size), "/openttd-together/" in address.split(" ")[0], []])
+    elif word in ("file", "run"): size, _, part, path = rest.split(" ", 3); files.append((path, int(size), parts[int(part) - 1])); files[-1][2][2].append(path)
     else: about.setdefault(word, rest)
+for part in parts:
+    if any(LATER.match(path) for path in part[2]): assert len(part[2]) == 1, "nothing else may lie in the part of a large picture"; part[1] = False
 version = about["version"]; numbers = [int(n) for n in re.findall(r"\d+", version)] + [0] * 4
-fetch = sum(size for size, ours in parts if not ours); whole = sum(size for _, size, _ in files); needs = whole + 300_000_000     # the largest part is packed and unpacked at the same time
+fetch = sum(size for size, brings, _ in parts if not brings); whole = sum(size for _, size, _ in files); needs = whole + 300_000_000     # the largest part is packed and unpacked at the same time
 assert files[-1][0].endswith(".exe"), "the program has to come last"
 
 with tempfile.TemporaryDirectory() as work:
     folder = None; lines = []; count = brought = 0
-    for path, size, ours in files:
-        if not ours: continue
+    for path, size, part in files:
+        if not part[1]: continue
         assert "$" not in path and '"' not in path and os.path.getsize(os.path.join(game, path)) == size, path
         if os.path.dirname(path) != folder: folder = os.path.dirname(path); lines.append('SetOutPath "$INSTDIR%s"' % ("\\" + folder.replace("/", "\\") if folder else ""))
         lines.append('File "%s"' % os.path.join(game, path)); count += 1; brought += size
