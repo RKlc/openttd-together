@@ -4,12 +4,19 @@
 An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on the <a href="https://github.com/pulsexlb/OpenTTD-patches">PX patch</a> and <a href="https://github.com/JGRennison/OpenTTD-patches">JGR's Patch Pack</a>.</p>
 
 <p align="center">
-<a href="together/CHANGELOG.md"><img src="https://img.shields.io/badge/version-6.2-f5a623" alt="Version 6.2"></a>
+<a href="https://github.com/RKlc/openttd-together/releases/latest"><img src="https://img.shields.io/github/v/release/RKlc/openttd-together?label=newest%20version&color=f5a623" alt="The newest version"></a>
 <img src="https://img.shields.io/badge/Windows%2010%20or%20newer-64%20bit-2d6cdf" alt="Windows 10 or newer, 64 bit">
 <a href="COPYING.md"><img src="https://img.shields.io/badge/licence-GPL%20v2-3a7d2c" alt="Licence: GPL v2"></a>
 </p>
 
-![The start screen: a city in full detail, a golden sign, the ribbon, and a clear main menu with new icons](together/pictures/start-screen.jpg)
+<p align="center">
+<a href="https://github.com/RKlc/openttd-together/releases/latest"><b>Download for Windows</b></a> &nbsp;·&nbsp;
+<a href="https://openttd-together.games.itacon.sk">Web site</a> &nbsp;·&nbsp;
+<a href="https://openttd-together.games.itacon.sk/guide.html">Guide</a> &nbsp;·&nbsp;
+<a href="together/CHANGELOG.md">What is new</a>
+</p>
+
+![The start screen: a city in full detail, a golden sign, and a clear main menu with new icons](together/pictures/start-screen.jpg)
 
 ## What you get
 
@@ -36,17 +43,33 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 - **A log for every session,** and a recording of the whole game for those who switch it on. If something goes wrong, one double click packs everything into one zip that can be sent, also while the game goes on, and the same game can be played again to find the fault.
 - **Repairs of the network game.** Faults of the PX patch that threw players out of a game are fixed.
 
-![The same windows, at the left as before, at the right as now](together/pictures/windows-before-after.png)
+**The same windows,** at the left in the original look, at the right in the light one:
+
+![A city with windows over it, the left part in the original look, the right part in the light one](together/pictures/windows-before-after.png)
+
+**Below the ground.** The hill is cut open here: trains go through tunnels to a station below the city.
+
+![A city on a hill. A part of the hill is cut away, and there lies a station with its trains, a depot, and the tunnels that lead to it](together/pictures/below-the-ground.jpg)
+
+**The cargo flow,** with a picture of every cargo on its way:
+
+![Arcs hop over a city from station to station, with small pictures of passengers and mail](together/pictures/cargo-flow.jpg)
+
+**A face for the manager,** out of fourteen people:
 
 ![The window in which a manager gets a face: fourteen people, and behind ten more buttons their heads, eyes, noses, hair, glasses, clothes and hats](together/pictures/faces.jpg)
+
+**Depots for every track,** at the left as before, at the right as now:
 
 ![Train depots in all four directions: at the left three kinds, half of them cut open, at the right four kinds, all complete](together/pictures/depots-before-after.jpg)
 
 ## Install
 
-1. Download `OpenTTD-Together-6.2.exe` from the [newest release](../../releases/latest).
+1. Download `OpenTTD-Together-6.2.exe` from the [newest release](https://github.com/RKlc/openttd-together/releases/latest).
 2. Start it. Windows does not know the program yet and asks: *More info*, then *Run anyway*. It needs no administrator and 3 GB on the drive, and it finds and updates a game that you have.
 3. Press *Play*. The first start fetches the graphics, 2.35 GB, once. Everybody who plays along needs the same version.
+
+Later versions come by themselves: the main menu says when there is a new one, and one click fetches what is new.
 
 The program is not signed, so *Smart App Control* of Windows 11 blocks it while it is on. The [guide](https://openttd-together.games.itacon.sk/guide.html) shows that and every other step, how to host and join a game, and what to do when something goes wrong.
 
@@ -98,7 +121,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 1,154 unit tests, the tests of the setup file and of the updates, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. All Windows programs ran under Wine on Linux: **no real Windows took part in the tests.** The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 1,156 unit tests, 66 small stories that are played with mouse and keyboard, the tests of the setup file and of the updates, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. The Windows program runs under Wine on Linux in these tests. It is also played on real computers with Windows 10 and 11, but not every version on each of them before it comes out. The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 
