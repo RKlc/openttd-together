@@ -1774,7 +1774,7 @@ static Train *FindReservationEndpointTrain(TileIndex tile, Track track, bool *st
  * @param track A reserved track on the tile.
  * @return The vehicle holding the reservation or nullptr if the path is stray.
  */
-Train *GetTrainForReservation(TileIndex tile, Track track)
+static Train *FindTrainForReservation(TileIndex tile, Track track)
 {
 	/* A surface approach may run into an already signed underground passage.
 	 * Prefer its local endpoint over a train waiting in the opposite direction
@@ -1808,6 +1808,20 @@ Train *GetTrainForReservation(TileIndex tile, Track track)
 		proven = candidate;
 	}
 	return proven != nullptr ? proven : endpoint;
+}
+
+/**
+ * Find the train which has reserved a specific path, unless it is a wreck: that one gets no other path.
+ * On the land a wreck is not found at all, but one that lies in a passage below the ground can still hold the way out of it.
+ *
+ * @param tile A tile on the path.
+ * @param track A reserved track on the tile.
+ * @return The vehicle holding the reservation or nullptr if the path is stray.
+ */
+Train *GetTrainForReservation(TileIndex tile, Track track)
+{
+	Train *v = FindTrainForReservation(tile, track);
+	return v != nullptr && v->vehstatus.Test(VehState::Crashed) ? nullptr : v;
 }
 
 /** Is any part of a train on a track above ground, on the platform that it is a part of, or in the crossing that begins there? A wreck counts as well. */

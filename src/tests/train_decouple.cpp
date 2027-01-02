@@ -13725,6 +13725,22 @@ TEST_CASE_METHOD(SignalsPastTrainFixture, "Another kind of track for an area - t
 	CHECK(before - Company::Get(_current_company)->money > trial.GetCost());
 }
 
+TEST_CASE_METHOD(SignalsPastTrainFixture, "A signal is built on the way that a wreck has booked out of a passage, also while another train waits in front of it")
+{
+	this->GoBelow(slow, 12);
+	for (uint x = 5; x < IN; ++x) UnreserveRailTrack(TileXY(x, ROW), TRACK_X);
+	REQUIRE(GetTrainForReservation(TileXY(OUT + 3, ROW), TRACK_X) == slow);
+	slow->vehstatus.Set(VehState::Crashed);
+	if (GENERATE(false, true)) {
+		this->Place(medium, IN - 1, ROW);
+		REQUIRE(TryReserveRailTrack(TileXY(IN - 1, ROW), TRACK_X));
+	}
+	CHECK(GetTrainForReservation(TileXY(OUT + 3, ROW), TRACK_X) == nullptr);
+	CHECK(Command<Commands::BuildSignal>::Do(DoCommandFlag::Execute, TileXY(OUT + 3, ROW), TRACK_X, SignalType::PathOneWay, SignalVariant::Electric, 0, 1, BuildSignalFlags::None, SCG_CURRENT_GROUP, 0, 0).Succeeded());
+	CHECK(HasSignalOnTrack(TileXY(OUT + 3, ROW), TRACK_X));
+	CHECK(_underground_reservations.Claims().contains(slow->index)); // What it lies on stays its own.
+}
+
 /** A train that has an order to a station and no way to it. Right before the passage stands a signal, and some way behind it another one. */
 class LostTrainFixture : public PassageFixture {
 protected:
