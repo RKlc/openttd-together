@@ -235,9 +235,9 @@ def hq5():                                            # the skyscraper: every st
 MODELS = {'hq1': hq1, 'hq2': hq2, 'hq3': hq3, 'hq4': hq4, 'hq5': hq5}
 
 # ---- the scene
-def light(s):                                        # the sun stands to the lower left, as over the airports, under a sky with clouds that the glass reflects
+def light(s, where=b.SUN):                           # the sun stands to the right, as over the airports, under a sky with clouds that the glass reflects
     from mathutils import Vector
-    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); s.collection.objects.link(sun); sun.data.energy = 3.1; sun.data.angle = math.radians(1.6); sun.data.color = (1, .965, .90); sun.rotation_euler = Vector((.74, .10, .66)).to_track_quat('Z', 'Y').to_euler()
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); s.collection.objects.link(sun); sun.data.energy = 3.1; sun.data.angle = math.radians(1.6); sun.data.color = (1, .965, .90); sun.rotation_euler = Vector(where).to_track_quat('Z', 'Y').to_euler()
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; n, l = w.node_tree.nodes, w.node_tree.links; bg = n['Background']; tc = n.new('ShaderNodeTexCoord'); sp = n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Generated'], sp.inputs[0]); q = n.new('ShaderNodeValToRGB'); l.new(sp.outputs['Z'], q.inputs[0]); e = q.color_ramp.elements
     e[0].position = 0; e[0].color = (.40, .42, .42, 1); e[1].position = .8; e[1].color = (.30, .46, .74, 1); k = e.new(.06); k.color = (.62, .68, .74, 1); k = e.new(.28); k.color = (.78, .84, .92, 1)
     ns = n.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 2.2; ns.inputs['Detail'].default_value = 5; l.new(tc.outputs['Generated'], ns.inputs['Vector']); mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = .75; l.new(q.outputs[0], mx.inputs[6]); cr = n.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = .38; cr.color_ramp.elements[1].position = .62; cr.color_ramp.elements[0].color = (.42, .50, .60, 1); l.new(ns.outputs['Fac'], cr.inputs[0]); l.new(cr.outputs[0], mx.inputs[7]); l.new(mx.outputs[2], bg.inputs[0]); bg.inputs[1].default_value = .95

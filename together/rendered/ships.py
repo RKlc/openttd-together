@@ -220,7 +220,7 @@ def scene(model, d):
     if d < 8: water(ship)
     b.ROOT.matrix_world = Matrix.Rotation(math.radians(225 - 45 * min(d, 6) if d != 7 else -90), 4, 'Z')                 # the directions of the game: 0 is up on the screen, then on to the right
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(cam); s.camera = cam; cam.data.type = 'ORTHO'; cam.data.ortho_scale = max(W, H) / b.PX; cam.rotation_euler = (math.radians(60), 0, math.radians(135)); f = (-math.cos(math.radians(30)) / math.sqrt(2),) * 2 + (-.5,); cam.location = (-20 * f[0], -20 * f[1], -20 * f[2]); cam.data.clip_end = 100
-    h.light(s)
+    h.light(s, (.74, .10, .66))
     g = bpy.data.objects.new('ground', bpy.data.meshes.new('g')); s.collection.objects.link(g); g.data.from_pydata([(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [], [(0, 1, 2, 3)]); g.data.update(); gm = bpy.data.materials.new('gm'); gm.use_nodes = True; gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.10, .17, .24, 1); g.data.materials.append(gm); g.is_shadow_catcher = True; g['layer'] = 'ground'; g.visible_camera = d < 8; return s
 def shoot(s, path):
     s.render.filepath = path + '@raw.png'; bpy.ops.render.render(write_still=True); s.cycles.samples = 32; bpy.data.objects['ground'].visible_camera = False

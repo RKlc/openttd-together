@@ -10,7 +10,7 @@ behind the same number; nothing appears on the screen. New commands, each answer
   tileunder <sx> <sy>  the tile there
   pit                  what the view below the ground has opened: whether the player looks there, the level, the squares, and where the poles (top, left, right, bottom) and the digger stand on the screen
   news                 errors, news and chat since the last question
-  state                company, money, date, my vehicles, my stations with the squares of their railway platforms above and below the ground
+  state                company, money, date, my vehicles, my stations with the squares of their railway platforms above and below the ground, the trees, whether the grid lies on the ground
   land <x1> <y1> <x2> <y2>   the map as letters, to find a place for a case: . flat, / a slope, t trees, ~ water, H house, + road, = rail, S station, I industry, o object, B bridge or tunnel
   below <x> <y>        the track on this tile below the ground, level by level: its pieces, its kind, and whether it belongs to a station
   wagons               every wagon and engine in the open windows of train depots: row by row, where it is on the screen, its engine's name and all its parts
@@ -156,6 +156,7 @@ sub("src/console_cmds.cpp", '''static bool ConScrollToTile(std::span<std::string
 #include "underground_rail.h"
 #include "excavation.h"
 #include "excavation_gui.h"
+#include "ground_grid.h"
 #include "rail.h"
 #include "engine_base.h"
 #include "engine_func.h"
@@ -370,7 +371,7 @@ static bool ConPxPlState(std::span<std::string_view>)
 	first = true;
 	for (const Company *other : Company::Iterate()) { out += fmt::format("{}\\"{}\\":{}", first ? "" : ",", other->index.base(), PxPlJson(other->face.painted)); first = false; }
 	const SpriteID tree = _settings_game.game_creation.landscape == LandscapeType::Tropic ? 0x71D : _settings_game.game_creation.landscape == LandscapeType::Arctic ? 0x6B4 : 0x652;
-	out += fmt::format("}},\\"trees\\":\\"{}\\"", GetTreePicture(tree) == tree ? "old" : "new");
+	out += fmt::format("}},\\"trees\\":\\"{}\\",\\"grid\\":{}", GetTreePicture(tree) == tree ? "old" : "new", IsGridShown() ? 1 : 0);
 	out += ",\\"stations\\":[";
 	first = true;
 	for (const Station *st : Station::Iterate()) {

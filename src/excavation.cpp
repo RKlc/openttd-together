@@ -21,6 +21,7 @@
 #include "clear_map.h"
 #include "blitter/factory.hpp"
 #include "bridge_map.h"
+#include "ground_grid.h"
 #include "ground_shape.h"
 #include "large_picture.h"
 #include "house.h"
@@ -814,7 +815,8 @@ bool PaintExcavationFloor(SpriteID image, int x, int y, const DrawPixelInfo &dpi
 	}
 
 	const uint zoom = to_underlying(dpi.zoom);
-	const LargePicture::Size picture = _floor.GetSize(zoom);
+	const LargePicture::Size picture = _floor.GetSize(zoom), blurred = _floor.GetSize(LargePicture::SIZES - 1);
+	const GridLines grid(zoom);
 	const int step = 1 << zoom, flat = y + level * LEVEL;
 
 	/* At the end of a hill only the land above the level is opened, with a rough edge as of turf that was cut off. */
@@ -844,7 +846,12 @@ bool PaintExcavationFloor(SpriteID image, int x, int y, const DrawPixelInfo &dpi
 		const int last = int(std::floor(column.last)) + step; // One step more at the end, or there is a gap to the next square.
 		for (int j = GetFirstStep(y + int(std::floor(column.first)) - dpi.top, step); j * step < dpi.height && dpi.top + j * step < y + last; j++) {
 			const GroundShape::Place place = column.Get(dpi.top + j * step - y);
-			blitter->SetPixel32(dpi.dst_ptr, i, j, PixelColour{0}, Shade(picture.Get(x + aside, flat + int(std::floor(place.down))), GetFloorLight(place)).data);
+			const int px = x + aside, py = flat + int(std::floor(place.down)), light = GetFloorLight(place);
+			Colour c = Shade(picture.Get(px, py), light);
+			if (grid.AreSeen()) {
+				if (const float cover = grid.GetCover((place.down - aside / 2.f) / HEIGHT, (place.down + aside / 2.f) / HEIGHT); cover > 0) c = grid.Draw(c, cover, GetBrightness(blurred.Get(px, py)) * light / 100);
+			}
+			blitter->SetPixel32(dpi.dst_ptr, i, j, PixelColour{0}, c.data);
 		}
 	}
 	return true;

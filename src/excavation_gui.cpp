@@ -70,7 +70,7 @@ static Point GetPlaceOfDigger(const ExcavationArea &area, const ExcavationTips &
 /** Get the handles as they stand now. While the player drags one they stand where the excavation will be. */
 ExcavationHandlePictures GetExcavationHandles()
 {
-	static constexpr SpriteID POLES = SPR_TUNNEL_MOUTHS_BASE + 146;
+	static constexpr SpriteID POLES = SPR_EXCAVATION_HANDLES;
 	const ExcavationArea &area = _excavation_plan.shown ? _excavation_plan.area : _excavation;
 	const ExcavationTips &tips = _excavation_plan.shown ? _excavation_plan.tips : _excavation.tips;
 	const PaletteID colour = Company::IsValidID(_local_company) ? GetCompanyPalette(_local_company) : PAL_NONE;

@@ -535,6 +535,8 @@ struct GUISettings : public TimeSettings {
 	bool        redrawn_pictures;                                ///< headquarters and the ships of the original game are drawn with new pictures instead of those of the base graphics.
 	bool        redrawn_trees;                                   ///< the trees of the sub-arctic and the sub-tropical land are drawn with new pictures instead of those of the base graphics.
 	bool        painted_ground;                                  ///< the land is painted with large pictures, instead of one picture for each square.
+	bool        grid_with_tool;                                  ///< the squares of the land are shown with thin lines while the player holds a tool for the land.
+	bool        show_grid;                                       ///< the squares of the land are always shown.
 	bool        painted_faces;                                   ///< the managers have painted faces, instead of those of the original game.
 	bool        scale_bevels;                                    ///< bevels are scaled with GUI scale.
 	bool        bigger_main_toolbar;                             ///< bigger main toolbar.

@@ -16,6 +16,7 @@
 #include "textbuf_gui.h"
 #include "viewport_func.h"
 #include "rail_gui.h"
+#include "ground_grid.h"
 #include "underground_rail.h"
 #include "excavation_gui.h"
 #include "command_func.h"
@@ -235,6 +236,7 @@ enum GlobalHotKeys : int32_t {
 	GHK_TRANSPARENCY,
 	GHK_ZONING_TOOLBAR,
 	GHK_NEXT_ZONING,
+	GHK_GRID,
 	GHK_CHAT,
 	GHK_CHAT_ALL,
 	GHK_CHAT_COMPANY,
@@ -450,6 +452,10 @@ struct MainWindow : Window
 				SwitchToNextZoningPreset();
 				break;
 
+			case GHK_GRID:
+				FlipGrid();
+				break;
+
 			case GHK_CHAT: // smart chat; send to team if any, otherwise to all
 				if (_networking) {
 					const NetworkClientInfo *cio = NetworkClientInfo::GetByClientID(_network_own_client_id);
@@ -634,6 +640,7 @@ struct MainWindow : Window
 		Hotkey('X', "toggle_transparency", GHK_TRANSPARENCY),
 		Hotkey('N' | WKC_CTRL, "zoning_toolbar", GHK_ZONING_TOOLBAR),
 		Hotkey('N', "next_zoning", GHK_NEXT_ZONING),
+		Hotkey('H', "grid", GHK_GRID),
 		Hotkey({WKC_RETURN, 'T'}, "chat", GHK_CHAT),
 		Hotkey({WKC_SHIFT | WKC_RETURN, WKC_SHIFT | 'T'}, "chat_all", GHK_CHAT_ALL),
 		Hotkey({WKC_CTRL | WKC_RETURN, WKC_CTRL | 'T'}, "chat_company", GHK_CHAT_COMPANY),

@@ -39,6 +39,7 @@ static constexpr MenuKey _menu_keys[] = {
 	{STR_SETTINGS_MENU_SHORT_TRANSPARENCY,        "transparency_toolbar", true, STR_SETTINGS_MENU_TRANSPARENCY_OPTIONS},
 	{STR_SETTINGS_MENU_TRANSPARENT_BUILDINGS,     "transparency_houses", true},
 	{STR_SETTINGS_MENU_TRANSPARENT_SIGNS,         "transparency_signs", true},
+	{STR_SETTINGS_MENU_GRID,                      "grid", true},
 	{STR_FILE_MENU_SAVE_GAME,                     "saveload"},
 	{STR_FILE_MENU_LOAD_GAME,                     "load_game"},
 	{STR_FILE_MENU_QUIT_GAME,                     "abandon", true},

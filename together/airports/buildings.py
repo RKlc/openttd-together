@@ -10,6 +10,7 @@ import bpy, math, os, sys, random
 W, H, RAISE = 512, 768, 200                         # picture size, and how far the ground's middle lies below the picture's middle
 PX = 128 * math.sqrt(2); HZ = PX * math.cos(math.radians(30))   # pixels for one unit across, and for one unit of height
 def z(px): return px * 4 / HZ                       # height given in the game's height units
+SUN = (-.34, .74, .62)                              # it stands to the right, as on the houses of the towns, so the right side of a building is the bright one and its shadow falls to the left
 SNOW = False; MATS = {}; ROOT = None; LAYER = 'body'
 def on(layer):                                       # what is built from here on belongs to this part of the building
     global LAYER; LAYER = layer
@@ -312,7 +313,7 @@ def scene(model, d, snow):
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); s.collection.objects.link(cam); s.camera = cam; cam.data.type = 'ORTHO'; cam.data.ortho_scale = max(W, H) / PX; cam.rotation_euler = (math.radians(60), 0, math.radians(135)); f = (-math.cos(math.radians(30)) / math.sqrt(2),) * 2 + (-.5,); cam.location = (.5 - 20 * f[0], .5 - 20 * f[1], RAISE / HZ - 20 * f[2]); cam.data.clip_end = 100
     sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); s.collection.objects.link(sun); sun.data.energy = 3.1; sun.data.angle = math.radians(2.5); sun.data.color = (1, .965, .90)
     from mathutils import Vector
-    sun.rotation_euler = Vector((.74, .10, .66)).to_track_quat('Z', 'Y').to_euler()
+    sun.rotation_euler = Vector(SUN).to_track_quat('Z', 'Y').to_euler()
     w = bpy.data.worlds.new('w'); s.world = w; w.use_nodes = True; n, l = w.node_tree.nodes, w.node_tree.links; bg = n['Background']; tc = n.new('ShaderNodeTexCoord'); sp = n.new('ShaderNodeSeparateXYZ'); l.new(tc.outputs['Generated'], sp.inputs[0]); r = n.new('ShaderNodeValToRGB'); l.new(sp.outputs['Z'], r.inputs[0]); e = r.color_ramp.elements; e[0].position = 0; e[0].color = (.72, .74, .74, 1); e[1].position = .8; e[1].color = (.42, .56, .78, 1); q = e.new(.25); q.color = (.80, .84, .88, 1)
     ns = n.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value = 3; l.new(tc.outputs['Generated'], ns.inputs['Vector']); mx = n.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = .55; l.new(r.outputs[0], mx.inputs[6]); cr = n.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position = .35; cr.color_ramp.elements[1].position = .65; cr.color_ramp.elements[0].color = (.45, .5, .55, 1); l.new(ns.outputs['Fac'], cr.inputs[0]); l.new(cr.outputs[0], mx.inputs[7]); l.new(mx.outputs[2], bg.inputs[0]); bg.inputs[1].default_value = .95
     g = bpy.data.objects.new('ground', bpy.data.meshes.new('g')); s.collection.objects.link(g); g.data.from_pydata([(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0)], [], [(0, 1, 2, 3)]); g.data.update(); gm = bpy.data.materials.new('gm'); gm.use_nodes = True; gm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.35, .34, .32, 1); g.data.materials.append(gm); g.is_shadow_catcher = True; g['layer'] = 'ground'; return s

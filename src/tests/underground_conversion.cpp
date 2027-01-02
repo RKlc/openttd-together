@@ -305,7 +305,7 @@ TEST_CASE_METHOD(UndergroundConversionFixture, "Rail conversion of a mouth chang
 	};
 
 	SECTION("From either end, and for the price of all of it") {
-		const TileIndex from = GENERATE_COPY(mouth, other);
+		const TileIndex from = GENERATE(true, false) ? mouth : other;
 		const auto test = convert({}, from, RAILTYPE_ELECTRIC);
 		REQUIRE(test.Succeeded());
 		CHECK(test.GetCost() == 5 * RailConvertCost(RAILTYPE_RAIL, RAILTYPE_ELECTRIC));

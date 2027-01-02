@@ -163,6 +163,8 @@ add_files(
     console_type.h
     cpu.cpp
     cpu.h
+    crop_field.cpp
+    crop_field.h
     crashlog.cpp
     crashlog.h
     crashlog_bfd.h
@@ -289,8 +291,12 @@ add_files(
     goal_type.h
     graph_gui.cpp
     graph_gui.h
+    ground_grid.cpp
+    ground_grid.h
     ground_shape.cpp
     ground_shape.h
+    ground_things.cpp
+    ground_things.h
     ground_vehicle.cpp
     ground_vehicle.hpp
     group.h
@@ -327,6 +333,8 @@ add_files(
     infrastructure.cpp
     infrastructure_func.h
     intro_gui.cpp
+    land_light.cpp
+    land_light.h
     landscape.cpp
     landscape_ppz.cpp
     landscape.h
@@ -369,6 +377,8 @@ add_files(
     mixer.cpp
     mixer.h
     money_type.h
+    mouth_bank.cpp
+    mouth_bank.h
     music.cpp
     music_gui.cpp
     new_ground.cpp

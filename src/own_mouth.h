@@ -31,6 +31,11 @@ void DrawGroundOfOwnMouth(const TileInfo *ti);
 bool IsMouthBehind(TileIndex tile, DiagDirection dir);
 void DrawMasonryBelowVehicles(const TileInfo *ti, SpriteID image, DiagDirection dir);
 SpriteID GetOwnMouth(const TileInfo *ti, DiagDirection dir, bool road);
+DiagDirection GetMouthOnLand(TileIndex tile);
+SpriteID GetMouthImage(TileIndex tile, DiagDirection dir, bool road);
+SpriteID GetMouthImage(TileIndex tile);
+bool IsMasonryBelowVehicles(SpriteID image);
+void MarkMouthsBesideDirty(TileIndex tile, ViewportMarkDirtyFlags flags);
 
 void DrawTrackOfMouth(const TileInfo *ti, const RailTypeInfo *rti, DiagDirection dir);
 void DrawRoadOfMouth(const TileInfo *ti, DiagDirection dir, uint8_t roadtype);
