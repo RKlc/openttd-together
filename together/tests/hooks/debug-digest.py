@@ -3,7 +3,9 @@
 
 A player who joins compares with the host what both have worked out about the world and what is not in the saved game. The comparison says only in which of ten groups the two are different. This one says in which value:
 PX_DIGEST=1   every value that is compared is remembered with its line in cachecheck.cpp. When the two are different, the host writes digest-server-<client>.bin into its folder and the player digest-client.bin,
-              and the host compares all that it keeps ready with a fresh count (CheckCaches) and writes what is wrong into its log. digest-diff.py names the values: digest-diff.py <folder of the host> <folder of the player>
+              and the host compares all that it keeps ready with a fresh count (CheckCaches) and writes what is wrong into its log. digest-diff.py names the values: digest-diff.py <file of the host> <file of the player>
+PX_KEPT=1     after every order that is carried out, whoever gave it, what every vehicle keeps for its graphics set (its company's colours, its place in the train, its cargo) is worked out anew, and the colours of every
+              group and kind of vehicle as well. What is not right is written into the log once, with the order that forgot it: "KEPT after <order>: ..."
 """
 import sys
 undo = "undo" in sys.argv; root = sys.argv[1]
@@ -45,6 +47,55 @@ void CheckCachesAfterDigest()
 {
 	if (_digest_on) CheckCaches(true, [](std::string_view text) { Debug(misc, 0, "DIGEST wrong here: {}", text); }, CHECK_CACHE_ALL | CHECK_CACHE_EMIT_LOG);
 }
+void TestKept(std::string_view after)
+{
+	static const bool on = std::getenv("PX_KEPT") != nullptr;
+	static std::set<std::pair<uint32_t, uint>> known;
+	if (!on) return;
+	const auto say = [&](bool wrong, uint32_t which, uint what, std::string text) {
+		if (!wrong) {
+			known.erase({which, what});
+		} else if (known.emplace(which, what).second) {
+			Debug(misc, 0, "KEPT after {}: {}", after, text);
+		}
+	};
+	for (Vehicle *v : Vehicle::Iterate()) {
+		if (!IsCompanyBuildableVehicleType(v)) continue;
+		const NewGRFCache old = v->grf_cache;
+		v->InvalidateNewGRFCache();
+		FillNewGRFVehicleCache(v);
+		const NewGRFCache fresh = v->grf_cache;
+		v->grf_cache = old;
+		const uint32_t mask = (HasBit(old.cache_valid, NCVV_CONSIST_CARGO_INFORMATION) ? 0xFFFFFF : 0) | (HasBit(old.cache_valid, NCVV_CONSIST_CARGO_INFORMATION_UD) ? 0xFF000000 : 0);
+		const struct { uint what; const char *name; uint32_t kept, right; bool valid; } values[] = {
+			{0, "place in the train", old.position_consist_length, fresh.position_consist_length, HasBit(old.cache_valid, NCVV_POSITION_CONSIST_LENGTH)},
+			{1, "place among its kind", old.position_same_id_length, fresh.position_same_id_length, HasBit(old.cache_valid, NCVV_POSITION_SAME_ID_LENGTH)},
+			{2, "cargo", old.consist_cargo_information & mask, fresh.consist_cargo_information & mask, mask != 0},
+			{3, "company and colours", old.company_information, fresh.company_information, HasBit(old.cache_valid, NCVV_COMPANY_INFORMATION)},
+			{4, "place in the vehicle", old.position_in_vehicle, fresh.position_in_vehicle, HasBit(old.cache_valid, NCVV_POSITION_IN_VEHICLE)},
+		};
+		for (const auto &x : values) {
+			say(x.valid && x.kept != x.right, v->index.base(), x.what, fmt::format("vehicle {}, kind {}, first {}, leads {}, of company {}, group {} (the leading one {}), engine {}: {} 0x{:X}, right is 0x{:X}", v->index, v->type, v->First()->index, v->Primary()->index,
+					v->owner, v->group_id, v->Primary()->group_id, v->engine_type, x.name, x.kept, x.right));
+		}
+	}
+	for (Company *c : Company::Iterate()) {
+		std::map<GroupID, Livery> groups;
+		for (const Group *g : Group::Iterate()) if (g->owner == c->index) groups[g->index] = g->livery;
+		const auto schemes = c->livery;
+		UpdateCompanyLiveries(c);
+		for (LiveryScheme i : EnumRange(LiveryScheme::End)) {
+			const Livery &a = schemes[i], &b = c->livery[i];
+			say(a.colour1 != b.colour1 || a.colour2 != b.colour2, 100000 + c->index.base() * 100 + to_underlying(i), 5, fmt::format("company {}, kind {} of vehicles: colours {} {}, right are {} {}", c->index, i, a.colour1, a.colour2, b.colour1, b.colour2));
+		}
+		for (auto &[id, a] : groups) {
+			Group *g = Group::Get(id);
+			say(a.colour1 != g->livery.colour1 || a.colour2 != g->livery.colour2, 200000 + id.base(), 6, fmt::format("company {}, group {} with parent {}, set itself {}: colours {} {}, right are {} {}", c->index, id, g->parent, a.in_use.base(), a.colour1, a.colour2, g->livery.colour1, g->livery.colour2));
+			g->livery = a;
+		}
+		c->livery = schemes;
+	}
+}
 namespace {
 struct DigestAccumulator {
 	uint64_t state;
@@ -72,6 +123,12 @@ sub("src/cachecheck.cpp", '''	digest.tile_order = ComputeVehicleTileHashOrderDig
 		if (_digest_kept.size() > 6) _digest_kept.pop_front();
 	}
 	return digest;
+''')
+sub("src/command.cpp", '''	EndBlueprintUndoGroup(res2.Succeeded());
+	/* Only real, executed route edits affect journey choices on all peers.
+''', '''	EndBlueprintUndoGroup(res2.Succeeded());
+	{ extern void TestKept(std::string_view after); TestKept(GetCommandName(cmd)); }
+	/* Only real, executed route edits affect journey choices on all peers.
 ''')
 sub("src/network/network_client.cpp", '''	NetworkErrorCode error = static_cast<NetworkErrorCode>(p.Recv_uint8());
 
