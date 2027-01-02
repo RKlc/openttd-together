@@ -73,6 +73,7 @@ add_test_files(
     undo_price.cpp
     undo_price.h
     utf8.cpp
+    vehicles_elsewhere.cpp
     vehicle_pictures.cpp
     widget_rows.cpp
     window_habits.cpp

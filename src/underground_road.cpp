@@ -1617,7 +1617,8 @@ RoadStop *GetRoadStopForVehicle(const RoadVehicle *v)
 {
 	if (RoadStop *deck = GetDeckRoadStopOfVehicle(v); deck != nullptr) return deck;
 	if (v->buried_level == INT16_MIN) {
-		if (!IsStationRoadStop(v->tile)) return nullptr;
+		/* A vehicle on a bridge has the tile of a bridge head, and the kind of some bridges looks like a road stop there. */
+		if (!IsStationRoadStopTile(v->tile)) return nullptr;
 		return RoadStop::GetByTile(v->tile, GetRoadStopType(v->tile));
 	}
 	return GetBuriedRoadStop(v->tile, v->buried_level);
