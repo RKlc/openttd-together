@@ -1612,7 +1612,7 @@ void LoadFromConfig(bool startup)
 }
 
 /**
- * Once after an update, give new worlds the newest releases of the graphics sets that this edition chose.
+ * Once after an update, give new worlds the newest releases of the graphics sets that this edition chose, and the defaults that have changed.
  * @param save Whether the settings may be written.
  */
 void RenewSetsOfNewWorlds(bool save)
@@ -1620,7 +1620,9 @@ void RenewSetsOfNewWorlds(bool save)
 	ConfigIniFile ini(_config_file);
 	const RenewedSets renewed = RenewSetsOfNewWorlds(ini, [](const GRFIdentifier &ident) { return FindGRFConfig(ident.grfid, FindGRFConfigMode::Exact, &ident.md5sum) != nullptr; });
 	if (renewed.list) _grfconfig_newgame = GRFLoadConfig(ini, "newgrf", false);
-	if (renewed.settings && save) ini.SaveToDisk(_config_file);
+	const bool defaults = RenewDefaultsOfNewWorlds(ini);
+	if (defaults) _settings_newgame.pf.wait_in_station_without_way = true;
+	if ((renewed.settings || defaults) && save) ini.SaveToDisk(_config_file);
 }
 
 /** Save the values to the configuration file */
