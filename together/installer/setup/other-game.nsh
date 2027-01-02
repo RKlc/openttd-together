@@ -1,6 +1,8 @@
-; An older game that lies in another folder than the one that is installed: its settings are taken along, and nothing changes there.
+; An older game that lies in another folder than the one that is installed: its settings are taken along, and it is removed when the player wants that.
+; Nothing of the player is ever deleted there. What they have put into the other folder is copied and compared. Then only those files go that the lists of our versions name, with the size that is said there, one by one.
 ; $PLUGINSDIR\known.txt has every file of every version so far, files.txt in the other folder those of its own.
 
+!define NOTE "other-game.txt"           ; lies in the new folder while the other game is being removed, and says where that one is. So a second start can go on
 !define HALF "taking-along.tmp"         ; a file that is being copied. It gets its name when it is whole
 
 Var Other          ; its folder, or nothing
@@ -15,8 +17,12 @@ Var Target         ; the folder that is installed into
 Var TakeBox
 Var TakeState
 Var TakeIt         ; 1 if the settings are taken along
+Var RemoveBox
+Var RemoveState
+Var RemoveIt       ; 1 if the other game is removed
 Var OtherSaid      ; what was done about it, for the last page
 Var CanTake
+Var CanRemove
 Var Kind           ; of the folder that is being read: S sets and the like, W worlds and the like, F foreign
 Var Named
 Var NamedFile
@@ -254,7 +260,7 @@ Function KindOf
 	${OrIf} $0 == "screenshot"
 		StrCpy $0 "W"
 	${Else}
-		${WordFind} "|files.txt|together.txt|running.lock|remove-the-game.exe|moving-here.txt|write-test.tmp|hwaccel.dat|update|openttd.cfg|openttd.cfg.new|private.cfg|secrets.cfg|favs.cfg|hotkeys.cfg|windows.cfg|${HALF}|" $1 "E+1{" $0
+		${WordFind} "|files.txt|together.txt|running.lock|remove-the-game.exe|moving-here.txt|write-test.tmp|hwaccel.dat|update|openttd.cfg|openttd.cfg.new|private.cfg|secrets.cfg|favs.cfg|hotkeys.cfg|windows.cfg|${NOTE}|${HALF}|" $1 "E+1{" $0
 		${IfNot} ${Errors}
 			StrCpy $0 ""
 		${Else}
@@ -669,13 +675,15 @@ Function TakeSettings
 	Pop $0
 FunctionEnd
 
-; Takes along what the player has put into the other game: what the settings may name. Out: nothing, or the file that could not be taken.
+; Takes along what the player has put into the other game: what the settings may name, and everything if that game is removed. Out: nothing, or the file that could not be taken.
 Function TakeFiles
 	Push $0
 	Push $1
 	Push $2
 	Push $3
 	StrCpy $3 ""
+	System::Int64Op $OtherForeign > 1000000000
+	Pop $2
 	ClearErrors
 	FileOpen $0 "$PLUGINSDIR\yours.txt" r
 	${IfNot} ${Errors}
@@ -690,6 +698,11 @@ Function TakeFiles
 			StrCpy $Kind $1 1
 			StrCpy $1 $1 "" 1
 			${If} $Kind == "S"
+			${OrIf} $RemoveIt = 1
+				${If} $Kind == "F"
+				${AndIf} $2 = 1
+					${Continue}
+				${EndIf}
 				Push $1
 				Push $1
 				Call TakeFile
@@ -707,6 +720,204 @@ Function TakeFiles
 		StrCpy $3 "yours.txt"
 	${EndIf}
 	StrCpy $0 $3
+	Pop $3
+	Pop $2
+	Pop $1
+	Exch $0
+FunctionEnd
+
+; ---------------------------------------------------------------------- it goes
+
+; Deletes one file. $Bytes is what it had, $Attributes is -1 if it is gone. In: the file.
+Function DropFile
+	Exch $0
+	Push $1
+	!insertmacro Look $0
+	${If} $Attributes <> -1
+		Push $Bytes
+		System::Call 'kernel32::SetFileAttributesW(w r0, i 0x80)'
+		System::Call 'kernel32::DeleteFileW(w r0) i.r1'
+		${If} $1 = 0
+			StrCpy $1 $Attributes
+			System::Call 'kernel32::SetFileAttributesW(w r0, i r1)'
+		${EndIf}
+		!insertmacro Look $0
+		Pop $Bytes
+		${If} $Attributes <> -1
+			StrCpy $Bytes 0
+		${EndIf}
+	${EndIf}
+	Pop $1
+	Pop $0
+FunctionEnd
+!macro DropFile path
+	Push "${path}"
+	Call DropFile
+!macroend
+
+!macro DropIconOf path
+	Push "${path}"
+	Push $Other
+	Call DropLinkTo
+!macroend
+!macro Empty folder
+	RMDir "$Other\${folder}"
+!macroend
+
+; Removes the other game. What was said about it is in $OtherSaid. Out: 1 if it is gone.
+Function RemoveOther
+	Push $0
+	Push $1
+	Push $2
+	Push $3
+	Push $4
+	StrCpy $3 0                                                            ; what has gone, in bytes
+	StrCpy $4 0                                                            ; how many files did not
+
+	; The program goes first. While it runs it cannot be deleted, and then nothing is.
+	${If} ${FileExists} "$Other\${EXE}"
+		!insertmacro DropFile "$Other\${EXE}"
+		${If} $Attributes <> -1
+			StrCpy $OtherSaid "The other game stays as it is in $Other, because its program is in use."
+			StrCpy $0 0
+			Goto said
+		${EndIf}
+		!insertmacro Add $3 $Bytes
+	${EndIf}
+	FileOpen $1 "$PLUGINSDIR\going.txt" r
+	${Do}
+		ClearErrors
+		FileReadUTF16LE $1 $2
+		${If} ${Errors}
+			${Break}
+		${EndIf}
+		!insertmacro CutLine $2
+		${If} $2 != ""
+			!insertmacro DropFile "$Other\$2"
+			${If} $Attributes <> -1
+				IntOp $4 $4 + 1
+			${Else}
+				!insertmacro Add $3 $Bytes
+			${EndIf}
+		${EndIf}
+	${Loop}
+	FileClose $1
+	StrCpy $0 ""                                                           ; then the folders that are empty now, also those of files that went the last time
+	FileOpen $1 "$PLUGINSDIR\named.txt" r
+	${Do}
+		ClearErrors
+		FileReadUTF16LE $1 $2
+		${If} ${Errors}
+			${Break}
+		${EndIf}
+		!insertmacro CutLine $2
+		${GetParent} "$2" $2
+		${If} $2 != $0
+			StrCpy $0 $2
+			${DoWhile} $2 != ""
+				RMDir "$Other\$2"
+				${GetParent} "$2" $2
+			${Loop}
+		${EndIf}
+	${Loop}
+	FileClose $1
+
+	; what the game had laid aside for its own updates: each file under its own name
+	!insertmacro DropMarks "$Other"
+	FileOpen $1 "$PLUGINSDIR\named.txt" r
+	${Do}
+		ClearErrors
+		FileReadUTF16LE $1 $2
+		${If} ${Errors}
+			${Break}
+		${EndIf}
+		!insertmacro CutLine $2
+		${If} $2 != ""
+			${ForEach} $0 1 2 + 1
+				StrCpy $Kind "$Other\update\new\$2"
+				${If} $0 = 2
+					StrCpy $Kind "$Other\update\old\$2"
+				${EndIf}
+				${If} ${FileExists} $Kind
+					!insertmacro DropFile $Kind
+					!insertmacro Add $3 $Bytes
+					${Do}
+						${GetParent} $Kind $Kind
+						${If} $Kind == "$Other\update"
+							${Break}
+						${EndIf}
+						RMDir $Kind
+					${Loop}
+				${EndIf}
+			${Next}
+		${EndIf}
+	${Loop}
+	FileClose $1
+	FindFirst $1 $2 "$Other\update\parts\*.*"                              ; what was fetched lies there under its checksum
+	${DoWhile} $2 != ""
+		StrCpy $0 $2 "" 64
+		StrLen $Kind $2
+		${If} $Kind = 64
+		${OrIf} $Kind = 69
+			${If} $0 == ""
+			${OrIf} $0 == ".part"
+				!insertmacro DropFile "$Other\update\parts\$2"
+				!insertmacro Add $3 $Bytes
+			${EndIf}
+		${EndIf}
+		FindNext $1 $2
+	${Loop}
+	FindClose $1
+	RMDir "$Other\update\parts"
+	RMDir "$Other\update\new"
+	RMDir "$Other\update\old"
+	RMDir "$Other\update"
+
+	!insertmacro DropIconOf "$DESKTOP\OpenTTD-Together.lnk"
+	!insertmacro DropIconOf "$DESKTOP\OpenTTD PX.lnk"
+	!insertmacro DropIconOf "$DESKTOP\OpenTTD Together.lnk"
+	!insertmacro Amount $1 $3 1
+	${If} $4 > 0                                                           ; its list stays, so that the next start can go on
+		StrCpy $OtherSaid "The other game is removed, but $4 of its files are in use and still lie in $Other. Start this file again to remove them."
+		StrCpy $0 0
+		Goto said
+	${EndIf}
+	!insertmacro DropFile "$Other\files.txt"
+	!insertmacro DropFile "$Other\running.lock"
+	!insertmacro DropFile "$Other\remove-the-game.exe"
+	!insertmacro Empty "save\autosave"                                     ; folders that the game makes at each start, if nothing is in them
+	!insertmacro Empty "save"
+	!insertmacro Empty "scenario\heightmap"
+	!insertmacro Empty "scenario"
+	!insertmacro Empty "screenshot"
+	!insertmacro Empty "blueprint"
+	!insertmacro Empty "orderlist"
+	!insertmacro Empty "social_integration"
+	!insertmacro Empty "newgrf"
+	!insertmacro Empty "ai\library"
+	!insertmacro Empty "ai"
+	!insertmacro Empty "game\library"
+	!insertmacro Empty "game"
+	!insertmacro Empty "baseset"
+	!insertmacro Empty "content_download\scenario\heightmap"
+	!insertmacro Empty "content_download\scenario"
+	!insertmacro Empty "content_download\social_integration"
+	!insertmacro Empty "content_download\newgrf"
+	!insertmacro Empty "content_download\baseset"
+	!insertmacro Empty "content_download\ai\library"
+	!insertmacro Empty "content_download\ai"
+	!insertmacro Empty "content_download\game\library"
+	!insertmacro Empty "content_download\game"
+	!insertmacro Empty "content_download"
+	RMDir "$Other"
+	${If} ${FileExists} "$Other\*.*"
+		StrCpy $OtherSaid "The other game is removed: $1 are free again. What is yours was taken along, and also stays in $Other."
+	${Else}
+		StrCpy $OtherSaid "The other game is removed with its folder: $1 are free again."
+	${EndIf}
+	StrCpy $0 1
+	said:
+	Pop $4
 	Pop $3
 	Pop $2
 	Pop $1
@@ -761,10 +972,35 @@ Function SetOther
 	Pop $0
 FunctionEnd
 
-; What is possible with the other game when this one goes into a folder? In: the folder. Out: $CanTake, 1 if its settings can be taken along.
+; The game that the one in this folder was to replace when the setup was ended in the middle. In: the folder.
+Function ReadNote
+	Exch $0
+	Push $1
+	Push $2
+	StrCpy $2 ""
+	ClearErrors
+	FileOpen $1 "$0\${NOTE}" r
+	${IfNot} ${Errors}
+		FileReadUTF16LE $1 $2
+		FileClose $1
+		!insertmacro CutLine $2
+		${IfNot} ${FileExists} "$2\*.*"
+			StrCpy $2 ""
+		${EndIf}
+	${EndIf}
+	StrCpy $Target $0
+	Push $2
+	Call SetOther
+	Pop $2
+	Pop $1
+	Pop $0
+FunctionEnd
+
+; What is possible with the other game when this one goes into a folder? In: the folder. Out: $CanTake, 1 if its settings can be taken along, and $CanRemove, 1 if it can be removed.
 Function AskOther
 	Exch $0
 	StrCpy $CanTake 0
+	StrCpy $CanRemove 0
 	Push $0
 	Call PlainPath
 	Pop $0
@@ -774,14 +1010,53 @@ Function AskOther
 		${AndIfNot} ${FileExists} "$0\openttd.cfg"
 			StrCpy $CanTake 1
 		${EndIf}
+		${If} $OtherWhole = 1
+		${AndIf} $OtherGoes != 0
+			StrCpy $CanRemove 1
+		${EndIf}
 	${EndIf}
 	Pop $0
 FunctionEnd
 
-; After everything lies there: what the player has made is taken along.
+; The shortcut goes if it leads to a game in this folder. In: the shortcut, and the folder.
+Function DropLinkTo
+	Exch $1
+	Exch
+	Exch $0
+	Push $2
+	${If} ${FileExists} $0
+		Push $0
+		Call LinkTarget
+		Pop $2
+		${GetParent} $2 $2
+		${If} $2 == $1
+			Delete $0
+		${EndIf}
+	${EndIf}
+	Pop $2
+	Pop $0
+	Pop $1
+FunctionEnd
+
+; Before the files are laid down: where the other game is, for a second start after this one was ended in the middle.
+Function WriteNote
+	Push $0
+	Delete "$INSTDIR\${HALF}"
+	${If} $RemoveIt = 1
+		FileOpen $0 "$INSTDIR\${NOTE}" w
+		FileWriteUTF16LE $0 "$Other$\r$\n"
+		FileClose $0
+	${Else}
+		Delete "$INSTDIR\${NOTE}"
+	${EndIf}
+	Pop $0
+FunctionEnd
+
+; After everything lies there: what the player has made is taken along, and then the other game goes.
 Function HandleOther
 	Push $0
 	${If} $TakeIt = 0
+	${AndIf} $RemoveIt = 0
 		Pop $0
 		Return
 	${EndIf}
@@ -792,7 +1067,32 @@ Function HandleOther
 	Call ReadOther                                                         ; once more, because it may have been played since
 	Call TakeFiles
 	Pop $0
-	${If} $TakeIt = 2
+	${If} $RemoveIt = 1
+		FileOpen $Kind "$INSTDIR\${HALF}" w                            ; the same folder under another name?
+		FileClose $Kind
+		${If} ${FileExists} "$Other\${HALF}"
+			StrCpy $OtherWhole 0
+		${EndIf}
+		Delete "$INSTDIR\${HALF}"
+		${If} $TakeIt = 2
+			StrCpy $0 "openttd.cfg"
+		${EndIf}
+		${If} $0 != ""
+			StrCpy $OtherSaid "The other game stays as it is in $Other, because this could not be taken along: $0"
+		${ElseIf} $OtherWhole = 0
+			StrCpy $OtherSaid "The other game stays as it is in $Other, because not every folder in it can be read."
+		${Else}
+			SetDetailsPrint textonly
+			DetailPrint "The other game is being removed"
+			SetDetailsPrint none
+			Call RemoveOther
+			Pop $0
+			${If} $0 = 1
+				Delete "$INSTDIR\${NOTE}"
+				StrCpy $RemoveIt 2
+			${EndIf}
+		${EndIf}
+	${ElseIf} $TakeIt = 2
 	${OrIf} $0 != ""
 		StrCpy $OtherSaid "Not all settings of the other game could be taken along. It stays as it is in $Other."
 	${Else}

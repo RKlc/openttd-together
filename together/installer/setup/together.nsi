@@ -841,8 +841,13 @@ Function FindOther
 		StrCpy $Count 0
 		StrCpy $Folders ""
 	${EndIf}
-	Push $0
-	Call SetOther
+	${If} $0 == ""
+		Push $Target
+		Call ReadNote
+	${Else}
+		Push $0
+		Call SetOther
+	${EndIf}
 FunctionEnd
 
 Function .onInit
@@ -855,6 +860,8 @@ Function .onInit
 	StrCpy $TownsState ${BST_CHECKED}
 	StrCpy $Count 0
 	StrCpy $TakeIt 0
+	StrCpy $RemoveIt 0
+	StrCpy $RemoveState ${BST_UNCHECKED}
 	StrCpy $TakeState ${BST_CHECKED}
 	StrCpy $OtherSaid ""
 	InitPluginsDir
@@ -864,6 +871,11 @@ Function .onInit
 	${GetOptions} $1 "/NEWSETTINGS" $0
 	${IfNot} ${Errors}
 		StrCpy $TakeState ${BST_UNCHECKED}
+	${EndIf}
+	ClearErrors
+	${GetOptions} $1 "/REMOVEOTHER" $0
+	${IfNot} ${Errors}
+		StrCpy $RemoveState ${BST_CHECKED}
 	${EndIf}
 	${If} $INSTDIR != ""                                                   ; it was given on the command line
 		StrCpy $Folder $INSTDIR
@@ -912,11 +924,31 @@ Function .onInit
 			SetErrorLevel 3
 			Quit
 		${EndIf}
+		${If} $Other == ""
+			Push $Folder
+			Call ReadNote
+		${EndIf}
 		Push $Folder
 		Call AskOther
 		${If} $CanTake = 1
 		${AndIf} $TakeState = ${BST_CHECKED}
 			StrCpy $TakeIt 1
+		${EndIf}
+		${If} $Other != ""
+		${AndIf} $Other != $Target
+		${AndIf} $OtherWhole = 0                                       ; it cannot go, and that is said at the end
+			StrCpy $CanRemove 1
+		${EndIf}
+		${If} $CanRemove = 1
+		${AndIf} $RemoveState = ${BST_CHECKED}
+			StrCpy $RemoveIt 1
+			Push $Other
+			Call WaitForGame
+			Pop $0
+			${If} $0 <> 0
+				SetErrorLevel 4
+				Quit
+			${EndIf}
 		${EndIf}
 		Push $INSTDIR
 		Call WaitForGame
@@ -967,6 +999,10 @@ Function UpdatePage
 	Pop $Towns
 	SetCtlColors $Towns 202020 FFFFFF
 	${NSD_SetState} $Towns $TownsState
+	${NSD_CreateCheckbox} 0 100u 100% 12u ""
+	Pop $RemoveBox
+	SetCtlColors $RemoveBox 202020 FFFFFF
+	${NSD_Check} $RemoveBox
 	${NSD_CreateLink} 0 120u 100% 10u "Install into another folder instead"
 	Pop $0
 	SetCtlColors $0 0A58B0 FFFFFF
@@ -997,6 +1033,18 @@ Function SayGame
 		ShowWindow $Towns ${SW_SHOW}
 	${Else}
 		ShowWindow $Towns ${SW_HIDE}
+	${EndIf}
+	; The setup was ended before it had removed the other game, as the player had wanted. It goes on, if they still want it.
+	Push $Found
+	Call ReadNote
+	Push $Found
+	Call AskOther
+	ShowWindow $RemoveBox ${SW_HIDE}
+	${If} $CanRemove = 1
+	${AndIf} $FoundSerial <= ${SERIAL}
+		!insertmacro Amount $0 $OtherGoes 1
+		${NSD_SetText} $RemoveBox "Go on with removing the other game ($0)"
+		ShowWindow $RemoveBox ${SW_SHOW}
 	${EndIf}
 FunctionEnd
 
@@ -1038,6 +1086,12 @@ Function UpdateLeave
 	${If} $FoundSerial > ${SERIAL}
 		Call Play
 		Quit
+	${EndIf}
+	StrCpy $RemoveIt 0
+	${NSD_GetState} $RemoveBox $RemoveState
+	${If} $CanRemove = 1
+	${AndIf} $RemoveState = ${BST_CHECKED}
+		StrCpy $RemoveIt 1
 	${EndIf}
 	StrCpy $R5 $INSTDIR 3
 	System::Call 'kernel32::GetDiskFreeSpaceEx(t R5, *l.R2, *l, *l) i.R3'
@@ -1088,6 +1142,12 @@ Function NewPage
 	SetCtlColors $TakeBox 202020 FFFFFF
 	${NSD_SetState} $TakeBox $TakeState
 	${NSD_OnClick} $TakeBox FolderChanged
+	!insertmacro Amount $0 $OtherGoes 1
+	${NSD_CreateCheckbox} 0 96u 100% 12u "Remove the other game afterwards ($0)"
+	Pop $RemoveBox
+	SetCtlColors $RemoveBox 202020 FFFFFF
+	${NSD_SetState} $RemoveBox $RemoveState
+	${NSD_OnClick} $RemoveBox FolderChanged
 	!insertmacro Text 112 20 "At its first start the game fetches its graphics by itself: ${FETCH}, once. You can stop and go on whenever you like."
 	!insertmacro Buttons "Install" "Cancel"
 	Push $FolderBox
@@ -1162,13 +1222,15 @@ Function WrongFolder
 	Push ""
 FunctionEnd
 
-; What the box about the other game says for $Folder, and how much is copied then
+; What the two boxes about the other game say for $Folder, and how much is copied then
 Function AskBoxes
 	Push $Folder
 	Call AskOther
 	StrCpy $TakeIt 0
+	StrCpy $RemoveIt 0
 	StrCpy $YoursBytes 0
 	ShowWindow $TakeBox ${SW_HIDE}
+	ShowWindow $RemoveBox ${SW_HIDE}
 	${If} $CanTake = 1
 		ShowWindow $TakeBox ${SW_SHOW}
 		${NSD_GetState} $TakeBox $TakeState
@@ -1176,7 +1238,21 @@ Function AskBoxes
 			StrCpy $TakeIt 1
 		${EndIf}
 	${EndIf}
+	${If} $CanRemove = 1
+		ShowWindow $RemoveBox ${SW_SHOW}
+		${NSD_GetState} $RemoveBox $RemoveState
+		${If} $RemoveState = ${BST_CHECKED}
+			StrCpy $RemoveIt 1
+			!insertmacro Add $YoursBytes $OtherWorlds
+			System::Int64Op $OtherForeign > 1000000000
+			Pop $0
+			${If} $0 = 0
+				!insertmacro Add $YoursBytes $OtherForeign
+			${EndIf}
+		${EndIf}
+	${EndIf}
 	${If} $TakeIt = 1
+	${OrIf} $RemoveIt = 1
 		!insertmacro Add $YoursBytes $OtherSets
 	${EndIf}
 FunctionEnd
@@ -1322,6 +1398,16 @@ Function NewLeave
 		Call TakeGame
 		Abort
 	${EndIf}
+	${If} $RemoveIt = 1
+		Push $Other
+		Call WaitForGame
+		Pop $0
+		${If} $0 <> 0
+			Push ""
+			Call TakeGame
+			Abort
+		${EndIf}
+	${EndIf}
 FunctionEnd
 
 ; ---------------------------------------------------------------------- laying it down
@@ -1377,7 +1463,7 @@ Section
 	Delete "$INSTDIR\files.txt"
 	!insertmacro DropUpdate
 
-	Delete "$INSTDIR\${HALF}"
+	Call WriteNote
 	SetOverwrite on
 	!include "${STAGE}/together-files.nsh"                                 ; made from the list of files of this version, the program last
 	SetOutPath $INSTDIR
@@ -1457,6 +1543,10 @@ Section
 	WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
 
 	Call HandleOther
+	${If} ${Silent}
+	${AndIf} $RemoveIt = 1                                                 ; it is still there
+		SetErrorLevel 5
+	${EndIf}
 SectionEnd
 
 Function .onInstFailed
@@ -1582,6 +1672,7 @@ Section Uninstall
 	Delete "$INSTDIR\files.txt"
 	Delete "$INSTDIR\running.lock"
 	Delete "$INSTDIR\remove-the-game.exe"
+	Delete "$INSTDIR\${NOTE}"
 	Delete "$INSTDIR\${HALF}"
 	Delete "$SMPROGRAMS\OpenTTD Together.lnk"
 	Push "$DESKTOP\OpenTTD Together.lnk"
