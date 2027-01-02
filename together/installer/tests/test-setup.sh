@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tries the setup file under Wine, in a Windows of its own with two drives, C: and D:. Nobody has to press anything: it runs silent, and each case says "right" or WRONG. The last line says it for all.
-#   test-setup.sh <setup file> <finished game> <files-win64.txt> [case...]        <finished game> is reference/ of make.py. About two minutes; 1.5 GB of room below /opt/px/setup-try, or below TRY=
+#   test-setup.sh <setup file> <finished game> <files-win64.txt> [case...]        <finished game> is reference/ of make.py. About three minutes; 1.5 GB of room below /opt/px/setup-try, or below TRY=
 # What a player sees is another matter: look-setup.sh.
-set -u; HERE=$(cd "$(dirname "$0")" && pwd); SETUP=$(readlink -f "$1") GAME=$(readlink -f "$2") LIST=$(readlink -f "$3"); shift 3; CASES=${*:-new letters beside drive root again before pattern moved several newer running pending gone stopped remove kept}
+set -u; HERE=$(cd "$(dirname "$0")" && pwd); SETUP=$(readlink -f "$1") GAME=$(readlink -f "$2") LIST=$(readlink -f "$3"); shift 3; CASES=${*:-new letters beside drive root again before pattern moved several newer running pending gone stopped remove kept along own}
 T=${TRY:-/opt/px/setup-try}; mkdir -p "$T/d"; export LC_ALL=C.UTF-8 WINEPREFIX=$T/windows WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="; D=$T/d; G=$D/Games/OpenTTD-Together; W='D:\Games\OpenTTD-Together'; all=0; wrong=0
 KEY='HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenTTD-Together'; EXE=openttd-together.exe; VERSION=$(sed -n 's/^version //p' "$LIST"); SERIAL=$(sed -n 's/^serial //p' "$LIST"); ALWAYS=$(sed -n '/newgrf-static/,$p' "$GAME/../openttd.cfg" | tr -d '\r' | sed -n '2s/ = .*//p')      # the set that is in every game
 [ -d "$WINEPREFIX" ] || { wineboot -i > /dev/null 2>&1; wineserver -w; rm -f "$WINEPREFIX/dosdevices/d:"; ln -s "$D" "$WINEPREFIX/dosdevices/d:"; rm -f "$WINEPREFIX/dosdevices/z:"; wine reg add 'HKLM\Software\Wine\Drives' /v d: /d hd /f > /dev/null 2>&1; wineserver -w; }
@@ -43,6 +43,32 @@ older() { # a game of an earlier version in a folder: ours without a list, with 
 	mkdir -p "$1/save/autosave" "$1/lang/5.8" "$1/lang/6"; ours | grep -v '^lang/' | while IFS= read -r f; do mkdir -p "$1/$(dirname "$f")"; head -c 1000 "$GAME/$f" > "$1/$f"; done; cp "$GAME/$EXE" "$1/"; echo x | tee "$1/lang/5.8/english.lng" "$1/lang/6/english.lng" "$1/lang/mine.txt" "$1/lang/german.lng" "$1/openttd-repaired.exe" "$1/save/one.sav" "$1/save/autosave/two.sav" > /dev/null
 	mkdir -p "$1/content_download/newgrf"; echo set > "$1/content_download/newgrf/set.tar"; echo gfx > "$1/baseset/OpenGFX2_HighDef-20261202-main-ge51dbe9556.tar"
 	printf 'OpenTTD Together 6\r\nanswered\r\n' > "$1/together.txt"; printf '[misc]\nplayer = \xc5\xa0tefan \x81\x8d\n\n[economy]\ninflation = false\ntown_layout = %s\nallow_town_roads = true\n\n[other]\ntown_layout = 4\n\n[newgrf-static]\n%s = \n\n[bans]\n1.2.3.4\n' "${2:-4}" "$ALWAYS" > "$1/openttd.cfg"; cp "$1/openttd.cfg" "$T/before.cfg"; }
+# A whole game of a version in D:\Games\OpenTTD-Together, with all that a player can have put there. Its files are as large as its list says, and empty. In: the version. 6.1 had no list of its own.
+other() {
+	local l=$HERE/../../release/versions/$1.txt; [ -e "$l" ] || l=$HERE/../setup/before-6.2.txt
+	mkdir -p "$G"; python3 - "$G" "$l" <<'PY'
+import os, sys
+for x in (line.split(" ", 4) for line in open(sys.argv[2], encoding="utf-8").read().splitlines()):
+    if x[0] in ("file", "run"): path = os.path.join(sys.argv[1], x[4]); os.makedirs(os.path.dirname(path), exist_ok=True); open(path, "wb").truncate(int(x[1]))
+PY
+	[ "$1" = 6.1 ] && rm -f "$G/openttd-repaired.exe" || cp "$l" "$G/files.txt"; dd if="${OLD:-$T/old.exe}" of="$G/$EXE" bs=1M conv=notrunc,nocreat status=none; truncate -s "$(awk -v e=$EXE '$5 == e { n = $2 } END { print n }' "$l")" "$G/$EXE"
+	echo x | tee "$G/running.lock" "$G/remove-the-game.exe" "$G/together.txt" > /dev/null; mkdir -p "$G/save/autosave" "$G/recording" "$G/screenshot" "$G/scenario/heightmap" "$G/blueprint" "$G/orderlist" "$G/content_download/newgrf" "$G/scripts" "$G/my things/deep er" "$G/update/parts"
+	(cd "$G" && for f in save/one.sav save/autosave/two.sav "save/Šťastný vláčik (č. 1).sav" save/no-end recording/steps.log screenshot/a.png scenario/land.scn blueprint/station.txt orderlist/mine.txt content_download/newgrf/my-set.tar baseset/mine.grf scripts/autoexec.scr "my things/deep er/žaba.txt" notes.txt session.log hs.dat; do echo "mine: $f" > "$f"; done; head -c 3000000 /dev/urandom > save/large.sav; chmod a-w save/one.sav; touch -d 2026-05-06T07:08:09 save/large.sav
+	for f in private secrets favs hotkeys windows; do echo "[$f]" > $f.cfg; done; printf '[misc]\r\nplayer = \xc5\xa0tefan\r\nsmall_font = "D:\\Games\\OpenTTD-Together\\baseset\\a \xc5\xa1.ttf"\r\nlarge_font = d:/games/openttd-together/baseset/b.ttf\r\nelse = D:\\Games\\OpenTTD-Together-old\\x\r\n\r\n[economy]\r\ntown_layout = 4\r\n\r\n[newgrf-static]\r\n%s = \r\n' "$ALWAYS" > openttd.cfg); players > "$T/players"; }
+players() { (cd "${1:-$G}" && find . -type f ! -path './update/*' ! -name "${2:-openttd.cfg}" -size -2930k -print0 | sort -z | xargs -0 md5sum | grep -v -F -f <(names) | cut -c1-32,35- | grep -v -x '[0-9a-f]*\./\(running.lock\|remove-the-game.exe\|files.txt\)'); }        # the files there that no list names
+names() { sed -n 's/^\(file\|run\) [^ ]* [^ ]* [^ ]* /.\//p' "$HERE/../setup/before-6.2.txt" "$HERE"/../../release/versions/*.txt | grep -v '^./game$' | sort -u; }
+has() { # in the folder lies everything of the player that the other game had: their files, the settings if there is a second word
+	while IFS= read -r l; do f=${l:32}; case $f in ./together.txt) continue ;; ./*.cfg) [ -n "${2:-}" ] || continue ;; esac; [ "$([ -e "$1/$f" ] && md5sum < "$1/$f" | cut -c1-32)" = "${l:0:32}" ] || echo "not taken along: $f"; done < "$T/players"; [ -e "$1/taking-along.tmp" ] && echo 'half a file is left'; [ -e "$1/other-game.txt" ] && echo 'the note is left'; }
+same() { players | diff "$T/players" - | sed 's/^/of the player, in the other game: /'; }                    # the other game still has every file of the player
+left() { (cd "$G" && find . -type f | sed 's|^\./||' | grep -x -F -f <(names | sed 's|^\./||') | head -5 | sed 's/^/it is still there: /'; for f in files.txt running.lock remove-the-game.exe lang docs; do [ -e "$f" ] && echo "it is still there: $f"; done); }
+settled() { # the settings of the other game are those of this one, with paths that lead here. In: the folder, and the same as Windows writes it
+	python3 - "$G/openttd.cfg" "$1/openttd.cfg" "$2" <<'PY'
+import re, sys
+old, new = open(sys.argv[1], "rb").read().decode(), open(sys.argv[2], "rb").read().decode(); to = sys.argv[3]
+for a, b in (("D:\\Games\\OpenTTD-Together\\", to + "\\"), ("d:/games/openttd-together/", to.replace("\\", "/") + "/")): assert old.count(a) == 1; old = old.replace(a, b)
+if old != new: print("the settings are others:", [x for x in zip(old.splitlines(), new.splitlines()) if x[0] != x[1]][:3], len(old), len(new))
+PY
+}
 bytes() { cmp -l "$T/before.cfg" "$1/openttd.cfg" | wc -l; }
 verdict() { all=$((all + 1)); if [ -z "$2" ]; then echo "$1: right, $((SECONDS - s)) s"; else wrong=$((wrong + 1)); echo "$1: WRONG"; sed 's/^/    /' <<< "$2"; fi; }
 
@@ -88,6 +114,11 @@ remove) # it goes again, and leaves what belongs to the player, and another Open
 kept) # while the game runs, nothing of it is removed
 	setup "/D=$W"; cp "$WINEPREFIX/drive_c/windows/notepad.exe" "$G/$EXE"; Xvfb :469 -screen 0 800x600x24 > /dev/null 2>&1 & x=$!; sleep 1; (cd "$G" && DISPLAY=:469 setsid wine ./$EXE > /dev/null 2>&1 &); sleep 4
 	before=$(find "$G" -type f | sort | md5sum); (cd "$G" && timeout -s KILL 100 wine ./remove-the-game.exe /S > /dev/null 2>&1); sleep 5; after=$(find "$G" -type f | sort | md5sum); wineserver -k; kill $x; verdict "$c" "$([ "$before" = "$after" ] || echo 'something is gone although the game runs')" ;;
+along) # another folder: the settings go along, and what they may name. The worlds stay where they are, and nothing changes there. With /NEWSETTINGS the game begins with the standard ones
+	F='D:\Hry a vláčiky\Ťažké vlaky' H="$D/Hry a vláčiky/Ťažké vlaky"; other 7.0; before=$(cd "$G" && find . -type f | sort | md5sum); setup /D=$F; a=$(code 0; whole "$H"; settled "$H" "$F"; same; for f in private.cfg secrets.cfg favs.cfg hotkeys.cfg windows.cfg hs.dat blueprint/station.txt orderlist/mine.txt content_download/newgrf/my-set.tar baseset/mine.grf scripts/autoexec.scr; do cmp "$G/$f" "$H/$f"; done; ls "$H/save" "$H/recording" "$H/notes.txt" 2> /dev/null; [ "$before" = "$(cd "$G" && find . -type f | sort | md5sum)" ] || echo 'the other game was changed')
+	rm -rf "$D/Hry"*; setup /NEWSETTINGS /D=$F; verdict "$c" "$a$(code 0; cmp "$GAME/../openttd.cfg" "$H/openttd.cfg"; [ -e "$H/hotkeys.cfg" ] && echo 'settings were taken all the same'; same)" ;;
+own) # the folder has settings already, for example of a game that was removed: they stay
+	other 7.0; H=$D/Stuff/second; mkdir -p "$H"; echo '[misc]' > "$H/hotkeys.cfg"; printf '[newgrf-static]\n%s = \n' "$ALWAYS" > "$H/openttd.cfg"; cp "$H/openttd.cfg" "$T/before.cfg"; setup '/D=D:\Stuff\second'; verdict "$c" "$(code 0; [ "$(bytes "$H")" = 0 ] || echo 'its settings are others'; [ "$(cat "$H/hotkeys.cfg")" = '[misc]' ] || echo 'its keys are others'; [ -e "$H/private.cfg" ] && echo 'half of the other settings came'; same)" ;;
 *) echo "no such case: $c"; wrong=$((wrong + 1)) ;;
 esac; done
 clean; [ $wrong = 0 ] && echo "all $all cases are right" || { echo "$wrong of $all cases are WRONG"; exit 1; }
