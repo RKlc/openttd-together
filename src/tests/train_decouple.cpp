@@ -14249,11 +14249,21 @@ TEST_CASE_METHOD(DepartingTrainFixture, "Train without a way - it stays at its p
 		const uint n = this->Run(128);
 		CHECK(n > 0);
 		CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+		CHECK_FALSE(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
 	}
 	SECTION("the player sends it on") {
 		slow->force_proceed = TFP_SIGNAL;
 		CHECK(this->Run(2) == 1);
 		CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+		CHECK(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
+	}
+	SECTION("the other station is gone for good") {
+		Company::Get(slow->owner)->settings.remain_if_next_order_same_station = true;
+		slow->orders->GetOrderAt(1)->SetDestination(here->index);
+		this->Run(130);
+		CHECK(slow->current_order.IsType(OT_LOADING));
+		CHECK_FALSE(slow->flags.Test(VehicleRailFlag::WaitsForWay));
+		CHECK_FALSE(slow->vehicle_flags.Test(VehicleFlag::PathfinderLost));
 	}
 	SECTION("the players do not want it any more") {
 		_settings_game.pf.wait_in_station_without_way = false;
