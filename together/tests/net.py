@@ -44,7 +44,7 @@ def rev():   # what the program of these players calls itself in a network game,
 version = rev(); sd = folder("server", True); log = open(R + "/server.log", "w")
 env = dict(os.environ, MALLOC_PERTURB_="165"); srv = (a.server or "/opt/px/dev") + "/openttd"
 if not a.normal: env.update(PX_FAST="1", PX_REV=version, PX_PLAY=str(a.play), PX_PLAY_ALL=str(a.all), PX_COSTS="1"); srv = (a.server or "/opt/px/net") + "/openttd"
-t0 = time.time(); s = subprocess.Popen([srv, "-D", "127.0.0.1:%d" % a.port, "-c", sd + "/openttd.cfg", "-x", "-g", os.path.abspath(a.save), "-d", "net=3,misc=0"], cwd=sd, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
+t0 = time.time(); s = subprocess.Popen([srv, "-D", "127.0.0.1:%d" % a.port, "-c", sd + "/openttd.cfg", "-x", "-g", os.path.abspath(a.save), "-d", "net=3,misc=0,desync=1"], cwd=sd, env=env, stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT, text=True)
 def say(x):
     try: s.stdin.write(x + "\n"); s.stdin.flush()
     except Exception: pass
