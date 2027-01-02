@@ -1,7 +1,7 @@
 {
- "name": "The ground, headquarters, ships, trees, faces, squares and cargoes",
- "version": "1.2, ours",
- "what": "the ground of the land and everything that lies in it: the borders between two grounds, the rocks, the mouths of tunnels and the excavation; new pictures of the headquarters of a company and of the ships that the original game offers first, the trees of the sub-tropical and the sub-arctic land, the painted faces of the managers, the thin squares with which the zoning marks the ground, and the pictures of the cargoes",
+ "name": "The ground, crops, headquarters, ships, trees, faces, squares and cargoes",
+ "version": "1.3, ours",
+ "what": "the ground of the land and everything that lies in it: the borders between two grounds, the crops on the fields, the hay, the rocks, the mouths of tunnels and the excavation; new pictures of the headquarters of a company and of the ships that the original game offers first, the trees of the sub-tropical and the sub-arctic land, the painted faces of the managers, the thin squares with which the zoning marks the ground, and the pictures of the cargoes",
  "licence": "All of them were made for this edition, the people of the faces with the picture generator FLUX.2 [klein] 4B. They are under the GNU General Public License, version 2.",
  "files": [
   {
@@ -26,11 +26,88 @@
    "what": "bare earth"
   },
   {
-   "id": "ground-rock",
-   "name": "Ground: rock",
-   "file": "ground_rock.dat",
+   "id": "ground-meadow",
+   "name": "Ground: meadow",
+   "file": "ground_meadow.dat",
    "to": "baseset",
-   "what": "rock in the grass"
+   "what": "the meadow on which the hay stands"
+  },
+  {
+   "id": "ground-things",
+   "name": "Hay and straw",
+   "file": "ground_things.dat",
+   "to": "baseset",
+   "what": "haycocks, haystacks and bales of straw"
+  },
+  {
+   "id": "field-grain-ploughed",
+   "name": "Crops: grain, ploughed",
+   "file": "field_grain_ploughed.dat",
+   "to": "baseset",
+   "what": "fields with grain, ploughed"
+  },
+  {
+   "id": "field-grain-young",
+   "name": "Crops: grain, young",
+   "file": "field_grain_young.dat",
+   "to": "baseset",
+   "what": "fields with grain, young"
+  },
+  {
+   "id": "field-grain-green",
+   "name": "Crops: grain, green",
+   "file": "field_grain_green.dat",
+   "to": "baseset",
+   "what": "fields with grain, green"
+  },
+  {
+   "id": "field-grain-ripe",
+   "name": "Crops: grain, ripe",
+   "file": "field_grain_ripe.dat",
+   "to": "baseset",
+   "what": "fields with grain, ripe"
+  },
+  {
+   "id": "field-grain-harvested",
+   "name": "Crops: grain, harvested",
+   "file": "field_grain_harvested.dat",
+   "to": "baseset",
+   "what": "fields with grain, harvested"
+  },
+  {
+   "id": "field-rows-ploughed",
+   "name": "Crops: wide rows, ploughed",
+   "file": "field_rows_ploughed.dat",
+   "to": "baseset",
+   "what": "fields with crops in wide rows, ploughed"
+  },
+  {
+   "id": "field-rows-young",
+   "name": "Crops: wide rows, young",
+   "file": "field_rows_young.dat",
+   "to": "baseset",
+   "what": "fields with crops in wide rows, young"
+  },
+  {
+   "id": "field-rows-green",
+   "name": "Crops: wide rows, green",
+   "file": "field_rows_green.dat",
+   "to": "baseset",
+   "what": "fields with crops in wide rows, green"
+  },
+  {
+   "id": "field-rows-ripe",
+   "name": "Crops: wide rows, ripe",
+   "file": "field_rows_ripe.dat",
+   "to": "baseset",
+   "what": "fields with crops in wide rows, ripe"
+  },
+  {
+   "id": "field-rows-harvested",
+   "name": "Crops: wide rows, harvested",
+   "file": "field_rows_harvested.dat",
+   "to": "baseset",
+   "what": "fields with crops in wide rows, harvested"
   },
   {
    "id": "ground-sand",

@@ -10,7 +10,7 @@ The program, and every script in this folder, is under the [GNU General Public L
 | `Airport_Parts.grf` | drawn for this edition | GNU GPL, version 2 |
 | [`zoning_squares.grf`](squares) | drawn for this edition | GNU GPL, version 2 |
 | [`cargo_icons.grf`](icons/cargoes.py) | drawn for this edition | GNU GPL, version 2 |
-| [the ground of the land, `ground_*.dat`, the excavation, `excavation_*.dat`, and `tunnel_mouths.grf` and `.dat`](ground) | drawn, modelled and rendered for this edition | GNU GPL, version 2 |
+| [the ground of the land, `ground_*.dat`, the crops on it, `field_*.dat`, the excavation, `excavation_*.dat`, and `tunnel_mouths.grf` and `.dat`](ground) | drawn, modelled and rendered for this edition | GNU GPL, version 2 |
 | [`headquarters.grf`, `ships.grf`, `trees.grf`](rendered) | modelled and rendered for this edition | GNU GPL, version 2 |
 | [`painted_faces.dat`](faces) | fourteen invented people, painted for this edition with the picture generator FLUX.2 [klein] 4B, and cut into their parts | GNU GPL, version 2 |
 | [`older-sets/*.grf`](older-sets) | *CZTR Station set* 2.2.2, *Engines - Electric* 1.2.1, *Engines - EMU* 1.2.0, *Engines - DMU* 1.2.0, *Wagons - Passengers* 1.3.0, *Wagons - Cargo* 1.1.0 and *NTU* 1.1.0, by the CZTR Team; what their newer releases do not have, cut out and not changed. The authors of each one: [`readme.txt`](installer/modules/65-older-sets/readme.txt) | [CC BY-SA 3.0](licences/CC-BY-SA-3.0.txt) |
