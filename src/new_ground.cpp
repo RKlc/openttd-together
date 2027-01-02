@@ -300,8 +300,9 @@ struct GroundOfSquare {
 	 * @param guest Whether only a part of it is land, such as the bank of a river. Then it has the ground of the squares around it, and its own only if they have none.
 	 * @param built What is built around it.
 	 * @param zoom How far away one is.
+	 * @param alone Whether it is seen as if all land around it were like it.
 	 */
-	GroundOfSquare(TileIndex tile, const Parts &own, bool guest, const BuiltAround &built, uint zoom)
+	GroundOfSquare(TileIndex tile, const Parts &own, bool guest, const BuiltAround &built, uint zoom, bool alone = _square_alone)
 	{
 		const int tx = TileX(tile), ty = TileY(tile);
 		/* How much of each kind there is at nine points: the corners, the middle of the sides, and the middle of the square. Only squares whose ground is seen count, so that it is the same from both sides of an edge. */
@@ -311,7 +312,7 @@ struct GroundOfSquare {
 			Parts sum{};
 			int seen = 0;
 			for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) {
-				if (_square_alone || (a == 1 && b == 1)) continue;
+				if (alone || (a == 1 && b == 1)) continue;
 				around[a][b] = GetPartsOfTile(tx + a - 1, ty + b - 1);
 				if (!around[a][b].has_value()) continue;
 				seen++;
@@ -319,7 +320,7 @@ struct GroundOfSquare {
 			}
 			if (seen > 0) for (uint k = 0; k < KINDS; k++) mean[k] = sum[k] / seen;
 		} else {
-			const bool floor = _square_alone || IsSquareOpened(tile); // Below the ground there is only earth, whatever grows on the land above the squares around it.
+			const bool floor = alone || IsSquareOpened(tile); // Below the ground there is only earth, whatever grows on the land above the squares around it.
 			for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) {
 				if (a == 1 && b == 1) around[a][b] = own; else if (!floor) around[a][b] = GetPartsOfTile(tx + a - 1, ty + b - 1);
 			}
@@ -764,7 +765,7 @@ struct MixtureFromAfar {
 	GroundOfSquare ground; ///< A square of it.
 	GroundFromAfar look; ///< What one sees of it from afar, not yet in the light of a place.
 };
-static std::unordered_map<uint32_t, MixtureFromAfar> _mixtures; ///< By how much of each kind there is.
+static std::unordered_map<uint32_t, std::optional<MixtureFromAfar>> _mixtures; ///< By how much of each kind there is. Empty if one of their pictures is missing: then such land has the pictures that it had before.
 
 /** How much a picture of the ground differs from place to place, once for each zoom of the far view. */
 struct PatternsFromAfar {
@@ -855,19 +856,21 @@ std::optional<GroundFromAfar> GetGroundFromAfar(TileIndex tile, bool lit, bool *
 			*unknown = true;
 			return std::nullopt;
 		}
-		AutoRestoreBackup alone(_square_alone, true);
-		const GroundOfSquare ground(tile, *parts, false, {}, to_underlying(ZoomLevel::SpriteMax));
-		if (!ground.valid) return std::nullopt;
-		it = _mixtures.emplace(key, MixtureFromAfar{ground, LookFromAfar(ground)}).first;
-		const auto most = std::ranges::max_element(*parts);
-		it->second.look.picture = static_cast<uint8_t>(most - parts->begin());
-		it->second.look.much = static_cast<uint8_t>(*most * 255);
-		auto &patterns = _patterns[it->second.look.picture];
-		if (!patterns.has_value()) patterns = MakePatterns(GetPicture(static_cast<Kind>(it->second.look.picture)).GetSize(to_underlying(ZoomLevel::SpriteMax)));
+		it = _mixtures.try_emplace(key).first;
+		const GroundOfSquare ground(tile, *parts, false, {}, to_underlying(ZoomLevel::SpriteMax), true); // Other threads may be painting squares near by, and those are not alone.
+		if (ground.valid) {
+			MixtureFromAfar &mixture = it->second.emplace(ground, LookFromAfar(ground));
+			const auto most = std::ranges::max_element(*parts);
+			mixture.look.picture = static_cast<uint8_t>(most - parts->begin());
+			mixture.look.much = static_cast<uint8_t>(*most * 255);
+			auto &patterns = _patterns[mixture.look.picture];
+			if (!patterns.has_value()) patterns = MakePatterns(GetPicture(static_cast<Kind>(mixture.look.picture)).GetSize(to_underlying(ZoomLevel::SpriteMax)));
+		}
 	}
-	GroundFromAfar look = it->second.look;
+	if (!it->second.has_value()) return std::nullopt;
+	GroundFromAfar look = it->second->look;
 	const int gx = (int(TileY(tile)) - int(TileX(tile))) * HALF_WIDTH, gy = (TileX(tile) + TileY(tile) + 1) * (HEIGHT / 2);
-	const GroundOfSquare &ground = it->second.ground;
+	const GroundOfSquare &ground = it->second->ground;
 	look.colour = ground.Lit(look.colour, gx, gy, lit ? GetLightFromAfar(tile, ground.IsWhite(look.colour)) : 256);
 	return look;
 }

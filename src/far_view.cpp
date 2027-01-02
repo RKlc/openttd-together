@@ -574,9 +574,11 @@ private:
 
 	uint32_t number = 0; ///< Each drawing has another one.
 	std::atomic<int> next = 0; ///< The first row that nobody has taken yet.
-	std::atomic<int> working = 0; ///< How many threads still help.
-	std::mutex lock; ///< Held while the following is changed.
 	Unknowns unknown; ///< What was met that is not known yet.
+
+	/* These two do not belong to one drawing, of which there is never more than one at a time: the last helper may still be on its way out of them when the drawing is finished and gone. */
+	static inline std::atomic<int> working = 0; ///< How many threads still help.
+	static inline std::mutex lock; ///< Held while what is unknown is changed.
 
 	static void Help(FarDrawing *drawing)
 	{

@@ -19,6 +19,7 @@
 #include "../gfx_func.h"
 #include "../landscape.h"
 #include "../map_func.h"
+#include "../new_ground.h"
 #include "../palette_func.h"
 #include "../settings_type.h"
 #include "../smallmap_gui.h"
@@ -195,4 +196,19 @@ TEST_CASE("Far view - the same picture comes out in one piece and in many, and w
 		CHECK(f.pixels[1000] == 0xFF123456);
 		CHECK(f.pixels[2000] == whole[2000]);
 	}
+}
+
+TEST_CASE("Far view - a ground whose pictures are missing is looked at once, and then it is known that there is nothing")
+{
+	/* These tests have no file of a picture. To ask again and again would never end: each picture of the far view waits until all that it shows is known. */
+	FarViewFixture f;
+	PrepareNewGround(); // Nothing is known yet.
+	const TileIndex tile = TileXY(20, 20);
+	bool unknown = false;
+	CHECK_FALSE(GetGroundFromAfar(tile, false, &unknown).has_value());
+	REQUIRE(unknown);
+	CHECK_FALSE(GetGroundFromAfar(tile, false).has_value()); // Now the main thread looks.
+	unknown = false;
+	CHECK_FALSE(GetGroundFromAfar(tile, false, &unknown).has_value());
+	CHECK_FALSE(unknown);
 }
