@@ -17,7 +17,6 @@
 
 #include "stdafx.h"
 #include "picture_places.h"
-#include "3rdparty/md5/md5.h"
 #include "core/bitmath_func.hpp"
 #include "core/format.hpp"
 #include "fileio_func.h"
@@ -28,6 +27,7 @@
 
 #include <algorithm>
 #include <array>
+#include <filesystem>
 #include <memory>
 #include <optional>
 #include <span>
@@ -66,18 +66,6 @@ struct PlacesOfFile {
 static std::vector<PlacesOfFile> _places_of_files; ///< All that are known.
 static bool _places_read = false;                  ///< Whether the file has been read.
 static bool _places_changed = false;               ///< Whether the file has to be written.
-
-/** Keeps the position of a file that is read elsewhere meanwhile. */
-class KeepFilePosition {
-	FILE *file;    ///< The file.
-	long position; ///< Where it was.
-
-public:
-	KeepFilePosition(FILE *file) : file(file), position(ftell(file)) {}
-	~KeepFilePosition() { if (this->position >= 0) fseek(this->file, this->position, SEEK_SET); }
-	KeepFilePosition(const KeepFilePosition &) = delete;
-	KeepFilePosition &operator=(const KeepFilePosition &) = delete;
-};
 
 /**
  * Reads a graphics set from one picture to the next. A disk is slow when it is asked for a few bytes again and again, so this asks for a large piece at a time.
@@ -309,6 +297,24 @@ static PlacesOfFile *FindPlacesOfFile(const PlacesOfFile &file)
 }
 
 /**
+ * Find what is noted about a graphics set, if it is still right.
+ * @param file The graphics set. It stays at the position where it is.
+ * @return What is noted, or nullptr.
+ */
+static const PlacesOfFile *RecallPlacesOfFile(SpriteFile &file)
+{
+	ReadPlacesFile();
+
+	const auto seen = LookAtFile(file);
+	if (!seen.has_value()) return nullptr;
+	PlacesOfFile *known = FindPlacesOfFile(*seen);
+	if (known == nullptr || known->changed != seen->changed || known->sample != seen->sample || !AreSomePicturesThere(file, known->places)) return nullptr;
+
+	known->used = true;
+	return known;
+}
+
+/**
  * Get the places of all pictures of a graphics set without walking through it.
  * @param file The graphics set. It stays at the position where it is.
  * @param[out] places The places, if they are known.
@@ -316,14 +322,9 @@ static PlacesOfFile *FindPlacesOfFile(const PlacesOfFile &file)
  */
 bool RecallPicturePlaces(SpriteFile &file, GrfSpriteOffsets &places)
 {
-	ReadPlacesFile();
+	const PlacesOfFile *known = RecallPlacesOfFile(file);
+	if (known == nullptr) return false;
 
-	const auto seen = LookAtFile(file);
-	if (!seen.has_value()) return false;
-	PlacesOfFile *known = FindPlacesOfFile(*seen);
-	if (known == nullptr || known->changed != seen->changed || known->sample != seen->sample || !AreSomePicturesThere(file, known->places)) return false;
-
-	known->used = true;
 	places.reserve(known->places.size());
 	for (const PicturePlace &place : known->places) {
 		places[place.id] = {place.count == 0 ? 0 : file.GetStartPos() + static_cast<size_t>(place.position), place.count, place.flags};
@@ -406,6 +407,31 @@ void ReadPicturePlaces(SpriteFile &file, GrfSpriteOffsets &places)
 	RememberPicturePlaces(file, places);
 }
 
+/**
+ * Get a checksum of the order in which the pictures of a graphics set lie, and of where each of them begins.
+ * @param file The graphics set. It stays at the position where it is.
+ * @return The checksum, or nothing if the places cannot be told.
+ */
+std::optional<MD5Hash> GetOrderOfPictures(SpriteFile &file)
+{
+	const PlacesOfFile *known = RecallPlacesOfFile(file);
+	if (known == nullptr) {
+		GrfSpriteOffsets places;
+		ReadPicturePlaces(file, places);
+		known = RecallPlacesOfFile(file);
+		if (known == nullptr) return std::nullopt;
+	}
+
+	NoteWriter writer;
+	writer.bytes.reserve(known->places.size() * 12);
+	for (const PicturePlace &place : known->places) {
+		if (place.count == 0) continue;
+		writer.Write(place.id, 4);
+		writer.Write(place.position, 8);
+	}
+	return GetChecksumOf(writer.bytes);
+}
+
 /** Write down the places if there are new ones. If that cannot be done, the sets are walked through again at the next start, and nothing else happens. */
 void StorePicturePlaces()
 {
@@ -451,7 +477,8 @@ void StorePicturePlaces()
 		if (file->Close() != 0) written = false;
 	}
 	if (!written || !FioRenameFile(new_name, name)) {
-		FioRemove(new_name);
+		std::error_code error;
+		std::filesystem::remove(OTTD2FS(new_name), error);
 		return;
 	}
 	SessionLog(fmt::format("the places of {} pictures in {} graphics sets are noted", pictures, _places_of_files.size()));

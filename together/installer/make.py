@@ -5,7 +5,7 @@
 
 A module is a folder modules/<number>-<name> with a module.json: what it is, its version, its licence and its files. To add something to the game, add a folder; nothing here has to change.
 Each entry of "files" is one of these:
-    our own file        {"id", "name", "file", "to", "what"}               found beside its module.json, in media/baseset or, packed, in together/airports and together/bridges; with "how": "zip" what is in it is laid down
+    our own file        {"id", "name", "file", "to", "what"}               found beside its module.json, in media/baseset or, packed, in together/airports, together/bridges and together/older-sets; with "how": "zip" what is in it is laid down
     from the internet   {"id", "name", "how", "url", "to", "what"}         how: file, gz, gztar or zip; "leave_out" names what stays in the zip, "lang/" a whole folder
                         url "store" is the file of that id on OpenTTD's own server, as pinned.csv names it
 "to" is the folder below the game's. "always_on" is the number of a graphics set that the settings load in every game.
@@ -82,7 +82,7 @@ def own(folder, file):
     if file == "languages.zip": return languages()
     for d in (folder, SRC + "/../../media/baseset", SRC + "/../icons/font"):
         if os.path.exists(os.path.join(d, file)): return open(os.path.join(d, file), "rb").read()
-    for d in ("airports", "bridges"):
+    for d in ("airports", "bridges", "older-sets"):
         packed = "%s/../%s/%s.xz" % (SRC, d, file)
         if os.path.exists(packed): return lzma.open(packed).read()
     raise SystemExit("not found: " + file)

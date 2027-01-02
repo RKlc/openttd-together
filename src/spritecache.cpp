@@ -14,6 +14,7 @@
 #include "spriteloader/makeindexed.h"
 #include "gfx_func.h"
 #include "loading_screen.h"
+#include "older_sets.h"
 #include "picture_places.h"
 #include "error.h"
 #include "error_func.h"
@@ -718,6 +719,18 @@ size_t GetGRFSpriteOffset(uint32_t id)
 }
 
 /**
+ * Get the file in which a specific sprite of the sprite section of a GRF lies.
+ * @param id ID of the sprite to look up.
+ * @param file The GRF.
+ * @return The file, which is mostly the GRF itself.
+ */
+SpriteFile *GetFileOfGRFSprite(uint32_t id, SpriteFile *file)
+{
+	auto iter = _grf_sprite_offsets.find(id);
+	return iter != _grf_sprite_offsets.end() && iter->second.file != nullptr ? iter->second.file : file;
+}
+
+/**
  * Parse the sprite section of GRFs.
  * @param file The file to read the sprite offsets for.
  */
@@ -728,6 +741,7 @@ void ReadGRFSpriteOffsets(SpriteFile &file)
 	if (file.GetContainerVersion() >= 2) {
 		file.ReadDword(); // Where the sprite section begins.
 		ReadPicturePlaces(file, _grf_sprite_offsets);
+		AddPicturesOfNewerSet(file, _grf_sprite_offsets);
 	}
 }
 
@@ -742,6 +756,7 @@ void ReadGRFSpriteOffsets(SpriteFile &file)
 bool LoadNextSprite(SpriteID load_index, SpriteFile &file, uint file_sprite_id)
 {
 	size_t file_pos = file.GetPos();
+	SpriteFile *picture_file = &file;
 
 	SCOPE_INFO_FMT([&], "LoadNextSprite: pos: {}, file: {}, load_index: {}, file_sprite_id: {}, container_ver: {}", file_pos, file.GetSimplifiedFilename(), load_index, file_sprite_id, file.GetContainerVersion());
 
@@ -777,6 +792,7 @@ bool LoadNextSprite(SpriteID load_index, SpriteFile &file, uint file_sprite_id)
 		auto iter = _grf_sprite_offsets.find(file.ReadDword());
 		if (iter != _grf_sprite_offsets.end()) {
 			file_pos = iter->second.file_pos;
+			if (iter->second.file != nullptr) picture_file = iter->second.file;
 			count = iter->second.count;
 			control_flags = iter->second.control_flags;
 		} else {
@@ -809,7 +825,7 @@ bool LoadNextSprite(SpriteID load_index, SpriteFile &file, uint file_sprite_id)
 
 	SpriteCache *sc = AllocateSpriteCache(load_index);
 	sc->Clear(); // Clear existing entry before changing type field
-	sc->file = &file;
+	sc->file = picture_file;
 	sc->file_pos = file_pos;
 	sc->SetType(type);
 	if (data != nullptr) {
@@ -1209,6 +1225,7 @@ void GfxInitSpriteMem()
 	/* Reset the spritecache 'pool' */
 	_spritecache.clear();
 	_sprite_files.clear();
+	CloseNewerSets();
 	_recolour_cache.Clear();
 	assert(_spritecache_bytes_used == 0);
 	_spritecache_prune_events = 0;

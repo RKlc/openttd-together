@@ -10,7 +10,11 @@
 #ifndef PICTURE_PLACES_H
 #define PICTURE_PLACES_H
 
+#include "3rdparty/md5/md5.h"
 #include "3rdparty/robin_hood/robin_hood.h"
+
+#include <cstdio>
+#include <optional>
 
 class SpriteFile;
 
@@ -19,13 +23,27 @@ struct GrfSpriteOffset {
 	size_t file_pos;
 	uint count;
 	uint16_t control_flags;
+	SpriteFile *file = nullptr; ///< The file where it lies, if that is not the one of the set itself.
 };
 
 /** Map from sprite numbers to position in the GRF file. */
 using GrfSpriteOffsets = robin_hood::unordered_flat_map<uint32_t, GrfSpriteOffset>;
 
+/** Keeps the position of a file that is read elsewhere meanwhile. */
+class KeepFilePosition {
+	FILE *file;    ///< The file.
+	long position; ///< Where it was.
+
+public:
+	KeepFilePosition(FILE *file) : file(file), position(ftell(file)) {}
+	~KeepFilePosition() { if (this->position >= 0) fseek(this->file, this->position, SEEK_SET); }
+	KeepFilePosition(const KeepFilePosition &) = delete;
+	KeepFilePosition &operator=(const KeepFilePosition &) = delete;
+};
+
 bool RecallPicturePlaces(SpriteFile &file, GrfSpriteOffsets &places);
 void ReadPicturePlaces(SpriteFile &file, GrfSpriteOffsets &places);
+std::optional<MD5Hash> GetOrderOfPictures(SpriteFile &file);
 void StorePicturePlaces();
 void ForgetPicturePlaces();
 

@@ -33,6 +33,7 @@ add_test_files(
     mock_spritecache.cpp
     mock_spritecache.h
     painted_face.cpp
+    older_sets.cpp
     picture_places.cpp
     purchase_window.cpp
     route_line.cpp

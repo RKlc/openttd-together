@@ -470,6 +470,8 @@ add_files(
     object_type.h
     openttd.cpp
     openttd.h
+    older_sets.cpp
+    older_sets.h
     order_backup.cpp
     order_backup.h
     order_base.h
