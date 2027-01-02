@@ -2,7 +2,8 @@
 """For tests only, never in a program that is handed out. After debug-windows.py and debug-scene.py. Usage: <this> <source folder> [undo]
 
 Photographs out of a list, as many as one likes in one game. The variable PHOTOS names a file with lines for the console. They are carried out one after the other, as soon as the world is there; before a line that begins with
-"screenshot" all windows are closed, and it waits until every large picture has been read. "wait" lets a moment pass. At the end the log says PHOTOS over. Console commands:
+"screenshot" all windows are closed, and it waits until every large picture has been read. "wait" lets a moment pass.
+"until <trams> <others> <x1> <y1> <x2> <y2>" lets the world go on until so many trams in each direction and so many other road vehicles are between these tiles, and stops it there; "unpause" comes before it. At the end the log says PHOTOS over. Console commands:
   tool <none|build|sign|order|vehicle>      puts a tool onto the mouse, as if a window had done so: one that builds, a sign, one that looks for the next stop of a train, one that looks for a vehicle
   crops <0..8|own>                          lets all fields look as if that much time had passed since they were ploughed
   hills                                     says in the log where tracks and roads climb over open hills, and where many crops, much hay, many mouths of tunnels, airports, headquarters, docks and rivers are
@@ -32,6 +33,8 @@ sub("src/console_cmds.cpp", '''static bool ConStorm(std::span<std::string_view> 
 ''', '''/* PX_PARTS debug-photos */
 #include <deque>
 #include <fstream>
+#include <sstream>
+#include "roadveh.h"
 #include "object_map.h"
 #include "own_mouth.h"
 #include "station_map.h"
@@ -95,6 +98,28 @@ static bool ConHills(std::span<std::string_view>)
 	}
 	return true;
 }
+/* until <trams in each direction> <other road vehicles> <x1> <y1> <x2> <y2>: the world goes on until so many are between these tiles, and then it stands still. */
+static bool PhotosMoment(const std::string &line)
+{
+	static int tries = 0;
+	std::array<int, 6> want{};
+	std::istringstream in(line.substr(6));
+	for (int &w : want) in >> w;
+	std::array<int, to_underlying(DiagDirection::End)> trams{};
+	int others = 0;
+	for (const RoadVehicle *v : RoadVehicle::Iterate()) {
+		if (!v->IsFrontEngine()) continue;
+		const int x = TileX(v->tile), y = TileY(v->tile);
+		if (x < want[2] || y < want[3] || x > want[4] || y > want[5]) continue;
+		if (GetRoadTramType(v->roadtype) == RoadTramType::Tram) trams[to_underlying(DirToDiagDir(v->direction))]++; else others++;
+	}
+	const bool there = (std::min(trams[0], trams[2]) >= want[0] || std::min(trams[1], trams[3]) >= want[0]) && others >= want[1];
+	if (!there && tries++ < 3000) return false;
+	Debug(misc, 0, "PHOTOS moment: trams {} {} {} {}, others {}, after {}", trams[0], trams[1], trams[2], trams[3], others, tries);
+	tries = 0;
+	if (!_pause_mode.Any()) IConsoleCmdExec("pause");
+	return true;
+}
 static std::deque<std::string> _photos;
 static int _photos_state = 0;
 static const IntervalTimer<TimerWindow> _photos_timer(TimeType::Milliseconds{90}, [](auto) {
@@ -116,8 +141,9 @@ static const IntervalTimer<TimerWindow> _photos_timer(TimeType::Milliseconds{90}
 		if (settled++ < 2) { CloseNonVitalWindows(); MarkWholeScreenDirty(); return; }
 		settled = 0;
 	}
+	if (line.starts_with("until ") && !PhotosMoment(line)) return;
 	_photos.pop_front();
-	if (!line.empty() && line != "wait") IConsoleCmdExec(line);
+	if (!line.empty() && line != "wait" && !line.starts_with("until ")) IConsoleCmdExec(line);
 });
 /* PX_PARTS debug-photos end */
 static bool ConStorm(std::span<std::string_view> argv)
