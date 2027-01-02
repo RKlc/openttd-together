@@ -35,6 +35,10 @@ sub("src/console_cmds.cpp", '''static bool ConStorm(std::span<std::string_view> 
 #include <fstream>
 #include <sstream>
 #include "roadveh.h"
+#include "road_cmd.h"
+#include "road_map.h"
+#include "engine_base.h"
+#include "engine_func.h"
 #include "object_map.h"
 #include "own_mouth.h"
 #include "station_map.h"
@@ -98,6 +102,39 @@ static bool ConHills(std::span<std::string_view>)
 	}
 	return true;
 }
+/* traffic <x> <y> <NE|SE|SW|NW> "<part of a name>" <number> ...: a depot for road vehicles beside a street, out of which so many of each kind drive into the town without orders.
+ * traffic find <x1> <y1> <x2> <y2>: where such a depot may stand there, and what may be bought. */
+static bool ConTraffic(std::span<std::string_view> argv)
+{
+	AutoRestoreBackup<CompanyID> as(_current_company, _local_company);
+	auto name = [](const Engine *e) { return StrMakeValid(GetString(STR_ENGINE_NAME, e->index)); };
+	auto may = [](const Engine *e) { return IsEngineBuildable(e->index, VehicleType::Road, _local_company) && GetRoadTramType(e->VehInfo<RoadVehicleInfo>().roadtype) == RoadTramType::Road; };
+	static constexpr std::array<std::string_view, 4> WAYS{"NE", "SE", "SW", "NW"};
+	if (argv.size() == 6 && argv[1] == "find") {
+		for (int x = SceneNumber(argv[2]); x <= SceneNumber(argv[4]); x++) for (int y = SceneNumber(argv[3]); y <= SceneNumber(argv[5]); y++) for (uint d = 0; d < WAYS.size(); d++) {
+			const TileIndex t = TileXY(x, y), street = t + TileOffsByDiagDir(static_cast<DiagDirection>(d));
+			if (!IsTileType(t, TileType::Clear) && !IsTileType(t, TileType::Trees)) continue;
+			if (IsNormalRoadTile(street) && Command<Commands::BuildRoadDepot>::Do(DoCommandFlag::Auto, t, GetRoadTypeRoad(street), static_cast<DiagDirection>(d)).Succeeded()) Debug(misc, 0, "PHOTOS depot: {} {} {}", x, y, WAYS[d]);
+		}
+		for (const Engine *e : Engine::IterateType(VehicleType::Road)) if (may(e)) Debug(misc, 0, "PHOTOS to buy: {}", name(e));
+		return true;
+	}
+	if (argv.size() < 6) return false;
+	const TileIndex depot = SceneTile(argv[1], argv[2]);
+	const DiagDirection way = static_cast<DiagDirection>(std::ranges::find(WAYS, argv[3]) - WAYS.begin());
+	const TileIndex street = depot + TileOffsByDiagDir(way);
+	if (Command<Commands::BuildRoadDepot>::Do(_scene_go, depot, GetRoadTypeRoad(street), way).Failed()) Debug(misc, 0, "PHOTOS no depot there");
+	for (size_t i = 4; i + 1 < argv.size(); i += 2) for (int k = SceneNumber(argv[i + 1]); k > 0; k--) {
+		std::set<VehicleID> had;
+		for (const RoadVehicle *v : RoadVehicle::Iterate()) had.insert(v->index);
+		for (const Engine *e : Engine::IterateType(VehicleType::Road)) {
+			if (!may(e) || name(e).find(argv[i]) == std::string::npos || Command<Commands::BuildVehicle>::Do(_scene_go, depot, e->index, false, INVALID_CARGO, ClientID{}).Failed()) continue;
+			for (RoadVehicle *v : RoadVehicle::Iterate()) if (v->IsFrontEngine() && v->tile == depot && !had.contains(v->index)) Command<Commands::StartStopVehicle>::Do(_scene_go, v->index, false);
+			break;
+		}
+	}
+	return true;
+}
 /* until <trams in each direction> <other road vehicles> <x1> <y1> <x2> <y2>: the world goes on until so many are between these tiles, and then it stands still. */
 static bool PhotosMoment(const std::string &line)
 {
@@ -114,6 +151,13 @@ static bool PhotosMoment(const std::string &line)
 		if (GetRoadTramType(v->roadtype) == RoadTramType::Tram) trams[to_underlying(DirToDiagDir(v->direction))]++; else others++;
 	}
 	const bool there = (std::min(trams[0], trams[2]) >= want[0] || std::min(trams[1], trams[3]) >= want[0]) && others >= want[1];
+	if (tries % 200 == 100) {
+		int all = 0, out = 0;
+		for (const RoadVehicle *v : RoadVehicle::Iterate()) if (v->IsFrontEngine() && GetRoadTramType(v->roadtype) == RoadTramType::Road) { all++; out += !v->vehstatus.Test(VehState::Hidden); }
+		for (const RoadVehicle *v : RoadVehicle::Iterate()) if (v->IsFrontEngine() && v->owner == _local_company) Debug(misc, 0, "PHOTOS   {} at {} {}{}", v->unitnumber, TileX(v->tile), TileY(v->tile), v->vehstatus.Test(VehState::Hidden) ? ", hidden" : "");
+		Debug(misc, 0, "PHOTOS waits: trams {} {} {} {}, others {}; in the whole world {} road vehicles, {} of them on the road; step {}", trams[0], trams[1], trams[2], trams[3], others, all, out, _tick_counter);
+	}
+	ChangeGameSpeed(!there && tries < 3000);
 	if (!there && tries++ < 3000) return false;
 	Debug(misc, 0, "PHOTOS moment: trams {} {} {} {}, others {}, after {}", trams[0], trams[1], trams[2], trams[3], others, tries);
 	tries = 0;
@@ -154,6 +198,7 @@ sub("src/console_cmds.cpp", '''void IConsoleStdLibRegister()
 ''', '''void IConsoleStdLibRegister()
 {
 	IConsole::CmdRegister("tool", ConTool); /*PX_PARTS*/
+	IConsole::CmdRegister("traffic", ConTraffic); /*PX_PARTS*/
 	IConsole::CmdRegister("hills", ConHills); /*PX_PARTS*/
 	IConsole::CmdRegister("crops", ConCrops); /*PX_PARTS*/
 ''')

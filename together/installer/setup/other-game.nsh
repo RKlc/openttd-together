@@ -328,6 +328,11 @@ Function WalkOther
 					${IfNot} ${Errors}
 						StrCpy $3 ""
 					${EndIf}
+					ClearErrors
+					${WordFind} "|ai|game|scripts|" "|$2|" "E+1{" $4   ; these may hold something for the game. They only come along if that game is removed, and not if there is more than a gigabyte
+					${IfNot} ${Errors}
+						StrCpy $Kind "F"
+					${EndIf}
 				${EndIf}
 			${EndIf}
 		${EndIf}
@@ -887,6 +892,7 @@ Function RemoveOther
 		!insertmacro DropFile "$Other\${EXE}"
 		${If} $Attributes <> -1
 			StrCpy $OtherSaid "The other game stays as it is in $Other, because its program is in use."
+			Call NoteRefusal
 			StrCpy $0 0
 			Goto said
 		${EndIf}
@@ -994,6 +1000,7 @@ Function RemoveOther
 	${EndIf}
 	!insertmacro DropFile "$Other\files.txt"
 	!insertmacro DropFile "$Other\running.lock"
+	!insertmacro DropFile "$Other\${HALF}"
 	!insertmacro DropFile "$Other\picture-places.dat"
 	!insertmacro DropFile "$Other\remove-the-game.exe"
 	!insertmacro Empty "save\autosave"                                     ; folders that the game makes at each start, if nothing is in them
@@ -1196,12 +1203,15 @@ Function HandleOther
 	Call TakeFiles
 	Pop $0
 	${If} $RemoveIt = 1
-		FileOpen $Kind "$INSTDIR\${HALF}" w                            ; the same folder under another name?
+		Push $1
+		System::Call 'kernel32::GetTickCount() i.r1'                   ; the same folder under another name? What an earlier stop has left behind says nothing about that
+		FileOpen $Kind "$INSTDIR\same-folder-$1.tmp" w
 		FileClose $Kind
-		${If} ${FileExists} "$Other\${HALF}"
+		${If} ${FileExists} "$Other\same-folder-$1.tmp"
 			StrCpy $OtherWhole 0
 		${EndIf}
-		Delete "$INSTDIR\${HALF}"
+		Delete "$INSTDIR\same-folder-$1.tmp"
+		Pop $1
 		${If} $TakeIt = 2
 			StrCpy $0 "openttd.cfg"
 		${EndIf}
