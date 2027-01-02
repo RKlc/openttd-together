@@ -193,8 +193,8 @@ TEST_CASE("Picture places - another file under the same name is read anew")
 	}
 	SECTION("pictures in the middle that have moved") {
 		std::map<uint32_t, uint32_t> pictures = PICTURES;
-		pictures[3] += 1000;
-		pictures[6] -= 1000;
+		pictures[5] += 10;
+		pictures[12] -= 10;
 		std::map<uint32_t, size_t> other_places;
 		const std::string other = MakeSet(pictures, other_places);
 		REQUIRE(other.size() == set.size());
