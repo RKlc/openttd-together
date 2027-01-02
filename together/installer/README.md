@@ -72,6 +72,6 @@ A saved game opens with the very release that it was begun with, and the city be
 
 ```bash
 python3 setup/make-setup.py <finished game> <files-win64.txt> <openttd.cfg> /tmp/setup.exe --fast        # --fast packs nothing: ten seconds instead of a minute
-bash tests/test-setup.sh /tmp/setup.exe <finished game> <files-win64.txt>                                # 31 cases, six minutes
+bash tests/test-setup.sh /tmp/setup.exe <finished game> <files-win64.txt>                                # 32 cases, six minutes; three in several folders side by side (TRY=)
 bash tests/look-setup.sh /tmp/setup.exe /tmp/pages 175                                                   # every page as a picture, at 175 %
 ```
