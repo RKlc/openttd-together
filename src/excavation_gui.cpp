@@ -209,7 +209,7 @@ ExcavationArea GetDraggedExcavation(ExcavationHandle handle, const ExcavationAre
 		const int x = Clamp(by_x, std::min(0, 1 - area.left), std::max(0, end_x - 1 - area.right)), y = Clamp(by_y, std::min(0, 1 - area.top), std::max(0, end_y - 1 - area.bottom));
 		return {area.left + x, area.top + y, area.right + x, area.bottom + y};
 	}
-	const int least = GetLeastExcavation((area.left + area.right) / 2, (area.top + area.bottom) / 2), largest = GetLargestExcavation();
+	const int least = GetSmallestExcavation(), largest = GetLargestExcavation();
 	MoveEdge(area.left, area.right, handle == ExcavationHandle::Top || handle == ExcavationHandle::Right, by_x, least, largest, end_x);
 	MoveEdge(area.top, area.bottom, handle == ExcavationHandle::Top || handle == ExcavationHandle::Left, by_y, least, largest, end_y);
 	return area;

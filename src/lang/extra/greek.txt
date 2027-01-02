@@ -535,7 +535,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Μαζί με �
 STR_CONFIG_SETTING_EXCAVATION                                   :Άνοιγμα μόνο μιας εκσκαφής κάτω από το έδαφος: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Κάτω από το έδαφος ανοίγει μόνο ένα μέρος του τοπίου, και όλα γύρω του μένουν όπως είναι. Σύρετε έναν από τους πασσάλους για να μεγαλώσετε ή να μικρύνετε την εκσκαφή, και τον εκσκαφέα για να τη μετακινήσετε. Το Ctrl και ένα κλικ με το μεσαίο κουμπί του ποντικιού σκάβουν στον δείκτη. Απενεργοποιημένο, ολόκληρος ο χάρτης κόβεται στο ύψος που φαίνεται
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Μέγεθος νέας εκσκαφής: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Πόσο μακριές είναι οι πλευρές μιας εκσκαφής στην αρχή. Δεν γίνονται πιο κοντές
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Πόσο μακριές είναι οι πλευρές μιας εκσκαφής στην αρχή
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Μέγιστη εκσκαφή: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Πόσο μακριές μπορούν να γίνουν οι πλευρές μιας εκσκαφής. Ο υπολογιστής χρειάζεται περισσότερο χρόνο για να σχεδιάσει μια μεγάλη
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Μεγαλύτερη εκσκαφή σε μεγαλύτερο βάθος: {STRING}

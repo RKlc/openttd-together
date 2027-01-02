@@ -516,7 +516,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Skupaj z orodje
 STR_CONFIG_SETTING_EXCAVATION                                   :Pod zemljo odpri samo izkop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod zemljo se odpre samo del pokrajine, vse okoli njega pa ostane, kot je. Povlecite enega od drogov, da povečate ali zmanjšate izkop, in bager, da ga premaknete. Ctrl in klik s srednjim gumbom miške kopljeta pri kazalcu. Izklopljeno se ves zemljevid odreže na prikazani višini
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Velikost novega izkopa: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kako dolge so stranice izkopa na začetku. Krajših se ne da narediti
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kako dolge so stranice izkopa na začetku
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Največji izkop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kako dolge so lahko stranice izkopa. Velik izkop računalnik riše dlje
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Večji izkop v večji globini: {STRING}

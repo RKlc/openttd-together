@@ -541,7 +541,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Amb la barra de
 STR_CONFIG_SETTING_EXCAVATION                                   :Obre només una excavació sota terra: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sota terra només s'obre una part del terreny, i tot el que hi ha al voltant queda com està. Arrossegueu un dels jalons per fer l'excavació més gran o més petita, i l'excavadora per moure-la. Ctrl i un clic amb el botó del mig del ratolí excaven al punter. Desactivat, tot el mapa es talla a l'altura que es mostra
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Mida d'una excavació nova: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quina llargada tenen els costats d'una excavació al principi. No es poden fer més curts
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quina llargada tenen els costats d'una excavació al principi
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Excavació més gran: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Quina llargada poden tenir els costats d'una excavació. L'ordinador triga més a dibuixar-ne una de gran
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavació més gran a més profunditat: {STRING}

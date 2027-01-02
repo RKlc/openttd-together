@@ -535,7 +535,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Kopā ar sliež
 STR_CONFIG_SETTING_EXCAVATION                                   :Pazemē atvērt tikai būvbedri: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pazemē tiek atvērta tikai daļa zemes, un viss ap to paliek, kā ir. Velciet kādu no mietiem, lai būvbedri palielinātu vai samazinātu, un ekskavatoru, lai to pārvietotu. Ctrl un klikšķis ar peles vidējo pogu rok pie rādītāja. Ja izslēgts, visa karte tiek nogriezta parādītajā augstumā
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Jaunas būvbedres lielums: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cik garas ir būvbedres malas sākumā. Īsākas tās padarīt nevar
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cik garas ir būvbedres malas sākumā
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Lielākā būvbedre: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Cik garas var būt būvbedres malas. Lielu būvbedri dators zīmē ilgāk
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Lielāka būvbedre lielākā dziļumā: {STRING}

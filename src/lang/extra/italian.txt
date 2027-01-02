@@ -540,7 +540,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Assieme alla ba
 STR_CONFIG_SETTING_EXCAVATION                                   :Sotto terra apri solo uno scavo: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sotto terra si apre solo una parte del terreno, e tutto ciò che sta attorno resta com'è. Trascina una delle paline per ingrandire o ridurre lo scavo, e l'escavatore per spostarlo. Ctrl e un clic con il tasto centrale del mouse scavano sotto il puntatore. Se disattivato, l'intera mappa viene tagliata all'altezza mostrata
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Dimensione di un nuovo scavo: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quanto sono lunghi i lati di uno scavo all'inizio. Non si possono accorciare oltre
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quanto sono lunghi i lati di uno scavo all'inizio
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Scavo più grande: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Quanto possono essere lunghi i lati di uno scavo. Uno scavo grande richiede al computer più tempo per essere disegnato
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Scavo più grande a maggiore profondità: {STRING}

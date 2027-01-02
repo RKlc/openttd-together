@@ -92,7 +92,8 @@ void PrepareExcavation();
 /* Which land is opened. */
 void ChooseExcavation(bool was_below, TileIndex at, bool anew);
 bool SettleExcavation();
-int GetLeastExcavation(int x, int y);
+int GetNewExcavation(int x, int y);
+int GetSmallestExcavation();
 int GetLargestExcavation();
 ExcavationArea ClearExcavationEdges(const ExcavationArea &wanted);
 ExcavationArea TrimExcavation(const ExcavationArea &area);

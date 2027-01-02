@@ -44,6 +44,7 @@ protected:
 	AutoRestoreBackup<int> level{_rail_slice_level, LEVEL};
 	AutoRestoreBackup<Excavation> excavation{_excavation, Excavation{}};
 	AutoRestoreBackup<uint8_t> size{_settings_client.gui.excavation_size, uint8_t{24}};
+	AutoRestoreBackup<uint8_t> smallest{_settings_client.gui.excavation_smallest, uint8_t{12}};
 	AutoRestoreBackup<uint8_t> largest{_settings_client.gui.excavation_largest, uint8_t{48}};
 	AutoRestoreBackup<uint8_t> growth{_settings_client.gui.excavation_growth, uint8_t{0}};
 	AutoRestoreBackup<uint8_t> height_limit{_settings_game.construction.map_height_limit, uint8_t{30}};
@@ -170,22 +171,31 @@ TEST_CASE_METHOD(ExcavationFixture, "Excavation - a pole moves two edges, and ke
 	CHECK(GetDraggedExcavation(ExcavationHandle::Top, before, -5, -3) == ExcavationArea{35, 37, 63, 63});
 	CHECK(GetDraggedExcavation(ExcavationHandle::Left, before, 5, -3) == ExcavationArea{40, 37, 68, 63});
 	CHECK(GetDraggedExcavation(ExcavationHandle::Right, before, -5, 3) == ExcavationArea{35, 40, 63, 66});
-	/* No shorter than at the beginning, and no longer than allowed. */
+	/* No shorter and no longer than allowed. */
 	for (ExcavationHandle handle : {ExcavationHandle::Top, ExcavationHandle::Left, ExcavationHandle::Right, ExcavationHandle::Bottom}) {
 		CAPTURE(static_cast<int>(handle));
 		const int out_x = handle == ExcavationHandle::Top || handle == ExcavationHandle::Right ? -1 : 1, out_y = handle == ExcavationHandle::Top || handle == ExcavationHandle::Left ? -1 : 1;
-		CHECK(GetDraggedExcavation(handle, before, -9 * out_x, -9 * out_y) == before);
+		const ExcavationArea smaller = GetDraggedExcavation(handle, before, -9 * out_x, -7 * out_y);
+		CHECK(smaller.LengthX() == 15);
+		CHECK(smaller.LengthY() == 17);
+		CHECK(GetDraggedExcavation(handle, smaller, 9 * out_x, 7 * out_y) == before); // The other two edges have not moved.
 		const ExcavationArea larger = GetDraggedExcavation(handle, before, 300 * out_x, 300 * out_y);
 		CHECK(larger.LengthX() == (out_x < 0 ? 48 : 48));
 		CHECK(larger.LengthY() == 48);
 		const ExcavationArea back = GetDraggedExcavation(handle, larger, -300 * out_x, -300 * out_y);
-		CHECK(back == before);
+		CHECK(back.LengthX() == 12);
+		CHECK(back.LengthY() == 12);
+		CHECK(before.Contains(back.left, back.top));
+		CHECK(before.Contains(back.right, back.bottom));
 	}
 	/* The map ends. */
 	CHECK(GetDraggedExcavation(ExcavationHandle::Top, {10, 10, 33, 33}, -40, -40) == ExcavationArea{1, 1, 33, 33});
 	CHECK(GetDraggedExcavation(ExcavationHandle::Bottom, {90, 90, 113, 113}, 40, 40) == ExcavationArea{90, 90, 126, 126});
 	/* On the top of a hill it can be smaller than that from the beginning. It may grow, and does not have to. */
 	CHECK(GetDraggedExcavation(ExcavationHandle::Bottom, {50, 50, 55, 56}, -2, 1) == ExcavationArea{50, 50, 55, 57});
+	/* Somebody has set the smallest one larger than a new one. */
+	_settings_client.gui.excavation_smallest = 40;
+	CHECK(GetDraggedExcavation(ExcavationHandle::Bottom, before, -9, -9) == before);
 }
 
 TEST_CASE_METHOD(ExcavationFixture, "Excavation - the digger takes all of it along, as far as the map reaches")
@@ -197,16 +207,16 @@ TEST_CASE_METHOD(ExcavationFixture, "Excavation - the digger takes all of it alo
 
 TEST_CASE_METHOD(ExcavationFixture, "Excavation - it is larger the deeper it lies, up to the largest size")
 {
-	CHECK(GetLeastExcavation(50, 50) == 24);
+	CHECK(GetNewExcavation(50, 50) == 24);
 	_settings_client.gui.excavation_growth = 2;
-	CHECK(GetLeastExcavation(50, 50) == 28);
+	CHECK(GetNewExcavation(50, 50) == 28);
 	_rail_slice_level = LAND - 1;
-	CHECK(GetLeastExcavation(50, 50) == 24);
+	CHECK(GetNewExcavation(50, 50) == 24);
 	_rail_slice_level = -16;
-	CHECK(GetLeastExcavation(50, 50) == 48);
+	CHECK(GetNewExcavation(50, 50) == 48);
 	_settings_client.gui.excavation_largest = 10; // Somebody has set the largest one smaller than the first one.
 	CHECK(GetLargestExcavation() == 24);
-	CHECK(GetLeastExcavation(50, 50) == 24);
+	CHECK(GetNewExcavation(50, 50) == 24);
 }
 
 TEST_CASE_METHOD(ExcavationFixture, "Excavation - above the land there is nothing to open, and it has no handles")

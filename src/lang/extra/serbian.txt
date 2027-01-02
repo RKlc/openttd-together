@@ -534,7 +534,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Sa trakom alatk
 STR_CONFIG_SETTING_EXCAVATION                                   :Ispod zemlje otvori samo iskop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Ispod zemlje se otvara samo deo zemljišta, a sve oko njega ostaje kako jeste. Prevucite jedan od stubova da povećate ili smanjite iskop, a bager da ga premestite. Ctrl i klik srednjim tasterom miša kopaju kod pokazivača. Isključeno, cela mapa se odseca na prikazanoj visini
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Veličina novog iskopa: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Koliko su duge stranice iskopa na početku. Kraće ne mogu biti
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Koliko su duge stranice iskopa na početku
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Najveći iskop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Koliko duge mogu biti stranice iskopa. Veliki iskop računar crta duže
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Veći iskop na većoj dubini: {STRING}

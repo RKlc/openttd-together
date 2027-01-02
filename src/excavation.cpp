@@ -358,8 +358,14 @@ static int GetMoreForDepth(int x, int y, int level)
 	return levels == 0 ? 0 : std::max(0, int(GetTileMaxZ(tile)) - level) / levels;
 }
 
-/** How long are the edges at the beginning, at this place and on the level one looks at? The player makes them no shorter. */
-int GetLeastExcavation(int x, int y)
+/** How many squares long does an edge stay at least, when the player makes it shorter? */
+int GetSmallestExcavation()
+{
+	return std::min(_settings_client.gui.excavation_smallest, _settings_client.gui.excavation_size);
+}
+
+/** How long are the edges at the beginning, at this place and on the level one looks at? */
+int GetNewExcavation(int x, int y)
 {
 	return std::min<int>(_settings_client.gui.excavation_size + 2 * GetMoreForDepth(x, y, _rail_slice_level), GetLargestExcavation());
 }
@@ -389,7 +395,7 @@ static void PlaceEdge(int first, int last, int length, int end, int &from, int &
 static void OpenExcavation(TileIndex tile)
 {
 	static constexpr int MARGIN = 10; ///< So many squares there are on each side of a station at least.
-	const int x = TileX(tile), y = TileY(tile), least = GetLeastExcavation(x, y), more = GetMoreForDepth(x, y, _rail_slice_level);
+	const int x = TileX(tile), y = TileY(tile), least = GetNewExcavation(x, y), more = GetMoreForDepth(x, y, _rail_slice_level);
 	const std::optional<ExcavationArea> platforms = GetPlatformsBelow(tile);
 	const ExcavationArea thing = platforms.value_or(ExcavationArea{x, y, x, y});
 	auto length = [&](int of_thing) { return platforms.has_value() ? std::max(least, std::min(of_thing + 2 * (MARGIN + more), std::max(GetLargestExcavation(), of_thing + 2))) : least; };
@@ -406,7 +412,7 @@ static void FitExcavationToLevel()
 {
 	ExcavationArea &e = _excavation.wanted;
 	const int x = (e.left + e.right) / 2, y = (e.top + e.bottom) / 2, more = GetMoreForDepth(x, y, _rail_slice_level) - GetMoreForDepth(x, y, _excavation.level);
-	auto length = [&](int now) { return Clamp<int>(now + 2 * more, std::min<int>(now, _settings_client.gui.excavation_size), std::max(now, GetLargestExcavation())); };
+	auto length = [&](int now) { return Clamp<int>(now + 2 * more, std::min(now, GetSmallestExcavation()), std::max(now, GetLargestExcavation())); };
 	_excavation.open = true;
 	_excavation.level = _rail_slice_level;
 	PlaceEdge(e.left, e.right, length(e.LengthX()), Map::MaxX(), e.left, e.right);

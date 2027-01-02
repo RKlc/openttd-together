@@ -2703,7 +2703,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Вместе с
 STR_CONFIG_SETTING_EXCAVATION                                   :Под землёй открывать только котлован: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Под землёй открывается только часть местности, а всё вокруг остаётся как есть. Перетащите одну из вех, чтобы увеличить или уменьшить котлован, а экскаватор - чтобы переместить его. Ctrl и щелчок средней кнопкой мыши роют у указателя. Если выключено, вся карта срезается на показанной высоте
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Размер нового котлована: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Длина сторон котлована в начале. Короче их сделать нельзя
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Длина сторон котлована в начале
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Наибольший котлован: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Какой длины могут быть стороны котлована. Большой котлован компьютер рисует дольше
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Увеличивать котлован с глубиной: {STRING}

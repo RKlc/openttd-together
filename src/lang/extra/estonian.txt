@@ -534,7 +534,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Koos rööbaste
 STR_CONFIG_SETTING_EXCAVATION                                   :Ava maa all ainult kaevik: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Maa all avatakse ainult osa maastikust ja kõik selle ümber jääb nii, nagu on. Lohista üht tulpa, et teha kaevik suuremaks või väiksemaks, ja ekskavaatorit, et seda liigutada. Ctrl ja klõps hiire keskmise nupuga kaevavad kursori kohal. Väljalülitatuna lõigatakse kogu kaart näidataval kõrgusel ära
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Uue kaeviku suurus: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kui pikad on kaeviku küljed alguses. Lühemaks neid teha ei saa
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kui pikad on kaeviku küljed alguses
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Suurim kaevik: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kui pikaks saab kaeviku külgi teha. Suure kaeviku joonistamine võtab arvutil kauem aega
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Suurem kaevik suuremas sügavuses: {STRING}

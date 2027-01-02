@@ -538,7 +538,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Avaa ratojen, t
 STR_CONFIG_SETTING_EXCAVATION                                   :Avaa maan alla vain kaivanto: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Maan alla avataan vain osa maastosta, ja kaikki sen ympärillä pysyy ennallaan. Vedä jotakin seivästä suurentaaksesi tai pienentääksesi kaivantoa ja kaivinkonetta siirtääksesi sitä. Ctrl ja hiiren keskipainikkeen napsautus kaivavat osoittimen kohdalta. Pois päältä koko kartta leikataan näytettävältä korkeudelta
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Uuden kaivannon koko: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kuinka pitkiä kaivannon sivut ovat alussa. Lyhyemmiksi niitä ei voi tehdä
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kuinka pitkiä kaivannon sivut ovat alussa
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Suurin kaivanto: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kuinka pitkiksi kaivannon sivut voi tehdä. Suuren kaivannon piirtäminen kestää tietokoneelta kauemmin
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Suurempi kaivanto syvemmällä: {STRING}

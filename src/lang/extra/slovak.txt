@@ -2025,7 +2025,9 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Spolu s panelom
 STR_CONFIG_SETTING_EXCAVATION                                   :Pod zemou otvoriť len výkop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod zemou sa otvorí len časť krajiny a všetko okolo nej zostane, ako je. Potiahnutím niektorej tyče výkop zväčšíte alebo zmenšíte, potiahnutím bagra ho presuniete. Kliknutie stredným tlačidlom myši s klávesom Ctrl ho vykope pod kurzorom. Po vypnutí sa vo výške, na ktorú sa pozeráte, odreže celá mapa
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Veľkosť nového výkopu: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Aké dlhé sú strany výkopu na začiatku. Kratšie sa urobiť nedajú
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Aké dlhé sú strany výkopu na začiatku
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Najmenší výkop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Aké krátke môžu byť strany výkopu, aby bolo vidieť viac krajiny okolo neho
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Najväčší výkop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Aké dlhé môžu byť strany výkopu. Veľký výkop počítač kreslí dlhšie
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Väčší výkop vo väčšej hĺbke: {STRING}

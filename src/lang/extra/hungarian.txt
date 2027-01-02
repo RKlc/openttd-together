@@ -539,7 +539,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :A vasút, az ú
 STR_CONFIG_SETTING_EXCAVATION                                   :A föld alatt csak munkagödör nyíljon: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :A föld alatt a tájnak csak egy része nyílik meg, körülötte minden marad, ahogy van. Az egyik rúd húzásával nagyobb vagy kisebb lesz a munkagödör, a kotrógépével áthelyezhető. A Ctrl és az egér középső gombja a mutatónál ás. Kikapcsolva az egész térkép le van vágva a nézett magasságban
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Új munkagödör mérete: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Milyen hosszúak a munkagödör oldalai az elején. Ennél rövidebbre nem húzhatók
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Milyen hosszúak a munkagödör oldalai az elején
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Legnagyobb munkagödör: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Milyen hosszúak lehetnek a munkagödör oldalai. Egy nagyot tovább rajzol a számítógép
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Nagyobb munkagödör nagyobb mélységben: {STRING}

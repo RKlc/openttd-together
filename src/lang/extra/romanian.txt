@@ -535,7 +535,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Împreună cu b
 STR_CONFIG_SETTING_EXCAVATION                                   :Deschide sub pământ doar o excavație: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sub pământ se deschide doar o parte a terenului, iar tot ce este în jur rămâne cum este. Trage unul dintre jaloane pentru a mări sau micșora excavația și excavatorul pentru a o muta. Ctrl și un clic cu butonul din mijloc al mouse-ului sapă la cursor. Dezactivat, întreaga hartă este tăiată la înălțimea afișată
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Mărimea unei excavații noi: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cât de lungi sunt laturile unei excavații la început. Nu pot fi făcute mai scurte
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cât de lungi sunt laturile unei excavații la început
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Cea mai mare excavație: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Cât de lungi pot fi laturile unei excavații. Pe una mare calculatorul o desenează mai încet
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavație mai mare la adâncime mai mare: {STRING}

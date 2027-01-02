@@ -534,7 +534,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Når verktøyli
 STR_CONFIG_SETTING_EXCAVATION                                   :Åpne bare en byggegrop under bakken: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under bakken åpnes bare en del av landet, og alt rundt den forblir som det er. Dra i en av stengene for å gjøre byggegropen større eller mindre, og i gravemaskinen for å flytte den. Ctrl og et klikk med den midterste museknappen graver ved pekeren. Slått av skjæres hele kartet av i den viste høyden
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Størrelse på en ny byggegrop: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hvor lange sidene i en byggegrop er i begynnelsen. De kan ikke gjøres kortere
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hvor lange sidene i en byggegrop er i begynnelsen
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Største byggegrop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hvor lange sidene i en byggegrop kan gjøres. En stor tar lengre tid for datamaskinen å tegne
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Større byggegrop på større dybde: {STRING}

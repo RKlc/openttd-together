@@ -531,7 +531,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Kartu su bėgi�
 STR_CONFIG_SETTING_EXCAVATION                                   :Po žeme atverti tik iškasą: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Po žeme atveriama tik dalis žemės, o viskas aplink lieka taip, kaip yra. Tempkite vieną iš stulpelių, kad padidintumėte arba sumažintumėte iškasą, o ekskavatorių - kad ją perkeltumėte. Ctrl ir spustelėjimas viduriniu pelės mygtuku kasa ties žymekliu. Išjungus, visas žemėlapis nupjaunamas rodomame aukštyje
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Naujos iškasos dydis: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kokio ilgio iškasos kraštinės yra pradžioje. Trumpesnių padaryti negalima
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kokio ilgio iškasos kraštinės yra pradžioje
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Didžiausia iškasa: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kokio ilgio gali būti iškasos kraštinės. Didelę iškasą kompiuteris piešia ilgiau
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Didesnė iškasa didesniame gylyje: {STRING}

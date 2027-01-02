@@ -541,7 +541,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Com a barra de 
 STR_CONFIG_SETTING_EXCAVATION                                   :Abrir só uma escavação abaixo do solo: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Abaixo do solo só se abre uma parte do terreno, e tudo à volta fica como está. Arraste uma das balizas para aumentar ou diminuir a escavação, e a escavadora para a mover. Ctrl e um clique com o botão do meio do rato escavam junto ao ponteiro. Desligado, todo o mapa é cortado à altura mostrada
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Tamanho de uma nova escavação: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Comprimento dos lados de uma escavação no início. Não podem ficar mais curtos
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Comprimento dos lados de uma escavação no início
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Maior escavação: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Comprimento máximo dos lados de uma escavação. O computador demora mais a desenhar uma grande
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Escavação maior a maior profundidade: {STRING}

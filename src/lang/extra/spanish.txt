@@ -539,7 +539,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Al abrir la bar
 STR_CONFIG_SETTING_EXCAVATION                                   :Abrir solo una excavación bajo tierra: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Bajo tierra solo se abre una parte del terreno, y todo lo que hay alrededor queda como está. Arrastre uno de los jalones para agrandar o reducir la excavación, y la excavadora para moverla. Ctrl y un clic con el botón central del ratón excavan junto al puntero. Desactivado, todo el mapa se corta a la altura que se muestra
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Tamaño de una excavación nueva: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Longitud de los lados de una excavación al principio. No se pueden hacer más cortos
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Longitud de los lados de una excavación al principio
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Excavación más grande: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Longitud máxima de los lados de una excavación. El ordenador tarda más en dibujar una grande
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavación mayor a más profundidad: {STRING}

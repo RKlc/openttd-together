@@ -21,8 +21,13 @@ key Escape
 expect pit 2 33 30 61
 release
 expect pit 2 33 30 61
-# Back again, and not smaller than in the beginning
-pull bottom -9 -9
+# It can be made smaller than in the beginning, down to 12 by 12 tiles, and as large again
+pull bottom -30 -30 hold
+expect label "12 x 12"
+release
+expect pit 2 33 13 44
+look smallest
+pull bottom 12 12
 expect pit 2 33 26 56
 # The digger moves all of it
 pull digger 4 2

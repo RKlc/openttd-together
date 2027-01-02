@@ -540,7 +540,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Met de knoppenb
 STR_CONFIG_SETTING_EXCAVATION                                   :Onder de grond alleen een bouwput openen: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Onder de grond wordt maar een deel van het land geopend, en alles eromheen blijft zoals het is. Sleep een van de palen om de bouwput groter of kleiner te maken, en de graafmachine om hem te verplaatsen. Ctrl en een klik met de middelste muisknop graven bij de aanwijzer. Uitgeschakeld wordt de hele kaart afgesneden op de getoonde hoogte
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Grootte van een nieuwe bouwput: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hoe lang de zijden van een bouwput in het begin zijn. Korter kunnen ze niet worden gemaakt
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hoe lang de zijden van een bouwput in het begin zijn
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Grootste bouwput: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hoe lang de zijden van een bouwput kunnen worden. Een grote tekent de computer langzamer
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Grotere bouwput op grotere diepte: {STRING}

@@ -536,7 +536,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :När verktygsf�
 STR_CONFIG_SETTING_EXCAVATION                                   :Öppna bara ett schakt under marken: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under marken öppnas bara en del av landskapet, och allt runt omkring förblir som det är. Dra i en av stängerna för att göra schaktet större eller mindre, och i grävmaskinen för att flytta det. Ctrl och ett klick med musens mittknapp gräver vid pekaren. Avstängt skärs hela kartan av på den visade höjden
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Storlek på ett nytt schakt: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hur långa sidorna i ett schakt är i början. De kan inte göras kortare
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hur långa sidorna i ett schakt är i början
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Största schakt: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hur långa sidorna i ett schakt kan göras. Ett stort tar längre tid för datorn att rita
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Större schakt på större djup: {STRING}

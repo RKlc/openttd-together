@@ -524,7 +524,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Заедно с
 STR_CONFIG_SETTING_EXCAVATION                                   :Под земята да се отваря само изкоп: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Под земята се отваря само част от терена, а всичко около нея остава както е. Издърпайте някой от прътите, за да увеличите или намалите изкопа, и багера, за да го преместите. Ctrl и щракване със средния бутон на мишката копаят при показалеца. Ако е изключено, цялата карта се отрязва на показаната височина
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Размер на нов изкоп: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Колко дълги са страните на изкопа в началото. По-къси не могат да станат
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Колко дълги са страните на изкопа в началото
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Най-голям изкоп: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Колко дълги могат да станат страните на изкопа. Голям изкоп се рисува по-бавно от компютъра
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :По-голям изкоп на по-голяма дълбочина: {STRING}

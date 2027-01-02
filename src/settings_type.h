@@ -337,6 +337,7 @@ struct GUISettings : public TimeSettings {
 	bool        link_underground_toolbar;                        ///< display the toolbar for building below the ground when displaying the rail and road toolbars, and after a tunnel mouth was built
 	bool        excavation;                                      ///< the view below the ground opens only a part of the land.
 	uint8_t     excavation_size;                                 ///< how many squares long its edges are at the beginning.
+	uint8_t     excavation_smallest;                             ///< how many squares short the player can make them.
 	uint8_t     excavation_largest;                              ///< how many squares long the player can make them.
 	uint8_t     excavation_growth;                               ///< it is one square larger on each side for so many levels of depth, 0 for never.
 	uint8_t     excavation_water_depth;                          ///< so many levels deep one sees water at its edges, where it was dug in water.

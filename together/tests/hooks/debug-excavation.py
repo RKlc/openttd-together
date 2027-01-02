@@ -48,7 +48,7 @@ sub("src/console_cmds.cpp", '''static bool ConStorm(std::span<std::string_view> 
 static void SceneHoleShow()
 {
 	const Excavation &e = _excavation; MarkWholeScreenDirty();
-	Debug(misc, 0, "SCENE hole from {}x{} to {}x{}, {} by {}, level {}, {}, wanted {} by {}, at least {}", e.left, e.top, e.right, e.bottom, e.LengthX(), e.LengthY(), _rail_slice_level, HasExcavation() ? "open" : "none", e.wanted.LengthX(), e.wanted.LengthY(), GetLeastExcavation((e.left + e.right) / 2, (e.top + e.bottom) / 2));
+	Debug(misc, 0, "SCENE hole from {}x{} to {}x{}, {} by {}, level {}, {}, wanted {} by {}, at least {}", e.left, e.top, e.right, e.bottom, e.LengthX(), e.LengthY(), _rail_slice_level, HasExcavation() ? "open" : "none", e.wanted.LengthX(), e.wanted.LengthY(), GetSmallestExcavation());
 	if (!HasExcavation()) return;
 	std::set<TileIndex> told;
 	{ const Viewport *vp = GetMainWindow()->viewport; std::string text; for (const ExcavationHandlePicture &h : GetExcavationHandles()) text += fmt::format(" {},{}", vp->left + UnScaleByZoom(h.foot.x - vp->virtual_left, vp->zoom), vp->top + UnScaleByZoom(h.foot.y - vp->virtual_top, vp->zoom)); Debug(misc, 0, "SCENE feet of the handles on the screen, top left right bottom digger:{}", text); }

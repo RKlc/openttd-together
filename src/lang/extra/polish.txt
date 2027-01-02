@@ -543,7 +543,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Razem z paskiem
 STR_CONFIG_SETTING_EXCAVATION                                   :Pod ziemią otwieraj tylko wykop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod ziemią otwiera się tylko część terenu, a wszystko wokół pozostaje bez zmian. Przeciągnij jedną z tyczek, aby powiększyć lub zmniejszyć wykop, a koparkę, aby go przesunąć. Ctrl i kliknięcie środkowym przyciskiem myszy kopią przy wskaźniku. Po wyłączeniu cała mapa jest odcinana na wysokości, na którą patrzysz
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Rozmiar nowego wykopu: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Jak długie są boki wykopu na początku. Krótszych zrobić się nie da
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Jak długie są boki wykopu na początku
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Największy wykop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Jak długie mogą być boki wykopu. Duży wykop komputer rysuje dłużej
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Większy wykop na większej głębokości: {STRING}

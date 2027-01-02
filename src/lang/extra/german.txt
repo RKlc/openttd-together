@@ -2110,7 +2110,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Mit der Leiste 
 STR_CONFIG_SETTING_EXCAVATION                                   :Unter der Erde nur eine Baugrube öffnen: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Unter der Erde wird nur ein Teil des Landes geöffnet, und alles darum herum bleibt, wie es ist. An einer der Stangen wird die Baugrube größer oder kleiner gezogen, am Bagger verschoben. Strg und ein Klick mit der mittleren Maustaste graben beim Mauszeiger. Ausgeschaltet wird die ganze Karte in der Höhe abgeschnitten, die gerade gezeigt wird
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Größe einer neuen Baugrube: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Wie lang die Seiten einer Baugrube am Anfang sind. Kürzer lassen sie sich nicht machen
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Wie lang die Seiten einer Baugrube am Anfang sind
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Größte Baugrube: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Wie lang die Seiten einer Baugrube werden können. Eine große zeichnet der Computer langsamer
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Größere Baugrube in größerer Tiefe: {STRING}

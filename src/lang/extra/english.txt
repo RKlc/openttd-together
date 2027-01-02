@@ -3609,7 +3609,9 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :When opening th
 STR_CONFIG_SETTING_EXCAVATION                                   :Open only an excavation below the ground: {STRING2}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Below the ground only a part of the land is opened, and everything around it stays as it is. Drag one of the poles to make the excavation larger or smaller, and the digger to move it. Ctrl and a click with the middle mouse button dig at the pointer. Turned off, the whole map is cut off at the height that you look at
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Size of a new excavation: {STRING2}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :How long the sides of an excavation are at the beginning. They cannot be made shorter than that
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :How long the sides of an excavation are at the beginning
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Smallest excavation: {STRING2}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :How short the sides of an excavation can be made, to see more of the land around it
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Largest excavation: {STRING2}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :How long the sides of an excavation can be made. A large one takes the computer longer to draw
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Larger excavation at a greater depth: {STRING2}

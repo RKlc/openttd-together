@@ -545,7 +545,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Avec la barre d
 STR_CONFIG_SETTING_EXCAVATION                                   :N'ouvrir qu'une excavation sous terre{NBSP}: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sous terre, seule une partie du terrain est ouverte, et tout reste en place autour. Tirez l'un des jalons pour agrandir ou réduire l'excavation, et la pelleteuse pour la déplacer. Ctrl et un clic du bouton central de la souris creusent sous le pointeur. Désactivé, toute la carte est coupée à la hauteur affichée
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Taille d'une nouvelle excavation{NBSP}: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Longueur des côtés d'une excavation au début. Ils ne peuvent pas être plus courts
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Longueur des côtés d'une excavation au début
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Plus grande excavation{NBSP}: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Longueur maximale des côtés d'une excavation. Une grande excavation est plus longue à dessiner pour l'ordinateur
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavation plus grande en profondeur{NBSP}: {STRING}

@@ -538,7 +538,7 @@ STR_CONFIG_SETTING_LINK_UNDERGROUND_TOOLBAR_HELPTEXT            :Når værktøjs
 STR_CONFIG_SETTING_EXCAVATION                                   :Åbn kun en udgravning under jorden: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under jorden åbnes kun en del af landet, og alt omkring den bliver, som det er. Træk i en af stokkene for at gøre udgravningen større eller mindre, og i gravemaskinen for at flytte den. Ctrl og et klik med den midterste museknap graver ved markøren. Slået fra skæres hele kortet af i den viste højde
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Størrelse på en ny udgravning: {STRING}
-STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hvor lange siderne i en udgravning er i begyndelsen. De kan ikke gøres kortere
+STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hvor lange siderne i en udgravning er i begyndelsen
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Største udgravning: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hvor lange siderne i en udgravning kan gøres. En stor tager det længere tid for computeren at tegne
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Større udgravning i større dybde: {STRING}
