@@ -67,7 +67,7 @@ All of `out` belongs to the release `together-1.1` on GitHub, beside the setup f
 [`build.sh`](build.sh) does all of the above for a tag, in a new Debian, and GitHub does the rest ([`release.yml`](../../.github/workflows/release.yml)):
 
 1. The tag `together-1.1` is pushed. GitHub builds every file out of the source of that tag and lays them out as a *pre-release*. No game offers it yet.
-2. That release is tried, with the very files that lie there.
+2. That release is tried, with the very files that lie there. If something is wrong with it, the repair goes under the same tag, and GitHub lays the new files out in place of the old ones. That ends with step 4: what was offered once is never changed.
 3. `release.py newest` writes `newest.txt` out of its list, the one who has the key signs it, and it goes into the source as `signed/1.1.txt`. The list goes there as well, as `versions/1.1.txt`.
 4. The tag `offer-1.1` is pushed on that commit. GitHub looks whether a key that the games know has signed the text (`release.py verify`), whether the version is newer than the one that is offered now, and whether the text names the very list that lies there. Then it lays the text beside the files and makes the release the latest one. From then on every game offers it.
 

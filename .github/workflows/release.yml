@@ -40,6 +40,11 @@ jobs:
         version=${GITHUB_REF_NAME#together-}
         curl -sSfL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_REF_NAME/together/CHANGELOG.md" | awk -v version="$version" '/^## / { on = $2 == version; next } on' > notes.md
         test -s notes.md
+        # a trial that nobody was offered yet gives way to a repaired one of the same version. Once a version was offered, it stays as it is, and a repair gets a number of its own
+        if trial=$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease'); then
+          [ "$trial" = true ] || { echo "$GITHUB_REF_NAME was offered already" >&2; exit 1; }
+          gh release delete "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --yes
+        fi
         gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --title "OpenTTD Together $version" --notes-file notes.md
 
   offer:
