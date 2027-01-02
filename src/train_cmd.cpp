@@ -17792,6 +17792,8 @@ static bool StayWithoutWay(Train *consist, StationID station, bool at_platform, 
 	}
 	if (waits != consist->flags.Test(VehicleRailFlag::WaitsForWay)) {
 		consist->flags.Set(VehicleRailFlag::WaitsForWay, waits);
+		/* There is a way, or it has nowhere to go any more, so it is not lost. */
+		if (!waits && _settings_game.pf.wait_in_station_without_way && consist->force_proceed == TFP_NONE) consist->HandlePathfindingResult(true);
 		SetWindowWidgetDirty(WindowClass::VehicleView, consist->index, WID_VV_START_STOP);
 	}
 	return waits;
@@ -17966,7 +17968,11 @@ static bool TrainLocoHandler(Train *consist, bool mode, bool &depot_departure_ti
 
 	consist->HandleLoading(mode);
 
-	if (!consist->current_order.IsType(OT_LEAVESTATION)) consist->flags.Reset(VehicleRailFlag::WaitsForWay);
+	if (consist->flags.Test(VehicleRailFlag::WaitsForWay) && !consist->current_order.IsType(OT_LEAVESTATION)) {
+		/* It has something else to do, such as to load once more because the other station is gone. So it is not lost either. */
+		consist->flags.Reset(VehicleRailFlag::WaitsForWay);
+		consist->HandlePathfindingResult(true);
+	}
 	if (consist->current_order.IsType(OT_LOADING) || StopForCoupleHold(consist)) return true;
 	if (split_pending && !consist->current_order.IsType(OT_LEAVESTATION)) {
 		consist->cur_speed = 0;

@@ -719,6 +719,9 @@ add_files(
     textfile_gui.cpp
     textfile_gui.h
     textfile_type.h
+    through_hill.cpp
+    through_hill.h
+    through_hill_gui.cpp
     time_chrono.h
     time_type.h
     tgp.cpp
