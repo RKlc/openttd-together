@@ -1852,7 +1852,8 @@ TEST_CASE_METHOD(WholeTunnelFixture, "A tunnel that loses all its mouths to one 
 		CHECK((rail ? _unfinished_portals.size() : _unfinished_road_portals.size()) == 2);
 	}
 	SECTION("one mouth, or a click on it") {
-		const TileIndex to = GENERATE_COPY(first, At(first, axis, 2));
+		const bool click = GENERATE(true, false);
+		const TileIndex to = click ? first : At(first, axis, 2);
 		const size_t below = _buried_tracks.size() + _buried_roads.size();
 		REQUIRE(Clear(DoCommandFlag::Execute, first, to).Succeeded());
 		CHECK((rail ? _unfinished_portals.size() : _unfinished_road_portals.size()) == 1);

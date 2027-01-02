@@ -470,6 +470,8 @@ add_files(
     object_type.h
     openttd.cpp
     openttd.h
+    older_sets.cpp
+    older_sets.h
     order_backup.cpp
     order_backup.h
     order_base.h
@@ -506,6 +508,8 @@ add_files(
     picker_func.h
     picker_gui.cpp
     picker_gui.h
+    picture_places.cpp
+    picture_places.h
     plans.cpp
     plans_base.h
     plans_cmd.cpp

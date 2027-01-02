@@ -1,0 +1,78 @@
+{
+ "name": "Older releases of seven graphics sets",
+ "version": "1.0, ours",
+ "what": "what the newer releases of seven sets of the CZTR Team do not have, for the worlds that were begun with the older ones and for the city behind the main menu",
+ "licence": "Cut out of the older releases of the CZTR Team for this edition; no picture was changed. Creative Commons Attribution-ShareAlike 3.0, as the releases themselves. The authors of each set stand in newgrf/older-sets/readme.txt.",
+ "files": [
+  {
+   "id": "older-station",
+   "name": "CZTR Station set 2.2.2, the rest",
+   "version": "2.2.2",
+   "file": "CZTR_Station_set-2.2.2.grf",
+   "to": "newgrf/older-sets",
+   "what": "stations, for worlds that were begun with this release; what the newer release does not have"
+  },
+  {
+   "id": "older-electric",
+   "name": "CZTR Engines - Electric 1.2.1, the rest",
+   "version": "1.2.1",
+   "file": "CZTR_Engines_Electric-1.2.1.grf",
+   "to": "newgrf/older-sets",
+   "what": "electric engines, for worlds that were begun with this release; what the newer release does not have"
+  },
+  {
+   "id": "older-emu",
+   "name": "CZTR Engines - EMU 1.2.0, the rest",
+   "version": "1.2.0",
+   "file": "CZTR_Engines_EMU-1.2.0.grf",
+   "to": "newgrf/older-sets",
+   "what": "electric units, for worlds that were begun with this release; what the newer release does not have"
+  },
+  {
+   "id": "older-dmu",
+   "name": "CZTR Engines - DMU 1.2.0, the rest",
+   "version": "1.2.0",
+   "file": "CZTR_Engines_DMU-1.2.0.grf",
+   "to": "newgrf/older-sets",
+   "what": "diesel units, for worlds that were begun with this release; what the newer release does not have"
+  },
+  {
+   "id": "older-passengers",
+   "name": "CZTR Wagons - Passengers 1.3.0, the rest",
+   "version": "1.3.0",
+   "file": "CZTR_Wagons_Passengers-1.3.0.grf",
+   "to": "newgrf/older-sets",
+   "what": "passenger wagons, for worlds that were begun with this release; what the newer release does not have"
+  },
+  {
+   "id": "older-cargo",
+   "name": "CZTR Wagons - Cargo 1.1.0, the rest",
+   "version": "1.1.0",
+   "file": "CZTR_Wagons_Cargo-1.1.0.grf",
+   "to": "newgrf/older-sets",
+   "what": "freight wagons, for worlds that were begun with this release; what the newer release does not have"
+  },
+  {
+   "id": "older-ntu",
+   "name": "CZTR - NTU 1.1.0, the rest",
+   "version": "1.1.0",
+   "file": "CZTR_NTU-1.1.0.grf",
+   "to": "newgrf/older-sets",
+   "what": "newer trains, for worlds that were begun with this release; what the newer release does not have"
+  },
+  {
+   "id": "older-licence",
+   "name": "Licence of the older releases",
+   "file": "license.txt",
+   "to": "newgrf/older-sets",
+   "what": "the licence of these sets"
+  },
+  {
+   "id": "older-read-me",
+   "name": "About the older releases",
+   "file": "readme.txt",
+   "to": "newgrf/older-sets",
+   "what": "what these files are and whose work"
+  }
+ ]
+}

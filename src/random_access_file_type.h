@@ -57,6 +57,7 @@ public:
 	size_t GetPos() const;
 	size_t GetStartPos() const { return this->start_pos; }
 	size_t GetEndPos() const { return this->end_pos; }
+	FILE *GetHandle() const { return *this->file_handle; } ///< Whoever reads here puts the position back afterwards.
 	void SeekTo(size_t pos, int mode);
 	bool AtEndOfFile() const;
 

@@ -29,9 +29,9 @@ For whoever installs on many computers: `OpenTTD-Together-<version>.exe /S /D=C:
 
 ## When a graphics set has a newer release
 
-A saved game opens with the very release that it was begun with, and the city behind the main menu is such a game. So the older release stays, and the newer one comes beside it:
+A saved game opens with the very release that it was begun with, and the city behind the main menu is such a game. So what only the older release has stays as a small file ([`older-sets/`](../older-sets)), and the game reads the rest out of the newer one:
 
-1. `pinned.csv` and `elsewhere.csv` get the newer file under the number of the set. The older one keeps its lines, with its release behind the number: `4d490106-2.2.2`. The same goes for `modules/60-sets/module.json`, where it also has the release in its name.
+1. `pinned.csv`, `elsewhere.csv` and `modules/60-sets/module.json` get the newer file in place of the older one. `older-sets/` and `modules/65-older-sets` get a small file for the older one, and every small file of that set is made anew against the newer release.
 2. `openttd.cfg` names the newer one, in `[newgrf]` and in `[preset-Beautiful]`.
 3. [`src/new_world_sets.cpp`](../../src/new_world_sets.cpp) has the same list, with the older release beside each set that has changed, and its number goes up by one. With it a game that was installed before exchanges these sets in its list for new worlds, once. A list that the player has changed stays as it is.
 

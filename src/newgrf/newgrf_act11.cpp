@@ -109,7 +109,10 @@ static void GRFSound(ByteReader &buf)
 				file.SkipBytes(len);
 			} else {
 				uint32_t id = file.ReadDword();
-				if (_cur_gps.stage == GrfLoadingStage::Init) LoadGRFSound(GetGRFSpriteOffset(id), sound + i);
+				if (_cur_gps.stage == GrfLoadingStage::Init) {
+					LoadGRFSound(GetGRFSpriteOffset(id), sound + i);
+					if (sound[i].file != nullptr) sound[i].file = GetFileOfGRFSprite(id, _cur_gps.file);
+				}
 			}
 			continue;
 		}

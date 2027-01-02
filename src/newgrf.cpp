@@ -26,6 +26,8 @@
 #include "currency_func.h"
 #include "landscape.h"
 #include "loading_screen.h"
+#include "older_sets.h"
+#include "picture_places.h"
 #include "newgrf_badge.h"
 #include "newgrf_badge_config.h"
 #include "newgrf_cargo.h"
@@ -2059,7 +2061,7 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 			if (stage > GrfLoadingStage::Init && c->flags.Test(GRFConfigFlag::InitOnly)) continue;
 
 			Subdirectory subdir = num_grfs < num_baseset ? Subdirectory::Baseset : Subdirectory::NewGrf;
-			if (!FioCheckFileExists(c->filename, subdir)) {
+			if (!FioCheckFileExists(c->filename, subdir) || (stage == GrfLoadingStage::LabelScan && !HasNewerSet(c->filename))) {
 				Debug(grf, 0, "NewGRF file is missing '{}'; disabling", c->filename);
 				c->status = GRFStatus::NotFound;
 				continue;
@@ -2097,6 +2099,7 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 	}
 
 	/* We've finished reading files. */
+	StorePicturePlaces();
 	StartLoadingFiles(_grfconfig.size() > num_baseset ? LoadingWork::World : LoadingWork::Graphics, 0);
 	_cur_gps.grfconfig = nullptr;
 	_cur_gps.grffile = nullptr;

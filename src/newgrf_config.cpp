@@ -23,6 +23,7 @@
 #include "textfile_gui.h"
 #include "thread.h"
 #include "newgrf_config.h"
+#include "older_sets.h"
 #include "newgrf_text.h"
 
 #include "fileio_func.h"
@@ -283,6 +284,7 @@ static void CalcGRFMD5SumFromState(const GRFMD5SumState &state)
 		checksum.Append(buffer, len);
 	}
 	checksum.Finish(state.config.ident.md5sum);
+	NoteOlderSet(state.config, state.f);
 }
 
 void CalcGRFMD5Thread()
@@ -617,6 +619,7 @@ public:
 		fs.grfs.clear();
 		int ret = fs.Scan(".grf", Subdirectory::NewGrf);
 		CalcGRFMD5ThreadingEnd();
+		SettleOlderSets(fs.grfs);
 
 		for (std::unique_ptr<GRFConfig> &c : fs.grfs) {
 			if (std::ranges::none_of(_all_grfs, [&c](const auto &gc) { return c->ident.grfid == gc->ident.grfid && c->ident.md5sum == gc->ident.md5sum; })) {

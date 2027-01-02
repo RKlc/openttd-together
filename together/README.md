@@ -12,6 +12,7 @@ The [program](../src) is the PX patch with our changes. Everything around it is 
 | [`start-screen/`](start-screen) | the world behind the main menu: a script that builds a city, its railway, airports and harbour |
 | [`airports/`](airports) | the graphics set for parts of airports and for turned airports |
 | [`bridges/`](bridges) | the CZTR bridges with their two unfinished road bridges and two unfinished railway bridges finished |
+| [`older-sets/`](older-sets) | small files in place of seven older releases of graphics sets: what the newer ones do not have |
 | [`depots/`](depots) | the four buildings for train depots and the end of the large hall, made out of the pictures of OpenGFX2 and of the CZTR tracks |
 | [`squares/`](squares) | the two thin squares with which the zoning marks the ground |
 | [`ground/`](ground) | the ground of every land, the mouths of tunnels and the excavation: the scripts that draw them, and the one that packs them |

@@ -46,7 +46,7 @@ static constexpr size_t MAX_NEWEST_VERSION_BYTES = 64 * 1024;
 static constexpr std::string_view FOLDERS_OF_PLAYER[] = {"save", "scenario", "screenshot", "recording", "blueprint", "crash", "update"};
 
 /** Files right in the folder of the game that the program writes for the player. Every file with settings is one of them as well. */
-static constexpr std::string_view FILES_OF_PLAYER[] = {"hs.dat", "session.log", "running.lock", "together.txt", "files.txt"};
+static constexpr std::string_view FILES_OF_PLAYER[] = {"hs.dat", "session.log", "picture-places.dat", "running.lock", "together.txt", "files.txt"};
 
 /** Names that stand for something else than a file on Windows, whatever follows behind a dot. */
 static constexpr std::string_view NAMES_OF_DEVICES[] = {"con", "prn", "aux", "nul", "conin$", "conout$"};
