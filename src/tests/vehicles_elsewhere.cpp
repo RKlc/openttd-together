@@ -72,7 +72,7 @@ TEST_CASE_METHOD(ElsewhereFixture, "Vehicles elsewhere - A lorry on a bridge is 
 	}
 }
 
-TEST_CASE_METHOD(ElsewhereFixture, "Vehicles elsewhere - The train in the window for templates cannot be sent to a depot")
+TEST_CASE_METHOD(ElsewhereFixture, "Vehicles elsewhere - The train in the window for templates can neither be started nor sent to a depot")
 {
 	Train *draft = Train::Create();
 	draft->SetFrontEngine();
@@ -81,7 +81,11 @@ TEST_CASE_METHOD(ElsewhereFixture, "Vehicles elsewhere - The train in the window
 	draft->railtypes = RAILTYPE_RAIL;
 	draft->direction = Direction::NE;
 	draft->track = TRACK_BIT_X;
+	draft->vehstatus.Set(VehState::Stopped);
+	draft->gcache.cached_power = 1000;
 	REQUIRE(draft->IsPrimaryVehicle());
+	CHECK(Command<Commands::StartStopVehicle>::Do(DoCommandFlag::Execute, draft->index, false).Failed());
+	CHECK(draft->vehstatus.Test(VehState::Stopped));
 	CHECK(Command<Commands::SendVehicleToDepot>::Do({}, draft->index, {}, {}).Failed());
 	CHECK(Command<Commands::SendVehicleToDepot>::Do(DoCommandFlag::Execute, draft->index, {}, {}).Failed());
 }

@@ -753,6 +753,8 @@ CommandCost CmdStartStopVehicle(DoCommandFlags flags, VehicleID veh_id, bool eva
 	Vehicle *v = Vehicle::GetIfValid(veh_id);
 	if (v == nullptr || !IsCompanyBuildableVehicleType(v) || !v->IsPrimaryVehicle()) return CMD_ERROR;
 	if (v->IsInExternalTrip()) return CommandCost(STR_EXTERNAL_TRIP_LOCKED);
+	/* The train that the window for templates shows is not on the map and stays as it is, see Vehicle::SendToDepot(). */
+	if (v->type == VehicleType::Train && Train::From(v)->IsVirtual()) return CMD_ERROR;
 
 	CommandCost ret = CheckVehicleControlAllowed(v);
 	if (ret.Failed()) return ret;
