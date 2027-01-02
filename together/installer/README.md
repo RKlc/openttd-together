@@ -18,7 +18,7 @@ A player gets one small file, `OpenTTD-Together-<version>.exe`. It brings the pr
 ## What the setup file promises
 
 - It needs no administrator, and it writes only into the folder that the player sees on its first page.
-- It finds the game that is there: by Windows' list of programs, the shortcuts, the usual folders, and then a short search. It brings that one up to date where it lies.
+- It finds the game that is there: by Windows' list of programs, the shortcuts, the usual folders, and then a short search. It brings that one up to date where it lies, and says before how much the game then fetches and how much goes from the disk.
 - It never touches a file that is not the game's own. Saved games, settings and everything that a player has put there stay.
 - A folder with other things in it is not used itself: the game gets a folder of its own inside.
 - It may be stopped at any moment. Started again, it goes on, and nothing is fetched twice.

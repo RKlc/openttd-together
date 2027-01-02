@@ -417,6 +417,11 @@ void GameUpdates::HandleText()
 		if (!here) this->offer_wanted.push_back(static_cast<uint32_t>(i));
 	}
 	this->offer_bytes = files->GetBytesToFetch(this->offer_wanted);
+	this->offer_gone_bytes = 0;
+	for (const std::string &path : this->own->GetPathsThatGo(*files)) {
+		const uint64_t bytes = std::filesystem::file_size(GameFilesChange(this->game).GetPath(path), error);
+		if (!error) this->offer_gone_bytes += bytes;
+	}
 	this->offer_files = std::move(files);
 	this->offer_text = std::move(came->text);
 	this->offer = std::move(newer);
@@ -462,11 +467,9 @@ void GameUpdates::Decide()
 		files.emplace_back(GAME_FILE_LIST);
 
 		std::error_code error;
-		const auto add_gone = [&](const std::string &path) {
-			if (this->next->FindFile(path) == nullptr && std::filesystem::exists(change.GetPath(path), error) && std::ranges::find(gone, path) == gone.end()) gone.push_back(path);
-		};
-		for (const GameFile &file : this->own->files) add_gone(file.path);
-		for (const std::string &path : this->next->gone) add_gone(path);
+		for (std::string &path : this->own->GetPathsThatGo(*this->next)) {
+			if (std::filesystem::exists(change.GetPath(path), error)) gone.push_back(std::move(path));
+		}
 	}
 	for (bool runs : {false, true}) {
 		for (uint32_t index : this->wanted) if (this->next->files[index].runs == runs) files.push_back(this->next->files[index].path);

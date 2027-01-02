@@ -10,7 +10,7 @@
                                      404, 500   that answer         cut <n>     the connection ends after n bytes        stall <n>   nothing more comes after n bytes, for ever
                                      whole      it does not begin in the middle, but sends all        wrong   one byte is another one        slow <n>   n bytes in a second
                                      away       nobody is there; for the content server its address is content.openttd.org
-    <folder>/log                     what was asked for
+    <folder>/log                     what was asked for, and behind SENT how many bytes of a file went out when that came to its end
 """
 import csv, http.server, os, re, socketserver, ssl, struct, sys, threading, time
 
@@ -68,6 +68,7 @@ class Web(http.server.BaseHTTPRequestHandler):
                         self.close_connection = True; self.connection.close(); return
                 else: self.wfile.write(data)
                 if what[0] == "slow": time.sleep(len(data) / int(what[1]))
+        say("SENT %d %s" % (size - start, os.path.basename(path)))
 
     def do_GET(self):
         host = self.headers["Host"]; address = host + self.path.split("?")[0]; what = fault(address)

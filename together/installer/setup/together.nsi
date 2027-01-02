@@ -1,6 +1,6 @@
 ; The setup file of OpenTTD Together: one page asks where the game goes, then it is laid down, then it can be started. A game that is here already is updated, or put right, where it is.
 ; make-setup.py lays out the files, writes together-files.nsh and calls makensis with these names:
-;   VERSION, SERIAL   what is in it, as in files.txt; VERSION_4 with four numbers; ALWAYS_ON the set that the settings load in every game          NEEDS_MB, NEEDS_GB, FETCH   the finished game, and what it fetches at its first start          SIZE_KB   what the list of programs in Windows says
+;   VERSION, SERIAL   what is in it, as in files.txt; VERSION_4 with four numbers; ALWAYS_ON the set that the settings load in every game          NEEDS_MB, NEEDS_GB, FETCH_BYTES   the finished game, and what it fetches at its first start          SIZE_KB   what the list of programs in Windows says
 ;   OUT   the setup file          STAGE   the folder with the files          FAST   nothing is packed, for a quick try
 ; Silent: setup.exe /S /D=<folder>. README.md in the folder above has the other words for the command line
 Unicode true
@@ -65,6 +65,9 @@ Var IconState
 Var Towns          ; the question about the towns, and whether it is asked at all
 Var TownsAsked
 Var TownsState
+Var Fetch          ; what the game fetches by itself afterwards, in bytes
+Var Gone           ; what goes from the disk with an update, in bytes
+Var FetchSaid
 Var Strip
 Var BigFont
 Var Grey
@@ -452,6 +455,121 @@ Function NameOf
 		System::Free $R3
 	${EndIf}
 	Push $R0
+FunctionEnd
+
+; What the game fetches by itself once this file has done its work in a folder, and what goes from the disk there because this version does not need it. The setup file brings our own part, so only the rest counts,
+; and each packed file once, with its packed size. Where a list lies, its checksums decide, otherwise the sizes of the files. In: the folder. Out: $Fetch and $Gone, in bytes.
+Function CountUpdate
+	Exch $0
+	Push $1
+	StrCpy $Fetch 0
+	StrCpy $Gone 0
+	Push "$0\files.txt"
+	Call Load
+	Pop $R8
+	StrCpy $R6 ""                                                          ; the packed file that was counted last
+	ClearErrors
+	FileOpen $R5 "$PLUGINSDIR\later.txt" r                                 ; five lines for each file: number of its packed file, size of that, and its own size, checksum and path
+	${Do}
+		ClearErrors
+		FileRead $R5 $R0
+		FileRead $R5 $R1
+		FileRead $R5 $R4
+		FileRead $R5 $R7
+		FileRead $R5 $R2
+		${If} ${Errors}
+			${Break}
+		${EndIf}
+		${If} $R0 == $R6
+			${Continue}
+		${EndIf}
+		StrCpy $R1 $R1 -1
+		StrCpy $R4 $R4 -1
+		StrCpy $R7 $R7 -1
+		StrCpy $R2 $R2 -1
+		StrCpy $R3 0
+		!insertmacro Look "$0\$R2"
+		${If} $Attributes <> -1
+		${AndIf} $Bytes == $R4
+			StrCpy $R3 1
+			${If} $R8 P<> 0
+				StrCpy $R4 "$\nfile $R4 $R7 "
+				StrLen $R7 $R4
+				StrCpy $R9 $R8
+				${Do}                                          ; two files may be the same
+					StrCpy $R3 0
+					System::Call 'msvcrt::strstr(p R9, m R4) p.R9 ? c'
+					${If} $R9 P= 0
+						${Break}
+					${EndIf}
+					IntPtrOp $R9 $R9 + $R7
+					System::Call 'shlwapi::StrChrA(p R9, i 10) p.R3'
+					IntPtrOp $R3 $R3 - $R9
+					IntOp $R3 $R3 + 1                      ; the zero at the end counts
+					System::Call 'kernel32::lstrcpynA(m.s, p R9, i R3)'
+					Pop $R3
+					${Do}                                  ; behind the number of its packed file
+						StrCpy $1 $R3 1
+						StrCpy $R3 $R3 "" 1
+						${If} $1 == " "
+						${OrIf} $1 == ""
+							${Break}
+						${EndIf}
+					${Loop}
+					${If} $R3 == $R2
+						StrCpy $R3 1
+						${Break}
+					${EndIf}
+				${Loop}
+			${EndIf}
+		${EndIf}
+		${If} $R3 = 0
+			!insertmacro Add $Fetch $R1
+			StrCpy $R6 $R0
+		${EndIf}
+	${Loop}
+	FileClose $R5
+
+	${If} $R8 P<> 0
+		System::Free $R8
+		Push "$PLUGINSDIR\new.txt"
+		Call Load
+		Pop $R8
+		FileOpen $R5 "$0\files.txt" r
+		${Do}
+			ClearErrors
+			FileRead $R5 $R2
+			${If} ${Errors}
+				${Break}
+			${EndIf}
+			StrCpy $R1 $R2 4
+			${If} $R1 == "file"
+			${OrIf} $R1 == "run "
+				StrCpy $R4 $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro CutLine $R2
+				StrCpy $R1 " $R2$\n"
+				System::Call 'msvcrt::strstr(p R8, m R1) p.R0 ? c'     ; fast
+				${If} $R0 P= 0                                 ; slow, and sure
+					System::Call 'shlwapi::StrStrIA(p R8, m R1) p.R0'
+				${EndIf}
+				${If} $R0 P= 0
+					!insertmacro PathOfLine $R4
+					${If} $R4 != ""
+						!insertmacro Look "$0\$R4"
+						!insertmacro Add $Gone $Bytes
+					${EndIf}
+				${EndIf}
+			${EndIf}
+		${Loop}
+		FileClose $R5
+		System::Free $R8
+	${EndIf}
+	Pop $1
+	Pop $0
 FunctionEnd
 
 !macro LinkFunctions UN
@@ -866,6 +984,8 @@ Function .onInit
 	StrCpy $OtherSaid ""
 	InitPluginsDir
 	File "/oname=$PLUGINSDIR\known.txt" "${STAGE}/known.txt"
+	File "/oname=$PLUGINSDIR\later.txt" "${STAGE}/later.txt"
+	File "/oname=$PLUGINSDIR\new.txt" "${STAGE}/files.txt"
 	${GetParameters} $1
 	ClearErrors
 	${GetOptions} $1 "/NEWSETTINGS" $0
@@ -989,7 +1109,7 @@ Function UpdatePage
 	${Else}
 		!insertmacro Text 26 10 "$Found"
 	${EndIf}
-	!insertmacro Text 42 20 ""
+	!insertmacro Text 41 28 ""
 	StrCpy $Said $Grey
 	${NSD_CreateCheckbox} 0 70u 100% 12u "Put an icon on the desktop"
 	Pop $Icon
@@ -1012,6 +1132,24 @@ Function UpdatePage
 	nsDialogs::Show
 FunctionEnd
 
+; What the game that is taken fetches, and what goes from the disk. Out: $0, a sentence.
+Function SayAmounts
+	Push $Found
+	Call CountUpdate
+	StrCpy $0 "Nothing has to be fetched"
+	${If} $Fetch != 0
+		!insertmacro Amount $0 $Fetch 2
+		StrCpy $0 "The game then fetches $0 by itself"
+	${EndIf}
+	System::Int64Op $Gone >= 1000000
+	Pop $2
+	${If} $2 = 1
+		!insertmacro Amount $2 $Gone 2
+		StrCpy $0 "$0, and $2 go from the disk"
+	${EndIf}
+	StrCpy $0 "$0."
+FunctionEnd
+
 ; Says what happens to the game that is taken.
 Function SayGame
 	GetDlgItem $1 $HWNDPARENT 1
@@ -1022,10 +1160,12 @@ Function SayGame
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Play"
 		ShowWindow $Icon ${SW_HIDE}
 	${ElseIf} $FoundSerial = ${SERIAL}
-		${NSD_SetText} $Said "Whatever is broken is put right where it is. Nothing is fetched twice.$\r$\nYour $Yours stay."
+		Call SayAmounts
+		${NSD_SetText} $Said "Whatever is broken is put right where it is. Your $Yours stay.$\r$\n$0"
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Repair"
 	${Else}
-		${NSD_SetText} $Said "It is updated to version ${VERSION} where it is. Nothing is fetched twice.$\r$\nYour $Yours stay."
+		Call SayAmounts
+		${NSD_SetText} $Said "It is updated to version ${VERSION} where it is. Your $Yours stay.$\r$\n$0"
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Update"
 	${EndIf}
 	${If} $TownsAsked = 1
@@ -1148,7 +1288,8 @@ Function NewPage
 	SetCtlColors $RemoveBox 202020 FFFFFF
 	${NSD_SetState} $RemoveBox $RemoveState
 	${NSD_OnClick} $RemoveBox FolderChanged
-	!insertmacro Text 112 20 "At its first start the game fetches its graphics by itself: ${FETCH}, once. You can stop and go on whenever you like."
+	!insertmacro Text 112 20 ""
+	StrCpy $FetchSaid $Grey
 	!insertmacro Buttons "Install" "Cancel"
 	Push $FolderBox
 	Call FolderChanged
@@ -1262,6 +1403,17 @@ Function FolderChanged
 	${NSD_GetText} $FolderBox $Folder
 	GetDlgItem $1 $HWNDPARENT 1
 	Call AskBoxes
+	StrCpy $Fetch ${FETCH_BYTES}
+	${If} ${FileExists} "$Folder\content_download\*.*"                     ; some of it may lie there, if it was stopped in the middle
+		Push $Folder
+		Call CountUpdate
+	${EndIf}
+	!insertmacro Amount $0 $Fetch 2
+	${If} $Fetch != 0
+		${NSD_SetText} $FetchSaid "At its first start the game fetches its graphics by itself: $0, once. You can stop and go on whenever you like."
+	${Else}
+		${NSD_SetText} $FetchSaid ""
+	${EndIf}
 	Call WrongFolder
 	Pop $0
 	${If} $0 != ""
@@ -1563,7 +1715,10 @@ Function ReadyPage
 	!insertmacro Page
 	${If} $Found == ""
 		!insertmacro Big 4 "The game is ready"
-		!insertmacro Text 26 20 "At its first start it fetches its graphics by itself: ${FETCH}, once. With a fast connection this takes a few minutes."
+		${If} $Fetch != 0
+			!insertmacro Amount $0 $Fetch 2
+			!insertmacro Text 26 20 "At its first start it fetches its graphics by itself: $0, once. With a fast connection this takes a few minutes."
+		${EndIf}
 	${ElseIf} $FoundSerial = ${SERIAL}
 		!insertmacro Big 4 "The game is whole again"
 		!insertmacro Text 26 20 "At its next start it also looks at its graphics. Your $Yours are there as before."

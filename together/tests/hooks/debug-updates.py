@@ -26,7 +26,7 @@ sub("src/game_updates.cpp", '''	this->HandleText();
 		if (std::error_code error; this->runs && !std::exchange(named, true)) say(fmt::format("the program is {}", std::filesystem::read_symlink("/proc/self/exe", error).string()));
 		std::string now{STEPS[to_underlying(this->step)]};
 		if (this->step == Step::Fetching && this->fetcher != nullptr) now += fmt::format(" {}, {} parts, {} bytes", STATES[to_underlying(this->fetcher->GetState())], this->fetcher->GetCount(), this->fetcher->GetTotal());
-		if (this->step == Step::Offer) now += " " + this->offer->version.name;
+		if (this->step == Step::Offer) now += fmt::format(" {}, {} bytes to fetch, {} bytes go", this->offer->version.name, this->offer_bytes, this->offer_gone_bytes);
 		if (now != last) say(fmt::format("{}: {}", this->own.has_value() ? this->own->version.name : "?", now));
 		last = now;
 		const bool busy = this->step == Step::Looking || this->step == Step::Reading || (this->step == Step::Fetching && (this->fetcher == nullptr || this->fetcher->GetState() != GameFilesFetcher::State::Missing));
