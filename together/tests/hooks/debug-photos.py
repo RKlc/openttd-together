@@ -135,7 +135,7 @@ static bool ConTraffic(std::span<std::string_view> argv)
 	}
 	return true;
 }
-/* until <trams in each direction> <other road vehicles> <x1> <y1> <x2> <y2>: the world goes on until so many are between these tiles, and then it stands still. */
+/* until <trams> <other road vehicles> <x1> <y1> <x2> <y2>: the world goes on until so many are between these tiles, and then it stands still. */
 static bool PhotosMoment(const std::string &line)
 {
 	static int tries = 0;
@@ -150,7 +150,7 @@ static bool PhotosMoment(const std::string &line)
 		if (x < want[2] || y < want[3] || x > want[4] || y > want[5]) continue;
 		if (GetRoadTramType(v->roadtype) == RoadTramType::Tram) trams[to_underlying(DirToDiagDir(v->direction))]++; else others++;
 	}
-	const bool there = (std::min(trams[0], trams[2]) >= want[0] || std::min(trams[1], trams[3]) >= want[0]) && others >= want[1];
+	const bool there = trams[0] + trams[1] + trams[2] + trams[3] >= want[0] && others >= want[1];
 	if (tries % 200 == 100) {
 		int all = 0, out = 0;
 		for (const RoadVehicle *v : RoadVehicle::Iterate()) if (v->IsFrontEngine() && GetRoadTramType(v->roadtype) == RoadTramType::Road) { all++; out += !v->vehstatus.Test(VehState::Hidden); }

@@ -2,29 +2,73 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
-## 7.1 — 2 January 2027
+## 1.0 — 2 January 2027
 
-The land looks natural and shows its squares while you build, one drag leads through a hill, and the game starts quickly. This version plays only with itself, so everybody who plays together needs it.
+The first public version of this edition of OpenTTD. It stands on the release `pxp-2701.1-p1` of the PX patch, and with it on JGR's Patch Pack. Below is what it adds to them. Only the very same version can play together.
 
-- **The land fits what stands on it.** All grounds are drawn anew, as fine as the houses and streets beside them, calmer and less bright, and the sand has no large dunes any more. Where something is built in the sand, dry grass grows out of it, and a soft shadow lies on the ground. On hills one sees again where a level begins and ends.
-- **A thin grid shows the squares of the land.** It comes by itself while you hold a tool that builds something or tells you something about the land, and it goes when you put the tool down. The setting *Show the grid with a tool* turns that off. The key *H*, or *Grid* in the menu of the cog wheel, shows it all the time. In the window of a vehicle, of orders and of signals *H* does what it did before, once you have clicked into it.
-- **The fields have crops of their own:** grain, or plants in wide rows, from the plough to the harvest, with a strip of grass around each field. On the meadows stand haycocks, and here and there a large stack, where the original game has rocks in the grass.
-- **Mouths of tunnels side by side share one wall,** for trains and for cars, and the bank around them is smooth. In 7.0 they cut into each other.
-- **One drag through a hill.** With an excavation open, draw a track or a road from the land into it, through it and out again. The mouths of the tunnel are built with the line, and the land in front of them is made even where that is needed. While you drag, you see the length, the new mouths and the cost.
-- **An excavation can be made smaller than it was opened,** down to 12 by 12 tiles, to see more of the land around it. The setting *Smallest excavation* changes that.
-- **From very far away the main view shows the same world from higher up,** in the colours that the land has from near. Its views of owners, routes and industries have the colours of the map window.
-- **The game starts quickly,** also when the computer has just been switched on. It remembers where each picture lies in the graphics sets. Until now it read through two gigabytes at every start, which could take up to twenty seconds. Only the very first start takes longer.
-- **An update says its size** before it begins: how much is fetched, and how much goes from the disk. Seven older sets, which worlds of earlier versions need, take 52 MB now in place of 981 MB.
-- **Another folder is no new beginning.** When you choose one in the setup file, your settings come along, and the graphics are taken from your other game, so only what is new is fetched. The setup also offers to remove the older game afterwards: it copies your worlds, recordings and everything else of yours first and compares them, and then only its own files go.
-- **Trains wait in the station while there is no way to the next one** in every new world now. For a world that you have, the setting of that name stays as it is.
-- **For new players a new game waits until the host ends the pause,** as a loaded one does already, so it no longer starts by itself when a friend joins.
-- **Oil wells and 24 other industries of *Real Industries* are seen in the snow too.** Until now they were invisible there.
-- **Our headquarters and airports have the sun on their right,** like all other buildings.
-- **Repaired:** the square for building is seen whole again on the new ground, at shores, rivers, tracks and foundations.
-- **Repaired:** signals that were dragged past a standing train and into a tunnel, or track that was converted there, could end a network game for everybody. So could a signal or a track on a way out of a tunnel that a crashed train had booked.
-- **Repaired:** a train that has waited for a way to its next stop is no longer called lost once it has something else to do.
+**To begin,** download `OpenTTD-Together-1.0.exe` and start it. It needs Windows 10 or newer with 64 bit and 4 GB on the disk, and no administrator. Windows does not know it yet and asks: *More info*, then *Run anyway*. The first start fetches the graphics, sounds and music from their authors' own addresses, 2.84 GB, once. You can pause, quit or lose the connection, and it goes on where it was. Every step with a picture: the [guide](https://openttd-together.games.itacon.sk/guide.html).
 
-## 7.0 — 1 January 2027
+### The world
+
+- **Ground that looks like ground.** Grass, sand, snow and rock are painted as large pictures over many tiles, as fine as the houses that stand on them, so the land shows no pattern of squares. One runs into the other in an uneven line, and beaches, river banks and the mouths of tunnels fit in. The setting *New ground* brings back the old one.
+- **Fields with crops of their own,** grain or plants in wide rows, from the plough to the harvest, and haycocks on the meadows.
+- **28 graphics sets that fit each other,** by the CZTR Team and Temporal8: tracks, trains, roads, towns, industries, airports and ships in high resolution. The game fetches them, puts them in the right order, and a world keeps those with which it was begun.
+- **New headquarters, ships of the early years, and trees of the hot and the cold land.**
+- **From very far away the main view shows the same world from higher up,** in the colours that the land has from near.
+- **A city behind the main menu** that lives in the very graphics you play with.
+
+### Windows
+
+- **Light windows** with fine lines, round corners and clear letters, in the colours the game has always had. One switch in the options brings the old look back.
+- **A ribbon that fits the screen,** from 800 × 600 to 4K, with icons drawn for every size, and new pictures in all menus, tools and lists.
+- **Windows open where you left them,** also after a restart, and the orders and details of a vehicle under its window.
+- **Painted faces for the managers.** Fourteen people, whose eyes, noses, hair, glasses, coats and hats can be mixed as you like.
+- **The first picture at once.** The game starts quickly, and a small train with real smoke shows how long you have to wait.
+- **Tooltips and menus show the key** that does the same, also one that you have changed.
+- **Continue** in the main menu goes on with the last game, alone or together, and in your own company.
+
+### Building
+
+- **A thin grid shows the squares of the land while you hold a tool,** and goes when you put it down. The key *H*, or *Grid* in the menu of the cog wheel, shows it all the time.
+- **An excavation below the ground.** Only the land around the pointer is opened, with walls of earth and a fence, and the city around it goes on. Pull its corners to make it larger or smaller, or the digger to move it, and build in it with the usual tools. A sign and a pin lead to every station that lies below.
+- **One drag through a hill.** Draw a track or a road from the land into the excavation, through it and out again: the mouths of its tunnel are built with it, and the land in front of them is trimmed.
+- **The picker.** Click on a depot, a bridge, a signal or a piece of track, and the very same thing is in your hand.
+- **Copy and paste without surprises.** Whole stations, junctions and tunnels go to another place with one click. Before it you see what fits, and the price that you will pay. *Undo* says its price as well.
+- **Any depot on any track.** Four buildings for trains, among them the brick depot of the original game. One click beside a track, at its end or in its middle, and the game lays the curves and turns the gate.
+- **Look through the buildings** with the key *X*, and choose what is solid, see-through or invisible. **Zoning** with *N*: what your stations reach, which houses and industries nobody serves, and what the towns think of you.
+
+### Vehicles
+
+- **A window that helps you to choose a vehicle.** It tells as much as you want to know, and it has a search and a filter for every number, also when you replace vehicles.
+- **The way of a vehicle at a glance:** yellow arcs hop from stop to stop, there and back beside each other.
+- **Trains wait in the station while there is no way to the next one,** so you can rebuild a line in peace. It is a setting, and new worlds begin with it.
+- **A search in the lists of vehicles,** and a picture for every cargo in the list of stations.
+
+### The map
+
+- **Light and smooth,** with shaded hills, soft shores and fine lines for roads and railways. The old maps are a choice in the settings.
+- **The chain of every industry** as arcs: where its goods go, and where the next one is that takes them.
+- **The cargo flow in arcs,** with a picture of every cargo on its way, coloured by how full the vehicles are, and a filter for the links that carry too much or nothing.
+
+### Playing together
+
+- **The same game on every computer.** Two computers that show the same code can play together. Whoever wants to join with another version is told who has the older one, and can fetch the new one on the spot.
+- **A game that you host waits until you end the pause,** a new one as well as a loaded one, however many friends join.
+- **Repairs of the network game.** Faults that threw players out of a game, or ended it for everybody, are fixed.
+
+### Looking after itself
+
+- **It keeps itself up to date.** The main menu says when there is a new version, what it brings, and how much it fetches. One click brings only what is new. If a new version should ever not start, the old one comes back by itself. The game asks GitHub at its start and sends nothing about you; a switch in the options turns that off.
+- **The setup file takes care of a game that you have:** it updates it where it lies, or takes your settings and the graphics along into another folder, and removes the older game only when you want that.
+- **A log for every session,** and a recording of the whole game for those who switch it on. If something goes wrong, one double click on `SEND-LOG.cmd` packs everything into one zip, also while the game goes on.
+
+What it repairs in the three programs that it stands on is in the [README](https://github.com/RKlc/openttd-together#what-is-different-from-the-px-patch), and so is [whose work it is](https://github.com/RKlc/openttd-together#whose-work-it-is). Everything new in this edition was made with Claude by Anthropic. Please report faults [here](https://github.com/RKlc/openttd-together/issues), and not to the authors of those programs.
+
+## The previews: 0.1 to 0.7
+
+While the edition was made, between 23 December 2026 and 1 January 2027, a few players tried it. These versions came before the first public one and are no longer handed out.
+
+### 0.7 — 1 January 2027
 
 Below the ground is a building site now, and the land has a new face. This version plays only with itself, so everybody who plays together needs it.
 
@@ -42,11 +86,11 @@ Below the ground is a building site now, and the land has a new face. This versi
 - **The map window opens centred on your view again,** and the new button *Keep this place* lets it stay where you left it, for this world.
 - **The list of stations shows a picture for each cargo.** Rest on it with the mouse, and it says how much waits and how good the rating is. The buttons at the bottom of *Order lists* have pictures like all the others.
 
-## 6.2 — 1 January 2027
+### 0.6.2 — 1 January 2027
 
-The first version for everybody. Its program plays only with itself, so everybody who plays together needs this version.
+The first version with a setup file. Its program plays only with itself, so everybody who plays together needs this version.
 
-- **One small file installs the game.** `OpenTTD-Together-6.2.exe` brings the program and everything that is ours. At its first start the game fetches the graphics, sounds and music of the others from their authors' own addresses: 2.35 GB, once. You can pause, quit or lose the connection, and it goes on where it was. The file finds the game that you have, also in an unusual folder, brings it up to date where it lies, and keeps your saved games and settings. Windows' own list of programs removes it. `INSTALL.cmd` and `REMOVE-OLD.cmd` are gone.
+- **One small file installs the game.** It brings the program and everything that is ours. At its first start the game fetches the graphics, sounds and music of the others from their authors' own addresses: 2.35 GB, once. You can pause, quit or lose the connection, and it goes on where it was. The file finds the game that you have, also in an unusual folder, brings it up to date where it lies, and keeps your saved games and settings. Windows' own list of programs removes it. `INSTALL.cmd` and `REMOVE-OLD.cmd` are gone.
 - **The game looks after itself.** The main menu says when there is a new version, and what it brings. One click fetches only what is new, and the game starts again. If a new version should ever not start, the old one comes back by itself. *Check All Files* in *Help & Manuals* reads every file, puts right what is damaged, and shows the code that friends compare. The game asks GitHub at its start and sends nothing about you; a switch in *Game Options* turns that off.
 - **A friend with another version is no riddle any more.** Whoever wants to join a game with another version is told who has the older one. If it is you, the game offers the new version, and joins by itself after that. If it is the host, a line in the chat there says so.
 - **The industry chains on the map.** The button *Chain* in the layer of the industries draws an arc from each industry to the nearest one that takes its cargo, in the colour of the industry where it starts. The window of the chains leads there too. *Height* and *Names* beside it show and hide the hills and the names.
@@ -64,7 +108,7 @@ The first version for everybody. Its program plays only with itself, so everybod
 - **Repaired:** a train whose way ends in a depot no longer leaves track booked behind it.
 - **Repaired:** the schedules of a company go on to the one that takes it over. Until now nobody could change them any more.
 
-## 6.1 — 31 December 2026
+### 0.6.1 — 31 December 2026
 
 Repairs, most of them for trains that block each other and for whatever is built or driven below the ground. Its program plays only with itself, so everybody who plays together needs this version.
 
@@ -82,7 +126,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** a damaged file with copies no longer ends the game. A copy that cannot be read is left out, and the others stay.
 - **Repaired:** the small text beside a menu no longer covers the menu, and names only keys that you can use there.
 
-**The second package of 6.1, of the same day,** has the new things. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
+**The second package of 0.6.1, of the same day,** has the new things. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
 
 - **The cargo flow runs in arcs** from station to station, on the map and in the map window, with a lane for each direction in the colour that says how full the vehicles are. A plate on each arc shows what it carries. Rest on it with the mouse, and a list names every cargo, its amount, how full it is and the travel time; with *Ctrl* also what would fit in and the distance. The window has a picture for each cargo, and a scale with two handles: only the links whose colour lies between them stay on the map, such as the overloaded ones. The setting *Look of cargo flow overlay* brings the straight lines and the letters back.
 - **The map is light and smooth,** in all seven layers of its window: soft shores, hills in a gentle light, towns, roads and railways in fine lines, and one step nearer than before. Where two names would cover each other, the larger town keeps its name. The main view shows the same map when you look from very far away.
@@ -94,11 +138,11 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** a copy with a bridge or an object that was pasted over houses left false traces on the map when the town allowed only some of the houses to go. Whoever looked at such a place later could be thrown out of the game.
 - The newest repair of OpenTTD for its sounds is in it.
 
-**The third package of 6.1, of the same day,** is the second one with one more repair. Its program plays only with itself, so everybody who plays together needs the third one.
+**The third package of 0.6.1, of the same day,** is the second one with one more repair. Its program plays only with itself, so everybody who plays together needs the third one.
 
 - **Repaired:** the game ended for everybody when a copy with a tunnel was pasted over houses, and the town let only the first of the two houses at its mouths go.
 
-## 6 — 30 December 2026
+### 0.6 — 30 December 2026
 
 - **The managers have painted faces, and you put yours together.** *New Face* in the window of your company opens fourteen people, from the *Investor* to *Granny*. Take one as it is, or mix them: the head of one, and the eyes, brows, nose, mouth, hair, beard, glasses, clothes and hat of others. Sliders change sizes, and hair, clothes and eyes take other colours. The dice makes somebody new, and every step can be undone. The face that you chose last is there again in your next company, and a company of an older saved game gets somebody of its own. The setting *Painted faces of the managers* brings back the faces of the original game and their window.
 - **New headquarters:** five buildings, from a small house with a garden and a pool to a turning tower with a place for helicopters, in high resolution and with the colour of the company.
@@ -115,14 +159,14 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **30 repairs of OpenTTD, JGR's Patch Pack and the PX patch** that came after the release on which this edition stands.
 - **Repaired:** two trains that cannot be coupled no longer drive into each other. Track no longer stays booked behind two passages below the ground that follow each other. A click on a template builds its train in a depot below the ground too. A lorry that stands across a stop below the ground finds its way out. The wheels of a train turn as fast as it drives, wherever its engine stands.
 
-**The second package of 6, of the same day,** has one change of a habit and what the tests found after the first one. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
+**The second package of 0.6, of the same day,** has one change of a habit and what the tests found after the first one. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
 
 - **The wheel turns the same way with *Ctrl* as without it.** The direction that zooms in goes deeper below the ground, and the one that zooms out comes up again.
 - **Repaired:** what lies below the ground follows when a world is opened with other graphics sets than it was saved with, for example with a newer one. Until now the roads there, with their mouths and depots, became roads of another kind or of none, and track of a kind that a missing set had brought was no track of any kind. On the surface it was always right.
 - **Repaired:** a world with a depot for road vehicles below the ground could be refused as damaged when the game before it had other graphics sets.
 - **Repaired:** whoever changes the graphics sets of a running game finds every track as it was.
 
-**The third package of 6, of the same day,** repairs what was found by a player who is a program and gives every order that the game knows, thousands of times. It plays only with itself again.
+**The third package of 0.6, of the same day,** repairs what was found by a player who is a program and gives every order that the game knows, thousands of times. It plays only with itself again.
 
 - **Repaired:** a station can have a stop on the surface and another one exactly below it or on a bridge above it. The game took one for the other, and it could end for everybody when one of them was removed or when a lorry drove through.
 - **Repaired:** whoever wanted to join a game could be sent away again and again, when a station had a stop on a bridge and lorry stops besides, or when an airport floated on a canal.
@@ -130,12 +174,12 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** removing or exchanging the departures of a schedule that no vehicle has ended the game.
 - **Repaired:** a company no longer pays for a canal or a track that something was pasted over.
 
-**The fourth package of 6, of the same day,** gives the toolbars back their size. It plays only with itself again.
+**The fourth package of 0.6, of the same day,** gives the toolbars back their size. It plays only with itself again.
 
-- **Repaired:** the toolbars for building are as tight around their icons as in 5.8. Since the picker stood in the ribbon, all of them had been half as wide again.
+- **Repaired:** the toolbars for building are as tight around their icons as in 0.5.8. Since the picker stood in the ribbon, all of them had been half as wide again.
 - **The entries of the menus show their key.** Rest with the mouse on *Transparency* in the menu of the gear, and beside the menu stands *Ctrl + X*. It is the key of your own `hotkeys.cfg`, as at the buttons, and an entry without a key says nothing. The zoning shows its key in the same small frame.
 
-## 5.8 — 29 December 2026
+### 0.5.8 — 29 December 2026
 
 - **The way of a vehicle is drawn in arcs.** Click on a vehicle, and yellow arcs hop from stop to stop, with smooth edges. An arc bends to the left of its direction, so the way there and the way back lie beside each other. The setting *Look of vehicle route overlay* also has white arcs and the straight lines of the original game.
 - **The picker takes the thing itself.** Click with it on almost anything that can be built, and the tool for it is in your hand: *Autorail* or *Autoroad* for a piece of track or road, the same signal, depot, station, bridge, airport or tree, the tool for tunnels, and below the ground what lies there.
@@ -146,7 +190,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **A saved game that you host waits after loading** until you press the pause button, however many players join. The setting *Pause after loading a game* has *never*, *as the host* and *always*.
 - **The city behind the main menu:** all trains go round it now, on level ground, and the trams go round some blocks instead of turning at the end of a street.
 
-## 5.7 — 28 December 2026
+### 0.5.7 — 28 December 2026
 
 - **A small train shows how long you have to wait.** It drives along the bar, and its smoke drifts away behind it: at the start, on the way into a new world, a saved game or the game of somebody else, while the game looks for graphics sets, and in downloads. The first picture is there at once, where the screen stayed black for up to two seconds before. And a game that you load no longer stands still without a word.
 - **The name of a town says again what the town thinks of you:** red when it is angry, orange in between, green when it is happy. Near, the number of inhabitants has the colour, from far away the whole name. On the light glass most of these colours had got lost.
@@ -164,7 +208,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** building an airport on to the landing place of an oil rig ended the game. Now it is refused.
 - **Repaired:** a road vehicle that was replaced with a load on board was too light until its next stop.
 
-**The second package of 5.7, of the same evening,** has these repairs as well. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
+**The second package of 0.5.7, of the same evening,** has these repairs as well. Its program and the one of the first package do not let each other into a network game, so everybody who plays together needs the second one.
 
 - **Repaired:** a plain wagon that stood right beside an articulated one, a wagon made of several parts, took parts of its neighbour along when it was dragged in a depot. After that the depot could show the same train twice, with the same number, and *Sell all* could end the game. A player who joined again then fell out at once.
 - **Repaired:** the same could happen to a train with a double-headed locomotive, when you dragged one of its halves with *Ctrl* and everything behind it.
@@ -172,7 +216,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** replacing a train that is led by a wagon could end the game.
 - **Repaired:** the names of the four sides of the map are whole in the window *External cities*.
 
-**The third package of 5.7** goes through everything below the ground once more. It, too, plays only with itself, so everybody who plays together needs this one.
+**The third package of 0.5.7** goes through everything below the ground once more. It, too, plays only with itself, so everybody who plays together needs this one.
 
 - **Repaired:** a bus or lorry that came out of a bend straight into a stop below the ground ended the game for everybody.
 - **Repaired:** the same could happen when a stop was built below the ground just where a long bus was driving round a bend. Now it is refused, as on the surface.
@@ -189,7 +233,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** a click into a list of vehicles could end the game when one of them had been sold at that very moment. So could a list that is sorted by the kind of timetable.
 - **Repaired:** dragging a group of vehicles, or a slot, could end the game when another player of the same company deleted it at that moment.
 
-## 5.6 — 28 December 2026
+### 0.5.6 — 28 December 2026
 
 - **The lists of trains, road vehicles, ships and aircraft get narrow.** They open with less of the screen, only as wide as the names of your groups and the texts of the buttons need, and can be made narrower still. The groups on the left and the vehicles on the right are always both there: the buttons go into more rows, with their whole texts, and the list keeps its height. A list opens again with the size that you gave it.
 - **A tunnel is one thing.** An area that you copy brings its railway tunnels along, as road tunnels before: with ramps, signals, depots, stations and waypoints, turned and mirrored too, and also when you copy in the view below the ground. One drag of the bulldozer over a hill takes a tunnel away with everything inside. If a station or a depot lies in it, the game asks first.
@@ -203,7 +247,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** an electric train that drove out of a depot below the ground could lose its power at the mouth of the tunnel and stay there for good. If one stands there in your world, start it again.
 - **Repaired:** a pasted bridge or tunnel with a road and a tram track on it fell down again at once.
 
-## 5.5 — 27 December 2026
+### 0.5.5 — 27 December 2026
 
 - **Buying a vehicle is clear at a glance.** The button *View* says how much the window tells about a vehicle: *Basic* what counts for the game, *Normal* also the short facts of its graphics set, such as the manufacturer, *Full* also the long text that its authors wrote. The list of vehicles gets the space that becomes free.
 - **A filter for everything.** *Filter* opens beside the list: steam, diesel or electric, the cargo, and for capacity, speed, power, cost and every other number two ends to drag or to type. The list follows at once and says how many of all are shown. What the filter has found can be hidden with one click.
@@ -221,7 +265,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **The log can be packed while you play.** `SEND-LOG.cmd` takes a second, and the game goes on.
 - **The PX patch of 26 December** is inside: the vehicles on a tile stand in the same order on every computer of a network game, and payments at stations on several levels go by the real tiles.
 
-## 5.4 — 27 December 2026
+### 0.5.4 — 27 December 2026
 
 - **Track no longer stays booked for good.** Without signals a train books its whole way up to the next station. When you turned such a train round, everything behind the next tunnel stayed dark, and no train could use it any more. Now a train gives back all of its way, also when it is turned while it waits, is sold or has crashed. And if a piece of track is ever left booked without a train, it becomes free by itself within seconds. That heals the worlds you have saved too: nothing has to be torn down.
 - **A train does not wait for ever before a tunnel** whose way is free, and one that you turn round while it drives into a depot comes out again.
@@ -237,7 +281,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Worlds of earlier versions** open without a message about the new bridges, and can be hosted for others.
 - Below ground it no longer rains, and closed windows no longer leave their pictures at the edge of the map. While a vehicle drives from a ramp onto a low bridge, the first pillar is no longer drawn across the deck.
 
-## 5.3 — 26 December 2026
+### 0.5.3 — 26 December 2026
 
 - **Any train depot on any track.** The window offers four buildings, on every kind of track: the brick depot of the original game, which is back in high resolution, the old shed, the large hall and the grey one. Each is complete on a single square. The depots that you have built already become complete too, and a depot keeps its building when you change the track under it.
 - **The game places it for you.** Beside a track the depot takes over its kind, turns its gate to it and adds the curves. At the end of a track you click on the last piece, and the depot takes its place. In the middle of a track one click places two of them back to back: one long building with a gate at each end. While you move the mouse you see the building as it will stand. The four directions in the window count on open land, or while you hold **Ctrl**. Click on a depot of yours with another building chosen, and it becomes that one.
@@ -254,7 +298,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** in the details of a train the text started on the picture of the wagon.
 - **Repaired:** a label in *Transparency Options* promised that costs and income disappear with the loading arrows. They do not, and it no longer says so.
 
-## 5.2 — 26 December 2026
+### 0.5.2 — 26 December 2026
 
 - **Zoning with one key.** The zoning toolbar has four buttons. Each holds a choice for the outer and for the inner borders of the tiles, and shows both as small pictures. One of them is always pressed, and what you choose in the two boxes belongs to it, also when the game is closed. At the start they hold nothing; station catchment with unserved buildings; unserved industries; and the authority of the towns.
 - **N** goes to the next button and after the last one to the first, also while the toolbar is closed. Then a small label at the mouse says for two seconds what the map shows. **Ctrl + N** opens the toolbar.
@@ -263,7 +307,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** the zip of `SEND-LOG.cmd` said that the English language file was missing. It looked for it in the folder of older versions.
 - **Repaired:** in a message of a single line, such as an estimated cost, the warning sign was cut off at the top and bottom.
 
-## 5.1 — 25 December 2026
+### 0.5.1 — 25 December 2026
 
 - **Letters with accents are whole:** Š, Ž, Á, Ü and all their relatives. On Windows the foot of every capital with an accent was cut off, in names and headlines above all. No line got higher for it.
 - **The local authority** of a town has a button for everything you can do there, with its picture and its price. It turns golden under the mouse, and what you cannot pay for yet is pale. The rules of the town stand apart from it, each with its own menu. The companies are listed with a face for their rating, the best first, and a town without one says so.
@@ -276,7 +320,7 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** the yellow label of a button no longer lies over its open menu.
 - **Repaired:** levelling land beside a large object, or placing a row of objects, could change the ground under something that still stood there.
 
-## 5 — 25 December 2026
+### 0.5 — 25 December 2026
 
 - **Light windows.** Every window has a light ground, dark letters, one thin line and round corners instead of heavy frames. Its title bar has the colour of the window, or of the company it belongs to. *Game Options* brings the old look back.
 - **Error messages** say in plain letters on light red what is wrong, with a warning sign.
@@ -292,12 +336,12 @@ Repairs, most of them for trains that block each other and for whatever is built
 - **Repaired:** whoever cleared tram track in a town after road works there could end a network game for everybody. The fault is in OpenTTD itself.
 - **Repaired:** a copied area that was pasted over a large object could lose a track again, and whoever joined the network game later was thrown out.
 
-## 4.1 — 24 December 2026
+### 0.4.1 — 24 December 2026
 
 - **The start screen shows the game as it is:** behind the main menu lives a city of 20,000 in the graphics you play with, with trams, trains on a double ring, trucks, ships, and planes between two airports, and the view glides slowly around it. If one of the sets is missing, the old start screen comes back.
 - The shortcut on the desktop is called `OpenTTD-Together`, with a dash like everything else.
 
-## 4 — 24 December 2026
+### 0.4 — 24 December 2026
 
 Built on the PX patch `pxp-2612.1-p4`, like all versions before it.
 
@@ -307,22 +351,22 @@ Built on the PX patch `pxp-2612.1-p4`, like all versions before it.
 - **A quiet start:** the music is off, and so is the rain, with the dark sky that comes with it, until you switch them on. An update asks once whether to change this in your game.
 - **The name:** the program is `openttd-together.exe` and its folder `OpenTTD-Together`. An update renames both, if you like. *About OpenTTD* says on whose work it stands.
 
-## 3.1 — 23 December 2026
+### 0.3.1 — 23 December 2026
 
 - The installer asks where the game shall go, on any drive.
 - It finds an earlier version wherever it lies, adds only what is new, and can move the whole game to another place.
 
-## 3 — 23 December 2026
+### 0.3 — 23 December 2026
 
 - The ribbon at the top takes the width of the screen, with icons drawn for every size.
 
-## 2 — 23 December 2026
+### 0.2 — 23 December 2026
 
 - Parts added to an airport, and turned airports, have pictures in full detail.
 - Pasting a copied area over a level crossing no longer throws out the players who join later.
 - A tool that removes every older OpenTTD.
 
-## 1 — 23 December 2026
+### 0.1 — 23 December 2026
 
 - The same game on every computer, by one installer: the PX patch with 28 sets of graphics, sounds and music.
 - In a network game, a newly bought aircraft flies the same way for everybody, and pasting, or a road bridge over an underground entrance, no longer ends the game.

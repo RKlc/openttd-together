@@ -1,6 +1,6 @@
 # Makes the files of a version and hands them out. Nothing comes from a computer of ours: GitHub builds everything out of the source of the tag, and its log shows to everybody how.
-#   tag together-6.2     builds every file of 6.2 and lays them out as a trial. No game offers that version yet, so it can be tried in peace
-#   tag offer-6.2        adds the signed text about the newest version, together/release/signed/6.2.txt, and makes the trial the latest release. From then on every game offers it. Before that it looks whether
+#   tag together-1.0     builds every file of 1.0 and lays them out as a trial. No game offers that version yet, so it can be tried in peace
+#   tag offer-1.0        adds the signed text about the newest version, together/release/signed/1.0.txt, and makes the trial the latest release. From then on every game offers it. Before that it looks whether
 #                        a key that the games know has signed the text, whether it names the files that lie there, and whether the version is newer than the one that is offered now
 name: Release
 

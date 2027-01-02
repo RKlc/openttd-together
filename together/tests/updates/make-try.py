@@ -3,7 +3,7 @@
 
     make-try.py <finished game> <program with the hook debug-updates.py> <its languages> <out>        the program may be the one for Windows
 
-<out>/internet is for internet.py: releases together-6.2 and together-6.3, signed with a key of its own, and what comes from elsewhere. <out>/6.2 and <out>/6.3 are the finished games, <out>/setup is version 6.2 as a setup file leaves it: without the graphics.
+<out>/internet is for internet.py: releases together-1.0 and together-1.1, signed with a key of its own, and what comes from elsewhere. <out>/1.0 and <out>/1.1 are the finished games, <out>/setup is version 1.0 as a setup file leaves it: without the graphics.
 The key is written into <out>/key.txt; the program has to know it (RELEASE_KEYS in src/together.h).
 """
 import csv, hashlib, os, shutil, subprocess, sys
@@ -11,7 +11,7 @@ GAME, PROGRAM, LANG, OUT = sys.argv[1:5]; COMPUTER, EXE = ("win64", "openttd-tog
 SETS = ["4d490320", "4d490401", "54454d09", "4f534658", "4f4d5358"]      # small graphics sets, sounds and music
 pinned = {r["id"]: r for r in csv.DictReader(open(HERE + "/../../installer/pinned.csv"))}
 sha = lambda d: hashlib.sha256(d).hexdigest(); blake = lambda d: hashlib.blake2b(d, digest_size=32).hexdigest()
-for d in ("internet", "6.2", "6.3", "setup"): shutil.rmtree(OUT + "/" + d, ignore_errors=True)
+for d in ("internet", "1.0", "1.1", "setup"): shutil.rmtree(OUT + "/" + d, ignore_errors=True)
 for d in ("github", "elsewhere", "store"): os.makedirs(NET + "/" + d)
 
 # ---- where the parts come from
@@ -37,9 +37,9 @@ def files(version):
     for n in ("toolbar_icons.grf", "loading_screen.dat", "ships.grf"):
         d = open(GAME + "/baseset/" + n, "rb").read(); yield "baseset/" + n, d, "pictures"
     yield "docs/changes.txt", b"version " + version.encode(), "game"
-    if version == "6.2": yield "docs/only in 6.2.txt", b"this one goes", "game"
-    if version == "6.3": yield "docs/new/only in 6.3.txt", b"this one comes", "game"
-    if version == "6.3": yield "baseset/large.dat", os.urandom(3_000_000), "pictures"
+    if version == "1.0": yield "docs/only in 1.0.txt", b"this one goes", "game"
+    if version == "1.1": yield "docs/new/only in 1.1.txt", b"this one comes", "game"
+    if version == "1.1": yield "baseset/large.dat", os.urandom(3_000_000), "pictures"
     for n in sorted(os.listdir(LANG)):
         if n.endswith(".lng"): yield "lang/%s/%s" % (version, n), open(LANG + "/" + n, "rb").read(), "languages"
     yield EXE, program + b"version " + version.encode(), "program"      # what stands behind the end of a program does it no harm
@@ -47,7 +47,7 @@ def files(version):
 subprocess.run(["openssl", "genpkey", "-algorithm", "ed25519", "-out", OUT + "/key.pem"], check=True) if not os.path.exists(OUT + "/key.pem") else None
 open(OUT + "/key.txt", "w").write(subprocess.run(["openssl", "pkey", "-in", OUT + "/key.pem", "-pubout", "-outform", "DER"], capture_output=True, check=True).stdout[-32:].hex() + "\n")
 before = []
-for version in ("6.2", "6.3"):
+for version in ("1.0", "1.1"):
     rows = []
     for path, data, source in files(version):
         t = "%s/%s/%s" % (OUT, version, path); os.makedirs(os.path.dirname(t), exist_ok=True); open(t, "wb").write(data); rows.append(dict(path=path, bytes=len(data), sha256=sha(data), blake2b=blake(data), source=source))
@@ -59,11 +59,11 @@ for version in ("6.2", "6.3"):
     run("files", OUT + "/" + version, OUT + "/files.csv", OUT + "/sources.csv", out, "--version", version, "--date", "2027-01-14", "--news", OUT + "/news.txt", "--computer", COMPUTER, *before)
     run("newest", out); run("sign", out, OUT + "/key.pem"); run("check", out, "--game", OUT + "/" + version)
     shutil.copy("%s/files-%s.txt" % (out, COMPUTER), "%s/%s/files.txt" % (OUT, version)); before = ["--before", "%s/files-%s.txt" % (out, COMPUTER)]
-open(NET + "/github/latest", "w").write("together-6.2")
+open(NET + "/github/latest", "w").write("together-1.0")
 
-# ---- version 6.2 as the setup file leaves it
+# ---- version 1.0 as the setup file leaves it
 elsewhere = {s["id"] for s in sources[:6]}
-for path, data, source in files("6.2"):
+for path, data, source in files("1.0"):
     if source in elsewhere: continue
     t = OUT + "/setup/" + path; os.makedirs(os.path.dirname(t), exist_ok=True); open(t, "wb").write(data)
-os.chmod(OUT + "/setup/" + EXE, 0o755); shutil.copy(OUT + "/6.2/files.txt", OUT + "/setup/files.txt")
+os.chmod(OUT + "/setup/" + EXE, 0o755); shutil.copy(OUT + "/1.0/files.txt", OUT + "/setup/files.txt")

@@ -39,7 +39,7 @@ import glob, sys
 lists = [(int(next(l for l in open(f, encoding="utf-8") if l.startswith("serial ")).split()[1]), f) for f in glob.glob(sys.argv[1] + "/*.txt")]
 print(max(lists)[1] if lists else "")
 PY
-)        # what did not change since the newest version that was handed out stays where that one put it
+)        # the newest version that was handed out: a path that was a file there may not be a folder now
 python3 "$S/together/release/release.py" files $P/package/reference $P/package/files.csv $P/package/sources.csv "$OUT" --version "$VERSION" --date "$DAY" --news "$S/together/release/news.txt" ${last:+--before "$last"}
 python3 "$S/together/release/release.py" check "$OUT" --game $P/package/reference
 

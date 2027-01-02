@@ -1,6 +1,6 @@
-Version 7.1
+Version 1.0
+The first public version: from here on the numbers count anew
 The land looks natural, with new fields and haycocks, and a thin grid while you build
 One drag takes a track or a road through a hill, with the mouths of its tunnel
 The game starts quickly, also when the computer has just been switched on
 Seen from very far away, the world keeps its colours
-The setup file takes your settings along into another folder

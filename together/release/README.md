@@ -13,10 +13,10 @@ Both are plain text, one thing on each line. A game skips a line that it does no
 ```
 signature 1a2b3c4d <128 signs>
 together-newest 1
-serial 6030099
-version 6.3
+serial 11010099
+version 1.1
 date 2027-01-14
-program together-6.3
+program together-1.1
 new <one point of what is new>
 needs <serial>                                    only when an older program cannot unpack this version
 files win64 <bytes> <checksum> <address of files-win64.txt>
@@ -26,10 +26,10 @@ files win64 <bytes> <checksum> <address of files-win64.txt>
 
 ```
 together-files 1
-serial 6030099
-version 6.3
+serial 11010099
+version 1.1
 date 2027-01-14
-program together-6.3
+program together-1.1
 look <address of newest.txt>
 page <address for a person>
 new <one point of what is new>
@@ -41,8 +41,8 @@ end
 ```
 
 - **Checksums** are BLAKE2b with 256 bits. `newest.txt` is signed with Ed25519, and it names the size and the checksum of the list, which names those of every file. So one signature holds for all.
-- **The serial** puts versions in order: 6030099 is 6.3, 6030199 is 6.3.1, and 6030003 is the third trial of 6.3. A trial comes before the version that it is for, and no two releases share a number.
-- **A part** is one thing to fetch: a file as it is, or packed with `xz` or `gz`, or several files as `tar.xz` or `tar.gz`. A part whose files have not changed keeps the address of the release that brought it, so an update stays small. **For that reason a release is never deleted.**
+- **The serial** puts versions in order: 11010099 is 1.1, 11010199 is 1.1.1, and 11010003 is the third trial of 1.1. A trial comes before the version that it is for, and no two releases share a number. They begin above ten million, because games of the trials before 1.0, the first public version, have smaller ones.
+- **A part** is one thing to fetch: a file as it is, or packed with `xz` or `gz`, or several files as `tar.xz` or `tar.gz`. Every release holds all parts of ours, also those that have not changed, so none needs another one. An update stays small all the same: a game compares its files and fetches only the parts of those that it lacks.
 - **A graphics set of OpenTTD's own server** has the address `store <type> <id> <checksum>`, and the game asks that server for it in the usual way. We do not pass such sets on.
 - **`look`** lies in the installed list and not in the program.
 
@@ -52,26 +52,26 @@ end
 
 ```bash
 cd /opt/px/package; T=/opt/px/src/together/release/release.py
-python3 $T files reference files.csv sources.csv out --version 6.3 --date 2027-01-14 --news news.txt --before 6.2/files-win64.txt      # the first line of news.txt is "Version 6.3", then come three to five points
+python3 $T files reference files.csv sources.csv out --version 1.1 --date 2027-01-14 --news news.txt --before 1.0/files-win64.txt      # the first line of news.txt is "Version 1.1", then come three to five points
 python3 $T newest out
 python3 $T sign out key.pem                    # only the one who has the key
 python3 $T check out --game reference          # unpacks and compares everything that is ours
 ```
 
-`--before` is the list of the version before: what has not changed since then is not made again. A path that was a file in any version whose list lies beside it may not be a folder now, nor the other way round: the game cannot change that, so `release.py` refuses it.
+`--before` is the list of the version before. A path that was a file in any version whose list lies beside it may not be a folder now, nor the other way round: the game cannot change that, so `release.py` refuses it.
 
-All of `out` belongs to the release `together-6.3` on GitHub, beside the setup file. The names of the files matter, because the lists name them. `for-crash-reports-<number>.exe.zst` is the program with the names of its functions: no game fetches it, and [`read-crash.sh`](../tests/read-crash.sh) needs it.
+All of `out` belongs to the release `together-1.1` on GitHub, beside the setup file. The names of the files matter, because the lists name them. `for-crash-reports-<number>.exe.zst` is the program with the names of its functions: no game fetches it, and [`read-crash.sh`](../tests/read-crash.sh) needs it.
 
 ## How a version is handed out
 
 [`build.sh`](build.sh) does all of the above for a tag, in a new Debian, and GitHub does the rest ([`release.yml`](../../.github/workflows/release.yml)):
 
-1. The tag `together-6.3` is pushed. GitHub builds every file out of the source of that tag and lays them out as a *pre-release*. No game offers it yet.
+1. The tag `together-1.1` is pushed. GitHub builds every file out of the source of that tag and lays them out as a *pre-release*. No game offers it yet.
 2. That release is tried, with the very files that lie there.
-3. `release.py newest` writes `newest.txt` out of its list, the one who has the key signs it, and it goes into the source as `signed/6.3.txt`. The list goes there as well, as `versions/6.3.txt`: what does not change in the next version stays where this one put it, and no game fetches it again.
-4. The tag `offer-6.3` is pushed on that commit. GitHub looks whether a key that the games know has signed the text (`release.py verify`), whether the version is newer than the one that is offered now, and whether the text names the very list that lies there. Then it lays the text beside the files and makes the release the latest one. From then on every game offers it.
+3. `release.py newest` writes `newest.txt` out of its list, the one who has the key signs it, and it goes into the source as `signed/1.1.txt`. The list goes there as well, as `versions/1.1.txt`.
+4. The tag `offer-1.1` is pushed on that commit. GitHub looks whether a key that the games know has signed the text (`release.py verify`), whether the version is newer than the one that is offered now, and whether the text names the very list that lies there. Then it lays the text beside the files and makes the release the latest one. From then on every game offers it.
 
-**To try the update itself,** take an installed 6.3, and write `version 6.3-trial-1` and `serial 6030001` into its `files.txt`: a trial comes before its version, so that game is offered 6.3 like an older one. Exchange a few of its files, and put their new sizes and checksums into the list, so that there is something to fetch.
+**To try the update itself,** take an installed 1.1, and write `version 1.1-trial-1` and `serial 11010001` into its `files.txt`: a trial comes before its version, so that game is offered 1.1 like an older one. Exchange a few of its files, and put their new sizes and checksums into the list, so that there is something to fetch.
 
 The same source gives the same files, byte for byte, on GitHub and on any other computer, as long as Debian gives the same tools. `build.sh` says the versions of the tools, and at its end the checksum of each file.
 

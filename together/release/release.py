@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Makes the files of a release out of the finished game, signs the text about the newest version, and checks all of it the way the game does. README.md says what each file is for.
 
-    release.py files  <game> <files.csv> <sources.csv> <out> --version 6.3 --date 2027-01-14 --news <file> [--computer win64] [--before files.txt] [--tag together-6.3] [--look <address>]
-    release.py newest <out> [--needs 6.2]
+    release.py files  <game> <files.csv> <sources.csv> <out> --version 1.1 --date 2027-01-14 --news <file> [--computer win64] [--before files.txt] [--tag together-1.1] [--look <address>]
+    release.py newest <out> [--needs 1.0]
     release.py sign   <out> <key.pem>
     release.py check  <out> [--game <game>]
     release.py verify <newest.txt> <src/together.h> [--after <newest.txt of the version before>]
@@ -33,13 +33,16 @@ def checksum(data):
     return hashlib.blake2b(data, digest_size=32).hexdigest()
 
 
+COUNTED_ANEW = 10_000_000        # 1.0 is the first public version. The trials before it had numbers up to 7.0, and a game of those has to see that 1.0 is newer
+
+
 def serial(version):
-    """A number that grows with every release, and that none of them shares: 6.2 is 6020099, 6.2.1 is 6020199, and 6.2-trial-3 is 6020003, so that every trial comes before the version that it tries."""
+    """A number that grows with every release, and that none of them shares: 1.0 is 11000099, 1.0.1 is 11000199, and 1.1-trial-3 is 11010003, so that every trial comes before the version that it tries."""
     m = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?(?:-trial-(\d+))?", version)
     if not m: raise SystemExit("not a version: " + version)
     major, minor, repair = (int(x or 0) for x in m.groups()[:3]); trial = 99 if m[4] is None else int(m[4])
     assert minor < 100 and repair < 100 and (m[4] is None or 0 < trial < 99)
-    return ((major * 100 + minor) * 100 + repair) * 100 + trial
+    return COUNTED_ANEW + ((major * 100 + minor) * 100 + repair) * 100 + trial
 
 
 def pack_xz(data, program=False):
@@ -99,10 +102,10 @@ def make_files(a):
             data = open(path, "rb").read()
             assert checksum(data) == r["blake2b"], "not what the list says: " + r["path"]
         game.append(dict(path=r["path"], data=None if fetched else data, bytes=int(r["bytes"]), source=source, sum=r["blake2b"], fetched=fetched, runs=r["source"] == "program"))
-    before, earlier = [], []
+    earlier = []
     if a.before:                        # a game may have missed the versions between, so every list that lies beside it counts
         here = os.path.dirname(os.path.abspath(a.before)); texts = [open(os.path.join(here, f), newline="", encoding="utf-8").read() for f in sorted(os.listdir(here)) if f.endswith(".txt")]
-        before = read_list(open(a.before, newline="", encoding="utf-8").read())[1]; earlier = [read_list(x)[2] for x in texts if x.startswith("together-files ")]
+        earlier = [read_list(x)[2] for x in texts if x.startswith("together-files ")]
     files_before = [f for files in earlier for f in files]
     folders = lambda paths: {p[:i].lower() for p in paths for i, c in enumerate(p) if c == "/"}
     new, old = [f["path"] for f in game], [f["path"] for f in files_before]
@@ -132,10 +135,7 @@ def make_files(a):
                 where = "store %d %s %s" % (STORE[m[1]], number, m[3])
             return "part %d %s %s %s %s" % (int(s["bytes"]), s["blake2b"], kind, where, s["name"])
 
-        # what did not change since the version before stays where it is
-        same = sorted((f["path"], f["sum"]) for f in files)
-        for p in before:
-            if sorted(p["files"]) == same and p["address"]: return p["line"]
+        # every release holds all files of ours, also those that have not changed: no version needs the release of another one. A game that is updated still fetches only what has changed, because it compares its files
         if len(files) == 1 and key[1] != "languages":
             packed, kind, file = pack_xz(files[0]["data"], files[0]["runs"]), "xz", os.path.basename(files[0]["path"]) + ".xz"
         else: packed, kind, file = pack_xz(pack_tar([(f["path"], f["data"]) for f in files])), "tar.xz", ("languages" if key[1] == "languages" else "small-files-" + a.computer) + ".tar.xz"

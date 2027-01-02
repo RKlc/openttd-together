@@ -875,6 +875,7 @@ Function TakeGame
 	${EndIf}
 	${VersionCompare} "$1" "6.2" $2
 	${If} $2 = 2
+	${AndIf} $FoundSerial = 0                                              ; 1.0 is newer than 6.2, and the numbers say the opposite
 		Push "$Found\openttd.cfg"
 		Push ""
 		Call TownPattern

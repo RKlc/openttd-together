@@ -68,9 +68,9 @@ An unofficial edition of <a href="https://www.openttd.org">OpenTTD</a>, built on
 
 ## Install
 
-1. Download `OpenTTD-Together-7.1.exe` from the [newest release](https://github.com/RKlc/openttd-together/releases/latest).
-2. Start it. Windows does not know the program yet and asks: *More info*, then *Run anyway*. It needs no administrator and 5 GB on the drive, and it finds and updates a game that you have.
-3. Press *Play*. The first start fetches the graphics, 3.72 GB, once. Everybody who plays along needs the same version.
+1. Download `OpenTTD-Together-1.0.exe` from the [newest release](https://github.com/RKlc/openttd-together/releases/latest).
+2. Start it. Windows does not know the program yet and asks: *More info*, then *Run anyway*. It needs no administrator and 4 GB on the drive, and it finds and updates a game that you have.
+3. Press *Play*. The first start fetches the graphics, 2.84 GB, once. Everybody who plays along needs the same version.
 
 Later versions come by themselves: the main menu says when there is a new one, and one click fetches what is new.
 
@@ -97,7 +97,7 @@ Every change is one commit on top of the unchanged release `pxp-2701.1-p1`, with
 | **New worlds** | They begin with the newest sets of the CZTR Team, and a world that runs keeps those with which it was begun, side by side. Shops, schools and other houses of an industry set find their places in the towns. |
 | **Start screen** | The world behind the main menu may use graphics sets, and ours does. |
 
-What came with which version is in the [changelog](together/CHANGELOG.md).
+What is new in each version is in the [changelog](together/CHANGELOG.md).
 
 ## Build it yourself
 
@@ -126,7 +126,7 @@ To play, it needs base graphics in its folder `baseset`, such as [OpenGFX2 High 
 
 ## How far to trust it
 
-Every version goes through the program's 1,182 unit tests, 73 small stories that are played with mouse and keyboard, the tests of the setup file and of the updates, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. The Windows program runs under Wine on Linux in these tests. It is also played on real computers with Windows 10 and 11, but not every version on each of them before it comes out. The PX patch says of itself that it may be unstable. Save often.
+Every version goes through the program's 1,227 unit tests, 74 small stories that are played with mouse and keyboard, the tests of the setup file and of the updates, network games with players driven by a computer, and a storm of windows that a wild mouse clicks through. The Windows program runs under Wine on Linux in these tests. It is also played on real computers with Windows 10 and 11, but not every version on each of them before it comes out. The PX patch says of itself that it may be unstable. Save often.
 
 ## Whose work it is
 
