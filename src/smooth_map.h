@@ -12,6 +12,7 @@
 
 #include "gfx_type.h"
 #include "industry_type.h"
+#include "tile_type.h"
 #include "zoom_type.h"
 
 #include <array>
@@ -66,6 +67,8 @@ void ClearSmoothMap();
 size_t GetSmoothMapMemory();
 Colour GetSmoothMapColour(SmallMapType type, PixelColour colour, uint height);
 Colour GetSmoothMapHeightColour(uint height);
+void BeginSmoothMapSquares(const SmoothMapView &view);
+Colour GetSmoothMapSquare(TileIndex tile, bool bridges, float &weight);
 void DrawSmoothMap(const DrawPixelInfo &dpi, const SmoothMapView &view);
 void DrawSmoothMapVehicles(const DrawPixelInfo &dpi, const SmoothMapView &view);
 void DrawSmoothMapName(int left, int right, int top, std::string_view name);

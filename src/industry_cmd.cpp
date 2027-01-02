@@ -815,7 +815,7 @@ static void MakeIndustryTileBigger(TileIndex tile)
 	TriggerIndustryTileAnimation_ConstructionStageChanged(tile, false);
 	if (stage == INDUSTRY_COMPLETED) SetIndustryCompleted(tile);
 
-	MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE);
+	MarkTileDirtyByTile(tile, VMDF_NOT_MAP_MODE_NON_VEG);
 
 	if (!IsIndustryCompleted(tile)) return;
 
@@ -1136,7 +1136,7 @@ static void PlantFarmField(TileIndex tile, IndustryID industry)
 		if (IsSuitableForFarmField(cur_tile, true, true)) {
 			MakeField(cur_tile, field_type, industry);
 			SetClearCounter(cur_tile, counter);
-			MarkTileDirtyByTile(cur_tile, VMDF_NOT_MAP_MODE);
+			MarkTileDirtyByTile(cur_tile, VMDF_NOT_MAP_MODE_NON_VEG);
 		}
 	}
 

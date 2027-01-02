@@ -14,6 +14,7 @@ add_test_files(
     depot_plan.cpp
     enum_over_optimisation.cpp
     excavation.cpp
+    far_view.cpp
     flatset_type.cpp
     format_target.cpp
     history_func.cpp

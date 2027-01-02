@@ -14,6 +14,9 @@
 #include "gfx_type.h"
 #include "slope_type.h"
 #include "tile_type.h"
+#include "zoom_type.h"
+
+#include <optional>
 
 /** How far the ground of a square reaches over its edges. */
 enum class GroundEdges : uint8_t {
@@ -30,5 +33,22 @@ SpriteID GetMouthImage(TileIndex tile);
 bool PaintHillOfMouth(SpriteID image, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, bool whole = false);
 void PaintEdgeOfNewGround(SpriteID image, PaletteID pal, TileIndex tile, int x, int y, const DrawPixelInfo &dpi);
 bool PaintNewGround(SpriteID image, PaletteID pal, const SubSprite *sub, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, GroundEdges edges = GroundEdges::Level);
+
+/** The ground of a square as one sees it from so far away that a square is only a few pixels. */
+struct GroundFromAfar {
+	Colour colour; ///< Its colour in the light of the place.
+	uint8_t picture = UINT8_MAX; ///< Whose picture lies there for the most part, for GetPatternFromAfar().
+	uint8_t much = 0; ///< How much of it there is, in parts of 255.
+};
+
+/** How much brighter or darker a place is than the picture as a whole. */
+struct PatternFromAfar {
+	int8_t r = 0, g = 0, b = 0;
+};
+
+std::optional<GroundFromAfar> GetGroundFromAfar(TileIndex tile, bool lit, bool *unknown = nullptr);
+int GetLightFromAfar(TileIndex tile);
+PatternFromAfar GetPatternFromAfar(uint8_t picture, int x, int y, ZoomLevel zoom);
+bool ShowSquareAlone(bool alone);
 
 #endif /* NEW_GROUND_H */

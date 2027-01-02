@@ -19,6 +19,8 @@ All of it is drawn at the nearest zoom, where a square is 256 points wide and a 
 
 Each script says at its top how it is called and what it writes.
 
+The view from far away needs no pictures of its own: `src/far_view.cpp` takes its colours from these pictures, and from those of houses, tracks and everything else, while the game runs. New ones change it by themselves.
+
 ## Making all of them
 
 With numpy, SciPy and Pillow, and Blender 4.3 for the two that need it. `B` is the folder `media/baseset`, `W` an empty one.

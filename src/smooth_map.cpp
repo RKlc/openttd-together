@@ -1429,6 +1429,27 @@ static uint32_t GetFarColour(const MapPicture &p, const MapSquare &s, float &wei
 	return colour;
 }
 
+static MapPicture _map_of_squares; ///< What GetSmoothMapSquare() goes by.
+
+/** Get ready to ask for the colours of single squares: the main view shows maps too when it is far away. */
+void BeginSmoothMapSquares(const SmoothMapView &view)
+{
+	_map_of_squares = MakePicture(view);
+}
+
+/**
+ * The colour of a whole square on the map.
+ * @param tile The square.
+ * @param bridges Whether the bridges over it are shown.
+ * @param[out] weight How much it counts beside other squares.
+ */
+Colour GetSmoothMapSquare(TileIndex tile, bool bridges, float &weight)
+{
+	MapSquare square = LookAtSquare(_map_of_squares, tile);
+	if (!bridges && IsBridgeAbove(tile)) square.bridge_axis = 0;
+	return Colour(GetFarColour(_map_of_squares, square, weight));
+}
+
 /** Draw a block in which many squares fall on one pixel. */
 class FarBlock {
 	struct Sum {

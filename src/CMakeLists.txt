@@ -254,6 +254,8 @@ add_files(
     extraplanar_rail_type.h
     extraplanar_reservation.cpp
     extraplanar_reservation.h
+    far_view.cpp
+    far_view.h
     fileio.cpp
     fileio_func.h
     fileio_type.h
