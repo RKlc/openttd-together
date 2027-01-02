@@ -32,7 +32,7 @@ struct SetOfNewWorlds {
 static constexpr std::string_view LIST_NUMBER = "2";
 static constexpr std::string_view LIST_NUMBER_NAME = "sets_of_new_worlds"; ///< Where the settings say it, in the group "version".
 
-/** The list, as together/installer/openttd.cfg has it for a new player: make.py compares them. The one before is that of all versions up to 6.2. */
+/** The list, as together/installer/openttd.cfg has it for a new player: make.py compares them. The one before is that of the previews up to 0.6.2. */
 static constexpr SetOfNewWorlds SETS_OF_NEW_WORLDS[] = {
 	{"4D490102", "e474f3ecb6e44b7f13c4fd9e87e3ad61", SAME_RELEASE, "CZTR_Ground.grf", "0 1"},
 	{"4D490302", "938bc78caac2e69dbbc919fc869c0767", SAME_RELEASE, "CZTR_Tree_set.grf", ""},

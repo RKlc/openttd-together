@@ -123,19 +123,32 @@ TEST_CASE("Game files - the keys of this edition take what they have signed, and
 TEST_CASE("Game files - of two programs it is known which one is newer")
 {
 	const auto version = [](std::string_view name) { return ReadProgramName(name).value_or(ProgramName{}); };
-	CHECK(version("together-6.2") == ProgramName{{6, 2, 0}, 1});
-	CHECK(version("together-6.1-3") == ProgramName{{6, 1, 0}, 3});
-	CHECK(version("together-6.2.1").GetVersion() == "6.2.1");
-	CHECK(version("together-6.10").GetVersion() == "6.10");
-	CHECK(version("together-6.1-3").GetVersion() == "6.1");
-	CHECK(version("together-6.1") < version("together-6.1-2"));
-	CHECK(version("together-6.1-3") < version("together-6.2"));
-	CHECK(version("together-6.2") < version("together-6.2.1"));
-	CHECK(version("together-6.9") < version("together-6.10"));
+	CHECK(version("together-1.2") == ProgramName{{1, 2, 0}, 1});
+	CHECK(version("together-1.1-3") == ProgramName{{1, 1, 0}, 3});
+	CHECK(version("together-1.2.1").GetVersion() == "1.2.1");
+	CHECK(version("together-1.10").GetVersion() == "1.10");
+	CHECK(version("together-1.1-3").GetVersion() == "1.1");
+	CHECK(version("together-1.1") < version("together-1.1-2"));
+	CHECK(version("together-1.1-3") < version("together-1.2"));
+	CHECK(version("together-1.2") < version("together-1.2.1"));
+	CHECK(version("together-1.9") < version("together-1.10"));
 	for (std::string_view name : {"", "together-", "together-6", "together-6.", "together-6.2.", "together-6.2-", "together-6.2-trial-1", "together-6.2 ", "together-6.2.1.1", "6.2", "14.1", "jgrpp-0.70", "20270101-main-g0123456789", "dbg_sync-together-6.2"}) {
 		INFO(name);
 		CHECK_FALSE(ReadProgramName(name).has_value());
 	}
+
+	/* The previews before 1.0 called themselves 4 to 7.0. In public they have a 0 in front, and every version is newer. */
+	CHECK(version("together-7.0").GetVersion() == "0.7");
+	CHECK(version("together-6.2").GetVersion() == "0.6.2");
+	CHECK(version("together-6.1-3").GetVersion() == "0.6.1");
+	CHECK(version("together-6.1-3") < version("together-6.2"));
+	CHECK(version("together-6.2") < version("together-7.0"));
+	CHECK(version("together-7.0") < version("together-1.0"));
+	CHECK(version("together-7.0") < version("together-1.0.1"));
+	CHECK(version("together-3.0") > version("together-1.0")); // no preview that could say what it is had this number
+	const auto own = ReadProgramName(TOGETHER_TAG);
+	REQUIRE(own.has_value());
+	CHECK((own->numbers[0] >= 1 && own->numbers[0] < 4)); // at 4.0 the rule for the previews has to go
 }
 
 TEST_CASE("Game files - a path stays in the folder of the game and away from what belongs to the player")

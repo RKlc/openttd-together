@@ -56,7 +56,7 @@ enum class VehicleRailFlag : uint8_t {
 	OnBuriedTrack             = 27, ///< This part is on layered rail, independent of its consist's route claim.
 	ShelteredInBuriedDepot    = 28, ///< Hidden in a buried depot, even without an approach or departure claim.
 	CoupleApproachBraking     = 29, ///< Brake on the protected approach after losing permission to make contact.
-	WaitsForWay               = 30, ///< Stays at its platform until a way leads to its next stop. Only valid while it is leaving a station. It was 29 in the games of version 6.1.
+	WaitsForWay               = 30, ///< Stays at its platform until a way leads to its next stop. Only valid while it is leaving a station. It was 29 in the games of the preview 0.6.1.
 };
 using VehicleRailFlags = EnumBitSet<VehicleRailFlag, uint32_t>;
 

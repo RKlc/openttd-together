@@ -255,7 +255,7 @@ enum SlXvFeatureIndex {
 	XSLFI_BRIDGE_ROAD_STOP,                        ///< Drive-through bus and truck stops on the deck of a road bridge.
 	XSLFI_BURIED_DEPOT_SHELTER,                   ///< Train flags distinguish sheltered buried workshop vehicles from surface workshops.
 	XSLFI_ROAD_VEH_PATH_LEVELS,                   ///< The level of every step of the way that a road vehicle has chosen and keeps.
-	XSLFI_TOGETHER_ROAD_VEH_PATH_LEVELS,          ///< The same under the name that it had in OpenTTD Together until version 6.1. Only read: it tells such a saved game from others.
+	XSLFI_TOGETHER_ROAD_VEH_PATH_LEVELS,          ///< The same under the name that it had in the previews of OpenTTD Together until 0.6.1. Only read: it tells such a saved game from others.
 	XSLFI_SIZE,                                   ///< Total count of features, including null feature
 };
 

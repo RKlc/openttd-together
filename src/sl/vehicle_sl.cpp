@@ -627,7 +627,7 @@ void RegisterVehicleOldOrderRef(VehicleID id, OrderID order_id)
 	_vehicle_old_order_refs.emplace_back(id, order_id);
 }
 
-/** In OpenTTD Together until version 6.1 the flag that says now how a train brakes before a coupling said that it waits for a way. */
+/** In the previews of OpenTTD Together until 0.6.1 the flag that says now how a train brakes before a coupling said that it waits for a way. */
 void ConvertWaitingTrain(Train &train)
 {
 	if (!SlXvIsFeaturePresent(XSLFI_TOGETHER_ROAD_VEH_PATH_LEVELS) || !train.flags.Test(VehicleRailFlag::CoupleApproachBraking)) return;
@@ -1252,7 +1252,7 @@ static std::vector<TileIndex> _path_tile;
 static std::vector<int16_t> _path_level;
 static uint32_t _path_layout_ctr;
 
-/** The levels in the path of a road vehicle are saved under one name by the PX patch, and until version 6.1 of OpenTTD Together under another. */
+/** The levels in the path of a road vehicle are saved under one name by the PX patch, and until the preview 0.6.1 of OpenTTD Together under another. */
 static bool HasRoadVehPathLevels(uint16_t, bool, const std::array<uint16_t, XSLFI_SIZE> &feature_versions)
 {
 	return feature_versions[XSLFI_ROAD_VEH_PATH_LEVELS] != 0 || feature_versions[XSLFI_TOGETHER_ROAD_VEH_PATH_LEVELS] != 0;

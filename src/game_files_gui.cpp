@@ -54,7 +54,7 @@ using FetcherState = GameFilesFetcher::State;
 static constexpr uint64_t MEGABYTE = 1000 * 1000; ///< As on the page where the game is offered, and as an internet connection is sold.
 
 /** The first version that looks for new ones by itself. */
-static constexpr ProgramName FIRST_WITH_UPDATES{{6, 2, 0}, 1};
+static constexpr ProgramName FIRST_WITH_UPDATES{{0, 6, 2}, 1};
 
 /**
  * Write an amount as it is written on a web page.

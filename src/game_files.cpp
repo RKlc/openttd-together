@@ -16,6 +16,7 @@
 #include "game_files.h"
 #include "3rdparty/monocypher/monocypher-ed25519.h"
 #include "core/format.hpp"
+#include "core/math_func.hpp"
 #include "core/string_consumer.hpp"
 #include "fileio_type.h"
 #include "string_func.h"
@@ -174,6 +175,10 @@ std::optional<ProgramName> ReadProgramName(std::string_view name)
 		program.program = *number;
 	}
 	if (rest.AnyBytesLeft()) return std::nullopt;
+
+	/* What came before 1.0 were previews. They called themselves 4 to 7.0, and in public they are 0.4 to 0.7: older than every version. This goes when a version gets one of these numbers again. */
+	static constexpr uint32_t FIRST_PREVIEW = 4, LAST_PREVIEW = 7;
+	if (IsInsideMM(program.numbers[0], FIRST_PREVIEW, LAST_PREVIEW + 1)) program.numbers = {0, program.numbers[0], program.numbers[1]};
 	return program;
 }
 

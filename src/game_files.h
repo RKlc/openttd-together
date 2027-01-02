@@ -47,7 +47,7 @@ std::optional<FileChecksum> GetChecksumOfFile(const std::string &path, const std
 /** A version of the game. */
 struct GameVersion {
 	uint32_t serial = 0;             ///< A number that grows with every release.
-	std::string name{};              ///< Its name, such as 6.3.
+	std::string name{};              ///< Its name, such as 1.1.
 	std::string date{};              ///< The day it came out, such as 2027-01-14.
 	std::string program{};           ///< What its program calls itself in a network game.
 	std::vector<std::string> news{}; ///< What is new in it, one line for each point.
@@ -111,10 +111,10 @@ struct GameFileList {
 	const GameFile *FindFile(std::string_view path) const;
 };
 
-/** What a program of this edition calls itself in a network game, such as together-6.2 or together-6.1-3. */
+/** What a program of this edition calls itself in a network game, such as together-1.0 or together-1.0-2. */
 struct ProgramName {
 	std::array<uint32_t, 3> numbers{}; ///< The numbers of its version.
-	uint32_t program = 1;              ///< Which program of that version it is. A version of the first years could have several.
+	uint32_t program = 1;              ///< Which program of that version it is. A preview could have several.
 
 	auto operator<=>(const ProgramName &other) const = default;
 

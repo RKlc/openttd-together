@@ -20,7 +20,8 @@ SetDateSave off                        ; the same files give the same setup file
 
 !define NAME "OpenTTD Together"
 !define EXE "openttd-together.exe"
-!define EXE_BEFORE "openttd-repaired.exe"       ; its name up to version 3.1
+!define EXE_BEFORE "openttd-repaired.exe"       ; its name up to the preview 0.3.1
+!define FIRST_SERIAL 10000000           ; the numbers of all versions are above this one, and those of the previews before 1.0 below it
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\OpenTTD-Together"
 !define STRIP_WIDTH 1500                ; the picture at the top, as it lies in the file
 !define STRIP_HEIGHT 270
@@ -52,7 +53,7 @@ VIAddVersionKey LegalCopyright "The OpenTTD team, JGR, pulsexlb and others; GPL 
 
 Var Dialog
 Var Found          ; the folder of the game that is updated, or nothing
-Var FoundName      ; what it calls itself, such as 6.1
+Var FoundName      ; how the player hears of it, such as "Version 1.0" or "The preview 0.7"
 Var FoundSerial    ; the number of its version, 0 before 6.2
 Var Folders        ; every game that was found, with a "|" behind each
 Var Count          ; how many
@@ -845,6 +846,15 @@ Function TakeGame
 	Push $Found
 	Call SerialOf
 	Pop $FoundSerial
+	${If} $FoundSerial < ${FIRST_SERIAL}                                   ; what came before 1.0 were previews. They called themselves 1 to 7.0, and in public they are 0.1 to 0.7
+		StrCpy $3 $FoundName 2 -2
+		${If} $3 == ".0"
+			StrCpy $FoundName $FoundName -2
+		${EndIf}
+		StrCpy $FoundName "The preview 0.$FoundName"
+	${Else}
+		StrCpy $FoundName "Version $FoundName"
+	${EndIf}
 
 	${ForEach} $3 1 2 + 1
 		StrCpy $4 "$Found\save"
@@ -1199,7 +1209,7 @@ Function SayGame
 	Push $Found
 	Call AskOther
 	GetDlgItem $1 $HWNDPARENT 1
-	${NSD_SetText} $Head "Version $FoundName is here already"
+	${NSD_SetText} $Head "$FoundName is here already"
 	ShowWindow $Icon ${SW_SHOW}
 	${If} $FoundSerial > ${SERIAL}
 		${NSD_SetText} $Said "It is newer than this file, which brings version ${VERSION}. Nothing has to be done."
@@ -1211,7 +1221,8 @@ Function SayGame
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Repair"
 	${Else}
 		Call SayAmounts
-		${NSD_SetText} $Said "It is updated to version ${VERSION} where it is. Your $Yours stay.$\r$\n$0"
+		${NSD_SetText} $Head "Update to version ${VERSION}"
+		${NSD_SetText} $Said "$FoundName is updated where it is. Your $Yours stay.$\r$\n$0"
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Update"
 	${EndIf}
 	${If} $TownsAsked = 1
@@ -1589,7 +1600,7 @@ Function NewLeave
 		Call TakeGame
 		StrCpy $TownsAsked 0
 		${If} $FoundSerial > ${SERIAL}
-			MessageBox MB_OK|MB_ICONINFORMATION "Version $FoundName is in this folder already. It is newer than this file, which brings version ${VERSION}." /SD IDOK
+			MessageBox MB_OK|MB_ICONINFORMATION "$FoundName is in this folder already. It is newer than this file, which brings version ${VERSION}." /SD IDOK
 			Push ""
 			Call TakeGame
 			Abort
@@ -1668,6 +1679,7 @@ Section
 	Delete "$INSTDIR\files.txt"
 	!insertmacro DropUpdate
 
+	WriteUninstaller "$INSTDIR\remove-the-game.exe"                        ; first of all: by this file the next start knows the folder again, when this one is stopped in the middle
 	Call WriteNote
 	SetOverwrite on
 	!include "${STAGE}/together-files.nsh"                                 ; made from the list of files of this version, the program last
