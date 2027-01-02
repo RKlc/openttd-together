@@ -28,6 +28,8 @@ static constexpr DiagDirectionIndexArray<SpriteBounds> _own_mouth_bounds{{{
 
 bool HasOwnMouth(const TileInfo *ti);
 void DrawGroundOfOwnMouth(const TileInfo *ti);
+bool IsMouthBehind(TileIndex tile, DiagDirection dir);
+void DrawMasonryBelowVehicles(const TileInfo *ti, SpriteID image, DiagDirection dir);
 SpriteID GetOwnMouth(const TileInfo *ti, DiagDirection dir, bool road);
 
 void DrawTrackOfMouth(const TileInfo *ti, const RailTypeInfo *rti, DiagDirection dir);

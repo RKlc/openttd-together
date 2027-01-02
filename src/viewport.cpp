@@ -2907,7 +2907,12 @@ static void ViewportDrawParentSprites(const ViewportDrawerDynamic *vdd, const Dr
 {
 	for (const ParentSpriteToDraw *ps : *psd) {
 		if (ps->image != SPR_EMPTY_BOUNDING_BOX) PaintHillOfMouth(ps->image, TileVirtXY(ps->xmin, ps->ymin), ps->x, ps->y, *dpi);
+		const bool mouth = ps->image >= SPR_TUNNEL_MOUTHS_BASE && ps->image < SPR_TUNNEL_MOUTHS_BASE + 32 && (ps->image - SPR_TUNNEL_MOUTHS_BASE) % 2 == 0;
 		if (ps->image != SPR_EMPTY_BOUNDING_BOX && !(excavation_floor && PaintExcavationFloor(ps->image, ps->x, ps->y, *dpi))) DrawSpriteViewport(vdd->sprite_data, dpi, ps->image, ps->pal, ps->x, ps->y, vdd->parent_sprite_subsprites.Get(ps));
+		/* What marks a square lies on the masonry below the vehicles, also in a row of mouths, where that is not drawn with the ground. */
+		if (const TileIndex tile = TileVirtXY(ps->xmin, ps->ymin); mouth && std::ranges::binary_search(vdd->marked_squares, tile)) {
+			for (const TileSpriteToDraw &ts : vdd->tile_sprites_to_draw) if (ts.marking && ts.tile == tile) DrawSpriteViewport(vdd->sprite_data, dpi, ts.image, ts.pal, ts.x, ts.y, ts.sub);
+		}
 
 		int child_idx = ps->first_child;
 		while (child_idx >= 0) {
