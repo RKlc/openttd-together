@@ -1596,6 +1596,12 @@ STR_UNDERGROUND_GRADE_ERROR                                     :Na zdvihnutie �
 STR_UNDERGROUND_CLEAR_MIXED                                     :Povrch a podzemnú železnicu vyberajte zvlášť
 STR_UNDERGROUND_MIXED_ROAD                                      :Cestu na povrchu a pod zemou klaďte zvlášť, s portálom na prechode.
 STR_UNDERGROUND_MIXED_TRACK                                     :Trať na povrchu a pod zemou klaďte zvlášť, s portálom na prechode.
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Pre portál tunela by bolo treba presunúť priveľa zeminy
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Trasa sa začína alebo končí na teréne, ktorý je vyššie než výkop
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Dĺžka: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Dĺžka: {NUM}{}Nové portály: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Dĺžka: {NUM}{}Nové portály: {NUM}{}Upravené políčka: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Dĺžka: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Portál oproti leží o {HEIGHT} vyššie. Trať alebo cesta pod zemou sa k nemu dostane len po svahu.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Portál oproti leží o {HEIGHT} nižšie. Trať alebo cesta pod zemou sa k nemu dostane len po svahu.
 STR_UNDERGROUND_BRIDGE_HEIGHT                                   :Oba konce mosta musia byť na odkrytej zemi vo vybranej úrovni alebo nižšie.

@@ -40,6 +40,7 @@
 #include "tunnelbridge.h"
 #include "tunnelbridge_cmd.h"
 #include "tilehighlight_func.h"
+#include "through_hill.h"
 #include "core/geometry_func.hpp"
 #include "hotkeys.h"
 #include "progress.h"
@@ -783,6 +784,10 @@ static void HandleAutodirPlacement()
 	TileIndex start_tile = TileVirtXY(_thd.selstart.x, _thd.selstart.y);
 	TileIndex end_tile = TileVirtXY(_thd.selend.x, _thd.selend.y);
 
+	if (!_remove_button_clicked && !(_thd.drawstyle & HT_RAIL) && IsDiagonalTrack(track) && BuildWayThroughHill(start_tile, end_tile, false, _cur_railtype)) {
+		if (!_shift_pressed) StoreRailPlacementEndpoints(start_tile, end_tile, track, true);
+		return;
+	}
 	if (_underground_rail_view) {
 		if (_thd.drawstyle & HT_RAIL) start_tile = end_tile;
 		const int terrain = ClassifyUndergroundRailDrag(start_tile, end_tile, track, _rail_slice_level);
@@ -1398,6 +1403,7 @@ struct BuildRailToolbarWindow : Window {
 			int &position = along_x ? pt.x : pt.y;
 			position = std::clamp<int>(position, low * TILE_SIZE, (high + 1) * TILE_SIZE - 1);
 		}
+		UseToolThroughHill(_remove_button_clicked ? std::nullopt : GetWayThroughHillTool(false, _cur_railtype));
 		VpSelectTilesWithMethod(pt.x, pt.y, select_method);
 	}
 

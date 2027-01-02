@@ -20,6 +20,7 @@
 #include "map_func.h"
 #include "settings_type.h"
 #include "strings_func.h"
+#include "through_hill.h"
 #include "tilehighlight_func.h"
 #include "timer/timer.h"
 #include "timer/timer_window.h"
@@ -288,6 +289,7 @@ void ForgetExcavation()
 	_underground_rail_view = false;
 	_excavation = {};
 	_excavation_plan = {};
+	ForgetWayThroughHill();
 	ForgetFollowedLayer();
 	ForgetStationFrames();
 }

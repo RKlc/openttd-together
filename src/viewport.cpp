@@ -106,6 +106,7 @@
 #include "below_ground.h"
 #include "spritecache.h"
 #include "tilehighlight_func.h"
+#include "through_hill.h"
 #include "zoning.h"
 #include "window_gui.h"
 #include "linkgraph/linkgraph_gui.h"
@@ -1087,9 +1088,9 @@ bool IsPointerBesideExcavation()
 static Point GetPlaceInExcavation(int sx, int sy, bool clamp_to_map)
 {
 	auto is_inside = [](Point at) { return _excavation.Contains(DivTowardsNegativeInf(at.x, int(TILE_SIZE)), DivTowardsNegativeInf(at.y, int(TILE_SIZE))); };
-	/* What was begun in the excavation ends there, wherever the mouse goes. */
+	/* What was begun in the excavation ends there, wherever the mouse goes. Only a track or a road may come out of it. */
 	auto keep_inside = [&](Point at) {
-		if (_special_mouse_mode != SpecialMouseMode::Sizing || (at.x != -1 && is_inside(at))) return at;
+		if (_special_mouse_mode != SpecialMouseMode::Sizing || MayDragThroughHill() || (at.x != -1 && is_inside(at))) return at;
 		const Point below = InverseRemapCoords(sx, sy + _rail_slice_level * int(TILE_HEIGHT * ZOOM_BASE));
 		return Point{Clamp<int>(below.x, _excavation.left * TILE_SIZE, (_excavation.right + 1) * TILE_SIZE - 1), Clamp<int>(below.y, _excavation.top * TILE_SIZE, (_excavation.bottom + 1) * TILE_SIZE - 1)};
 	};
@@ -2046,7 +2047,12 @@ static void DrawTileSelection(const TileInfo *ti)
 	DrawTileHighlightType(ti, tht);
 
 	/* A tool works either in the excavation or on the land beside it, and only there one sees what it is going to do. */
-	if (HasExcavation() && IsInExcavation(ti->tile) == _selection_beside_excavation) return;
+	TileInfo land = *ti;
+	if (DrawWayThroughHill(land)) {
+		ti = &land;
+	} else if (HasExcavation() && IsInExcavation(ti->tile) == _selection_beside_excavation) {
+		return;
+	}
 
 	switch (_thd.drawstyle & HT_DRAG_MASK) {
 		default: break; // No tile selection active?
@@ -7433,6 +7439,7 @@ void UpdateTileSelection()
 
 	const SurfaceAction beside(_special_mouse_mode == SpecialMouseMode::Sizing ? _drag_beside_excavation : IsPointerBesideExcavation());
 	_selection_beside_excavation = SurfaceAction::IsGoingOn();
+	if (_special_mouse_mode != SpecialMouseMode::Sizing) HideWayThroughHill();
 
 	HighLightStyle new_drawstyle = HT_NONE;
 	bool new_diagonal = false;
@@ -7871,6 +7878,7 @@ static int CalcHeightdiff(HighLightStyle style, uint distance, TileIndex start_t
 
 static void ShowLengthMeasurement(HighLightStyle style, TileIndex start_tile, TileIndex end_tile, TooltipCloseCondition close_cond = TooltipCloseCondition::ExitViewport, bool show_single_tile_length = false)
 {
+	if (((style & HT_DIR_MASK) == HT_DIR_X || (style & HT_DIR_MASK) == HT_DIR_Y) && ShowWayThroughHill(start_tile, end_tile)) return;
 	if (_settings_client.gui.measure_tooltip) {
 		uint distance = DistanceManhattan(start_tile, end_tile) + 1;
 
@@ -8589,6 +8597,7 @@ EventState VpHandlePlaceSizingDrag()
 {
 	if (_special_mouse_mode != SpecialMouseMode::Sizing && _special_mouse_mode != SpecialMouseMode::Dragging) return EventState::NotHandled;
 
+	const Point through = MayDragThroughHill() ? GetTileBelowCursor() : Point{-1, -1}; // Where it goes into the excavation, one points at the floor.
 	const SurfaceAction beside(_drag_beside_excavation);
 
 	/* stop drag mode if the window has been closed */
@@ -8608,7 +8617,7 @@ EventState VpHandlePlaceSizingDrag()
 	if (_left_button_down || _thd.place_mode & HT_POLY) {
 		/* While dragging execute the drag procedure of the corresponding window (mostly VpSelectTilesWithMethod() ).
 		 * Do it even if the button is no longer pressed to make sure that OnPlaceDrag was called at least once. */
-		w->OnPlaceDrag(_thd.select_method, _thd.select_proc, GetTileBelowCursor());
+		w->OnPlaceDrag(_thd.select_method, _thd.select_proc, through.x != -1 ? through : GetTileBelowCursor());
 	}
 	if (_left_button_down) return EventState::Handled;
 

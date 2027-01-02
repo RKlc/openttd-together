@@ -31,6 +31,7 @@
 #include "tunnelbridge_cmd.h"
 #include "tunnelbridge_map.h"
 #include "tilehighlight_func.h"
+#include "through_hill.h"
 #include "company_base.h"
 #include "hotkeys.h"
 #include "road_gui.h"
@@ -1005,6 +1006,7 @@ struct BuildRoadToolbarWindow : Window {
 				break;
 		}
 
+		UseToolThroughHill(_remove_button_clicked || _one_way_button_clicked ? std::nullopt : GetWayThroughHillTool(true, _cur_roadtype));
 		VpSelectTilesWithMethod(pt.x, pt.y, select_method);
 	}
 
@@ -1031,6 +1033,7 @@ struct BuildRoadToolbarWindow : Window {
 				case DDSP_PLACE_ROAD_X_DIR:
 				case DDSP_PLACE_ROAD_Y_DIR:
 				case DDSP_PLACE_AUTOROAD: {
+					if (!_remove_button_clicked && !_one_way_button_clicked && BuildWayThroughHill(start_tile, end_tile, true, _cur_roadtype)) break;
 					/* A drag that ends on a road portal means "connect the surface road to
 					 * the mouth". The mouth keeps its own tile; the road stops in front of it.
 					 * If the mouth lies straight ahead the command knows this itself, and joins them. */

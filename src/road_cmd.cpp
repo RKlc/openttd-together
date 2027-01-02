@@ -1686,7 +1686,7 @@ static bool IsRoadMouthAhead(TileIndex tile, RoadType rt, DiagDirection dir)
  * @param dir Direction that the road is following.
  * @return True if the next tile at dir direction is suitable for being connected directly by a second roadbit at the end of the road being built.
  */
-static bool CanConnectToRoad(TileIndex tile, RoadType rt, DiagDirection dir)
+bool CanConnectToRoad(TileIndex tile, RoadType rt, DiagDirection dir)
 {
 	tile += TileOffsByDiagDir(dir);
 	if (!IsValidTile(tile)) return false;

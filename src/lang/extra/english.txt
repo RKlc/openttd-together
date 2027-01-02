@@ -3575,6 +3575,12 @@ STR_UNDERGROUND_GRADE_ERROR :Click the end of the straight track to raise or low
 STR_UNDERGROUND_CLEAR_MIXED :Select exposed ground and underground railway separately
 STR_UNDERGROUND_MIXED_ROAD :Lay surface and buried road separately, with a portal at the transition.
 STR_UNDERGROUND_MIXED_TRACK :Lay surface and buried track separately, with a portal at the transition.
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Too much land would have to be moved for the mouth of the tunnel
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :The line begins or ends on land that is higher than the excavation
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Length: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Length: {NUM}{}New tunnel mouths: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Length: {NUM}{}New tunnel mouths: {NUM}{}Squares landscaped: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Length: {NUM}{}{STRING}
 STR_UNDERGROUND_BRIDGE_HEIGHT :Place both ends of the bridge on exposed ground at or below the selected level.
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}The mouth opposite lies {HEIGHT} higher. Track or road below the ground reaches it only over a slope.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}The mouth opposite lies {HEIGHT} lower. Track or road below the ground reaches it only over a slope.

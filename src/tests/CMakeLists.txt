@@ -54,6 +54,7 @@ add_test_files(
     tilearea.cpp
     toolbar_icons.cpp
     cargo_icons.cpp
+    through_hill.cpp
     train_decouple.cpp
     train_depot_move.cpp
     tree_pictures.cpp
