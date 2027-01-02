@@ -14,6 +14,7 @@
 #include "spriteloader/makeindexed.h"
 #include "gfx_func.h"
 #include "loading_screen.h"
+#include "picture_places.h"
 #include "error.h"
 #include "error_func.h"
 #include "zoom_func.h"
@@ -702,14 +703,8 @@ static void *ReadSprite(const SpriteCache *sc, SpriteID id, SpriteType sprite_ty
 	return encoder->Encode(sprite_type, sprite, allocator);
 }
 
-struct GrfSpriteOffset {
-	size_t file_pos;
-	uint count;
-	uint16_t control_flags;
-};
-
 /** Map from sprite numbers to position in the GRF file. */
-static robin_hood::unordered_flat_map<uint32_t, GrfSpriteOffset> _grf_sprite_offsets;
+static GrfSpriteOffsets _grf_sprite_offsets;
 
 /**
  * Get the file offset for a specific sprite in the sprite section of a GRF.
@@ -731,46 +726,8 @@ void ReadGRFSpriteOffsets(SpriteFile &file)
 	_grf_sprite_offsets.clear();
 
 	if (file.GetContainerVersion() >= 2) {
-		/* Seek to sprite section of the GRF. */
-		size_t data_offset = file.ReadDword();
-		size_t old_pos = file.GetPos();
-		file.SeekTo(data_offset, SEEK_CUR);
-
-		GrfSpriteOffset offset = { 0, 0, 0 };
-
-		/* Loop over all sprite section entries and store the file
-		 * offset for each newly encountered ID. */
-		SpriteID id, prev_id = 0;
-		uint sections = 0;
-		while ((id = file.ReadDword()) != 0) {
-			if (++sections % 256 == 0) SetPositionInLoadingFile(file.GetPos() - file.GetStartPos());
-			if (id != prev_id) {
-				_grf_sprite_offsets[prev_id] = offset;
-				offset.file_pos = file.GetPos() - 4;
-				offset.count = 0;
-				offset.control_flags = 0;
-			}
-			offset.count++;
-			prev_id = id;
-			uint length = file.ReadDword();
-			if (length > 0) {
-				SpriteComponents colour{file.ReadByte()};
-				length--;
-				if (length > 0) {
-					uint8_t zoom = file.ReadByte();
-					length--;
-					if (colour.Any()) {
-						static const ZoomLevel zoom_lvl_map[6] = {ZoomLevel::Normal, ZoomLevel::In4x, ZoomLevel::In2x, ZoomLevel::Out2x, ZoomLevel::Out4x, ZoomLevel::Out8x};
-						if (zoom < 6) SetBit(offset.control_flags, static_cast<uint>(zoom_lvl_map[zoom]) + static_cast<uint>((colour != SpriteComponent::Palette) ? SCC_32BPP_ZOOM_START : SCC_PAL_ZOOM_START));
-					}
-				}
-			}
-			file.SkipBytes(length);
-		}
-		if (prev_id != 0) _grf_sprite_offsets[prev_id] = offset;
-
-		/* Continue processing the data section. */
-		file.SeekTo(old_pos, SEEK_SET);
+		file.ReadDword(); // Where the sprite section begins.
+		ReadPicturePlaces(file, _grf_sprite_offsets);
 	}
 }
 

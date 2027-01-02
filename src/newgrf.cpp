@@ -26,6 +26,7 @@
 #include "currency_func.h"
 #include "landscape.h"
 #include "loading_screen.h"
+#include "picture_places.h"
 #include "newgrf_badge.h"
 #include "newgrf_badge_config.h"
 #include "newgrf_cargo.h"
@@ -2097,6 +2098,7 @@ void LoadNewGRF(SpriteID load_index, uint num_baseset)
 	}
 
 	/* We've finished reading files. */
+	StorePicturePlaces();
 	StartLoadingFiles(_grfconfig.size() > num_baseset ? LoadingWork::World : LoadingWork::Graphics, 0);
 	_cur_gps.grfconfig = nullptr;
 	_cur_gps.grffile = nullptr;

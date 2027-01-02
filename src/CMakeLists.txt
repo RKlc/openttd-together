@@ -506,6 +506,8 @@ add_files(
     picker_func.h
     picker_gui.cpp
     picker_gui.h
+    picture_places.cpp
+    picture_places.h
     plans.cpp
     plans_base.h
     plans_cmd.cpp

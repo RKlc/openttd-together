@@ -48,7 +48,7 @@ static constexpr Colour LOADING_GROUND{16, 16, 16}; ///< Black, as it is around 
 static constexpr Colour LOADING_LINE{214, 164, 62}; ///< Line around the bar.
 
 /** How far the bar is when a work is done, in thousandths. Measured with the graphics sets of a player, from a cold disk and from a warm one. */
-static constexpr uint LOADING_SHARES[] = {270, 300, 620, 840, 1000};
+static constexpr uint LOADING_SHARES[] = {340, 420, 540, 620, 1000};
 static_assert(std::size(LOADING_SHARES) == to_underlying(LoadingWork::End));
 
 static std::atomic<bool> _loading_screen = false;  ///< Whether it is shown.
