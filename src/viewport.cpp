@@ -117,6 +117,7 @@
 #include "command_func.h"
 #include "network/network_func.h"
 #include "excavation.h"
+#include "far_view.h"
 #include "excavation_gui.h"
 #include "new_ground.h"
 #include "framerate_type.h"
@@ -4653,22 +4654,6 @@ uint32_t ViewportMapGetColour(const Viewport * const vp, int x, int y, const uin
 	}
 }
 
-/** Get the colour of a pixel as the mean of four places in it, so that edges are soft and no pattern is seen. */
-template <bool show_slope>
-static uint32_t ViewportMapGetSmoothColour(const Viewport * const vp, int x, int y, int incr_a, int incr_b)
-{
-	uint r = 0, g = 0, b = 0;
-	for (uint8_t i = 0; i < 4; i++) {
-		const int a = HasBit(i, 0) ? incr_a / 4 : -incr_a / 4;
-		const int d = HasBit(i, 1) ? incr_b / 4 : -incr_b / 4;
-		const Colour colour{ViewportMapGetColour<true, show_slope>(vp, x - a + d, y + a + d, i)};
-		r += colour.r;
-		g += colour.g;
-		b += colour.b;
-	}
-	return Colour(r / 4, g / 4, b / 4).data;
-}
-
 /* Taken from http://stereopsis.com/doubleblend.html, PixelBlend() is faster than ComposeColourRGBANoCheck() */
 static inline void PixelBlend(uint32_t * const d, const uint32_t s)
 {
@@ -5013,10 +4998,10 @@ void ViewportMapDraw(Viewport * const vp)
 
 	bool cache_updated = false;
 
-	const bool smooth = is_32bpp && HasSmoothMap();
-
 	/* Render base map. */
-	do { // For each line
+	if (is_32bpp && HasSmoothMap()) {
+		cache_updated = DrawFarView(land_cache_ptr32, vp->width, w, h, {_vdd->dpi.left, _vdd->dpi.top}, vp->zoom, vp->map_type);
+	} else do { // For each line
 		int i = w;
 		uint8_t colour_index = colour_index_base;
 		colour_index_base ^= 2;
@@ -5025,7 +5010,7 @@ void ViewportMapDraw(Viewport * const vp)
 		do { // For each pixel of a line
 			if (is_32bpp) {
 				if (*land_cache_ptr32 == 0xD7D7D7D7) {
-					*land_cache_ptr32 = smooth ? ViewportMapGetSmoothColour<show_slope>(vp, c, d, incr_a, incr_b) : ViewportMapGetColour<is_32bpp, show_slope>(vp, c, d, colour_index);
+					*land_cache_ptr32 = ViewportMapGetColour<is_32bpp, show_slope>(vp, c, d, colour_index);
 					cache_updated = true;
 				}
 				land_cache_ptr32++;
@@ -5386,6 +5371,77 @@ std::vector<Colour> PhotographMap(TileIndex tile, int width, int height, ZoomLev
 
 	for (Colour &pixel : photograph) pixel.a = 0xFF;
 	return photograph;
+}
+
+/**
+ * Draw squares into memory as one sees them from afar, without anything around them. This may happen in the middle of drawing something else.
+ * @param squares The squares.
+ * @param parts What of them is drawn.
+ * @param flat Whether they are drawn as if the land were flat there.
+ * @param foot Where the top corner of the first square lies in the picture.
+ * @param pictures Pixels of two pictures of the same size. They are not cleared before, so that one sees through what is transparent.
+ * @param width Width of each picture in pixels.
+ */
+void DrawSquaresAlone(std::span<const TileIndex> squares, SquareParts parts, bool flat, Point foot, std::span<std::vector<Colour>> pictures, int width)
+{
+	std::unique_ptr<ViewportDrawerDynamic> interrupted = std::move(_vdd);
+	ViewportDoDrawProcessAllPending(); // What is still being drawn elsewhere belongs on the screen.
+	_vdd = std::make_unique<ViewportDrawerDynamic>();
+	_vdd->transparency_opt = _transparency_opt;
+	_vdd->invisibility_opt = _invisibility_opt;
+	_vdd->dpi.zoom = ZoomLevel::SpriteMax;
+	_vdd->dpi.width = ScaleByZoom(width, _vdd->dpi.zoom);
+	_vdd->dpi.height = ScaleByZoom(static_cast<int>(pictures.front().size()) / width, _vdd->dpi.zoom);
+	_vdd->dpi.pitch = width;
+	const Point top = RemapCoords(TileX(squares.front()) * TILE_SIZE, TileY(squares.front()) * TILE_SIZE, GetTilePixelZ(squares.front()));
+	_vdd->dpi.left = top.x - ScaleByZoom(foot.x, _vdd->dpi.zoom);
+	_vdd->dpi.top = top.y - ScaleByZoom(foot.y, _vdd->dpi.zoom);
+
+	AutoRestoreBackup dpi(_cur_dpi, &_vdd->dpi);
+	AutoRestoreBackup below(_underground_rail_view, false);
+	AutoRestoreBackup square(_cur_ti, TileInfo{});
+	AutoRestoreBackup animation(_screen_disable_anim, true);
+	const bool alone = ShowSquareAlone(true);
+
+	for (TileIndex tile : squares) {
+		_cur_ti.tile = tile;
+		_cur_ti.x = TileX(tile) * TILE_SIZE;
+		_cur_ti.y = TileY(tile) * TILE_SIZE;
+		std::tie(_cur_ti.tileh, _cur_ti.z) = GetTilePixelSlope(tile);
+		if (flat) {
+			_cur_ti.tileh = SLOPE_FLAT;
+			_cur_ti.z = GetTilePixelZ(squares.front());
+		}
+		_vd.foundation_part = FoundationPart::None;
+		_vd.foundation[FoundationPart::Normal] = -1;
+		_vd.foundation[FoundationPart::Halftile] = -1;
+		_vd.last_foundation_child[FoundationPart::Normal] = NO_CHILD_STORE;
+		_vd.last_foundation_child[FoundationPart::Halftile] = NO_CHILD_STORE;
+		_vd.combine_sprites = SpriteCombineMode::None;
+		_vd.last_child = NO_CHILD_STORE;
+		if (parts == SquareParts::Bridge) DrawBridgeMiddle(&_cur_ti); else _tile_type_procs[GetTileType(tile)]->draw_tile_proc(&_cur_ti, {0, false});
+	}
+	if (parts == SquareParts::Above) _vdd->tile_sprites_to_draw.clear();
+	if (parts == SquareParts::Ground) _vdd->parent_sprites_to_draw.clear();
+
+	ParentSpriteToSortVector sorted;
+	for (const TileSpriteToDraw &ts : _vdd->tile_sprites_to_draw) PrepareDrawSpriteViewportSpriteStore(_vdd->sprite_data, &_vdd->dpi, ts.image, ts.pal);
+	for (ParentSpriteToDraw &ps : _vdd->parent_sprites_to_draw) {
+		if (ps.image != SPR_EMPTY_BOUNDING_BOX) PrepareDrawSpriteViewportSpriteStore(_vdd->sprite_data, &_vdd->dpi, ps.image, ps.pal);
+		sorted.push_back(&ps);
+	}
+	for (const ChildScreenSpriteToDraw &cs : _vdd->child_screen_sprites_to_draw) PrepareDrawSpriteViewportSpriteStore(_vdd->sprite_data, &_vdd->dpi, cs.image, cs.pal);
+	_vp_sprite_sorter(&sorted);
+	for (std::vector<Colour> &picture : pictures) {
+		DrawPixelInfo memory{picture.data(), 0, 0, width, static_cast<int>(picture.size()) / width, width, ZoomLevel::Min};
+		AutoRestoreBackup screen(_screen, memory);
+		_vdd->dpi.dst_ptr = picture.data();
+		ViewportDrawTileSprites(_vdd.get(), 0, _vdd->tile_sprites_to_draw.size(), false);
+		ViewportDrawParentSprites(_vdd.get(), &_vdd->dpi, &sorted, &_vdd->child_screen_sprites_to_draw);
+	}
+
+	ShowSquareAlone(alone);
+	_vdd = std::move(interrupted);
 }
 
 /* This is run in a worker thread */

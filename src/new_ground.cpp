@@ -11,8 +11,10 @@
 
 #include "new_ground.h"
 #include "blitter/factory.hpp"
+#include "core/backup_type.hpp"
 #include "clear_map.h"
 #include "excavation.h"
+#include "far_view.h"
 #include "fileio_func.h"
 #include "ground_shape.h"
 #include "landscape.h"
@@ -46,6 +48,8 @@ static constexpr float ROUND = .9f;                                ///< How roun
 static constexpr float RAGGED = .8f;                               ///< How ragged the border between two kinds of ground is.
 
 
+static bool _square_alone = false; ///< Whether a square is painted as if all land around it were flat and like it: that is how the far view looks at one of its kind.
+
 /** The kinds of ground, each with its own picture. */
 enum Kind : uint8_t { EARTH, GRASS, ROUGH, ROCK, SAND, STEPPE, SNOW, DRY_ROCK, KINDS };
 using Parts = std::array<float, KINDS>; ///< How much of each kind there is.
@@ -72,6 +76,8 @@ static LargePicture &GetPicture(Kind kind)
 	}
 }
 
+static void ForgetGroundFromAfar();
+
 /** Begin to read the pictures that the land of this world needs, and give back the memory of the others. Nobody may be drawing. */
 void PrepareNewGround()
 {
@@ -83,6 +89,8 @@ void PrepareNewGround()
 	keep(_sand_rock, land == LandscapeType::Tropic);
 	keep(_snow, land == LandscapeType::Arctic);
 	keep(_snow_rock, land == LandscapeType::Arctic);
+	ForgetGroundFromAfar();
+	ForgetFarView();
 }
 
 /** Is the land painted at the moment? */
@@ -239,7 +247,7 @@ struct GroundOfSquare {
 			Parts sum{};
 			int seen = 0;
 			for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) {
-				if (a == 1 && b == 1) continue;
+				if (_square_alone || (a == 1 && b == 1)) continue;
 				around[a][b] = GetPartsOfTile(tx + a - 1, ty + b - 1);
 				if (!around[a][b].has_value()) continue;
 				seen++;
@@ -247,7 +255,7 @@ struct GroundOfSquare {
 			}
 			if (seen > 0) for (uint k = 0; k < KINDS; k++) mean[k] = sum[k] / seen;
 		} else {
-			const bool floor = IsSquareOpened(tile); // Below the ground there is only earth, whatever grows on the land above the squares around it.
+			const bool floor = _square_alone || IsSquareOpened(tile); // Below the ground there is only earth, whatever grows on the land above the squares around it.
 			for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++) {
 				if (a == 1 && b == 1) around[a][b] = own; else if (!floor) around[a][b] = GetPartsOfTile(tx + a - 1, ty + b - 1);
 			}
@@ -335,6 +343,7 @@ private:
 /** How bright is the land around this corner of the map, as if the hills were round? */
 static float GetRoundLight(int x, int y)
 {
+	if (_square_alone) return 1.f;
 	auto height = [](int vx, int vy) { return int(TileHeight(TileXY(Clamp(vx, 0, Map::MaxX()), Clamp(vy, 0, Map::MaxY())))); };
 	const int west = height(x + 1, y), north_x = height(x - 1, y), east = height(x, y + 1), north_y = height(x, y - 1), here = height(x, y);
 	return 1.f + .13f * (west - north_x) - .155f * (east - north_y) + .022f * (4 * here - west - north_x - east - north_y);
@@ -626,4 +635,142 @@ void PaintEdgeOfNewGround(SpriteID image, PaletteID pal, TileIndex tile, int x, 
 bool PaintNewGround(SpriteID image, PaletteID pal, const SubSprite *sub, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, bool raised)
 {
 	return PaintSquare(image, pal, sub, tile, x, y, dpi, false, raised);
+}
+
+/* The same land, seen from so far away that it is not painted any more. */
+
+/** A mixture of kinds of ground, as it looks on the whole. */
+struct MixtureFromAfar {
+	GroundOfSquare ground; ///< A square of it.
+	GroundFromAfar look; ///< What one sees of it from afar, not yet in the light of a place.
+};
+static std::unordered_map<uint32_t, MixtureFromAfar> _mixtures; ///< By how much of each kind there is.
+
+/** How much a picture of the ground differs from place to place, once for each zoom of the far view. */
+struct PatternsFromAfar {
+	struct Size {
+		std::vector<PatternFromAfar> places; ///< Row by row. Empty if the picture is too small for it.
+		int width = 0; ///< Number of columns, a power of two.
+		int height = 0; ///< Number of rows, a power of two.
+		int drop = 0; ///< By how many rows every second copy is moved.
+	};
+	std::array<Size, to_underlying(ZoomLevel::Max) - to_underlying(ZoomLevel::SpriteMax)> sizes;
+};
+static std::array<std::optional<PatternsFromAfar>, KINDS> _patterns;
+
+/** Forget what has been worked out for the far view: there are other pictures of the ground. */
+static void ForgetGroundFromAfar()
+{
+	_mixtures.clear();
+	for (auto &pattern : _patterns) pattern.reset();
+}
+
+/** Halve the smallest size of a picture again and again. */
+static PatternsFromAfar MakePatterns(const LargePicture::Size &picture)
+{
+	PatternsFromAfar result;
+	int width = picture.width, height = picture.height, drop = picture.drop;
+	if (!HasAtMostOneBit(height)) return result;
+	std::vector<std::array<float, 3>> pixels;
+	std::array<float, 3> mean{};
+	for (int i = 0; i < width * height; i++) {
+		const Colour c = picture.pixels[i];
+		pixels.push_back({float(c.r), float(c.g), float(c.b)});
+		for (uint k = 0; k < 3; k++) mean[k] += pixels.back()[k] / (width * height);
+	}
+	for (auto &size : result.sizes) {
+		if (width < 2 || height < 2 || drop % 2 != 0) break;
+		for (int y = 0; y < height / 2; y++) for (int x = 0; x < width / 2; x++) for (uint k = 0; k < 3; k++) {
+			const size_t at = size_t(2 * y) * width + 2 * x;
+			pixels[size_t(y) * (width / 2) + x][k] = (pixels[at][k] + pixels[at + 1][k] + pixels[at + width][k] + pixels[at + width + 1][k]) / 4;
+		}
+		size.width = width /= 2;
+		size.height = height /= 2;
+		size.drop = drop /= 2;
+		auto off = [&mean](const std::array<float, 3> &c, uint k) { return static_cast<int8_t>(Clamp(std::lround(c[k] - mean[k]), -127L, 127L)); };
+		for (int i = 0; i < width * height; i++) size.places.push_back({off(pixels[i], 0), off(pixels[i], 1), off(pixels[i], 2)});
+	}
+	return result;
+}
+
+/** Paint some of a mixture and see what colour that is. */
+static GroundFromAfar LookFromAfar(const GroundOfSquare &ground)
+{
+	static constexpr int PLACES = 48; // As many along each axis.
+	static constexpr int APART = 1 << to_underlying(ZoomLevel::SpriteMax);
+	uint64_t r = 0, g = 0, b = 0;
+	for (int y = 0; y < PLACES; y++) for (int x = 0; x < PLACES; x++) {
+		const int gx = x * 3 * APART, gy = y * 3 * APART;
+		const Colour c = ground.Lit(ground(gx, gy, .5f, .5f, true), gx, gy, 256);
+		r += c.r;
+		g += c.g;
+		b += c.b;
+	}
+	static constexpr int ALL = PLACES * PLACES;
+	return {Colour(r / ALL, g / ALL, b / ALL)};
+}
+
+/** How bright is a square of the land in the far view? 256 is the light of flat land. */
+int GetLightFromAfar(TileIndex tile)
+{
+	const int x = TileX(tile), y = TileY(tile);
+	const int north = TileHeight(tile), west = TileHeight(TileXY(x + 1, y)), east = TileHeight(TileXY(x, y + 1)), south = TileHeight(TileXY(x + 1, y + 1));
+	return int(256 * LightOfSquare(x, y).Get(.5f, .5f, 1.f + .20f * (west + south - north - east) / 2 - .24f * (east + south - north - west) / 2));
+}
+
+/**
+ * Get the colour of open land as one sees it from far away. It is taken from what is painted near by.
+ * @param tile The square.
+ * @param lit Whether the hills have light and shadow.
+ * @param[out] unknown Set if nobody has looked at such ground yet. Without this it is painted now, which only the main thread may do.
+ * @return The colour, or nothing if this square has a picture of its own.
+ */
+std::optional<GroundFromAfar> GetGroundFromAfar(TileIndex tile, bool lit, bool *unknown)
+{
+	const std::optional<Parts> parts = GetPartsOfTile(TileX(tile), TileY(tile));
+	if (!parts.has_value()) return std::nullopt;
+	uint32_t key = 0;
+	for (uint k = 0; k < KINDS; k++) key |= uint32_t((*parts)[k] * 12 + .5f) << (4 * k);
+	auto it = _mixtures.find(key);
+	if (it == _mixtures.end()) {
+		if (unknown != nullptr) {
+			*unknown = true;
+			return std::nullopt;
+		}
+		AutoRestoreBackup alone(_square_alone, true);
+		const GroundOfSquare ground(tile, *parts, false, to_underlying(ZoomLevel::SpriteMax));
+		if (!ground.valid) return std::nullopt;
+		it = _mixtures.emplace(key, MixtureFromAfar{ground, LookFromAfar(ground)}).first;
+		const auto most = std::ranges::max_element(*parts);
+		it->second.look.picture = static_cast<uint8_t>(most - parts->begin());
+		it->second.look.much = static_cast<uint8_t>(*most * 255);
+		auto &patterns = _patterns[it->second.look.picture];
+		if (!patterns.has_value()) patterns = MakePatterns(GetPicture(static_cast<Kind>(it->second.look.picture)).GetSize(to_underlying(ZoomLevel::SpriteMax)));
+	}
+	GroundFromAfar look = it->second.look;
+	const int gx = (int(TileY(tile)) - int(TileX(tile))) * HALF_WIDTH, gy = (TileX(tile) + TileY(tile) + 1) * (HEIGHT / 2);
+	look.colour = it->second.ground.Lit(look.colour, gx, gy, lit ? GetLightFromAfar(tile) : 256);
+	return look;
+}
+
+/**
+ * The large patches and the dunes go on into the far view.
+ * @param picture Of which ground, from GetGroundFromAfar().
+ * @param x The place, as if all land were flat.
+ * @param y The same.
+ * @param zoom The zoom of the far view.
+ */
+PatternFromAfar GetPatternFromAfar(uint8_t picture, int x, int y, ZoomLevel zoom)
+{
+	if (picture >= KINDS || !_patterns[picture].has_value()) return {};
+	const PatternsFromAfar::Size &size = _patterns[picture]->sizes[to_underlying(zoom) - to_underlying(ZoomLevel::DrawMap)];
+	if (size.places.empty()) return {};
+	const int column = (x + ASIDE) >> to_underlying(zoom), row = y >> to_underlying(zoom);
+	return size.places[size_t((row + ((column & size.width) != 0 ? size.drop : 0)) & (size.height - 1)) * size.width + (column & (size.width - 1))];
+}
+
+/** Paint squares from now on as if all land around them were flat and like them, or as they are. Nobody else may be drawing. @return How it was before. */
+bool ShowSquareAlone(bool alone)
+{
+	return std::exchange(_square_alone, alone);
 }
