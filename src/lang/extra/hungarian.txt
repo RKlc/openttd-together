@@ -199,6 +199,12 @@ STR_LOADING_SCREEN                                              :Betöltés ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A föld alatti út itt más típusú
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}A föld alatti vágány itt más típusú
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Az állomásnak ezen a részén nincs vágány, ezért nem lehet a föld alatt
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Az alagútszájhoz túl sok földet kellene megmozgatni
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :A vonal olyan földön kezdődik vagy végződik, amely magasabban van a munkagödörnél
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Távolság: {NUM}{}Ár: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Távolság: {NUM}{}Új alagútszájak: {NUM}{}Ár: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Távolság: {NUM}{}Új alagútszájak: {NUM}{}Átalakított mezők: {NUM}{}Ár: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Távolság: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}A szemközti alagútszáj magasabban van ({HEIGHT}). Föld alatti vágány vagy út csak lejtőn át éri el.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}A szemközti alagútszáj alacsonyabban van ({HEIGHT}). Föld alatti vágány vagy út csak lejtőn át éri el.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nem fér el itt: {COMMA} / {COMMA} elem
@@ -259,6 +265,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Feliratok
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Az ellenfeleké is
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :A rejtettek is
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Kép
+STR_SETTINGS_MENU_GRID                                          :Rács
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Bevételek / költségek a térképen
 STR_ZONING_TOOLBAR                                              :{WHITE}Zónák eszköztára
 STR_ZONING_OUTER                                                :{BLACK}Mezők külső szegélye:
@@ -283,7 +290,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :A vállalatok s
 STR_CONFIG_SETTING_REDRAWN_TREES                                :A forró és a hideg táj új fái: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :A szubtrópusi és a szubarktikus táj fái újra vannak rajzolva, nagy felbontásban, hóval is, és minden kifejlett fának négy alakja van. Kikapcsolva úgy néznek ki, mint az eredeti játékban. Azok a fák, amelyeket egy NewGRF hoz, mindig úgy látszanak, ahogy vannak
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Új talaj: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :A füvet, a földet, a homokot, a havat, a sziklákat, a partokat és a folyópartokat nagy képek rajzolják ki, amelyek nem minden mezőn egyformák, és az alagútszájak is illeszkednek hozzájuk. A NewGRF-ek talaját is felváltják. Kikapcsolva a táj olyan, mint az eredeti játékban vagy a NewGRF-ekben. Játékországnak és a 256 színű képernyőnek mindig a régi talaja van
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :A füvet, a szántókat, a földet, a homokot, a havat, a sziklákat, a partokat és a folyópartokat nagy képek rajzolják ki, amelyek nem minden mezőn egyformák, és az alagútszájak is illeszkednek hozzájuk. A NewGRF-ek talaját is felváltják. A réteken széna áll ott, ahol az eredeti játékban sziklák vannak a fűben. Kikapcsolva a táj olyan, mint az eredeti játékban vagy a NewGRF-ekben. Játékországnak és a 256 színű képernyőnek mindig a régi talaja van
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Rács megjelenítése eszközzel: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Amíg olyan eszközt tartasz, amely épít valamit, vagy mond valamit a tájról, vékony vonalak mutatják a mezőit. Eltűnnek, amikor leteszed az eszközt. A H billentyű és a fogaskerék menüje mindig mutatja a rácsot, bármi van is itt kiválasztva
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :A rakományáramlás megjelenése: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hogyan látszik a rakományáramlás a térképen és a térképablakban. Az ívek állomástól állomásig futnak, minden iránynak külön sávja van, és a rakományaik képét viselik. Az egyenes vonalak és a betűs ablak az eredeti játékból valók
@@ -473,6 +482,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Mi az új
 STR_GAME_FILES_CAPTION_CHECK                                    :Minden fájl ellenőrzése
 STR_GAME_FILES_CAPTION_JOIN                                     :Csatlakozás egy játékhoz
 STR_GAME_FILES_THEN_RESTART                                     :{STRING} letöltődik, aztán a játék újraindul. A mentett játékaid és a beállításaid megmaradnak.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{STRING} letöltődik, és {STRING} eltűnik a lemezről, aztán a játék újraindul. A mentett játékaid és a beállításaid megmaradnak.
+STR_GAME_FILES_FETCHED                                          :{STRING} letöltődik.
+STR_GAME_FILES_FETCHED_GONE                                     :{STRING} letöltődik, és {STRING} eltűnik a lemezről.
 STR_GAME_FILES_WILL_RESTART                                     :Aztán a játék bezárul, és magától újraindul.
 STR_GAME_FILES_ALL_HERE                                         :Minden itt van
 STR_GAME_FILES_RESTARTS                                         :A játék most bezárul, és magától újraindul.
@@ -502,6 +514,7 @@ STR_GAME_FILES_HOST_OTHER                                       :A házigazdána
 STR_GAME_FILES_HOST_VERSIONS                                    :A(z) „{STRING}” játékban a(z) {STRING} verziót használják. Nálad a(z) {STRING} verzió van.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Nálad a(z) {STRING} verzió van, abban a játékban pedig egy másik.
 STR_GAME_FILES_THEN_JOIN                                        :{STRING} letöltődik, aztán a játék újraindul, és magától csatlakozik.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{STRING} letöltődik, és {STRING} eltűnik a lemezről, aztán a játék újraindul, és magától csatlakozik.
 STR_GAME_FILES_BOTH_UPDATE                                      :A(z) {STRING} verzió a legújabb. Frissíts, és kérd meg a házigazdát, hogy ő is tegye meg.
 STR_GAME_FILES_NOT_THERE_YET                                    :A GitHubon még nincs meg az a verzió. Próbáld újra néhány perc múlva.
 STR_GAME_FILES_HOST_UPDATES                                     :Előbb a házigazdának kell frissítenie.
@@ -540,6 +553,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :A föld alatt c
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :A föld alatt a tájnak csak egy része nyílik meg, körülötte minden marad, ahogy van. Az egyik rúd húzásával nagyobb vagy kisebb lesz a munkagödör, a kotrógépével áthelyezhető. A Ctrl és az egér középső gombja a mutatónál ás. Kikapcsolva az egész térkép le van vágva a nézett magasságban
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Új munkagödör mérete: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Milyen hosszúak a munkagödör oldalai az elején
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Legkisebb munkagödör: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Milyen rövidek lehetnek a munkagödör oldalai, hogy több látszódjon a környező földből
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Legnagyobb munkagödör: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Milyen hosszúak lehetnek a munkagödör oldalai. Egy nagyot tovább rajzol a számítógép
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Nagyobb munkagödör nagyobb mélységben: {STRING}

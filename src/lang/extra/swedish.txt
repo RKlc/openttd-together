@@ -196,6 +196,12 @@ STR_LOADING_SCREEN                                              :Laddar ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vägen under marken är av en annan typ här
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Spåret under marken är av en annan typ här
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Den här delen av stationen har inget spår, så den kan inte ligga under marken
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :För mycket jord skulle behöva flyttas för tunnelmynningen
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Linjen börjar eller slutar på mark som ligger högre än schaktet
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Längd: {NUM}{}Kostnad: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Längd: {NUM}{}Nya tunnelmynningar: {NUM}{}Kostnad: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Längd: {NUM}{}Nya tunnelmynningar: {NUM}{}Anpassade rutor: {NUM}{}Kostnad: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Längd: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Mynningen mittemot ligger {HEIGHT} högre. Spår eller väg under marken når den bara över en sluttning.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Mynningen mittemot ligger {HEIGHT} lägre. Spår eller väg under marken når den bara över en sluttning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passar inte här: {COMMA} av {COMMA} delar
@@ -256,6 +262,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Skyltar
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Även motståndares
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Även dolda
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Bild
+STR_SETTINGS_MENU_GRID                                          :Rutnät
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Inkomster / kostnader på kartan
 STR_ZONING_TOOLBAR                                              :{WHITE}Verktygsfält för zoner
 STR_ZONING_OUTER                                                :{BLACK}Rutornas ytterkant:
@@ -280,7 +287,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Företagens huv
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nya träd i det varma och det kalla landet: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Träden i det subtropiska och det subarktiska landet är ritade på nytt i hög upplösning, även med snö på, och varje fullvuxet träd har fyra former. Avstängt ser de ut som i originalspelet. Träd som en NewGRF har med sig visas alltid som de är
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Ny mark: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gräs, jord, sand, snö, klippor, stränder och flodbankar målas med stora bilder som inte är likadana på varje ruta, och tunnelmynningarna passar till dem. De ersätter även marken i en NewGRF. Avstängt ser landskapet ut som i originalspelet eller i dina NewGRF:er. Leksakslandet och en skärm med 256 färger har alltid den gamla marken
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gräs, åkrar, jord, sand, snö, klippor, stränder och flodbankar målas med stora bilder som inte är likadana på varje ruta, och tunnelmynningarna passar till dem. De ersätter även marken i en NewGRF. På ängarna står det hö där originalspelet har klippor i gräset. Avstängt ser landskapet ut som i originalspelet eller i dina NewGRF:er. Leksakslandet och en skärm med 256 färger har alltid den gamla marken
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Visa rutnätet med ett verktyg: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Så länge du håller ett verktyg som bygger något eller berättar något om landet visar tunna linjer dess rutor. De försvinner när du lägger ifrån dig verktyget. Tangenten H och kugghjulets meny visar rutnätet hela tiden, vad som än är valt här
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Godsflödets utseende: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hur godsflödet visas på kartan och i kartfönstret. Bågar går från station till station med en bana för varje riktning och bär bilder av sina godstyper. Raka linjer och fönstret med bokstäver är de från originalspelet
@@ -470,6 +479,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Vad är nytt
 STR_GAME_FILES_CAPTION_CHECK                                    :Kontrollera alla filer
 STR_GAME_FILES_CAPTION_JOIN                                     :Gå med i ett spel
 STR_GAME_FILES_THEN_RESTART                                     :{STRING} hämtas, sedan startar spelet om. Dina sparade spel och inställningar finns kvar.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{STRING} hämtas och {STRING} försvinner från disken, sedan startar spelet om. Dina sparade spel och inställningar finns kvar.
+STR_GAME_FILES_FETCHED                                          :{STRING} hämtas.
+STR_GAME_FILES_FETCHED_GONE                                     :{STRING} hämtas och {STRING} försvinner från disken.
 STR_GAME_FILES_WILL_RESTART                                     :Sedan stängs spelet och startar om av sig självt.
 STR_GAME_FILES_ALL_HERE                                         :Allt är här
 STR_GAME_FILES_RESTARTS                                         :Spelet stängs nu och startar om av sig självt.
@@ -499,6 +511,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Värden har en 
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" spelas med version {STRING}. Du har version {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Du har version {STRING}, och det spelet spelas med en annan.
 STR_GAME_FILES_THEN_JOIN                                        :{STRING} hämtas, sedan startar spelet om och går med av sig självt.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{STRING} hämtas och {STRING} försvinner från disken, sedan startar spelet om och går med av sig självt.
 STR_GAME_FILES_BOTH_UPDATE                                      :Version {STRING} är den nyaste. Uppdatera, och be värden göra detsamma.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub har inte den versionen ännu. Försök igen om några minuter.
 STR_GAME_FILES_HOST_UPDATES                                     :Värden måste uppdatera först.
@@ -537,6 +550,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Öppna bara ett
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under marken öppnas bara en del av landskapet, och allt runt omkring förblir som det är. Dra i en av stängerna för att göra schaktet större eller mindre, och i grävmaskinen för att flytta det. Ctrl och ett klick med musens mittknapp gräver vid pekaren. Avstängt skärs hela kartan av på den visade höjden
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Storlek på ett nytt schakt: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hur långa sidorna i ett schakt är i början
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Minsta schakt: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Hur korta sidorna i ett schakt kan göras, för att se mer av landet omkring
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Största schakt: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hur långa sidorna i ett schakt kan göras. Ett stort tar längre tid för datorn att rita
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Större schakt på större djup: {STRING}

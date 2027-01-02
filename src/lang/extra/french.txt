@@ -205,6 +205,12 @@ STR_LOADING_SCREEN                                              :Chargement ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La route souterraine est ici d'un autre type
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La voie souterraine est ici d'un autre type
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Cette partie de la gare n'a pas de voie, elle ne peut donc pas être sous terre
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Il faudrait déplacer trop de terre pour la bouche du tunnel
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :La ligne commence ou finit sur un terrain plus haut que l'excavation
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Longueur{NBSP}: {NUM}{}Coût{NBSP}: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Longueur{NBSP}: {NUM}{}Nouvelles bouches de tunnel{NBSP}: {NUM}{}Coût{NBSP}: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Longueur{NBSP}: {NUM}{}Nouvelles bouches de tunnel{NBSP}: {NUM}{}Cases modifiées{NBSP}: {NUM}{}Coût{NBSP}: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Longueur{NBSP}: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}L'entrée d'en face se trouve {HEIGHT} plus haut. Une voie ou une route sous terre ne l'atteint que par une pente.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}L'entrée d'en face se trouve {HEIGHT} plus bas. Une voie ou une route sous terre ne l'atteint que par une pente.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Éléments qui ne tiennent pas ici{NBSP}: {COMMA} sur {COMMA}
@@ -265,6 +271,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Panneaux
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Aussi des concurrents
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Aussi les cachés
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Image
+STR_SETTINGS_MENU_GRID                                          :Grille
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Revenus / coûts sur la carte
 STR_ZONING_TOOLBAR                                              :{WHITE}Barre des zones
 STR_ZONING_OUTER                                                :{BLACK}Bords extérieurs des cases :
@@ -289,7 +296,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les sièges soc
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nouveaux arbres des pays chaud et froid{NBSP}: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Les arbres des climats subtropical et subarctique sont redessinés en haute résolution, aussi sous la neige, et chaque arbre adulte a quatre formes. Désactivé, ils ont l'aspect du jeu original. Les arbres qu'apporte un NewGRF sont toujours montrés tels quels
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Nouveau sol{NBSP}: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :L'herbe, la terre, le sable, la neige, les rochers, les plages et les rives sont peints avec de grandes images qui ne sont pas identiques sur chaque case, et les bouches des tunnels s'y accordent. Elles remplacent aussi le sol d'un NewGRF. Désactivé, le terrain a l'aspect du jeu d'origine ou de vos NewGRF. Le pays des jouets et un écran de 256 couleurs gardent toujours l'ancien sol
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :L'herbe, les champs, la terre, le sable, la neige, les rochers, les plages et les rives sont peints avec de grandes images qui ne sont pas identiques sur chaque case, et les bouches des tunnels s'y accordent. Elles remplacent aussi le sol d'un NewGRF. Dans les prés, il y a du foin là où le jeu d'origine a des rochers dans l'herbe. Désactivé, le terrain a l'aspect du jeu d'origine ou de vos NewGRF. Le pays des jouets et un écran de 256 couleurs gardent toujours l'ancien sol
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Afficher la grille avec un outil{NBSP}: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Tant que vous tenez un outil qui construit quelque chose ou qui renseigne sur le terrain, de fines lignes montrent ses cases. Elles disparaissent quand vous posez l'outil. La touche H et le menu de la roue dentée montrent la grille en permanence, quel que soit le choix fait ici
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspect du flux de marchandises{NBSP}: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Comment le flux de marchandises est montré sur la carte et dans la fenêtre de la carte. Des arcs vont de station en station, avec une voie pour chaque sens, et portent les images de leurs marchandises. Les lignes droites et la fenêtre avec des lettres sont celles du jeu original
@@ -479,6 +488,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Nouveautés
 STR_GAME_FILES_CAPTION_CHECK                                    :Vérifier tous les fichiers
 STR_GAME_FILES_CAPTION_JOIN                                     :Rejoindre une partie
 STR_GAME_FILES_THEN_RESTART                                     :{STRING} sont téléchargés, puis le jeu redémarre. Vos parties et vos réglages restent.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{STRING} sont téléchargés et {STRING} quittent le disque, puis le jeu redémarre. Vos parties et vos réglages restent.
+STR_GAME_FILES_FETCHED                                          :{STRING} sont téléchargés.
+STR_GAME_FILES_FETCHED_GONE                                     :{STRING} sont téléchargés et {STRING} quittent le disque.
 STR_GAME_FILES_WILL_RESTART                                     :Ensuite, le jeu se ferme et redémarre tout seul.
 STR_GAME_FILES_ALL_HERE                                         :Tout est là
 STR_GAME_FILES_RESTARTS                                         :Le jeu se ferme maintenant et redémarre tout seul.
@@ -508,6 +520,7 @@ STR_GAME_FILES_HOST_OTHER                                       :L'hôte a une a
 STR_GAME_FILES_HOST_VERSIONS                                    :«{NBSP}{STRING}{NBSP}» se joue avec la version {STRING}. Vous avez la version {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Vous avez la version {STRING}, et cette partie se joue avec une autre.
 STR_GAME_FILES_THEN_JOIN                                        :{STRING} sont téléchargés, puis le jeu redémarre et rejoint la partie tout seul.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{STRING} sont téléchargés et {STRING} quittent le disque, puis le jeu redémarre et rejoint la partie tout seul.
 STR_GAME_FILES_BOTH_UPDATE                                      :La version {STRING} est la plus récente. Mettez à jour, et demandez à l'hôte d'en faire autant.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub n'a pas encore cette version. Réessayez dans quelques minutes.
 STR_GAME_FILES_HOST_UPDATES                                     :L'hôte doit d'abord mettre à jour.
@@ -546,6 +559,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :N'ouvrir qu'une
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sous terre, seule une partie du terrain est ouverte, et tout reste en place autour. Tirez l'un des jalons pour agrandir ou réduire l'excavation, et la pelleteuse pour la déplacer. Ctrl et un clic du bouton central de la souris creusent sous le pointeur. Désactivé, toute la carte est coupée à la hauteur affichée
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Taille d'une nouvelle excavation{NBSP}: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Longueur des côtés d'une excavation au début
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Plus petite excavation{NBSP}: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Longueur minimale des côtés d'une excavation, pour voir davantage le terrain alentour
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Plus grande excavation{NBSP}: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Longueur maximale des côtés d'une excavation. Une grande excavation est plus longue à dessiner pour l'ordinateur
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavation plus grande en profondeur{NBSP}: {STRING}

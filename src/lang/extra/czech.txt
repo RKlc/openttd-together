@@ -61,6 +61,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Popisky
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :I od protivníků
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :I skryté
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Obraz
+STR_SETTINGS_MENU_GRID                                          :Mřížka
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Příjmy / náklady na mapě
 
 STR_MAP_MENU_PLAN_LIST                                          :Seznam plánů
@@ -2116,6 +2117,12 @@ STR_LOADING_SCREEN                                              :Načítání ..
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Silnice pod zemí je tu jiného typu
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Koleje pod zemí jsou tu jiného typu
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Tento díl stanice nemá koleje, proto nemůže být pod zemí
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Pro ústí tunelu by bylo třeba přesunout příliš mnoho zeminy
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Trasa začíná nebo končí na terénu, který je výš než výkop
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Délka: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Délka: {NUM}{}Nová ústí tunelů: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Délka: {NUM}{}Nová ústí tunelů: {NUM}{}Upravená políčka: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Délka: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Protější ústí leží o {HEIGHT} výše. Koleje nebo silnice pod zemí se k němu dostanou jen přes svah.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Protější ústí leží o {HEIGHT} níže. Koleje nebo silnice pod zemí se k němu dostanou jen přes svah.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nevejde se sem: {COMMA} z {COMMA} dílů
@@ -2159,7 +2166,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sídla společn
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nové stromy horké a studené krajiny: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Stromy subtropické a subarktické krajiny jsou nakresleny znovu ve vysokém rozlišení, i se sněhem, a každý dospělý strom má čtyři podoby. Po vypnutí vypadají jako v původní hře. Stromy, které přináší NewGRF, se vždy ukážou takové, jaké jsou
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Nový povrch krajiny: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Tráva, hlína, písek, sníh, skály, pláže a břehy řek jsou namalované velkými obrázky, které nevypadají na každém políčku stejně, a ústí tunelů k nim pasují. Nahradí i povrch z NewGRF. Po vypnutí vypadá krajina jako v původní hře nebo ve vašich NewGRF. Krajina hraček a obrazovka s 256 barvami mají vždy starý povrch
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Tráva, pole, hlína, písek, sníh, skály, pláže a břehy řek jsou namalované velkými obrázky, které nevypadají na každém políčku stejně, a ústí tunelů k nim pasují. Nahradí i povrch z NewGRF. Na loukách, kde má původní hra skály v trávě, stojí seno. Po vypnutí vypadá krajina jako v původní hře nebo ve vašich NewGRF. Krajina hraček a obrazovka s 256 barvami mají vždy starý povrch
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Zobrazit mřížku s nástrojem: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Dokud držíte nástroj, kterým se staví nebo který řekne něco o krajině, tenké čáry ukazují její políčka. Když nástroj odložíte, zmizí. Klávesa H a nabídka ozubeného kola zobrazí mřížku natrvalo, ať je zde zvoleno cokoli
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Vzhled toku nákladu: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Jak se tok nákladu ukáže na mapě a v okně mapy. Oblouky vedou ze stanice do stanice, mají pruh pro každý směr a nesou obrázky svých nákladů. Rovné čáry a okno s písmeny jsou ty z původní hry
@@ -2349,6 +2358,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Co je nového
 STR_GAME_FILES_CAPTION_CHECK                                    :Kontrola všech souborů
 STR_GAME_FILES_CAPTION_JOIN                                     :Připojení ke hře
 STR_GAME_FILES_THEN_RESTART                                     :Stáhne se {STRING}, potom se hra spustí znovu. Uložené hry a nastavení zůstanou.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Stáhne se {STRING} a z disku zmizí {STRING}, potom se hra spustí znovu. Uložené hry a nastavení zůstanou.
+STR_GAME_FILES_FETCHED                                          :Stáhne se {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Stáhne se {STRING} a z disku zmizí {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Potom se hra zavře a sama se spustí znovu.
 STR_GAME_FILES_ALL_HERE                                         :Všechno je tady
 STR_GAME_FILES_RESTARTS                                         :Hra se teď zavře a sama se spustí znovu.
@@ -2378,6 +2390,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Hostitel má ji
 STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ se hraje s verzí {STRING}. Vy máte verzi {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Máte verzi {STRING} a ta hra se hraje s jinou.
 STR_GAME_FILES_THEN_JOIN                                        :Stáhne se {STRING}, potom se hra spustí znovu a sama se připojí.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Stáhne se {STRING} a z disku zmizí {STRING}, potom se hra spustí znovu a sama se připojí.
 STR_GAME_FILES_BOTH_UPDATE                                      :Nejnovější je verze {STRING}. Aktualizujte a požádejte o to i hostitele.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub tuto verzi ještě nemá. Zkuste to znovu za pár minut.
 STR_GAME_FILES_HOST_UPDATES                                     :Nejdřív musí aktualizovat hostitel.
@@ -2416,6 +2429,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Pod zemí otev�
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod zemí se otevře jen část krajiny a všechno kolem ní zůstane, jak je. Tažením některé tyče výkop zvětšíte nebo zmenšíte, tažením bagru ho přesunete. Ctrl a kliknutí prostředním tlačítkem myši ho vykope pod kurzorem. Po vypnutí se ve výšce, na kterou se díváte, odřízne celá mapa
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Velikost nového výkopu: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Jak dlouhé jsou strany výkopu na začátku
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Nejmenší výkop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Jak krátké mohou být strany výkopu, aby bylo vidět víc krajiny kolem něj
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Největší výkop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Jak dlouhé mohou být strany výkopu. Velký výkop kreslí počítač déle
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Větší výkop ve větší hloubce: {STRING}

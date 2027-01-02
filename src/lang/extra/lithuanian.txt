@@ -192,6 +192,12 @@ STR_LOADING_SCREEN                                              :Įkeliama ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Kelias po žeme čia yra kito tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Bėgiai po žeme čia yra kito tipo
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Ši stoties dalis neturi bėgių, todėl negali būti po žeme
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Tunelio angai reikėtų perkelti per daug žemės
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Linija prasideda arba baigiasi žemėje, kuri yra aukščiau už iškasą
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Atstumas: {NUM}{}Išlaidos: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Atstumas: {NUM}{}Naujos tunelių angos: {NUM}{}Išlaidos: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Atstumas: {NUM}{}Naujos tunelių angos: {NUM}{}Pakeisti langeliai: {NUM}{}Išlaidos: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Atstumas: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Priešinga anga yra {HEIGHT} aukščiau. Bėgiai ar kelias po žeme ją pasiekia tik šlaitu.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Priešinga anga yra {HEIGHT} žemiau. Bėgiai ar kelias po žeme ją pasiekia tik šlaitu.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Čia netelpa: {COMMA} iš {COMMA} dalių
@@ -252,6 +258,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Ženklai
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Ir varžovų
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Ir paslėpti
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Vaizdas
+STR_SETTINGS_MENU_GRID                                          :Tinklelis
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Pajamos / išlaidos žemėlapyje
 STR_ZONING_TOOLBAR                                              :{WHITE}Zonų įrankių juosta
 STR_ZONING_OUTER                                                :{BLACK}Išoriniai langelių kraštai:
@@ -276,7 +283,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Įmonių būsti
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nauji karšto ir šalto krašto medžiai: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Subtropinio ir subarktinio krašto medžiai nupiešti iš naujo didele raiška, taip pat su sniegu, ir kiekvienas suaugęs medis turi keturias formas. Išjungus jie atrodo kaip pradiniame žaidime. Medžiai, kuriuos atsineša NewGRF, visada rodomi tokie, kokie yra
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Naujas žemės paviršius: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Žolė, žemė, smėlis, sniegas, uolos, paplūdimiai ir upių krantai nupiešti dideliais paveikslais, kurie ne kiekviename langelyje vienodi, o tunelių angos prie jų dera. Jie pakeičia ir NewGRF žemės paviršių. Išjungus, žemė atrodo kaip pradiniame žaidime arba jūsų NewGRF. Žaislų šalis ir 256 spalvų ekranas visada turi senąjį paviršių
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Žolė, laukai, žemė, smėlis, sniegas, uolos, paplūdimiai ir upių krantai nupiešti dideliais paveikslais, kurie ne kiekviename langelyje vienodi, o tunelių angos prie jų dera. Jie pakeičia ir NewGRF žemės paviršių. Pievose stovi šienas ten, kur pradiniame žaidime žolėje yra uolos. Išjungus, žemė atrodo kaip pradiniame žaidime arba jūsų NewGRF. Žaislų šalis ir 256 spalvų ekranas visada turi senąjį paviršių
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Rodyti tinklelį su įrankiu: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Kol laikote įrankį, kuris ką nors stato arba ką nors pasako apie žemę, plonos linijos rodo jos langelius. Jos dingsta, kai įrankį padedate. Klavišas H ir krumpliaračio meniu rodo tinklelį visą laiką, kad ir kas čia būtų pasirinkta
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Krovinių srauto išvaizda: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kaip krovinių srautas rodomas žemėlapyje ir žemėlapio lange. Lankai eina iš stoties į stotį, turi po juostą kiekvienai krypčiai ir neša savo krovinių paveikslėlius. Tiesios linijos ir langas su raidėmis yra iš pradinio žaidimo
@@ -465,6 +474,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Kas naujo
 STR_GAME_FILES_CAPTION_CHECK                                    :Visų failų tikrinimas
 STR_GAME_FILES_CAPTION_JOIN                                     :Prisijungimas prie žaidimo
 STR_GAME_FILES_THEN_RESTART                                     :Atsiunčiama {STRING}, tada žaidimas pasileidžia iš naujo. Išsaugoti žaidimai ir nustatymai išlieka.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Atsiunčiama {STRING}, o iš disko dingsta {STRING}, tada žaidimas pasileidžia iš naujo. Išsaugoti žaidimai ir nustatymai išlieka.
+STR_GAME_FILES_FETCHED                                          :Atsiunčiama {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Atsiunčiama {STRING}, o iš disko dingsta {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Tada žaidimas užsidaro ir pats pasileidžia iš naujo.
 STR_GAME_FILES_ALL_HERE                                         :Viskas čia
 STR_GAME_FILES_RESTARTS                                         :Žaidimas dabar užsidaro ir pats pasileidžia iš naujo.
@@ -494,6 +506,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Šeimininkas tu
 STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ žaidžiamas su versija {STRING}. Jūs turite versiją {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Turite versiją {STRING}, o tas žaidimas žaidžiamas su kita.
 STR_GAME_FILES_THEN_JOIN                                        :Atsiunčiama {STRING}, tada žaidimas pasileidžia iš naujo ir pats prisijungia.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Atsiunčiama {STRING}, o iš disko dingsta {STRING}, tada žaidimas pasileidžia iš naujo ir pats prisijungia.
 STR_GAME_FILES_BOTH_UPDATE                                      :Versija {STRING} yra naujausia. Atnaujinkite ir paprašykite šeimininko padaryti tą patį.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub šios versijos dar neturi. Bandykite dar kartą po kelių minučių.
 STR_GAME_FILES_HOST_UPDATES                                     :Pirmiausia turi atnaujinti šeimininkas.
@@ -532,6 +545,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Po žeme atvert
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Po žeme atveriama tik dalis žemės, o viskas aplink lieka taip, kaip yra. Tempkite vieną iš stulpelių, kad padidintumėte arba sumažintumėte iškasą, o ekskavatorių - kad ją perkeltumėte. Ctrl ir spustelėjimas viduriniu pelės mygtuku kasa ties žymekliu. Išjungus, visas žemėlapis nupjaunamas rodomame aukštyje
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Naujos iškasos dydis: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kokio ilgio iškasos kraštinės yra pradžioje
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Mažiausia iškasa: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Kokios trumpos gali būti iškasos kraštinės, kad matytųsi daugiau žemės aplink ją
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Didžiausia iškasa: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kokio ilgio gali būti iškasos kraštinės. Didelę iškasą kompiuteris piešia ilgiau
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Didesnė iškasa didesniame gylyje: {STRING}

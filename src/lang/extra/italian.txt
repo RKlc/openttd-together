@@ -201,6 +201,12 @@ STR_LOADING_SCREEN                                              :Caricamento ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Qui la strada sotterranea è di un altro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Qui il binario sotterraneo è di un altro tipo
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Questa parte della stazione non ha binari, perciò non può stare sottoterra
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Per l'imbocco della galleria bisognerebbe spostare troppa terra
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :La linea comincia o finisce su un terreno più alto dello scavo
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Lunghezza: {NUM}{}Costo: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Lunghezza: {NUM}{}Nuovi imbocchi di galleria: {NUM}{}Costo: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Lunghezza: {NUM}{}Nuovi imbocchi di galleria: {NUM}{}Caselle modificate: {NUM}{}Costo: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Lunghezza: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}L'imbocco opposto si trova {HEIGHT} più in alto. Binari o strade sotterranei lo raggiungono solo con una pendenza.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}L'imbocco opposto si trova {HEIGHT} più in basso. Binari o strade sotterranei lo raggiungono solo con una pendenza.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Pezzi che non entrano qui: {COMMA} su {COMMA}
@@ -261,6 +267,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Cartelli
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Anche degli avversari
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Anche quelli nascosti
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Immagine
+STR_SETTINGS_MENU_GRID                                          :Griglia
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Entrate / costi sulla mappa
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra delle zone
 STR_ZONING_OUTER                                                :{BLACK}Bordi esterni delle caselle:
@@ -285,7 +292,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Le sedi delle c
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nuovi alberi delle terre calde e fredde: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Gli alberi dei climi subtropicale e subartico sono ridisegnati ad alta risoluzione, anche con la neve, e ogni albero adulto ha quattro forme. Disattivato, appaiono come nel gioco originale. Gli alberi che porta un NewGRF sono sempre mostrati così come sono
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Nuovo terreno: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Erba, terra, sabbia, neve, rocce, spiagge e rive dei fiumi sono dipinte con grandi immagini che non sono uguali su ogni casella, e gli imbocchi delle gallerie vi si adattano. Sostituiscono anche il terreno di un NewGRF. Se disattivato, il terreno appare come nel gioco originale o nei NewGRF in uso. Il paese dei giocattoli e uno schermo a 256 colori hanno sempre il vecchio terreno
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Erba, campi, terra, sabbia, neve, rocce, spiagge e rive dei fiumi sono dipinti con grandi immagini che non sono uguali su ogni casella, e gli imbocchi delle gallerie vi si adattano. Sostituiscono anche il terreno di un NewGRF. Nei prati c'è il fieno dove il gioco originale ha rocce nell'erba. Se disattivato, il terreno appare come nel gioco originale o nei NewGRF in uso. Il paese dei giocattoli e uno schermo a 256 colori hanno sempre il vecchio terreno
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Mostra la griglia con uno strumento: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Finché si tiene uno strumento che costruisce qualcosa o dice qualcosa sul terreno, linee sottili ne mostrano le caselle. Spariscono quando si posa lo strumento. Il tasto H e il menu dell'ingranaggio mostrano la griglia in ogni momento, qualunque cosa sia scelta qui
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspetto delle rotte commerciali: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Come le rotte commerciali appaiono sulla mappa e nella finestra della mappa. Gli archi vanno da stazione a stazione, con una corsia per ogni direzione, e portano le immagini dei loro carichi. Le linee rette e la finestra con le lettere sono quelle del gioco originale
@@ -474,6 +483,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Novità
 STR_GAME_FILES_CAPTION_CHECK                                    :Controlla tutti i file
 STR_GAME_FILES_CAPTION_JOIN                                     :Entra in una partita
 STR_GAME_FILES_THEN_RESTART                                     :Vengono scaricati {STRING}, poi il gioco riparte. Le partite salvate e le impostazioni restano.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Vengono scaricati {STRING} e spariscono {STRING} dal disco, poi il gioco riparte. Le partite salvate e le impostazioni restano.
+STR_GAME_FILES_FETCHED                                          :Vengono scaricati {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Vengono scaricati {STRING} e spariscono {STRING} dal disco.
 STR_GAME_FILES_WILL_RESTART                                     :Poi il gioco si chiude e riparte da solo.
 STR_GAME_FILES_ALL_HERE                                         :È tutto qui
 STR_GAME_FILES_RESTARTS                                         :Il gioco ora si chiude e riparte da solo.
@@ -503,6 +515,7 @@ STR_GAME_FILES_HOST_OTHER                                       :L'host ha un'al
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" si gioca con la versione {STRING}. Tu hai la versione {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Hai la versione {STRING}, e quella partita si gioca con un'altra.
 STR_GAME_FILES_THEN_JOIN                                        :Vengono scaricati {STRING}, poi il gioco riparte ed entra da solo nella partita.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Vengono scaricati {STRING} e spariscono {STRING} dal disco, poi il gioco riparte ed entra da solo nella partita.
 STR_GAME_FILES_BOTH_UPDATE                                      :La versione {STRING} è la più recente. Aggiorna, e chiedi all'host di fare lo stesso.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub non ha ancora quella versione. Riprova tra qualche minuto.
 STR_GAME_FILES_HOST_UPDATES                                     :Prima deve aggiornare l'host.
@@ -541,6 +554,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Sotto terra apr
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sotto terra si apre solo una parte del terreno, e tutto ciò che sta attorno resta com'è. Trascina una delle paline per ingrandire o ridurre lo scavo, e l'escavatore per spostarlo. Ctrl e un clic con il tasto centrale del mouse scavano sotto il puntatore. Se disattivato, l'intera mappa viene tagliata all'altezza mostrata
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Dimensione di un nuovo scavo: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quanto sono lunghi i lati di uno scavo all'inizio
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Scavo più piccolo: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Quanto possono essere corti i lati di uno scavo, per vedere di più del terreno intorno
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Scavo più grande: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Quanto possono essere lunghi i lati di uno scavo. Uno scavo grande richiede al computer più tempo per essere disegnato
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Scavo più grande a maggiore profondità: {STRING}

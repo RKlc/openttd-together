@@ -199,6 +199,12 @@ STR_LOADING_SCREEN                                              :Cargando ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterránea es aquí de otro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La vía subterránea es aquí de otro tipo
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Esta parte de la estación no tiene vía, por eso no puede estar bajo tierra
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Habría que mover demasiada tierra para la boca del túnel
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :La línea empieza o termina en un terreno más alto que la excavación
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Longitud: {NUM}{}Coste: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Longitud: {NUM}{}Nuevas bocas de túnel: {NUM}{}Coste: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Longitud: {NUM}{}Nuevas bocas de túnel: {NUM}{}Casillas modificadas: {NUM}{}Coste: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Longitud: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}La boca de enfrente está {HEIGHT} más arriba. Las vías o carreteras bajo tierra solo la alcanzan por una pendiente.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}La boca de enfrente está {HEIGHT} más abajo. Las vías o carreteras bajo tierra solo la alcanzan por una pendiente.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}No caben aquí: {COMMA} de {COMMA} piezas
@@ -259,6 +265,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Letreros
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :También de competidores
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :También los ocultos
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Imagen
+STR_SETTINGS_MENU_GRID                                          :Cuadrícula
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Ingresos / costes en el mapa
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zonas
 STR_ZONING_OUTER                                                :{BLACK}Bordes exteriores de las casillas:
@@ -283,7 +290,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Las sedes de la
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nuevos árboles de las tierras cálidas y frías: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Los árboles de los climas subtropical y subártico están dibujados de nuevo en alta resolución, también con nieve, y cada árbol adulto tiene cuatro formas. Desactivado, se ven como en el juego original. Los árboles que trae un NewGRF se muestran siempre tal como son
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Nuevo terreno: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :La hierba, la tierra, la arena, la nieve, las rocas, las playas y las orillas de los ríos se pintan con imágenes grandes que no son iguales en cada casilla, y las bocas de los túneles encajan con ellas. También sustituyen el terreno de un NewGRF. Desactivado, el terreno se ve como en el juego original o en sus NewGRF. El país de los juguetes y una pantalla de 256 colores tienen siempre el terreno antiguo
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :La hierba, los campos, la tierra, la arena, la nieve, las rocas, las playas y las orillas de los ríos se pintan con imágenes grandes que no son iguales en cada casilla, y las bocas de los túneles encajan con ellas. También sustituyen el terreno de un NewGRF. En los prados hay heno donde el juego original tiene rocas en la hierba. Desactivado, el terreno se ve como en el juego original o en sus NewGRF. El país de los juguetes y una pantalla de 256 colores tienen siempre el terreno antiguo
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Mostrar la cuadrícula con una herramienta: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Mientras se sostiene una herramienta que construye algo o dice algo sobre el terreno, unas líneas finas muestran sus casillas. Desaparecen al soltar la herramienta. La tecla H y el menú de la rueda dentada muestran la cuadrícula en todo momento, sea lo que sea lo elegido aquí
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspecto del flujo de carga: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Cómo se muestra el flujo de carga en el mapa y en la ventana del mapa. Los arcos van de estación a estación, con un carril para cada sentido, y llevan dibujos de sus cargas. Las líneas rectas y la ventana con letras son las del juego original
@@ -473,6 +482,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Novedades
 STR_GAME_FILES_CAPTION_CHECK                                    :Comprobar todos los archivos
 STR_GAME_FILES_CAPTION_JOIN                                     :Unirse a una partida
 STR_GAME_FILES_THEN_RESTART                                     :Se descargan {STRING} y después el juego se reinicia. Tus partidas y ajustes se conservan.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Se descargan {STRING} y desaparecen {STRING} del disco, y después el juego se reinicia. Tus partidas y ajustes se conservan.
+STR_GAME_FILES_FETCHED                                          :Se descargan {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Se descargan {STRING} y desaparecen {STRING} del disco.
 STR_GAME_FILES_WILL_RESTART                                     :Después el juego se cierra y se reinicia solo.
 STR_GAME_FILES_ALL_HERE                                         :Todo está aquí
 STR_GAME_FILES_RESTARTS                                         :El juego se cierra ahora y se reinicia solo.
@@ -502,6 +514,7 @@ STR_GAME_FILES_HOST_OTHER                                       :El anfitrión t
 STR_GAME_FILES_HOST_VERSIONS                                    :«{STRING}» se juega con la versión {STRING}. Tú tienes la versión {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Tienes la versión {STRING}, y esa partida se juega con otra.
 STR_GAME_FILES_THEN_JOIN                                        :Se descargan {STRING}, después el juego se reinicia y se une solo a la partida.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Se descargan {STRING} y desaparecen {STRING} del disco, después el juego se reinicia y se une solo a la partida.
 STR_GAME_FILES_BOTH_UPDATE                                      :La versión {STRING} es la más reciente. Actualiza, y pide al anfitrión que haga lo mismo.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub todavía no tiene esa versión. Inténtalo de nuevo en unos minutos.
 STR_GAME_FILES_HOST_UPDATES                                     :Primero tiene que actualizar el anfitrión.
@@ -540,6 +553,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Abrir solo una 
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Bajo tierra solo se abre una parte del terreno, y todo lo que hay alrededor queda como está. Arrastre uno de los jalones para agrandar o reducir la excavación, y la excavadora para moverla. Ctrl y un clic con el botón central del ratón excavan junto al puntero. Desactivado, todo el mapa se corta a la altura que se muestra
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Tamaño de una excavación nueva: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Longitud de los lados de una excavación al principio
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Excavación más pequeña: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Longitud mínima de los lados de una excavación, para ver más del terreno de alrededor
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Excavación más grande: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Longitud máxima de los lados de una excavación. El ordenador tarda más en dibujar una grande
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavación mayor a más profundidad: {STRING}

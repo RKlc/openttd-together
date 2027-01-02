@@ -204,6 +204,12 @@ STR_LOADING_SCREEN                                              :Wczytywanie ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Droga pod ziemią jest tu innego typu
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Tory pod ziemią są tu innego typu
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Ta część stacji nie ma torów, dlatego nie może leżeć pod ziemią
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Dla wlotu tunelu trzeba by przesunąć zbyt dużo ziemi
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Trasa zaczyna się lub kończy na terenie wyższym niż wykop
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Długość: {NUM}{}Koszt: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Długość: {NUM}{}Nowe wloty tuneli: {NUM}{}Koszt: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Długość: {NUM}{}Nowe wloty tuneli: {NUM}{}Zmienione pola: {NUM}{}Koszt: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Długość: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Wylot naprzeciwko leży {HEIGHT} wyżej. Tory lub droga pod ziemią docierają do niego tylko po zboczu.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Wylot naprzeciwko leży {HEIGHT} niżej. Tory lub droga pod ziemią docierają do niego tylko po zboczu.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nie mieści się tu: {COMMA} z {COMMA} części
@@ -264,6 +270,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Napisy
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Także rywali
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Także ukryte
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Obraz
+STR_SETTINGS_MENU_GRID                                          :Siatka
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Przychody / koszty na mapie
 STR_ZONING_TOOLBAR                                              :{WHITE}Pasek stref
 STR_ZONING_OUTER                                                :{BLACK}Zewnętrzne krawędzie pól:
@@ -288,7 +295,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Siedziby firm i
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nowe drzewa gorącej i zimnej krainy: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Drzewa krainy podzwrotnikowej i subarktycznej są narysowane na nowo w wysokiej rozdzielczości, także ze śniegiem, a każde dorosłe drzewo ma cztery kształty. Po wyłączeniu wyglądają jak w oryginalnej grze. Drzewa, które wnosi NewGRF, zawsze są pokazane takie, jakie są
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Nowe podłoże: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Trawa, ziemia, piasek, śnieg, skały, plaże i brzegi rzek są malowane dużymi obrazami, które nie wyglądają tak samo na każdym polu, a wloty tuneli do nich pasują. Zastępują też podłoże z NewGRF. Po wyłączeniu teren wygląda jak w oryginalnej grze albo w twoich NewGRF. Kraina zabawek i ekran z 256 kolorami mają zawsze stare podłoże
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Trawa, pola uprawne, ziemia, piasek, śnieg, skały, plaże i brzegi rzek są malowane dużymi obrazami, które nie wyglądają tak samo na każdym polu, a wloty tuneli do nich pasują. Zastępują też podłoże z NewGRF. Na łąkach stoi siano tam, gdzie w oryginalnej grze są skały w trawie. Po wyłączeniu teren wygląda jak w oryginalnej grze albo w twoich NewGRF. Kraina zabawek i ekran z 256 kolorami mają zawsze stare podłoże
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Pokaż siatkę z narzędziem: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Dopóki trzymasz narzędzie, które coś buduje albo mówi coś o terenie, cienkie linie pokazują jego pola. Znikają, gdy odłożysz narzędzie. Klawisz H i menu koła zębatego pokazują siatkę przez cały czas, bez względu na to, co tu wybrano
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Wygląd przepływu ładunków: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Jak przepływ ładunków jest pokazany na mapie i w oknie mapy. Łuki biegną od stacji do stacji, mają pas dla każdego kierunku i niosą obrazki swoich ładunków. Proste linie i okno z literami pochodzą z oryginalnej gry
@@ -477,6 +486,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Co nowego
 STR_GAME_FILES_CAPTION_CHECK                                    :Sprawdzanie wszystkich plików
 STR_GAME_FILES_CAPTION_JOIN                                     :Dołączanie do gry
 STR_GAME_FILES_THEN_RESTART                                     :Gra pobierze {STRING}, a potem uruchomi się ponownie. Zapisane gry i ustawienia zostaną.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Gra pobierze {STRING} i usunie z dysku {STRING}, a potem uruchomi się ponownie. Zapisane gry i ustawienia zostaną.
+STR_GAME_FILES_FETCHED                                          :Gra pobierze {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Gra pobierze {STRING} i usunie z dysku {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Potem gra się zamknie i sama uruchomi ponownie.
 STR_GAME_FILES_ALL_HERE                                         :Wszystko już jest
 STR_GAME_FILES_RESTARTS                                         :Gra teraz się zamknie i sama uruchomi ponownie.
@@ -506,6 +518,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Gospodarz ma in
 STR_GAME_FILES_HOST_VERSIONS                                    :W „{STRING}” gra się wersją {STRING}. Masz wersję {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Masz wersję {STRING}, a w tamtej grze jest inna.
 STR_GAME_FILES_THEN_JOIN                                        :Gra pobierze {STRING}, uruchomi się ponownie i sama dołączy.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Gra pobierze {STRING} i usunie z dysku {STRING}, uruchomi się ponownie i sama dołączy.
 STR_GAME_FILES_BOTH_UPDATE                                      :Najnowsza jest wersja {STRING}. Zaktualizuj i poproś o to samo gospodarza.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub nie ma jeszcze tej wersji. Spróbuj ponownie za kilka minut.
 STR_GAME_FILES_HOST_UPDATES                                     :Najpierw musi zaktualizować gospodarz.
@@ -544,6 +557,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Pod ziemią otw
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod ziemią otwiera się tylko część terenu, a wszystko wokół pozostaje bez zmian. Przeciągnij jedną z tyczek, aby powiększyć lub zmniejszyć wykop, a koparkę, aby go przesunąć. Ctrl i kliknięcie środkowym przyciskiem myszy kopią przy wskaźniku. Po wyłączeniu cała mapa jest odcinana na wysokości, na którą patrzysz
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Rozmiar nowego wykopu: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Jak długie są boki wykopu na początku
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Najmniejszy wykop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Jak krótkie mogą być boki wykopu, aby widzieć więcej terenu wokół niego
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Największy wykop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Jak długie mogą być boki wykopu. Duży wykop komputer rysuje dłużej
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Większy wykop na większej głębokości: {STRING}

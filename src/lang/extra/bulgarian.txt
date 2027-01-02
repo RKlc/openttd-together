@@ -185,6 +185,12 @@ STR_LOADING_SCREEN                                              :Зарежда�
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Пътят под земята тук е от друг вид
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Релсите под земята тук са от друг вид
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Тази част от гарата няма релси, затова не може да бъде под земята
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :За входа на тунела трябва да се премести твърде много земя
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Линията започва или свършва на земя, която е по-висока от изкопа
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Дължина: {NUM}{}Цена: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Дължина: {NUM}{}Нови входове на тунели: {NUM}{}Цена: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Дължина: {NUM}{}Нови входове на тунели: {NUM}{}Променени полета: {NUM}{}Цена: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Дължина: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Отсрещният вход е с {HEIGHT} по-високо. Релси или път под земята стигат до него само по наклон.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Отсрещният вход е с {HEIGHT} по-ниско. Релси или път под земята стигат до него само по наклон.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не се побират тук: {COMMA} от {COMMA} части
@@ -245,6 +251,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Табели
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :И на конкурентите
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :И скритите
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Изображение
+STR_SETTINGS_MENU_GRID                                          :Мрежа
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Приходи / разходи на картата
 STR_ZONING_TOOLBAR                                              :{WHITE}Лента за зони
 STR_ZONING_OUTER                                                :{BLACK}Външни граници на полетата:
@@ -269,7 +276,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Седалищ�
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Нови дървета в горещата и студената земя: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Дърветата от субтропичния и субарктичния климат са нарисувани наново с висока разделителна способност, също и със сняг, и всяко пораснало дърво има четири форми. Изключено, те изглеждат като в оригиналната игра. Дърветата, които носи NewGRF, винаги се показват такива, каквито са
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Нова земна повърхност: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Тревата, пръстта, пясъкът, снегът, скалите, плажовете и речните брегове са нарисувани с големи изображения, които не са еднакви на всяко поле, и входовете на тунелите им подхождат. Те заменят и повърхността от NewGRF. Ако е изключено, земята изглежда както в оригиналната игра или във вашите NewGRF. Страната на играчките и екран с 256 цвята винаги имат старата повърхност
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Тревата, нивите, пръстта, пясъкът, снегът, скалите, плажовете и речните брегове са нарисувани с големи изображения, които не са еднакви на всяко поле, и входовете на тунелите им подхождат. Те заменят и повърхността от NewGRF. По ливадите има сено там, където оригиналната игра има скали в тревата. Ако е изключено, земята изглежда както в оригиналната игра или във вашите NewGRF. Страната на играчките и екран с 256 цвята винаги имат старата повърхност
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Показване на мрежата с инструмент: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Докато държите инструмент, който строи нещо или казва нещо за земята, тънки линии показват нейните полета. Те изчезват, когато оставите инструмента. Клавишът H и менюто на зъбното колело показват мрежата постоянно, каквото и да е избрано тук
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вид на товарните потоци: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Как се показват товарните потоци на картата и в прозореца на картата. Дъгите водят от гара до гара, имат лента за всяка посока и носят картинки на своите товари. Правите линии и прозорецът с букви са от оригиналната игра
@@ -458,6 +467,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Какво е �
 STR_GAME_FILES_CAPTION_CHECK                                    :Проверка на всички файлове
 STR_GAME_FILES_CAPTION_JOIN                                     :Влизане в игра
 STR_GAME_FILES_THEN_RESTART                                     :Изтеглят се {STRING}, после играта стартира отново. Запазените игри и настройките остават.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Изтеглят се {STRING} и от диска изчезват {STRING}, после играта стартира отново. Запазените игри и настройките остават.
+STR_GAME_FILES_FETCHED                                          :Изтеглят се {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Изтеглят се {STRING} и от диска изчезват {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :После играта се затваря и сама стартира отново.
 STR_GAME_FILES_ALL_HERE                                         :Всичко е тук
 STR_GAME_FILES_RESTARTS                                         :Играта сега се затваря и сама стартира отново.
@@ -487,6 +499,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Домакин�
 STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ се играе с версия {STRING}. Вие имате версия {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Имате версия {STRING}, а онази игра се играе с друга.
 STR_GAME_FILES_THEN_JOIN                                        :Изтеглят се {STRING}, после играта стартира отново и сама влиза.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Изтеглят се {STRING} и от диска изчезват {STRING}, после играта стартира отново и сама влиза.
 STR_GAME_FILES_BOTH_UPDATE                                      :Версия {STRING} е най-новата. Обновете и помолете домакина да направи същото.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub още няма тази версия. Опитайте отново след няколко минути.
 STR_GAME_FILES_HOST_UPDATES                                     :Първо трябва да обнови домакинът.
@@ -525,6 +538,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Под земя
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Под земята се отваря само част от терена, а всичко около нея остава както е. Издърпайте някой от прътите, за да увеличите или намалите изкопа, и багера, за да го преместите. Ctrl и щракване със средния бутон на мишката копаят при показалеца. Ако е изключено, цялата карта се отрязва на показаната височина
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Размер на нов изкоп: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Колко дълги са страните на изкопа в началото
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Най-малък изкоп: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Колко къси могат да станат страните на изкопа, за да се вижда повече от земята около него
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Най-голям изкоп: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Колко дълги могат да станат страните на изкопа. Голям изкоп се рисува по-бавно от компютъра
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :По-голям изкоп на по-голяма дълбочина: {STRING}

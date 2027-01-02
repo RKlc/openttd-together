@@ -198,6 +198,12 @@ STR_LOADING_SCREEN                                              :Carregando ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}A estrada abaixo do solo aqui é de outro tipo
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}O trilho abaixo do solo aqui é de outro tipo
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Esta parte da estação não tem trilho, por isso não pode ficar abaixo do solo
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Seria preciso mover terra demais para a boca do túnel
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :A linha começa ou termina em terreno mais alto que a escavação
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Comprimento: {NUM}{}Custo: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Comprimento: {NUM}{}Novas bocas de túnel: {NUM}{}Custo: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Comprimento: {NUM}{}Novas bocas de túnel: {NUM}{}Quadrados terraplenados: {NUM}{}Custo: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Comprimento: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}A boca do outro lado fica {HEIGHT} mais alta. Trilhos ou estradas abaixo do solo só chegam a ela por uma rampa.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}A boca do outro lado fica {HEIGHT} mais baixa. Trilhos ou estradas abaixo do solo só chegam a ela por uma rampa.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Peças que não cabem aqui: {COMMA} de {COMMA}
@@ -258,6 +264,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Placas
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Também dos concorrentes
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Também os ocultos
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Imagem
+STR_SETTINGS_MENU_GRID                                          :Grade
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Receitas / custos no mapa
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zonas
 STR_ZONING_OUTER                                                :{BLACK}Bordas externas dos quadrados:
@@ -282,7 +289,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :As sedes das em
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Novas árvores das terras quentes e frias: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :As árvores dos climas subtropical e subártico foram redesenhadas em alta resolução, também com neve, e cada árvore adulta tem quatro formas. Desligado, elas têm a aparência do jogo original. As árvores que um NewGRF traz são sempre mostradas como são
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Novo solo: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Grama, terra, areia, neve, rochas, praias e margens dos rios são pintadas com imagens grandes que não são iguais em todos os quadrados, e as bocas dos túneis combinam com elas. Substituem também o solo de um NewGRF. Desligado, o terreno tem a aparência do jogo original ou dos seus NewGRF. O país dos brinquedos e uma tela de 256 cores têm sempre o solo antigo
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Grama, plantações, terra, areia, neve, rochas, praias e margens dos rios são pintadas com imagens grandes que não são iguais em todos os quadrados, e as bocas dos túneis combinam com elas. Substituem também o solo de um NewGRF. Nos prados há feno onde o jogo original tem rochas na grama. Desligado, o terreno tem a aparência do jogo original ou dos seus NewGRF. O país dos brinquedos e uma tela de 256 cores têm sempre o solo antigo
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Mostrar a grade com uma ferramenta: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Enquanto você segura uma ferramenta que constrói algo ou informa algo sobre o terreno, linhas finas mostram os quadrados dele. Elas somem quando você larga a ferramenta. A tecla H e o menu da engrenagem mostram a grade o tempo todo, não importa o que esteja escolhido aqui
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aparência do fluxo de carga: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Como o fluxo de carga é mostrado no mapa e na janela do mapa. Os arcos vão de estação em estação, com uma faixa para cada sentido, e levam imagens de suas cargas. As linhas retas e a janela com letras são as do jogo original
@@ -472,6 +481,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Novidades
 STR_GAME_FILES_CAPTION_CHECK                                    :Verificar todos os arquivos
 STR_GAME_FILES_CAPTION_JOIN                                     :Entrar em um jogo
 STR_GAME_FILES_THEN_RESTART                                     :São baixados {STRING}, depois o jogo reinicia. Seus jogos salvos e opções ficam.
+STR_GAME_FILES_THEN_RESTART_GONE                                :São baixados {STRING} e {STRING} saem do disco, depois o jogo reinicia. Seus jogos salvos e opções ficam.
+STR_GAME_FILES_FETCHED                                          :São baixados {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :São baixados {STRING} e {STRING} saem do disco.
 STR_GAME_FILES_WILL_RESTART                                     :Depois o jogo fecha e reinicia sozinho.
 STR_GAME_FILES_ALL_HERE                                         :Está tudo aqui
 STR_GAME_FILES_RESTARTS                                         :O jogo fecha agora e reinicia sozinho.
@@ -501,6 +513,7 @@ STR_GAME_FILES_HOST_OTHER                                       :O anfitrião te
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" é jogado com a versão {STRING}. Você tem a versão {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Você tem a versão {STRING}, e aquele jogo é jogado com outra.
 STR_GAME_FILES_THEN_JOIN                                        :São baixados {STRING}, depois o jogo reinicia e entra sozinho.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :São baixados {STRING} e {STRING} saem do disco, depois o jogo reinicia e entra sozinho.
 STR_GAME_FILES_BOTH_UPDATE                                      :A versão {STRING} é a mais nova. Atualize, e peça ao anfitrião que faça o mesmo.
 STR_GAME_FILES_NOT_THERE_YET                                    :O GitHub ainda não tem essa versão. Tente de novo em alguns minutos.
 STR_GAME_FILES_HOST_UPDATES                                     :Primeiro o anfitrião precisa atualizar.
@@ -539,6 +552,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Abrir só uma e
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Abaixo do solo só uma parte do terreno é aberta, e tudo ao redor fica como está. Arraste uma das balizas para aumentar ou diminuir a escavação, e a escavadeira para movê-la. Ctrl e um clique com o botão do meio do mouse escavam junto ao ponteiro. Desligado, todo o mapa é cortado na altura exibida
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Tamanho de uma nova escavação: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Comprimento dos lados de uma escavação no início
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Menor escavação: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Comprimento mínimo dos lados de uma escavação, para ver mais do terreno ao redor
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Maior escavação: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Comprimento máximo dos lados de uma escavação. O computador demora mais para desenhar uma grande
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Escavação maior em maior profundidade: {STRING}

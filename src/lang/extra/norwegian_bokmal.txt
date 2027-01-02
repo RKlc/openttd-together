@@ -195,6 +195,12 @@ STR_LOADING_SCREEN                                              :Laster ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Veien under bakken er av en annen type her
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Sporet under bakken er av en annen type her
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Denne delen av stasjonen har ikke spor, så den kan ikke ligge under bakken
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :For mye jord måtte flyttes for tunnelåpningen
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Linjen begynner eller ender på land som ligger høyere enn byggegropen
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Lengde: {NUM}{}Kostnad: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Lengde: {NUM}{}Nye tunnelåpninger: {NUM}{}Kostnad: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Lengde: {NUM}{}Nye tunnelåpninger: {NUM}{}Tilpassede ruter: {NUM}{}Kostnad: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Lengde: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Munningen på den andre siden ligger {HEIGHT} høyere. Spor eller vei under bakken når den bare over en skråning.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Munningen på den andre siden ligger {HEIGHT} lavere. Spor eller vei under bakken når den bare over en skråning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passer ikke her: {COMMA} av {COMMA} deler
@@ -255,6 +261,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Skilt
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Også konkurrenters
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Også skjulte
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Bilde
+STR_SETTINGS_MENU_GRID                                          :Rutenett
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Inntekter / kostnader på kartet
 STR_ZONING_TOOLBAR                                              :{WHITE}Verktøylinje for soner
 STR_ZONING_OUTER                                                :{BLACK}Rutenes ytterkant:
@@ -279,7 +286,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Selskapenes hov
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nye trær i det varme og det kalde landet: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Trærne i det subtropiske og det subarktiske landet er tegnet på nytt i høy oppløsning, også med snø på, og hvert utvokst tre har fire former. Slått av ser de ut som i det opprinnelige spillet. Trær som en NewGRF har med seg, vises alltid som de er
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Ny bakke: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gress, jord, sand, snø, steiner, strender og elvebredder males med store bilder som ikke er like på hver rute, og tunnelåpningene passer til dem. De erstatter også bakken i en NewGRF. Slått av ser landet ut som i det opprinnelige spillet eller i NewGRF-ene dine. Leketøyslandet og en skjerm med 256 farger har alltid den gamle bakken
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gress, åkrer, jord, sand, snø, steiner, strender og elvebredder males med store bilder som ikke er like på hver rute, og tunnelåpningene passer til dem. De erstatter også bakken i en NewGRF. På engene står det høy der det opprinnelige spillet har steiner i gresset. Slått av ser landet ut som i det opprinnelige spillet eller i NewGRF-ene dine. Leketøyslandet og en skjerm med 256 farger har alltid den gamle bakken
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Vis rutenettet med et verktøy: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Så lenge du holder et verktøy som bygger noe eller forteller noe om landet, viser tynne linjer rutene. De forsvinner når du legger fra deg verktøyet. Tasten H og tannhjulets meny viser rutenettet hele tiden, uansett hva som er valgt her
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Vareflytens utseende: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hvordan vareflyten vises på kartet og i kartvinduet. Buer går fra stasjon til stasjon med en bane for hver retning og bærer bilder av varene sine. Rette linjer og vinduet med bokstaver er de fra det opprinnelige spillet
@@ -468,6 +477,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Hva er nytt
 STR_GAME_FILES_CAPTION_CHECK                                    :Kontroller alle filer
 STR_GAME_FILES_CAPTION_JOIN                                     :Bli med i et spill
 STR_GAME_FILES_THEN_RESTART                                     :{STRING} hentes, så starter spillet på nytt. Dine lagrede spill og innstillinger blir.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{STRING} hentes, og {STRING} forsvinner fra disken, så starter spillet på nytt. Dine lagrede spill og innstillinger blir.
+STR_GAME_FILES_FETCHED                                          :{STRING} hentes.
+STR_GAME_FILES_FETCHED_GONE                                     :{STRING} hentes, og {STRING} forsvinner fra disken.
 STR_GAME_FILES_WILL_RESTART                                     :Så lukkes spillet og starter på nytt av seg selv.
 STR_GAME_FILES_ALL_HERE                                         :Alt er her
 STR_GAME_FILES_RESTARTS                                         :Spillet lukkes nå og starter på nytt av seg selv.
@@ -497,6 +509,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Verten har en a
 STR_GAME_FILES_HOST_VERSIONS                                    :«{STRING}» spilles med versjon {STRING}. Du har versjon {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Du har versjon {STRING}, og det spillet spilles med en annen.
 STR_GAME_FILES_THEN_JOIN                                        :{STRING} hentes, så starter spillet på nytt og blir med av seg selv.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{STRING} hentes, og {STRING} forsvinner fra disken, så starter spillet på nytt og blir med av seg selv.
 STR_GAME_FILES_BOTH_UPDATE                                      :Versjon {STRING} er den nyeste. Oppdater, og be verten gjøre det samme.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub har ikke den versjonen ennå. Prøv igjen om noen minutter.
 STR_GAME_FILES_HOST_UPDATES                                     :Verten må oppdatere først.
@@ -535,6 +548,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Åpne bare en b
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under bakken åpnes bare en del av landet, og alt rundt den forblir som det er. Dra i en av stengene for å gjøre byggegropen større eller mindre, og i gravemaskinen for å flytte den. Ctrl og et klikk med den midterste museknappen graver ved pekeren. Slått av skjæres hele kartet av i den viste høyden
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Størrelse på en ny byggegrop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hvor lange sidene i en byggegrop er i begynnelsen
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Minste byggegrop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Hvor korte sidene i en byggegrop kan gjøres, så man ser mer av landet rundt den
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Største byggegrop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hvor lange sidene i en byggegrop kan gjøres. En stor tar lengre tid for datamaskinen å tegne
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Større byggegrop på større dybde: {STRING}

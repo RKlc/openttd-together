@@ -195,6 +195,12 @@ STR_LOADING_SCREEN                                              :Заванта�
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Дорога під землею тут іншого типу
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Колії під землею тут іншого типу
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :У цій частині станції немає колій, тому вона не може бути під землею
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Для входу в тунель довелося б перемістити забагато землі
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Лінія починається або закінчується на землі, вищій за котлован
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Довжина: {NUM}{}Вартість: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Довжина: {NUM}{}Нові входи в тунелі: {NUM}{}Вартість: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Довжина: {NUM}{}Нові входи в тунелі: {NUM}{}Змінені клітинки: {NUM}{}Вартість: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Довжина: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Вхід навпроти лежить на {HEIGHT} вище. Колії чи дорога під землею ведуть до нього лише схилом.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Вхід навпроти лежить на {HEIGHT} нижче. Колії чи дорога під землею ведуть до нього лише схилом.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Не вміщується тут: {COMMA} з {COMMA} частин
@@ -255,6 +261,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Позначк�
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :І конкурентів
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :І приховані
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Зображення
+STR_SETTINGS_MENU_GRID                                          :Сітка
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Доходи / витрати на карті
 STR_ZONING_TOOLBAR                                              :{WHITE}Панель зон
 STR_ZONING_OUTER                                                :{BLACK}Зовнішні межі клітинок:
@@ -279,7 +286,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Штаб-ква
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Нові дерева спекотної та холодної місцевості: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Дерева субтропічної та субарктичної місцевості намальовано заново у високій роздільності, також зі снігом, і кожне доросле дерево має чотири форми. Якщо вимкнено, вони мають вигляд як в оригінальній грі. Дерева, які приносить NewGRF, завжди показуються такими, якими вони є
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Нова поверхня землі: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Трава, земля, пісок, сніг, скелі, пляжі та береги річок намальовані великими зображеннями, які не однакові на кожній клітинці, і входи в тунелі до них пасують. Вони заміняють і поверхню з NewGRF. Якщо вимкнено, місцевість виглядає як у початковій грі або у ваших NewGRF. Країна іграшок і екран із 256 кольорами завжди мають стару поверхню
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Трава, поля, земля, пісок, сніг, скелі, пляжі та береги річок намальовані великими зображеннями, які не однакові на кожній клітинці, і входи в тунелі до них пасують. Вони заміняють і поверхню з NewGRF. На луках стоїть сіно там, де в початковій грі скелі в траві. Якщо вимкнено, місцевість виглядає як у початковій грі або у ваших NewGRF. Країна іграшок і екран із 256 кольорами завжди мають стару поверхню
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Показувати сітку з інструментом: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Поки ви тримаєте інструмент, який щось будує або щось повідомляє про місцевість, тонкі лінії показують її клітинки. Вони зникають, коли ви прибираєте інструмент. Клавіша H і меню шестерні показують сітку завжди, хоч би що тут було вибрано
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Вигляд вантажопотоків: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Як вантажопотоки показано на карті та у вікні карти. Дуги йдуть від станції до станції, мають смугу для кожного напрямку й несуть зображення своїх вантажів. Прямі лінії та вікно з літерами взято з оригінальної гри
@@ -469,6 +478,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Що новог
 STR_GAME_FILES_CAPTION_CHECK                                    :Перевірка всіх файлів
 STR_GAME_FILES_CAPTION_JOIN                                     :Вхід у гру
 STR_GAME_FILES_THEN_RESTART                                     :Буде завантажено {STRING}, потім гра запуститься знову. Збережені ігри та налаштування залишаться.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Буде завантажено {STRING}, з диска зникне {STRING}, потім гра запуститься знову. Збережені ігри та налаштування залишаться.
+STR_GAME_FILES_FETCHED                                          :Буде завантажено {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Буде завантажено {STRING}, з диска зникне {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Потім гра закриється й сама запуститься знову.
 STR_GAME_FILES_ALL_HERE                                         :Усе готово
 STR_GAME_FILES_RESTARTS                                         :Зараз гра закриється й сама запуститься знову.
@@ -498,6 +510,7 @@ STR_GAME_FILES_HOST_OTHER                                       :У господ
 STR_GAME_FILES_HOST_VERSIONS                                    :У «{STRING}» грають з версією {STRING}. У вас версія {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :У вас версія {STRING}, а в тій грі інша.
 STR_GAME_FILES_THEN_JOIN                                        :Буде завантажено {STRING}, потім гра запуститься знову й сама увійде.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Буде завантажено {STRING}, з диска зникне {STRING}, потім гра запуститься знову й сама увійде.
 STR_GAME_FILES_BOTH_UPDATE                                      :Найновіша версія — {STRING}. Оновіть гру й попросіть господаря зробити те саме.
 STR_GAME_FILES_NOT_THERE_YET                                    :На GitHub цієї версії ще немає. Спробуйте знову за кілька хвилин.
 STR_GAME_FILES_HOST_UPDATES                                     :Спочатку має оновитися господар гри.
@@ -536,6 +549,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Під земл
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Під землею відкривається лише частина місцевості, а все навколо лишається як є. Перетягніть одну з віх, щоб збільшити або зменшити котлован, а екскаватор - щоб перемістити його. Ctrl і клік середньою кнопкою миші копають біля вказівника. Якщо вимкнено, усю мапу зрізано на показаній висоті
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Розмір нового котлована: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Довжина сторін котлована на початку
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Найменший котлован: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Якими короткими можуть бути сторони котлована, щоб бачити більше землі навколо нього
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Найбільший котлован: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Якої довжини можуть бути сторони котлована. Великий котлован комп'ютер малює довше
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Збільшувати котлован із глибиною: {STRING}

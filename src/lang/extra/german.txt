@@ -58,6 +58,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Schilder
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Auch die von anderen
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Auch versteckte
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Bild
+STR_SETTINGS_MENU_GRID                                          :Raster
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Einnahmen / Kosten auf der Karte
 
 STR_MAP_MENU_PLAN_LIST                                          :Planliste
@@ -1812,6 +1813,12 @@ STR_LOADING_SCREEN                                              :Lade ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Die Straße unter der Erde ist hier von anderem Typ
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Das Gleis unter der Erde ist hier von anderem Typ
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Dieses Stück des Bahnhofs hat kein Gleis, deshalb kann es nicht unter der Erde liegen
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Für die Tunnelöffnung müsste zu viel Land bewegt werden
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Die Strecke beginnt oder endet auf Land, das höher liegt als die Baugrube
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Länge: {NUM}{}Kosten: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Länge: {NUM}{}Neue Tunnelöffnungen: {NUM}{}Kosten: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Länge: {NUM}{}Neue Tunnelöffnungen: {NUM}{}Angepasste Felder: {NUM}{}Kosten: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Länge: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Die Öffnung gegenüber liegt {HEIGHT} höher. Gleis oder Straße unter der Erde erreicht sie nur über einen Hang.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Die Öffnung gegenüber liegt {HEIGHT} tiefer. Gleis oder Straße unter der Erde erreicht sie nur über einen Hang.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passt hier nicht: {COMMA} von {COMMA} Teilen
@@ -1855,7 +1862,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Die Firmensitze
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Neue Bäume des heißen und des kalten Landes: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Die Bäume des subtropischen und des subarktischen Landes sind neu und in hoher Auflösung gezeichnet, auch mit Schnee, und jeder ausgewachsene Baum hat vier Formen. Ausgeschaltet sehen sie aus wie im ursprünglichen Spiel. Bäume, die ein NewGRF mitbringt, werden immer so gezeigt, wie sie sind
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Neuer Boden: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gras, Erde, Sand, Schnee, Felsen, Strände und Flussufer werden mit großen Bildern gemalt, die nicht auf jedem Feld gleich aussehen, und die Tunnelöffnungen passen dazu. Sie ersetzen auch den Boden eines NewGRF. Ausgeschaltet sieht das Land aus wie im Originalspiel oder in den NewGRFs. Das Spielzeugland und ein Bildschirm mit 256 Farben haben immer den alten Boden
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gras, Äcker, Erde, Sand, Schnee, Felsen, Strände und Flussufer werden mit großen Bildern gemalt, die nicht auf jedem Feld gleich aussehen, und die Tunnelöffnungen passen dazu. Sie ersetzen auch den Boden eines NewGRF. Auf den Wiesen steht Heu, wo das Originalspiel Felsen im Gras hat. Ausgeschaltet sieht das Land aus wie im Originalspiel oder in den NewGRFs. Das Spielzeugland und ein Bildschirm mit 256 Farben haben immer den alten Boden
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Raster mit einem Werkzeug anzeigen: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Solange man ein Werkzeug hält, das etwas baut oder etwas über das Land verrät, zeigen dünne Linien seine Felder. Sie verschwinden, wenn man das Werkzeug weglegt. Die Taste H und das Menü des Zahnrads zeigen das Raster jederzeit, egal was hier gewählt ist
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aussehen der Frachtverbindungen: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Wie die Frachtverbindungen auf der Karte und im Kartenfenster gezeigt werden. Bögen führen von Station zu Station, haben eine Spur für jede Richtung und tragen Bilder ihrer Frachten. Gerade Linien und das Fenster mit Buchstaben sind die des ursprünglichen Spiels
@@ -2044,6 +2053,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Was ist neu
 STR_GAME_FILES_CAPTION_CHECK                                    :Alle Dateien prüfen
 STR_GAME_FILES_CAPTION_JOIN                                     :Einem Spiel beitreten
 STR_GAME_FILES_THEN_RESTART                                     :{STRING} werden geladen, dann startet das Spiel neu. Spielstände und Einstellungen bleiben.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{STRING} werden geladen, und {STRING} verschwinden von der Festplatte, dann startet das Spiel neu. Spielstände und Einstellungen bleiben.
+STR_GAME_FILES_FETCHED                                          :{STRING} werden geladen.
+STR_GAME_FILES_FETCHED_GONE                                     :{STRING} werden geladen, und {STRING} verschwinden von der Festplatte.
 STR_GAME_FILES_WILL_RESTART                                     :Dann schließt sich das Spiel und startet von selbst neu.
 STR_GAME_FILES_ALL_HERE                                         :Alles ist da
 STR_GAME_FILES_RESTARTS                                         :Das Spiel schließt sich jetzt und startet von selbst neu.
@@ -2073,6 +2085,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Der Gastgeber h
 STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ wird mit Version {STRING} gespielt. Du hast Version {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Du hast Version {STRING}, und jenes Spiel wird mit einer anderen gespielt.
 STR_GAME_FILES_THEN_JOIN                                        :{STRING} werden geladen, dann startet das Spiel neu und tritt von selbst bei.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{STRING} werden geladen, und {STRING} verschwinden von der Festplatte, dann startet das Spiel neu und tritt von selbst bei.
 STR_GAME_FILES_BOTH_UPDATE                                      :Version {STRING} ist die neueste. Aktualisiere, und bitte den Gastgeber, es auch zu tun.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub hat diese Version noch nicht. Versuche es in ein paar Minuten wieder.
 STR_GAME_FILES_HOST_UPDATES                                     :Zuerst muss der Gastgeber aktualisieren.
@@ -2111,6 +2124,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Unter der Erde 
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Unter der Erde wird nur ein Teil des Landes geöffnet, und alles darum herum bleibt, wie es ist. An einer der Stangen wird die Baugrube größer oder kleiner gezogen, am Bagger verschoben. Strg und ein Klick mit der mittleren Maustaste graben beim Mauszeiger. Ausgeschaltet wird die ganze Karte in der Höhe abgeschnitten, die gerade gezeigt wird
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Größe einer neuen Baugrube: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Wie lang die Seiten einer Baugrube am Anfang sind
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Kleinste Baugrube: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Wie kurz die Seiten einer Baugrube werden können, um mehr vom Land darum herum zu sehen
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Größte Baugrube: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Wie lang die Seiten einer Baugrube werden können. Eine große zeichnet der Computer langsamer
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Größere Baugrube in größerer Tiefe: {STRING}

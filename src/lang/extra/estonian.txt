@@ -195,6 +195,12 @@ STR_LOADING_SCREEN                                              :Laadimine ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maa-alune tee on siin teist tüüpi
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maa-alused rööpad on siin teist tüüpi
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Sellel jaamaosal pole rööpaid, seega ei saa see maa all olla
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Tunnelisuudme jaoks tuleks liiga palju mulda teisaldada
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Liin algab või lõpeb maal, mis on kaevikust kõrgemal
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Pikkus: {NUM}{}Kulu: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Pikkus: {NUM}{}Uued tunnelisuudmed: {NUM}{}Kulu: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Pikkus: {NUM}{}Uued tunnelisuudmed: {NUM}{}Muudetud ruudud: {NUM}{}Kulu: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Pikkus: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Vastasolev suue on {HEIGHT} kõrgemal. Maa-alune rööbastee või tee jõuab selleni ainult kallakut mööda.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Vastasolev suue on {HEIGHT} madalamal. Maa-alune rööbastee või tee jõuab selleni ainult kallakut mööda.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Siia ei mahu: {COMMA} / {COMMA} osa
@@ -255,6 +261,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Sildid
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Ka konkurentide omad
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Ka peidetud
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Pilt
+STR_SETTINGS_MENU_GRID                                          :Ruudustik
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Tulud / kulud kaardil
 STR_ZONING_TOOLBAR                                              :{WHITE}Tsoonide tööriistariba
 STR_ZONING_OUTER                                                :{BLACK}Ruutude välisservad:
@@ -279,7 +286,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Ettevõtete pea
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Kuuma ja külma maa uued puud: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Lähistroopilise ja lähisarktilise maa puud on uuesti joonistatud suure lahutusega, ka lumega, ja igal täiskasvanud puul on neli kuju. Väljalülitatult näevad nad välja nagu algses mängus. Puid, mille NewGRF kaasa toob, näidatakse alati sellistena, nagu need on
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Uus maapind: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Rohi, muld, liiv, lumi, kaljud, rannad ja jõekaldad on maalitud suurte piltidega, mis ei ole igal ruudul ühesugused, ja tunnelisuudmed sobivad nendega. Need asendavad ka NewGRF-i maapinna. Väljalülitatuna näeb maastik välja nagu algses mängus või sinu NewGRF-ides. Mänguasjamaal ja 256 värviga ekraanil on alati vana maapind
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Rohi, põllud, muld, liiv, lumi, kaljud, rannad ja jõekaldad on maalitud suurte piltidega, mis ei ole igal ruudul ühesugused, ja tunnelisuudmed sobivad nendega. Need asendavad ka NewGRF-i maapinna. Niitudel on hein seal, kus algses mängus on rohus kaljud. Väljalülitatuna näeb maastik välja nagu algses mängus või sinu NewGRF-ides. Mänguasjamaal ja 256 värviga ekraanil on alati vana maapind
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Näita ruudustikku koos tööriistaga: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Kuni hoiad tööriista, mis midagi ehitab või maa kohta midagi ütleb, näitavad peened jooned maa ruute. Need kaovad, kui tööriista käest paned. Klahv H ja hammasratta menüü näitavad ruudustikku kogu aeg, olenemata siinsest valikust
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Kaubavoo välimus: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kuidas kaubavoogu kaardil ja kaardiaknas näidatakse. Kaared kulgevad jaamast jaama, neil on kummagi suuna jaoks oma rada ja nad kannavad oma kaupade pilte. Sirged jooned ja tähtedega aken on algsest mängust
@@ -468,6 +477,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Mis on uut
 STR_GAME_FILES_CAPTION_CHECK                                    :Kõigi failide kontroll
 STR_GAME_FILES_CAPTION_JOIN                                     :Mänguga liitumine
 STR_GAME_FILES_THEN_RESTART                                     :Laaditakse alla {STRING}, siis käivitub mäng uuesti. Sinu salvestatud mängud ja seadistused jäävad alles.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Laaditakse alla {STRING} ja kettalt kaob {STRING}, siis käivitub mäng uuesti. Sinu salvestatud mängud ja seadistused jäävad alles.
+STR_GAME_FILES_FETCHED                                          :Laaditakse alla {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Laaditakse alla {STRING} ja kettalt kaob {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Siis mäng sulgub ja käivitub ise uuesti.
 STR_GAME_FILES_ALL_HERE                                         :Kõik on siin
 STR_GAME_FILES_RESTARTS                                         :Mäng sulgub nüüd ja käivitub ise uuesti.
@@ -497,6 +509,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Võõrustajal o
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" mängitakse versiooniga {STRING}. Sul on versioon {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Sul on versioon {STRING}, aga seda mängu mängitakse teisega.
 STR_GAME_FILES_THEN_JOIN                                        :Laaditakse alla {STRING}, siis käivitub mäng uuesti ja liitub ise.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Laaditakse alla {STRING} ja kettalt kaob {STRING}, siis käivitub mäng uuesti ja liitub ise.
 STR_GAME_FILES_BOTH_UPDATE                                      :Versioon {STRING} on uusim. Uuenda, ja palu võõrustajal sama teha.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHubil pole seda versiooni veel. Proovi mõne minuti pärast uuesti.
 STR_GAME_FILES_HOST_UPDATES                                     :Enne peab võõrustaja uuendama.
@@ -535,6 +548,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Ava maa all ain
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Maa all avatakse ainult osa maastikust ja kõik selle ümber jääb nii, nagu on. Lohista üht tulpa, et teha kaevik suuremaks või väiksemaks, ja ekskavaatorit, et seda liigutada. Ctrl ja klõps hiire keskmise nupuga kaevavad kursori kohal. Väljalülitatuna lõigatakse kogu kaart näidataval kõrgusel ära
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Uue kaeviku suurus: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kui pikad on kaeviku küljed alguses
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Väikseim kaevik: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Kui lühikeseks saab kaeviku külgi teha, et näha rohkem ümbritsevat maad
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Suurim kaevik: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kui pikaks saab kaeviku külgi teha. Suure kaeviku joonistamine võtab arvutil kauem aega
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Suurem kaevik suuremas sügavuses: {STRING}

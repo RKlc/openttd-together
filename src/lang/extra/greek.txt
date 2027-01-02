@@ -195,6 +195,12 @@ STR_LOADING_SCREEN                                              :Φόρτωση 
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Ο υπόγειος δρόμος εδώ είναι άλλου τύπου
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Η υπόγεια γραμμή εδώ είναι άλλου τύπου
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Αυτό το τμήμα του σταθμού δεν έχει γραμμή, γι' αυτό δεν μπορεί να είναι υπόγειο
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Για το στόμιο της σήραγγας θα έπρεπε να μετακινηθεί πάρα πολύ χώμα
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Η γραμμή αρχίζει ή τελειώνει σε έδαφος ψηλότερο από την εκσκαφή
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Μήκος: {NUM}{}Κόστος: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Μήκος: {NUM}{}Νέα στόμια σηράγγων: {NUM}{}Κόστος: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Μήκος: {NUM}{}Νέα στόμια σηράγγων: {NUM}{}Διαμορφωμένα τετράγωνα: {NUM}{}Κόστος: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Μήκος: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Το απέναντι στόμιο βρίσκεται {HEIGHT} ψηλότερα. Γραμμή ή δρόμος κάτω από το έδαφος φτάνει εκεί μόνο με κλίση.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Το απέναντι στόμιο βρίσκεται {HEIGHT} χαμηλότερα. Γραμμή ή δρόμος κάτω από το έδαφος φτάνει εκεί μόνο με κλίση.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Δεν χωρούν εδώ: {COMMA} από {COMMA} κομμάτια
@@ -255,6 +261,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Πινακίδ�
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Και των ανταγωνιστών
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Και τα κρυφά
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Εικόνα
+STR_SETTINGS_MENU_GRID                                          :Πλέγμα
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Έσοδα / έξοδα στον χάρτη
 STR_ZONING_TOOLBAR                                              :{WHITE}Γραμμή εργαλείων ζωνών
 STR_ZONING_OUTER                                                :{BLACK}Εξωτερικά όρια τετραγώνων:
@@ -279,7 +286,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Οι έδρες
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Νέα δέντρα της θερμής και της ψυχρής γης: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Τα δέντρα της υποτροπικής και της υποαρκτικής γης έχουν σχεδιαστεί ξανά σε υψηλή ανάλυση, και με χιόνι, και κάθε μεγάλο δέντρο έχει τέσσερις μορφές. Αν είναι ανενεργό, φαίνονται όπως στο αρχικό παιχνίδι. Τα δέντρα που φέρνει ένα NewGRF εμφανίζονται πάντα όπως είναι
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Νέο έδαφος: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Το γρασίδι, το χώμα, η άμμος, το χιόνι, οι βράχοι, οι παραλίες και οι όχθες των ποταμών ζωγραφίζονται με μεγάλες εικόνες που δεν είναι ίδιες σε κάθε τετράγωνο, και τα στόμια των σηράγγων ταιριάζουν με αυτές. Αντικαθιστούν και το έδαφος ενός NewGRF. Απενεργοποιημένο, το τοπίο φαίνεται όπως στο αρχικό παιχνίδι ή στα NewGRF σας. Η χώρα των παιχνιδιών και μια οθόνη 256 χρωμάτων έχουν πάντα το παλιό έδαφος
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Το γρασίδι, τα χωράφια, το χώμα, η άμμος, το χιόνι, οι βράχοι, οι παραλίες και οι όχθες των ποταμών ζωγραφίζονται με μεγάλες εικόνες που δεν είναι ίδιες σε κάθε τετράγωνο, και τα στόμια των σηράγγων ταιριάζουν με αυτές. Αντικαθιστούν και το έδαφος ενός NewGRF. Στα λιβάδια υπάρχει σανός εκεί όπου το αρχικό παιχνίδι έχει βράχους στο γρασίδι. Απενεργοποιημένο, το τοπίο φαίνεται όπως στο αρχικό παιχνίδι ή στα NewGRF σας. Η χώρα των παιχνιδιών και μια οθόνη 256 χρωμάτων έχουν πάντα το παλιό έδαφος
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Εμφάνιση πλέγματος με ένα εργαλείο: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Όσο κρατάτε ένα εργαλείο που χτίζει κάτι ή λέει κάτι για το έδαφος, λεπτές γραμμές δείχνουν τα τετράγωνά του. Εξαφανίζονται όταν αφήσετε το εργαλείο. Το πλήκτρο H και το μενού του γραναζιού δείχνουν το πλέγμα συνεχώς, ό,τι κι αν έχει επιλεγεί εδώ
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Εμφάνιση της ροής φορτίου: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Πώς φαίνεται η ροή φορτίου στον χάρτη και στο παράθυρο του χάρτη. Τα τόξα πηγαίνουν από σταθμό σε σταθμό, έχουν μια λωρίδα για κάθε κατεύθυνση και φέρουν εικόνες των φορτίων τους. Οι ευθείες γραμμές και το παράθυρο με τα γράμματα είναι του αρχικού παιχνιδιού
@@ -469,6 +478,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Τι νέο υ�
 STR_GAME_FILES_CAPTION_CHECK                                    :Έλεγχος όλων των αρχείων
 STR_GAME_FILES_CAPTION_JOIN                                     :Συμμετοχή σε παιχνίδι
 STR_GAME_FILES_THEN_RESTART                                     :Λαμβάνονται {STRING}, και μετά το παιχνίδι ξεκινά ξανά. Τα αποθηκευμένα παιχνίδια και οι ρυθμίσεις σας μένουν.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Λαμβάνονται {STRING} και φεύγουν {STRING} από τον δίσκο, και μετά το παιχνίδι ξεκινά ξανά. Τα αποθηκευμένα παιχνίδια και οι ρυθμίσεις σας μένουν.
+STR_GAME_FILES_FETCHED                                          :Λαμβάνονται {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Λαμβάνονται {STRING} και φεύγουν {STRING} από τον δίσκο.
 STR_GAME_FILES_WILL_RESTART                                     :Μετά το παιχνίδι κλείνει και ξεκινά ξανά μόνο του.
 STR_GAME_FILES_ALL_HERE                                         :Όλα είναι εδώ
 STR_GAME_FILES_RESTARTS                                         :Το παιχνίδι κλείνει τώρα και ξεκινά ξανά μόνο του.
@@ -498,6 +510,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Ο οικοδε
 STR_GAME_FILES_HOST_VERSIONS                                    :Το «{STRING}» παίζεται με την έκδοση {STRING}. Έχετε την έκδοση {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Έχετε την έκδοση {STRING}, και εκείνο το παιχνίδι παίζεται με άλλη.
 STR_GAME_FILES_THEN_JOIN                                        :Λαμβάνονται {STRING}, και μετά το παιχνίδι ξεκινά ξανά και συμμετέχει μόνο του.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Λαμβάνονται {STRING} και φεύγουν {STRING} από τον δίσκο, και μετά το παιχνίδι ξεκινά ξανά και συμμετέχει μόνο του.
 STR_GAME_FILES_BOTH_UPDATE                                      :Η έκδοση {STRING} είναι η νεότερη. Ενημερώστε, και ζητήστε από τον οικοδεσπότη να κάνει το ίδιο.
 STR_GAME_FILES_NOT_THERE_YET                                    :Το GitHub δεν έχει ακόμα αυτή την έκδοση. Προσπαθήστε ξανά σε λίγα λεπτά.
 STR_GAME_FILES_HOST_UPDATES                                     :Πρώτα πρέπει να ενημερώσει ο οικοδεσπότης.
@@ -536,6 +549,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Άνοιγμα 
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Κάτω από το έδαφος ανοίγει μόνο ένα μέρος του τοπίου, και όλα γύρω του μένουν όπως είναι. Σύρετε έναν από τους πασσάλους για να μεγαλώσετε ή να μικρύνετε την εκσκαφή, και τον εκσκαφέα για να τη μετακινήσετε. Το Ctrl και ένα κλικ με το μεσαίο κουμπί του ποντικιού σκάβουν στον δείκτη. Απενεργοποιημένο, ολόκληρος ο χάρτης κόβεται στο ύψος που φαίνεται
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Μέγεθος νέας εκσκαφής: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Πόσο μακριές είναι οι πλευρές μιας εκσκαφής στην αρχή
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Ελάχιστη εκσκαφή: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Πόσο κοντές μπορούν να γίνουν οι πλευρές μιας εκσκαφής, για να φαίνεται περισσότερο έδαφος γύρω της
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Μέγιστη εκσκαφή: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Πόσο μακριές μπορούν να γίνουν οι πλευρές μιας εκσκαφής. Ο υπολογιστής χρειάζεται περισσότερο χρόνο για να σχεδιάσει μια μεγάλη
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Μεγαλύτερη εκσκαφή σε μεγαλύτερο βάθος: {STRING}

@@ -196,6 +196,12 @@ STR_LOADING_SCREEN                                              :Se încarcă ..
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Drumul de sub pământ este aici de alt tip
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Șina de sub pământ este aici de alt tip
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Această parte a gării nu are șină, de aceea nu poate fi sub pământ
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Pentru gura tunelului ar trebui mutat prea mult pământ
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Linia începe sau se termină pe un teren mai înalt decât excavația
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Lungime: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Lungime: {NUM}{}Guri noi de tunel: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Lungime: {NUM}{}Guri noi de tunel: {NUM}{}Pătrate modificate: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Lungime: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Gura opusă se află cu {HEIGHT} mai sus. Calea ferată sau drumul de sub pământ ajunge la ea doar pe o pantă.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Gura opusă se află cu {HEIGHT} mai jos. Calea ferată sau drumul de sub pământ ajunge la ea doar pe o pantă.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Nu încap aici: {COMMA} din {COMMA} piese
@@ -256,6 +262,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Semne
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Și ale competitorilor
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Și cele ascunse
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Imagine
+STR_SETTINGS_MENU_GRID                                          :Grilă
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Venituri / costuri pe hartă
 STR_ZONING_TOOLBAR                                              :{WHITE}Bara de zone
 STR_ZONING_OUTER                                                :{BLACK}Marginile exterioare ale câmpurilor:
@@ -280,7 +287,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sediile compani
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Copaci noi în ținuturile calde și reci: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Copacii climei subtropicale și subarctice sunt desenați din nou la rezoluție mare, și cu zăpadă, iar fiecare copac matur are patru forme. Dezactivat, arată ca în jocul original. Copacii aduși de un NewGRF sunt arătați mereu așa cum sunt
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Sol nou: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Iarba, pământul, nisipul, zăpada, stâncile, plajele și malurile râurilor sunt pictate cu imagini mari, care nu sunt la fel pe fiecare pătrat, iar gurile tunelurilor se potrivesc cu ele. Înlocuiesc și solul dintr-un NewGRF. Dezactivat, terenul arată ca în jocul original sau ca în NewGRF-urile tale. Țara jucăriilor și un ecran cu 256 de culori au întotdeauna solul vechi
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Iarba, câmpurile, pământul, nisipul, zăpada, stâncile, plajele și malurile râurilor sunt pictate cu imagini mari, care nu sunt la fel pe fiecare pătrat, iar gurile tunelurilor se potrivesc cu ele. Înlocuiesc și solul dintr-un NewGRF. Pe pajiști este fân acolo unde jocul original are stânci în iarbă. Dezactivat, terenul arată ca în jocul original sau ca în NewGRF-urile tale. Țara jucăriilor și un ecran cu 256 de culori au întotdeauna solul vechi
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Arată grila cu o unealtă: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Cât timp ții o unealtă care construiește ceva sau spune ceva despre teren, linii subțiri îi arată pătratele. Dispar când lași unealta. Tasta H și meniul roții dințate arată grila tot timpul, orice ar fi ales aici
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspectul fluxului de încărcătură: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Cum este arătat fluxul de încărcătură pe hartă și în fereastra hărții. Arcele merg din stație în stație, cu o bandă pentru fiecare sens, și poartă imaginile încărcăturilor lor. Liniile drepte și fereastra cu litere sunt cele din jocul original
@@ -469,6 +478,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Ce este nou
 STR_GAME_FILES_CAPTION_CHECK                                    :Verifică toate fișierele
 STR_GAME_FILES_CAPTION_JOIN                                     :Intră într-un joc
 STR_GAME_FILES_THEN_RESTART                                     :Se descarcă {STRING}, apoi jocul pornește din nou. Jocurile salvate și setările rămân.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Se descarcă {STRING} și dispar de pe disc {STRING}, apoi jocul pornește din nou. Jocurile salvate și setările rămân.
+STR_GAME_FILES_FETCHED                                          :Se descarcă {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Se descarcă {STRING} și dispar de pe disc {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Apoi jocul se închide și pornește din nou singur.
 STR_GAME_FILES_ALL_HERE                                         :Totul este aici
 STR_GAME_FILES_RESTARTS                                         :Jocul se închide acum și pornește din nou singur.
@@ -498,6 +510,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Gazda are altă
 STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}” se joacă cu versiunea {STRING}. Aveți versiunea {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Aveți versiunea {STRING}, iar jocul acela se joacă cu alta.
 STR_GAME_FILES_THEN_JOIN                                        :Se descarcă {STRING}, apoi jocul pornește din nou și intră singur.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Se descarcă {STRING} și dispar de pe disc {STRING}, apoi jocul pornește din nou și intră singur.
 STR_GAME_FILES_BOTH_UPDATE                                      :Versiunea {STRING} este cea mai nouă. Actualizați și rugați gazda să facă la fel.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub nu are încă acea versiune. Încercați din nou peste câteva minute.
 STR_GAME_FILES_HOST_UPDATES                                     :Mai întâi trebuie să actualizeze gazda.
@@ -536,6 +549,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Deschide sub p�
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sub pământ se deschide doar o parte a terenului, iar tot ce este în jur rămâne cum este. Trage unul dintre jaloane pentru a mări sau micșora excavația și excavatorul pentru a o muta. Ctrl și un clic cu butonul din mijloc al mouse-ului sapă la cursor. Dezactivat, întreaga hartă este tăiată la înălțimea afișată
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Mărimea unei excavații noi: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cât de lungi sunt laturile unei excavații la început
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Cea mai mică excavație: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Cât de scurte pot fi laturile unei excavații, ca să se vadă mai mult din terenul din jur
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Cea mai mare excavație: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Cât de lungi pot fi laturile unei excavații. Pe una mare calculatorul o desenează mai încet
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavație mai mare la adâncime mai mare: {STRING}

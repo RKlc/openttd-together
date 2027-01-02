@@ -177,6 +177,12 @@ STR_LOADING_SCREEN                                              :Nalaganje ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Cesta pod zemljo je tukaj druge vrste
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Tiri pod zemljo so tukaj druge vrste
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Ta del postaje nima tirov, zato ne more biti pod zemljo
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Za vhod v predor bi bilo treba premakniti preveč zemlje
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Proga se začne ali konča na zemljišču, ki je višje od izkopa
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Dolžina: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Dolžina: {NUM}{}Novi vhodi v predore: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Dolžina: {NUM}{}Novi vhodi v predore: {NUM}{}Preoblikovana polja: {NUM}{}Cena: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Dolžina: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Nasprotni vhod leži {HEIGHT} višje. Tir ali cesta pod zemljo ga doseže le po pobočju.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Nasprotni vhod leži {HEIGHT} nižje. Tir ali cesta pod zemljo ga doseže le po pobočju.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ne gre sem: {COMMA} od {COMMA} delov
@@ -237,6 +243,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Sporočila
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Tudi tekmečeva
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Tudi skrita
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Slika
+STR_SETTINGS_MENU_GRID                                          :Mreža
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Prihodki / stroški na zemljevidu
 STR_ZONING_TOOLBAR                                              :{WHITE}Orodna vrstica območij
 STR_ZONING_OUTER                                                :{BLACK}Zunanji robovi polj:
@@ -261,7 +268,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sedeži podjeti
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nova drevesa vroče in mrzle pokrajine: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Drevesa subtropske in subarktične pokrajine so na novo narisana v visoki ločljivosti, tudi s snegom, in vsako odraslo drevo ima štiri oblike. Izklopljeno so videti kot v izvirni igri. Drevesa, ki jih prinese NewGRF, so vedno prikazana takšna, kot so
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Novo površje: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Trava, zemlja, pesek, sneg, skale, plaže in rečni bregovi so naslikani z velikimi slikami, ki niso na vsakem polju enake, in vhodi v predore se jim prilegajo. Nadomestijo tudi površje iz NewGRF. Izklopljeno je pokrajina videti kot v izvirni igri ali v vaših NewGRF. Dežela igrač in zaslon z 256 barvami imata vedno staro površje
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Trava, njive, zemlja, pesek, sneg, skale, plaže in rečni bregovi so naslikani z velikimi slikami, ki niso na vsakem polju enake, in vhodi v predore se jim prilegajo. Nadomestijo tudi površje iz NewGRF. Na travnikih stoji seno tam, kjer ima izvirna igra skale v travi. Izklopljeno je pokrajina videti kot v izvirni igri ali v vaših NewGRF. Dežela igrač in zaslon z 256 barvami imata vedno staro površje
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Pokaži mrežo z orodjem: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Dokler držite orodje, ki nekaj gradi ali pove nekaj o pokrajini, tanke črte kažejo njena polja. Izginejo, ko orodje odložite. Tipka H in meni zobnika kažeta mrežo ves čas, ne glede na to, kaj je izbrano tukaj
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Videz pretoka tovora: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kako je pretok tovora prikazan na zemljevidu in v oknu zemljevida. Loki tečejo od postaje do postaje, imajo pas za vsako smer in nosijo sličice svojih tovorov. Ravne črte in okno s črkami so iz izvirne igre
@@ -450,6 +459,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Kaj je novega
 STR_GAME_FILES_CAPTION_CHECK                                    :Preverjanje vseh datotek
 STR_GAME_FILES_CAPTION_JOIN                                     :Pridružitev igri
 STR_GAME_FILES_THEN_RESTART                                     :Prenese se {STRING}, nato se igra znova zažene. Shranjene igre in nastavitve ostanejo.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Prenese se {STRING}, z diska pa izgine {STRING}, nato se igra znova zažene. Shranjene igre in nastavitve ostanejo.
+STR_GAME_FILES_FETCHED                                          :Prenese se {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Prenese se {STRING}, z diska pa izgine {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Nato se igra zapre in sama znova zažene.
 STR_GAME_FILES_ALL_HERE                                         :Vse je tukaj
 STR_GAME_FILES_RESTARTS                                         :Igra se zdaj zapre in sama znova zažene.
@@ -479,6 +491,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Gostitelj ima d
 STR_GAME_FILES_HOST_VERSIONS                                    :»{STRING}« se igra z različico {STRING}. Vi imate različico {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Imate različico {STRING}, tista igra pa se igra z drugo.
 STR_GAME_FILES_THEN_JOIN                                        :Prenese se {STRING}, nato se igra znova zažene in se sama pridruži.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Prenese se {STRING}, z diska pa izgine {STRING}, nato se igra znova zažene in se sama pridruži.
 STR_GAME_FILES_BOTH_UPDATE                                      :Različica {STRING} je najnovejša. Posodobite in prosite gostitelja, naj stori enako.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub te različice še nima. Poskusite znova čez nekaj minut.
 STR_GAME_FILES_HOST_UPDATES                                     :Najprej mora posodobiti gostitelj.
@@ -517,6 +530,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Pod zemljo odpr
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pod zemljo se odpre samo del pokrajine, vse okoli njega pa ostane, kot je. Povlecite enega od drogov, da povečate ali zmanjšate izkop, in bager, da ga premaknete. Ctrl in klik s srednjim gumbom miške kopljeta pri kazalcu. Izklopljeno se ves zemljevid odreže na prikazani višini
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Velikost novega izkopa: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kako dolge so stranice izkopa na začetku
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Najmanjši izkop: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Kako kratke so lahko stranice izkopa, da se vidi več pokrajine okoli njega
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Največji izkop: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kako dolge so lahko stranice izkopa. Velik izkop računalnik riše dlje
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Večji izkop v večji globini: {STRING}

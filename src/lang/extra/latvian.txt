@@ -196,6 +196,12 @@ STR_LOADING_SCREEN                                              :Ielāde ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Pazemes ceļš šeit ir cita veida
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Pazemes sliedes šeit ir cita veida
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Šai stacijas daļai nav sliežu, tāpēc tā nevar atrasties zem zemes
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Tuneļa ieejai būtu jāpārvieto pārāk daudz zemes
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Līnija sākas vai beidzas uz zemes, kas ir augstāka par būvbedri
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Garums: {NUM}{}Izmaksas: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Garums: {NUM}{}Jaunas tuneļu ieejas: {NUM}{}Izmaksas: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Garums: {NUM}{}Jaunas tuneļu ieejas: {NUM}{}Pārveidoti lauciņi: {NUM}{}Izmaksas: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Garums: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Pretējā ieeja atrodas {HEIGHT} augstāk. Sliedes vai ceļš zem zemes to sasniedz tikai pa nogāzi.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Pretējā ieeja atrodas {HEIGHT} zemāk. Sliedes vai ceļš zem zemes to sasniedz tikai pa nogāzi.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Šeit neietilpst: {COMMA} no {COMMA} daļām
@@ -256,6 +262,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Zīmes
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Arī sāncenšu
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Arī paslēptie
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Attēls
+STR_SETTINGS_MENU_GRID                                          :Režģis
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Ieņēmumi / izmaksas kartē
 STR_ZONING_TOOLBAR                                              :{WHITE}Zonu rīkjosla
 STR_ZONING_OUTER                                                :{BLACK}Lauciņu ārējās malas:
@@ -280,7 +287,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Uzņēmumu vad�
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Jauni koki karstajā un aukstajā zemē: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Subtropu un subarktiskās zemes koki ir uzzīmēti no jauna augstā izšķirtspējā, arī ar sniegu, un katram pieaugušam kokam ir četras formas. Izslēgti tie izskatās kā sākotnējā spēlē. Koki, ko nes NewGRF, vienmēr tiek rādīti tādi, kādi tie ir
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Jauna zemes virsma: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Zāle, zeme, smiltis, sniegs, klintis, pludmales un upju krasti ir zīmēti ar lieliem attēliem, kas nav vienādi katrā lauciņā, un tuneļu ieejas tiem pieskaņotas. Tie aizstāj arī NewGRF zemes virsmu. Ja izslēgts, zeme izskatās kā sākotnējā spēlē vai jūsu NewGRF. Rotaļlietu zemei un ekrānam ar 256 krāsām vienmēr ir vecā virsma
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Zāle, tīrumi, zeme, smiltis, sniegs, klintis, pludmales un upju krasti ir zīmēti ar lieliem attēliem, kas nav vienādi katrā lauciņā, un tuneļu ieejas tiem pieskaņotas. Tie aizstāj arī NewGRF zemes virsmu. Pļavās stāv siens tur, kur sākotnējā spēlē zālē ir klintis. Ja izslēgts, zeme izskatās kā sākotnējā spēlē vai jūsu NewGRF. Rotaļlietu zemei un ekrānam ar 256 krāsām vienmēr ir vecā virsma
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Rādīt režģi kopā ar rīku: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Kamēr turat rīku, kas kaut ko būvē vai kaut ko pastāsta par zemi, tievas līnijas rāda tās lauciņus. Tās pazūd, kad rīku noliekat. Taustiņš H un zobrata izvēlne rāda režģi visu laiku, lai kas šeit būtu izvēlēts
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Kravas plūsmas izskats: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Kā kravas plūsma tiek rādīta kartē un kartes logā. Loki iet no stacijas uz staciju, tiem ir josla katram virzienam un tie nes savu kravu attēlus. Taisnas līnijas un logs ar burtiem ir no sākotnējās spēles
@@ -469,6 +478,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Kas jauns
 STR_GAME_FILES_CAPTION_CHECK                                    :Visu failu pārbaude
 STR_GAME_FILES_CAPTION_JOIN                                     :Pievienošanās spēlei
 STR_GAME_FILES_THEN_RESTART                                     :Tiek lejupielādēti {STRING}, tad spēle palaižas vēlreiz. Saglabātās spēles un iestatījumi paliek.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Tiek lejupielādēti {STRING}, un no diska pazūd {STRING}, tad spēle palaižas vēlreiz. Saglabātās spēles un iestatījumi paliek.
+STR_GAME_FILES_FETCHED                                          :Tiek lejupielādēti {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Tiek lejupielādēti {STRING}, un no diska pazūd {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Tad spēle aizveras un pati palaižas vēlreiz.
 STR_GAME_FILES_ALL_HERE                                         :Viss ir šeit
 STR_GAME_FILES_RESTARTS                                         :Spēle tagad aizveras un pati palaižas vēlreiz.
@@ -498,6 +510,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Saimniekam ir c
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" spēlē ar versiju {STRING}. Jums ir versija {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Jums ir versija {STRING}, bet to spēli spēlē ar citu.
 STR_GAME_FILES_THEN_JOIN                                        :Tiek lejupielādēti {STRING}, tad spēle palaižas vēlreiz un pati pievienojas.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Tiek lejupielādēti {STRING}, un no diska pazūd {STRING}, tad spēle palaižas vēlreiz un pati pievienojas.
 STR_GAME_FILES_BOTH_UPDATE                                      :Versija {STRING} ir jaunākā. Atjauniniet un palūdziet saimniekam darīt to pašu.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub šīs versijas vēl nav. Mēģiniet vēlreiz pēc dažām minūtēm.
 STR_GAME_FILES_HOST_UPDATES                                     :Vispirms jāatjaunina saimniekam.
@@ -536,6 +549,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Pazemē atvērt
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Pazemē tiek atvērta tikai daļa zemes, un viss ap to paliek, kā ir. Velciet kādu no mietiem, lai būvbedri palielinātu vai samazinātu, un ekskavatoru, lai to pārvietotu. Ctrl un klikšķis ar peles vidējo pogu rok pie rādītāja. Ja izslēgts, visa karte tiek nogriezta parādītajā augstumā
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Jaunas būvbedres lielums: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Cik garas ir būvbedres malas sākumā
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Mazākā būvbedre: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Cik īsas var būt būvbedres malas, lai redzētu vairāk zemes ap to
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Lielākā būvbedre: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Cik garas var būt būvbedres malas. Lielu būvbedri dators zīmē ilgāk
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Lielāka būvbedre lielākā dziļumā: {STRING}

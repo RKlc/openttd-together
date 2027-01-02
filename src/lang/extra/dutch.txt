@@ -201,6 +201,12 @@ STR_LOADING_SCREEN                                              :Laden ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}De weg onder de grond is hier van een ander type
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Het spoor onder de grond is hier van een ander type
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Dit deel van het station heeft geen spoor en kan daarom niet onder de grond liggen
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Voor de tunnelmond zou te veel grond verplaatst moeten worden
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :De lijn begint of eindigt op land dat hoger ligt dan de bouwput
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Lengte: {NUM}{}Kosten: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Lengte: {NUM}{}Nieuwe tunnelmonden: {NUM}{}Kosten: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Lengte: {NUM}{}Nieuwe tunnelmonden: {NUM}{}Aangepaste tegels: {NUM}{}Kosten: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Lengte: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}De mond aan de overkant ligt {HEIGHT} hoger. Spoor of weg onder de grond bereikt die alleen over een helling.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}De mond aan de overkant ligt {HEIGHT} lager. Spoor of weg onder de grond bereikt die alleen over een helling.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Past hier niet: {COMMA} van {COMMA} delen
@@ -261,6 +267,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Borden
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Ook van tegenstanders
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Ook verborgen
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Beeld
+STR_SETTINGS_MENU_GRID                                          :Raster
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Inkomsten / kosten op de kaart
 STR_ZONING_TOOLBAR                                              :{WHITE}Werkbalk zones
 STR_ZONING_OUTER                                                :{BLACK}Buitenranden van tegels:
@@ -285,7 +292,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :De hoofdkantore
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nieuwe bomen van het hete en het koude land: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :De bomen van het subtropische en het subarctische land zijn opnieuw getekend in hoge resolutie, ook met sneeuw, en elke volgroeide boom heeft vier vormen. Uitgeschakeld zien ze eruit als in het oorspronkelijke spel. Bomen die een NewGRF meebrengt, worden altijd getoond zoals ze zijn
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Nieuwe grond: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gras, aarde, zand, sneeuw, rotsen, stranden en rivieroevers worden geschilderd met grote afbeeldingen die niet op elke tegel gelijk zijn, en de tunnelmonden passen erbij. Ze vervangen ook de grond van een NewGRF. Uitgeschakeld ziet het land eruit als in het oorspronkelijke spel of in je NewGRF's. Speelgoedland en een scherm met 256 kleuren hebben altijd de oude grond
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Gras, akkers, aarde, zand, sneeuw, rotsen, stranden en rivieroevers worden geschilderd met grote afbeeldingen die niet op elke tegel gelijk zijn, en de tunnelmonden passen erbij. Ze vervangen ook de grond van een NewGRF. Op de weiden staat hooi waar het oorspronkelijke spel rotsen in het gras heeft. Uitgeschakeld ziet het land eruit als in het oorspronkelijke spel of in je NewGRF's. Speelgoedland en een scherm met 256 kleuren hebben altijd de oude grond
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Raster tonen met gereedschap: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Zolang je gereedschap vasthoudt dat iets bouwt of iets over het land vertelt, tonen dunne lijnen de tegels. Ze verdwijnen als je het gereedschap weglegt. De toets H en het menu van het tandwiel tonen het raster altijd, wat hier ook is gekozen
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Uiterlijk van de vrachtstroom: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hoe de vrachtstroom op de kaart en in het kaartvenster wordt getoond. Bogen lopen van station naar station, met een baan voor elke richting, en dragen plaatjes van hun vrachten. Rechte lijnen en het venster met letters zijn die van het oorspronkelijke spel
@@ -474,6 +483,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Wat is er nieuw
 STR_GAME_FILES_CAPTION_CHECK                                    :Alle bestanden controleren
 STR_GAME_FILES_CAPTION_JOIN                                     :Meespelen
 STR_GAME_FILES_THEN_RESTART                                     :{STRING} wordt opgehaald, daarna start het spel opnieuw. Je opgeslagen spellen en instellingen blijven.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{STRING} wordt opgehaald en {STRING} verdwijnt van de schijf, daarna start het spel opnieuw. Je opgeslagen spellen en instellingen blijven.
+STR_GAME_FILES_FETCHED                                          :{STRING} wordt opgehaald.
+STR_GAME_FILES_FETCHED_GONE                                     :{STRING} wordt opgehaald en {STRING} verdwijnt van de schijf.
 STR_GAME_FILES_WILL_RESTART                                     :Daarna sluit het spel en start het vanzelf opnieuw.
 STR_GAME_FILES_ALL_HERE                                         :Alles is er
 STR_GAME_FILES_RESTARTS                                         :Het spel sluit nu en start vanzelf opnieuw.
@@ -503,6 +515,7 @@ STR_GAME_FILES_HOST_OTHER                                       :De gastheer hee
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" wordt met versie {STRING} gespeeld. Jij hebt versie {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Je hebt versie {STRING}, en dat spel wordt met een andere gespeeld.
 STR_GAME_FILES_THEN_JOIN                                        :{STRING} wordt opgehaald, daarna start het spel opnieuw en speelt het vanzelf mee.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{STRING} wordt opgehaald en {STRING} verdwijnt van de schijf, daarna start het spel opnieuw en speelt het vanzelf mee.
 STR_GAME_FILES_BOTH_UPDATE                                      :Versie {STRING} is de nieuwste. Werk bij, en vraag de gastheer hetzelfde te doen.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub heeft die versie nog niet. Probeer het over een paar minuten opnieuw.
 STR_GAME_FILES_HOST_UPDATES                                     :De gastheer moet eerst bijwerken.
@@ -541,6 +554,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Onder de grond 
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Onder de grond wordt maar een deel van het land geopend, en alles eromheen blijft zoals het is. Sleep een van de palen om de bouwput groter of kleiner te maken, en de graafmachine om hem te verplaatsen. Ctrl en een klik met de middelste muisknop graven bij de aanwijzer. Uitgeschakeld wordt de hele kaart afgesneden op de getoonde hoogte
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Grootte van een nieuwe bouwput: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hoe lang de zijden van een bouwput in het begin zijn
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Kleinste bouwput: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Hoe kort de zijden van een bouwput kunnen worden, om meer van het land eromheen te zien
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Grootste bouwput: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hoe lang de zijden van een bouwput kunnen worden. Een grote tekent de computer langzamer
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Grotere bouwput op grotere diepte: {STRING}

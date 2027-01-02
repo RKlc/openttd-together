@@ -201,6 +201,12 @@ STR_LOADING_SCREEN                                              :Carregant ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}La carretera subterrània aquí és d'un altre tipus
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}La via subterrània aquí és d'un altre tipus
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Aquesta part de l'estació no té via, per això no pot estar sota terra
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Caldria moure massa terra per a la boca del túnel
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :La línia comença o acaba en un terreny més alt que l'excavació
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Llargada: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Llargada: {NUM}{}Boques de túnel noves: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Llargada: {NUM}{}Boques de túnel noves: {NUM}{}Cel·les modificades: {NUM}{}Cost: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Llargada: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}La boca de l'altre costat és {HEIGHT} més amunt. Les vies o carreteres sota terra només hi arriben per un pendent.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}La boca de l'altre costat és {HEIGHT} més avall. Les vies o carreteres sota terra només hi arriben per un pendent.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}No hi caben: {COMMA} de {COMMA} peces
@@ -261,6 +267,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Senyals
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :També dels competidors
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :També els ocults
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Imatge
+STR_SETTINGS_MENU_GRID                                          :Quadrícula
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Ingressos / costos al mapa
 STR_ZONING_TOOLBAR                                              :{WHITE}Barra de zones
 STR_ZONING_OUTER                                                :{BLACK}Vores exteriors de les caselles:
@@ -285,7 +292,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Les seus de les
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Arbres nous de les terres càlida i freda: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Els arbres dels climes subtropical i subàrtic estan dibuixats de nou en alta resolució, també amb neu, i cada arbre adult té quatre formes. Desactivat, es veuen com en el joc original. Els arbres que porta un NewGRF es mostren sempre tal com són
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Terreny nou: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :L'herba, la terra, la sorra, la neu, les roques, les platges i les ribes dels rius es pinten amb imatges grans que no són iguals a cada cel·la, i les boques dels túnels hi encaixen. També substitueixen el terreny d'un NewGRF. Desactivat, el terreny es veu com al joc original o als vostres NewGRF. El país de les joguines i una pantalla de 256 colors tenen sempre el terreny antic
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :L'herba, els camps, la terra, la sorra, la neu, les roques, les platges i les ribes dels rius es pinten amb imatges grans que no són iguals a cada cel·la, i les boques dels túnels hi encaixen. També substitueixen el terreny d'un NewGRF. Als prats hi ha fenc on el joc original té roques a l'herba. Desactivat, el terreny es veu com al joc original o als vostres NewGRF. El país de les joguines i una pantalla de 256 colors tenen sempre el terreny antic
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Mostra la quadrícula amb una eina: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Mentre es té a la mà una eina que construeix alguna cosa o diu alguna cosa del terreny, unes línies fines en mostren les cel·les. Desapareixen quan es deixa l'eina. La tecla H i el menú de l'engranatge mostren la quadrícula en tot moment, sigui quina sigui l'opció triada aquí
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Aspecte del flux de càrrega: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Com es mostra el flux de càrrega al mapa i a la finestra del mapa. Els arcs van d'estació a estació, amb un carril per a cada sentit, i porten dibuixos de les seves càrregues. Les línies rectes i la finestra amb lletres són les del joc original
@@ -475,6 +484,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Què hi ha de n
 STR_GAME_FILES_CAPTION_CHECK                                    :Comprova tots els fitxers
 STR_GAME_FILES_CAPTION_JOIN                                     :Connexió a una partida
 STR_GAME_FILES_THEN_RESTART                                     :Es baixen {STRING} i després el joc es reinicia. Les teves partides i opcions es conserven.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Es baixen {STRING} i desapareixen {STRING} del disc, i després el joc es reinicia. Les teves partides i opcions es conserven.
+STR_GAME_FILES_FETCHED                                          :Es baixen {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Es baixen {STRING} i desapareixen {STRING} del disc.
 STR_GAME_FILES_WILL_RESTART                                     :Després el joc es tanca i es reinicia sol.
 STR_GAME_FILES_ALL_HERE                                         :Tot és aquí
 STR_GAME_FILES_RESTARTS                                         :El joc es tanca ara i es reinicia sol.
@@ -504,6 +516,7 @@ STR_GAME_FILES_HOST_OTHER                                       :L'amfitrió té
 STR_GAME_FILES_HOST_VERSIONS                                    :«{STRING}» es juga amb la versió {STRING}. Tu tens la versió {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Tens la versió {STRING}, i aquella partida es juga amb una altra.
 STR_GAME_FILES_THEN_JOIN                                        :Es baixen {STRING}, després el joc es reinicia i es connecta sol a la partida.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Es baixen {STRING} i desapareixen {STRING} del disc, després el joc es reinicia i es connecta sol a la partida.
 STR_GAME_FILES_BOTH_UPDATE                                      :La versió {STRING} és la més nova. Actualitza, i demana a l'amfitrió que faci el mateix.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub encara no té aquesta versió. Torna-ho a provar d'aquí a uns minuts.
 STR_GAME_FILES_HOST_UPDATES                                     :Primer ha d'actualitzar l'amfitrió.
@@ -542,6 +555,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Obre només una
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Sota terra només s'obre una part del terreny, i tot el que hi ha al voltant queda com està. Arrossegueu un dels jalons per fer l'excavació més gran o més petita, i l'excavadora per moure-la. Ctrl i un clic amb el botó del mig del ratolí excaven al punter. Desactivat, tot el mapa es talla a l'altura que es mostra
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Mida d'una excavació nova: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Quina llargada tenen els costats d'una excavació al principi
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Excavació més petita: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Quina llargada mínima poden tenir els costats d'una excavació, per veure més terreny al voltant
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Excavació més gran: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Quina llargada poden tenir els costats d'una excavació. L'ordinador triga més a dibuixar-ne una de gran
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Excavació més gran a més profunditat: {STRING}

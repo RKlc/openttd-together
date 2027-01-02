@@ -22,6 +22,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Skilte
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Også modstanderes
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Også skjulte
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Billede
+STR_SETTINGS_MENU_GRID                                          :Gitter
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Indtægter / udgifter på kortet
 
 STR_VEHICLE_TYPE_TRAINS                                         :Toge
@@ -216,6 +217,12 @@ STR_LOADING_SCREEN                                              :Indlæser ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Vejen under jorden er af en anden type her
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Sporet under jorden er af en anden type her
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Dette stykke af stationen har intet spor, så det kan ikke ligge under jorden
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Der skulle flyttes for meget jord til tunnelmundingen
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Linjen begynder eller ender på land, der ligger højere end udgravningen
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Længde: {NUM}{}Pris: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Længde: {NUM}{}Nye tunnelmundinger: {NUM}{}Pris: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Længde: {NUM}{}Nye tunnelmundinger: {NUM}{}Tilpassede felter: {NUM}{}Pris: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Længde: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Mundingen overfor ligger {HEIGHT} højere. Spor eller vej under jorden når den kun over en skråning.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Mundingen overfor ligger {HEIGHT} lavere. Spor eller vej under jorden når den kun over en skråning.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Passer ikke her: {COMMA} af {COMMA} dele
@@ -283,7 +290,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Selskabernes ho
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nye træer i det varme og det kolde land: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Træerne i det subtropiske og det subarktiske land er tegnet på ny i høj opløsning, også med sne på, og hvert udvokset træ har fire former. Slået fra ser de ud som i det oprindelige spil. Træer, som en NewGRF har med, vises altid, som de er
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Ny jordbund: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Græs, jord, sand, sne, klipper, strande og flodbredder males med store billeder, som ikke er ens på alle felter, og tunnelmundingerne passer til dem. De erstatter også jorden i en NewGRF. Slået fra ser landet ud som i det oprindelige spil eller i dine NewGRF'er. Legetøjslandet og en skærm med 256 farver har altid den gamle jordbund
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Græs, marker, jord, sand, sne, klipper, strande og flodbredder males med store billeder, som ikke er ens på alle felter, og tunnelmundingerne passer til dem. De erstatter også jorden i en NewGRF. På engene står der hø, hvor det oprindelige spil har klipper i græsset. Slået fra ser landet ud som i det oprindelige spil eller i dine NewGRF'er. Legetøjslandet og en skærm med 256 farver har altid den gamle jordbund
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Vis gitteret med et værktøj: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Mens du holder et værktøj, der bygger noget eller fortæller noget om landet, viser tynde linjer felterne. De forsvinder, når du lægger værktøjet fra dig. Tasten H og tandhjulets menu viser gitteret hele tiden, uanset hvad der er valgt her
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Lastflowets udseende: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Hvordan lastflowet vises på kortet og i kortvinduet. Buer går fra station til station med en bane for hver retning og bærer billeder af deres laster. Lige linjer og vinduet med bogstaver er dem fra det oprindelige spil
@@ -472,6 +481,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Hvad er nyt
 STR_GAME_FILES_CAPTION_CHECK                                    :Kontrollér alle filer
 STR_GAME_FILES_CAPTION_JOIN                                     :Deltag i et spil
 STR_GAME_FILES_THEN_RESTART                                     :{STRING} hentes, så starter spillet igen. Dine gemte spil og indstillinger bliver.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{STRING} hentes, og {STRING} forsvinder fra disken, så starter spillet igen. Dine gemte spil og indstillinger bliver.
+STR_GAME_FILES_FETCHED                                          :{STRING} hentes.
+STR_GAME_FILES_FETCHED_GONE                                     :{STRING} hentes, og {STRING} forsvinder fra disken.
 STR_GAME_FILES_WILL_RESTART                                     :Så lukker spillet og starter igen af sig selv.
 STR_GAME_FILES_ALL_HERE                                         :Alt er her
 STR_GAME_FILES_RESTARTS                                         :Spillet lukker nu og starter igen af sig selv.
@@ -501,6 +513,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Værten har en 
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" spilles med version {STRING}. Du har version {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Du har version {STRING}, og det spil spilles med en anden.
 STR_GAME_FILES_THEN_JOIN                                        :{STRING} hentes, så starter spillet igen og deltager af sig selv.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{STRING} hentes, og {STRING} forsvinder fra disken, så starter spillet igen og deltager af sig selv.
 STR_GAME_FILES_BOTH_UPDATE                                      :Version {STRING} er den nyeste. Opdater, og bed værten om at gøre det samme.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub har ikke den version endnu. Prøv igen om nogle minutter.
 STR_GAME_FILES_HOST_UPDATES                                     :Værten skal opdatere først.
@@ -539,6 +552,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Åbn kun en udg
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Under jorden åbnes kun en del af landet, og alt omkring den bliver, som det er. Træk i en af stokkene for at gøre udgravningen større eller mindre, og i gravemaskinen for at flytte den. Ctrl og et klik med den midterste museknap graver ved markøren. Slået fra skæres hele kortet af i den viste højde
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Størrelse på en ny udgravning: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Hvor lange siderne i en udgravning er i begyndelsen
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Mindste udgravning: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Hvor korte siderne i en udgravning kan gøres, så man ser mere af landet omkring den
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Største udgravning: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Hvor lange siderne i en udgravning kan gøres. En stor tager det længere tid for computeren at tegne
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Større udgravning i større dybde: {STRING}

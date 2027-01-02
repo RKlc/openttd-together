@@ -198,6 +198,12 @@ STR_LOADING_SCREEN                                              :Ladataan ...
 STR_ERROR_UNDERGROUND_OTHER_ROAD_TYPE                           :{WHITE}Maanalainen tie on tässä toista tyyppiä
 STR_ERROR_UNDERGROUND_OTHER_RAIL_TYPE                           :{WHITE}Maanalainen rata on tässä toista tyyppiä
 STR_ERROR_UNDERGROUND_STATION_WITHOUT_TRACK                     :Tässä aseman osassa ei ole rataa, joten se ei voi olla maan alla
+STR_ERROR_WAY_THROUGH_HILL_UNEVEN                               :Tunnelinsuuta varten pitäisi siirtää liikaa maata
+STR_ERROR_WAY_THROUGH_HILL_ENDS_HIGHER                          :Linja alkaa tai päättyy maalle, joka on kaivantoa korkeammalla
+STR_MEASURE_THROUGH_HILL                                        :{BLACK}Pituus: {NUM}{}Hinta: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_MOUTHS                                 :{BLACK}Pituus: {NUM}{}Uudet tunnelinsuut: {NUM}{}Hinta: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_LANDSCAPING                            :{BLACK}Pituus: {NUM}{}Uudet tunnelinsuut: {NUM}{}Muokatut ruudut: {NUM}{}Hinta: {CURRENCY_LONG}
+STR_MEASURE_THROUGH_HILL_IMPOSSIBLE                             :{BLACK}Pituus: {NUM}{}{STRING}
 STR_UNDERGROUND_MOUTH_OPPOSITE_HIGHER                           :{BLACK}Vastapäinen suuaukko on {HEIGHT} korkeammalla. Maanalainen rata tai tie pääsee sinne vain rinnettä pitkin.
 STR_UNDERGROUND_MOUTH_OPPOSITE_LOWER                            :{BLACK}Vastapäinen suuaukko on {HEIGHT} matalammalla. Maanalainen rata tai tie pääsee sinne vain rinnettä pitkin.
 STR_BLUEPRINT_PASTE_MISFITS                                     :{RED}Ei mahdu tähän: {COMMA} / {COMMA} osaa
@@ -258,6 +264,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Kyltit
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Myös vastustajien
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Myös piilotetut
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Kuva
+STR_SETTINGS_MENU_GRID                                          :Ruudukko
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Tulot / menot kartalla
 STR_ZONING_TOOLBAR                                              :{WHITE}Vyöhykepalkki
 STR_ZONING_OUTER                                                :{BLACK}Ruutujen ulkoreunat:
@@ -282,7 +289,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Yhtiöiden pä�
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Kuuman ja kylmän maan uudet puut: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Subtrooppisen ja subarktisen maan puut on piirretty uudelleen tarkkoina, myös lumisina, ja jokaisella täysikasvuisella puulla on neljä muotoa. Pois päältä ne näyttävät samalta kuin alkuperäisessä pelissä. NewGRF:n tuomat puut näytetään aina sellaisina kuin ne ovat
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Uusi maanpinta: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Ruoho, maa, hiekka, lumi, kivet, rannat ja jokien penkat maalataan suurilla kuvilla, jotka eivät ole samanlaisia joka ruudussa, ja tunnelinsuut sopivat niihin. Ne korvaavat myös NewGRF:n maanpinnan. Pois päältä maa näyttää samalta kuin alkuperäisessä pelissä tai NewGRF:issäsi. Lelumaassa ja 256 värin näytöllä on aina vanha maanpinta
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Ruoho, pellot, maa, hiekka, lumi, kivet, rannat ja jokien penkat maalataan suurilla kuvilla, jotka eivät ole samanlaisia joka ruudussa, ja tunnelinsuut sopivat niihin. Ne korvaavat myös NewGRF:n maanpinnan. Niityillä on heinää siellä, missä alkuperäisessä pelissä on kiviä ruohossa. Pois päältä maa näyttää samalta kuin alkuperäisessä pelissä tai NewGRF:issäsi. Lelumaassa ja 256 värin näytöllä on aina vanha maanpinta
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Näytä ruudukko työkalun kanssa: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Kun pidät työkalua, joka rakentaa jotain tai kertoo jotain maasta, ohuet viivat näyttävät maan ruudut. Ne katoavat, kun lasket työkalun. Näppäin H ja hammasrattaan valikko näyttävät ruudukon koko ajan, valittiinpa tässä mitä tahansa
 
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK                              :Rahtivirran ulkoasu: {STRING}
 STR_CONFIG_SETTING_CARGO_FLOW_LOOK_HELPTEXT                     :Miten rahtivirta näytetään kartalla ja karttaikkunassa. Kaaret kulkevat asemalta asemalle, niissä on kaista kumpaankin suuntaan ja ne kantavat rahtiensa kuvia. Suorat viivat ja kirjainikkuna ovat alkuperäisestä pelistä
@@ -472,6 +481,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Mitä uutta
 STR_GAME_FILES_CAPTION_CHECK                                    :Tarkista kaikki tiedostot
 STR_GAME_FILES_CAPTION_JOIN                                     :Liity peliin
 STR_GAME_FILES_THEN_RESTART                                     :Haetaan {STRING}, sitten peli käynnistyy uudelleen. Tallennetut pelisi ja asetuksesi säilyvät.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Haetaan {STRING} ja levyltä poistuu {STRING}, sitten peli käynnistyy uudelleen. Tallennetut pelisi ja asetuksesi säilyvät.
+STR_GAME_FILES_FETCHED                                          :Haetaan {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Haetaan {STRING} ja levyltä poistuu {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Sitten peli sulkeutuu ja käynnistyy itse uudelleen.
 STR_GAME_FILES_ALL_HERE                                         :Kaikki on täällä
 STR_GAME_FILES_RESTARTS                                         :Peli sulkeutuu nyt ja käynnistyy itse uudelleen.
@@ -501,6 +513,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Isännällä on
 STR_GAME_FILES_HOST_VERSIONS                                    :"{STRING}" pelataan versiolla {STRING}. Sinulla on versio {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Sinulla on versio {STRING}, ja sitä peliä pelataan toisella.
 STR_GAME_FILES_THEN_JOIN                                        :Haetaan {STRING}, sitten peli käynnistyy uudelleen ja liittyy itse.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Haetaan {STRING} ja levyltä poistuu {STRING}, sitten peli käynnistyy uudelleen ja liittyy itse.
 STR_GAME_FILES_BOTH_UPDATE                                      :Versio {STRING} on uusin. Päivitä, ja pyydä isäntää tekemään samoin.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHubilla ei ole vielä sitä versiota. Yritä uudelleen muutaman minuutin kuluttua.
 STR_GAME_FILES_HOST_UPDATES                                     :Isännän on päivitettävä ensin.
@@ -539,6 +552,8 @@ STR_CONFIG_SETTING_EXCAVATION                                   :Avaa maan alla 
 STR_CONFIG_SETTING_EXCAVATION_HELPTEXT                          :Maan alla avataan vain osa maastosta, ja kaikki sen ympärillä pysyy ennallaan. Vedä jotakin seivästä suurentaaksesi tai pienentääksesi kaivantoa ja kaivinkonetta siirtääksesi sitä. Ctrl ja hiiren keskipainikkeen napsautus kaivavat osoittimen kohdalta. Pois päältä koko kartta leikataan näytettävältä korkeudelta
 STR_CONFIG_SETTING_EXCAVATION_SIZE                              :Uuden kaivannon koko: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_SIZE_HELPTEXT                     :Kuinka pitkiä kaivannon sivut ovat alussa
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST                          :Pienin kaivanto: {STRING}
+STR_CONFIG_SETTING_EXCAVATION_SMALLEST_HELPTEXT                 :Kuinka lyhyiksi kaivannon sivut voi tehdä, jotta ympäröivää maata näkyy enemmän
 STR_CONFIG_SETTING_EXCAVATION_LARGEST                           :Suurin kaivanto: {STRING}
 STR_CONFIG_SETTING_EXCAVATION_LARGEST_HELPTEXT                  :Kuinka pitkiksi kaivannon sivut voi tehdä. Suuren kaivannon piirtäminen kestää tietokoneelta kauemmin
 STR_CONFIG_SETTING_EXCAVATION_GROWTH                            :Suurempi kaivanto syvemmällä: {STRING}
