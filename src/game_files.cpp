@@ -111,6 +111,22 @@ uint64_t GameFileList::GetBytesToFetch(std::span<const uint32_t> wanted) const
 }
 
 /**
+ * Get what an update takes away: the files that the next version does not have any more.
+ * @param next All files of that version.
+ * @return Their paths, each one once. Not every one of them has to be there.
+ */
+std::vector<std::string> GameFileList::GetPathsThatGo(const GameFileList &next) const
+{
+	std::vector<std::string> paths;
+	const auto add = [&](const std::string &path) {
+		if (next.FindFile(path) == nullptr && std::ranges::find(paths, path) == paths.end()) paths.push_back(path);
+	};
+	for (const GameFile &file : this->files) add(file.path);
+	for (const std::string &path : next.gone) add(path);
+	return paths;
+}
+
+/**
  * Get the short code that stands for all files. Players who have the same one have the same game.
  * @return The code, such as BCAF-F086.
  */

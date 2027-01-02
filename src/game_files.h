@@ -106,6 +106,7 @@ struct GameFileList {
 
 	uint64_t GetBytes() const;
 	uint64_t GetBytesToFetch(std::span<const uint32_t> wanted) const;
+	std::vector<std::string> GetPathsThatGo(const GameFileList &next) const;
 	std::string GetCode() const;
 	const GameFile *FindFile(std::string_view path) const;
 };

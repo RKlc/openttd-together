@@ -2920,6 +2920,9 @@ STR_GAME_FILES_CAPTION_NEWS                                     :Čo je nové
 STR_GAME_FILES_CAPTION_CHECK                                    :Kontrola všetkých súborov
 STR_GAME_FILES_CAPTION_JOIN                                     :Pripojenie k hre
 STR_GAME_FILES_THEN_RESTART                                     :Stiahne sa {STRING}, potom sa hra spustí znova. Uložené hry a nastavenia zostanú.
+STR_GAME_FILES_THEN_RESTART_GONE                                :Stiahne sa {STRING} a z disku zmizne {STRING}, potom sa hra spustí znova. Uložené hry a nastavenia zostanú.
+STR_GAME_FILES_FETCHED                                          :Stiahne sa {STRING}.
+STR_GAME_FILES_FETCHED_GONE                                     :Stiahne sa {STRING} a z disku zmizne {STRING}.
 STR_GAME_FILES_WILL_RESTART                                     :Potom sa hra zavrie a sama sa spustí znova.
 STR_GAME_FILES_ALL_HERE                                         :Všetko je tu
 STR_GAME_FILES_RESTARTS                                         :Hra sa teraz zavrie a sama sa spustí znova.
@@ -2949,6 +2952,7 @@ STR_GAME_FILES_HOST_OTHER                                       :Hostiteľ má i
 STR_GAME_FILES_HOST_VERSIONS                                    :„{STRING}“ sa hrá s verziou {STRING}. Vy máte verziu {STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :Máte verziu {STRING} a tá hra sa hrá s inou.
 STR_GAME_FILES_THEN_JOIN                                        :Stiahne sa {STRING}, potom sa hra spustí znova a sama sa pripojí.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :Stiahne sa {STRING} a z disku zmizne {STRING}, potom sa hra spustí znova a sama sa pripojí.
 STR_GAME_FILES_BOTH_UPDATE                                      :Najnovšia je verzia {STRING}. Aktualizujte a požiadajte o to aj hostiteľa.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub túto verziu ešte nemá. Skúste to znova o pár minút.
 STR_GAME_FILES_HOST_UPDATES                                     :Najprv musí aktualizovať hostiteľ.

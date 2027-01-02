@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The updater from end to end, without a window, in the small internet of internet.py. Each case begins with a game of its own and says "right" or WRONG by itself; the last line says it for all.
 #   test.sh <what make-try.py laid out> [case...]        the program in it needs the hook debug-updates.py. About three minutes; 1.5 GB of room. The Windows program runs under Wine, in a Windows of its own
-set -u; H=$(cd "$(dirname "$0")" && pwd); T=$(cd "$1" && pwd); shift; N=$T/internet; export PX_UPDATES_KEY=$(cat "$T/key.txt"); all=0; wrong=0
+# The folder has to be there: everything below empties folders in it.
+set -u; H=$(cd "$(dirname "$0")" && pwd); T=$(cd "$1" && pwd) || exit 1; shift; N=$T/internet; export PX_UPDATES_KEY=$(cat "$T/key.txt"); all=0; wrong=0
 CASES=${*:-first update cut lies kill silent back blocked dies spoiled edited two twice both port locked forged full}
 EXE=openttd-together; PROGRAM=./$EXE; LIST=files-linux64; END=; export PX_UPDATES_OUT=$T/said
 if [ -e "$T/6.2/$EXE.exe" ]; then
@@ -36,7 +37,8 @@ first) # the graphics are missing: they are fetched, and the game is whole
 	fresh setup 6.2; start look.quit; verdict "$c" "$(says 'All files are here.' '6.2: up to date'; is 6.2)" ;;
 update) # a new version: only what is new is fetched, the old files go, and the program starts again by itself
 	fresh 6.2 6.3; mkdir -p "$T/run/save"; echo mine > "$T/run/mine.txt"; echo world > "$T/run/save/world.sav"; start look.update.restart.check.quit
-	verdict "$c" "$(says '6.2: offer 6.3' '6.2: fetching fetching, 4 parts' 'ends and starts again' '6.3: all right'; is 6.3; [ -d "$T/run/update/new" ] && echo 'something is left in update/'; grep -q mine "$T/run/mine.txt" && grep -q world "$T/run/save/world.sav" || echo 'a file of the player is gone')" ;;
+	sent=$(awk '$1 == "SENT" && $3 !~ /^(newest|files-.*)\.txt$/ { n += $2 } END { printf "%d", n }' "$N/log"); gone=$(cd "$T/6.2" && find . -type f -printf '%s %p\n' | while read -r n f; do [ -e "$T/6.3/$f" ] || echo "$n"; done | awk '{ n += $1 } END { printf "%d", n }')        # what the offer has said, against what the servers sent and what is not there any more
+	verdict "$c" "$(says "offer 6.3, $sent bytes to fetch, $gone bytes go"; [ "$sent" -gt 0 ] && [ "$gone" -gt 0 ] || echo "nothing is measured: $sent, $gone"; says '6.2: offer 6.3' '6.2: fetching fetching, 4 parts' 'ends and starts again' '6.3: all right'; is 6.3; [ -d "$T/run/update/new" ] && echo 'something is left in update/'; grep -q mine "$T/run/mine.txt" && grep -q world "$T/run/save/world.sav" || echo 'a file of the player is gone')" ;;
 cut) # connections break, and servers have a bad day
 	fresh setup 6.2; printf '%s\n' '2 cut 90000000 release-assets.*OpenGFX2' '1 500 github.com/OpenTTD' '1 cut 1000000 Infrastructure' '1 away content.openttd.org' '1 away binaries' '1 500 OpenSFX' > "$N/faults"; start quit
 	verdict "$c" "$(asked 'OpenGFX2.*bytes=9[0-9]+-' 'OpenGFX2.*bytes=1[0-9]{8}-'; says 'All files are here.'; is 6.2)" ;;

@@ -3772,6 +3772,9 @@ STR_GAME_FILES_CAPTION_CHECK                                    :Check all files
 STR_GAME_FILES_CAPTION_JOIN                                     :Join a game
 
 STR_GAME_FILES_THEN_RESTART                                     :{RAW_STRING} are fetched, then the game starts again. Your saved games and settings stay.
+STR_GAME_FILES_THEN_RESTART_GONE                                :{RAW_STRING} are fetched and {RAW_STRING} go from the disk, then the game starts again. Your saved games and settings stay.
+STR_GAME_FILES_FETCHED                                          :{RAW_STRING} are fetched.
+STR_GAME_FILES_FETCHED_GONE                                     :{RAW_STRING} are fetched and {RAW_STRING} go from the disk.
 STR_GAME_FILES_WILL_RESTART                                     :Then the game closes and starts again by itself.
 STR_GAME_FILES_ALL_HERE                                         :All is here
 STR_GAME_FILES_RESTARTS                                         :The game closes now and starts again by itself.
@@ -3803,6 +3806,7 @@ STR_GAME_FILES_HOST_OTHER                                       :The host has an
 STR_GAME_FILES_HOST_VERSIONS                                    :"{RAW_STRING}" is played with version {RAW_STRING}. You have version {RAW_STRING}.
 STR_GAME_FILES_HOST_UNKNOWN                                     :You have version {RAW_STRING}, and that game is played with another one.
 STR_GAME_FILES_THEN_JOIN                                        :{RAW_STRING} are fetched, then the game starts again and joins by itself.
+STR_GAME_FILES_THEN_JOIN_GONE                                   :{RAW_STRING} are fetched and {RAW_STRING} go from the disk, then the game starts again and joins by itself.
 STR_GAME_FILES_BOTH_UPDATE                                      :Version {RAW_STRING} is the newest. Update, and ask the host to do the same.
 STR_GAME_FILES_NOT_THERE_YET                                    :GitHub does not have that version yet. Try again in a few minutes.
 STR_GAME_FILES_HOST_UPDATES                                     :The host has to update first.

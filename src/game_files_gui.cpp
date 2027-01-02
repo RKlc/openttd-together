@@ -78,6 +78,19 @@ static std::string GetFetchText(uint64_t bytes)
 }
 
 /**
+ * Say what the update that is offered fetches, what it takes from the disk, and what comes then.
+ * @param fetched The text when nothing is taken away. It gets one amount.
+ * @param fetched_and_gone The text otherwise. It gets both.
+ * @return The text.
+ */
+static std::string GetOfferText(StringID fetched, StringID fetched_and_gone)
+{
+	const uint64_t gone = _game_updates.GetOfferGoneBytes();
+	if (gone < MEGABYTE) return GetString(fetched, GetFetchText(_game_updates.GetOfferBytes()));
+	return GetString(fetched_and_gone, GetFetchText(_game_updates.GetOfferBytes()), GetAmountText(gone));
+}
+
+/**
  * Write how far something is.
  * @param done How much is done.
  * @param total How much there is to do.
@@ -763,10 +776,10 @@ static bool SayOtherVersion(FilesPage &p)
 
 		case UpdateStep::Offer:
 			if (order.has_value() && _game_updates.GetOffer()->version.program != _host.revision) {
-				p.after = GetString(STR_GAME_FILES_BOTH_UPDATE, _game_updates.GetOffer()->version.name);
+				p.after = fmt::format("{} {}", GetString(STR_GAME_FILES_BOTH_UPDATE, _game_updates.GetOffer()->version.name), GetOfferText(STR_GAME_FILES_FETCHED, STR_GAME_FILES_FETCHED_GONE));
 				p.main_button = {STR_GAME_FILES_UPDATE_NOW, FilesAction::Update};
 			} else {
-				p.after = GetString(STR_GAME_FILES_THEN_JOIN, GetFetchText(_game_updates.GetOfferBytes()));
+				p.after = GetOfferText(STR_GAME_FILES_THEN_JOIN, STR_GAME_FILES_THEN_JOIN_GONE);
 				p.main_button = {STR_GAME_FILES_UPDATE_AND_JOIN, FilesAction::Update};
 			}
 			p.other_button = {STR_GAME_FILES_NOT_NOW, FilesAction::Close};
@@ -842,7 +855,7 @@ static FilesPage GetFilesPage(FilesTopic topic)
 			p.caption = GetString(STR_GAME_FILES_CAPTION_NEW);
 			p.mark = FileMark::New;
 			SayNews(p, offer->version);
-			p.after = GetString(STR_GAME_FILES_THEN_RESTART, GetFetchText(_game_updates.GetOfferBytes()));
+			p.after = GetOfferText(STR_GAME_FILES_THEN_RESTART, STR_GAME_FILES_THEN_RESTART_GONE);
 			p.main_button = {STR_GAME_FILES_UPDATE_NOW, FilesAction::Update};
 			p.other_button = {STR_GAME_FILES_LATER, FilesAction::Close};
 			break;

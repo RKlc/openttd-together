@@ -75,6 +75,7 @@ public:
 	GameFilesFetcher *GetFetcher() const { return this->fetcher.get(); }
 	const NewestVersion *GetOffer() const { return this->offer.has_value() ? &*this->offer : nullptr; }
 	uint64_t GetOfferBytes() const { return this->offer_bytes; }
+	uint64_t GetOfferGoneBytes() const { return this->offer_gone_bytes; }
 	bool IsOfferNews() const;
 	bool WasUpdated() const { return this->was_updated; }
 	const std::string &GetFailedVersion() const { return this->failed_name; }
@@ -105,6 +106,7 @@ private:
 	std::string offer_text{};               ///< The list of them as it came.
 	std::vector<uint32_t> offer_wanted{};   ///< Those of them that are not here.
 	uint64_t offer_bytes = 0;               ///< How much there is to fetch for them.
+	uint64_t offer_gone_bytes = 0;          ///< How much goes from the disk, because that version does not need it any more.
 	std::optional<GameFileList> next{};     ///< All files of the version that is being fetched.
 	std::string next_text{};                ///< The list of them as it came.
 	std::vector<uint32_t> wanted{};         ///< Those of them that are fetched.

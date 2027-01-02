@@ -151,6 +151,30 @@ TEST_CASE("Game files - a path stays in the folder of the game and away from wha
 	}
 }
 
+TEST_CASE("Game files - it is known before an update what it fetches and what it takes away")
+{
+	const std::string sum(64, 'a');
+	const auto read = [&](std::string_view version, const std::string &rest) {
+		return ReadGameFileList(fmt::format("together-files 1\nserial {}\nversion {}\nprogram together-{}\n"
+				"part 100 {} xz https://github.com/a/b/releases/download/c/program.xz The program\n"
+				"part 200 {} gz store 2 4d490102 {} A set\n"
+				"part 30 {} tar.xz https://github.com/a/b/releases/download/c/languages.tar.xz Languages\n{}end\n", version, version, version, sum, sum, std::string(32, 'b'), sum, rest));
+	};
+	const auto line = [&](int bytes, int part, std::string_view path) { return fmt::format("file {} {} {} {}\n", bytes, sum, part, path); };
+	const auto own = read("63", line(1000, 2, "content_download/old.tar") + line(10, 3, "lang/6.3/a.lng") + line(11, 3, "lang/6.3/b.lng") + line(5, 1, "program.exe"));
+	const auto next = read("64", line(1200, 2, "content_download/new.tar") + line(10, 3, "lang/6.4/a.lng") + line(11, 3, "lang/6.3/B.lng") + line(6, 1, "program.exe") + "gone lang/6.3/a.lng\ngone lang/5.8/a.lng\n");
+	REQUIRE(own.has_value());
+	REQUIRE(next.has_value());
+
+	/* What has the same name in the new version is replaced and does not go, also when the name is written in another way. Nothing is named twice. */
+	CHECK(own->GetPathsThatGo(*next) == std::vector<std::string>{"content_download/old.tar", "lang/6.3/a.lng", "lang/5.8/a.lng"});
+	CHECK(own->GetPathsThatGo(*own).empty());
+
+	/* A part is fetched once, however many of its files are wanted, and it counts with its own size and not with that of its files. */
+	CHECK(next->GetBytesToFetch(std::vector<uint32_t>{0, 1, 2}) == 230);
+	CHECK(next->GetBytesToFetch(std::vector<uint32_t>{}) == 0);
+}
+
 TEST_CASE("Game files - half a list, or one that contradicts itself, counts as none")
 {
 	const std::string sum(64, 'a');

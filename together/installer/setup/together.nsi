@@ -1,8 +1,8 @@
 ; The setup file of OpenTTD Together: one page asks where the game goes, then it is laid down, then it can be started. A game that is here already is updated, or put right, where it is.
 ; make-setup.py lays out the files, writes together-files.nsh and calls makensis with these names:
-;   VERSION, SERIAL   what is in it, as in files.txt; VERSION_4 with four numbers; ALWAYS_ON the set that the settings load in every game          NEEDS_MB, NEEDS_GB, FETCH   the finished game, and what it fetches at its first start          SIZE_KB   what the list of programs in Windows says
+;   VERSION, SERIAL   what is in it, as in files.txt; VERSION_4 with four numbers; ALWAYS_ON the set that the settings load in every game          NEEDS_MB, NEEDS_GB, FETCH_BYTES   the finished game, and what it fetches at its first start          SIZE_KB   what the list of programs in Windows says
 ;   OUT   the setup file          STAGE   the folder with the files          FAST   nothing is packed, for a quick try
-; Silent, for tests: setup.exe /S /D=<folder>
+; Silent: setup.exe /S /D=<folder>. README.md in the folder above has the other words for the command line
 Unicode true
 !ifdef FAST
 SetCompress off
@@ -65,6 +65,9 @@ Var IconState
 Var Towns          ; the question about the towns, and whether it is asked at all
 Var TownsAsked
 Var TownsState
+Var Fetch          ; what the game fetches by itself afterwards, in bytes
+Var Gone           ; what goes from the disk with an update, in bytes
+Var FetchSaid
 Var Strip
 Var BigFont
 Var Grey
@@ -240,6 +243,46 @@ FunctionEnd
 	${Loop}
 !macroend
 
+; A line that was read, without its end
+!macro CutLine text
+	${Do}
+		StrCpy $R9 ${text} 1 -1
+		${If} $R9 != "$\n"
+		${AndIf} $R9 != "$\r"
+			${Break}
+		${EndIf}
+		StrCpy ${text} ${text} -1
+	${Loop}
+!macroend
+
+; The path in a line of a list, with "\" between its folders, or nothing if the line names no file, or one that lies outside the folder of the game. Uses $R0, $R1 and $R9.
+!macro PathOfLine line
+	StrCpy $R1 ${line} 5
+	StrCpy $R0 ${line} 4
+	${If} $R1 == "file "
+	${OrIf} $R0 == "run "
+		!insertmacro AfterSpace ${line}
+		!insertmacro AfterSpace ${line}
+		!insertmacro AfterSpace ${line}
+		!insertmacro AfterSpace ${line}
+		!insertmacro CutLine ${line}
+		${WordFind} "${line}" ".." "E+1{" $R1                          ; nothing outside the folder of the game
+		${IfNot} ${Errors}
+			StrCpy ${line} ""
+		${EndIf}
+		StrCpy $R1 ${line} 1
+		StrCpy $R0 ${line} 1 1
+		${If} $R1 == "/"
+		${OrIf} $R1 == "\"
+		${OrIf} $R0 == ":"
+			StrCpy ${line} ""
+		${EndIf}
+		${WordReplace} "${line}" "/" "\" "+" ${line}
+	${Else}
+		StrCpy ${line} ""
+	${EndIf}
+!macroend
+
 !macro ListFunctions UN
 ; Deletes every file of one list that does not stand in another one, and the folders that are empty afterwards. In: the list, and the other list or nothing. The paths are below $INSTDIR.
 Function ${UN}DeleteListed
@@ -272,44 +315,18 @@ Function ${UN}DeleteListed
 			${If} ${Errors}
 				${Break}
 			${EndIf}
-			StrCpy $R1 $R2 5
-			StrCpy $R0 $R2 4
-			${If} $R1 != "file "
-			${AndIf} $R0 != "run "
-				${Continue}
-			${EndIf}
-			!insertmacro AfterSpace $R2
-			!insertmacro AfterSpace $R2
-			!insertmacro AfterSpace $R2
-			!insertmacro AfterSpace $R2
-			${Do}                                                  ; the end of the line
-				StrCpy $R1 $R2 1 -1
-				${If} $R1 != "$\n"
-				${AndIf} $R1 != "$\r"
-					${Break}
-				${EndIf}
-				StrCpy $R2 $R2 -1
-			${Loop}
-			${WordFind} "$R2" ".." "E+1{" $R1                      ; nothing outside the folder of the game
-			${IfNot} ${Errors}
-				${Continue}
-			${EndIf}
-			StrCpy $R1 $R2 1
-			StrCpy $R0 $R2 1 1
+			!insertmacro PathOfLine $R2
 			${If} $R2 == ""
-			${OrIf} $R1 == "/"
-			${OrIf} $R1 == "\"
-			${OrIf} $R0 == ":"
 				${Continue}
 			${EndIf}
 			${If} $R6 P<> 0
-				StrCpy $R1 " $R2$\n"
+				${WordReplace} "$R2" "\" "/" "+" $R1
+				StrCpy $R1 " $R1$\n"
 				System::Call 'shlwapi::StrStrIA(p R6, m R1) p.R0'
 				${If} $R0 P<> 0
 					${Continue}
 				${EndIf}
 			${EndIf}
-			${WordReplace} "$R2" "/" "\" "+" $R2
 			${If} $R3 = 1
 				Delete "$INSTDIR\$R2"
 			${Else}
@@ -329,15 +346,16 @@ Function ${UN}DeleteListed
 	${EndIf}
 FunctionEnd
 
-; Does the game in $INSTDIR run? It is asked for until it does not. Out: 0, or 1 if the player gave up.
+; Does the game in a folder run? It is asked for until it does not. In: the folder. Out: 0, or 1 if the player gave up.
 Function ${UN}WaitForGame
+	Pop $R2
 	StrCpy $R0 0
 	${Do}
-		${IfNot} ${FileExists} "$INSTDIR\${EXE}"
+		${IfNot} ${FileExists} "$R2\${EXE}"
 			${Break}
 		${EndIf}
 		ClearErrors
-		FileOpen $R1 "$INSTDIR\${EXE}" a
+		FileOpen $R1 "$R2\${EXE}" a
 		${IfNot} ${Errors}
 			FileClose $R1
 			${Break}
@@ -354,21 +372,26 @@ FunctionEnd
 	RMDir /r "$INSTDIR\update\new"
 	RMDir /r "$INSTDIR\update\old"
 	RMDir /r "$INSTDIR\update\parts"
-	Delete "$INSTDIR\update\ready"
-	Delete "$INSTDIR\update\ready.part"
-	Delete "$INSTDIR\update\made"
-	Delete "$INSTDIR\update\tried"
-	Delete "$INSTDIR\update\done"
-	Delete "$INSTDIR\update\failed"
-	Delete "$INSTDIR\update\check"
-	Delete "$INSTDIR\update\join"
-	Delete "$INSTDIR\update\try"
-	Delete "$INSTDIR\update\try.part"
-	Delete "$INSTDIR\update\fetching.lock"
+	!insertmacro DropMarks "$INSTDIR"
 	RMDir "$INSTDIR\update"
+!macroend
+!macro DropMarks folder
+	Delete "${folder}\update\ready"
+	Delete "${folder}\update\ready.part"
+	Delete "${folder}\update\made"
+	Delete "${folder}\update\tried"
+	Delete "${folder}\update\done"
+	Delete "${folder}\update\failed"
+	Delete "${folder}\update\check"
+	Delete "${folder}\update\join"
+	Delete "${folder}\update\try"
+	Delete "${folder}\update\try.part"
+	Delete "${folder}\update\fetching.lock"
 !macroend
 !insertmacro ListFunctions ""
 !insertmacro ListFunctions "un."
+
+!include "${HERE}/other-game.nsh"
 
 ; ---------------------------------------------------------------------- what is here already
 
@@ -432,6 +455,121 @@ Function NameOf
 		System::Free $R3
 	${EndIf}
 	Push $R0
+FunctionEnd
+
+; What the game fetches by itself once this file has done its work in a folder, and what goes from the disk there because this version does not need it. The setup file brings our own part, so only the rest counts,
+; and each packed file once, with its packed size. Where a list lies, its checksums decide, otherwise the sizes of the files. In: the folder. Out: $Fetch and $Gone, in bytes.
+Function CountUpdate
+	Exch $0
+	Push $1
+	StrCpy $Fetch 0
+	StrCpy $Gone 0
+	Push "$0\files.txt"
+	Call Load
+	Pop $R8
+	StrCpy $R6 ""                                                          ; the packed file that was counted last
+	ClearErrors
+	FileOpen $R5 "$PLUGINSDIR\later.txt" r                                 ; five lines for each file: number of its packed file, size of that, and its own size, checksum and path
+	${Do}
+		ClearErrors
+		FileRead $R5 $R0
+		FileRead $R5 $R1
+		FileRead $R5 $R4
+		FileRead $R5 $R7
+		FileRead $R5 $R2
+		${If} ${Errors}
+			${Break}
+		${EndIf}
+		${If} $R0 == $R6
+			${Continue}
+		${EndIf}
+		StrCpy $R1 $R1 -1
+		StrCpy $R4 $R4 -1
+		StrCpy $R7 $R7 -1
+		StrCpy $R2 $R2 -1
+		StrCpy $R3 0
+		!insertmacro Look "$0\$R2"
+		${If} $Attributes <> -1
+		${AndIf} $Bytes == $R4
+			StrCpy $R3 1
+			${If} $R8 P<> 0
+				StrCpy $R4 "$\nfile $R4 $R7 "
+				StrLen $R7 $R4
+				StrCpy $R9 $R8
+				${Do}                                          ; two files may be the same
+					StrCpy $R3 0
+					System::Call 'msvcrt::strstr(p R9, m R4) p.R9 ? c'
+					${If} $R9 P= 0
+						${Break}
+					${EndIf}
+					IntPtrOp $R9 $R9 + $R7
+					System::Call 'shlwapi::StrChrA(p R9, i 10) p.R3'
+					IntPtrOp $R3 $R3 - $R9
+					IntOp $R3 $R3 + 1                      ; the zero at the end counts
+					System::Call 'kernel32::lstrcpynA(m.s, p R9, i R3)'
+					Pop $R3
+					${Do}                                  ; behind the number of its packed file
+						StrCpy $1 $R3 1
+						StrCpy $R3 $R3 "" 1
+						${If} $1 == " "
+						${OrIf} $1 == ""
+							${Break}
+						${EndIf}
+					${Loop}
+					${If} $R3 == $R2
+						StrCpy $R3 1
+						${Break}
+					${EndIf}
+				${Loop}
+			${EndIf}
+		${EndIf}
+		${If} $R3 = 0
+			!insertmacro Add $Fetch $R1
+			StrCpy $R6 $R0
+		${EndIf}
+	${Loop}
+	FileClose $R5
+
+	${If} $R8 P<> 0
+		System::Free $R8
+		Push "$PLUGINSDIR\new.txt"
+		Call Load
+		Pop $R8
+		FileOpen $R5 "$0\files.txt" r
+		${Do}
+			ClearErrors
+			FileRead $R5 $R2
+			${If} ${Errors}
+				${Break}
+			${EndIf}
+			StrCpy $R1 $R2 4
+			${If} $R1 == "file"
+			${OrIf} $R1 == "run "
+				StrCpy $R4 $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro AfterSpace $R2
+				!insertmacro CutLine $R2
+				StrCpy $R1 " $R2$\n"
+				System::Call 'msvcrt::strstr(p R8, m R1) p.R0 ? c'     ; fast
+				${If} $R0 P= 0                                 ; slow, and sure
+					System::Call 'shlwapi::StrStrIA(p R8, m R1) p.R0'
+				${EndIf}
+				${If} $R0 P= 0
+					!insertmacro PathOfLine $R4
+					${If} $R4 != ""
+						!insertmacro Look "$0\$R4"
+						!insertmacro Add $Gone $Bytes
+					${EndIf}
+				${EndIf}
+			${EndIf}
+		${Loop}
+		FileClose $R5
+		System::Free $R8
+	${EndIf}
+	Pop $1
+	Pop $0
 FunctionEnd
 
 !macro LinkFunctions UN
@@ -578,6 +716,18 @@ FunctionEnd
 
 ; Every game of ours on this computer: where Windows says that it is, where the shortcuts lead, the usual places, what was started here once, and at last a search.
 Function FindGames
+	Call FindKnown
+	${If} $Count = 0
+		System::Call 'kernel32::GetTickCount() i.r0'
+		StrCpy $Clock $0
+		${GetDrives} "HDD" "SearchDrive"
+		${If} $Strip != ""
+			Banner::destroy
+			StrCpy $Strip ""
+		${EndIf}
+	${EndIf}
+FunctionEnd
+Function FindKnown         ; the same without the search
 	ReadRegStr $0 HKCU "${KEY}" "InstallLocation"
 	!insertmacro TryFolder $0
 	!insertmacro TryLink "$DESKTOP\OpenTTD Together.lnk"
@@ -607,15 +757,35 @@ Function FindGames
 			!insertmacro TryFolder $2
 		${EndIf}
 	${Loop}
-	${If} $Count = 0
-		System::Call 'kernel32::GetTickCount() i.r0'
-		StrCpy $Clock $0
-		${GetDrives} "HDD" "SearchDrive"
-		${If} $Strip != ""
-			Banner::destroy
-			StrCpy $Strip ""
-		${EndIf}
+FunctionEnd
+
+; The number of the version that lies in a folder, 0 before 6.2. In: the folder.
+Function SerialOf
+	Exch $0
+	Push $1
+	Push $2
+	Push $3
+	Push $4
+	StrCpy $4 0
+	ClearErrors
+	FileOpen $0 "$0\files.txt" r
+	${IfNot} ${Errors}
+		${ForEach} $1 1 6 + 1
+			FileRead $0 $2
+			StrCpy $3 $2 7
+			${If} $3 == "serial "
+				StrCpy $4 $2 "" 7
+				IntOp $4 $4 + 0                                        ; without the end of the line
+			${EndIf}
+		${Next}
+		FileClose $0
 	${EndIf}
+	StrCpy $0 $4
+	Pop $4
+	Pop $3
+	Pop $2
+	Pop $1
+	Exch $0
 FunctionEnd
 
 ; Takes one of the games that were found: how old it is, how many saved games it has, and whether something has to be asked. In: its folder, or nothing.
@@ -632,19 +802,9 @@ Function TakeGame
 	Call NameOf
 	Pop $FoundName
 
-	ClearErrors
-	FileOpen $0 "$Found\files.txt" r
-	${IfNot} ${Errors}
-		${ForEach} $1 1 6 + 1
-			FileRead $0 $2
-			StrCpy $3 $2 7
-			${If} $3 == "serial "
-				StrCpy $FoundSerial $2 "" 7
-				IntOp $FoundSerial $FoundSerial + 0                    ; without the end of the line
-			${EndIf}
-		${Next}
-		FileClose $0
-	${EndIf}
+	Push $Found
+	Call SerialOf
+	Pop $FoundSerial
 
 	${ForEach} $3 1 2 + 1
 		StrCpy $4 "$Found\save"
@@ -772,6 +932,42 @@ Function BestDrive         ; the first one with room, that of Windows last. Call
 	Push $0
 FunctionEnd
 
+; A folder was given on the command line. Is there an older game in another one? /OTHER= says which, otherwise it is the first that is found without a search.
+Function FindOther
+	Push $Folder
+	Call OwnFolder
+	Call PlainPath
+	Pop $Target
+	${GetParameters} $1
+	ClearErrors
+	${GetOptions} $1 "/OTHER=" $0
+	${If} ${Errors}
+		Call FindKnown
+		StrCpy $0 ""
+		StrCpy $1 1
+		${DoWhile} $1 <= $Count
+			${WordFind} "$Folders" "|" "+$1" $3
+			Push $3
+			Call PlainPath
+			Pop $3
+			${If} $3 != $Target
+				StrCpy $0 $3
+				${Break}
+			${EndIf}
+			IntOp $1 $1 + 1
+		${Loop}
+		StrCpy $Count 0
+		StrCpy $Folders ""
+	${EndIf}
+	${If} $0 == ""
+		Push $Target
+		Call ReadNote
+	${Else}
+		Push $0
+		Call SetOther
+	${EndIf}
+FunctionEnd
+
 Function .onInit
 	SetShellVarContext current
 	${IfNot} ${RunningX64}
@@ -781,8 +977,29 @@ Function .onInit
 	StrCpy $IconState ${BST_CHECKED}
 	StrCpy $TownsState ${BST_CHECKED}
 	StrCpy $Count 0
+	StrCpy $TakeIt 0
+	StrCpy $RemoveIt 0
+	StrCpy $RemoveState ${BST_UNCHECKED}
+	StrCpy $TakeState ${BST_CHECKED}
+	StrCpy $OtherSaid ""
+	InitPluginsDir
+	File "/oname=$PLUGINSDIR\known.txt" "${STAGE}/known.txt"
+	File "/oname=$PLUGINSDIR\later.txt" "${STAGE}/later.txt"
+	File "/oname=$PLUGINSDIR\new.txt" "${STAGE}/files.txt"
+	${GetParameters} $1
+	ClearErrors
+	${GetOptions} $1 "/NEWSETTINGS" $0
+	${IfNot} ${Errors}
+		StrCpy $TakeState ${BST_UNCHECKED}
+	${EndIf}
+	ClearErrors
+	${GetOptions} $1 "/REMOVEOTHER" $0
+	${IfNot} ${Errors}
+		StrCpy $RemoveState ${BST_CHECKED}
+	${EndIf}
 	${If} $INSTDIR != ""                                                   ; it was given on the command line
 		StrCpy $Folder $INSTDIR
+		Call FindOther
 		Push $INSTDIR
 		Call NameOf
 		Pop $0
@@ -827,6 +1044,33 @@ Function .onInit
 			SetErrorLevel 3
 			Quit
 		${EndIf}
+		${If} $Other == ""
+			Push $Folder
+			Call ReadNote
+		${EndIf}
+		Push $Folder
+		Call AskOther
+		${If} $CanTake = 1
+		${AndIf} $TakeState = ${BST_CHECKED}
+			StrCpy $TakeIt 1
+		${EndIf}
+		${If} $Other != ""
+		${AndIf} $Other != $Target
+		${AndIf} $OtherWhole = 0                                       ; it cannot go, and that is said at the end
+			StrCpy $CanRemove 1
+		${EndIf}
+		${If} $CanRemove = 1
+		${AndIf} $RemoveState = ${BST_CHECKED}
+			StrCpy $RemoveIt 1
+			Push $Other
+			Call WaitForGame
+			Pop $0
+			${If} $0 <> 0
+				SetErrorLevel 4
+				Quit
+			${EndIf}
+		${EndIf}
+		Push $INSTDIR
 		Call WaitForGame
 		Pop $0
 		${If} $0 <> 0
@@ -865,7 +1109,7 @@ Function UpdatePage
 	${Else}
 		!insertmacro Text 26 10 "$Found"
 	${EndIf}
-	!insertmacro Text 42 20 ""
+	!insertmacro Text 41 28 ""
 	StrCpy $Said $Grey
 	${NSD_CreateCheckbox} 0 70u 100% 12u "Put an icon on the desktop"
 	Pop $Icon
@@ -875,6 +1119,10 @@ Function UpdatePage
 	Pop $Towns
 	SetCtlColors $Towns 202020 FFFFFF
 	${NSD_SetState} $Towns $TownsState
+	${NSD_CreateCheckbox} 0 100u 100% 12u ""
+	Pop $RemoveBox
+	SetCtlColors $RemoveBox 202020 FFFFFF
+	${NSD_Check} $RemoveBox
 	${NSD_CreateLink} 0 120u 100% 10u "Install into another folder instead"
 	Pop $0
 	SetCtlColors $0 0A58B0 FFFFFF
@@ -882,6 +1130,24 @@ Function UpdatePage
 	!insertmacro Buttons "Update" "Cancel"
 	Call SayGame
 	nsDialogs::Show
+FunctionEnd
+
+; What the game that is taken fetches, and what goes from the disk. Out: $0, a sentence.
+Function SayAmounts
+	Push $Found
+	Call CountUpdate
+	StrCpy $0 "Nothing has to be fetched"
+	${If} $Fetch != 0
+		!insertmacro Amount $0 $Fetch 2
+		StrCpy $0 "The game then fetches $0 by itself"
+	${EndIf}
+	System::Int64Op $Gone >= 1000000
+	Pop $2
+	${If} $2 = 1
+		!insertmacro Amount $2 $Gone 2
+		StrCpy $0 "$0, and $2 go from the disk"
+	${EndIf}
+	StrCpy $0 "$0."
 FunctionEnd
 
 ; Says what happens to the game that is taken.
@@ -894,10 +1160,12 @@ Function SayGame
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Play"
 		ShowWindow $Icon ${SW_HIDE}
 	${ElseIf} $FoundSerial = ${SERIAL}
-		${NSD_SetText} $Said "Whatever is broken is put right where it is. Nothing is fetched twice.$\r$\nYour $Yours stay."
+		Call SayAmounts
+		${NSD_SetText} $Said "Whatever is broken is put right where it is. Your $Yours stay.$\r$\n$0"
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Repair"
 	${Else}
-		${NSD_SetText} $Said "It is updated to version ${VERSION} where it is. Nothing is fetched twice.$\r$\nYour $Yours stay."
+		Call SayAmounts
+		${NSD_SetText} $Said "It is updated to version ${VERSION} where it is. Your $Yours stay.$\r$\n$0"
 		SendMessage $1 ${WM_SETTEXT} 0 "STR:Update"
 	${EndIf}
 	${If} $TownsAsked = 1
@@ -905,6 +1173,18 @@ Function SayGame
 		ShowWindow $Towns ${SW_SHOW}
 	${Else}
 		ShowWindow $Towns ${SW_HIDE}
+	${EndIf}
+	; The setup was ended before it had removed the other game, as the player had wanted. It goes on, if they still want it.
+	Push $Found
+	Call ReadNote
+	Push $Found
+	Call AskOther
+	ShowWindow $RemoveBox ${SW_HIDE}
+	${If} $CanRemove = 1
+	${AndIf} $FoundSerial <= ${SERIAL}
+		!insertmacro Amount $0 $OtherGoes 1
+		${NSD_SetText} $RemoveBox "Go on with removing the other game ($0)"
+		ShowWindow $RemoveBox ${SW_SHOW}
 	${EndIf}
 FunctionEnd
 
@@ -919,6 +1199,9 @@ FunctionEnd
 Function Elsewhere
 	Pop $0
 	${NSD_GetState} $Icon $IconState
+	StrCpy $Target ""
+	Push $Found
+	Call SetOther
 	Push ""
 	Call TakeGame
 	StrCpy $Folder ""
@@ -944,6 +1227,12 @@ Function UpdateLeave
 		Call Play
 		Quit
 	${EndIf}
+	StrCpy $RemoveIt 0
+	${NSD_GetState} $RemoveBox $RemoveState
+	${If} $CanRemove = 1
+	${AndIf} $RemoveState = ${BST_CHECKED}
+		StrCpy $RemoveIt 1
+	${EndIf}
 	StrCpy $R5 $INSTDIR 3
 	System::Call 'kernel32::GetDiskFreeSpaceEx(t R5, *l.R2, *l, *l) i.R3'
 	System::Int64Op $R2 / 1048576
@@ -958,6 +1247,7 @@ Function UpdateLeave
 	${If} $0 = 0
 		Abort
 	${EndIf}
+	Push $INSTDIR
 	Call WaitForGame
 	Pop $0
 	${If} $0 <> 0
@@ -968,6 +1258,7 @@ FunctionEnd
 ; ---------------------------------------------------------------------- where a new game goes
 
 Var FolderBox
+Var YoursBytes     ; how much is copied from the other game
 Function NewPage
 	${If} $Found != ""
 		Abort
@@ -986,7 +1277,19 @@ Function NewPage
 	Pop $Icon
 	SetCtlColors $Icon 202020 FFFFFF
 	${NSD_SetState} $Icon $IconState
-	!insertmacro Text 112 20 "At its first start the game fetches its graphics by itself: ${FETCH}, once. You can stop and go on whenever you like."
+	${NSD_CreateCheckbox} 0 82u 100% 12u "Take the settings of my other game along"
+	Pop $TakeBox
+	SetCtlColors $TakeBox 202020 FFFFFF
+	${NSD_SetState} $TakeBox $TakeState
+	${NSD_OnClick} $TakeBox FolderChanged
+	!insertmacro Amount $0 $OtherGoes 1
+	${NSD_CreateCheckbox} 0 96u 100% 12u "Remove the other game afterwards ($0)"
+	Pop $RemoveBox
+	SetCtlColors $RemoveBox 202020 FFFFFF
+	${NSD_SetState} $RemoveBox $RemoveState
+	${NSD_OnClick} $RemoveBox FolderChanged
+	!insertmacro Text 112 20 ""
+	StrCpy $FetchSaid $Grey
 	!insertmacro Buttons "Install" "Cancel"
 	Push $FolderBox
 	Call FolderChanged
@@ -1049,13 +1352,68 @@ Function WrongFolder
 		Push "The game needs ${NEEDS_GB} GB, and drive $R6 has only $R7.$R8 GB free. Choose another one."
 		Return
 	${EndIf}
+	System::Int64Op $YoursBytes / 1048576
+	Pop $R2
+	IntOp $R2 $R2 + ${NEEDS_MB}
+	${If} $R3 < $R2
+		!insertmacro Amount $R2 $YoursBytes 1
+		Push "The game needs ${NEEDS_GB} GB, your files of the other game $R2, and drive $R6 has only $R7.$R8 GB free."
+		Return
+	${EndIf}
 	Push ""
+FunctionEnd
+
+; What the two boxes about the other game say for $Folder, and how much is copied then
+Function AskBoxes
+	Push $Folder
+	Call AskOther
+	StrCpy $TakeIt 0
+	StrCpy $RemoveIt 0
+	StrCpy $YoursBytes 0
+	ShowWindow $TakeBox ${SW_HIDE}
+	ShowWindow $RemoveBox ${SW_HIDE}
+	${If} $CanTake = 1
+		ShowWindow $TakeBox ${SW_SHOW}
+		${NSD_GetState} $TakeBox $TakeState
+		${If} $TakeState = ${BST_CHECKED}
+			StrCpy $TakeIt 1
+		${EndIf}
+	${EndIf}
+	${If} $CanRemove = 1
+		ShowWindow $RemoveBox ${SW_SHOW}
+		${NSD_GetState} $RemoveBox $RemoveState
+		${If} $RemoveState = ${BST_CHECKED}
+			StrCpy $RemoveIt 1
+			!insertmacro Add $YoursBytes $OtherWorlds
+			System::Int64Op $OtherForeign > 1000000000
+			Pop $0
+			${If} $0 = 0
+				!insertmacro Add $YoursBytes $OtherForeign
+			${EndIf}
+		${EndIf}
+	${EndIf}
+	${If} $TakeIt = 1
+	${OrIf} $RemoveIt = 1
+		!insertmacro Add $YoursBytes $OtherSets
+	${EndIf}
 FunctionEnd
 
 Function FolderChanged
 	Pop $0
 	${NSD_GetText} $FolderBox $Folder
 	GetDlgItem $1 $HWNDPARENT 1
+	Call AskBoxes
+	StrCpy $Fetch ${FETCH_BYTES}
+	${If} ${FileExists} "$Folder\content_download\*.*"                     ; some of it may lie there, if it was stopped in the middle
+		Push $Folder
+		Call CountUpdate
+	${EndIf}
+	!insertmacro Amount $0 $Fetch 2
+	${If} $Fetch != 0
+		${NSD_SetText} $FetchSaid "At its first start the game fetches its graphics by itself: $0, once. You can stop and go on whenever you like."
+	${Else}
+		${NSD_SetText} $FetchSaid ""
+	${EndIf}
 	Call WrongFolder
 	Pop $0
 	${If} $0 != ""
@@ -1163,6 +1521,7 @@ Function NewLeave
 		StrCpy $Folder $0
 	${EndIf}
 	StrCpy $INSTDIR $Folder
+	Call AskBoxes
 	Call MayBeWritten
 	Pop $0
 	${If} $0 = 0
@@ -1183,12 +1542,23 @@ Function NewLeave
 			Abort
 		${EndIf}
 	${EndIf}
+	Push $INSTDIR
 	Call WaitForGame
 	Pop $0
 	${If} $0 <> 0
 		Push ""
 		Call TakeGame
 		Abort
+	${EndIf}
+	${If} $RemoveIt = 1
+		Push $Other
+		Call WaitForGame
+		Pop $0
+		${If} $0 <> 0
+			Push ""
+			Call TakeGame
+			Abort
+		${EndIf}
 	${EndIf}
 FunctionEnd
 
@@ -1245,10 +1615,12 @@ Section
 	Delete "$INSTDIR\files.txt"
 	!insertmacro DropUpdate
 
+	Call WriteNote
 	SetOverwrite on
 	!include "${STAGE}/together-files.nsh"                                 ; made from the list of files of this version, the program last
 	SetOutPath $INSTDIR
 	File "${STAGE}/files.txt"
+	Call TakeSettings
 	SetOverwrite off
 	File "${STAGE}/openttd.cfg"                                            ; the settings for the first start; those of the player stay
 	SetOverwrite on
@@ -1321,6 +1693,12 @@ Section
 	WriteRegDWORD HKCU "${KEY}" "EstimatedSize" ${SIZE_KB}
 	WriteRegDWORD HKCU "${KEY}" "NoModify" 1
 	WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+
+	Call HandleOther
+	${If} ${Silent}
+	${AndIf} $RemoveIt = 1                                                 ; it is still there
+		SetErrorLevel 5
+	${EndIf}
 SectionEnd
 
 Function .onInstFailed
@@ -1337,7 +1715,10 @@ Function ReadyPage
 	!insertmacro Page
 	${If} $Found == ""
 		!insertmacro Big 4 "The game is ready"
-		!insertmacro Text 26 20 "At its first start it fetches its graphics by itself: ${FETCH}, once. With a fast connection this takes a few minutes."
+		${If} $Fetch != 0
+			!insertmacro Amount $0 $Fetch 2
+			!insertmacro Text 26 20 "At its first start it fetches its graphics by itself: $0, once. With a fast connection this takes a few minutes."
+		${EndIf}
 	${ElseIf} $FoundSerial = ${SERIAL}
 		!insertmacro Big 4 "The game is whole again"
 		!insertmacro Text 26 20 "At its next start it also looks at its graphics. Your $Yours are there as before."
@@ -1346,6 +1727,7 @@ Function ReadyPage
 		!insertmacro Text 26 20 "It is version ${VERSION} now. Your $Yours are there as before."
 	${EndIf}
 	!insertmacro Text 52 20 "When there is a new version, the main menu says so. If something is broken, start this file again: it puts everything right."
+	!insertmacro Text 78 30 $OtherSaid
 	!insertmacro Buttons "Play" "Close"
 	GetDlgItem $0 $HWNDPARENT 2
 	EnableWindow $0 1
@@ -1379,6 +1761,7 @@ Function un.onInit
 		FindClose $0
 	${Next}
 	${If} ${Silent}
+		Push $INSTDIR
 		Call un.WaitForGame
 		Pop $0
 		${If} $0 <> 0
@@ -1408,6 +1791,7 @@ Function un.RemovePage
 FunctionEnd
 Function un.RemoveLeave
 	${NSD_GetState} $Icon $KeepSaves
+	Push $INSTDIR
 	Call un.WaitForGame
 	Pop $0
 	${If} $0 <> 0
@@ -1442,7 +1826,10 @@ Section Uninstall
 	RMDir "$INSTDIR\baseset"
 	Delete "$INSTDIR\files.txt"
 	Delete "$INSTDIR\running.lock"
+	Delete "$INSTDIR\picture-places.dat"   ; where the pictures of the graphics sets lie: the game writes it anew whenever it is not there
 	Delete "$INSTDIR\remove-the-game.exe"
+	Delete "$INSTDIR\${NOTE}"
+	Delete "$INSTDIR\${HALF}"
 	Delete "$SMPROGRAMS\OpenTTD Together.lnk"
 	Push "$DESKTOP\OpenTTD Together.lnk"
 	Call un.DropOwnLink
