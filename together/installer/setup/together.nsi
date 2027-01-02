@@ -1184,6 +1184,11 @@ Function SayGame
 	${AndIf} $FoundSerial <= ${SERIAL}
 		!insertmacro Amount $0 $OtherGoes 1
 		${NSD_SetText} $RemoveBox "Go on with removing the other game ($0)"
+		${If} $Refused = 1                                             ; last time it said that the other game stays
+			${NSD_Uncheck} $RemoveBox
+		${Else}
+			${NSD_Check} $RemoveBox
+		${EndIf}
 		ShowWindow $RemoveBox ${SW_SHOW}
 	${EndIf}
 FunctionEnd
@@ -1228,9 +1233,9 @@ Function UpdateLeave
 		Quit
 	${EndIf}
 	StrCpy $RemoveIt 0
-	${NSD_GetState} $RemoveBox $RemoveState
+	${NSD_GetState} $RemoveBox $0                                          ; this box begins ticked. The one of the next page does not, and the player may still go there
 	${If} $CanRemove = 1
-	${AndIf} $RemoveState = ${BST_CHECKED}
+	${AndIf} $0 = ${BST_CHECKED}
 		StrCpy $RemoveIt 1
 	${EndIf}
 	StrCpy $R5 $INSTDIR 3

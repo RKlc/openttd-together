@@ -10,7 +10,7 @@ import glob, os, re, shutil, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); SOURCE = os.path.join(HERE, "..", "..", ".."); sys.path.insert(0, HERE)
 game, listed, settings, out = [os.path.abspath(p) for p in sys.argv[1:5]]; fast = "--fast" in sys.argv
 
-LATER = re.compile(r"baseset/(ground_\w+|field_\w+|excavation_floor|excavation_earth)\.dat$|newgrf/older-sets/CZTR_(?!NTU).+\.grf$")     # nobody sees land or an older set before the first start is over. That of NTU is small and lies among the small files
+LATER = re.compile(r"baseset/(ground_(?!things)\w+|field_\w+|excavation_floor|excavation_earth)\.dat$|newgrf/older-sets/CZTR_(?!NTU).+\.grf$")     # nobody sees land or an older set before the first start is over. That of NTU and the hay are small and lie among the small files
 about, parts, files, later = {}, [], [], []
 for line in open(listed, encoding="utf-8").read().split("\n")[1:-2]:
     word, rest = line.split(" ", 1)

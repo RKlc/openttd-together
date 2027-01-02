@@ -23,6 +23,7 @@ Var RemoveIt       ; 1 if the other game is removed
 Var OtherSaid      ; what was done about it, for the last page
 Var CanTake
 Var CanRemove
+Var Refused        ; 1 if the setup was to remove the other game and has said that it stays
 Var Kind           ; of the folder that is being read: S sets and the like, W worlds and the like, F foreign
 Var Named
 Var NamedFile
@@ -269,11 +270,21 @@ Function KindOf
 				StrCpy $0 "S"
 			${Else}
 				StrCpy $0 "F"
-				StrCpy $1 $1 8
-				${If} $1 == "|recordi"
-				${OrIf} $1 == "|session"
-				${OrIf} $1 == "|crash-2"
+				${If} $1 == "|recording|"
+				${OrIf} $1 == "|session.log|"
 				${OrIf} $1 == "|crash|"
+					StrCpy $0 "W"
+				${EndIf}
+				StrCpy $1 $1 11
+				${If} $1 == "|recording-"
+					StrCpy $0 "W"
+				${EndIf}
+				StrCpy $1 $1 9
+				${If} $1 == "|session-"
+					StrCpy $0 "W"
+				${EndIf}
+				StrCpy $1 $1 8
+				${If} $1 == "|crash-2"
 					StrCpy $0 "W"
 				${EndIf}
 			${EndIf}
@@ -306,10 +317,17 @@ Function WalkOther
 			Pop $Kind
 			${If} $Kind == ""
 				StrCpy $3 ""
-			${ElseIf} $Kind == "F"
-				StrLen $4 $Other                                ; right on a drive, what the game does not know belongs to somebody else
-				${If} $4 < 4
+			${EndIf}
+			StrLen $4 $Other                                        ; right on a drive, what the game does not know belongs to somebody else. So may a folder with a name that many use
+			${If} $4 < 4
+				${If} $Kind == "F"
 					StrCpy $3 ""
+				${Else}
+					ClearErrors
+					${WordFind} "|data|docs|gm|lang|social_integration|" "|$2|" "E+1{" $4
+					${IfNot} ${Errors}
+						StrCpy $3 ""
+					${EndIf}
 				${EndIf}
 			${EndIf}
 		${EndIf}
@@ -659,14 +677,17 @@ Function TakeSettings
 		${If} $1 = 1
 			StrCpy $0 "$INSTDIR\openttd.cfg"
 			System::Call 'kernel32::SetFileAttributesW(w r0, i 0x80)' ; the game has to write into it
-			Push "$Other\"
-			Push "$INSTDIR\"
-			Call LeadHere
-			${WordReplace} "$Other/" "\" "/" "+" $0
-			${WordReplace} "$INSTDIR/" "\" "/" "+" $1
-			Push $0
-			Push $1
-			Call LeadHere
+			StrLen $0 $Other
+			${If} $0 > 3                                           ; a game right on a drive: then the settings may name any other place of that drive
+				Push "$Other\"
+				Push "$INSTDIR\"
+				Call LeadHere
+				${WordReplace} "$Other/" "\" "/" "+" $0
+				${WordReplace} "$INSTDIR/" "\" "/" "+" $1
+				Push $0
+				Push $1
+				Call LeadHere
+			${EndIf}
 		${Else}
 			StrCpy $TakeIt 2                                       ; it did not work
 		${EndIf}
@@ -979,12 +1000,20 @@ Function ReadNote
 	Push $1
 	Push $2
 	StrCpy $2 ""
+	StrCpy $Refused 0
 	ClearErrors
 	FileOpen $1 "$0\${NOTE}" r
 	${IfNot} ${Errors}
 		FileReadUTF16LE $1 $2
-		FileClose $1
 		!insertmacro CutLine $2
+		FileReadUTF16LE $1 $Refused
+		!insertmacro CutLine $Refused
+		${If} $Refused == "refused"
+			StrCpy $Refused 1
+		${Else}
+			StrCpy $Refused 0
+		${EndIf}
+		FileClose $1
 		${IfNot} ${FileExists} "$2\*.*"
 			StrCpy $2 ""
 		${EndIf}
@@ -1053,6 +1082,15 @@ Function WriteNote
 	Pop $0
 FunctionEnd
 
+; The other game stays, and the player is told why. The next start of a setup file offers to go on, but no longer by itself.
+Function NoteRefusal
+	Push $0
+	FileOpen $0 "$INSTDIR\${NOTE}" w
+	FileWriteUTF16LE $0 "$Other$\r$\nrefused$\r$\n"
+	FileClose $0
+	Pop $0
+FunctionEnd
+
 ; After everything lies there: what the player has made is taken along, and then the other game goes.
 Function HandleOther
 	Push $0
@@ -1080,8 +1118,10 @@ Function HandleOther
 		${EndIf}
 		${If} $0 != ""
 			StrCpy $OtherSaid "The other game stays as it is in $Other, because this could not be taken along: $0"
+			Call NoteRefusal
 		${ElseIf} $OtherWhole = 0
 			StrCpy $OtherSaid "The other game stays as it is in $Other, because not every folder in it can be read."
+			Call NoteRefusal
 		${Else}
 			SetDetailsPrint textonly
 			DetailPrint "The other game is being removed"
