@@ -4850,6 +4850,8 @@ bool Vehicle::IsWaitingForUnbunching() const
 CommandCost Vehicle::SendToDepot(DoCommandFlags flags, DepotCommandFlags command, TileIndex specific_depot, DepotID workshop)
 {
 	if (this->IsInExternalTrip()) return CommandCost(STR_EXTERNAL_TRIP_LOCKED);
+	/* The train that the window for templates shows is not on the map. A computer player finds it among the vehicles of its company. */
+	if (this->type == VehicleType::Train && Train::From(this)->IsVirtual()) return CMD_ERROR;
 	CommandCost ret = CheckOwnership(this->owner);
 	if (ret.Failed()) return ret;
 
