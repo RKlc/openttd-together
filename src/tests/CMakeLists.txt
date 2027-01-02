@@ -8,6 +8,7 @@ add_test_files(
     cleared_objects.cpp
     command.cpp
     blueprint.cpp
+    bought_company.cpp
     building_joint.cpp
     cargo_flow.cpp
     default_fonts.cpp

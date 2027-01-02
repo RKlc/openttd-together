@@ -520,6 +520,8 @@ void ChangeOwnershipOfCompanyItems(Owner old_owner, Owner new_owner)
 				g->number = c->freegroups.UseID(c->freegroups.NextID());
 			}
 		}
+		/* Where a group has no colour of its own it has that of its company. Every game that loads this world works that out, so this one must not keep the old one. */
+		UpdateCompanyGroupLiveries(c);
 	}
 
 	/* Change ownership of vehicles */
