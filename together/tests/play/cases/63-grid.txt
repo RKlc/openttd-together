@@ -76,3 +76,25 @@ expect no grid
 click 55 62
 expect train 1 orders 1 within 3
 expect no error
+# The orders window and that of the train are open, and both have another use for the key H: "non-stop", and the horn. But the last click was on the land, so the key switches the grid
+expect window "Train #1"
+key h
+expect grid within 2
+look orders
+key h
+expect no grid within 2
+expect text "Go non-stop to" in "Train #1 (Orders)"
+# A click into one of them, and there the key does what it always did
+row "Go non-stop to" in "Train #1 (Orders)"
+key h
+expect no text "Go non-stop to" in "Train #1 (Orders)" within 3
+expect no grid
+# Until the next click on the land
+key Escape
+click 50 58
+key h
+expect grid within 2
+expect no text "Go non-stop to" in "Train #1 (Orders)"
+key h
+expect no grid within 2
+expect no error

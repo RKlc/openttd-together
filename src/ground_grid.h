@@ -20,6 +20,7 @@ bool IsToolForLand(HighLightStyle mode, WindowClass owner);
 void UpdateGrid();
 void FlipGrid();
 bool IsGridShown();
+bool IsGridKey(uint16_t keycode);
 
 /** How bright a colour looks, from 0 to 255. */
 inline float GetBrightness(Colour c)

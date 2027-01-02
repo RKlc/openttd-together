@@ -681,6 +681,12 @@ bool IsQuitKey(uint16_t keycode)
 	return num == GHK_QUIT;
 }
 
+/** Is this the key that switches the grid on and off? */
+bool IsGridKey(uint16_t keycode)
+{
+	return MainWindow::hotkeys.CheckMatch(keycode) == GHK_GRID;
+}
+
 
 void ShowSelectGameWindow();
 

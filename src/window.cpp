@@ -51,6 +51,7 @@
 #include "roadveh_transport.h"
 #include "script/api/script_event_types.hpp"
 #include "window_place.h"
+#include "ground_grid.h"
 
 #include "widgets/osk_widget.h"
 
@@ -89,6 +90,9 @@ Window *_focused_window;
 
 /** Set while a key or the mouse of the player is dealt with: a window that closes then was closed by the player. */
 static bool _player_acts = false;
+
+/** The window into which the player clicked last: its class and its number, for it may be gone. */
+static std::pair<WindowClass, WindowNumber> _clicked_window{WindowClass::Invalid, 0};
 
 /**
  * Until when no key is taken, unless there is a text field for it. It is set when a window in which the player was typing has gone by itself, as when another
@@ -3337,6 +3341,19 @@ static bool HandleHotkeysOfWindow(Window *w, uint keycode)
 }
 
 /**
+ * The key of the grid switches the grid also while a window is open that has another use for it. Only the window into which the player clicked last comes first.
+ * @param keycode The key.
+ * @return Whether it was this key, and something was done.
+ */
+static bool HandleGridKey(uint keycode)
+{
+	Window *land = GetMainWindow();
+	if (land == nullptr || !IsGridKey(keycode)) return false;
+	Window *clicked = FindWindowById(_clicked_window.first, _clicked_window.second);
+	return (clicked != nullptr && HandleHotkeysOfWindow(clicked, keycode)) || HandleHotkeysOfWindow(land, keycode);
+}
+
+/**
  * Handle Toolbar hotkey events - can come from a source like the MacBook Touch Bar.
  * @param hotkey Hotkey code
  */
@@ -3396,6 +3413,8 @@ void HandleKeypress(uint keycode, char32_t key)
 			if (_focused_window->HandleEditBoxKey(_focused_window->nested_focus->GetIndex(), key, keycode) == EventState::Handled) return;
 		}
 	}
+
+	if (!EditBoxInGlobalFocus() && HandleGridKey(keycode)) return;
 
 	/* Call the event, start with the uppermost window, but ignore the toolbar. */
 	for (Window *w : Window::IterateFromFront()) {
@@ -3618,7 +3637,11 @@ static void MouseLoop(MouseClick click, int mousewheel)
 	if (w == nullptr) return;
 
 	if (click != MouseClick::Hover && !MaybeBringWindowToFront(w)) return;
-	if (click == MouseClick::Left || click == MouseClick::DoubleLeft) CloseDropDownBesideClick(w);
+	if (click == MouseClick::Left || click == MouseClick::DoubleLeft) {
+		CloseDropDownBesideClick(w);
+		const Window *clicked = w->window_class == WindowClass::DropdownMenu && w->parent != nullptr ? w->parent : w; // A menu belongs to the window that has opened it.
+		_clicked_window = {clicked->window_class, clicked->window_number};
+	}
 	Viewport *vp = IsPtInWindowViewport(w, x, y);
 
 	/* Don't allow any action in a viewport if either in menu or when having a modal progress window */
