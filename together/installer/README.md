@@ -27,6 +27,8 @@ A player gets one small file, `OpenTTD-Together-<version>.exe`. It brings the pr
 
 ## An older game in another folder
 
+The graphics that the other game has already are not fetched again. The setup copies them into the new folder, or moves them if the other game is removed, and the page says how much is left to fetch. The checksums in the list of the other game decide which file is right, and the sizes where it has no list. At its next start the game compares all its files.
+
 Whoever chooses another folder for the new game finds two boxes more on that page.
 
 **Take the settings of my other game along** is ticked at first. It is there when the other game has settings and the new folder has none.
@@ -39,7 +41,7 @@ Whoever chooses another folder for the new game finds two boxes more on that pag
 **Remove the other game afterwards** is not ticked at first, and says how much goes.
 
 1. Everything that no list of ours names is copied into the new game and compared there, byte for byte. A file that is there already stays, and the one that comes gets a number: `autosave1 (2).sav`.
-2. Only then the files go that `files.txt` in the other folder, or a list of an earlier version, names with exactly that size. They go one by one, the program first. Its icon goes too, and Windows lists only the new game.
+2. Only then the files go that `files.txt` in the other folder, or a list of an earlier version, names with exactly that size. They go one by one, the program first, and the graphics that the new game needs go into its folder. Its icon goes too, and Windows lists only the new game.
 3. Whatever belongs to the player also stays in the other folder. The setup never deletes it.
 
 If anything cannot be copied or read, if the program runs, or if a folder leads to another place on the disk, nothing is removed, and the last page says why. Until the other game is gone, `other-game.txt` in the new folder says where it lies: so the setup can go on when it was stopped in the middle. Right on a drive, and with more than a gigabyte of things that have nothing to do with the game, those things are not copied.

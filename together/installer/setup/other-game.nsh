@@ -785,6 +785,93 @@ FunctionEnd
 	RMDir "$Other\${folder}"
 !macroend
 
+; What the game would fetch, it gets out of the other game, if it lies there as it should be. In: 1 if that one is being removed. Then a file only changes its folder, which takes no time if both lie on one drive.
+Function TakeGraphics
+	Exch $0
+	Push $1
+	Push $2
+	Push $3
+	Push $4
+	Push $5
+	Push $6
+	Push "$INSTDIR\files.txt"
+	Call Load
+	Pop $1
+	Push "$Other\files.txt"
+	Call Load
+	Pop $2
+	StrCpy $6 0
+	FileOpen $R5 "$PLUGINSDIR\later.txt" r
+	${Do}
+		!insertmacro NextLater
+		${If} ${Errors}
+			${Break}
+		${EndIf}
+		Push $INSTDIR
+		Push $1
+		Call IsThere
+		Pop $5
+		${If} $5 = 1
+			${Continue}
+		${EndIf}
+		Push $Other
+		Push $2
+		Call IsThere
+		Pop $5
+		${If} $5 = 0
+			${Continue}
+		${EndIf}
+		${If} $6 = 0
+			StrCpy $6 1
+			SetDetailsPrint textonly
+			DetailPrint "The graphics are being taken from the other game"
+			SetDetailsPrint none
+			CreateDirectory "$INSTDIR\update"                      ; the game compares every file at its next start, whatever happens here
+			FileOpen $3 "$INSTDIR\update\check" w
+			FileClose $3
+			ClearErrors
+		${EndIf}
+		${WordReplace} $R2 "/" "\" "+" $4
+		StrCpy $3 "$Other\$4"
+		StrCpy $4 "$INSTDIR\$4"
+		${GetParent} $4 $5
+		CreateDirectory $5
+		StrCpy $5 0
+		${If} $0 = 1
+			System::Call 'kernel32::MoveFileExW(w r3, w r4, i 1) i.r5'
+		${EndIf}
+		${If} $5 = 0                                                   ; it stays there, or the new game lies on another drive
+			StrCpy $R1 "$INSTDIR\${HALF}"
+			System::Call 'kernel32::CopyFileW(w r3, w R1, i 0) i.r5'
+			${If} $5 <> 0
+				System::Call 'kernel32::MoveFileExW(w R1, w r4, i 1) i.r5'
+			${EndIf}
+			${If} $5 = 0
+				System::Call 'kernel32::SetFileAttributesW(w R1, i 0x80)'
+				Delete $R1                                     ; then the game fetches this one
+			${EndIf}
+		${EndIf}
+		${If} $5 <> 0
+			System::Call 'kernel32::SetFileAttributesW(w r4, i 0x80)' ; the game may have to change it one day
+		${EndIf}
+	${Loop}
+	FileClose $R5
+	${If} $1 P<> 0
+		System::Free $1
+	${EndIf}
+	${If} $2 P<> 0
+		System::Free $2
+	${EndIf}
+	ClearErrors
+	Pop $6
+	Pop $5
+	Pop $4
+	Pop $3
+	Pop $2
+	Pop $1
+	Pop $0
+FunctionEnd
+
 ; Removes the other game. What was said about it is in $OtherSaid. Out: 1 if it is gone.
 Function RemoveOther
 	Push $0
@@ -805,6 +892,8 @@ Function RemoveOther
 		${EndIf}
 		!insertmacro Add $3 $Bytes
 	${EndIf}
+	Push 1
+	Call TakeGraphics
 	FileOpen $1 "$PLUGINSDIR\going.txt" r
 	${Do}
 		ClearErrors

@@ -67,6 +67,7 @@ Var TownsAsked
 Var TownsState
 Var Fetch          ; what the game fetches by itself afterwards, in bytes
 Var Gone           ; what goes from the disk with an update, in bytes
+Var FromOther      ; how many files of the graphics come from the other game
 Var FetchSaid
 Var Strip
 Var BigFont
@@ -241,6 +242,20 @@ FunctionEnd
 			${Break}
 		${EndIf}
 	${Loop}
+!macroend
+
+; The next file that the game fetches by itself, out of later.txt, which has five lines for each: number of its packed file, size of that, and its own size, checksum and path. In: $R5, the file that was opened. Out: $R0, $R1, $R4, $R7 and $R2, or the error flag at the end.
+!macro NextLater
+	ClearErrors
+	FileRead $R5 $R0
+	FileRead $R5 $R1
+	FileRead $R5 $R4
+	FileRead $R5 $R7
+	FileRead $R5 $R2
+	StrCpy $R1 $R1 -1
+	StrCpy $R4 $R4 -1
+	StrCpy $R7 $R7 -1
+	StrCpy $R2 $R2 -1
 !macroend
 
 ; A line that was read, without its end
@@ -457,71 +472,92 @@ Function NameOf
 	Push $R0
 FunctionEnd
 
+; Is a file of this version in a folder already, as it should be? Where a list lies, its checksums decide, otherwise the sizes of the files. In: $R2, $R4 and $R7, its path, size and checksum; the folder, and its list as Load gives it, or 0. Out: 1 or 0.
+Function IsThere
+	Exch $1
+	Exch
+	Exch $0
+	Push $2
+	Push $3
+	Push $4
+	Push $R9
+	!insertmacro Look "$0\$R2"
+	StrCpy $0 0
+	${If} $Attributes <> -1
+	${AndIf} $Bytes == $R4
+		StrCpy $0 1
+		${If} $1 P<> 0
+			StrCpy $0 0
+			StrCpy $2 "$\nfile $R4 $R7 "
+			StrLen $3 $2
+			${Do}                                                  ; two files may be the same
+				System::Call 'msvcrt::strstr(p r1, m r2) p.r1 ? c'
+				${If} $1 P= 0
+					${Break}
+				${EndIf}
+				IntPtrOp $1 $1 + $3
+				System::Call 'shlwapi::StrChrA(p r1, i 10) p.r4'
+				IntPtrOp $4 $4 - $1
+				IntOp $4 $4 + 1                                ; the zero at the end counts
+				System::Call 'kernel32::lstrcpynA(m.s, p r1, i r4)'
+				Pop $4
+				!insertmacro AfterSpace $4                     ; behind the number of its packed file
+				${If} $4 == $R2
+					StrCpy $0 1
+					${Break}
+				${EndIf}
+			${Loop}
+		${EndIf}
+	${EndIf}
+	Pop $R9
+	Pop $4
+	Pop $3
+	Pop $2
+	Exch $0
+	Exch
+	Pop $1
+FunctionEnd
+
 ; What the game fetches by itself once this file has done its work in a folder, and what goes from the disk there because this version does not need it. The setup file brings our own part, so only the rest counts,
-; and each packed file once, with its packed size. Where a list lies, its checksums decide, otherwise the sizes of the files. In: the folder. Out: $Fetch and $Gone, in bytes.
+; and each packed file once, with its packed size. What lies in the other game is taken over from there. In: the folder. Out: $Fetch and $Gone, in bytes, and $FromOther, how many files come from the other game.
 Function CountUpdate
 	Exch $0
 	Push $1
+	Push $2
 	StrCpy $Fetch 0
 	StrCpy $Gone 0
+	StrCpy $FromOther 0
 	Push "$0\files.txt"
 	Call Load
 	Pop $R8
+	StrCpy $2 0
+	${If} $Other != ""
+		Push "$Other\files.txt"
+		Call Load
+		Pop $2
+	${EndIf}
 	StrCpy $R6 ""                                                          ; the packed file that was counted last
 	ClearErrors
-	FileOpen $R5 "$PLUGINSDIR\later.txt" r                                 ; five lines for each file: number of its packed file, size of that, and its own size, checksum and path
+	FileOpen $R5 "$PLUGINSDIR\later.txt" r
 	${Do}
-		ClearErrors
-		FileRead $R5 $R0
-		FileRead $R5 $R1
-		FileRead $R5 $R4
-		FileRead $R5 $R7
-		FileRead $R5 $R2
+		!insertmacro NextLater
 		${If} ${Errors}
 			${Break}
 		${EndIf}
 		${If} $R0 == $R6
 			${Continue}
 		${EndIf}
-		StrCpy $R1 $R1 -1
-		StrCpy $R4 $R4 -1
-		StrCpy $R7 $R7 -1
-		StrCpy $R2 $R2 -1
-		StrCpy $R3 0
-		!insertmacro Look "$0\$R2"
-		${If} $Attributes <> -1
-		${AndIf} $Bytes == $R4
-			StrCpy $R3 1
-			${If} $R8 P<> 0
-				StrCpy $R4 "$\nfile $R4 $R7 "
-				StrLen $R7 $R4
-				StrCpy $R9 $R8
-				${Do}                                          ; two files may be the same
-					StrCpy $R3 0
-					System::Call 'msvcrt::strstr(p R9, m R4) p.R9 ? c'
-					${If} $R9 P= 0
-						${Break}
-					${EndIf}
-					IntPtrOp $R9 $R9 + $R7
-					System::Call 'shlwapi::StrChrA(p R9, i 10) p.R3'
-					IntPtrOp $R3 $R3 - $R9
-					IntOp $R3 $R3 + 1                      ; the zero at the end counts
-					System::Call 'kernel32::lstrcpynA(m.s, p R9, i R3)'
-					Pop $R3
-					${Do}                                  ; behind the number of its packed file
-						StrCpy $1 $R3 1
-						StrCpy $R3 $R3 "" 1
-						${If} $1 == " "
-						${OrIf} $1 == ""
-							${Break}
-						${EndIf}
-					${Loop}
-					${If} $R3 == $R2
-						StrCpy $R3 1
-						${Break}
-					${EndIf}
-				${Loop}
-			${EndIf}
+		Push $0
+		Push $R8
+		Call IsThere
+		Pop $R3
+		${If} $R3 = 0
+		${AndIf} $Other != ""
+			Push $Other
+			Push $2
+			Call IsThere
+			Pop $R3
+			IntOp $FromOther $FromOther + $R3
 		${EndIf}
 		${If} $R3 = 0
 			!insertmacro Add $Fetch $R1
@@ -529,6 +565,9 @@ Function CountUpdate
 		${EndIf}
 	${Loop}
 	FileClose $R5
+	${If} $2 P<> 0
+		System::Free $2
+	${EndIf}
 
 	${If} $R8 P<> 0
 		System::Free $R8
@@ -568,6 +607,7 @@ Function CountUpdate
 		FileClose $R5
 		System::Free $R8
 	${EndIf}
+	Pop $2
 	Pop $1
 	Pop $0
 FunctionEnd
@@ -1152,6 +1192,11 @@ FunctionEnd
 
 ; Says what happens to the game that is taken.
 Function SayGame
+	; Was the setup ended before it had removed the other game, as the player had wanted?
+	Push $Found
+	Call ReadNote
+	Push $Found
+	Call AskOther
 	GetDlgItem $1 $HWNDPARENT 1
 	${NSD_SetText} $Head "Version $FoundName is here already"
 	ShowWindow $Icon ${SW_SHOW}
@@ -1174,12 +1219,7 @@ Function SayGame
 	${Else}
 		ShowWindow $Towns ${SW_HIDE}
 	${EndIf}
-	; The setup was ended before it had removed the other game, as the player had wanted. It goes on, if they still want it.
-	Push $Found
-	Call ReadNote
-	Push $Found
-	Call AskOther
-	ShowWindow $RemoveBox ${SW_HIDE}
+	ShowWindow $RemoveBox ${SW_HIDE}                                       ; it goes on, if they still want it
 	${If} $CanRemove = 1
 	${AndIf} $FoundSerial <= ${SERIAL}
 		!insertmacro Amount $0 $OtherGoes 1
@@ -1409,12 +1449,19 @@ Function FolderChanged
 	GetDlgItem $1 $HWNDPARENT 1
 	Call AskBoxes
 	StrCpy $Fetch ${FETCH_BYTES}
+	StrCpy $FromOther 0
 	${If} ${FileExists} "$Folder\content_download\*.*"                     ; some of it may lie there, if it was stopped in the middle
+	${OrIf} $Other != ""
 		Push $Folder
 		Call CountUpdate
 	${EndIf}
 	!insertmacro Amount $0 $Fetch 2
-	${If} $Fetch != 0
+	${If} $FromOther <> 0
+	${AndIf} $Fetch != 0
+		${NSD_SetText} $FetchSaid "The graphics are taken from your other game. What is new since then, $0, the game fetches by itself at its first start."
+	${ElseIf} $FromOther <> 0
+		${NSD_SetText} $FetchSaid "The graphics are taken from your other game."
+	${ElseIf} $Fetch != 0
 		${NSD_SetText} $FetchSaid "At its first start the game fetches its graphics by itself: $0, once. You can stop and go on whenever you like."
 	${Else}
 		${NSD_SetText} $FetchSaid ""
@@ -1700,6 +1747,19 @@ Section
 	WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
 
 	Call HandleOther
+	${If} $Other != ""
+		Push 0
+		Call TakeGraphics
+		${If} $Found == ""                                             ; what is really left, for the last page
+			StrCpy $0 $Other
+			StrCpy $1 $FromOther
+			StrCpy $Other ""
+			Push $INSTDIR
+			Call CountUpdate
+			StrCpy $Other $0
+			StrCpy $FromOther $1
+		${EndIf}
+	${EndIf}
 	${If} ${Silent}
 	${AndIf} $RemoveIt = 1                                                 ; it is still there
 		SetErrorLevel 5
@@ -1720,8 +1780,11 @@ Function ReadyPage
 	!insertmacro Page
 	${If} $Found == ""
 		!insertmacro Big 4 "The game is ready"
-		${If} $Fetch != 0
-			!insertmacro Amount $0 $Fetch 2
+		!insertmacro Amount $0 $Fetch 2
+		${If} $FromOther <> 0
+		${AndIf} $Fetch != 0
+			!insertmacro Text 26 20 "It has the graphics of your other game. What is new since then, $0, it fetches by itself at its first start."
+		${ElseIf} $Fetch != 0
 			!insertmacro Text 26 20 "At its first start it fetches its graphics by itself: $0, once. With a fast connection this takes a few minutes."
 		${EndIf}
 	${ElseIf} $FoundSerial = ${SERIAL}
