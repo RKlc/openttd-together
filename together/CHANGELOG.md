@@ -2,6 +2,28 @@
 
 What is new in each version of OpenTTD Together. The changes of the program it stands on are in [changelog.md](../changelog.md) (OpenTTD) and [jgrpp-changelog.md](../jgrpp-changelog.md) (JGR's Patch Pack).
 
+## 7.1 — 2 January 2027
+
+The land looks natural and shows its squares while you build, one drag leads through a hill, and the game starts quickly. This version plays only with itself, so everybody who plays together needs it.
+
+- **The land fits what stands on it.** All grounds are drawn anew, as fine as the houses and streets beside them, calmer and less bright, and the sand has no large dunes any more. Where something is built in the sand, dry grass grows out of it, and a soft shadow lies on the ground. On hills one sees again where a level begins and ends.
+- **A thin grid shows the squares of the land.** It comes by itself while you hold a tool that builds something or tells you something about the land, and it goes when you put the tool down. The setting *Show the grid with a tool* turns that off. The key *H*, or *Grid* in the menu of the cog wheel, shows it all the time.
+- **The fields have crops of their own:** grain, or plants in wide rows, from the plough to the harvest, with a strip of grass around each field. On the meadows stand haycocks, and here and there a large stack, where the original game has rocks in the grass.
+- **Mouths of tunnels side by side share one wall,** for trains and for cars, and the bank around them is smooth. In 7.0 they cut into each other.
+- **One drag through a hill.** With an excavation open, draw a track or a road from the land into it, through it and out again. The mouths of the tunnel are built with the line, and the land in front of them is made even where that is needed. While you drag, you see the length, the new mouths and the cost.
+- **An excavation can be made smaller than it was opened,** down to 12 by 12 tiles, to see more of the land around it. The setting *Smallest excavation* changes that.
+- **From very far away the main view shows the same world from higher up,** in the colours that the land has from near. Its views of owners, routes and industries have the colours of the map window.
+- **The game starts quickly,** also when the computer has just been switched on. It remembers where each picture lies in the graphics sets. Until now it read through two gigabytes at every start, which could take up to twenty seconds. Only the very first start takes longer.
+- **An update says its size** before it begins: how much is fetched, and how much goes from the disk. Seven older sets, which worlds of earlier versions need, take 52 MB now in place of 981 MB.
+- **Another folder is no new beginning.** When you choose one in the setup file, your settings come along. The setup also offers to remove the older game afterwards: it copies your worlds, recordings and everything else of yours first and compares them, and then only its own files go.
+- **Trains wait in the station while there is no way to the next one** in every new world now. For a world that you have, the setting of that name stays as it is.
+- **For new players a new game waits until the host ends the pause,** as a loaded one does already, so it no longer starts by itself when a friend joins.
+- **Oil wells and 24 other industries of *Real Industries* are seen in the snow too.** Until now they were invisible there.
+- **Our headquarters and airports have the sun on their right,** like all other buildings.
+- **Repaired:** the square for building is seen whole again on the new ground, at shores, rivers, tracks and foundations.
+- **Repaired:** signals that were dragged past a standing train and into a tunnel, or track that was converted there, could end a network game for everybody. So could a signal or a track on a way out of a tunnel that a crashed train had booked.
+- **Repaired:** a train that has waited for a way to its next stop is no longer called lost once it has something else to do.
+
 ## 7.0 — 1 January 2027
 
 Below the ground is a building site now, and the land has a new face. This version plays only with itself, so everybody who plays together needs it.

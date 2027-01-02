@@ -1,6 +1,6 @@
-Version 7.0
-Below the ground you look into an excavation: pull its corners, and the digger moves it
-New ground for every land: grass, sand, snow and rock without a pattern of squares
-A sign and a second pin lead to stations that lie below the ground
-New worlds get the newest trains and tracks of the CZTR Team
-New players move the map as in other games, and the map window can keep its place
+Version 7.1
+The land looks natural, with new fields and haycocks, and a thin grid while you build
+One drag takes a track or a road through a hill, with the mouths of its tunnel
+The game starts quickly, also when the computer has just been switched on
+Seen from very far away, the world keeps its colours
+The setup file takes your settings along into another folder

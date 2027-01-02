@@ -1,17 +1,9 @@
-# With the switch "Trains wait in the station while there is no way to the next one" a train stays at its platform while the line is cut, says so, and leaves by itself when it is joined again. Without the switch it leaves.
+# The switch "Trains wait in the station while there is no way to the next one" is on from the beginning: a train stays at its platform while the line is cut, says so, and leaves by itself when it is joined again. Without the switch it leaves.
 start --players 1 --save meadow.sav
 include line.inc 84 85
 press "Show train's orders" in "Train #1"
 row "Bintfield South" in "Orders"
 press "Full load any cargo" in "Orders"
-press "Options, settings, sound and music"
-choose "Game options"
-press "Advanced" in "Game Options"
-press "Enter one or more keywords" in "Game Options"
-type "no way to the next"
-switch "Trains wait in the station while there is no way to the next one" in "Game Options"
-look switch
-close "Game Options"
 # It loads in the station until it is sent on, and meanwhile the line is cut
 speed 10
 expect train 1 at station 1 within 90
@@ -39,9 +31,11 @@ expect train 1 moving within 5
 # Without the switch it leaves although the line is cut, and looks for its way
 press "Options, settings, sound and music"
 choose "Game options"
+press "Advanced" in "Game Options"
 press "Enter one or more keywords" in "Game Options"
 type "no way to the next"
 switch "Trains wait in the station while there is no way to the next one" in "Game Options"
+look switch
 close "Game Options"
 speed 10
 expect train 1 at station 2 within 120
