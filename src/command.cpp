@@ -767,7 +767,10 @@ CommandCost DoCommandPInternal(Commands cmd, TileIndex tile, const CommandPayloa
 	 * return of the command. Otherwise we can check whether the
 	 * test and execution have yielded the same result,
 	 * i.e. cost and error state are the same. */
-	if (!test_and_exec_can_differ) {
+	/* Signals along a track, or another kind of track: what comes first can change how far a standing train has booked its way, and with it what comes next on the track below the ground. */
+	const bool can_change_booked_way = cmd == Commands::BuildSignalLong || cmd == Commands::RemoveSignalLong || cmd == Commands::BuriedSignal ||
+			cmd == Commands::ConvertRail || cmd == Commands::ConvertRailTrack || cmd == Commands::ConvertBuriedRail;
+	if (!test_and_exec_can_differ && !can_change_booked_way) {
 		assert_msg(res.GetCost() == res2.GetCost() && res.Failed() == res2.Failed(),
 				"Command: cmd: 0x{:X} ({}), Test: {}, Exec: {}", cmd, GetCommandName(cmd),
 				res.SummaryMessage(error_msg), res2.SummaryMessage(error_msg)); // sanity check

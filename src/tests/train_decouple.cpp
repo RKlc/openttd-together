@@ -73,6 +73,8 @@
 #include "../terraform_cmd.h"
 #include "../town.h"
 #include "../depot_base.h"
+#include "../newgrf_object.h"
+#include "../object.h"
 #include "../object_base.h"
 #include "../object_map.h"
 #include "../external_city.h"
@@ -13639,6 +13641,88 @@ TEST_CASE_METHOD(PassageFixture, "Booked track without a train - not touched wit
 		CHECK(Booked(8, IN - 1) == 2);
 		CHECK(Booked(OUT + 1, END) == 25);
 	}
+}
+
+/** A train stands still in front of the passage, which has real track in it, and has booked the whole line. */
+class SignalsPastTrainFixture : public PassageFixture {
+protected:
+	AutoRestoreBackup<BuriedTrackMap> rails{_buried_tracks, BuriedTrackMap{}};
+	AutoRestoreBackup<uint16_t> styles{_enabled_new_signal_styles_mask, uint16_t{1}};
+	AutoRestoreBackup<uint8_t> braking{_settings_game.vehicle.train_braking_model, uint8_t{TBM_REALISTIC}};
+	AutoRestoreBackup<Money> price{_price[Price::BuildSignals], Money{100}};
+
+	SignalsPastTrainFixture()
+	{
+		for (uint x : {IN, OUT}) {
+			SetTileType(TileXY(x, ROW), TileType::Object);
+			SetTileOwner(TileXY(x, ROW), _current_company);
+		}
+		for (uint x = IN + 1; x < OUT; ++x) _buried_tracks.emplace(std::pair{int16_t{0}, TileXY(x, ROW)}, BuriedTrack{TileXY(x, ROW), 0, 0, TRACK_BIT_X, _current_company.base(), DiagDirection::Invalid});
+		slow->vehstatus.Set(VehState::Stopped);
+		slow->cur_speed = 0;
+		slow->gcache.cached_weight = slow->tcache.cached_veh_weight = 1;
+		Company::Get(_current_company)->money = 100000;
+	}
+
+	~SignalsPastTrainFixture()
+	{
+		UpdateSignalsInBuffer();
+		ResetBuriedSignalBlocks();
+	}
+
+	/** How many signals stand in the passage. */
+	static uint SignalsBelow()
+	{
+		return static_cast<uint>(std::ranges::count_if(_buried_tracks, [](const auto &rail) { return rail.second.signals != 0; }));
+	}
+};
+
+TEST_CASE_METHOD(SignalsPastTrainFixture, "Signals along a track - the first one shortens the way of a standing train, and the next ones below the ground are built too")
+{
+	const auto trial = Command<Commands::BuildSignalLong>::Do({}, TileXY(7, ROW), TileXY(8, ROW), TRACK_X, SignalType::PathOneWay, SignalVariant::Electric, 0, false, SignalDragFlags::Autofill, 1);
+	REQUIRE(trial.Succeeded());
+	const Money before = Company::Get(_current_company)->money;
+	/* As a player gives it: tried out first, and then carried out. */
+	REQUIRE(Command<Commands::BuildSignalLong>::Post(STR_ERROR_CAN_T_BUILD_SIGNALS_HERE, CommandCallback::PlaySound_CONSTRUCTION_RAIL, TileXY(7, ROW), TileXY(8, ROW), TRACK_X, SignalType::PathOneWay, SignalVariant::Electric, 0, false, SignalDragFlags::Autofill, 1));
+	CHECK(HasSignalOnTrackdir(TileXY(7, ROW), TRACKDIR_X_SW));
+	CHECK(SignalsBelow() == OUT - IN - 1);
+	CHECK(before - Company::Get(_current_company)->money == trial.GetCost() + 100 * SignalsBelow());
+}
+
+TEST_CASE_METHOD(SignalsPastTrainFixture, "Signals along a track - nothing is built without the money for what the trial found")
+{
+	Company::Get(_current_company)->money = 150;
+	CHECK_FALSE(Command<Commands::BuildSignalLong>::Post(STR_ERROR_CAN_T_BUILD_SIGNALS_HERE, CommandCallback::PlaySound_CONSTRUCTION_RAIL, TileXY(7, ROW), TileXY(8, ROW), TRACK_X, SignalType::PathOneWay, SignalVariant::Electric, 0, false, SignalDragFlags::Autofill, 1));
+	CHECK_FALSE(HasSignalOnTrack(TileXY(7, ROW), TRACK_X));
+	CHECK(Company::Get(_current_company)->money == 150);
+}
+
+TEST_CASE_METHOD(SignalsPastTrainFixture, "Another kind of track for an area - the way of a standing train is given up, and the passage that it had booked is converted too")
+{
+	if (GetRailTypeInfo(RAILTYPE_RAIL)->label.Empty()) ResetRailTypes();
+	auto *info = const_cast<RailTypeInfo *>(GetRailTypeInfo(RAILTYPE_RAIL));
+	info->compatible_railtypes = info->powered_railtypes = info->indirect_compatible_railtypes = RailTypes{RAILTYPE_RAIL};
+	if (ObjectSpec::Count() == 0) ResetObjects();
+	const auto label = [](RailType type) { return FlattenNewGRFLabel(GetRailTypeInfo(type)->label); };
+	Town *town = Town::Create(TileXY(31, 31));
+	const auto clean = scope_guard([] { _object_pool.CleanPool(); _town_pool.CleanPool(); });
+	for (auto &[tile, kind] : _unfinished_portals) {
+		MakeClear(tile, ClearGround::Grass, 3);
+		BuildObject(OBJECT_OWNED_LAND, tile, _current_company, town);
+		kind = label(RAILTYPE_RAIL);
+	}
+	for (auto &[place, rail] : _buried_tracks) rail.label = label(RAILTYPE_RAIL);
+	slow->railtypes = slow->compatible_railtypes = {RAILTYPE_RAIL};
+	Company::Get(_current_company)->avail_railtypes = {RAILTYPE_RAIL, RAILTYPE_MONO};
+	AutoRestoreBackup<Money> track{_price[Price::BuildRail], Money{80}};
+
+	const auto trial = Command<Commands::ConvertRail>::Do({}, TileXY(20, ROW), TileXY(7, ROW), RAILTYPE_MONO, false);
+	REQUIRE(trial.Succeeded());
+	const Money before = Company::Get(_current_company)->money;
+	REQUIRE(Command<Commands::ConvertRail>::Post(STR_ERROR_CAN_T_CONVERT_RAIL, CommandCallback::PlaySound_CONSTRUCTION_RAIL, TileXY(20, ROW), TileXY(7, ROW), RAILTYPE_MONO, false));
+	CHECK(GetRailType(TileXY(7, ROW)) == RAILTYPE_MONO);
+	CHECK(std::ranges::all_of(_buried_tracks, [&](const auto &rail) { return rail.second.label == label(RAILTYPE_MONO); }));
+	CHECK(before - Company::Get(_current_company)->money > trial.GetCost());
 }
 
 /** A train that has an order to a station and no way to it. Right before the passage stands a signal, and some way behind it another one. */
