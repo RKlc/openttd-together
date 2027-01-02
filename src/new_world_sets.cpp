@@ -157,3 +157,19 @@ RenewedSets RenewSetsOfNewWorlds(IniLoadFile &ini, IsSetHereProc *is_here)
 	ini.GetOrCreateGroup("version").GetOrCreateItem(LIST_NUMBER_NAME).SetValue(LIST_NUMBER);
 	return renewed;
 }
+
+/**
+ * A default that a new version has changed reaches those, too, who have played before: their settings remember the earlier one.
+ * Trains wait in the station while there is no way to the next one, since version 7.1. It happens once, and what a player chooses afterwards stays.
+ * @param ini The settings.
+ * @return Whether they have changed.
+ */
+bool RenewDefaultsOfNewWorlds(IniLoadFile &ini)
+{
+	static constexpr std::string_view DEFAULTS_NUMBER = "1"; // It goes up by one with every such change.
+	IniItem &number = ini.GetOrCreateGroup("version").GetOrCreateItem("defaults_of_new_worlds");
+	if (number.value == DEFAULTS_NUMBER) return false;
+	number.SetValue(DEFAULTS_NUMBER);
+	ini.GetOrCreateGroup("pf").GetOrCreateItem("wait_in_station_without_way").SetValue("true");
+	return true;
+}

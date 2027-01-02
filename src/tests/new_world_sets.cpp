@@ -14,6 +14,7 @@
 #include "../core/format.hpp"
 #include "../ini_type.h"
 #include "../new_world_sets.h"
+#include "../settings_internal.h"
 #include "../string_func.h"
 
 #include "../safeguards.h"
@@ -178,4 +179,30 @@ TEST_CASE("New worlds - a list that has the newest releases already stays as it 
 
 	RenewSetsOfNewWorlds(ini, AllHere);
 	CHECK(ReadList(list) == newest);
+}
+
+TEST_CASE("New worlds - trains wait in them while there is no way, also for those who have played before, until they choose otherwise")
+{
+	const SettingDesc *setting = GetSettingFromName("pf.wait_in_station_without_way");
+	REQUIRE(setting != nullptr);
+	CHECK(setting->AsIntSetting()->GetDefaultValue() == 1);
+
+	IniFile ini;
+	IniItem &waits = ini.GetOrCreateGroup("pf").GetOrCreateItem("wait_in_station_without_way");
+	waits.SetValue("false");
+	CHECK(RenewDefaultsOfNewWorlds(ini));
+	CHECK(waits.value == "true");
+
+	/* Somebody does not want it. */
+	waits.SetValue("false");
+	CHECK_FALSE(RenewDefaultsOfNewWorlds(ini));
+	CHECK(waits.value == "false");
+
+	/* The marks of the sets and of the defaults do not stand in each other's way. */
+	IniFile other;
+	WriteList(other, "newgrf");
+	CHECK(RenewSetsOfNewWorlds(other, AllHere).settings);
+	CHECK(RenewDefaultsOfNewWorlds(other));
+	CHECK_FALSE(RenewSetsOfNewWorlds(other, AllHere).settings);
+	CHECK_FALSE(RenewDefaultsOfNewWorlds(other));
 }

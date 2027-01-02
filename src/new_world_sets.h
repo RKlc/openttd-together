@@ -23,5 +23,6 @@ struct RenewedSets {
 using IsSetHereProc = bool(const GRFIdentifier &ident);
 
 RenewedSets RenewSetsOfNewWorlds(IniLoadFile &ini, IsSetHereProc *is_here);
+bool RenewDefaultsOfNewWorlds(IniLoadFile &ini);
 
 #endif /* NEW_WORLD_SETS_H */
