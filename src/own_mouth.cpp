@@ -11,14 +11,82 @@
 
 #include "own_mouth.h"
 #include "excavation.h"
+#include "mouth_bank.h"
 #include "new_ground.h"
 #include "slope_func.h"
 #include "tile_cmd.h"
+#include "tunnel_map.h"
+#include "tunnelbridge_map.h"
+#include "underground_rail.h"
+#include "underground_road.h"
 #include "viewport_func.h"
 
 #include "table/sprites.h"
 
 #include "safeguards.h"
+
+/** Where does the mouth of a tunnel on this square lead to? Invalid if there is none. */
+DiagDirection GetMouthOnLand(TileIndex tile)
+{
+	if (IsTileType(tile, TileType::TunnelBridge)) return IsTunnel(tile) ? GetTunnelBridgeDirection(tile) : DiagDirection::Invalid;
+	if (IsTileType(tile, TileType::Object) && (_unfinished_portals.contains(tile) || _unfinished_road_portals.contains(tile))) return GetInclinedSlopeDirection(GetTileSlope(tile));
+	return DiagDirection::Invalid;
+}
+
+/** Is there the mouth of a road on this square, and not that of a railway? Only if there is one. */
+static bool IsMouthOfRoad(TileIndex tile)
+{
+	return IsTileType(tile, TileType::TunnelBridge) ? GetTunnelBridgeTransportType(tile) == TransportType::Road : _unfinished_road_portals.contains(tile);
+}
+
+/** The square beside a mouth, at the side of less x or y of the map for -1, or at the other side for 1. */
+static TileIndex GetSquareBesideMouth(TileIndex tile, DiagDirection dir, int16_t side)
+{
+	return AddTileIndexDiffCWrap(tile, DiagDirToAxis(dir) == Axis::X ? TileIndexDiffC{0, side} : TileIndexDiffC{side, 0});
+}
+
+/**
+ * Get the picture of a mouth on the surface, the part that lies below a vehicle. The next one covers it.
+ * @param tile The square.
+ * @param dir Where the tunnel leads to.
+ * @param road Whether it is that of a road.
+ */
+SpriteID GetMouthImage(TileIndex tile, DiagDirection dir, bool road)
+{
+	MouthPicture mouth{road, dir, 0, false};
+	if (!IsSquareShownAlone()) {
+		for (const auto &[side, bit] : {std::pair<int16_t, uint8_t>{-1, MouthPicture::BEFORE}, std::pair<int16_t, uint8_t>{1, MouthPicture::BEHIND}}) {
+			const TileIndex beside = GetSquareBesideMouth(tile, dir, side);
+			if (beside != INVALID_TILE && GetMouthOnLand(beside) == dir && IsMouthOfRoad(beside) == road && GetTileZ(beside) == GetTileZ(tile)) mouth.row |= bit;
+		}
+	}
+	return mouth.GetSprite();
+}
+
+/** The same for the mouth that is on this square. */
+SpriteID GetMouthImage(TileIndex tile)
+{
+	return GetMouthImage(tile, GetMouthOnLand(tile), IsMouthOfRoad(tile));
+}
+
+/** Is this the masonry of a mouth, and that part of it which lies below a vehicle? */
+bool IsMasonryBelowVehicles(SpriteID image)
+{
+	if (image >= SPR_TUNNEL_MOUTHS_BASE && image < SPR_MOUTHS_ON_LAND) return (image - SPR_TUNNEL_MOUTHS_BASE) % 2 == 0;
+	const std::optional<MouthPicture> mouth = MouthPicture::Of(image);
+	return mouth.has_value() && !mouth->over;
+}
+
+/** On this square something has changed. If it was the mouth of a tunnel, those beside it look different now. */
+void MarkMouthsBesideDirty(TileIndex tile, ViewportMarkDirtyFlags flags)
+{
+	for (DiagDirection side : EnumRange(DiagDirection::End)) {
+		const TileIndex beside = AddTileIndexDiffCWrap(tile, TileIndexDiffCByDiagDir(side));
+		if (beside == INVALID_TILE) continue;
+		const DiagDirection dir = GetMouthOnLand(beside);
+		if (dir != DiagDirection::Invalid && DiagDirToAxis(dir) != DiagDirToAxis(side)) MarkTileGroundDirtyByTile(beside, flags);
+	}
+}
 
 /** Is the mouth of the tunnel on this square drawn with our own masonry? Otherwise it looks as the graphics sets have it. */
 bool HasOwnMouth(const TileInfo *ti)
@@ -63,5 +131,5 @@ void DrawMasonryBelowVehicles(const TileInfo *ti, SpriteID image, DiagDirection 
 /** Get the picture of the masonry that lies below a vehicle. The next one covers it. */
 SpriteID GetOwnMouth(const TileInfo *ti, DiagDirection dir, bool road)
 {
-	return SPR_TUNNEL_MOUTHS_BASE + (IsMouthDugOut(ti) ? 0 : 16) + (road ? 8 : 0) + to_underlying(dir) * 2;
+	return IsMouthDugOut(ti) ? SPR_TUNNEL_MOUTHS_BASE + (road ? 8 : 0) + to_underlying(dir) * 2 : GetMouthImage(ti->tile, dir, road);
 }

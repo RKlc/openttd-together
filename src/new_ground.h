@@ -10,7 +10,6 @@
 #ifndef NEW_GROUND_H
 #define NEW_GROUND_H
 
-#include "direction_type.h"
 #include "gfx_type.h"
 #include "slope_type.h"
 #include "tile_type.h"
@@ -28,11 +27,10 @@ enum class GroundEdges : uint8_t {
 void PrepareNewGround();
 bool HasNewGround();
 void DrawVerges(Slope slope, const SubSprite *sub = nullptr);
-DiagDirection GetMouthOnLand(TileIndex tile);
-SpriteID GetMouthImage(TileIndex tile);
 bool PaintHillOfMouth(SpriteID image, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, bool whole = false);
 void PaintEdgeOfNewGround(SpriteID image, PaletteID pal, TileIndex tile, int x, int y, const DrawPixelInfo &dpi);
 bool PaintNewGround(SpriteID image, PaletteID pal, const SubSprite *sub, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, GroundEdges edges = GroundEdges::Level);
+void PaintGridOnOldGround(SpriteID image, int x, int y, const DrawPixelInfo &dpi);
 
 /** The ground of a square as one sees it from so far away that a square is only a few pixels. */
 struct GroundFromAfar {
@@ -47,8 +45,9 @@ struct PatternFromAfar {
 };
 
 std::optional<GroundFromAfar> GetGroundFromAfar(TileIndex tile, bool lit, bool *unknown = nullptr);
-int GetLightFromAfar(TileIndex tile);
+int GetLightFromAfar(TileIndex tile, bool white = false);
 PatternFromAfar GetPatternFromAfar(uint8_t picture, int x, int y, ZoomLevel zoom);
 bool ShowSquareAlone(bool alone);
+bool IsSquareShownAlone();
 
 #endif /* NEW_GROUND_H */

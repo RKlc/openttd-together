@@ -420,7 +420,9 @@ STR_CONFIG_SETTING_REDRAWN_PICTURES_HELPTEXT                    :Sídla spoločn
 STR_CONFIG_SETTING_REDRAWN_TREES                                :Nové stromy horúcej a studenej krajiny: {STRING}
 STR_CONFIG_SETTING_REDRAWN_TREES_HELPTEXT                       :Stromy subtropickej a subarktickej krajiny sú nakreslené nanovo vo vysokom rozlíšení, aj so snehom, a každý dospelý strom má štyri podoby. Po vypnutí vyzerajú ako v pôvodnej hre. Stromy, ktoré prináša NewGRF, sa vždy ukážu také, aké sú
 STR_CONFIG_SETTING_PAINTED_GROUND                               :Nový povrch krajiny: {STRING}
-STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Tráva, hlina, piesok, sneh, skaly, pláže a brehy riek sú namaľované veľkými obrázkami, ktoré nevyzerajú na každom políčku rovnako, a ústia tunelov k nim pasujú. Nahradia aj povrch z NewGRF. Po vypnutí vyzerá krajina ako v pôvodnej hre alebo vo vašich NewGRF. Krajina hračiek a obrazovka s 256 farbami majú vždy starý povrch
+STR_CONFIG_SETTING_PAINTED_GROUND_HELPTEXT                      :Tráva, polia, hlina, piesok, sneh, skaly, pláže a brehy riek sú namaľované veľkými obrázkami, ktoré nevyzerajú na každom políčku rovnako, a ústia tunelov k nim pasujú. Na lúkach, kde má pôvodná hra skaly v tráve, stojí seno. Nahradia aj povrch z NewGRF. Po vypnutí vyzerá krajina ako v pôvodnej hre alebo vo vašich NewGRF. Krajina hračiek a obrazovka s 256 farbami majú vždy starý povrch
+STR_CONFIG_SETTING_GRID_WITH_TOOL                               :Zobraziť mriežku s nástrojom: {STRING}
+STR_CONFIG_SETTING_GRID_WITH_TOOL_HELPTEXT                      :Kým držíte nástroj, ktorým sa stavia alebo ktorý povie niečo o krajine, tenké čiary ukazujú jej políčka. Keď nástroj odložíte, zmiznú. Kláves H a ponuka ozubeného kolesa zobrazia mriežku natrvalo, nech je tu zvolené čokoľvek
 
 STR_CONFIG_SETTING_PAINTED_FACES                                :Maľované tváre prezidentov: {STRING}
 STR_CONFIG_SETTING_PAINTED_FACES_HELPTEXT                       :Prezidenti spoločností majú maľované tváre a svoju si poskladáte z jednotlivých častí. Po vypnutí má každý tvár z pôvodnej hry a aj okno na jej výber je pôvodné
@@ -2287,6 +2289,7 @@ STR_SETTINGS_MENU_SHORT_SIGNS                                   :Nápisy
 STR_SETTINGS_MENU_SHORT_COMPETITORS                             :Aj od konkurencie
 STR_SETTINGS_MENU_SHORT_HIDDEN                                  :Aj skryté
 STR_SETTINGS_MENU_HEADING_PICTURE                               :Obraz
+STR_SETTINGS_MENU_GRID                                          :Mriežka
 STR_SETTINGS_MENU_SHORT_MONEY                                   :Príjmy / náklady na mape
 
 STR_MAP_MENU_PLAN_LIST                                          :Zoznam náčrtov

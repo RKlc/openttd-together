@@ -120,7 +120,9 @@
 #include "excavation.h"
 #include "far_view.h"
 #include "excavation_gui.h"
+#include "ground_grid.h"
 #include "new_ground.h"
+#include "own_mouth.h"
 #include "framerate_type.h"
 #include "depot_base.h"
 #include "depot_plan.h"
@@ -2782,6 +2784,7 @@ static void ViewportDrawTileSprites(const ViewportDrawerDynamic *vdd, size_t beg
 		if (PaintNewGround(ts.image, ts.pal, ts.sub, ts.tile, ts.x, ts.y, vdd->dpi)) continue;
 		PaintHillOfMouth(ts.image, ts.tile, ts.x, ts.y, vdd->dpi);
 		DrawSpriteViewport(vdd->sprite_data, &vdd->dpi, ts.image, ts.pal, ts.x, ts.y, ts.sub);
+		if (!painted) PaintGridOnOldGround(ts.image, ts.x, ts.y, vdd->dpi);
 	}
 	if (painted) for (size_t i = begin; i < end; i++) {
 		const TileSpriteToDraw &ts = vdd->tile_sprites_to_draw[i];
@@ -2914,7 +2917,7 @@ static void ViewportDrawParentSprites(const ViewportDrawerDynamic *vdd, const Dr
 {
 	for (const ParentSpriteToDraw *ps : *psd) {
 		if (ps->image != SPR_EMPTY_BOUNDING_BOX) PaintHillOfMouth(ps->image, TileVirtXY(ps->xmin, ps->ymin), ps->x, ps->y, *dpi);
-		const bool mouth = ps->image >= SPR_TUNNEL_MOUTHS_BASE && ps->image < SPR_TUNNEL_MOUTHS_BASE + 32 && (ps->image - SPR_TUNNEL_MOUTHS_BASE) % 2 == 0;
+		const bool mouth = IsMasonryBelowVehicles(ps->image);
 		if (ps->image != SPR_EMPTY_BOUNDING_BOX && !(excavation_floor && PaintExcavationFloor(ps->image, ps->x, ps->y, *dpi))) DrawSpriteViewport(vdd->sprite_data, dpi, ps->image, ps->pal, ps->x, ps->y, vdd->parent_sprite_subsprites.Get(ps));
 		/* What marks a square lies on the masonry below the vehicles, also in a row of mouths, where that is not drawn with the ground. */
 		if (const TileIndex tile = TileVirtXY(ps->xmin, ps->ymin); mouth && std::ranges::binary_search(vdd->marked_squares, tile)) {
@@ -5803,7 +5806,10 @@ static void ViewportDoDrawPhase3(Viewport *vp)
  */
 void ViewportDrawChk(Viewport *vp, int left, int top, int right, int bottom, NWidgetDisplayFlags display_flags)
 {
-	if ((vp->zoom < ZoomLevel::DrawMap) && ((int64_t)ScaleByZoom(bottom - top, vp->zoom) * (int64_t)ScaleByZoom(right - left, vp->zoom) > (int64_t)(1000000 * ZOOM_BASE * ZOOM_BASE))) {
+	/* The painted land takes its time for every pixel, and each part of the picture is the work of one thread. So from near there are several, too. */
+	static constexpr int PIXELS_OF_PAINTED_LAND = 500000;
+	const bool painted = (bottom - top) * (right - left) > PIXELS_OF_PAINTED_LAND && HasNewGround();
+	if ((vp->zoom < ZoomLevel::DrawMap) && (painted || (int64_t)ScaleByZoom(bottom - top, vp->zoom) * (int64_t)ScaleByZoom(right - left, vp->zoom) > (int64_t)(1000000 * ZOOM_BASE * ZOOM_BASE))) {
 		if ((bottom - top) > (right - left)) {
 			int t = (top + bottom) >> 1;
 			ViewportDrawChk(vp, left, top, right, t, display_flags);
@@ -6380,6 +6386,7 @@ void MarkTileDirtyByTile(TileIndex tile, ViewportMarkDirtyFlags flags, int bridg
 			pt.y - 122 * ZOOM_BASE + 154 * ZOOM_BASE,
 			flags
 	);
+	MarkMouthsBesideDirty(tile, flags);
 }
 
 void MarkTileGroundDirtyByTile(TileIndex tile, ViewportMarkDirtyFlags flags)
@@ -8791,6 +8798,7 @@ void SetObjectToPlace(CursorID icon, PaletteID pal, HighLightStyle mode, WindowC
 	_thd.window_class = window_class;
 	_thd.window_number = window_num;
 	_thd.window_token = window_token;
+	UpdateGrid();
 
 	if ((mode & HT_DRAG_MASK) == HT_SPECIAL) { // special tools, like tunnels or docks start with presizing mode
 		VpStartPreSizing();

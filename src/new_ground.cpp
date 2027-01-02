@@ -13,13 +13,19 @@
 #include "blitter/factory.hpp"
 #include "core/backup_type.hpp"
 #include "clear_map.h"
+#include "crop_field.h"
 #include "excavation.h"
 #include "far_view.h"
-#include "fileio_func.h"
+#include "ground_grid.h"
 #include "ground_shape.h"
+#include "ground_things.h"
+#include "land_light.h"
 #include "landscape.h"
 #include "large_picture.h"
 #include "map_func.h"
+#include "mouth_bank.h"
+#include "object_map.h"
+#include "own_mouth.h"
 #include "rail_map.h"
 #include "settings_type.h"
 #include "slope_func.h"
@@ -44,18 +50,16 @@ static constexpr int HALF_WIDTH = GroundShape::HALF_WIDTH;         ///< Half the
 static constexpr int HEIGHT = GroundShape::HEIGHT;                 ///< How high a flat square is.
 static constexpr int SLOPES = 19;                                  ///< In how many shapes each kind of ground comes.
 static constexpr int ASIDE = ZOOM_BASE;                            ///< The pictures of the squares begin a little farther to the right than the squares.
-static constexpr float ROUND = .9f;                                ///< How round the hills look: 0 shows each square as a plane of its own.
 static constexpr float RAGGED = .8f;                               ///< How ragged the border between two kinds of ground is.
-
 
 static bool _square_alone = false; ///< Whether a square is painted as if all land around it were flat and like it: that is how the far view looks at one of its kind.
 
-/** The kinds of ground, each with its own picture. */
-enum Kind : uint8_t { EARTH, GRASS, ROUGH, ROCK, SAND, STEPPE, SNOW, DRY_ROCK, KINDS };
+/** The kinds of ground, each with its own picture. In the green land there is hay where the original game has rocks. */
+enum Kind : uint8_t { EARTH, GRASS, ROUGH, MEADOW, SAND, STEPPE, SNOW, DRY_ROCK, KINDS };
 using Parts = std::array<float, KINDS>; ///< How much of each kind there is.
 
 /** The pictures of the kinds of ground. Of rocks without green there are two, for sand and for snow. */
-static LargePicture _earth{"ground_earth.dat"}, _grass{"ground_grass.dat"}, _rough{"ground_rough.dat"}, _rock{"ground_rock.dat"}, _sand{"ground_sand.dat"}, _steppe{"ground_steppe.dat"},
+static LargePicture _earth{"ground_earth.dat"}, _grass{"ground_grass.dat"}, _rough{"ground_rough.dat"}, _meadow{"ground_meadow.dat"}, _sand{"ground_sand.dat"}, _steppe{"ground_steppe.dat"},
 		_snow{"ground_snow.dat"}, _sand_rock{"ground_sandrock.dat"}, _snow_rock{"ground_snowrock.dat"};
 
 /** Four kinds of chance, as red, green, blue and alpha, each between 0 and 255 equally often. They decide where a border runs. */
@@ -67,7 +71,7 @@ static LargePicture &GetPicture(Kind kind)
 	switch (kind) {
 		case EARTH: return _earth;
 		case ROUGH: return _rough;
-		case ROCK: return _rock;
+		case MEADOW: return _meadow;
 		case SAND: return _sand;
 		case STEPPE: return _steppe;
 		case SNOW: return _snow;
@@ -84,11 +88,12 @@ void PrepareNewGround()
 	const LandscapeType land = _settings_game.game_creation.landscape;
 	const bool used = _settings_client.gui.painted_ground && land != LandscapeType::Toyland && BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 32;
 	auto keep = [used](LargePicture &picture, bool needed) { if (used && needed) picture.Prepare(); else picture.Forget(); };
-	for (LargePicture *picture : {&_earth, &_grass, &_rough, &_rock, &_sand, &_chance}) keep(*picture, true);
+	for (LargePicture *picture : {&_earth, &_grass, &_rough, &_meadow, &_sand, &_chance}) keep(*picture, true);
 	keep(_steppe, land == LandscapeType::Tropic);
 	keep(_sand_rock, land == LandscapeType::Tropic);
 	keep(_snow, land == LandscapeType::Arctic);
 	keep(_snow_rock, land == LandscapeType::Arctic);
+	CropsOnSquare::Forget();
 	ForgetGroundFromAfar();
 	ForgetFarView();
 }
@@ -111,18 +116,16 @@ static Parts GetPartsOfZone(TileIndex tile)
 	return parts;
 }
 
-static constexpr SpriteID SPR_SAND_VERGES = SPR_WATER_ROCKS + 4 * 19; ///< An empty one for each shape of a square: where the picture of a track or a canal has grass beside it, the program paints what the ground is there.
-
 /** The pictures of a track and of a canal have grass at their edges. Put what lies on this square in its place. */
 void DrawVerges(Slope slope, const SubSprite *sub)
 {
-	if (HasNewGround()) DrawGroundSprite(SPR_SAND_VERGES + SlopeToSpriteOffset(slope), PAL_NONE, sub);
+	if (HasNewGround()) DrawGroundSprite(SPR_VERGES + SlopeToSpriteOffset(slope), PAL_NONE, sub);
 }
 
 /** Is this the mark that DrawVerges() leaves? */
 static bool IsVergeSprite(SpriteID image)
 {
-	return image >= SPR_SAND_VERGES && image < SPR_SAND_VERGES + SLOPES;
+	return image >= SPR_VERGES && image < SPR_VERGES + SLOPES;
 }
 
 static bool IsBankSprite(SpriteID image)
@@ -141,6 +144,18 @@ static bool IsShoreSprite(SpriteID image)
 	return image >= SPR_SHORE_BASE && image < SPR_SHORE_BASE + SHORE_SPRITE_COUNT;
 }
 
+/** Is this a square of a field? */
+static bool IsFieldSprite(SpriteID image)
+{
+	return image >= SPR_FARMLAND_BARE && image < SPR_FARMLAND_HAYPACKS + SLOPES;
+}
+
+/** Is this one of the old pictures of rocks, in whose place hay stands on a meadow? */
+static bool IsMeadowSprite(SpriteID image)
+{
+	return image >= SPR_FLAT_ROCKY_LAND_1 && image < SPR_FLAT_ROCKY_LAND_2 + SLOPES;
+}
+
 static std::optional<Parts> GetPartsOfTile(int x, int y);
 
 /** What kind of ground has the game asked for with this picture? */
@@ -154,16 +169,16 @@ static std::optional<Parts> GetPartsOfSprite(SpriteID image, PaletteID pal, Tile
 		parts[EARTH] = 1 - grass;
 	} else if (image >= SPR_FLAT_ROUGH_LAND && image < SPR_FLAT_ROCKY_LAND_1) {
 		parts[ROUGH] = 1;
-	} else if (image >= SPR_FLAT_ROCKY_LAND_1 && image < SPR_FLAT_ROCKY_LAND_2 + SLOPES) {
-		parts[ROCK] = 1;
+	} else if (IsMeadowSprite(image)) {
+		parts[MEADOW] = 1;
 	} else if (image >= SPR_FLAT_1_QUART_SNOW_DESERT_TILE && image < SPR_FLAT_SNOW_DESERT_TILE + SLOPES) {
 		const float much = ((image - SPR_FLAT_1_QUART_SNOW_DESERT_TILE) / SLOPES + 1) / 4.f;
 		const bool rocks = IsTileType(tile, TileType::Clear) && GetClearGround(tile) == ClearGround::Rocks;
 		parts[rocks ? DRY_ROCK : _settings_game.game_creation.landscape == LandscapeType::Arctic ? SNOW : SAND] = much;
-		parts[rocks ? ROCK : GRASS] = 1 - much;
+		parts[GRASS] = 1 - much;
 	} else if (IsVergeSprite(image)) {
 		return GetPartsOfTile(TileX(tile), TileY(tile)).value_or(GetPartsOfZone(tile));
-	} else if (IsBankSprite(image)) {
+	} else if (IsBankSprite(image) || IsFieldSprite(image)) {
 		return GetPartsOfZone(tile);
 	} else if (IsShoreSprite(image)) {
 		parts[GetTropicZone(tile) == TropicZone::Desert ? SAND : GRASS] = 1;
@@ -180,16 +195,17 @@ static std::optional<Parts> GetPartsOfTile(int x, int y)
 	const TileIndex tile = TileXY(x, y);
 	const Kind dry = _settings_game.game_creation.landscape == LandscapeType::Arctic ? SNOW : SAND;
 	Parts parts{};
-	auto cover = [&](int density, Kind below) { const Kind above = below == ROCK ? DRY_ROCK : dry; parts[above] = (density + 1) / 4.f; parts[below] = 1 - parts[above]; };
+	auto cover = [&](int density, Kind above, Kind below) { parts[above] = (density + 1) / 4.f; parts[below] = 1 - parts[above]; };
 	auto green = [&](int density) { parts[GRASS] = density / 3.f; parts[EARTH] = 1 - parts[GRASS]; };
 	switch (GetTileType(tile)) {
 		case TileType::Clear:
-			if (IsSnowTile(tile)) { cover(GetClearDensity(tile), GetClearGround(tile) == ClearGround::Rough ? ROUGH : GetClearGround(tile) == ClearGround::Rocks ? ROCK : GRASS); break; }
+			if (IsSnowTile(tile)) { cover(GetClearDensity(tile), GetClearGround(tile) == ClearGround::Rocks ? DRY_ROCK : SNOW, GetClearGround(tile) == ClearGround::Rough ? ROUGH : GRASS); break; }
 			switch (GetClearGround(tile)) {
 				case ClearGround::Grass: green(GetClearDensity(tile)); break;
 				case ClearGround::Rough: parts[ROUGH] = 1; break;
-				case ClearGround::Rocks: if (GetTropicZone(tile) == TropicZone::Desert) cover(GetClearDensity(tile), ROCK); else parts[ROCK] = 1; break;
-				case ClearGround::Desert: cover(GetClearDensity(tile), GRASS); break;
+				case ClearGround::Rocks: if (GetTropicZone(tile) == TropicZone::Desert) cover(GetClearDensity(tile), DRY_ROCK, GRASS); else parts[MEADOW] = 1; break;
+				case ClearGround::Desert: cover(GetClearDensity(tile), SAND, GRASS); break;
+				case ClearGround::Fields: return GetPartsOfZone(tile); // A strip of grass runs around every field.
 				default: return std::nullopt;
 			}
 			break;
@@ -198,8 +214,8 @@ static std::optional<Parts> GetPartsOfTile(int x, int y)
 			switch (GetTreeGround(tile)) {
 				case TreeGround::Grass: green(GetTreeDensity(tile)); break;
 				case TreeGround::Rough: parts[ROUGH] = 1; break;
-				case TreeGround::SnowOrDesert: cover(GetTreeDensity(tile), GRASS); break;
-				case TreeGround::RoughSnow: cover(GetTreeDensity(tile), ROUGH); break;
+				case TreeGround::SnowOrDesert: cover(GetTreeDensity(tile), dry, GRASS); break;
+				case TreeGround::RoughSnow: cover(GetTreeDensity(tile), dry, ROUGH); break;
 				case TreeGround::Shore: parts[GetTropicZone(tile) == TropicZone::Desert ? SAND : GRASS] = 1; break;
 				default: return std::nullopt;
 			}
@@ -224,6 +240,53 @@ static std::optional<Parts> GetPartsOfTile(int x, int y)
 	return parts;
 }
 
+/** Does something stand here that the land around it takes notice of? */
+static bool IsBuiltOn(int x, int y)
+{
+	if (x < 0 || y < 0 || x >= int(Map::MaxX()) || y >= int(Map::MaxY())) return false;
+	const TileIndex tile = TileXY(x, y);
+	switch (GetTileType(tile)) {
+		case TileType::House: case TileType::Road: case TileType::Industry: return true;
+		case TileType::Object: return !IsObjectType(tile, OBJECT_OWNED_LAND) && GetMouthOnLand(tile) == DiagDirection::Invalid;
+		case TileType::Station: return !HasTileWaterGround(tile);
+		default: return false;
+	}
+}
+
+/** On which of the squares around is something built? Beside it the grass is thin and dry grass grows in the sand, and the ground is a little darker, or a town would look as if it were cut out. */
+struct BuiltAround {
+	std::array<std::array<bool, 3>, 3> squares{}; ///< By the distance along x and along y. The square itself is in the middle.
+	bool any = false; ///< Whether there is one.
+	std::array<std::pair<uint8_t, uint8_t>, 8> beside; ///< Those around it, one after the other.
+	uint8_t count = 0; ///< How many these are.
+
+	/** Nothing is built. */
+	BuiltAround() = default;
+
+	BuiltAround(int x, int y)
+	{
+		for (uint8_t a = 0; a < 3; a++) for (uint8_t b = 0; b < 3; b++) {
+			this->squares[a][b] = IsBuiltOn(x + a - 1, y + b - 1);
+			this->any |= this->squares[a][b];
+			if (this->squares[a][b] && (a != 1 || b != 1)) this->beside[this->count++] = {a, b};
+		}
+	}
+
+	/** How bright is the ground at a place, where 1 is as far away from everything? */
+	float GetLight(float u, float v) const
+	{
+		static constexpr float DARK = .2f, REACH = .07f; // How much darker it is right at the edge, and how soon that ends.
+		static constexpr float END = .4f; // Farther away nobody sees it.
+		const std::array<float, 3> along_x{std::max(0.f, u), 0.f, std::max(0.f, 1 - u)}, along_y{std::max(0.f, v), 0.f, std::max(0.f, 1 - v)}; // How far it is to the squares there.
+		float away = 1; // In squares, multiplied with itself.
+		for (uint i = 0; i < this->count; i++) {
+			const float x = along_x[this->beside[i].first], y = along_y[this->beside[i].second];
+			away = std::min(away, x * x + y * y);
+		}
+		return away > END * END ? 1.f : 1 - DARK * std::exp(-std::sqrt(away) / REACH);
+	}
+};
+
 /** The ground of one square: which kinds meet there, and where each of them lies. */
 struct GroundOfSquare {
 	bool valid = false; ///< Whether all pictures are there.
@@ -235,9 +298,10 @@ struct GroundOfSquare {
 	 * @param tile The square.
 	 * @param own What lies on it.
 	 * @param guest Whether only a part of it is land, such as the bank of a river. Then it has the ground of the squares around it, and its own only if they have none.
+	 * @param built What is built around it.
 	 * @param zoom How far away one is.
 	 */
-	GroundOfSquare(TileIndex tile, const Parts &own, bool guest, uint zoom)
+	GroundOfSquare(TileIndex tile, const Parts &own, bool guest, const BuiltAround &built, uint zoom)
 	{
 		const int tx = TileX(tile), ty = TileY(tile);
 		/* How much of each kind there is at nine points: the corners, the middle of the sides, and the middle of the square. Only squares whose ground is seen count, so that it is the same from both sides of an edge. */
@@ -278,6 +342,13 @@ struct GroundOfSquare {
 				p[SAND] = std::max(0.f, 2 * part - 1) * all;
 				for (Kind k : {GRASS, ROUGH, EARTH}) p[k] *= left;
 			}
+			if (built.any && !guest && (built.squares[a0][b0] || built.squares[a0][b1] || built.squares[a1][b0] || built.squares[a1][b1])) {
+				auto turn = [&p](Kind from, Kind to, float much) { const float part = p[from] * much; p[from] -= part; p[to] += part; };
+				turn(GRASS, EARTH, .24f);
+				turn(ROUGH, EARTH, .24f);
+				turn(SAND, STEPPE, .8f);
+				turn(SNOW, GRASS, .13f);
+			}
 			for (uint k = 0; k < KINDS; k++) most[k] = std::max(most[k], p[k]);
 		}
 		for (uint k = 0; k < KINDS; k++) if (most[k] > .01f) this->kinds[this->count++] = static_cast<Kind>(k);
@@ -287,14 +358,22 @@ struct GroundOfSquare {
 			LargePicture &picture = GetPicture(this->kinds[i]);
 			this->valid &= picture.IsThere();
 			this->pictures[i] = picture.GetSize(zoom);
+			this->blurred[i] = picture.GetSize(LargePicture::SIZES - 1);
 		}
 	}
 
+	/** How the ground is read from its pictures. */
+	enum class Reading : uint8_t {
+		Level, ///< The land is flat there: the rows of the pictures are those of the screen.
+		Slope, ///< They are not.
+		Blurred, ///< Only how it looks by and large is wanted.
+	};
+
 	/** The ground at a place: of the two kinds that have the most to say, the stronger one, and both where they are equally strong. */
-	Colour operator()(int gx, float place, float u, float v, bool level) const
+	Colour Get(int gx, float place, float u, float v, Reading reading) const
 	{
 		const int gy = int(std::floor(place));
-		auto get = [&](uint i) { return level ? this->pictures[i].Get(gx, gy) : this->pictures[i].GetBetween(gx, place); };
+		auto get = [&](uint i) { return reading == Reading::Blurred ? this->blurred[i].Get(gx, gy) : reading == Reading::Level ? this->pictures[i].Get(gx, gy) : this->pictures[i].GetBetween(gx, place); };
 		if (this->count == 1) return get(0);
 		const float s = Clamp(u * 2, 0.f, 1.9999f), t = Clamp(v * 2, 0.f, 1.9999f);
 		const int a = int(s), b = int(t);
@@ -318,11 +397,17 @@ struct GroundOfSquare {
 		return Colour((c.r * part + d.r * (256 - part)) >> 8, (c.g * part + d.g * (256 - part)) >> 8, (c.b * part + d.b * (256 - part)) >> 8);
 	}
 
-	/** The same in the light of the place, where 256 is that of flat land. */
+	/** Is this the colour of snow? In the other lands nothing is. */
+	bool IsWhite(Colour c) const
+	{
+		if (_settings_game.game_creation.landscape != LandscapeType::Arctic) return false;
+		return this->count == 1 ? this->kinds[0] == SNOW || this->kinds[0] == DRY_ROCK : c.r > 150 && c.b > 160;
+	}
+
+	/** A colour of the ground in the light of the place, where 256 is that of flat land. */
 	Colour Lit(Colour c, int gx, int gy, int light) const
 	{
-		const bool arctic = _settings_game.game_creation.landscape == LandscapeType::Arctic;
-		const bool white = arctic && (this->count == 1 ? this->kinds[0] == SNOW || this->kinds[0] == DRY_ROCK : c.r > 150 && c.b > 160);
+		const bool white = this->IsWhite(c);
 		const Colour wide = this->patches.Get(gx >> 3, gy >> 3); // A few large patches that are brighter or darker, so that one does not see the picture repeat.
 		light += (int(wide.r) - 128) * (white ? 4 : 9) / 128;
 		if (white) { // In the shadow it turns blue and not grey.
@@ -337,57 +422,22 @@ private:
 	LargePicture::Size chance;
 	std::array<std::array<Parts, 3>, 3> points{};
 	std::array<LargePicture::Size, KINDS> pictures{};
+	std::array<LargePicture::Size, KINDS> blurred{};
 	const LargePicture::Size patches = _chance.GetSize(1);
 };
+using Reading = GroundOfSquare::Reading;
 
-/** How bright is the land around this corner of the map, as if the hills were round? */
-static float GetRoundLight(int x, int y)
-{
-	if (_square_alone) return 1.f;
-	auto height = [](int vx, int vy) { return int(TileHeight(TileXY(Clamp(vx, 0, Map::MaxX()), Clamp(vy, 0, Map::MaxY())))); };
-	const int west = height(x + 1, y), north_x = height(x - 1, y), east = height(x, y + 1), north_y = height(x, y - 1), here = height(x, y);
-	return 1.f + .13f * (west - north_x) - .155f * (east - north_y) + .022f * (4 * here - west - north_x - east - north_y);
-}
+/** Get the light on a square. */
+struct LightOfSquare : LandLight {
+	LightOfSquare(int x, int y, uint zoom) : LandLight(_square_alone ? HeightsAround{} : GetHeightsAround(x, y), zoom) {}
 
-/** The light on a square of the land: a part of it comes from the slope itself, the rest goes over from square to square as on a round hill. */
-struct LightOfSquare {
-	float north, west, east, south; ///< The light at the corners.
-
-	LightOfSquare(int x, int y) : north(GetRoundLight(x, y)), west(GetRoundLight(x + 1, y)), east(GetRoundLight(x, y + 1)), south(GetRoundLight(x + 1, y + 1)) {}
-
-	/** Is it that of flat land everywhere? */
-	bool IsEven() const { return this->north == 1 && this->west == 1 && this->east == 1 && this->south == 1; }
-
-	/**
-	 * Get the light at a place.
-	 * @param u How far along x it lies, from 0 to 1.
-	 * @param v The same along y.
-	 * @param facet The light on the slope there, if it were alone.
-	 */
-	float Get(float u, float v, float facet) const
-	{
-		return (1 - ROUND) * facet + ROUND * ((this->north * (1 - u) + this->west * u) * (1 - v) + (this->east * (1 - u) + this->south * u) * v);
-	}
+	/** The light at a place, where 1 is that of flat land. */
+	float At(float u, float v, bool white) const { return this->IsEven() ? 1.f : this->Get(u, v, white); }
 };
 
-/** Where does the mouth of a tunnel on this square lead to? Invalid if there is none. */
-DiagDirection GetMouthOnLand(TileIndex tile)
-{
-	if (IsTileType(tile, TileType::TunnelBridge)) return IsTunnel(tile) ? GetTunnelBridgeDirection(tile) : DiagDirection::Invalid;
-	if (IsTileType(tile, TileType::Object) && (_unfinished_portals.contains(tile) || _unfinished_road_portals.contains(tile))) return GetInclinedSlopeDirection(GetTileSlope(tile));
-	return DiagDirection::Invalid;
-}
-
-/** The picture of the masonry of this mouth that lies below a train. The next one covers it. */
-SpriteID GetMouthImage(TileIndex tile)
-{
-	const bool road = IsTileType(tile, TileType::TunnelBridge) ? GetTunnelBridgeTransportType(tile) == TransportType::Road : _unfinished_road_portals.contains(tile);
-	return SPR_TUNNEL_MOUTHS_BASE + 16 + (road ? 8 : 0) + to_underlying(GetMouthOnLand(tile)) * 2;
-}
-
 /**
- * Paint the small hill around the mouth of a tunnel with the ground that lies around it. A picture says for each of its points which place of the square one sees there.
- * @param image The masonry that is drawn next. For the part that covers a train only the land is painted that lies before the train.
+ * Paint the bank around the mouth of a tunnel with the ground that lies around it.
+ * @param image The masonry that is drawn next. For the part that covers a vehicle only the land is painted that lies before the vehicle.
  * @param tile The square.
  * @param x Where its top corner lies in the viewport.
  * @param y The same, on the level of the track.
@@ -397,42 +447,41 @@ SpriteID GetMouthImage(TileIndex tile)
  */
 bool PaintHillOfMouth(SpriteID image, TileIndex tile, int x, int y, const DrawPixelInfo &dpi, bool whole)
 {
-	static constexpr int WIDTH = 384, HEIGHT_OF_ONE = 224, LEFT = 224, TOP = 88;
-	/* For each direction, the light on the bare slope without the small hill around the mouth: as it stands in the file, and as the squares around have it. */
-	static constexpr std::array<float, 4> SLOPE_IN_FILE{.815f, .785f, 1.185f, 1.215f}, SLOPE_AROUND{.80f, .76f, 1.20f, 1.24f};
-	static constexpr float SOFT = .4f; // The sides of the small hill are not as bright or as dark as they would be in the sun alone, or they stand out of the large hill around them.
-	if (image < SPR_TUNNEL_MOUTHS_BASE + 16 || image >= SPR_TUNNEL_MOUTHS_BASE + 32) return false;
-	static const std::vector<uint8_t> places = [] {
-		size_t size = 0;
-		std::vector<uint8_t> all(size_t(WIDTH) * HEIGHT_OF_ONE * 8 * 4);
-		auto f = FioFOpenFile("tunnel_mouths.dat", "rb", Subdirectory::Baseset, &size);
-		if (!f.has_value() || fread(all.data(), 1, all.size(), *f) != all.size()) all.clear();
-		return all;
-	}();
-	if (places.empty()) return false;
-	const uint number = image - SPR_TUNNEL_MOUTHS_BASE - 16;
-	const bool over = (number & 1) != 0;
-	const uint dir = number / 2 % 4;
-	const LightOfSquare lights(TileX(tile), TileY(tile));
-	const uint zoom = to_underlying(dpi.zoom);
+	static constexpr std::array<float, 4> SLOPE{.815f, .785f, 1.185f, 1.215f}; // For each direction, the light in the file on the bare slope without the bank.
+	static constexpr float CONTRAST = .45f; // The sides of the bank are not as bright or as dark as they would be in the sun alone, or they stand out of the hill around them.
+	static constexpr float PLAIN = .5f; // So much of the fine pattern of the ground is not seen on it.
+	const std::optional<MouthPicture> mouth = MouthPicture::Of(image);
+	if (!mouth.has_value()) return false;
+	const MouthBank *bank = MouthBank::Get(*mouth);
+	if (bank == nullptr) return false;
+	const uint dir = to_underlying(mouth->dir), zoom = to_underlying(dpi.zoom);
 	const int step = 1 << zoom, flat = (TileX(tile) + TileY(tile)) * (HEIGHT / 2);
 	x += ASIDE;
-	if (x - LEFT > dpi.left + dpi.width || x - LEFT + WIDTH < dpi.left || y - TOP > dpi.top + dpi.height || y - TOP + HEIGHT_OF_ONE < dpi.top) return true;
-	const GroundOfSquare ground(tile, GetPartsOfZone(tile), true, zoom);
+	const int left = x - MouthBank::LEFT, top = y - MouthBank::TOP;
+	if (left > dpi.left + dpi.width || left + MouthBank::WIDTH < dpi.left || top > dpi.top + dpi.height || top + MouthBank::HEIGHT < dpi.top) return true;
+	const GroundOfSquare ground(tile, GetPartsOfZone(tile), true, {}, zoom);
 	if (!ground.valid) return false;
+	const LightOfSquare lights(TileX(tile), TileY(tile), zoom);
 	Blitter *blitter = BlitterFactory::GetCurrentBlitter();
-	const uint8_t *first = places.data() + size_t(number / 2) * WIDTH * HEIGHT_OF_ONE * 4;
-	for (int j = GetFirstStep(y - TOP - dpi.top, step); j * step < dpi.height && dpi.top + j * step < y - TOP + HEIGHT_OF_ONE; j++) {
-		const uint8_t *row = first + size_t(dpi.top + j * step - (y - TOP)) * WIDTH * 4;
-		for (int i = GetFirstStep(x - LEFT - dpi.left, step); i * step < dpi.width && dpi.left + i * step < x - LEFT + WIDTH; i++) {
-			const uint8_t *place = row + size_t(dpi.left + i * step - (x - LEFT)) * 4;
-			if (place[3] < (over ? 150 : whole ? 1 : 75)) continue;
-			const float u = place[0] / 255.f, v = place[1] / 255.f;
-			/* The picture of the ground goes on from the squares around as if only the bare slope were here. On the steep sides of the small hill it would be stretched otherwise. */
+	for (int j = GetFirstStep(top - dpi.top, step); j * step < dpi.height && dpi.top + j * step < top + MouthBank::HEIGHT; j++) {
+		const MouthBank::Row &row = bank->GetRow(dpi.top + j * step - top);
+		for (int i = GetFirstStep(left + row.first - dpi.left, step); i * step < dpi.width && dpi.left + i * step < left + row.end; i++) {
+			const BankPoint point = row.Get(dpi.left + i * step - left);
+			if (point.part < (mouth->over ? BankPoint::OVER : whole ? 1 : BankPoint::FLOOR)) continue;
+			const float u = point.u / 255.f, v = point.v / 255.f;
+			/* The picture of the ground goes on from the squares around as if only the bare slope were here. On the steep sides of the bank it would be stretched otherwise. */
 			const float up = dir == 0 ? 1 - u : dir == 1 ? v : dir == 2 ? u : 1 - v;
 			const int gx = x + int((v - u) * HALF_WIDTH), gy = flat + dpi.top + j * step - y + int(LEVEL * up);
-			const float there = place[2] / 128.f, more = place[3] < 75 ? there : 1 + SOFT * (there / SLOPE_IN_FILE[dir] - 1); // In the tunnel it is dark.
-			blitter->SetPixel32(dpi.dst_ptr, i, j, PixelColour{0}, ground.Lit(ground(gx, gy, u, v, true), gx, gy, int(256 * lights.Get(u, v, SLOPE_AROUND[dir]) * more)).data);
+			/* Towards the edges of the square it becomes like the land around it. Where the next mouth stands the bank goes on. */
+			const float along = dir % 2 == 0 ? u : v, across = dir % 2 == 0 ? v : u;
+			const float inside = std::min({along, 1 - along, (mouth->row & MouthPicture::BEFORE) != 0 ? 1.f : across, (mouth->row & MouthPicture::BEHIND) != 0 ? 1.f : 1 - across});
+			auto soft = [inside](float reach) { const float t = Clamp(inside / reach, 0.f, 1.f); return t * t * (3 - 2 * t); };
+			const float there = point.light / 128.f, more = point.part < BankPoint::FLOOR ? there : 1 + CONTRAST * soft(.16f) * (there / SLOPE[dir] - 1); // In the tunnel it is dark.
+			const Colour fine = ground.Get(gx, gy, u, v, Reading::Level), blurred = ground.Get(gx, gy, u, v, Reading::Blurred);
+			const float plain = PLAIN * soft(.30f);
+			auto of = [plain](uint8_t fine, uint8_t blurred) { return static_cast<uint8_t>(fine + (blurred - fine) * plain); };
+			const Colour c(of(fine.r, blurred.r), of(fine.g, blurred.g), of(fine.b, blurred.b));
+			blitter->SetPixel32(dpi.dst_ptr, i, j, PixelColour{0}, ground.Lit(c, gx, gy, int(256 * lights.At(u, v, ground.IsWhite(c)) * more)).data);
 		}
 	}
 	return true;
@@ -443,7 +492,23 @@ static bool IsPaintedToTheEdge(int x, int y)
 {
 	if (x < 0 || y < 0) return true;
 	const TileIndex tile = TileXY(x, y);
-	return IsTileType(tile, TileType::Trees) || (IsTileType(tile, TileType::Clear) && !IsClearGround(tile, ClearGround::Fields));
+	return IsTileType(tile, TileType::Trees) || IsTileType(tile, TileType::Clear);
+}
+
+/** How high is the land at a place of this shape? */
+static float GetHeightOnShape(const GroundShape &shape, float u, float v)
+{
+	const GroundShape::Plane &plane = shape.GetPlane(GroundShape::GetHalfAt(u, v, shape.IsBentWestEast()));
+	return plane.base + plane.along_x * u + plane.along_y * v;
+}
+
+/** Which of the 19 shapes of a square does a picture of open land show? */
+static uint GetShapeOfSprite(SpriteID image)
+{
+	if (image >= SPR_FLAT_1_QUART_SNOW_DESERT_TILE) return (image - SPR_FLAT_1_QUART_SNOW_DESERT_TILE) % SLOPES;
+	if (image >= SPR_FARMLAND_BARE) return (image - SPR_FARMLAND_BARE) % SLOPES;
+	if (image >= SPR_FLAT_ROCKY_LAND_1) return (image - SPR_FLAT_ROCKY_LAND_1) % SLOPES;
+	return image >= SPR_FLAT_ROUGH_LAND_1 ? 0 : (image - SPR_FLAT_BARE_LAND) % SLOPES;
 }
 
 /**
@@ -470,20 +535,25 @@ static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, Til
 	x += ASIDE;
 	if (x + HALF_WIDTH < dpi.left || x - HALF_WIDTH > dpi.left + dpi.width || y + HEIGHT < dpi.top || y - 2 * LEVEL > dpi.top + dpi.height) return true;
 
-	const uint shape = image >= SPR_FLAT_1_QUART_SNOW_DESERT_TILE ? (image - SPR_FLAT_1_QUART_SNOW_DESERT_TILE) % SLOPES : image >= SPR_FLAT_ROCKY_LAND_1 ? (image - SPR_FLAT_ROCKY_LAND_1) % SLOPES :
-			image >= SPR_FLAT_ROUGH_LAND_1 ? 0 : (image - SPR_FLAT_BARE_LAND) % SLOPES;
+	const uint shape = GetShapeOfSprite(image);
 	const bool shore = IsShoreSprite(image), bank = IsBankSprite(image), verge = IsVergeSprite(image);
-	const GroundShape &piece = GroundShape::Get(shore ? SlopeToSpriteOffset(GetTileSlope(tile)) : bank ? image - SPR_RIVER_BANKS : verge ? image - SPR_SAND_VERGES : shape);
+	const GroundShape &piece = GroundShape::Get(shore ? SlopeToSpriteOffset(GetTileSlope(tile)) : bank ? image - SPR_RIVER_BANKS : verge ? image - SPR_VERGES : shape);
 	const int tx = TileX(tile), ty = TileY(tile), flat = (tx + ty) * (HEIGHT / 2);
 	const uint zoom = to_underlying(dpi.zoom);
 	const int step = 1 << zoom;
 
 	const bool canal = verge && IsTileType(tile, TileType::Water);
-	const GroundOfSquare ground(tile, *own, bank || canal, zoom);
+	const BuiltAround built = _square_alone ? BuiltAround{} : BuiltAround{tx, ty};
+	const GroundOfSquare ground(tile, *own, bank || canal, built, zoom);
 	if (!ground.valid) return false;
+	std::optional<CropsOnSquare> crops;
+	if (IsFieldSprite(image)) {
+		crops.emplace(tile, zoom, _square_alone);
+		if (!crops->IsValid()) return false;
+	}
 	const LargePicture::Size chance = _chance.GetSize(zoom);
-	const LightOfSquare lights(tx, ty);
-	const bool even = piece.IsFlat() && lights.IsEven();
+	const LightOfSquare lights(tx, ty, zoom);
+	const GridLines grid(zoom);
 	LargePicture &beach_picture = GetPicture(bank && (_settings_game.game_creation.landscape != LandscapeType::Tropic || GetTropicZone(tile) != TropicZone::Desert) ? EARTH : SAND);
 	if (!beach_picture.IsThere()) return false;
 	const LargePicture::Size beach = beach_picture.GetSize(bank ? zoom : std::min(zoom + 2, LargePicture::SIZES - 1)); // A beach has no dunes: it is seen as from far away, where the sand is smooth.
@@ -530,7 +600,7 @@ static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, Til
 		}
 		return nearest;
 	};
-	auto paint = [&](int i, int j, int aside, float down, float facet, float z) {
+	auto paint = [&](int i, int j, int aside, float down, float z) {
 		const float u = (down - aside / 2.f) / HEIGHT, v = (down + aside / 2.f) / HEIGHT;
 		if (canal) {
 			if (from_land(u, v) > .125f + .05f * (chance.Get(x + aside, flat + int(std::floor(down))).g / 255.f - .5f)) return;
@@ -539,7 +609,15 @@ static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, Til
 			if (there.g * 10 < there.r * 11 || there.g * 10 < there.b * 13) return;
 		}
 		const int gx = x + aside, gy = flat + int(std::floor(down));
-		Colour c = ground(gx, flat + down, u, v, piece.IsFlat());
+		auto get = [&](Reading reading) {
+			if (!crops.has_value()) return ground.Get(gx, flat + down, u, v, reading);
+			const uint8_t luck = chance.Get(gx, gy).g;
+			const float much = crops->GetCover(u, v, luck);
+			if (much == 0) return ground.Get(gx, flat + down, u, v, reading);
+			const Colour crop = crops->Get(gx, flat + down, u, v, luck, piece.IsFlat(), reading == Reading::Blurred);
+			return much == 1 ? crop : Mix(ground.Get(gx, flat + down, u, v, reading), crop, much);
+		};
+		Colour c = get(piece.IsFlat() ? Reading::Level : Reading::Slope);
 		float shallow = 0; // How much of the water one sees here, where the land ends.
 		bool sandy = false;
 		if (shore || bank) {
@@ -575,10 +653,13 @@ static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, Til
 			}
 			if (dry < 0) shallow = -dry / depth;
 		}
-		int light = 256;
-		if (!even) light = int(256 * lights.Get(u, v, facet));
-		if (sandy && light != 256) light = 256 + (light - 256) / 2;
-		c = ground.Lit(c, gx, gy, light);
+		float light = lights.At(u, v, ground.IsWhite(c));
+		if (sandy) light = (1 + light) / 2;
+		if (built.count > 0) light *= built.GetLight(u, v);
+		c = ground.Lit(c, gx, gy, int(256 * light));
+		if (grid.AreSeen()) {
+			if (const float cover = grid.GetCover(u, v); cover > 0) c = grid.Draw(c, cover, GetBrightness(get(Reading::Blurred)) * light);
+		}
 		if (shallow > 0) {
 			const Colour below = blitter->GetPixel32(dpi.dst_ptr, i, j);
 			shallow = .25f + .75f * shallow;
@@ -602,10 +683,49 @@ static bool PaintSquare(SpriteID image, PaletteID pal, const SubSprite *sub, Til
 		const int last = edge ? int(std::floor(column.first)) : std::min<int>(lowest, int(std::floor(column.last)) + (wet ? 2 * step : edges == GroundEdges::Exact ? 0 : step)); // One step more at the end, or there is a gap to the next square.
 		for (int j = GetFirstStep(y + first - dpi.top, step); j * step < dpi.height && dpi.top + j * step < y + last; j++) {
 			const GroundShape::Place place = column.Get(dpi.top + j * step - y);
-			paint(i, j, aside, place.down, 1.f + .20f * place.plane->along_x / LEVEL - .24f * place.plane->along_y / LEVEL, place.high);
+			paint(i, j, aside, place.down, place.high);
 		}
 	}
+	if (edge) return true;
+
+	/* What stands on the ground. */
+	const ThingsOnSquare things = IsMeadowSprite(image) ? GetHayOnSquare(tx, ty) : crops.has_value() && crops->HasBales() ? GetBalesOnSquare(tx, ty) : ThingsOnSquare{};
+	for (const PlacedThing &thing : things) {
+		PaintGroundThing(thing.thing, x + int((thing.v - thing.u) * HALF_WIDTH), y + int((thing.u + thing.v) * (HEIGHT / 2) - GetHeightOnShape(piece, thing.u, thing.v)), dpi, lights.At(thing.u, thing.v, false));
+	}
 	return true;
+}
+
+/**
+ * Draw the grid over a square with its old picture, which is there already.
+ * @param image The sprite.
+ * @param x Where its top corner lies in the viewport.
+ * @param y The same, at the height of its lowest corner.
+ * @param dpi The part of the screen that is painted.
+ */
+void PaintGridOnOldGround(SpriteID image, int x, int y, const DrawPixelInfo &dpi)
+{
+	if (image < SPR_FLAT_BARE_LAND || image >= SPR_FLAT_SNOW_DESERT_TILE + SLOPES || BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 32) return;
+	const GridLines grid(to_underlying(dpi.zoom));
+	if (!grid.AreSeen()) return;
+	x += ASIDE;
+	if (x + HALF_WIDTH < dpi.left || x - HALF_WIDTH > dpi.left + dpi.width || y + HEIGHT < dpi.top || y - 2 * LEVEL > dpi.top + dpi.height) return;
+
+	const LandscapeType land = _settings_game.game_creation.landscape;
+	const bool ripe = image >= SPR_FARMLAND_STATE_6 && image < SPR_FARMLAND_HAYPACKS + SLOPES, bright = ripe || land == LandscapeType::Toyland || image >= SPR_FLAT_1_QUART_SNOW_DESERT_TILE + 2 * SLOPES;
+	const float around = !bright ? 90.f : land == LandscapeType::Arctic && !ripe ? 225.f : 152.f;
+	const GroundShape &piece = GroundShape::Get(GetShapeOfSprite(image));
+	const int step = 1 << to_underlying(dpi.zoom);
+	Blitter *blitter = BlitterFactory::GetCurrentBlitter();
+	for (int i = GetFirstStep(x - HALF_WIDTH - dpi.left, step); i * step < dpi.width && dpi.left + i * step < x + HALF_WIDTH; i++) {
+		const int aside = dpi.left + i * step - x;
+		const GroundShape::Column column = piece.GetColumn(aside);
+		for (int j = GetFirstStep(y + int(std::floor(column.first)) - dpi.top, step); j * step < dpi.height && dpi.top + j * step < y + int(std::floor(column.last)) + step; j++) {
+			const float down = column.Get(dpi.top + j * step - y).down;
+			const float cover = grid.GetCover((down - aside / 2.f) / HEIGHT, (down + aside / 2.f) / HEIGHT);
+			if (cover > 0) blitter->SetPixel32(dpi.dst_ptr, i, j, PixelColour{0}, grid.Draw(blitter->GetPixel32(dpi.dst_ptr, i, j), cover, around).data);
+		}
+	}
 }
 
 /**
@@ -701,7 +821,7 @@ static GroundFromAfar LookFromAfar(const GroundOfSquare &ground)
 	uint64_t r = 0, g = 0, b = 0;
 	for (int y = 0; y < PLACES; y++) for (int x = 0; x < PLACES; x++) {
 		const int gx = x * 3 * APART, gy = y * 3 * APART;
-		const Colour c = ground.Lit(ground(gx, gy, .5f, .5f, true), gx, gy, 256);
+		const Colour c = ground.Lit(ground.Get(gx, gy, .5f, .5f, Reading::Level), gx, gy, 256);
 		r += c.r;
 		g += c.g;
 		b += c.b;
@@ -710,12 +830,10 @@ static GroundFromAfar LookFromAfar(const GroundOfSquare &ground)
 	return {Colour(r / ALL, g / ALL, b / ALL)};
 }
 
-/** How bright is a square of the land in the far view? 256 is the light of flat land. */
-int GetLightFromAfar(TileIndex tile)
+/** How bright is a square of the land in the far view? 256 is the light of flat land. @param white Whether snow lies there. */
+int GetLightFromAfar(TileIndex tile, bool white)
 {
-	const int x = TileX(tile), y = TileY(tile);
-	const int north = TileHeight(tile), west = TileHeight(TileXY(x + 1, y)), east = TileHeight(TileXY(x, y + 1)), south = TileHeight(TileXY(x + 1, y + 1));
-	return int(256 * LightOfSquare(x, y).Get(.5f, .5f, 1.f + .20f * (west + south - north - east) / 2 - .24f * (east + south - north - west) / 2));
+	return int(256 * GetMeanLight(GetHeightsAround(TileX(tile), TileY(tile)), white));
 }
 
 /**
@@ -738,7 +856,7 @@ std::optional<GroundFromAfar> GetGroundFromAfar(TileIndex tile, bool lit, bool *
 			return std::nullopt;
 		}
 		AutoRestoreBackup alone(_square_alone, true);
-		const GroundOfSquare ground(tile, *parts, false, to_underlying(ZoomLevel::SpriteMax));
+		const GroundOfSquare ground(tile, *parts, false, {}, to_underlying(ZoomLevel::SpriteMax));
 		if (!ground.valid) return std::nullopt;
 		it = _mixtures.emplace(key, MixtureFromAfar{ground, LookFromAfar(ground)}).first;
 		const auto most = std::ranges::max_element(*parts);
@@ -749,7 +867,8 @@ std::optional<GroundFromAfar> GetGroundFromAfar(TileIndex tile, bool lit, bool *
 	}
 	GroundFromAfar look = it->second.look;
 	const int gx = (int(TileY(tile)) - int(TileX(tile))) * HALF_WIDTH, gy = (TileX(tile) + TileY(tile) + 1) * (HEIGHT / 2);
-	look.colour = it->second.ground.Lit(look.colour, gx, gy, lit ? GetLightFromAfar(tile) : 256);
+	const GroundOfSquare &ground = it->second.ground;
+	look.colour = ground.Lit(look.colour, gx, gy, lit ? GetLightFromAfar(tile, ground.IsWhite(look.colour)) : 256);
 	return look;
 }
 
@@ -773,4 +892,10 @@ PatternFromAfar GetPatternFromAfar(uint8_t picture, int x, int y, ZoomLevel zoom
 bool ShowSquareAlone(bool alone)
 {
 	return std::exchange(_square_alone, alone);
+}
+
+/** Are squares painted that way now? */
+bool IsSquareShownAlone()
+{
+	return _square_alone;
 }

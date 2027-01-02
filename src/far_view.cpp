@@ -21,12 +21,14 @@
 #include "air_map.h"
 #include "bridge_map.h"
 #include "clear_map.h"
+#include "crop_field.h"
 #include "house.h"
 #include "industry.h"
 #include "industry_map.h"
 #include "landscape.h"
 #include "map_func.h"
 #include "new_ground.h"
+#include "own_mouth.h"
 #include "newgrf_roadstop.h"
 #include "newgrf_station.h"
 #include "object_base.h"
@@ -299,7 +301,12 @@ static void PutGround(FarSquare &square, TileIndex tile, bool lit)
 		return;
 	}
 	const bool fields = IsTileType(tile, TileType::Clear) && IsClearGround(tile, ClearGround::Fields);
-	if (!fields && HasNewGround()) {
+	if (fields && HasNewGround()) {
+		const Crop crop = GetCropOfTile(tile);
+		Put(square, GetLook(LookKey(TileType::Clear).Add(3, to_underlying(crop.phase), crop.wide), {{tile}}, SquareParts::Ground, true), lit ? GetLightFromAfar(tile) : 256);
+		return;
+	}
+	if (HasNewGround()) {
 		bool unknown = false;
 		const auto ground = GetGroundFromAfar(tile, lit, _unknown != nullptr ? &unknown : nullptr);
 		if (unknown) {

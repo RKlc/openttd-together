@@ -780,6 +780,7 @@ SettingsContainer &GetSettingsTree()
 				viewports->Add(new SettingEntry("gui.redrawn_pictures"));
 				viewports->Add(new SettingEntry("gui.redrawn_trees"));
 				viewports->Add(new SettingEntry("gui.painted_ground"));
+				viewports->Add(new SettingEntry("gui.grid_with_tool"));
 				viewports->Add(new SettingEntry("gui.painted_faces"));
 				viewports->Add(new SettingEntry("gui.measure_tooltip"));
 				viewports->Add(new SettingEntry("gui.loading_indicators"));

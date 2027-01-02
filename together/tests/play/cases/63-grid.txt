@@ -1,0 +1,78 @@
+# The thin lines between the squares of the land. They come with a tool that builds something or tells something about the land, and go with it. The key H and the menu of the cog wheel show them always. Each of the two works without the other
+start --save meadow.sav
+goto 47 57
+away
+expect no grid
+# A toolbar that is only open holds no tool
+key l
+expect window "Landscaping"
+expect no grid
+press "Raise a corner of land"
+expect grid within 2
+look tool
+key Escape
+expect no grid within 2
+# The sign, the query about the land and the picker are tools, too
+press "Place sign"
+expect grid within 2
+press "Place sign"
+expect no grid within 2
+# The key H: always there, whatever the mouse holds
+key h
+expect grid within 2
+look always
+press "Raise a corner of land"
+expect grid
+key Escape
+wait 1
+expect grid
+# The menu of the cog wheel says so, and switches it off
+press "Options, settings, sound and music"
+expect ticked "Grid" within 2
+expect key "H" on "Grid" in "DropdownMenu"
+choose "Grid"
+expect unticked "Grid" within 2
+look menu
+key Escape
+away
+expect no grid within 2
+# It still comes with a tool
+press "Raise a corner of land"
+expect grid within 2
+key Escape
+expect no grid within 2
+# Somebody does not want it with a tool. The key still works
+con set gui.grid_with_tool off
+press "Raise a corner of land"
+wait 1
+expect no grid
+key h
+expect grid within 2
+key h
+expect no grid within 2
+key Escape
+con set gui.grid_with_tool on
+close "Landscaping"
+# Looking for the next stop of a train is no such tool
+include rail.inc
+press "Build railway station"
+press "Select railway station orientation" 1st
+drag 54 62 57 62
+press "Autorail"
+drag 58 62 66 62
+press "Build train depot"
+press "Select railway depot orientation" 1st
+click 67 62
+close "Concrete"
+expect no error
+click 67 62
+expect window "Train Depot"
+include buy-train.inc
+press "Show train's orders" in "Train #1"
+# "Go To" is already pressed when a vehicle has no orders
+expect button "Go To" pressed
+wait 1
+expect no grid
+click 55 62
+expect train 1 orders 1 within 3
+expect no error

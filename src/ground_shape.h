@@ -112,6 +112,15 @@ public:
 	bool IsFlat() const { return this->flat; }
 	Column GetColumn(int aside) const { return Column(*this, aside); }
 
+	/** Is it bent along the line from the left to the right corner, and not along the one from the top to the bottom? */
+	bool IsBentWestEast() const { return this->fold_west_east; }
+
+	/** Get one of the two halves. */
+	const Plane &GetPlane(int half) const { return this->planes[half]; }
+
+	/** On which half of a square that is bent like this does a place lie? Both distances go from 0 at the top corner to 1. */
+	static int GetHalfAt(float along_x, float along_y, bool bent_west_east) { return bent_west_east ? (along_x + along_y < 1 ? 0 : 1) : (along_y < along_x ? 0 : 1); }
+
 	/** Get the shape for a picture of the base graphics, which has its 19 pictures of the land in the order of SlopeToSpriteOffset(). */
 	static const GroundShape &Get(uint offset);
 

@@ -59,6 +59,7 @@ AirType _last_built_airtype = AIRTYPE_BEGIN;
 #include "linkgraph/linkgraph_gui.h"
 #include "newgrf_debug.h"
 #include "hotkeys.h"
+#include "ground_grid.h"
 #include "menu_keys.h"
 #include "engine_base.h"
 #include "highscore.h"
@@ -421,6 +422,7 @@ enum class OptionMenuEntries : uint8_t {
 	TransparentStationSigns, ///< Toggle transparency of signs and names.
 	ShowMoneyText,
 	ShowHiddenSigns,
+	Grid, ///< Toggle the grid on the land.
 };
 
 /** A kind of station whose names can be switched off on the map. */
@@ -566,6 +568,7 @@ static DropDownList MakeTraditionalOptionsMenu()
 	if (_settings_client.gui.allow_hiding_waypoint_labels) {
 		list.push_back(MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS), STR_SETTINGS_MENU_SHOW_HIDDEN_SIGNS, OptionMenuEntries::ShowHiddenSigns, false));
 	}
+	list.push_back(WithMenuKeys(MakeDropDownListCheckedItem(_settings_client.gui.show_grid,            STR_SETTINGS_MENU_GRID,                    OptionMenuEntries::Grid, false), STR_SETTINGS_MENU_GRID));
 	list.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullAnimation),        STR_SETTINGS_MENU_FULL_ANIMATION,          OptionMenuEntries::FullAnimation, false));
 	list.push_back(MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullDetail),           STR_SETTINGS_MENU_FULL_DETAIL,             OptionMenuEntries::FullDetails, false));
 	list.push_back(MakeDropDownListCheckedItem(IsTransparencySet(TransparencyOption::Houses),                           STR_SETTINGS_MENU_TRANSPARENT_BUILDINGS,   OptionMenuEntries::TransparentBuildings, false));
@@ -626,6 +629,7 @@ static DropDownList MakeGroupedOptionsMenu()
 	add_group(STR_SETTINGS_MENU_HEADING_NAMES, std::move(names));
 
 	DropDownList picture;
+	add_switch(picture, WithMenuKeys(MakeDropDownListCheckedItem(_settings_client.gui.show_grid, STR_SETTINGS_MENU_GRID, OptionMenuEntries::Grid), STR_SETTINGS_MENU_GRID));
 	add_switch(picture, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullAnimation), STR_SETTINGS_MENU_FULL_ANIMATION, OptionMenuEntries::FullAnimation));
 	add_switch(picture, MakeDropDownListCheckedItem(_display_opt.Test(DisplayOption::FullDetail), STR_SETTINGS_MENU_FULL_DETAIL, OptionMenuEntries::FullDetails));
 	add_switch(picture, MakeDropDownListCheckedItem(HasBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS), STR_SETTINGS_MENU_SHORT_MONEY, OptionMenuEntries::ShowMoneyText));
@@ -689,6 +693,7 @@ static CallBackFunction MenuClickSettings(int index)
 		case OptionMenuEntries::TransparentStationSigns: ToggleTransparency(TransparencyOption::Signs); break;
 		case OptionMenuEntries::ShowMoneyText:           ToggleBit(_extra_display_opt, XDO_SHOW_MONEY_TEXT_EFFECTS); break;
 		case OptionMenuEntries::ShowHiddenSigns:         ToggleBit(_extra_display_opt, XDO_SHOW_HIDDEN_SIGNS); break;
+		case OptionMenuEntries::Grid:                    FlipGrid(); break;
 	}
 	if (stays_open) {
 		if (HasDropDownMenu(toolbar)) {

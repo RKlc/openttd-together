@@ -1,6 +1,6 @@
-"""The mouth of a tunnel as it stands in an excavation: only its masonry, without the hill around it.
+"""The mouth of a tunnel: only its masonry, without the hill around it. In an excavation a railway has a straight wall with the vault behind it; on the surface the wall has round shoulders, and goes on to the next mouth.
 
-    blender -b -P mouth.py -- <folder> [0 1 2 3]          KIND=road: the concrete tube of a road instead of the stone mouth of a railway; TUBE=0: only the wall, without the vault behind it; HILL=1: the mouth on the surface, in the hill of hill.py, which the program paints; SAMPLES=64 is enough for a look
+    blender -b -P mouth.py -- <folder> [0 1 2 3]          KIND=road: the concrete tube of a road instead of the stone mouth of a railway; TUBE=0: only the wall, without the vault behind it; HILL=1: the mouth on the surface, in the bank of hill.py, which the program paints, and then ROW=<0..3>: what stands beside it, see there; SAMPLES=64 is enough for a look
 
 One square is one unit, x to the lower left, y to the lower right, 256 points to a square. The directions are those of the game: 0 the tunnel goes to the upper right, 1 lower right, 2 lower left, 3 upper left.
 Writes <d>-under.png, which lies below a train, and <d>-over.png, which covers it. The top corner of the square, on the level of the track, is at OX, OY. The sizes are those of the mouths of the CZTR rails and roads.
@@ -8,12 +8,12 @@ The light comes from the right, as on the houses of the towns.
 """
 import bpy, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); CODE = os.path.dirname(HERE)
-sys.path[:0] = [os.path.join(CODE, 'rendered'), os.path.join(CODE, 'airports')]
-import headquarters as h, buildings as b
+sys.path[:0] = [HERE, os.path.join(CODE, 'rendered'), os.path.join(CODE, 'airports')]
+import headquarters as h, buildings as b, hill as form
 import numpy as np
 from buildings import obj
 W, H, OX, OY = 384, 224, 224, 88; h.W, h.H = W, H
-HILL = os.environ.get('HILL', '0') != '0'; TUBE = os.environ.get('TUBE', '1') != '0' and not HILL; ROAD = os.environ.get('KIND', 'rail') == 'road'; SHADOW = .80
+HILL, ROW = os.environ.get('HILL', '0') != '0', int(os.environ.get('ROW', 0)); TUBE = os.environ.get('TUBE', '1') != '0' and not HILL; ROAD = os.environ.get('KIND', 'rail') == 'road'; SHADOW = .80
 XW, T, Y0, Y1, TOP = .570, .060, .130, .870, .490                                 # the wall: its front, its thickness, from where to where, its height without the coping
 R, SPRING, C = .158, .232, .5                                                      # the arch: half its width, where it begins to bend, its middle
 if ROAD: XW, R, SPRING = .600, .290, .130
@@ -49,6 +49,7 @@ def arch(r, n=28, foot=0.):                            # the outline of the open
     return [(C - r, foot)] + [(C - r * math.cos(math.pi * i / n), SPRING + r * math.sin(math.pi * i / n)) for i in range(n + 1)] + [(C + r, foot)]
 def strip(a, c, xa, xc, m, smooth=True):              # a band between two outlines, each in its own plane
     k = len(a); v = [(xa, y, z) for y, z in a] + [(xc, y, z) for y, z in c]; return obj(v, [(i, i + 1, k + i + 1, k + i) for i in range(k - 1)], m, smooth=smooth)
+def only_hides(o): o.is_holdout = True; o.visible_shadow = o.visible_diffuse = o.visible_glossy = False      # it is not seen itself, and throws no shadow
 def slab(pts, x0, x1, m):                              # a flat piece of wall, given in (y, z)
     k = len(pts); v = [(x, y, z) for x in (x0, x1) for y, z in pts]; return obj(v, [tuple(range(k - 1, -1, -1)), tuple(range(k, 2 * k))] + [(i, (i + 1) % k, k + (i + 1) % k, k + i) for i in range(k)], m)
 
@@ -57,15 +58,59 @@ def outside(near, xa, xc, m, r=None):                  # the vault from outside:
 def tube(near, front):                                 # the mouth of a road: a tube of concrete with a collar, and two low walls
     wall = lambda: b.mat('m-concrete', (200, 188, 164), .9, dirt=.34, dirt_size=7, grime=.20); dark = lambda: b.mat('m-inside', (146, 138, 120), .95, dirt=.3, glow=.045); light = lambda: b.mat('m-collar', (222, 212, 188), .9, dirt=.26, dirt_size=9, grime=.14)
     x1 = XW + .045; B = OUT + .030; b.on('under'); strip(arch(R), arch(R), .37 if HILL else 0., x1, dark()); HILL or outside(near, XW, 0., wall()); outside(near, x1, XW, light(), B)
-    if HILL and front: b.on('under'); obj([(.37, C - R, 0), (.37, C + R, 0), (.37, C + R, SPRING + R), (.37, C - R, SPRING + R)], [(0, 1, 2, 3)], b.mat('black', (7, 7, 7), 1.))
+    if HILL and front: b.on('under'); o = arch(R); obj([(.37, *p) for p in o], [tuple(range(len(o)))], b.mat('black', (7, 7, 7), 1.))
     for x, inner, outer, m in ((x1, R, B, light), (XW, OUT, B, light), (0., R, OUT, wall))[:2 if HILL else 3]:
         g = list(zip(arch(inner), arch(outer)))
         for i, ((p, q), (p2, q2)) in enumerate(zip(g, g[1:])):
-            s = 'a' if i < len(g) // 2 else 'b'; b.on('over' if s == near or min(p[1], p2[1]) >= SPRING + R * .55 else 'under'); obj([(x, *p), (x, *q), (x, *q2), (x, *p2)], [(0, 1, 2, 3)], m())
+            s = 'a' if i < len(g) // 2 else 'b'; over = s == near or min(p[1], p2[1]) >= SPRING + R * .55; face = lambda: obj([(x, *p), (x, *q), (x, *q2), (x, *p2)], [(0, 1, 2, 3)], m()); b.on('over' if over else 'under'); face()
+            if ROW and not over: b.on('over'); only_hides(face())                         # the wall stands behind it
+    if ROW:
+        road_wall(near, wall, light); q = arch(R); k = len(q) // 2; b.on('over')
+        for p, p2 in list(zip(q, q[1:]))[k if near == 'a' else 0:None if near == 'a' else k]:
+            if min(p[1], p2[1]) < SPRING + R * .55: only_hides(strip([p, p2], [p, p2], .37, x1, dark()))           # the inner side of the vault hides the wall around it
     for s, y in (('a', C - R - .070), ('b', C + R + .020)):
         b.on('over' if s == near else 'under'); v = [(x, yy, z) for yy in (y, y + .050) for x, z in ((x1, 0), (.985, 0), (.985, .050), (x1, .120))]; obj(v, [(0, 1, 2, 3), (7, 6, 5, 4), (1, 5, 6, 2), (2, 6, 7, 3)], light())
-def mouth(near, front):
-    if ROAD: return tube(near, front)                                       # front: whether one looks into it. near: which side of the track lies nearer to the eye, 'a' (small y) or 'b'. That side and everything above the track covers a train
+def road_wall(near, wall, light):                      # beside other mouths a wall stands between the tubes, and its top runs out along the last of them
+    top = lambda y: float(form.wall_top(y, True, ROW)); end = form.END[True]; x0, x1 = form.WALL; B = OUT + .020
+    for s, sign, far in (('a', -1, 0. if ROW & 1 else C - end), ('b', 1, 1. if ROW & 2 else C + end)):
+        o = [(C + sign * B * math.sin(math.pi / 2 * i / 20), SPRING + B * math.cos(math.pi / 2 * i / 20)) for i in range(21)]; ys = line(C + sign * B, far, 8)
+        for (ya, za), (yc, zc) in zip(o, o[1:]): b.on('over'); slab([(ya, za), (yc, zc), (yc, top(yc)), (ya, top(ya))][::sign], x0, x1, wall())
+        for ya, yc in zip(ys, ys[1:]): b.on('over' if s == near else 'under'); slab([(ya, 0), (yc, 0), (yc, SPRING), (ya, SPRING)][::sign], x0, x1, wall()); b.on('over'); slab([(ya, SPRING), (yc, SPRING), (yc, top(yc)), (ya, top(ya))][::sign], x0, x1, wall())
+        ys = line(C, far, 24); b.on('over')
+        for ya, yc in zip(ys, ys[1:]): slab([(ya, top(ya) - .004), (yc, top(yc) - .004), (yc, top(yc) + .024), (ya, top(ya) + .024)][::sign], x0 - .008, x1 + .010, light())
+def line(p, q, n): return [p + (q - p) * i / n for i in range(n + 1)]
+def round_mouth(near, front):                          # the wall on the surface: its top runs along the curve of the bank
+    def side(s): b.on('over' if s == near else 'under')
+    top = lambda y: float(form.wall_top(y, False, ROW)); end = form.END[False]; x0, x1 = XW - T, XW; ya, yb = 0. if ROW & 1 else C - end, 1. if ROW & 2 else C + end
+    for s, p, q in (('a', ya, C - R), ('b', C + R, yb)):                              # on both sides of the arch
+        ys = line(p, q, 10)
+        for u, v in zip(ys, ys[1:]): side(s); slab([(u, 0), (v, 0), (v, SPRING), (u, SPRING)], x0, x1, WALL()); b.on('over'); slab([(u, SPRING), (v, SPRING), (v, top(v)), (u, top(u))], x0, x1, WALL())       # above a train it lies before the earth behind it
+    b.on('over'); o = arch(R); half = len(o) // 2; a = [p for p in o if p[1] >= SPRING - 1e-6]
+    for p, q in zip(a, a[1:]): slab([p, q, (q[0], top(q[0])), (p[0], top(p[0]))], x0, x1, WALL())
+    ys = line(ya, yb, (9, 11, 11, 12)[ROW])                                            # the stones on top
+    for u, v in zip(ys, ys[1:]):
+        w = line(u + .0015, v - .0015, 4)
+        for p, q in zip(w, w[1:]): slab([(p, top(p) - .004), (q, top(q) - .004), (q, top(q) + .026), (p, top(p) + .026)], x0 - .008, x1 + .011, CAP())
+    for s in 'ab':                                                                    # the ring around the opening
+        g = list(zip(arch(R - .002), arch(R + .030))); g = g[:half + 1] if s == 'a' else g[half:]
+        for (p, q), (p2, q2) in zip(g, g[1:]): b.on('over' if s == near or min(p[1], p2[1]) >= SPRING - 1e-6 else 'under'); [obj([(x, *p), (x, *q), (x, *q2), (x, *p2)][::d], [(0, 1, 2, 3)], RING()) for x, d in ((x1 + .004, 1), (x0 - .004, -1))]
+    for s, y, next_ in (('a', C - end, ROW & 1), ('b', C + end - .040, ROW & 2)):           # the two low walls in front, bent like the bank behind them
+        if s == near and not front: continue                                          # seen from behind the bank hides it, but for a few points of its end
+        hi = (.300 if next_ else top(C - end if s == 'a' else C + end) - .026); lo = .030; n = 8; pts = []
+        for i in range(n + 1): t = i / n; pts.append((x1 + (.965 - x1) * t, lo + (hi - lo) * (1 - t) ** (1.0 if next_ else 1.35)))
+        if s != near and hi > SPRING:                                                 # what is higher than a train lies before the big wall behind it: one more point where it begins
+            k = next(k for k, p in enumerate(pts) if p[1] < SPRING); (xa, za), (xc, zc) = pts[k - 1:k + 1]; pts.insert(k, (xa + (xc - xa) * (za - SPRING) / (za - zc), SPRING))
+        for (xa, za), (xc, zc) in zip(pts, pts[1:]):
+            high = s != near and max(za, zc) > SPRING + 1e-6; box = lambda p, q, r, t: [(x, yy, z) for yy in (y, y + .040) for x, z in ((xa, p), (xc, q), (xc, r), (xa, t))]; sides = [(0, 1, 2, 3), (7, 6, 5, 4)]
+            side(s); obj(box(0, 0, min(zc, SPRING) if high else zc, min(za, SPRING) if high else za), sides, WALL())
+            if high: b.on('over'); obj(box(SPRING, SPRING, zc, za), sides, WALL())
+            t = .018; last = xc > .96; v = [(x, yy, z) for yy in (y - .004, y + .044) for x, z in ((xa, za), (xc, zc), (xc, zc + t), (xa, za + t))]; obj(v, sides + [(2, 6, 7, 3), (0, 4, 5, 1)] + ([(1, 5, 6, 2)] if last else []) + ([(0, 3, 7, 4)] if xa <= x1 + 1e-6 else []), CAP())
+            if s != near and not high: b.on('over'); only_hides(obj(v, sides + [(2, 6, 7, 3), (0, 4, 5, 1)], CAP()))      # in the upper layer
+        side(s); v = [(.965, yy, z) for yy, z in ((y, 0), (y + .040, 0), (y + .040, lo), (y, lo))]; obj(v, [(0, 1, 2, 3)], WALL())
+    if front: deep = x0 - .10; b.on('under'); strip(arch(R), arch(R), deep, x0 + .001, INSIDE()); obj([(deep, C - R, 0), (deep, C + R, 0), (deep, C + R, SPRING + R), (deep, C - R, SPRING + R)], [(0, 1, 2, 3)], b.mat('black', (10, 9, 8), 1.))
+def mouth(near, front):                                # front: whether one looks into it. near: which side of the track lies nearer to the eye, 'a' (small y) or 'b'. That side and everything above the track covers a train
+    if ROAD: return tube(near, front)
+    if HILL: return round_mouth(near, front)
     def side(s): b.on('over' if s == near else 'under')
     x0, x1 = XW - T, XW; o = arch(R); half = len(o) // 2
     for s, y0, y1 in (('a', Y0, C - R), ('b', C + R, Y1)):                       # the two sides of the wall up to where the arch begins
@@ -102,13 +147,14 @@ def shoot(d, out):
     dx, dy = (W / 2 - OX) / b.PX / math.sqrt(2), H / 2 - OY; f = (-math.cos(math.radians(30)) / math.sqrt(2),) * 2 + (-.5,); s.camera.location = (-dx - 30 * f[0], dx - 30 * f[1], -dy / b.HZ - 30 * f[2])
     b.on('ground')
     if HILL:
-        sys.path.insert(0, HERE); import hill as form
-        n = 120; q = [form.turned(i / n, j / n, d) + (float(form.hill(np.float64(i / n), np.float64(j / n), ROAD)),) for i in range(n + 1) for j in range(n + 1)]; c = lambda i, j: bool(form.cut(np.float64((i + .5) / n), np.float64((j + .5) / n), ROAD))
+        n = 120; q = [form.turned(i / n, j / n, d) + (float(form.hill(np.float64(i / n), np.float64(j / n), ROAD, ROW)),) for i in range(n + 1) for j in range(n + 1)]; c = lambda i, j: bool(form.cut(np.float64((i + .5) / n), np.float64((j + .5) / n), ROAD))
         low = [form.turned(i / n, j / n, d) + (0.,) for i in range(n + 1) for j in range(n + 1)]; k = len(q); face = lambda o, i, j: (o + i * (n + 1) + j, o + (i + 1) * (n + 1) + j, o + (i + 1) * (n + 1) + j + 1, o + i * (n + 1) + j + 1)
-        g = obj(q + low, [face(0, i, j) if not c(i, j) else face(k, i, j) for i in range(n) for j in range(n) if not form.gone(np.float64((i + .5) / n), np.float64((j + .5) / n), ROAD)], b.mat('floor', (120, 88, 58), 1.), smooth=True)
+        g = obj(q + low, [face(0, i, j) if not c(i, j) else face(k, i, j) for i in range(n) for j in range(n) if not form.gone(np.float64((i + .5) / n), np.float64((j + .5) / n), ROAD, ROW)], b.mat('floor', (120, 88, 58), 1.), smooth=True)
+        edge = [(u, v, z) for u, v, z in q if max(u, v) > 1 - 1e-6]; edge.sort(key=lambda p: p[0] - p[1]); edge = [(u + .002 * (u > 1 - 1e-6), v + .002 * (v > 1 - 1e-6), z) for u, v, z in edge]; m = len(edge); b.on('edge')        # the land goes on beside the square: one does not see below it from there
+        only_hides(obj(edge + [(u, v, -.4) for u, v, z in edge], [(i, i + 1, m + i + 1, m + i) for i in range(m - 1)], b.mat('floor', (120, 88, 58), 1.)))
     else: g = obj([(-.4, -1, 0), (1.8, -1, 0), (1.8, 1, 0), (-.4, 1, 0)], [(0, 1, 2, 3)], b.mat('floor', (120, 88, 58), 1.))
     def take(show):
-        if HILL: g.is_shadow_catcher = 'ground' in show; g.is_holdout = 'ground' not in show; show = show + ('ground',)          # what the hill hides is not there
+        if HILL: g.is_shadow_catcher = 'ground' in show; g.is_holdout = 'ground' not in show; show = show + ('ground', 'edge')          # what the hill hides is not there
         else: g.is_shadow_catcher = True
         for o in s.objects:
             if o.type == 'MESH': o.visible_camera = o.get('layer') in show

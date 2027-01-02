@@ -17,6 +17,7 @@ add_test_files(
     far_view.cpp
     flatset_type.cpp
     format_target.cpp
+    ground_look.cpp
     history_func.cpp
     hotkeys.cpp
     industry_chain.cpp

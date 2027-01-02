@@ -471,6 +471,7 @@ class Player:
         elif w[0] == "station" and w[2] == "squares":      # of railway platform: above the ground, below it
             st = lambda: self.json("state")["stations"][int(w[1]) - 1]; every(lambda: [st()["above"], st()["below"]] == [int(w[3]), int(w[4])], lambda: "%s has %d squares of platform above the ground and %d below it, not %s and %s" % (st()["name"], st()["above"], st()["below"], w[3], w[4]))
         elif w[0] in ("vehicles", "stations"): every(lambda: len(self.json("state")[w[0]]) == int(w[1]), lambda: "not %s %s but %d" % (w[1], w[0], len(self.json("state")[w[0]])))
+        elif w in (["grid"], ["no", "grid"]): every(lambda: self.json("state")["grid"] == (w == ["grid"]), "the grid is %s" % ("not there" if w == ["grid"] else "there"))
         elif w[0] == "trees": every(lambda: self.json("state")["trees"] == w[1], lambda: "the trees of the hot or the cold land have the %s pictures" % self.json("state")["trees"])
         elif w[:2] == ["joined", "depots"]: every(lambda: self.json("state")["joined"] == int(w[2]), lambda: "a road leads to %d of the player's road vehicle depots, not to %s" % (self.json("state")["joined"], w[2]))
         elif w[0] == "company": every(lambda: self.json("state")["company"] == int(w[1]) - 1, lambda: "not company %s but %d" % (w[1], self.json("state")["company"] + 1))

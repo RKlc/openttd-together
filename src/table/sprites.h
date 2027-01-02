@@ -538,13 +538,17 @@ static const SpriteID SPR_ORIGINAL_TREES = 0x06AD;   ///< The first of their pic
 static const SpriteID SPR_DUP_TREES_BASE = SPR_TREES_BASE + TREE_KIND_COUNT * TREE_SPRITES_PER_KIND; ///< The old picture of every kind, fully grown, as the first file of the base graphics has it.
 
 /**
- * The mouths of tunnels without the hill around them, as they stand in an excavation: first with the vault behind the wall, then the wall alone. For each of the four directions what lies below a
- * vehicle, and what covers it.
+ * The mouths of tunnels without the hill around them: first as they stand in an excavation, with the vault behind the wall. For railways and then for roads, for each of the four directions, what lies
+ * below a vehicle and what covers it.
  */
 static const SpriteID SPR_TUNNEL_MOUTHS_BASE = SPR_DUP_TREES_BASE + TREE_KIND_COUNT;
-static const uint8_t TUNNEL_MOUTHS_COUNT = 160;       ///< Number of all pictures of ours on the land: 16 mouths in the excavation, 16 on the surface, and those below. The last numbers are free.
-static const SpriteID SPR_RIVER_BANKS = SPR_TUNNEL_MOUTHS_BASE + 32; ///< An empty one for each shape of a square: the program paints the banks itself.
+static const uint8_t TUNNEL_MOUTHS_COUNT = 208;       ///< Number of all pictures of ours on the land, those below among them. The last numbers are free.
+static const SpriteID SPR_MOUTHS_ON_LAND = SPR_TUNNEL_MOUTHS_BASE + 16; ///< The same on the surface, where the program paints the bank around the wall.
+static const SpriteID SPR_RIVER_BANKS = SPR_MOUTHS_ON_LAND + 16;     ///< An empty one for each shape of a square: the program paints the banks itself.
 static const SpriteID SPR_WATER_ROCKS = SPR_RIVER_BANKS + 19;        ///< Rocks in the water and on the shore: four groups for each shape of a square.
+static const SpriteID SPR_VERGES = SPR_WATER_ROCKS + 4 * 19;         ///< An empty one for each shape of a square: where the picture of a track or a canal has grass beside it, the program paints what the ground is there.
+static const SpriteID SPR_EXCAVATION_HANDLES = SPR_VERGES + 19;      ///< Four poles and a digger, by which the player drags an excavation.
+static const SpriteID SPR_MOUTHS_IN_ROW = SPR_EXCAVATION_HANDLES + 5; ///< Mouths on the surface beside others of their kind: for each direction with one at the side of less x or y, with one at the other side, and with both.
 
 /* From where can we start putting NewGRFs? */
 static const SpriteID SPR_NEWGRFS_BASE = SPR_TUNNEL_MOUTHS_BASE + TUNNEL_MOUTHS_COUNT;
