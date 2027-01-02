@@ -13,6 +13,7 @@
 #include "newgrf_badge.h"
 #include "newgrf_industrytiles.h"
 #include "newgrf_sound.h"
+#include "snow_of_set.h"
 #include "industry.h"
 #include "town.h"
 #include "command_func.h"
@@ -73,7 +74,7 @@ uint32_t GetRelativePosition(TileIndex tile, TileIndex ind_tile)
 		case 0x40: return (IsTileType(this->tile, TileType::Industry)) ? GetIndustryConstructionStage(this->tile) : 0;
 
 		/* Terrain type */
-		case 0x41: return GetTerrainType(this->tile);
+		case 0x41: return GetTerrainForIndustryTile(this->ro.grffile->grfid, GetTerrainType(this->tile));
 
 		/* Current town zone of the tile in the nearest town */
 		case 0x42: return to_underlying(GetTownRadiusGroup(ClosestTownFromTile(this->tile, UINT_MAX), this->tile));

@@ -3562,7 +3562,7 @@ static void DrawRailPortalMouth(TileInfo *ti, RailType rt, DiagDirection dir)
 	if (own_mouth) DrawTrackOfMouth(ti, rti, dir);
 	const SpriteID overlay = rti->UsesOverlay() && !own_mouth ? GetCustomRailSprite(rti, ti->tile, RailSpriteType::TunnelPortal) : 0;
 	const SpriteID image = own_mouth ? GetOwnMouth(ti, dir, false) : (overlay != 0 ? SPR_RAILTYPE_TUNNEL_BASE : rti->base_sprites.tunnel) + 2 * to_underlying(dir);
-	DrawGroundSprite(image, PAL_NONE);
+	if (own_mouth) DrawMasonryBelowVehicles(ti, image, dir); else DrawGroundSprite(image, PAL_NONE);
 	if (rti->UsesOverlay() && !own_mouth) {
 		SpriteID surface = GetCustomRailSprite(rti, ti->tile, RailSpriteType::Tunnel);
 		if (surface != 0) DrawGroundSprite(surface + to_underlying(dir), PAL_NONE);
@@ -3657,7 +3657,7 @@ static void DrawTile_TunnelBridge(TileInfo *ti, DrawTileProcParams params)
 			image = GetOwnMouth(ti, tunnelbridge_direction, transport_type == TransportType::Road);
 			railtype_overlay = 0;
 		}
-		DrawGroundSprite(image, PAL_NONE);
+		if (own_mouth) DrawMasonryBelowVehicles(ti, image, tunnelbridge_direction); else DrawGroundSprite(image, PAL_NONE);
 
 		if (transport_type == TransportType::Road) {
 			RoadType road_rt = GetRoadTypeRoad(ti->tile);

@@ -211,6 +211,7 @@ struct TileSpriteToDraw {
 	int32_t x;                      ///< screen X coordinate of sprite
 	int32_t y;                      ///< screen Y coordinate of sprite
 	TileIndex tile;                 ///< the square whose ground it is
+	bool marking = false;           ///< it marks the square, such as the white frame where something is going to be built
 };
 
 struct ChildScreenSpriteToDraw {
@@ -345,6 +346,7 @@ struct ViewportDrawerDynamic {
 	StringSpriteToDrawVector string_sprites_to_draw;
 	TileSpriteToDrawVector tile_sprites_to_draw;
 	TileSpriteToDrawVector excavation_rim;                  ///< The land of a hill where it ends in the excavation, painted before the floor.
+	std::vector<TileIndex> marked_squares;                  ///< The squares with a marking on the ground, in order once the painting begins.
 	ParentSpriteToDrawVector parent_sprites_to_draw;
 	std::vector<ViewportProcessParentSpritesData> parent_sprite_sets;
 	ParentSpriteToDrawSubSpriteHolder parent_sprite_subsprites;
@@ -1700,9 +1702,11 @@ static StringSpriteToDraw &AddStringToDraw(ViewportDrawerDynamic *vdd, int x, in
  */
 void DrawSelectionSprite(SpriteID image, PaletteID pal, const TileInfo *ti, int z_offset, FoundationPart foundation_part, int extra_offs_x, int extra_offs_y, const SubSprite *sub)
 {
+	if (_vdd->marked_squares.empty() || _vdd->marked_squares.back() != ti->tile) _vdd->marked_squares.push_back(ti->tile);
 	if (_vd.foundation[foundation_part] == -1) {
 		/* draw on real ground */
 		AddTileSpriteToDraw(image, pal, ti->x, ti->y, ti->z + z_offset, sub, extra_offs_x, extra_offs_y);
+		_vdd->tile_sprites_to_draw.back().marking = true;
 	} else {
 		/* draw on top of foundation */
 		AddChildSpriteToFoundation(image, pal, sub, foundation_part, extra_offs_x, extra_offs_y - z_offset * ZOOM_BASE);
@@ -2757,7 +2761,8 @@ void ViewportSign::MarkDirty(ZoomLevel maxzoom) const
 
 static void ViewportDrawTileSprites(const ViewportDrawerDynamic *vdd, size_t begin, size_t end, bool excavation_floor)
 {
-	if (!excavation_floor && HasNewGround()) {
+	const bool painted = HasNewGround(); // Then a shore, a bank or the grass beside a track reaches a little over the squares behind it. What marks a square comes after all of them, or its lower edges would be hidden.
+	if (!excavation_floor && painted) {
 		for (size_t i = begin; i < end; i++) {
 			const TileSpriteToDraw &ts = vdd->tile_sprites_to_draw[i];
 			PaintEdgeOfNewGround(ts.image, ts.pal, ts.tile, ts.x, ts.y, vdd->dpi);
@@ -2765,10 +2770,15 @@ static void ViewportDrawTileSprites(const ViewportDrawerDynamic *vdd, size_t beg
 	}
 	for (size_t i = begin; i < end; i++) {
 		const TileSpriteToDraw &ts = vdd->tile_sprites_to_draw[i];
+		if (painted && ts.marking) continue;
 		if (excavation_floor && PaintExcavationFloor(ts.image, ts.x, ts.y, vdd->dpi)) continue;
 		if (PaintNewGround(ts.image, ts.pal, ts.sub, ts.tile, ts.x, ts.y, vdd->dpi)) continue;
 		PaintHillOfMouth(ts.image, ts.tile, ts.x, ts.y, vdd->dpi);
 		DrawSpriteViewport(vdd->sprite_data, &vdd->dpi, ts.image, ts.pal, ts.x, ts.y, ts.sub);
+	}
+	if (painted) for (size_t i = begin; i < end; i++) {
+		const TileSpriteToDraw &ts = vdd->tile_sprites_to_draw[i];
+		if (ts.marking) DrawSpriteViewport(vdd->sprite_data, &vdd->dpi, ts.image, ts.pal, ts.x, ts.y, ts.sub);
 	}
 }
 
@@ -2883,11 +2893,26 @@ static void ViewportSortParentSprites(ParentSpriteToSortVector *psdv)
 	}
 }
 
+/** Which edges does the ground of this square on a foundation get? Beside a marking it covers nothing of the squares around it. */
+static GroundEdges GetEdgesOnFoundation(const ViewportDrawerDynamic *vdd, TileIndex tile)
+{
+	if (vdd->marked_squares.empty()) return GroundEdges::Raised;
+	for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
+		if ((dx != 0 || dy != 0) && std::ranges::binary_search(vdd->marked_squares, TileAddXY(tile, dx, dy))) return GroundEdges::Exact;
+	}
+	return GroundEdges::Raised;
+}
+
 static void ViewportDrawParentSprites(const ViewportDrawerDynamic *vdd, const DrawPixelInfo *dpi, const ParentSpriteToSortVector *psd, const ChildScreenSpriteToDrawVector *csstdv, bool excavation_floor = false)
 {
 	for (const ParentSpriteToDraw *ps : *psd) {
 		if (ps->image != SPR_EMPTY_BOUNDING_BOX) PaintHillOfMouth(ps->image, TileVirtXY(ps->xmin, ps->ymin), ps->x, ps->y, *dpi);
+		const bool mouth = ps->image >= SPR_TUNNEL_MOUTHS_BASE && ps->image < SPR_TUNNEL_MOUTHS_BASE + 32 && (ps->image - SPR_TUNNEL_MOUTHS_BASE) % 2 == 0;
 		if (ps->image != SPR_EMPTY_BOUNDING_BOX && !(excavation_floor && PaintExcavationFloor(ps->image, ps->x, ps->y, *dpi))) DrawSpriteViewport(vdd->sprite_data, dpi, ps->image, ps->pal, ps->x, ps->y, vdd->parent_sprite_subsprites.Get(ps));
+		/* What marks a square lies on the masonry below the vehicles, also in a row of mouths, where that is not drawn with the ground. */
+		if (const TileIndex tile = TileVirtXY(ps->xmin, ps->ymin); mouth && std::ranges::binary_search(vdd->marked_squares, tile)) {
+			for (const TileSpriteToDraw &ts : vdd->tile_sprites_to_draw) if (ts.marking && ts.tile == tile) DrawSpriteViewport(vdd->sprite_data, dpi, ts.image, ts.pal, ts.x, ts.y, ts.sub);
+		}
 
 		int child_idx = ps->first_child;
 		while (child_idx >= 0) {
@@ -2909,7 +2934,7 @@ static void ViewportDrawParentSprites(const ViewportDrawerDynamic *vdd, const Dr
 					break;
 			}
 			PaintHillOfMouth(cs->image, TileVirtXY(ps->xmin, ps->ymin), x, y, *dpi);
-			if (cs->ground_of != INVALID_TILE && PaintNewGround(cs->image, cs->pal, cs->sub, cs->ground_of, x, y, *dpi, true)) continue;
+			if (cs->ground_of != INVALID_TILE && PaintNewGround(cs->image, cs->pal, cs->sub, cs->ground_of, x, y, *dpi, GetEdgesOnFoundation(vdd, cs->ground_of))) continue;
 			DrawSpriteViewport(vdd->sprite_data, dpi, cs->image, cs->pal, x, y, cs->sub);
 		}
 	}
@@ -5414,6 +5439,7 @@ static void ViewportDoDrawRenderSubJob(Viewport *vp, ViewportDrawerDynamic *vdd,
 /* This is run in a worker thread */
 static void ViewportDoDrawRenderJob(Viewport *vp, ViewportDrawerDynamic *vdd)
 {
+	std::ranges::sort(vdd->marked_squares);
 	ViewportAddKdtreeSigns(vdd, &vdd->dpi, false);
 
 	DrawTextEffects(vdd, &vdd->dpi, vdd->IsTransparencySet(TransparencyOption::Loading));
@@ -5697,6 +5723,7 @@ static void ViewportDoDrawPhase3(Viewport *vp)
 	_vdd->string_sprites_to_draw.clear();
 	_vdd->tile_sprites_to_draw.clear();
 	_vdd->excavation_rim.clear();
+	_vdd->marked_squares.clear();
 	_vdd->parent_sprites_to_draw.clear();
 	_vdd->parent_sprite_sets.clear();
 	_vdd->parent_sprite_subsprites.Clear();

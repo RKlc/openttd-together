@@ -537,7 +537,7 @@ void DrawRoadPortalMouth(TileInfo *ti, DiagDirection dir, [[maybe_unused]] uint8
 		const SpriteID masonry = GetOwnMouth(ti, dir, true);
 		DrawGroundOfOwnMouth(ti);
 		DrawRoadOfMouth(ti, dir, roadtype);
-		DrawGroundSprite(masonry, PAL_NONE);
+		DrawMasonryBelowVehicles(ti, masonry, dir);
 		AddSortableSpriteToDraw(masonry + 1, PAL_NONE, *ti, _own_mouth_bounds[dir]);
 		return;
 	}

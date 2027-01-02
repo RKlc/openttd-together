@@ -24,6 +24,7 @@ add_test_files(
     light_look.cpp
     linkgraph_incremental_mcf.cpp
     math_func.cpp
+    mouths_in_a_row.cpp
     new_world_sets.cpp
     orderlist_groups.cpp
     mock_environment.h
@@ -34,6 +35,7 @@ add_test_files(
     purchase_window.cpp
     route_line.cpp
     smooth_map.cpp
+    snow_of_set.cpp
     serialisation.cpp
     game_files.cpp
     game_recording.cpp
